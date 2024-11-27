@@ -86,10 +86,14 @@ class CashflowSummaryController extends Controller
                     'cashVouchers',
                     'pettyCashVouchers',
                     'telexVouchers',
-                    'disbursementVouchers'
+                    'disbursementVouchers',
+                    'bankTransactions',
                 ])
+                ->whereHas('bankTransactions', function ($query) {
+                    $query->where('recon_status', 'reconciled');
+                })
                 ->whereHas('statusFlags', function ($q) {
-                    $q->whereIn('name', ['Closed'])
+                    $q->whereIn('name', ['Approved','Closed'])
                         ->where('id', function ($q) {
                             $q->selectRaw('MAX(id)')
                                 ->from('status_flags')
@@ -144,18 +148,46 @@ class CashflowSummaryController extends Controller
                 $paymentRequestsForRange = collect([]);
                 foreach ($preloadPaymentRequests as $paymentRequest) {
                     $vouchers = $paymentRequest->relatedVoucher();
-                    if ($vouchers->count() > 0) {
-                        foreach ($vouchers as $voucher) {
+                    $transactions = $paymentRequest->bankTransactions;
+
+                    if ($transactions->count() > 0) {
+                        foreach ($transactions as $transaction) {
                             $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay();
                             $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay();
-                            if ($voucher->approved_date->between($timeStampStart, $timeStampEnd)) {
-                                $paymentRequestsForRange->push($voucher);
+                            
+                            // dd($transaction->date, $timeStampStart, $timeStampEnd,$transaction->date->between($timeStampStart, $timeStampEnd));
+                            if ($transaction->date->between($timeStampStart, $timeStampEnd)) {
+                                $paymentRequestsForRange->push($transaction);
                             }
+                            // if ($transaction->date->toDateString() == '2024-11-14' && $range['start_date'] == '2024-11-14') {
+                            //     dd(
+                            //         $transaction->date, 
+                            //         $transaction->date->between($timeStampStart, $timeStampEnd),
+                            //         // $timeStampStart,
+                            //         // $timeStampEnd,
+                            //         $paymentRequestsForRange
+                            //     );
+                            // }
                         }
                     }
+                    // if ($vouchers->count() > 0) {
+                    //     foreach ($vouchers as $voucher) {
+                    //         $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay();
+                    //         $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay();
+
+                    //         if ($voucher->approved_date != null){
+                    //         if ($voucher->approved_date->between($timeStampStart, $timeStampEnd)) {
+                    //             $paymentRequestsForRange->push($voucher);
+                    //         }
+                    //         }
+                    //     }
+                    // }
                 }
+                // if ($range['start_date'] == '2024-11-14') {
+                //     dd($paymentRequestsForRange);
+                // }
                 $paymentRequests = $paymentRequests->merge($paymentRequestsForRange);
-                $disbursements[$range['end_date']] = $paymentRequests->sum('total_amt');
+                $disbursements[$range['end_date']] = $paymentRequests->sum('withdrawal');
 
                 $vatReservesForRange = $bankTransactions
                     ->filter(function ($transactions) use ($range) {
@@ -181,6 +213,7 @@ class CashflowSummaryController extends Controller
                             $query->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
                         }
                     })
+                    ->orderBy('level', 'desc')
                     ->max('balance');
             
                 $beginnings[$date] = $maxBalance;
