@@ -119,7 +119,8 @@
             ])
 
             @can('print sales-orders')
-              @include('_particles.print-doc')
+              @include('_particles.print-doc', ['routePrefix' => 'sales-orders', 'cipher' => $cipher])
+
             @endcan
             @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Sales Order'])
           </div>

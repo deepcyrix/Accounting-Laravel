@@ -632,85 +632,75 @@ class BaseOrderController extends Controller
             ->withInfo('Your Export has begun and will processed in background.');
     }
 
-    public function downloadPdf(Request $request, $cipher)
+    private function preparePdf($cipher)
     {
         $organization = $this->getOrganization();
         $decipher = decrypt($cipher);
         $order = $this->moduleClass::whereCode($decipher)->with('statusFlags')->first();
 
-        // if ($order->signatories->count() > 0) {
-        //     $signatories = $order->signatories->sortBy('level');
-        // } else {
-        //     $signatories = DefaultSignatory::organizationWide()
-        //         ->where('document_type', $this->kbModulePlural)->get()->sortBy('level');
-        // }
+        // Dynamic values for the view and CSS
+        $documentView = 'portal.inflows.sales-orders.document';
+        // $cssFile = 'sales-order.css';
 
-        // // Render the shared document view
-        // $html = view('portal.inflows.sales-orders.pdf', compact('organization', 'order', 'cipher', 'signatories'))->render();
+        // Render the template
+        $html = view('_partials.displays.pdf-generation-template', compact('organization', 'order', 'documentView'))->render();
 
-        $pdfPath = storage_path("app/public/{$order->code}.pdf");
+        $pdfContent = Browsershot::html($html)
+            ->format('A4')
+            ->showBackground()
+            ->margins(10, 10, 10, 10)
+            ->noSandbox()
+            ->timeout(30) // Set an appropriate timeout
+            ->disableJavascript()
+            ->pdf(); // Generate the PDF content
 
-        // Check if the PDF already exists
-        if (!file_exists($pdfPath)) {
-            $html = view('portal.inflows.sales-orders.pdf', compact('organization', 'order', 'cipher'))->render();
-
-            // Generate the PDF
-            Browsershot::html($html)
-                ->format('A4')
-                ->showBackground()
-                ->margins(10, 10, 10, 10)
-                ->save($pdfPath);
-        }
-
-        // Return the cached file
-        return response()->download($pdfPath)->deleteFileAfterSend(true);
+        return [
+            'order' => $order,
+            'pdfContent' => $pdfContent,
+        ];
     }
 
-        public function printPdf($cipher)
-        {
-            $organization = $this->getOrganization();
-            $decipher = decrypt($cipher);
-            $order = $this->moduleClass::whereCode($decipher)->with('statusFlags')->first();
+    public function viewPdf(Request $request, $cipher)
+    {
+       $data = $this->preparePdf($cipher);
 
-            // Render the shared document view
-            $html = view('portal.inflows.sales-orders.pdf', compact('organization', 'order', 'cipher'))->render();
-
-            $pdfPath = storage_path("app/public/{$order->code}.pdf");
-
-            // Check if the PDF already exists
-            if (!file_exists($pdfPath)) {
-                $html = view('portal.inflows.sales-orders.pdf', compact('organization', 'order', 'cipher'))->render();
-
-                // Generate the PDF
-                Browsershot::html($html)
-                    ->format('A4')
-                    ->showBackground()
-                    ->margins(10, 10, 10, 10)
-                    ->save($pdfPath);
-            }
-
-              // Create public URL for PDF
-            $pdfUrl = asset("storage/{$order->code}.pdf");
-
-            // Render intermediate print view
-            return view('_partials.functions.pdf-print', compact('pdfUrl')); 
-
-            // Schedule file deletion after the script ends
-            // register_shutdown_function(function () use ($pdfPath) {
-            //     if (file_exists($pdfPath)) {
-            //         unlink($pdfPath);
-            //     }
-            // });
-
-        // // Read the PDF content
-        // $pdfContent = file_get_contents($pdfPath);
-
-        // // Return the PDF as an inline response
-        // return response($pdfContent, 200, [
-        //     'Content-Type' => 'application/pdf',
-        //     'Content-Disposition' => 'inline; filename="' . $order->code . '.pdf"',
-        // ]);
+        // Return the PDF as a response to stream or download
+        return response($data['pdfContent'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "inline; filename=Sales_Order-{$data['order']->code}.pdf",
+        ]);
 
     }
+
+    public function downloadPdf(Request $request, $cipher)
+    {
+        $data = $this->preparePdf($cipher);
+
+        // Return the PDF as a response to stream or download
+        return response($data['pdfContent'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "attachment; filename=Sales_Order-{$data['order']->code}.pdf", // Change to "inline" for viewing
+        ]);
+
+    }
+
+    public function printPdf($cipher)
+    {
+        // Call the reusable preparePdf method
+        $data = $this->preparePdf($cipher);
+
+        // Save the PDF to a specific location
+        $pdfPath = storage_path("app/public/{$data['order']->code}.pdf");
+
+        file_put_contents($pdfPath, $data['pdfContent']); // Save the PDF content to the file
+        
+
+        // Generate the public URL for the saved PDF
+        $pdfUrl = asset("storage/{$data['order']->code}.pdf");
+
+        // Render the intermediate print view with the generated PDF URL
+        return view('_partials.functions.pdf-print', compact('pdfUrl'));
+    }
+
 
 }

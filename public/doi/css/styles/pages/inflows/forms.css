@@ -106,15 +106,15 @@ div.admin-section span {
 .spinner-primary {
   border-color: var(--tblr-primary) !important;
 }
-.spinner-loader {
+#btn-spinner {
   width: 1.5em;
   height: 1.5em;
   border-width: 0.15em;
 }
-#spinner {
+/*#spinner {
   position: absolute;
   display: none;
-}
+}*/
 #btn-print:disabled #button-text {
   visibility: hidden;
 }
