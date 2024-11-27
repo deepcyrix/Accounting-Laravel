@@ -14,6 +14,7 @@ class ContractTerm extends Model
     protected $fillable = [
         'invoice_id',
         'project_id',
+        'invoice_item_id',
         'remarks',
         'amount',
         'percentage',

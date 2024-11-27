@@ -76,6 +76,8 @@ class InvoiceItem extends Model
             foreach ($model->itemBreakdowns()->withTrashed()->get() as $entry) {
                 $entry->forceDelete();
             }
+            $model->load('contractTerm');
+
             if ($model->contractTerm) {
                 $contractTerm = $model->contractTerm;
                 $contractTerm->invoice_id = null;
