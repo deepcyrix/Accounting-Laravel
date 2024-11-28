@@ -190,7 +190,7 @@
         </thead>
         <tbody>
           @forelse($invoices as $invoice)
-            @forelse($invoice['histories'] as $collection)
+            @forelse($invoice['transactions'] as $collection)
               <tr>
                 <td>{{ $invoice['customer'] }}</td>
                 <td>
@@ -234,64 +234,6 @@
   </div>
 </div>
 
-<!-- Schedule 1: Actual Invoice Collections (Excluding VAT) -->
-{{-- <div id="sched-1">
-  <h3 class="fw-normal">Schedule 1: Actual Invoice Collections (Excluding VAT)</h3>
-  <div class="card mb-3">
-    <div class="table-responsive">
-      <table id="tbl-expInf" class="table card-table table-vcenter">
-        <thead>
-          <tr>
-            <th class="dtheader">Customer</th>
-            <th class="dtheader">INV#</th>
-            <th class="dtheader">Desc/Purpose</th>
-            <th class="dtheader">Category</th>
-            <th class="dtheader">Collection Date</th>
-            <th class="dtheader text-end">VAT Amount</th>
-            <th class="dtheader text-end">Amount (Less VAT)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Mira Reyes</td>
-            <td>SLI240229000055</td>
-            <td>Electrical</td>
-            <td>Residential</td>
-            <td>Apr 01, 2024</td>
-            <td class="text-end">240,000.00</td>
-            <td class="text-end">2,000,000.00</td>
-          </tr>
-          <tr>
-            <td>Ricky Dela Cruz</td>
-            <td>SLI240229000057</td>
-            <td>Electrical</td>
-            <td>Industrial</td>
-            <td>Apr 16, 2024</td>
-            <td class="text-end">240,000.00</td>
-            <td class="text-end">2,000,000.00</td>
-          </tr>
-          <tr>
-            <td>Cyrix Joshua Corpuz</td>
-            <td>SLI240229000065</td>
-            <td>Electrical</td>
-            <td>Commercial</td>
-            <td>Apr 16, 2024</td>
-            <td class="text-end">240,000.00</td>
-            <td class="text-end">4,000,000.00</td>
-          </tr>
-        </tbody>
-        <tfoot class="ar-totals-footer text-end">
-          <tr>
-            <td colspan="5" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-            <td colspan="1" class="ar-total fw-bold">400,000.00</td>
-            <td colspan="1" class="ar-total fw-bold">8,000,000.00</td>
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-  </div>
-</div> --}}
-
   <!-- Schedule 2: Actual Other Inflows -->
 <div id="sched-2">
   <h3 class="fw-normal">Schedule 2: Actual Other Inflows</h3>
@@ -318,7 +260,12 @@
             </td>
             <td>{{ $inflow->description }}</td>
             <td>{{ date('M d, Y', strtotime($inflow->received_date)) }}</td>
-            <td class="text-end">{{ numReport($inflow->total_expected_amt) }}</td>
+            <td class="text-end">
+              @php
+                
+              @endphp
+              {{ numReport($inflow->bankTransactions->sum('pivot.allocated_amount')) }}
+            </td>
           </tr>
           @empty
           <tr>
@@ -329,7 +276,15 @@
         <tfoot class="ar-totals-footer text-end">
           <tr>
             <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-            <td colspan="2" class="ar-total fw-bold ms-auto">{{ numReport($preloadOtherInflows->sum('total_expected_amt')) }}</td>
+            <td colspan="2" class="ar-total fw-bold ms-auto">
+              {{-- {{ numReport($preloadOtherInflows->sum('total_expected_amt')) }} --}}
+              @php
+                $sumOtherInflowAmount = $preloadOtherInflows->sum(function ($inflow) {
+                  return $inflow->bankTransactions->sum('pivot.allocated_amount');
+                });
+              @endphp
+              {{ numReport($sumOtherInflowAmount) }}
+            </td>
           </tr>
         </tfoot>
       </table>
@@ -354,13 +309,23 @@
         </thead>
         <tbody>
           @forelse($paymentRequests as $prf)
-          <tr>
-            <td>{{ $prf->payee?->entry }}</td>
-            <td>{{ $prf->code }}</td>
-            <td>{{ $prf->paymentRequests->first()->purpose }}</td>
-            <td>{{ date('M d, Y', strtotime($prf->approved_date)) }}</td>
-            <td class="text-end">{{ numReport($prf->total_amt) }}</td>
-          </tr>
+            @forelse($prf['transactions'] as $transaction)
+              <tr>
+                <td>{{ $prf['payee'] }}</td>
+                <td>{{ $prf['code'] }}</td>
+                <td>{{ $prf['description'] }}</td>
+                <td>
+                  {{ date('M d, Y', strtotime($transaction['date'])) }}
+                </td>
+                <td class="text-end">
+                  {{ numReport($transaction['amount']) }}
+                </td>
+              </tr>
+            @empty
+              <tr>
+                <td colspan="5" class="no-entries-print text-muted text-center">No entries to show</td>
+              </tr>
+            @endforelse
           @empty
           <tr>
             <td colspan="5" class="no-entries-print text-muted text-center">No entries to show</td>
@@ -370,7 +335,9 @@
         <tfoot class="ar-totals-footer text-end">
           <tr>
             <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-            <td colspan="2" class="ar-total fw-bold ms-auto">{{ numReport($paymentRequests->sum('total_amt')) }}</td>
+            <td colspan="2" class="ar-total fw-bold ms-auto">
+              {{ numReport(array_sum($disbursements)) }}
+            </td>
           </tr>
         </tfoot>
       </table>
