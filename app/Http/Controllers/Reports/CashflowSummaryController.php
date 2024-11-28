@@ -296,6 +296,9 @@ class CashflowSummaryController extends Controller
                 'invoices',
                 'otherInflows',
                 'paymentRequests',
+                'invoices.bankTransactions',
+                'otherInflows.bankTransactions',
+                'paymentRequests.bankTransactions',
             ])
             ->get();
         $preloadPaymentRequests = PaymentRequest::
@@ -306,8 +309,12 @@ class CashflowSummaryController extends Controller
                 'cashVouchers',
                 'pettyCashVouchers',
                 'telexVouchers',
-                'disbursementVouchers'
+                'disbursementVouchers',
+                'bankTransactions'
             ])
+            ->whereHas('bankTransactions', function ($query){
+                $query->where('recon_status', 'reconciled');
+            })
             ->whereHas('statusFlags', function ($q) {
                 $q->whereIn('name', ['Closed'])
                     ->where('id', function ($q) {
@@ -320,7 +327,28 @@ class CashflowSummaryController extends Controller
             ->whereBetween('request_date', [$startDate, $endDate])
             ->get()
             ;
+
+        $invoicesQuery = Invoice::organizationWide()
+            ->with([
+                'histories',
+                'bankTransactions'
+            ])
+            ->whereHas('project')
+            ->whereHas('bankTransactions', function ($query) {
+                $query->where('recon_status', 'reconciled');
+            })
+            ->get();
         
+        $otherInflowsQuery = OtherInflow::organizationWide()
+            ->with([
+                'bankTransactions'
+            ])
+            ->whereHas('project')
+            ->whereNotNull('received_date')
+            ->whereHas('bankTransactions', function ($query) {
+                $query->where('recon_status', 'reconciled');
+            })
+            ->get();
 
         $actual_invoice_collections = [];
         $actual_other_inflows = [];
@@ -333,25 +361,51 @@ class CashflowSummaryController extends Controller
             $paymentRequests = collect([]);
 
             foreach ($projectPaymentRequests as $key => $paymentRequest) {
-                $vouchers = $paymentRequest->relatedVoucher();
+                // $vouchers = $paymentRequest->relatedVoucher();
+                $transactions = $paymentRequest->bankTransactions;
 
-                if ($vouchers->count() > 0) {
-                    foreach ($vouchers as $voucher) {
-                        if (in_array($voucher->approved_date->format('Y-m-d'), $dateRanges)) {
-                            $paymentRequests->push($voucher);
+                if ($transactions->count() > 0) {
+                    foreach ($transactions as $transaction) {
+                        if ($transaction->date->between($startDate, $endDate)) {
+                            $paymentRequests->push($transaction);
                         }
                     }
                 }
             }
 
-            $actual_invoice_collections[$project->id] = $project->invoices->flatMap(function ($invoice) use ($startDate, $endDate) {
-                return $invoice->histories
-                    // ->whereBetween('date', [$startDate, $endDate])
-                    ->pluck('amount');
-            })->sum();
-            $actual_other_inflows[$project->id] = $project->otherInflows->sum('total_expected_amt');
+            $projectInvoices = $invoicesQuery->where('project_id', $project->id);
+            $invoices = collect([]);
+            foreach ($projectInvoices as $key => $invoice) {
+                $transactions = $invoice->bankTransactions;
+
+                if ($transactions->count() > 0) {
+                    foreach ($transactions as $transaction) {
+                        if ($transaction->date->between($startDate, $endDate)) {
+                            $invoices->push($transaction);
+                        }
+                    }
+                }
+            }
+
+            $projectOtherInflows = $otherInflowsQuery->where('project_id', $project->id);
+            $otherInflows = collect([]);
+            foreach ($projectOtherInflows as $key => $otherInflow) {
+                $transactions = $otherInflow->bankTransactions;
+
+                if ($transactions->count() > 0) {
+                    foreach ($transactions as $transaction) {
+                        if ($transaction->date->between($startDate, $endDate)) {
+                            $otherInflows->push($transaction);
+                        }
+                    }
+                }
+            }
+
+            // $actual_other_inflows[$project->id] = $project->otherInflows->sum('total_expected_amt');
+            $actual_invoice_collections[$project->id] = $invoices->sum('pivot.allocated_amount');
+            $actual_other_inflows[$project->id] = $otherInflows->sum('pivot.allocated_amount');
             $actual_cash_inflows[$project->id] = $actual_invoice_collections[$project->id] + $actual_other_inflows[$project->id];
-            $actual_disbursements[$project->id] = $paymentRequests->sum('total_amt');
+            $actual_disbursements[$project->id] = $paymentRequests->sum('pivot.allocated_amount');
             $net_cash_flow[$project->id] = $actual_cash_inflows[$project->id] - $actual_disbursements[$project->id];
         }
 
