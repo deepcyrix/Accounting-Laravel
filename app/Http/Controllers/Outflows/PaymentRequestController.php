@@ -32,6 +32,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Spatie\Browsershot\Browsershot;
 
 class PaymentRequestController extends Controller
 {
@@ -994,4 +995,62 @@ class PaymentRequestController extends Controller
             ->route($this->getReturnPath('index'))
             ->withInfo('Your Export has begun and will processed in background.');
     }
+
+    protected function preparePdf($cipher)
+    {
+        $organization = $this->getOrganization();
+        $pr = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+
+        $documentView = "portal.outflows.{$this->kbModulePlural}.document";
+
+        $html = view('_partials.displays.pdf-generation-template', compact('organization', 'pr', 'documentView'))->render();
+
+        $pdfContent = Browsershot::html($html)
+            ->format('A4')
+            ->showBackground()
+            ->margins(10, 10, 10, 10)
+            ->noSandbox()
+            ->timeout(30)
+            ->disableJavascript()
+            ->pdf();
+
+        return [
+            'pr' => $pr,
+            'pdfContent' => $pdfContent,
+        ];
+    }
+
+    public function viewPdf(Request $request, $cipher)
+    {
+        $data = $this->preparePdf($cipher);
+
+        return response($data['pdfContent'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "inline; filename=Payment_Request-{$data['pr']->code}.pdf",
+        ]);
+    }
+
+    public function downloadPdf(Request $request, $cipher)
+    {
+        $data = $this->preparePdf($cipher);
+
+        return response($data['pdfContent'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "attachment; filename=Payment_Request-{$data['pr']->code}.pdf",
+        ]);
+    }
+
+    public function printPdf($cipher)
+    {
+        $data = $this->preparePdf($cipher);
+
+        $pdfPath = storage_path("app/public/{$data['pr']->code}.pdf");
+
+        file_put_contents($pdfPath, $data['pdfContent']); 
+        
+        $pdfUrl = asset("storage/{$data['pr']->code}.pdf");
+
+        return view('_partials.functions.pdf-print', compact('pdfUrl'));
+    }
+
 }

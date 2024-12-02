@@ -44,6 +44,9 @@ Route::group([
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::delete('removeItem/{id}', 'removeItem')->name('removeItem');
             Route::post('export', 'export')->name('export');
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
     Route::resource('budget-allocations', BudgetAllocationController::class)->except(['create', 'edit']);
 
@@ -63,8 +66,10 @@ Route::group([
             Route::get('restore/{id}', 'restore')->name('restore');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
-
             Route::post('export', 'export')->name('export');
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
 
     Route::post('cash-advances/quickstore', [CashAdvanceController::class, 'quickStore'])->name('cash-advances.quickstore');
@@ -95,6 +100,9 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::post('export', 'export')->name('export');
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
 
     Route::post('project-cash-advances/quickstore', [ProjectCashAdvanceController::class, 'quickStore'])->name('project-cash-advances.quickstore');
@@ -126,6 +134,9 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::post('export', 'export')->name('export');
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
     Route::resource('payment-requests', PaymentRequestController::class);
 
@@ -145,6 +156,9 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::post('export', 'export')->name('export');
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
     Route::resource('cash-vouchers', CashVoucherController::class);
 
@@ -164,6 +178,9 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::post('export', 'export')->name('export');
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
     Route::resource('vouchers', VoucherController::class);
 
@@ -183,6 +200,9 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::post('export', 'export')->name('export');
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
     Route::resource('telex-vouchers', TelexVoucherController::class);
 
@@ -202,6 +222,9 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::post('export', 'export')->name('export');
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
     Route::resource('check-vouchers', CheckVoucherController::class);
 
@@ -221,6 +244,9 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::post('export', 'export')->name('export');
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
     Route::resource('petty-cash-vouchers', PettyCashVoucherController::class);
 });

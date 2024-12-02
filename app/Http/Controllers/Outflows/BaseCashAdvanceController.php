@@ -23,7 +23,8 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Str;
+use Illuminate\Support\Str; 
+use Spatie\Browsershot\Browsershot;
 
 class BaseCashAdvanceController extends Controller
 {
@@ -707,5 +708,47 @@ class BaseCashAdvanceController extends Controller
         return redirect()
             ->route($this->getReturnPath('index'))
             ->withInfo('Your Export has begun and will processed in background.');
+    }
+
+    protected function preparePdf($cipher)
+    {
+        $organization = $this->getOrganization();
+        $advanceEntry = $this->moduleClass::organizationWide()
+            ->where('code', decrypt($cipher))->first();
+        $projects = null;
+        if ($this->kbModulePlural == 'project-cash-advances') {
+            $projects = Project::all();
+        }
+
+        $documentView = "portal.outflows.{$this->kbModulePlural}.document";
+
+        $html = view('_partials.displays.pdf-generation-template', compact('organization', 'advanceEntry', 'projects', 'documentView'))->render();
+
+        $pdfContent = Browsershot::html($html)
+            ->format('A4')
+            ->showBackground()
+            ->margins(10, 10, 10, 10)
+            ->noSandbox()
+            ->timeout(30)
+            ->disableJavascript()
+            ->pdf();
+
+        return [
+            'advanceEntry' => $advanceEntry,
+            'pdfContent' => $pdfContent,
+        ];
+    }
+
+    public function printPdf($cipher)
+    {
+        $data = $this->preparePdf($cipher);
+
+        $pdfPath = storage_path("app/public/{$data['advanceEntry']->code}.pdf");
+
+        file_put_contents($pdfPath, $data['pdfContent']); 
+        
+        $pdfUrl = asset("storage/{$data['advanceEntry']->code}.pdf");
+
+        return view('_partials.functions.pdf-print', compact('pdfUrl'));
     }
 }

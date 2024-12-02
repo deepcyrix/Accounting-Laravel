@@ -21,7 +21,6 @@ class SalesOrderController extends BaseOrderController
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => "inline; filename=Sales_Order-{$data['order']->code}.pdf",
         ]);
-
     }
 
     public function downloadPdf(Request $request, $cipher)
@@ -32,7 +31,6 @@ class SalesOrderController extends BaseOrderController
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => "attachment; filename=Sales_Order-{$data['order']->code}.pdf",
         ]);
-
     }
 
 }

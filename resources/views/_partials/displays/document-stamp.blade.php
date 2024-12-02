@@ -1,4 +1,4 @@
-@push('styles')
+@section('styles')
 {{-- Waterfall font--}}
 {{-- <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,7 +37,7 @@
       font-weight: 400;
     }  
   </style>
-@endpush
+@endsection
 
 <section id="doc-stamp" class="mt-5 px-5">     
   <div class="mt-5">

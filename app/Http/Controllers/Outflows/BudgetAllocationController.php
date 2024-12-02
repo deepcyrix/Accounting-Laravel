@@ -21,6 +21,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Spatie\Browsershot\Browsershot;
 
 class BudgetAllocationController extends Controller
 {
@@ -610,5 +611,63 @@ class BudgetAllocationController extends Controller
         return redirect()
             ->route($this->getReturnPath('index'))
             ->withInfo('Your Export has begun and will processed in background.');
+    }
+
+    protected function preparePdf($cipher)
+    {
+        $organization = $this->getOrganization();
+        $allocation = $this->moduleClass::organizationWide()
+            ->whereCode(decrypt($cipher))->first();
+
+        $documentView = "portal.outflows.{$this->kbModulePlural}.document";
+
+        $html = view('_partials.displays.pdf-generation-template', compact('organization', 'allocation', 'documentView'))->render();
+
+        $pdfContent = Browsershot::html($html)
+            ->format('A4')
+            ->showBackground()
+            ->margins(10, 10, 10, 10)
+            ->noSandbox()
+            ->timeout(30)
+            ->disableJavascript()
+            ->pdf();
+
+        return [
+            'allocation' => $allocation,
+            'pdfContent' => $pdfContent,
+        ];
+    }
+
+    public function viewPdf(Request $request, $cipher)
+    {
+        $data = $this->preparePdf($cipher);
+
+        return response($data['pdfContent'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "inline; filename=Budget_Allocation-{$data['allocation']->code}.pdf",
+        ]);
+    }
+
+    public function downloadPdf(Request $request, $cipher)
+    {
+        $data = $this->preparePdf($cipher);
+
+        return response($data['pdfContent'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "attachment; filename=Budget_Allocation-{$data['allocation']->code}.pdf",
+        ]);
+    }
+
+    public function printPdf($cipher)
+    {
+        $data = $this->preparePdf($cipher);
+
+        $pdfPath = storage_path("app/public/{$data['allocation']->code}.pdf");
+
+        file_put_contents($pdfPath, $data['pdfContent']); 
+        
+        $pdfUrl = asset("storage/{$data['allocation']->code}.pdf");
+
+        return view('_partials.functions.pdf-print', compact('pdfUrl'));
     }
 }
