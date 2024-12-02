@@ -330,11 +330,27 @@ class Invoice extends Model implements ReconTransactionDetails
         });
 
         static::deleting(function ($model) {
+            foreach ($model->invoiceItems as $entry) {
+                $entry->delete();
+            }
             $model->handleDeleting();
         });
 
-        static::forceDeleted(function ($model) {
+        static::forceDeleting(function ($model) {
             $model->handleForceDeleting();
+            $model->attachments()->delete();
+
+            foreach ($model->invoiceItems()->withTrashed()->get() as $entry) {
+                $entry->forceDelete();
+            }
+    
+            foreach ($model->signatories as $entry) {
+                $entry->forceDelete();
+            }
+    
+            foreach ($model->statusFlags as $entry) {
+                $entry->delete();
+            }
         });
 
         static::restoring(function ($model) {
@@ -344,9 +360,6 @@ class Invoice extends Model implements ReconTransactionDetails
 
     private function handleDeleting()
     {
-        foreach ($this->invoiceItems as $entry) {
-            $entry->delete();
-        }
 
         if ($this->sales_order_id !== null) {
             $order = $this->salesOrder;
@@ -365,19 +378,7 @@ class Invoice extends Model implements ReconTransactionDetails
 
     private function handleForceDeleting()
     {
-        $this->attachments()->delete();
 
-        foreach ($this->invoiceItems()->withTrashed()->get() as $entry) {
-            $entry->forceDelete();
-        }
-
-        foreach ($this->signatories as $entry) {
-            $entry->forceDelete();
-        }
-
-        foreach ($this->statusFlags as $entry) {
-            $entry->delete();
-        }
     }
 
     private function handleRestoring()

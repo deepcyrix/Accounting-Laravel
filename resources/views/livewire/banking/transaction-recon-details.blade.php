@@ -1,4 +1,10 @@
 <div>
+  <div wire:loading wire:target="editMode, confirmReconciliation"> 
+    <div class="position-absolute top-50 start-50 translate-middle" id="select-loader">
+      <div class="spinner-border" role="status"></div>
+    </div>
+  </div>
+  <div wire:loading.remove wire:target="editMode, confirmReconciliation">
   {{-- HEADER ACTIONS START --}}
   <div class="px-3">
     @if ($state == 'readonly')
@@ -6,7 +12,9 @@
         <h4 class="card-title">Reconciled Transactions</h4>
         <div class="ms-auto">
           <button id="btn-edit-bankrecon" class="btn btn-sm-new-variation btn-outline-primary px-2" type="button"
-          onclick="Livewire.dispatch('editMode')">
+          {{-- onclick="Livewire.dispatch('editMode')" --}}
+          wire:click="editMode"
+          >
             <i class="ti ti-edit fs-4 me-1 pe-0"></i> Edit
           </button>
         </div>
@@ -325,6 +333,7 @@
               </div>
               @endif
             </div>
+          </div>
         @empty
           <div id="no-entry-marker" class="list-group-item bg-teal-lt">
             <div class="row text-center text-muted">
@@ -390,7 +399,7 @@
               <div class="accordion p-0">
                 <div class="accordion-item border-0">
                   <h2 class="accordion-header" id="heading-reconOutput-relVouchers-{{ $reconciled['code'] }}">
-                    <button class="accordion-button px-2 p-0" type="button" data-bs-toggle="collapse" data-bs-target="#accordion-reconOutput-relVouchers-{{ $reconciled['code'] }}" aria-expanded="true">
+                    <button class="accordion-button px-2 p-0 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#accordion-reconOutput-relVouchers-{{ $reconciled['code'] }}" aria-expanded="true">
                         <div class="badge badge-pill bg-azure d-inline-flex align-items-center ">
                           <i class="ti ti-files icon me-2"></i>
                             <span>Related Vouchers:</span>
@@ -438,7 +447,7 @@
               <div class="accordion p-0">
                 <div class="accordion-item border-0">
                   <h2 class="accordion-header" id="heading-reconOutput-reconBank-{{ $reconciled['code'] }}">
-                    <button class="accordion-button px-2 p-0" type="button" data-bs-toggle="collapse" data-bs-target="#accordion-reconOutput-reconBank-{{ $reconciled['code'] }}" aria-expanded="true">
+                    <button class="accordion-button px-2 p-0 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#accordion-reconOutput-reconBank-{{ $reconciled['code'] }}" aria-expanded="true">
                       <div class="badge badge-pill bg-green d-inline-flex align-items-center">
                         <i class="ti ti-circle-check icon me-2"></i>
                           <span>Reconciled Bank Transactions:</span>
@@ -526,7 +535,7 @@
         <div class="accordion bg-primary-lt">
           <div class="accordion-item rounded-0">
             <h2 class="accordion-header" id="heading-matchParent">
-              <button class="accordion-button " type="button" data-bs-toggle="collapse" data-bs-target="#accordion-matchParent" aria-expanded="true">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#accordion-matchParent" aria-expanded="true">
                 <h4 class="text-black fw-500 mb-0">Possible Exact Matches</h4>
                 <div class="col-auto align-self-center ms-2">
                   <span class="form-help" data-bs-toggle="popover" data-bs-placement="top" data-bs-content="Select the exact match if available." data-bs-html="true" data-bs-trigger="hover focus">?</span>
@@ -580,7 +589,7 @@
                         <div class="accordion p-0">
                           <div class="accordion-item border-0">
                             <h2 class="accordion-header" id="heading-matchSection-relVouchers-{{ $transaction['code'] }}">
-                              <button class="accordion-button px-2 py-0" type="button" data-bs-toggle="collapse" data-bs-target="#accordion-matchSection-relVouchers-{{ $transaction['code'] }}" aria-expanded="true">
+                              <button class="accordion-button px-2 py-0 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#accordion-matchSection-relVouchers-{{ $transaction['code'] }}" aria-expanded="true">
                                   <div class="badge badge-pill bg-azure d-inline-flex align-items-center mr-2 ">
                                     <i class="ti ti-files icon me-2"></i>
                                       <span>Related Vouchers:</span>
@@ -646,7 +655,7 @@
         <div class="accordion">
           <div class="accordion-item rounded-0">
             <h2 class="accordion-header" id="heading-multipleParent">
-              <button class="accordion-button " type="button" data-bs-toggle="collapse" data-bs-target="#accordion-multipleParent" aria-expanded="true">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#accordion-multipleParent" aria-expanded="true">
                 <h4 class="text-black fw-500 mb-0">Match Multiple Transactions</h4>
                 <div class="col-auto align-self-center ms-2">
                   <span class="form-help" data-bs-toggle="popover" data-bs-placement="top"
@@ -702,7 +711,7 @@
                         <div class="accordion p-0">
                           <div class="accordion-item border-0">
                             <h2 class="accordion-header pe-0" id="heading-multipleSection-relVouchers-{{ $transaction['code'] }}">
-                              <button class="accordion-button ps-2 p-0" type="button" data-bs-toggle="collapse" data-bs-target="#accordion-multipleSection-relVouchers-{{ $transaction['code'] }}" aria-expanded="true">
+                              <button class="accordion-button ps-2 p-0 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#accordion-multipleSection-relVouchers-{{ $transaction['code'] }}" aria-expanded="true">
                                 <div class="badge badge-pill bg-azure d-inline-flex align-items-center">
                                   <i class="ti ti-files icon me-2"></i>
                                     <span>Related Vouchers:</span>
@@ -756,7 +765,7 @@
                 @endforelse
                 {{-- Pagination Links --}}
                 <div class="mt-3">
-                  {{ $matchTransactions->links() }} {{-- This will render pagination controls --}}
+                  {{ $transactions->links() }} {{-- This will render pagination controls --}}
                 </div>
               </div>
             </div>
@@ -843,7 +852,7 @@
               <div class="accordion p-0">
                 <div class="accordion-item border-0">
                   <h2 class="accordion-header" id="heading-parReconSection-relVouchers-{{ $partialReconTransaction['code'] }}">
-                    <button class="accordion-button ps-2 pe-2 p-0" type="button" data-bs-toggle="collapse" data-bs-target="#accordion-parReconSection-relVouchers-{{ $partialReconTransaction['code'] }}" aria-expanded="true">
+                    <button class="accordion-button ps-2 pe-2 p-0 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#accordion-parReconSection-relVouchers-{{ $partialReconTransaction['code'] }}" aria-expanded="true">
                       <div class="badge badge-pill bg-azure d-inline-flex align-items-center">
                         <i class="ti ti-files icon me-2"></i>
                           <span>Related Vouchers:</span>
@@ -889,7 +898,7 @@
               <div class="accordion p-0">
                 <div class="accordion-item border-0">
                   <h2 class="accordion-header" id="heading-parReconSection-reconBank-{{ $partialReconTransaction['code'] }}">
-                    <button class="accordion-button px-2 p-0" type="button" data-bs-toggle="collapse" data-bs-target="#accordion-parReconSection-reconBank-{{ $partialReconTransaction['code'] }}" aria-expanded="true">
+                    <button class="accordion-button px-2 p-0 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#accordion-parReconSection-reconBank-{{ $partialReconTransaction['code'] }}" aria-expanded="true">
                       <div class="badge badge-pill bg-green d-inline-flex align-items-center mr-2">
                         <i class="ti ti-circle-check icon me-2"></i>
                           <span>Reconciled Bank Transactions:</span>
@@ -1017,6 +1026,7 @@
     </div>
   @endif
   {{-- UNRECON STATUS OR EDIT END --}}
+  </div>
 </div>
 
 @push('modals-push')

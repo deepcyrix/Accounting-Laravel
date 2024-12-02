@@ -91,13 +91,15 @@ class ProgressInvoiceController extends BaseInvoiceController
             ->where('id', $id)->firstOrFail();
         $this->authorize('force-delete', [ProgressBillingInvoicePolicy::class, $invoice]);
 
-        foreach ($invoice->invoiceItems as $item){
-            if($item->contractTerm){
-                $item->contractTerm->invoice_id = null;
-                $item->contractTerm->invoice_item_id = null;
-                $item->contractTerm->save();
-            }
-        }
+        // foreach ($invoice->invoiceItems as $item){
+        //     $item->load('contractTerm');
+        //     if($item->contractTerm){
+        //         $contractTerm = $item->contractTerm;
+        //         $contractTerm->invoice_id = null;
+        //         $contractTerm->invoice_item_id = null;
+        //         $contractTerm->save();
+        //     }
+        // }
         $invoice->forceDelete();
 
         return redirect()

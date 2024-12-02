@@ -1,0 +1,365 @@
+<?php
+
+namespace App\Http\Controllers\Reports;
+
+use App\Exports\Reports\ApAging\Detailed;
+use App\Exports\Reports\ApAging\PerVendor;
+use App\Http\Controllers\Controller;
+use App\Jobs\ProcessExport;
+use App\Models\Outflows\PaymentRequest;
+use App\Models\Vendor;
+use App\Policies\ApAgingReportPolicy;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+
+class ApAgingReportController extends Controller
+{
+    public function index()
+    {
+        $this->authorize('view-any', ApAgingReportPolicy::class);
+
+        return redirect()->route(userside().'.accounts-payable-aging-reports.detailedReport');
+    }
+
+    public function detailedReport(Request $request)
+    {
+        $this->authorize('view-any', ApAgingReportPolicy::class);
+
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Detailed Accounts Payable Aging Report for '.$organization->name],
+        ];
+
+        session()->forget('reportDate');
+        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+        session()->put('reportDate', $reportDate);
+        $reportDate = Carbon::parse($reportDate);
+
+        $search = $request->get('search', '');
+
+        $paymentRequests = PaymentRequest::organizationWide()
+            ->search($search)
+            ->with('payee')
+            ->where('request_date', '<=', $reportDate->copy())
+            ->sortable()
+            ->whereHas('statusFlags', function ($q) {
+                $q->whereIn('name', ['For Printing', 'Approved'])
+                    ->where('id', function ($q) {
+                        $q->selectRaw('MAX(id)')
+                            ->from('status_flags')
+                            ->whereColumn('flaggable_id', 'payment_requests.id')
+                            ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
+                    });
+            })
+            ->orderBy('req_payment_date')
+            ->paginate(50)
+            ;
+
+        $paymentRequestsRep = PaymentRequest::organizationWide()
+            ->search($search)
+            ->with([
+                'payee',
+                'checkVouchers',
+                'cashVouchers',
+                'pettyCashVouchers',
+                'telexVouchers',
+                'disbursementVouchers'
+            ])
+            ->where('request_date', '<=', $reportDate->copy())
+            ->sortable()
+            ->whereHas('statusFlags', function ($q) {
+                $q->whereIn('name', ['For Printing', 'Approved'])
+                    ->where('id', function ($q) {
+                        $q->selectRaw('MAX(id)')
+                            ->from('status_flags')
+                            ->whereColumn('flaggable_id', 'payment_requests.id')
+                            ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
+                    });
+            })
+            ->orderBy('request_date')
+            ->get()
+            ;
+        
+        $gross_amount = $paymentRequestsRep->sum('total_amt');
+        $unpaid_amount = $gross_amount - $paymentRequestsRep
+            ->flatMap(function ($paymentRequest) use($reportDate){
+                return $paymentRequest
+                    ->relatedVoucher()
+                    ->where('date', '<=', $reportDate->copy())
+                    ->pluck('pivot.amount');
+            })->sum();
+        $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
+
+        $oneDayAgo = $reportDate->copy()->subDays(1);
+        $thirtyDaysAgo = $reportDate->copy()->subDays(30);
+        $sixtyDaysAgo = $reportDate->copy()->subDays(60);
+        $ninetyDaysAgo = $reportDate->copy()->subDays(90);
+
+        $current = $paymentRequestsRep
+            ->where('request_date', '<=', $reportDate->copy())
+            ->where('req_payment_date', '>=', $reportDate->copy())
+            ->map(function ($item) use($reportDate) {
+                return $item->total_amt - $item->relatedVoucher()->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+            })
+            ->sum();
+        $less_thirty = $paymentRequestsRep
+            ->where('request_date', '<=', $reportDate->copy())
+            ->where('req_payment_date', '<=', $oneDayAgo)
+            ->where('req_payment_date', '>=', $thirtyDaysAgo)
+            ->map(function ($item) use($reportDate) {
+                $amount = $item->total_amt - $item->relatedVoucher()->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+
+                return $amount;
+            })
+            ->sum();
+        $thirty_sixty = $paymentRequestsRep
+            ->where('request_date', '<=', $reportDate->copy())
+            ->where('req_payment_date', '<', $thirtyDaysAgo)
+            ->where('req_payment_date', '>=', $sixtyDaysAgo)
+            ->map(function ($item) use($reportDate) {
+                $amount = $item->total_amt - $item->relatedVoucher()->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+
+                return $amount;
+            })
+            ->sum();
+        $sixty_ninety = $paymentRequestsRep
+            ->where('request_date', '<=', $reportDate->copy())
+            ->where('req_payment_date', '<', $sixtyDaysAgo)
+            ->where('req_payment_date', '>=', $ninetyDaysAgo)
+            ->map(function ($item) use($reportDate) {
+                $amount = $item->total_amt - $item->relatedVoucher()->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+
+                return $amount;
+            })
+            ->sum();
+        $more_ninety = $paymentRequestsRep
+            ->where('request_date', '<=', $reportDate->copy())
+            ->where('req_payment_date', '<', $ninetyDaysAgo)
+            ->map(function ($item) use($reportDate) {
+                $amount = $item->total_amt - $item->relatedVoucher()->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+
+                return $amount;
+            })
+            ->sum();
+
+        if ($request->ajax()) {
+            return view('reports.ap-aging-report.detailed.table', compact('invoices'));
+        }
+
+        return view('reports.ap-aging-report.detailed.index', compact(
+            'organization',
+            'breadcrumbs',
+            'paymentRequests',
+            'gross_amount',
+            'unpaid_amount',
+            'current',
+            'less_thirty',
+            'thirty_sixty',
+            'sixty_ninety',
+            'more_ninety',
+            'ninetyDaysAgo',
+            'reportDate',
+            // 'taxCred'
+        ));
+    }
+
+    public function perVendor(Request $request)
+    {
+        $this->authorize('view-any', ApAgingReportPolicy::class);
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Per Vendor Accounts Payable Aging Report for '.$organization->name],
+        ];
+
+        $search = $request->get('search', '');
+        session()->forget('reportDate');
+        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+        session()->put('reportDate', $reportDate);
+        $reportDate = Carbon::parse($reportDate);
+
+        $vendors = Vendor::organizationWide()
+            ->search($search)
+            ->with([
+                'paymentRequests' => function ($query) use ($reportDate){
+                    $query->organizationWide();
+                    $query->whereHas('statusFlags', function ($q) {
+                        $q->whereIn('name', ['For Printing', 'Approved'])
+                            ->where('id', function ($q) {
+                                $q->selectRaw('MAX(id)')
+                                    ->from('status_flags')
+                                    ->whereColumn('flaggable_id', 'payment_requests.id')
+                                    ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
+                            });
+                    });
+                    $query->where('request_date', '<=', $reportDate->copy());
+                    $query->orderBy('req_payment_date');
+                },
+            ])
+            ->whereHas('paymentRequests', function ($query) use ($reportDate) {
+                $query->organizationWide();
+                $query->whereHas('statusFlags', function ($q) {
+                    $q->whereIn('name', ['For Printing', 'Approved'])
+                        ->where('id', function ($q) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', 'payment_requests.id')
+                                ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
+                        });
+                });
+                $query->where('request_date', '<=', $reportDate->copy());
+                $query->orderBy('req_payment_date');
+            })
+            ->paginate(25)
+            ;
+
+        $paymentRequestsRep = PaymentRequest::organizationWide()
+            ->search($search)
+            ->with([
+                'payee',
+                'checkVouchers',
+                'cashVouchers',
+                'pettyCashVouchers',
+                'telexVouchers',
+                'disbursementVouchers'
+            ])
+            ->where('request_date', '<=', $reportDate->copy())
+            ->sortable()
+            ->whereHas('statusFlags', function ($q) {
+                $q->whereIn('name', ['For Printing', 'Approved'])
+                    ->where('id', function ($q) {
+                        $q->selectRaw('MAX(id)')
+                            ->from('status_flags')
+                            ->whereColumn('flaggable_id', 'payment_requests.id')
+                            ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
+                    });
+            })
+            ->orderBy('request_date')
+            ->get()
+            ;
+
+        $gross_amount = $paymentRequestsRep->sum('total_amt');
+        $unpaid_amount = $gross_amount - $paymentRequestsRep
+            ->flatMap(function ($paymentRequest) use($reportDate){
+                return $paymentRequest
+                    ->relatedVoucher()
+                    ->where('date', '<=', $reportDate->copy())
+                    ->pluck('pivot.amount');
+            })->sum();
+        $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
+
+        $oneDayAgo = $reportDate->copy()->subDays(1);
+        $thirtyDaysAgo = $reportDate->copy()->subDays(30);
+        $sixtyDaysAgo = $reportDate->copy()->subDays(60);
+        $ninetyDaysAgo = $reportDate->copy()->subDays(90);
+
+        $current = $paymentRequestsRep
+            ->where('request_date', '<=', $reportDate->copy())
+            ->where('req_payment_date', '>=', $reportDate->copy())
+            ->map(function ($item) use($reportDate) {
+                return $item->total_amt - $item->relatedVoucher()->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+            })
+            ->sum();
+        $less_thirty = $paymentRequestsRep
+            ->where('request_date', '<=', $reportDate->copy())
+            ->where('req_payment_date', '<=', $oneDayAgo)
+            ->where('req_payment_date', '>=', $thirtyDaysAgo)
+            ->map(function ($item) use($reportDate) {
+                $amount = $item->total_amt - $item->relatedVoucher()->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+
+                return $amount;
+            })
+            ->sum();
+        $thirty_sixty = $paymentRequestsRep
+            ->where('request_date', '<=', $reportDate->copy())
+            ->where('req_payment_date', '<', $thirtyDaysAgo)
+            ->where('req_payment_date', '>=', $sixtyDaysAgo)
+            ->map(function ($item) use($reportDate) {
+                $amount = $item->total_amt - $item->relatedVoucher()->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+
+                return $amount;
+            })
+            ->sum();
+        $sixty_ninety = $paymentRequestsRep
+            ->where('request_date', '<=', $reportDate->copy())
+            ->where('req_payment_date', '<', $sixtyDaysAgo)
+            ->where('req_payment_date', '>=', $ninetyDaysAgo)
+            ->map(function ($item) use($reportDate) {
+                $amount = $item->total_amt - $item->relatedVoucher()->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+
+                return $amount;
+            })
+            ->sum();
+        $more_ninety = $paymentRequestsRep
+            ->where('request_date', '<=', $reportDate->copy())
+            ->where('req_payment_date', '<', $ninetyDaysAgo)
+            ->map(function ($item) use($reportDate) {
+                $amount = $item->total_amt - $item->relatedVoucher()->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+
+                return $amount;
+            })
+            ->sum();
+
+        $grand_total = $paymentRequestsRep
+            ->where('request_date', '<=', $reportDate->copy())
+            ->map(function ($item) use($reportDate) {
+                $amount = $item->total_amt - $item->relatedVoucher()->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+
+                return $amount;
+            })->sum();
+        $grand_total = $grand_total > 0 ? max($grand_total, 1) : 0;
+
+        return view('reports.ap-aging-report.per-vendor.index', compact(
+            'organization',
+            'breadcrumbs',
+            'vendors',
+            'gross_amount',
+            'unpaid_amount',
+            'current',
+            'less_thirty',
+            'thirty_sixty',
+            'sixty_ninety',
+            'more_ninety',
+            'ninetyDaysAgo',
+            'reportDate',
+            'grand_total'
+        ));
+    }
+
+    public function exportDetailed(Request $request)
+    {
+        $request->validate([
+            'file_name' => 'required|string|max:255', // Define the validation rule
+        ]);
+        $organization = auser()->organization;
+        $user = auser();
+        $reportDate = session()->get('reportDate');
+
+        ProcessExport::dispatch(new Detailed($organization->id, $reportDate), $request->file_name, $user, 'local_public')
+            ->onConnection('redis')
+            ->onQueue('export');
+
+        return redirect()->route('portal.accounts-payable-aging-reports.detailedReport')
+            ->withInfo('Your Export has begun and will processed in background.');
+    }
+
+    public function exportPerVendor(Request $request)
+    {
+        $request->validate([
+            'file_name' => 'required|string|max:255', // Define the validation rule
+        ]);
+        $organization = auser()->organization;
+        $user = auser();
+        $reportDate = session()->get('reportDate');
+
+        ProcessExport::dispatch(new PerVendor($organization->id, $reportDate), $request->file_name, $user, 'local_public')
+            ->onConnection('redis')
+            ->onQueue('export');
+
+        return redirect()->route('portal.accounts-payable-aging-reports.perVendor')
+            ->withInfo('Your Export has begun and will processed in background.');
+    }
+}

@@ -278,6 +278,24 @@ class BankTransaction extends Model
                     ->withTimestamps();
     }
 
+    public function allRelatedEntries()
+    {
+        return collect()
+            ->merge($this->paymentRequests)
+            ->merge($this->budgetAllocations)
+            ->merge($this->invoices)
+            ->merge($this->otherInflows)
+            ->merge($this->cashVouchers)
+            ->merge($this->checkVouchers)
+            ->merge($this->telexVouchers)
+            ->merge($this->disbursementVouchers)
+            ->reject(function($transaction){
+                if ($transaction->paymentRequests?->count() > 0) {
+                    return true;
+                }
+            });
+    }
+
     // MORPH RELATIONSHIPS END
 
     public function scopeTodate($query, $date)

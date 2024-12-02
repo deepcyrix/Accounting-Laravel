@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Reports\AgingReportController;
+use App\Http\Controllers\Reports\ApAgingReportController;
 use App\Http\Controllers\Reports\ArcReportController;
 use App\Http\Controllers\Reports\CashflowSummaryController;
 use App\Http\Controllers\Reports\CashPositionController;
@@ -60,6 +61,17 @@ Route::group([
             Route::post('/export/per-customer', 'exportPerCustomer')->name('export-per-customer');
         });
     Route::resource('/aging-reports', AgingReportController::class)->only(['index']);
+
+    Route::controller(ApAgingReportController::class)
+        ->prefix('accounts-payable-aging-reports')
+        ->name('accounts-payable-aging-reports.')
+        ->group(function () {
+            Route::get('detailed-report', 'detailedReport')->name('detailedReport');
+            Route::get('per-vendor', 'perVendor')->name('perVendor');
+            Route::post('/export/detailed', 'exportDetailed')->name('export-detailed');
+            Route::post('/export/per-vendor', 'exportPerVendor')->name('export-per-vendor');
+        });
+    Route::resource('/accounts-payable-aging-reports', ApAgingReportController::class)->only(['index']);
 
     Route::get('/overpayments', [OverpaymentController::class, 'index'])->name('overpayments.index');
 });
