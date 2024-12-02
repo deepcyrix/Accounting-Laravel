@@ -92,9 +92,9 @@
               <div class="row mt-4">
                 <div class="col-3">
                 </div>
-                <div class="col-6 text-center">
-                  <h1 style="font-weight:800">ATTACHMENTS</h1>
-                </div>
+                <section id="doc-title" class="text-center">
+                  <h1>ATTACHMENTS</h1>
+                </section>
                 <div class="col-3">
                 </div>
               </div>

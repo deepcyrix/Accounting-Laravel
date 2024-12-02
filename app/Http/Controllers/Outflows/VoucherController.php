@@ -44,7 +44,7 @@ class VoucherController extends BaseVoucherController
 
         return response($data['pdfContent'], 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "inline; filename=Voucher-{$data['voucher']->code}.pdf",
+            'Content-Disposition' => "inline; filename=Disbursement_Voucher-{$data['voucher']->code}.pdf",
         ]);
     }
 
@@ -54,7 +54,7 @@ class VoucherController extends BaseVoucherController
 
         return response($data['pdfContent'], 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "attachment; filename=Voucher-{$data['voucher']->code}.pdf",
+            'Content-Disposition' => "attachment; filename=Disbursement_Voucher-{$data['voucher']->code}.pdf",
         ]);
     }
 }

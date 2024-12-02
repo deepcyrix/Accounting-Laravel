@@ -26,7 +26,7 @@
                     <strong>{{ $voucher->code }}</strong>
                   </div>
                 </div>
-                <div class="form-group mb-3 row">
+                <div class="form-group mb-3 row text-nowrap">
                   <label class="form-label col col-2">Date: </label>
                   <div class="col">
                     <strong>{{ date('M d, Y', strtotime($voucher->date)) }}</strong>

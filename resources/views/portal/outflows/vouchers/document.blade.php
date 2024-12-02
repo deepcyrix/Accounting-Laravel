@@ -2,33 +2,39 @@
         <div class="card card-lg">
           <div class="card-body scroll  p-3" id="form-printable">
             @include('_partials.displays.org-info', ['organization' => $organization])
-            <div class="row d-flex justify-content-end">
-              <div class="col-lg-4 col-md-4 col-sm-12 col-4">
-                <h1>Disbursement Voucher</h1>
-              </div>
-            </div>
-            <div class="row d-flex justify-content-between mb-3">
-              <div class="col-lg-4 col-md-4 col-sm-12 col-4 d-flex flex-row">
-                <div class="d-flex">
-                  <div class="d-flex flex-column">
-                    <label class="form-label">Paid to:</label>
-                    <label class="form-label">Address:</label>
-                  </div>
-                  <div class="d-flex flex-column ms-2">
-                    <label class="form-label"><strong>{{ strtoupper($voucher->payee?->entry) }}</strong></label>
-                    <label for="" class="form-label"><strong>{{ $voucher->address }}</strong></label>
+            <div class="row">
+              <div class="col-8 my-auto">
+                <div class="form-group {{-- my-auto --}}">
+                  <div class="row mb-2">
+                    <div class="d-flex">
+                      <label class="form-label ms-2 me-3">Paid To:</label>
+                      <div class="col">
+                        <strong>{{ $voucher->payee?->entry }}</strong>
+                      </div>
+                    </div>
+                    <div class="d-flex">
+                      <label class="form-label ms-2 me-3">Address:</label>
+                      <div class="col">
+                        <label class="form-label">
+                          {{ $voucher->payee?->primaryAddress()?->entry_display }}
+                        </label>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
-              <div class="col-lg-4 col-md-4 col-sm-12 col-4">
-                <div class="d-flex">
-                  <div class="d-flex flex-column">
-                    <label class="form-label">No.</label>
-                    <label class="form-label">Date: </label>
+              <div class="col-4">
+                <h1>DISBURSEMENT VOUCHER</h1>
+                <div class="form-group row">
+                  <label class="form-label col-2">No.:</label>
+                  <div class="col">
+                    <strong>{{ $voucher->code }}</strong>
                   </div>
-                  <div class="d-flex flex-column ms-2">
-                    <label class="form-label"><strong>{{ $voucher->code }}</strong></label>
-                    <label class="form-label"><strong>{{ date('M d, Y', strtotime($voucher->date)) }}</strong></label>
+                </div>
+                <div class="form-group mb-3 row text-nowrap">
+                  <label class="form-label col col-2">Date: </label>
+                  <div class="col">
+                    <strong>{{ date('M d, Y', strtotime($voucher->date)) }}</strong>
                   </div>
                 </div>
               </div>
