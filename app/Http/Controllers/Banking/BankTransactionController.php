@@ -907,7 +907,7 @@ class BankTransactionController extends Controller
         $bank_account_id = session('bank_account_id');
         $xyear = session('xyear');
 
-        ProcessExport::dispatch(new BankTransactionExport($bank_account_id, $organization->id, $xyear), $request->file_name, auth()->user(), 'local_public')
+        ProcessExport::dispatch(new BankTransactionExport($bank_account_id, $organization->id, $xyear), $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Controller;
 use App\Models\Banking\BankTransaction;
+use App\Models\Banking\BankAccount;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\CollectionHistory;
 use App\Models\Inflows\OtherInflow;
@@ -58,7 +59,13 @@ class CashflowSummaryController extends Controller
             
 
             $invoicesQuery = Invoice::organizationWide()
-                ->with(['histories'])
+                ->with([
+                    'histories',
+                    'bankTransactions'
+                ])
+                ->whereHas('bankTransactions', function ($query) {
+                    $query->where('recon_status', 'reconciled');
+                })
                 ->where(function ($query) use ($validRanges) {
                     $query->whereHas('histories', function ($query) use ($validRanges) {
                         foreach ($validRanges as $rng) {
@@ -71,13 +78,19 @@ class CashflowSummaryController extends Controller
                 ->get();
 
             $otherInflowsQuery = OtherInflow::organizationWide()
+                ->with([
+                    'bankTransactions'
+                ])
                 ->whereNotNull('received_date')
-                ->where( function ($query) use ($validRanges) {
-                    // $query->whereIn('received_date', $validRanges);
-                    foreach ($validRanges as $rng) {
-                        $query->orWhereBetween('received_date', [$rng['start_date'], $rng['end_date']]);
-                    }
+                ->whereHas('bankTransactions', function ($query) {
+                    $query->where('recon_status', 'reconciled');
                 })
+                // ->where( function ($query) use ($validRanges) {
+                //     // $query->whereIn('received_date', $validRanges);
+                //     foreach ($validRanges as $rng) {
+                //         $query->orWhereBetween('received_date', [$rng['start_date'], $rng['end_date']]);
+                //     }
+                // })
                 ->get();
 
             $preloadPaymentRequests = PaymentRequest::organizationWide()
@@ -86,10 +99,14 @@ class CashflowSummaryController extends Controller
                     'cashVouchers',
                     'pettyCashVouchers',
                     'telexVouchers',
-                    'disbursementVouchers'
+                    'disbursementVouchers',
+                    'bankTransactions',
                 ])
+                ->whereHas('bankTransactions', function ($query) {
+                    $query->where('recon_status', 'reconciled');
+                })
                 ->whereHas('statusFlags', function ($q) {
-                    $q->whereIn('name', ['Closed'])
+                    $q->whereIn('name', ['Approved','Closed'])
                         ->where('id', function ($q) {
                             $q->selectRaw('MAX(id)')
                                 ->from('status_flags')
@@ -99,65 +116,81 @@ class CashflowSummaryController extends Controller
                 })
                 ->get();
             // Preload BankTransaction data for the date ranges
-            $bankTransactions = BankTransaction::organizationWide()
+            $bankTransactionsVat = BankTransaction::organizationWide()
                 ->where( function ($query) use ($validRanges) {
                     foreach ($validRanges as $range) {
                         $query->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
                     }
                 })
+                ->where('recon_status', 'reconciled')
                 ->where('vat_output', '>', 0)
                 ->get()
                 ->groupBy(function ($transaction) {
                     return Carbon::parse($transaction->date)->format('Y-m-d');
                 });
 
+            $startOfRanges = [];
             $endOfRanges = [];
             $actual_invoice_collection = [];
             $sumActualInflows = [];
             $vatReserves = collect();
             foreach ($validRanges as $range) {
+                $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay();
+                $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay();
                 $paymentRequests = collect();
                 array_push($endOfRanges, $range['end_date']);
+                array_push($startOfRanges, $range['start_date']);
 
                 $invoicesForRange = $invoicesQuery->filter(function ($invoice) use ($range) {
-                    return $invoice->histories->contains(function ($history) use ($range) {
-                        return Carbon::parse($history->date)->between($range['start_date'], $range['end_date']);
+                    // return $invoice->histories->contains(function ($history) use ($range) {
+                    //     return Carbon::parse($history->date)->between($range['start_date'], $range['end_date']);
+                    // });
+                    return $invoice->bankTransactions->contains(function ($transaction) use ($range) {
+                        return Carbon::parse($transaction->date)->between($range['start_date'], $range['end_date']);
                     });
                 });
                 $invoices = $invoicesForRange;
-                $actual_invoice_collection[$range['end_date']] = $invoices->flatMap(function ($invoice) use ($range){
+                $actual_invoice_collection[$range['end_date']] = $invoices->flatMap(function ($invoice) use ($range, $timeStampStart, $timeStampEnd){
                     return $invoice
-                        ->histories
-                        ->whereBetween('date', [$range['start_date'], $range['end_date']])
-                        ->pluck('pivot.amount');
+                        ->bankTransactions
+                        ->whereBetween('date', [$timeStampStart, $timeStampEnd])
+                        ->pluck('pivot.allocated_amount');
                 })->sum();
 
-                $otherInflowsForRange = $otherInflowsQuery->filter(function ($inflow) use ($range) {
-                    return Carbon::parse($inflow->received_date)
-                        ->between($range['start_date'], $range['end_date']);
+                $otherInflowsForRange = $otherInflowsQuery->filter(function ($inflow) use ($range, $timeStampStart, $timeStampEnd) {
+                    return $inflow->bankTransactions->contains(function ($transaction) use ($range, $timeStampStart, $timeStampEnd) {
+                        return Carbon::parse($transaction->date)
+                            ->between($timeStampStart, $timeStampEnd);
+                    });
                 });
                 $otherInflows = $otherInflowsForRange;
-                $actual_other_inflows[$range['end_date']] = $otherInflows->sum('total_expected_amt');
+                $actual_other_inflows[$range['end_date']] = $otherInflows->flatMap(function ($inflow) use ($range, $timeStampStart, $timeStampEnd){
+                        return $inflow
+                            ->bankTransactions
+                            ->whereBetween('date', [$timeStampStart, $timeStampEnd])
+                            ->pluck('pivot.allocated_amount');
+                    })
+                    ->sum();
 
                 $sumActualInflows[$range['end_date']] = $actual_invoice_collection[$range['end_date']] + $actual_other_inflows[$range['end_date']];
 
                 $paymentRequestsForRange = collect([]);
                 foreach ($preloadPaymentRequests as $paymentRequest) {
-                    $vouchers = $paymentRequest->relatedVoucher();
-                    if ($vouchers->count() > 0) {
-                        foreach ($vouchers as $voucher) {
-                            $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay();
-                            $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay();
-                            if ($voucher->approved_date->between($timeStampStart, $timeStampEnd)) {
-                                $paymentRequestsForRange->push($voucher);
+                    $transactions = $paymentRequest->bankTransactions;
+
+                    if ($transactions->count() > 0) {
+                        foreach ($transactions as $transaction) {
+                            if ($transaction->date->between($timeStampStart, $timeStampEnd)) {
+                                $paymentRequestsForRange->push($transaction);
                             }
                         }
                     }
                 }
-                $paymentRequests = $paymentRequests->merge($paymentRequestsForRange);
-                $disbursements[$range['end_date']] = $paymentRequests->sum('total_amt');
 
-                $vatReservesForRange = $bankTransactions
+                $paymentRequests = $paymentRequests->merge($paymentRequestsForRange);
+                $disbursements[$range['end_date']] = $paymentRequests->sum('pivot.allocated_amount');
+
+                $vatReservesForRange = $bankTransactionsVat
                     ->filter(function ($transactions) use ($range) {
                         return $transactions->contains(function ($transaction) use ($range) {
                             return $transaction->date->between($range['start_date'], $range['end_date']);
@@ -173,18 +206,47 @@ class CashflowSummaryController extends Controller
             }
             $dateRanges = $endOfRanges;
 
-            foreach ($dateRanges as $date) {
-                $maxBalance = BankTransaction::organizationWide()
-                    ->whereDate('date', $date)
-                    ->where(function ($query) use ($validRanges) {
-                        foreach ($validRanges as $range) {
-                            $query->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
-                        }
-                    })
-                    ->max('balance');
+            foreach ($validRanges as $date) {
+                $maxBalance = 0;
+                $bankAccounts = BankAccount::organizationWide()
+                    ->active()
+                    ->with([
+                        'transactions',
+                    ])
+                    ->whereHas('transactions')
+                    ->latest()
+                    ->get()
+                    ;
+
+                foreach ($bankAccounts as $bankAccount) {
+                    $previousBalance = $bankAccount->transactions()
+                        ->select('balance','date')
+                        ->whereDate('date', '<', $date['start_date'])
+                        ->where(function ($query) use ($validRanges, $date) {
+                            // foreach ($validRanges as $range) {
+                                // $query->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                            // }
+                            $query->where('date', '<', $date['start_date'])
+                                ->orWhere(function ($subQuery) use ($date) {
+                                    $subQuery->where('date', $date['start_date']);
+                                });
+                        })
+                        ->where('recon_status', 'reconciled')
+                        ->orderBy('date', 'desc')
+                        ->orderBy('level', 'desc')
+                        ->value('balance')
+                        // ->get()
+                        ;
+
+                    if ($previousBalance == null) {
+                        $previousBalance = $bankAccount->opening_balance;
+                    }
+                    $maxBalance += $previousBalance;
+                }
+                
             
-                $beginnings[$date] = $maxBalance;
-                $endings[$date] = $beginnings[$date] + ($net_cash_flow[$date] ?? 0); // Ensure $net_cash_flow[$date] is defined
+                $beginnings[$date['end_date']] = $maxBalance;
+                $endings[$date['end_date']] = $beginnings[$date['end_date']] + ($net_cash_flow[$date['end_date']] ?? 0); // Ensure $net_cash_flow[$date] is defined
             }
 
             return view('reports.cashflow-summary.index', 
@@ -234,6 +296,9 @@ class CashflowSummaryController extends Controller
                 'invoices',
                 'otherInflows',
                 'paymentRequests',
+                'invoices.bankTransactions',
+                'otherInflows.bankTransactions',
+                'paymentRequests.bankTransactions',
             ])
             ->get();
         $preloadPaymentRequests = PaymentRequest::
@@ -244,8 +309,12 @@ class CashflowSummaryController extends Controller
                 'cashVouchers',
                 'pettyCashVouchers',
                 'telexVouchers',
-                'disbursementVouchers'
+                'disbursementVouchers',
+                'bankTransactions'
             ])
+            ->whereHas('bankTransactions', function ($query){
+                $query->where('recon_status', 'reconciled');
+            })
             ->whereHas('statusFlags', function ($q) {
                 $q->whereIn('name', ['Closed'])
                     ->where('id', function ($q) {
@@ -258,7 +327,28 @@ class CashflowSummaryController extends Controller
             ->whereBetween('request_date', [$startDate, $endDate])
             ->get()
             ;
+
+        $invoicesQuery = Invoice::organizationWide()
+            ->with([
+                'histories',
+                'bankTransactions'
+            ])
+            ->whereHas('project')
+            ->whereHas('bankTransactions', function ($query) {
+                $query->where('recon_status', 'reconciled');
+            })
+            ->get();
         
+        $otherInflowsQuery = OtherInflow::organizationWide()
+            ->with([
+                'bankTransactions'
+            ])
+            ->whereHas('project')
+            ->whereNotNull('received_date')
+            ->whereHas('bankTransactions', function ($query) {
+                $query->where('recon_status', 'reconciled');
+            })
+            ->get();
 
         $actual_invoice_collections = [];
         $actual_other_inflows = [];
@@ -271,25 +361,51 @@ class CashflowSummaryController extends Controller
             $paymentRequests = collect([]);
 
             foreach ($projectPaymentRequests as $key => $paymentRequest) {
-                $vouchers = $paymentRequest->relatedVoucher();
+                // $vouchers = $paymentRequest->relatedVoucher();
+                $transactions = $paymentRequest->bankTransactions;
 
-                if ($vouchers->count() > 0) {
-                    foreach ($vouchers as $voucher) {
-                        if (in_array($voucher->approved_date->format('Y-m-d'), $dateRanges)) {
-                            $paymentRequests->push($voucher);
+                if ($transactions->count() > 0) {
+                    foreach ($transactions as $transaction) {
+                        if ($transaction->date->between($startDate, $endDate)) {
+                            $paymentRequests->push($transaction);
                         }
                     }
                 }
             }
 
-            $actual_invoice_collections[$project->id] = $project->invoices->flatMap(function ($invoice) use ($startDate, $endDate) {
-                return $invoice->histories
-                    // ->whereBetween('date', [$startDate, $endDate])
-                    ->pluck('amount');
-            })->sum();
-            $actual_other_inflows[$project->id] = $project->otherInflows->sum('total_expected_amt');
+            $projectInvoices = $invoicesQuery->where('project_id', $project->id);
+            $invoices = collect([]);
+            foreach ($projectInvoices as $key => $invoice) {
+                $transactions = $invoice->bankTransactions;
+
+                if ($transactions->count() > 0) {
+                    foreach ($transactions as $transaction) {
+                        if ($transaction->date->between($startDate, $endDate)) {
+                            $invoices->push($transaction);
+                        }
+                    }
+                }
+            }
+
+            $projectOtherInflows = $otherInflowsQuery->where('project_id', $project->id);
+            $otherInflows = collect([]);
+            foreach ($projectOtherInflows as $key => $otherInflow) {
+                $transactions = $otherInflow->bankTransactions;
+
+                if ($transactions->count() > 0) {
+                    foreach ($transactions as $transaction) {
+                        if ($transaction->date->between($startDate, $endDate)) {
+                            $otherInflows->push($transaction);
+                        }
+                    }
+                }
+            }
+
+            // $actual_other_inflows[$project->id] = $project->otherInflows->sum('total_expected_amt');
+            $actual_invoice_collections[$project->id] = $invoices->sum('pivot.allocated_amount');
+            $actual_other_inflows[$project->id] = $otherInflows->sum('pivot.allocated_amount');
             $actual_cash_inflows[$project->id] = $actual_invoice_collections[$project->id] + $actual_other_inflows[$project->id];
-            $actual_disbursements[$project->id] = $paymentRequests->sum('total_amt');
+            $actual_disbursements[$project->id] = $paymentRequests->sum('pivot.allocated_amount');
             $net_cash_flow[$project->id] = $actual_cash_inflows[$project->id] - $actual_disbursements[$project->id];
         }
 
@@ -378,8 +494,12 @@ class CashflowSummaryController extends Controller
                     'cashVouchers',
                     'pettyCashVouchers',
                     'telexVouchers',
-                    'disbursementVouchers'
+                    'disbursementVouchers',
+                    'bankTransactions',
                 ])
+                ->whereHas('bankTransactions', function($query) {
+                    $query->where('recon_status', 'reconciled');
+                })
                 ->whereHas('statusFlags', function ($q) {
                     $q->whereIn('name', ['Closed'])
                         ->where('id', function ($q) {
@@ -392,7 +512,10 @@ class CashflowSummaryController extends Controller
                 ->get();
         // Preload invoices with histories
         $preloadInvoices = $project->invoices()
-            ->with(['histories', 'customer'])
+            ->with(['histories', 'customer','bankTransactions'])
+            ->whereHas('bankTransactions', function($query) {
+                $query->where('recon_status', 'reconciled');
+            })
             ->whereHas('histories', function ($query) use ($validRanges) {
                 foreach ($validRanges as $range) {
                     $query->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
@@ -402,10 +525,9 @@ class CashflowSummaryController extends Controller
         // Preload other inflows
         $preloadOtherInflows = $project->otherInflows()
             ->whereNotNull('received_date')
-            ->where(function ($query) use ($validRanges) {
-                foreach ($validRanges as $range) {
-                    $query->orWhereBetween('received_date', [$range['start_date'], $range['end_date']]);
-                }
+            ->with('bankTransactions')
+            ->whereHas('bankTransactions', function($query) {
+                $query->where('recon_status','reconciled');
             })
             ->get();
 
@@ -422,64 +544,101 @@ class CashflowSummaryController extends Controller
             array_push($endOfRanges, $range['end_date']);
 
             $invoicesForRange = $preloadInvoices
-                ->filter(function ($invoice) use ($range) {
-                    return $invoice->histories->contains(function ($history) use ($range) {
-                        return Carbon::parse($history->date)->between($range['start_date'], $range['end_date']);
+                ->filter(function ($invoice) use ($range, $timeStampStart, $timeStampEnd) {
+                    return $invoice
+                        // ->histories
+                        ->bankTransactions
+                        ->contains(function ($transaction) use ($range, $timeStampStart, $timeStampEnd) {
+                            return Carbon::parse($transaction->date)->between($timeStampStart, $timeStampEnd);
+                        });
+                });
+                
+            $filteredInvoices = $invoicesForRange->map(function ($invoice) use ($range, $timeStampStart, $timeStampEnd) {
+                $filteredBankTransactions = $invoice
+                    ->bankTransactions
+                    ->filter(function ($transaction) use ($range, $timeStampStart, $timeStampEnd) {
+                        return Carbon::parse($transaction->date)->between($timeStampStart, $timeStampEnd);
                     });
-                });
-            $filteredInvoices = $invoicesForRange->map(function ($invoice) use ($range) {
-                $filteredHistories = $invoice->histories->filter(function ($history) use ($range) {
-                    return Carbon::parse($history->date)->between($range['start_date'], $range['end_date']);
-                });
                 return [
                     'customer' => $invoice->customer?->entry,
                     'category' => $invoice->category,
                     'code' => $invoice->code,
                     'description' => $invoice->invoiceItems()->first()?->description,
-                    'histories' => $filteredHistories->map(function ($history) {
+                    'transactions' => $filteredBankTransactions->map(function ($history) {
                         return [
                             'date' => $history->date,
-                            'amount' => $history->pivot->amount,
+                            'amount' => $history->pivot->allocated_amount,
                         ];
                     }),
                 ];
             });
             $invoices = $invoices->merge($filteredInvoices);
             $actual_invoices = $invoicesForRange;
-            $actual_invoice_collections[$range['end_date']] = $actual_invoices->sum(function ($invoice) use ($range) {
-                return $invoice->histories
-                    ->whereBetween('date', [$range['start_date'], $range['end_date']])
-                    ->sum('pivot.amount');
+            $actual_invoice_collections[$range['end_date']] = $actual_invoices->sum(function ($invoice) use ($range, $timeStampStart, $timeStampEnd) {
+                return $invoice
+                    ->bankTransactions
+                    ->whereBetween('date', [$timeStampStart, $timeStampEnd])
+                    ->sum('pivot.allocated_amount');
             });
 
 
-            $otherInflowsForRange = $preloadOtherInflows->filter(function ($inflow) use ($range) {
-                return Carbon::parse($inflow->received_date)
-                    ->between($range['start_date'], $range['end_date']);
-            });
+            $otherInflowsForRange = $preloadOtherInflows
+                ->filter(function ($inflow) use ($range, $timeStampStart, $timeStampEnd) {
+                    // return Carbon::parse($inflow->received_date)
+                    //     ->between($range['start_date'], $range['end_date']);
+                    return $inflow->bankTransactions->contains(function ($transaction) use ($range, $timeStampStart, $timeStampEnd) {
+                        return Carbon::parse($transaction->date)
+                            ->between($timeStampStart, $timeStampEnd);
+                    });
+                });
             $otherInflows = $otherInflowsForRange;
-            $actual_other_inflows[$range['end_date']] = $otherInflows->sum('total_expected_amt');
+            $actual_other_inflows[$range['end_date']] = $otherInflows->flatMap(function ($inflow) use ($range, $timeStampStart, $timeStampEnd){
+                return $inflow
+                    ->bankTransactions
+                    ->whereBetween('date', [$timeStampStart, $timeStampEnd])
+                    ->pluck('pivot.allocated_amount');
+            })
+            ->sum();
+            // $actual_other_inflows[$range['end_date']] = $otherInflows->sum('total_expected_amt');
 
             $sumActualInflows[$range['end_date']] = $actual_invoice_collections[$range['end_date']] + $actual_other_inflows[$range['end_date']];
 
-            $paymentRequestsForRange = collect([]);
-            $filteredPaymentRequests = collect([]);
-            foreach ($preloadPaymentRequests as $paymentRequest) {
-                $vouchers = $paymentRequest->relatedVoucher();
-                if ($vouchers->count() > 0) {
-                    foreach ($vouchers as $voucher) {
-                        $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay();
-                        $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay();
-                        if ($voucher->approved_date->between($timeStampStart, $timeStampEnd)) {
-                            $paymentRequestsForRange->push($voucher);
-                            $filteredPaymentRequests->push($voucher);
-                        }
-                    }
-                }
-            }
+            $paymentRequestsForRange = $preloadPaymentRequests
+                ->filter(function ($paymentRequest) use ($range, $timeStampStart, $timeStampEnd) {
+                    return $paymentRequest
+                        ->bankTransactions
+                        ->contains(function ($transaction) use ($range, $timeStampStart, $timeStampEnd) {
+                            return Carbon::parse($transaction->date)->between($timeStampStart, $timeStampEnd);
+                        });
+                });
+
+            $filteredPaymentRequests = $paymentRequestsForRange->map(function ($paymentRequest) use ($range, $timeStampStart, $timeStampEnd) {
+                $filteredBankTransactions = $paymentRequest
+                    ->bankTransactions
+                    ->filter(function ($transaction) use ($range, $timeStampStart, $timeStampEnd) {
+                        return Carbon::parse($transaction->date)->between($timeStampStart, $timeStampEnd);
+                    });
+                return [
+                    'payee' => $paymentRequest->payee?->entry,
+                    'code' => $paymentRequest->code,
+                    'description' => $paymentRequest->purpose,
+                    'transactions' => $filteredBankTransactions->map(function ($history) {
+                        return [
+                            'date' => $history->date,
+                            'amount' => $history->pivot->allocated_amount,
+                        ];
+                    }),
+                ];
+            });
+
             $paymentRequests = $paymentRequests->merge($filteredPaymentRequests);
             $actualPaymentRequests = $paymentRequestsForRange;
-            $disbursements[$range['end_date']] = $actualPaymentRequests->sum('total_amt');
+            $disbursements[$range['end_date']] = $actualPaymentRequests->sum(function ($paymentRequest) use ($range, $timeStampStart, $timeStampEnd) {
+                return $paymentRequest
+                    ->bankTransactions
+                    ->whereBetween('date', [$timeStampStart, $timeStampEnd])
+                    ->sum('pivot.allocated_amount');
+            });
 
             $net_cash_flow[$range['end_date']] =
                     ($sumActualInflows[$range['end_date']] - $disbursements[$range['end_date']]);
@@ -501,6 +660,7 @@ class CashflowSummaryController extends Controller
             'paymentRequests',
             'actual_invoice_collections',
             'actual_other_inflows',
+            'disbursements',
             'sumActualInflows',
             'disbursements',
             'net_cash_flow',

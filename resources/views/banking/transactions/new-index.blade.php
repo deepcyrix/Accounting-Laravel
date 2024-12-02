@@ -45,6 +45,7 @@
 @section('header-actions')
   <div class="col-auto ms-auto mb-0">
     <div class="btn-list">
+      <a data-bs-toggle="modal" data-bs-target="#entity-export" class="btn btn-outline-primary mx-1">Export</a>
       <a data-bs-toggle="modal" data-bs-target="#entity-import" class="btn btn-outline-primary mx-1">Import</a>
       <div class="dropdown mx-1">
         <button class="btn btn-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
@@ -336,6 +337,19 @@
     </div>
   </div>
 {{-- Import Modal End --}}
+
+{{-- Export Modal Start --}}
+  <div class="modal modal-blur fade" id="entity-export" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-md" role="document">
+      <form id="batch-import-form" action="{{ route(userside(). '.bank-transactions.export') }}" method="POST" enctype="multipart/form-data">
+      @csrf
+        <div class="modal-content">
+          @livewire('b-t-export')
+        </div>
+      </form>
+    </div>
+  </div>
+{{-- Export Modal End --}}
 
 {{-- Manual Entry Modal Start  --}}
   @livewire('banking.transaction-form', [$bankAcct])

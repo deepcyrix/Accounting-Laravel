@@ -199,10 +199,16 @@ class BaseInvoiceController extends Controller
 
         if ($this->kbModulePlural == 'progress-billing-invoices') {
             $invoices = Invoice::categoryWide('progress-billing')
+                ->with([
+                    'invoiceItems'
+                ])
                 ->where('project_id', $request->project_id)->get();
             if ($invoices->count() > 0) {
                 foreach ($invoices as $invoice) {
-                    $this->projectPercents += $invoice->invoiceItems()->sum('qty');
+                    foreach ($invoice->invoiceItems as $item) {
+                        $this->projectPercents += $item->contractTerm()->sum('percentage');
+                    }
+                    // $this->projectPercents += $invoice->invoiceItems()->sum('qty');
                 }
             }
             if ($this->projectPercents > 100) {

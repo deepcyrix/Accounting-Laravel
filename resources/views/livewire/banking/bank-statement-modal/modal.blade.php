@@ -1,7 +1,8 @@
 <div>
   @foreach ($statements as $statement)
     <div id="bs-item" class="col-9 ms-3 mb-2 p-0">
-      <a id="bs-file" href="#" target="_blank" class="card-link card card-sm">
+      <a id="bs-file" href="{{  route('portal.media-files.retrieve', $statement->attachments()->first()->uuid) }}" 
+        target="_blank" class="card-link card card-sm">
         <div class="card-body p-2">
           <div class="row align-items-center">
             <div class="col-auto">
