@@ -58,29 +58,34 @@
       <tbody class="text-end">
         @foreach($projects as $project)
         <tr>
-          <th class="text-primary text-start fw-normal">
+          {{-- Projects --}}
+          <td class="text-primary text-start fw-normal">
             <a class="show-record" href="{{ route('portal.projects.show', encrypt($project?->code)) }}" target="_blank">
               {{ $project?->code }}
             </a>
-          </th>
+          </td>
+          {{-- Actual Invoice Collections --}}
           <td>
-            {{ numReport($ch[$project->id]) }}
+            {{ numReport($actual_invoice_collection[$project->id]) }}
             <div class="text-primary fs-6">
-              {{ $sumColl > 0? decimalToPercent($ch[$project->id] / $sumColl) : decimalToPercent(0) }}
+              {{ $sumActualInvoiceCollection > 0? decimalToPercent($actual_invoice_collection[$project->id] / $sumActualInvoiceCollection) : decimalToPercent(0) }}
             </div>
           </td>
+          {{-- Actual Other Inflows --}}
           <td>
-            {{ numReport($ot[$project->id]) }}
+            {{ numReport($actual_other_inflow[$project->id]) }}
             <div class="text-primary fs-6">
-              {{ $sumOth > 0 ? decimalToPercent($ot[$project->id] / $sumOth) : decimalToPercent(0) }}
+              {{ $sumOtherInflow > 0 ? decimalToPercent($actual_other_inflow[$project->id] / $sumOtherInflow) : decimalToPercent(0) }}
             </div>
           </td>
+          {{-- Actual Cash Inflows --}}
           <td>
-            {{ numReport($totalCash[$project->id]) }}
+            {{ numReport($actual_cash_inflow[$project->id]) }}
             <div class="text-primary fs-6">
-              {{ $sumCash > 0 ? decimalToPercent($totalCash[$project->id] / $sumCash) : decimalToPercent(0) }}
+              {{ $sumCash > 0 ? decimalToPercent($actual_cash_inflow[$project->id] / $sumCash) : decimalToPercent(0) }}
             </div>
           </td>
+          {{-- Actual Disbursements --}}
           <td>
             @if($disbursements[$project->id] > 0)
               ({{ numReport($disbursements[$project->id]) }})
@@ -88,9 +93,10 @@
             0
             @endif
             <div class="text-primary fs-6">
-              {{ $sumDisb > 0 ? decimalToPercent($disbursements[$project->id] / $sumDisb) : decimalToPercent(0) }}
+              {{ $sumDisbursement > 0 ? decimalToPercent($disbursements[$project->id] / $sumDisbursement) : decimalToPercent(0) }}
             </div>
           </td>
+          {{-- Net Cash Flow --}}
           <td id="grand-total" data-value="{{ $net[$project->id] }}">
             <div class="ar-total-amt text-{{ repColor($net[$project->id]) }}">
               @if($net[$project->id] > 0)
@@ -107,36 +113,39 @@
               {{ $sumNet > 0 ? decimalToPercent($net[$project->id] / $sumNet) : decimalToPercent(0) }}
             </div>
           </td>
-          <td data-value="{{ $fot[$project->id] }}">
-            {{ numReport($fot[$project->id]) }}
+          {{-- Expected Inflows --}}
+          <td data-value="{{ $expectedInflows[$project->id] }}">
+            {{ numReport($expectedInflows[$project->id]) }}
             <div class="text-primary fs-6">
-              {{ $sumFoth > 0 ? decimalToPercent($fot[$project->id] / $sumFoth) : decimalToPercent(0) }}
+              {{ $sumExpectedInflows > 0 ? decimalToPercent($expectedInflows[$project->id] / $sumExpectedInflows) : decimalToPercent(0) }}
             </div>
           </td>
-          <td data-value="{{ $fba[$project->id] }}">
-            @if($fba[$project->id] > 0)
-              ({{ numReport($fba[$project->id]) }})
+          {{-- Expected Outflows --}}
+          <td data-value="{{ $expectedOutflows[$project->id] }}">
+            @if($expectedOutflows[$project->id] > 0)
+              ({{ numReport($expectedOutflows[$project->id]) }})
             @else
             0
             @endif
             <div class="text-primary fs-6">
-              {{ $sumFba > 0 ? decimalToPercent($fba[$project->id] / $sumFba) : decimalToPercent(0) }}
+              {{ $sumExpectedOutflows > 0 ? decimalToPercent($expectedOutflows[$project->id] / $sumExpectedOutflows) : decimalToPercent(0) }}
             </div>
           </td>
-          <td id="grand-total" class="text-end" data-value="{{ $cffc[$project->id] }}">
-            <div class="ar-total-amt text-{{ repColor($cffc[$project->id]) }}">
-              @if($cffc[$project->id] > 0)
-                {{ numReport($cffc[$project->id]) }}
+          {{-- Cash Flow Forecast --}}
+          <td id="grand-total" class="text-end" data-value="{{ $cash_flow_forecast[$project->id] }}">
+            <div class="ar-total-amt text-{{ repColor($cash_flow_forecast[$project->id]) }}">
+              @if($cash_flow_forecast[$project->id] > 0)
+                {{ numReport($cash_flow_forecast[$project->id]) }}
               @else
-                @if($cffc[$project->id] == 0)
+                @if($cash_flow_forecast[$project->id] == 0)
                   0
                 @else
-                  ({{ numReport(abs($cffc[$project->id])) }})
+                  ({{ numReport(abs($cash_flow_forecast[$project->id])) }})
                 @endif
               @endif
             </div>
             <div class="text-primary fs-6 fw-bold">
-              {{ $sumCffc > 0 ? decimalToPercent($cffc[$project->id] / $sumCffc) : decimalToPercent(0) }}
+              {{ $sum_cash_flow_forecast > 0 ? decimalToPercent($cash_flow_forecast[$project->id] / $sum_cash_flow_forecast) : decimalToPercent(0) }}
             </div>
           </td>
         </tr>
@@ -147,30 +156,35 @@
           <th class="subheader fs-5">
            TOTAL <span class="text-green">Positive </span>/<span class="text-pink"> (Negative)</span>
           </th>
+          {{-- Actual Invoice Collections --}}
           <td class="ar-total fw-bold">
-            <div class="ar-total-amt text-{{ repColor($sumColl) }}">{{ numReport($sumColl) }}</div>
+            <div class="ar-total-amt text-{{ repColor($sumActualInvoiceCollection) }}">{{ numReport($sumActualInvoiceCollection) }}</div>
             <div class="text-primary fs-6">
-              {{ $sumColl > 0 ? decimalToPercent($sumColl / $sumColl) : decimalToPercent(0) }}
+              {{ $sumActualInvoiceCollection > 0 ? decimalToPercent($sumActualInvoiceCollection / $sumActualInvoiceCollection) : decimalToPercent(0) }}
             </div>
           </td>
+          {{-- Actual Other Inflows --}}
           <td class="ar-total fw-bold">
-            <div class="ar-total-amt text-{{ repColor($sumOth) }}">{{ numReport($sumOth) }}</div>
+            <div class="ar-total-amt text-{{ repColor($sumOtherInflow) }}">{{ numReport($sumOtherInflow) }}</div>
             <div class="text-primary fs-6">
-              {{ $sumOth > 0 ? decimalToPercent($sumOth / $sumOth) : decimalToPercent(0) }}
+              {{ $sumOtherInflow > 0 ? decimalToPercent($sumOtherInflow / $sumOtherInflow) : decimalToPercent(0) }}
             </div>
           </td>
+          {{-- Actual Cash Inflows --}}
           <td class="ar-total fw-bold">
             <div class="ar-total-amt text-{{ repColor($sumCash) }}">{{ numReport($sumCash) }}</div>
             <div class="text-primary fs-6">
               {{ $sumCash > 0 ? decimalToPercent($sumCash / $sumCash) : decimalToPercent(0) }}
             </div>
           </td>
+          {{-- Actual Disbursements --}}
           <td class="ar-total fw-bold">
-            <div class="ar-total-amt text-{{ repColor($sumDisb) }}">{{ numReport($sumDisb) }}</div>
+            <div class="ar-total-amt text-{{ repColor($sumDisbursement) }}">{{ numReport($sumDisbursement) }}</div>
             <div class="text-primary fs-6">
-              {{ $sumDisb > 0 ? decimalToPercent($sumDisb / $sumDisb) : decimalToPercent(0) }}
+              {{ $sumDisbursement > 0 ? decimalToPercent($sumDisbursement / $sumDisbursement) : decimalToPercent(0) }}
             </div>
           </td>
+          {{-- Net Cash Flow --}}
           <td id="grand-total" class="ar-total fw-bold">
             <div class="ar-total-amt text-{{ repColor($sumNet) }}">
               @if($sumNet > 0)
@@ -183,40 +197,43 @@
               {{ $sumNet > 0 ? decimalToPercent($sumNet / $sumNet) : decimalToPercent(0) }}
             </div>
           </td>
+          {{-- Expected Inflows --}}
           <td id="grand-total" class="ar-total fw-bold">
-            <div class="ar-total-amt text-{{ repColor($sumFoth) }}">
-              @if($sumFoth > 0)
-                {{ numReport($sumFoth) }}
+            <div class="ar-total-amt text-{{ repColor($sumExpectedInflows) }}">
+              @if($sumExpectedInflows > 0)
+                {{ numReport($sumExpectedInflows) }}
               @else
-                {{ $sumFoth == 0? '0': '('. numReport(abs($sumFoth)) .')' }}
+                {{ $sumExpectedInflows == 0? '0': '('. numReport(abs($sumExpectedInflows)) .')' }}
               @endif
             </div>
             <div class="text-primary fs-6">
-              {{ $sumFoth > 0 ? decimalToPercent($sumFoth / $sumFoth) : decimalToPercent(0) }}
+              {{ $sumExpectedInflows > 0 ? decimalToPercent($sumExpectedInflows / $sumExpectedInflows) : decimalToPercent(0) }}
             </div>
           </td>
+          {{-- Expected Outflows --}}
           <td id="grand-total" class="ar-total fw-bold">
-            <div class="ar-total-amt text-{{ repColor($sumFba) }}">
-              @if($sumFba > 0)
-                {{ numReport($sumFba) }}
+            <div class="ar-total-amt text-{{ repColor($sumExpectedOutflows) }}">
+              @if($sumExpectedOutflows > 0)
+                {{ numReport($sumExpectedOutflows) }}
               @else
-                {{ $sumFba == 0? '0': '('. numReport(abs($sumFba)) .')' }}
+                {{ $sumExpectedOutflows == 0? '0': '('. numReport(abs($sumExpectedOutflows)) .')' }}
               @endif
             </div>
             <div class="text-primary fs-6">
-              {{ $sumFba > 0 ? decimalToPercent($sumFba / $sumFba) : decimalToPercent(0) }}
+              {{ $sumExpectedOutflows > 0 ? decimalToPercent($sumExpectedOutflows / $sumExpectedOutflows) : decimalToPercent(0) }}
             </div>
           </td>
+          {{-- Cash Flow Forecast --}}
           <td id="grand-total" class="ar-total fw-bold">
-            <div class="ar-total-amt text-{{ repColor($sumCffc) }}">
-              @if($sumCffc > 0)
-                {{ numReport($sumCffc) }}
+            <div class="ar-total-amt text-{{ repColor($sum_cash_flow_forecast) }}">
+              @if($sum_cash_flow_forecast > 0)
+                {{ numReport($sum_cash_flow_forecast) }}
               @else
-                {{ $sumCffc == 0? '0': '('. numReport(abs($sumCffc)) .')' }}
+                {{ $sum_cash_flow_forecast == 0? '0': '('. numReport(abs($sum_cash_flow_forecast)) .')' }}
               @endif
             </div>
             <div class="text-primary fs-6">
-              {{ $sumCffc > 0 ? decimalToPercent($sumCffc / $sumCffc) : decimalToPercent(0) }}
+              {{ $sum_cash_flow_forecast > 0 ? decimalToPercent($sum_cash_flow_forecast / $sum_cash_flow_forecast) : decimalToPercent(0) }}
             </div>
           </td>
         </tr>
