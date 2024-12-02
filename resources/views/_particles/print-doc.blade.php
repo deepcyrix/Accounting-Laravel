@@ -14,11 +14,8 @@
             </button>
           @endif
         @endif
-        <a href="{{ route('portal.' . $routePrefix . '.viewPdf', $cipher) }}" id="download-button" class="btn btn-primary" target="_blank">
-          <span id="button-text">
+        <a href="{{ route('portal.' . $routePrefix . '.viewPdf', $cipher) }}" id="viewDoc-button" class="btn btn-primary" target="_blank">
             <i class="ti ti-file-text icon"></i> View Document
-          </span>
-          <div id="btn-spinner" class="spinner-border spinner-border-sm d-none" role="status"></div>
         </a>
         <a href="{{ route('portal.' . $routePrefix . '.downloadPdf', $cipher) }}" id="download-button" class="btn btn-outline-primary">
           <span id="button-text">

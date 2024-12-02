@@ -67,6 +67,9 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::post('export', 'export')->name('export');
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
     Route::resource('job-orders', JobOrderController::class);
 
@@ -112,6 +115,9 @@ Route::group([
              * Fetch Data
              */
             Route::get('/{cipher}/due_date', 'fetchDueDate')->name('fetch-due-date');
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
     Route::resource('sales-invoices', SalesInvoiceController::class)->except('edit');
 
@@ -155,6 +161,9 @@ Route::group([
              * Fetch Data
              */
             Route::get('/{cipher}/due_date', 'fetchDueDate')->name('fetch-due-date');
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
     Route::resource('service-invoices', ServiceInvoiceController::class)->except('edit');
 
@@ -200,6 +209,9 @@ Route::group([
              * Fetch Data
              */
             Route::get('/{cipher}/due_date', 'fetchDueDate')->name('fetch-due-date');
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
     Route::resource('progress-billing-invoices', ProgressInvoiceController::class)->except('edit');
 
@@ -218,6 +230,9 @@ Route::group([
             Route::post('/{cipher}/submit', 'submit')->name('submit');
             Route::post('/{cipher}/upload', 'upload')->name('upload');
             Route::get('/{cipher}/edit', 'edit')->name('edit');
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
     Route::resource('acknowledgement-receipts', AcknowledgementReceiptController::class)->except('edit');
 
@@ -244,6 +259,9 @@ Route::group([
             Route::post('/{cipher}/submit', 'submit')->name('submit');
             Route::post('/{cipher}/upload', 'upload')->name('upload');
             Route::post('/{cipher}/mark-as-received', 'received')->name('received');
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
             // Route::get('/{cipher}/edit', 'edit')->name('edit');
         });
     Route::resource('other-inflows', OtherInflowController::class)->except(['edit', 'create']);

@@ -1,32 +1,4 @@
-@extends('_layouts.guest-user')
 
-@section('title', 'View Progress Billing Invoice')
-
-@section('vendor-styles')
-@endsection
-
-@section('page-styles')
-<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
-<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
-<style>
-  .alert-container .alert{
-    width: 100%;
-  }
-</style>
-@endsection
-
-@section('content')
-<div class="container-fluid px-4">
-  <div class="row">
-    <div class="col-md-12 col-lg-9 mb-3">
-      <!-- statuses -->
-      <div class="row">
-        <div class="col-12 text-center px-2">
-          @include('_partials.steps', ['statuses' => $statuses, 'model' => $invoice])
-        </div>
-      </div>
-      <!-- /statuses -->
       <div id="serviceInvoice-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
           @include('_partials.displays.org-info', ['organization' => $organization])
@@ -195,41 +167,8 @@
               </div>
             </div>
           </section>
+          <div class="row d-flex justify-content-center text-center">
+            @include('_partials.signatories.show-page', ['entry' => $invoice])
+          </div>
         </div>
       </div>
-      {{-- @include('_partials.displays.private-notes') --}}
-    </div>
-
-    <div class="col-md-12 col-lg-3">
-      <div class="row">
-        <div class="col-md-6 col-lg-12">
-
-          @include('_particles.print-doc')
-          {{-- !! This is the payment instruction view output !! --}}
-          @if (isset($organization->invoiceEmailSetting->instruction))
-            @include('_partials.components.payment-instruct')
-          @endif
-
-          @include('_partials.displays.collection-log', [
-            'histories' => $invoice->histories,
-            'entity' => $invoice,
-            'module' => 'progress-billing-invoices'
-          ])
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-@endsection
-
-@section('offcanvas')
-@endsection
-
-@section('vendor-scripts')
-@endsection
-
-@section('page-scripts')
-<script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
-<script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
-
-@endsection

@@ -39,6 +39,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Spatie\Browsershot\Browsershot;
 use Throwable;
 
 class BaseInvoiceController extends Controller
@@ -1156,7 +1157,7 @@ class BaseInvoiceController extends Controller
 
             return view(
                 // $this->getReturnPath('document', 1),
-                "portal.inflows.{$this->kbModulePlural}.document",
+                "portal.inflows.{$this->kbModulePlural}.document-guest",
                 compact(
                     'organization',
                     'cipher',
@@ -1180,5 +1181,53 @@ class BaseInvoiceController extends Controller
         return response()->json([
             'due_date' => $due_date
         ]);
+    }
+    protected function preparePdf($cipher)
+    {
+        $organization = $this->getOrganization();
+        $decipher = decrypt($cipher);
+        $invoice = $this->moduleClass::where('code', $decipher)->with('histories')->firstOrFail();
+        $project = $invoice->project;
+        $for_unbilled = 0;
+        $contractTerm = null;
+        if ($this->kbModulePlural == 'progress-billing-invoices') {
+            if ($project) {
+                foreach ($project->invoices as $invoicex) {
+                    $for_unbilled += $invoicex->invoiceItems->where('created_at', '<=', $invoice->created_at)->sum('subtotal');
+                }
+                $contractTerm = $project->terms->where('invoice_id', $invoice->id)->first();
+            }
+        }
+
+        $documentView = "portal.inflows.{$this->kbModulePlural}.document";
+
+        $html = view('_partials.displays.pdf-generation-template', compact('organization', 'invoice', 'documentView', 'contractTerm'))->render();
+
+        $pdfContent = Browsershot::html($html)
+            ->format('A4')
+            ->showBackground()
+            ->margins(10, 10, 10, 10)
+            ->noSandbox()
+            ->timeout(30)
+            ->disableJavascript()
+            ->pdf();
+
+        return [
+            'invoice' => $invoice,
+            'pdfContent' => $pdfContent,
+        ];
+    }
+
+    public function printPdf($cipher)
+    {
+        $data = $this->preparePdf($cipher);
+
+        $pdfPath = storage_path("app/public/{$data['invoice']->code}.pdf");
+
+        file_put_contents($pdfPath, $data['pdfContent']); 
+        
+        $pdfUrl = asset("storage/{$data['invoice']->code}.pdf");
+
+        return view('_partials.functions.pdf-print', compact('pdfUrl'));
     }
 }
