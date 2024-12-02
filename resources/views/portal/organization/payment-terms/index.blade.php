@@ -1,13 +1,22 @@
 @extends('_layouts.portal')
 
-@section('title', 'Payment Terms')
-
-@section('vendor-styles')
-@endsection
+@section('title', $organization->name. ' Payment Terms')
 
 @section('page-styles')
   @include('_partials.tables.styles.header-dark')
   <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
+  <style>
+    .checked-recon {
+    background: var(--tblr-primary);
+    padding: 2px 3px 0px 3px;
+    border-radius: 20px;
+  }
+  .checked-recon > i {
+    font-size: 1.11em;
+    color: white;
+    font-weight: 800;
+  }
+  </style>
 @endsection
 
 @section('content')
@@ -18,23 +27,53 @@
           @include('portal.organization._partials.sidemenu')
         </div>
         <div class="col d-flex flex-column mb-4">
-          <div class="card-body">
-            {{-- <h2 class="mt-1 mb-4">Users</h2> --}}
-            <div class="row mb-3">
+          <div class="card-body"> 
+            <div class="d-flex mb-2">
+              <div>
+                <h2 class="mt-1">Payment Terms Settings</h2>
+                <p>All information here will be shown in your Organization's Invoice as headings</p>
+              </div>
+              {{-- @if ($activities->count() > 0) --}}
+                <div class="ms-auto">
+                  <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
+                </div>
+              {{-- @endif --}}
+            </div>
+            <div class="d-flex align-items-end mb-3">
+              <div class="col-md-6 col-xl-4 me-auto">
+                <div class="card card-sm card-active">
+                  <div class="card-body py-2">
+                    <div class="row align-items-center">
+                      <div class="col-auto">
+                        <span class="checked-recon"><i class="ti ti-check"></i></span>
+                      </div>
+                      <div class="col">
+                        <div class="text-muted">
+                          Active Global Payment Term:
+                        </div>
+                        <div class="font-weight-medium fs-3">
+                          NET 30
+                        </div>
+                      </div>
+                      <div class="col-auto text-center">
+                        <div class="bg-yellow-lt border rounded text-white fs-3 py-2 px-3">
+                          30
+                        </div>
+                        <div class="subheader">DAYS</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
               <div class="col-4">
                 @include('_partials.forms.search')
               </div>
-              <div class="col-auto ms-auto">
-                <div class="btn-list">
-                  <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
-                    href="#" class="btn btn-primary store-record">
-                      <i class="ti ti-plus icon me-2"></i>
-                    New
-                  </a>
-                  @if ($activities->count() > 0)
-                    <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
-                  @endif
-                </div>
+              <div class="col-auto ms-2">
+                <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
+                  href="#" class="btn btn-primary store-record">
+                    <i class="ti ti-plus icon me-2"></i>
+                  New
+                </a>
               </div>
             </div>
             <div id="tag_container">

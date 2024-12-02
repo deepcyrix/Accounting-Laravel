@@ -34,7 +34,7 @@ class PaymentTermController extends Controller
             return view('portal.organization.payment-terms.table', compact('paymentTerms'));
         }
 
-        return view('portal.organization.payment-terms.index', compact('breadcrumbs', 'paymentTerms', 'activities'));
+        return view('portal.organization.payment-terms.index', compact('breadcrumbs', 'paymentTerms', 'activities', 'organization'));
     }
 
     public function store(Request $request)
