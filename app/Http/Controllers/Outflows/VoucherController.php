@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Outflows;
 
 use App\Exports\Outflows\VoucherExport;
 use App\Http\Requests\Core\ExportRequest;
+use Illuminate\Http\Request;
 use App\Jobs\ProcessExport;
 use Carbon\Carbon;
 
@@ -35,5 +36,25 @@ class VoucherController extends BaseVoucherController
         return redirect()
             ->route(userSide().'.vouchers.index')
             ->withInfo('Your Export has begun and will processed in background.');
+    }
+
+    public function viewPdf(Request $request, $cipher)
+    {
+        $data = $this->preparePdf($cipher);
+
+        return response($data['pdfContent'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "inline; filename=Disbursement_Voucher-{$data['voucher']->code}.pdf",
+        ]);
+    }
+
+    public function downloadPdf(Request $request, $cipher)
+    {
+        $data = $this->preparePdf($cipher);
+
+        return response($data['pdfContent'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "attachment; filename=Disbursement_Voucher-{$data['voucher']->code}.pdf",
+        ]);
     }
 }
