@@ -17,7 +17,7 @@
         <tr>
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $paymentTerm->id }}"></td>
           {{-- <td>{{ $paymentTerm->code }}</td> --}}
-          <td>{{ $paymentTerm->name }}</td>
+          <td>{{-- {{ $paymentTerm->name }} --}}NET30</td>
           <td>{{ $paymentTerm->number_in_days }}</td>
           <td>
             <label class="form-check form-switch">

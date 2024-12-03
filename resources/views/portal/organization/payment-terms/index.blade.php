@@ -65,7 +65,7 @@
                 <div class="d-flex align-items-end mb-3 pt-1">
 
                   {{-- Active global payment term set card --}}
-                  <!--div class="col-md-6 col-xl-4 me-auto">
+                  {{-- <div class="col-md-6 col-xl-4 me-auto">
                     <div class="card card-sm card-active">
                       <div class="card-body py-2">
                         <div class="row align-items-center">
@@ -89,7 +89,7 @@
                         </div>
                       </div>
                     </div>
-                  </div-->
+                  </div> --}}
                   {{-- Active global payment term set card end --}}
 
                   {{-- if no active global payment term is set card --}}
@@ -374,6 +374,9 @@
             <option value="2">NET60 (60 days)</option>
             <option value="2">NET90 (90 days)</option>
           </select>
+          <span class="form-check-description">
+            Note: The selected payment term will override the global payment term for this customer.
+          </span>
           {{-- <input type="text" class="form-control" name="name" id="name" placeholder="Enter name" required> --}}
           <div class="valid-feedback">
             Looks good!
