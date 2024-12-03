@@ -43,13 +43,12 @@
                     <div class="accordion-item">
                       <h3 class="accordion-header" id="heading-2">
                         <div class="d-flex align-items-center">
-                          <div class="me-3 ms-2 d-flex align-items-center">
+                          <div class="ps-3 d-flex align-items-center">
                             <input type="checkbox" id="module" class="form-check-input module-chk">
                           </div>
                           <div class="flex-grow-1">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" 
-                            data-bs-target="#collapse-{{ kebize($module->name) }}" aria-expanded="false">
-                              <div class="p-3 text-primary">
+                            <button class="accordion-button collapsed py-0 ps-0" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-{{ kebize($module->name) }}" aria-expanded="false">
+                              <div class="px-3 py-2 text-primary fs-3 fw-400">
                                 {{ kebabToWords($module->name) }}
                               </div>
                             </button>
@@ -67,8 +66,8 @@
                               @foreach($chunk as $permission)
                                 <div class="col-md-4">
                                   <ul class="list-group-flush">
-                                    <li class="list-group-item bg-white">
-                                      <div class="checkbox">
+                                    <li class="list-group-item bg-white p-0">
+                                      <div class="checkbox ps-2">
                                         <input type="hidden" value="{{ $permission . ' ' . kebize($module->name) }}" name="safePermissions[]">
                                         <input type="checkbox" id="{{ $module->name . '.' .$permission }}" name="permissions[]" value="{{ $permission . ' ' . kebize($module->name) }}" class="form-check-input"
                                         @checked(in_array(getPermissionId($permission . ' ' .kebize($module->name)), $rolePermissions))>
@@ -91,13 +90,13 @@
                     <div class="accordion-item">
                       <h3 class="accordion-header" id="heading-2">
                         <div class="d-flex align-items-center">
-                          <div class="me-3 ms-2 d-flex align-items-center">
+                          <div class="ps-3 d-flex align-items-center">
                             <input type="checkbox" id="module" class="form-check-input module-chk">
                           </div>
                           <div class="flex-grow-1">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" 
+                            <button class="accordion-button collapsed py-0 ps-0" type="button" data-bs-toggle="collapse" 
                             data-bs-target="#collapse-{{ kebize($module->name) }}" aria-expanded="false">
-                              <div class="p-3 text-primary">
+                              <div class="px-3 py-2 text-primary fs-3 fw-400">
                                 {{ kebabToWords($module->name) }}
                               </div>
                             </button>
@@ -115,8 +114,8 @@
                               @foreach($chunk as $permission)
                                 <div class="col-md-4">
                                   <ul class="list-group-flush">
-                                    <li class="list-group-item bg-white">
-                                      <div class="checkbox">
+                                    <li class="list-group-item bg-white p-0">
+                                      <div class="checkbox ps-2">
                                         <input type="hidden" value="{{ $permission . ' ' . kebize($module->name) }}" name="safePermissions[]">
                                         <input type="checkbox" id="{{ $module->name . '.' .$permission }}" name="permissions[]" value="{{ $permission . ' ' . kebize($module->name) }}" class="form-check-input"
                                         @checked(in_array(getPermissionId($permission . ' ' .kebize($module->name)), $rolePermissions))>
