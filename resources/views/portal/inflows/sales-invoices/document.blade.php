@@ -1,36 +1,4 @@
-@extends('_layouts.guest-user')
-
-@section('title', 'View Sales Invoice')
-
-@section('vendor-styles')
-@endsection
-
-@section('page-styles')
-<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
-<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
-<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
-<style>
-  .alert-container .alert{
-    width: 100%;
-  }
-</style>
-@endsection
-
-@section('content')
-<div class="   px-md-4">
-  <div class="row">
-    <div class="col-md-12 col-lg-9 mb-3">
-      <!-- statuses -->
-      <div class="row">
-        <div class="col-12 text-center px-2">
-          @include('_partials.steps', ['statuses' => $statuses, 'model' => $invoice])
-        </div>
-      </div>
-      <!-- /statuses -->
-      <div id="salesinvoice-doc" class="doc-preview card border-0 mb-3">
+<div id="salesinvoice-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
           @include('_partials.displays.org-info', ['organization' => $organization])
           <section id="doc-header">
@@ -107,14 +75,16 @@
             </div>
           </section>
 
-          <section id ="payment-info">
-            <div class="row d-flex justify-content-md-between">
-              <div id="doc-notes" class="col-12 col-md-6 order-3 order-md-1 mt-md-5 ps-md-3 pe-md-4">
-                @include('_partials.forms.fields.sanitized-tags', ['content' => $invoice->public_notes])
+          <section id="payment-info">
+            <div class="d-flex justify-content-between">
+              <div id="doc-notes" class="mt-5 ps-3 pe-4">
+                <p>
+                  @include('_partials.forms.fields.sanitized-tags', ['content' => $invoice->public_notes])
+                </p>
               </div>
-              <hr class="order-2 d-md-none" />
-              <div id="total-breakdown" class="col-12 col-md-6 order-1 order-md-2 pt-2 pt-md-4 px-md-2 ps-md-4">
-                <table id="breakdowns" class="table text-end ps-md-5 mb-4 mb-md-5">
+
+              <div id="total-breakdown" class="ms-auto pt-4 px-2">
+                <table id="breakdowns" class="table text-end ps-5 mb-5">
                   <tbody>
                     <tr>
                       <td>Subtotal Amount:</td>
@@ -166,10 +136,10 @@
                       <td>{{ monefy($invoice->total_lewt, getDocSymbol($invoice)) }}</td>
                     </tr>
                     @endif
-                    <tr><td class="pt-4 pt-md-5"></td></tr>
+                    <tr><td class="pt-5"></td></tr>
                     <tr>
-                      <td>Paid to Date:</td>
-                    <td>{{ monefy($invoice->ptd ?? 0, getDocSymbol($invoice)) }}</td>
+                        <td>Paid to Date:</td>
+                      <td>{{ monefy($invoice->ptd ?? 0, getDocSymbol($invoice)) }}</td>
                     </tr>
                     <tr>
                       <td>Balance:</td>
@@ -180,51 +150,8 @@
               </div>
             </div>
           </section>
+          <div class="row d-flex justify-content-center text-center">
+            @include('_partials.signatories.show-page', ['entry' => $invoice])
+          </div>
         </div>
       </div>
-      {{-- @include('_partials.displays.private-notes') --}}
-    </div>
-
-    <div class="col-md-12 col-lg-3">
-      <div class="row">
-
-        {{-- add cta that will send to customer's email, add email to customer primecc structure --}}
-        {{-- @if($invoice->sales_order_id)
-        <div class="col-md-6 col-lg-12">
-          @include('_particles.related-order', [
-            'url' => route('portal.sales-orders.show', encrypt($invoice->salesOrder->code)),
-            'order' => $invoice->salesOrder
-          ])
-        </div>
-        @endif --}}
-
-        <div class="col-md-6 col-lg-12">
-          @include('_particles.print-doc')
-
-          {{-- !! This is the payment instruction view output !! --}}
-          @if (isset($organization->invoiceEmailSetting->instruction))
-            @include('_partials.components.payment-instruct')
-          @endif
-
-          @include('_partials.displays.collection-log', [
-            'histories' => $invoice->histories,
-            'entity' => $invoice,
-            'module' => 'sales-invoices'
-          ])
-
-        {{-- @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Sales Invoice']) --}}
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-@endsection
-
-
-@section('vendor-scripts')
-@endsection
-
-@section('page-scripts')
-<script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
-<script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
-@endsection

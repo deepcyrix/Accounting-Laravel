@@ -3,7 +3,7 @@
     <div class="col-12">
       <div class="d-grid gap-2">
         <div class="mt-1">
-          <div class="form-label">Print Options</div>
+          <div class="form-label">PDF Options</div>
         </div>
         @if(isset($tgi))
           @if ($tgi)
@@ -14,13 +14,18 @@
             </button>
           @endif
         @endif
-        <button id="btn-print" class="btn btn-outline-primary">
+        <a href="{{ route('portal.' . $routePrefix . '.viewPdf', $cipher) }}" id="viewDoc-button" class="btn btn-primary" target="_blank">
+            <i class="ti ti-file-text icon"></i> View Document
+        </a>
+        <a href="{{ route('portal.' . $routePrefix . '.downloadPdf', $cipher) }}" id="download-button" class="btn btn-outline-primary">
           <span id="button-text">
-            <i class="ti ti-printer icon"></i>
-            Print Document
+            <i class="ti ti-download icon"></i> Download PDF
           </span>
-          <div id="spinner" class="spinner-border text-white text-center" role="status" style="display: none;"></div>
-        </button>
+          <div id="btn-spinner" class="spinner-border spinner-border-sm d-none" role="status"></div>
+        </a>
+        <a href="{{ route('portal.' . $routePrefix . '.printPdf', $cipher) }}" target="_blank" class="btn btn-outline-primary">
+          <i class="ti ti-printer icon"></i> Print Document
+        </a>
       </div>
     </div>
   </div>

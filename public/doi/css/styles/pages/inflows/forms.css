@@ -97,16 +97,24 @@ div.admin-section span {
 #doc-footer{
   display: none;
 }*/
-#btn-print {
+#btn-print, #btn-download {
   position: relative;
 }
 #button-text {
   visibility: visible;
 }
-#spinner {
+.spinner-primary {
+  border-color: var(--tblr-primary) !important;
+}
+#btn-spinner {
+  width: 1.5em;
+  height: 1.5em;
+  border-width: 0.15em;
+}
+/*#spinner {
   position: absolute;
   display: none;
-}
+}*/
 #btn-print:disabled #button-text {
   visibility: hidden;
 }

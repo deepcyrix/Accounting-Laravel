@@ -22,6 +22,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Spatie\Browsershot\Browsershot;
 
 class OtherInflowController extends Controller
 {
@@ -323,7 +324,7 @@ class OtherInflowController extends Controller
 
             return view(
                 $this->getReturnPath('show', 1),
-                compact('breadcrumbs', 'organization', 'ot', 'activities', 'projects', 'signatories')
+                compact('breadcrumbs', 'organization', 'ot', 'activities', 'projects', 'signatories', 'cipher')
             );
         } else {
             return redirect()
@@ -671,5 +672,65 @@ class OtherInflowController extends Controller
         return redirect()
             ->route($this->getReturnPath('index'))
             ->withInfo('Your Export has begun and will processed in background.');
+    }
+
+    protected function preparePdf($cipher)
+    {
+        $organization = $this->getOrganization();
+        $decipher = decrypt($cipher);
+        $ot = $this->moduleClass::where('code', $decipher)->first();
+
+        $documentView = "portal.inflows.{$this->kbModulePlural}.document";
+
+        $html = view('_partials.displays.pdf-generation-template', compact('organization', 'ot', 'documentView', 'cipher'))->render();
+
+        $pdfContent = Browsershot::html($html)
+            ->format('A4')
+            ->showBackground()
+            ->margins(10, 10, 10, 10)
+            ->noSandbox()
+            ->timeout(30)
+            ->disableJavascript()
+            ->pdf();
+
+        return [
+            'ot' => $ot,
+            'pdfContent' => $pdfContent,
+        ];
+    }
+
+    public function printPdf($cipher)
+    {
+        $data = $this->preparePdf($cipher);
+
+        $pdfPath = storage_path("app/public/{$data['ot']->code}.pdf");
+
+        file_put_contents($pdfPath, $data['pdfContent']); 
+        
+        $pdfUrl = asset("storage/{$data['ot']->code}.pdf");
+
+        return view('_partials.functions.pdf-print', compact('pdfUrl'));
+    }
+
+    public function viewPdf(Request $request, $cipher)
+    {
+        $data = $this->preparePdf($cipher);
+
+        return response($data['pdfContent'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "inline; filename=Other-Inflow-{$data['ot']->code}.pdf",
+        ]);
+
+    }
+
+    public function downloadPdf(Request $request, $cipher)
+    {
+        $data = $this->preparePdf($cipher);
+
+        return response($data['pdfContent'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "attachment; filename=Other-Inflow-{$data['ot']->code}.pdf",
+        ]);
+
     }
 }

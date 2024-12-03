@@ -9,6 +9,8 @@ use App\Models\Inflows\SalesOrder;
 use App\Models\Project;
 use App\Models\TaxCode;
 use App\Policies\ProgressBillingInvoicePolicy;
+use Illuminate\Http\Request;
+
 
 class ProgressInvoiceController extends BaseInvoiceController
 {
@@ -124,5 +126,27 @@ class ProgressInvoiceController extends BaseInvoiceController
         return redirect()
             ->route($this->getReturnPath('archives'))
             ->withSuccess('Selected entries have been deleted!');
+    }
+
+    public function viewPdf(Request $request, $cipher)
+    {
+        $data = $this->preparePdf($cipher);
+
+        return response($data['pdfContent'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "inline; filename=ProgressBilling_Invoice-{$data['invoice']->code}.pdf",
+        ]);
+
+    }
+
+    public function downloadPdf(Request $request, $cipher)
+    {
+        $data = $this->preparePdf($cipher);
+
+        return response($data['pdfContent'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "attachment; filename=ProgressBilling_Invoice-{$data['invoice']->code}.pdf",
+        ]);
+
     }
 }

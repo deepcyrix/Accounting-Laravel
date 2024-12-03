@@ -58,6 +58,59 @@ crossorigin="anonymous"></script>
 	</script>
 @endif
 
+
+<!--
+============================================================================
+Spinner Button
+============================================================================
+-->
+{{-- <script>
+// General function to handle the spinner
+function handleButtonSpinner(button) {
+    const buttonText = button.querySelector('span');
+    const spinner = button.querySelector('.spinner-border');
+    
+    // Show the spinner and hide the text
+    buttonText.style.display = 'none';
+    spinner.style.display = 'inline-block';
+    
+    // If it's a link, prevent the default action and redirect after a delay
+    if (button.tagName === 'A') {
+        event.preventDefault();
+        const href = button.getAttribute('href');
+        setTimeout(() => {
+            window.location.href = href;
+        }, 300);
+    }
+}
+
+// Add event listeners to buttons with the class 'btn-with-spinner'
+document.querySelectorAll('.btn-spinner').forEach(button => {
+    button.addEventListener('click', function (event) {
+        handleButtonSpinner(button);
+    });
+});
+</script> --}}
+
+{{-- <script>
+  document.getElementById('download-button').addEventListener('click', function (e) {
+      const spinner = document.getElementById('spinner');
+      const buttonText = document.getElementById('button-text');
+
+      // Show spinner and hide button text
+      spinner.style.display = 'inline-block';
+      buttonText.style.display = 'none';
+
+      // Delay to ensure spinner is shown before download starts
+      setTimeout(() => {
+          // Hide spinner (download will handle completion after this)
+          spinner.style.display = 'none';
+          buttonText.style.display = 'inline-block';
+      }, 8000); // Adjust delay if necessary based on typical generation time
+  });
+</script> --}}
+
+
  {{-- @if (count($errors) > 0)
 	@foreach($errors->all() as $error)
 		<script type="text/javascript">

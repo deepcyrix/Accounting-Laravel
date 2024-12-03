@@ -27,6 +27,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Spatie\Browsershot\Browsershot;
 
 class BaseOrderController extends Controller
 {
@@ -596,7 +597,7 @@ class BaseOrderController extends Controller
                 $order->attachments()->save($media);
             }
             tracelog($order, 'uploaded with form file');
-        }
+        } 
     }
 
     public function removeItem($id)
@@ -630,4 +631,43 @@ class BaseOrderController extends Controller
             ->route($this->getReturnPath('index'))
             ->withInfo('Your Export has begun and will processed in background.');
     }
+
+    protected function preparePdf($cipher)
+    {
+        $organization = $this->getOrganization();
+        $decipher = decrypt($cipher);
+        $order = $this->moduleClass::whereCode($decipher)->with('statusFlags')->first();
+
+        $documentView = "portal.inflows.{$this->kbModulePlural}.document";
+
+        $html = view('_partials.displays.pdf-generation-template', compact('organization', 'order', 'documentView'))->render();
+
+        $pdfContent = Browsershot::html($html)
+            ->format('A4')
+            ->showBackground()
+            ->margins(10, 10, 10, 10)
+            ->noSandbox()
+            ->timeout(30)
+            ->disableJavascript()
+            ->pdf();
+
+        return [
+            'order' => $order,
+            'pdfContent' => $pdfContent,
+        ];
+    }
+
+    public function printPdf($cipher)
+    {
+        $data = $this->preparePdf($cipher);
+
+        $pdfPath = storage_path("app/public/{$data['order']->code}.pdf");
+
+        file_put_contents($pdfPath, $data['pdfContent']); 
+        
+        $pdfUrl = asset("storage/{$data['order']->code}.pdf");
+
+        return view('_partials.functions.pdf-print', compact('pdfUrl'));
+    }
+
 }
