@@ -9,11 +9,11 @@
       All Projects
     </a>
   </li>
-  {{-- <li class="nav-item">
+  <li class="nav-item">
     <a href="{{ route('portal.reports.rolling-detailed') }}" id="tab-per-project-id" class="nav-link nav-link-title {{ $type == 'detailed'? 'active':'' }}">
       Per Project
     </a>
-  </li> --}}
+  </li>
 </ul>
 
 <div class="tab-content">
@@ -27,9 +27,9 @@
       @include('reports.rolling-cash.all-projects')
     @endif
   </div>
-  {{-- <div class="tab-pane {{ $type == 'detailed'? 'active show':'' }}" id="tab-per-proj">
+  <div class="tab-pane {{ $type == 'detailed'? 'active show':'' }}" id="tab-per-proj">
     @if($type == 'detailed')
     @include('reports.rolling-cash.per-project')
     @endif
-  </div> --}}
+  </div>
 </div>

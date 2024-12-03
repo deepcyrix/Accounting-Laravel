@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Controller;
 use App\Models\Banking\BankAccount;
-use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankTransaction;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
@@ -43,8 +42,6 @@ class RollingCashController extends Controller
         $title = $titleRange['title'];
 
         $pivotDate = $reportDate;
-        $latestBankDate = BankBalance::organizationWide()->max('date');
-        $latestDate = max($latestBankDate, $pivotDate);
 
         $bankAccounts = BankAccount::organizationWide()
             ->with('transactions')
@@ -55,7 +52,7 @@ class RollingCashController extends Controller
         $balanceSum = 0;
         if(request()->perspective !== 'inflows_and_outflows_perspective'){
             foreach ($bankAccounts as $account) {
-                $balanceSum += $account->getPreviousBalanceAttribute($latestDate);
+                $balanceSum += $account->getPreviousBalanceAttribute($reportDate);
             }
         }
 
@@ -689,32 +686,39 @@ class RollingCashController extends Controller
         $title = $titleRange['title'];
 
         $pivotDate = $reportDate;
-        $latestBankDate = BankBalance::organizationWide()->max('date');
-        $latestDate = $latestBankDate > $pivotDate ? $latestBankDate : $pivotDate;
+        // $latestBankDate = BankBalance::organizationWide()->max('date');
+        // $latestDate = $latestBankDate > $pivotDate ? $latestBankDate : $pivotDate;
 
-        $bankAccounts = BankAccount::organizationWide()->get();
-        $bankBalances = BankBalance::organizationWide()
-            ->where(function ($query) use ($rangeBefore, $latestDate) {
-                $query->whereIn('date', $rangeBefore)
-                    ->orWhere('date', '<', $latestDate);
+        $bankAccounts = BankAccount::organizationWide()
+            ->with('transactions')
+            ->whereHas('transactions', function($query) {
+                $query->where('recon_status', 'reconciled');
             })
-            ->when($bankStatus === 'confirmed', function ($query) use ($bankStatus) {
-                $query->where('status', $bankStatus);
-            })
-            ->orderBy('date', 'asc')
             ->get();
+        // $bankBalances = BankBalance::organizationWide()
+        //     ->where(function ($query) use ($rangeBefore, $latestDate) {
+        //         $query->whereIn('date', $rangeBefore)
+        //             ->orWhere('date', '<', $latestDate);
+        //     })
+        //     ->when($bankStatus === 'confirmed', function ($query) use ($bankStatus) {
+        //         $query->where('status', $bankStatus);
+        //     })
+        //     ->orderBy('date', 'asc')
+        //     ->get();
 
         $balanceSum = 0;
         foreach ($bankAccounts as $account) {
-            $latestBalance = $account->balances()
-                ->where('date', '<=', $latestDate)
-                // ->where('status', 'confirmed')
-                ->latest('date')
-                ->first();
+            $balanceSum += $account->getPreviousBalanceAttribute($reportDate);
 
-            if ($latestBalance) {
-                $balanceSum += $latestBalance->balance;
-            }
+            // $latestBalance = $account->balances()
+            //     // ->where('date', '<=', $latestDate)
+            //     // ->where('status', 'confirmed')
+            //     ->latest('date')
+            //     ->first();
+
+            // if ($latestBalance) {
+            //     $balanceSum += $latestBalance->balance;
+            // }
         }
 
         $lastBankBalanceTotal = $balanceSum;
@@ -945,7 +949,7 @@ class RollingCashController extends Controller
             'rangeFromNow',
             'title',
             'organization',
-            'bankBalances',
+            // 'bankBalances',
             'invoices',
             'invoicesQuery',
             'invoiceTotals',
