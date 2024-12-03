@@ -94,6 +94,9 @@
           </tr>
           <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
           </tr>
+          <tr class="sublabel text-start">
+            <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Anticipated Addition to Cash</i></span></th>
+          </tr>
           <tr>
             <th class="text-start fw-normal ps-4"><a href="#sched-1">Invoice Collections (Schedule 1)</a></th>
             @foreach($invoiceTotals as $invoiceTotal)

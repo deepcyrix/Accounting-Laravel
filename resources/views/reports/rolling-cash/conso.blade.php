@@ -9,11 +9,11 @@
         <select class="sel-view tblr-input-round w-sel-view" name="perspective" id="form-perspective">
           @php
             $perspectives = [
-              'p1' => 'Rolling Cashflow Forecast',
-              'p2' => 'Excluding VAT',
-              'p3' => 'Inflows & Outflows Only'
+              'rolling_cashflow_forecast_perspective' => 'Rolling Cashflow Forecast',
+              'excluding_vat_perspective' => 'Excluding VAT',
+              'inflows_and_outflows_perspective' => 'Inflows & Outflows Only'
             ];
-            $selected = request()->perspective ?? 'p1';
+            $selected = request()->perspective ?? 'rolling_cashflow_forecast_perspective';
           @endphp
 
           @foreach($perspectives as $key => $value)
@@ -85,6 +85,8 @@
     </div>
   </div>
 </form>
+
+{{-- Print View Start --}}
 <div id="rcff-reportt" class="container-fluid d-none">
   <div class="row mt-2 px-2">
     <div id="form-printable" class="col-lg-12">
@@ -422,7 +424,7 @@
             <tr>
               <td colspan="7">
                 <div class="px-3">
-                  {!! $otherInflows->render() !!}
+                  {!! $otherInflows->appends(request()->input())->render() !!}
                 </div>
               </td>
             </tr>
@@ -530,6 +532,7 @@
     </div>
   </div>
 </div>
+{{-- Print View End --}}
 
 <div id="rcff-report-table" class="row">
   <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
@@ -541,7 +544,7 @@
 
   <div section="rolling-cf">
 
-    @if(request()->perspective == 'p3')
+    @if(request()->perspective == 'inflows_and_outflows_perspective')
       <div section="rolling-cf">
         <!--  Rolling Cash Flow Forecast Surplus/(Deficit) -->
         <h3 class="fw-normal">Rolling Cash Flow Forecast Surplus/(Deficit)</h3>
@@ -641,97 +644,74 @@
     @endif
 
     <!-- Cash Position Report -->
-    @if(request()->perspective == 'p2' || request()->perspective == 'p1' || !request()->perspective)
+    @if(request()->perspective == 'excluding_vat_perspective' || request()->perspective == 'rolling_cashflow_forecast_perspective' || !request()->perspective)
       <h3 class="fw-normal">1. Cash Position Report</h3>
       <div section="cashpos">
         {{-- <h3 class="fw-normal ps-2 pt-1" style="font-size:1.1em">Cash Position Report</h3> --}}
-        <!-- CASH POSITION -->
+        <!-- CASH POSITION START-->
         <div class="card mb-3 bg-white">
-        <div class="table-responsive">
-          <table id="tbl-cash-pos" class="table card-table table-vcenter text-nowrap">
-            <thead>
-              <tr>
-                <th class="dtheader"></th>
-                @php sort($rangeBefore) @endphp
-                @foreach($rangeBefore as $date)
-                  <th class="dtheader text-end">{{ aesDate($date, request()->period) }}</th>
-                @endforeach
-              </tr>
-            </thead>
-            <tbody>
-              @forelse ($bankAccounts as $bankAccount)
+          <div class="table-responsive">
+            <table id="tbl-cash-pos" class="table card-table table-vcenter text-nowrap">
+              <thead>
                 <tr>
-                  <th class="text-primary fw-normal">
-                    <a target="_blank" href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}">
-                      {{ $bankAccount->bank_filter }}
-                      {{-- Sample Bank Account --}}
-                    </a>
-                  </th>
+                  <th class="dtheader"></th>
+                  @php sort($rangeBefore) @endphp
                   @foreach($rangeBefore as $date)
-                    <td class="text-end">
-                      {{ format2Dec($bankAccount->getPreviousBalanceAttribute($date)) }}
+                    <th class="dtheader text-end">{{ aesDate($date, request()->period) }}</th>
+                  @endforeach
+                </tr>
+              </thead>
+              <tbody>
+                @forelse ($bankAccounts as $bankAccount)
+                  <tr>
+                    <th class="text-primary fw-normal">
+                      <a target="_blank" href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}">
+                        {{ $bankAccount->bank_filter }}
+                        {{-- Sample Bank Account --}}
+                      </a>
+                    </th>
+                    @foreach($rangeBefore as $date)
+                      <td class="text-end">
+                        {{ format2Dec($bankAccount->getPreviousBalanceAttribute($date)) }}
+                      </td>
+                    @endforeach
+                  </tr>
+                @empty
+                  <tr>
+                    <td colspan="7" class="no-entries-print text-muted text-center">No entries to show</td>
+                  </tr>
+                @endforelse
+              </tbody>
+              <tfoot class="ar-totals-footer text-end">
+                <tr class="">
+                  <td class="subheader fs-5 text-end">
+                      <span class="pe-4">Total</span>
+                  </td>
+                  @foreach($rangeBefore as $date)
+                    @php
+                      $balanceSum = 0;
+                      foreach ($bankAccounts as $account) {
+                        $balanceSum += $account->getPreviousBalanceAttribute($date);
+                      }
+                      // foreach ($bankAccounts as $account){
+                      //   $balanceSum += $account->balances()->where('date','<=', $date)->latest('date')->first()?->balance;
+                      // }
+                    @endphp
+                    <td class="text-end ar-total">
+                      {{ decimy($balanceSum) }}
                     </td>
                   @endforeach
                 </tr>
-              @empty
-                <tr>
-                  <td colspan="7" class="no-entries-print text-muted text-center">No entries to show</td>
-                </tr>
-              @endforelse
-              
-            {{-- @forelse($bankBalances->pluck('bank_account_id')->unique() as $bb)
-              @php
-                $ba = App\Models\Banking\BankAccount::find($bb);
-              @endphp
-              @if(!$ba)
-                @continue
-              @endif
-              <tr>
-                <th class="text-primary fw-normal">
-                  <a target="_blank" href="{{ route(userside(). '.bank-transactions.index', encrypt($ba->id)) }}">{{ $ba->bank_filter }}
-                  </a>
-                </th>
-                @foreach($rangeBefore as $date)
-                  <td class="text-end">
-                  {{ decimy($ba->balances()->where('date','<=', $date)->latest('date')->first()? $ba->balances()->where('date','<=', $date)->latest('date')->first()->balance : 0) }}
-                  </td>
-                @endforeach
-              </tr>
-            @empty
-              <tr>
-                <td colspan="7" class="no-entries-print text-muted text-center">No entries to show</td>
-              </tr>
-            @endforelse --}}
-            </tbody>
-            <tfoot class="ar-totals-footer text-end">
-              <tr class="">
-                <td class="subheader fs-5 text-end">
-                    <span class="pe-4">Total</span>
-                </td>
-                @foreach($rangeBefore as $date)
-                  @php
-                    $balanceSum = 0;
-                    foreach ($bankAccounts as $account) {
-                      $balanceSum += $account->getPreviousBalanceAttribute($date);
-                    }
-                    // foreach ($bankAccounts as $account){
-                    //   $balanceSum += $account->balances()->where('date','<=', $date)->latest('date')->first()?->balance;
-                    // }
-                  @endphp
-                  <td class="text-end ar-total">
-                    {{ decimy($balanceSum) }}
-                  </td>
-                @endforeach
-              </tr>
-            </tfoot>
-          </table>
+              </tfoot>
+            </table>
+          </div>
         </div>
-        </div>
+          <!-- CASH POSITION END-->
       </div>
     @endif
 
     <!-- Rolling Cashflow Forecast -->
-    @if(request()->perspective == 'p2' || request()->perspective == 'p1' || !request()->perspective)
+    @if(request()->perspective == 'excluding_vat_perspective' || request()->perspective == 'rolling_cashflow_forecast_perspective' || !request()->perspective)
       <div section="rolling-cf">
         <!--  Rolling Cash Flow Forecast Surplus/(Deficit) -->
         <h3 class="fw-normal">2. Rolling Cash Flow Forecast Surplus/(Deficit)</h3>
@@ -757,6 +737,9 @@
                   <td class="text-end ar-total">{{ decimy($rollingCash5[0]) }}</td>
                 </tr>
                 <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
+                </tr>
+                <tr class="sublabel">
+                  <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Anticipated Addition to Cash</i></span></th>
                 </tr>
                 <tr>
                   <th class="text-primary">Invoice Collections (Schedule 1)</th>
@@ -836,7 +819,7 @@
                 {{-- <tr><td colspan="6" class=" bg-white"></td></tr> --}}
 
 
-                @if(request()->perspective == 'p2')
+                @if(request()->perspective == 'excluding_vat_perspective')
                   <tr class="sublabel text-start">
                     <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Less</i></span></th>
                   </tr>
@@ -886,6 +869,8 @@
     @endif
 
   </div>
+
+  {{-- Expected Inflows/Outflows Start --}}
   <div section="scheds">
     <!-- Schedule 1: Expected Invoice Collections -->
     <h3 class="fw-normal" id="sched-1">Schedule 1: Expected Invoice Collections</h3>
@@ -954,7 +939,7 @@
             <tr>
               <td colspan="7">
                 <div class="px-3">
-                  {!! $invoices->render() !!}
+                  {!! $invoices->appends(request()->input())->render() !!}
                 </div>
               </td>
             </tr>
@@ -1020,7 +1005,7 @@
             <tr>
               <td colspan="7">
                 <div class="px-3">
-                  {!! $otherInflows->render() !!}
+                  {!! $otherInflows->appends(request()->input())->render() !!}
                 </div>
               </td>
             </tr>
@@ -1095,7 +1080,7 @@
             <tr>
               <td colspan="7">
                 <div class="px-3">
-                  {!! $paymentRequests->render() !!}
+                  {!! $paymentRequests->appends(request()->input())->render() !!}
                 </div>
               </td>
             </tr>
@@ -1154,7 +1139,7 @@
             <tr>
               <td colspan="7">
                 <div class="px-3">
-                  {!! $budgetAllocations->render() !!}
+                  {!! $budgetAllocations->appends(request()->input())->render() !!}
                 </div>
               </td>
             </tr>
@@ -1167,6 +1152,7 @@
       </div>
     </div>
   </div>
+  {{-- Expected Inflows/Outflows End --}}
 </div>
 
 @push('scripts')
