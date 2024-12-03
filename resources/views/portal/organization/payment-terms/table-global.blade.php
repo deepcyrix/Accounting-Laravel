@@ -4,9 +4,10 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">Code</th>
-          <th class="dtheader">Name</th>
+          {{-- <th class="dtheader">Code</th> --}}
+          <th class="dtheader">Term Name</th>
           <th class="dtheader">Number in Days</th>
+          <th class="dtheader">Set as Global</th>
           <th class="dtheader text-center">Created At</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
@@ -15,16 +16,22 @@
         @forelse ($paymentTerms as $paymentTerm)
         <tr>
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $paymentTerm->id }}"></td>
-          <td>{{ $paymentTerm->code }}</td>
+          {{-- <td>{{ $paymentTerm->code }}</td> --}}
           <td>{{ $paymentTerm->name }}</td>
           <td>{{ $paymentTerm->number_in_days }}</td>
+          <td>
+            <label class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" {{-- checked --}}>
+              <span class="form-check-label">No</span>
+            </label>
+          </td>
           <td class="text-center">{{ date('M j, Y h:i A', strtotime($paymentTerm->created_at)) }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $paymentTerm->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i></a>
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.organization.payment-terms.destroy', $paymentTerm->id) }}"><i class="ti ti-trash"></i></a>
             </span>
-          </td>
+          </td> 
         </tr>
         @empty
         <tr>
