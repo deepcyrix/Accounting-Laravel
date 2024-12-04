@@ -104,7 +104,7 @@ class OrganizationRoleController extends Controller
             ['name' => 'Edit Role'],
         ];
 
-        $modules = getDocModules();
+        $modules = getDocModules(excludeReports: false);
         // $safePermissions = getSafePermissions();
 
         $firstHalfModules = $modules->take($modules->count()/2);
