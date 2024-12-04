@@ -58,13 +58,13 @@ class OtherInflowReconExport implements FromView, ShouldAutoSize, WithColumnForm
             ->statusSort($this->status, $listedStatus)
             ;
 
-        // if ($this->startDate && $this->endDate) {
-        //     $invoices = $invoices->whereBetween('expected_date', [$this->startDate, $this->endDate]);
-        // } else {
-        //     $startdate = Carbon::now()->startOfMonth()->toDateString();
-        //     $enddate = Carbon::now()->endOfMonth()->toDateString();
-        //     $invoices = $invoices->whereBetween('expected_date', [$startdate, $enddate]);
-        // }
+        if ($this->startDate && $this->endDate) {
+            $invoices = $invoices->whereBetween('expected_date', [$this->startDate, $this->endDate]);
+        } else {
+            $startdate = Carbon::now()->startOfMonth()->toDateString();
+            $enddate = Carbon::now()->endOfMonth()->toDateString();
+            $invoices = $invoices->whereBetween('expected_date', [$startdate, $enddate]);
+        }
         $invoices->chunk(1000, function ($results) use ($rows) {
             foreach ($results as $row) {
                 $rows->push($row);
