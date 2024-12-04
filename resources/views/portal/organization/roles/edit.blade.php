@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'Create Organization Role')
+@section('title', 'Edit Organization Role')
 
 @section('vendor-styles')
 @endsection
@@ -69,9 +69,9 @@
                                     <li class="list-group-item bg-white p-0">
                                       <div class="checkbox ps-2">
                                         <input type="hidden" value="{{ $permission . ' ' . kebize($module->name) }}" name="safePermissions[]">
-                                        <input type="checkbox" id="{{ $module->name . '.' .$permission }}" name="permissions[]" value="{{ $permission . ' ' . kebize($module->name) }}" class="form-check-input"
+                                        <input type="checkbox" id="{{ $module->name . '.' .$permission }}" name="permissions[]" value="{{ $permission . ' ' . kebize($module->name) }}" class="form-check-input px-2"
                                         @checked(in_array(getPermissionId($permission . ' ' .kebize($module->name)), $rolePermissions))>
-                                        <label for="{{ $module->name . '.' .$permission }}">{{ $permission }}</label>
+                                        <label for="{{ $module->name . '.' .$permission }}">{{ ucfirst($permission) }}</label>
                                       </div>
                                     </li>
                                   </ul>
@@ -117,9 +117,9 @@
                                     <li class="list-group-item bg-white p-0">
                                       <div class="checkbox ps-2">
                                         <input type="hidden" value="{{ $permission . ' ' . kebize($module->name) }}" name="safePermissions[]">
-                                        <input type="checkbox" id="{{ $module->name . '.' .$permission }}" name="permissions[]" value="{{ $permission . ' ' . kebize($module->name) }}" class="form-check-input"
+                                        <input type="checkbox" id="{{ $module->name . '.' .$permission }}" name="permissions[]" value="{{ $permission . ' ' . kebize($module->name) }}" class="form-check-input px-2"
                                         @checked(in_array(getPermissionId($permission . ' ' .kebize($module->name)), $rolePermissions))>
-                                        <label for="{{ $module->name . '.' .$permission }}">{{ $permission }}</label>
+                                        <label for="{{ $module->name . '.' .$permission }}">{{ ucfirst($permission) }}</label>
                                       </div>
                                     </li>
                                   </ul>
