@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Inflows;
 
 use App\Exports\Inflows\InvoiceExport;
+use App\Exports\Inflows\InvoiceReconExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\ExportRequest;
@@ -923,9 +924,34 @@ class BaseInvoiceController extends Controller
             $enddate = Carbon::now()->endOfMonth()->toDateString();
         }
         $category = $this->getCategory();
-        $status = session('status') ?? null;
+        $status = session('status') ?? '';
 
-        ProcessExport::dispatch(new InvoiceExport($organization->id, $startdate, $enddate, $this->getCategory(), $status), $request->file_name, auth()->user(), 'local_public')
+        ProcessExport::dispatch(new InvoiceExport($organization->id, $startdate, $enddate, $this->getCategory(), $status), $request->file_name, auser(), 'local_public')
+            ->onConnection('redis')
+            ->onQueue('export');
+
+        return redirect()
+            ->route($this->getReturnPath('index'))
+            ->withInfo('Your Export has begun and will processed in background.');
+    }
+
+    public function exportBankRecon(ExportRequest $request)
+    {
+        $organization = auser()->organization;
+
+        // Filter
+        if (session('startdate') && session('enddate')) {
+            $startdate = session('startdate');
+            $enddate = session('enddate');
+        } else {
+            $startdate = Carbon::now()->startOfMonth()->toDateString();
+            $enddate = Carbon::now()->endOfMonth()->toDateString();
+        }
+
+        $category = $this->getCategory();
+        $status = session('status') ?? '';
+
+        ProcessExport::dispatch(new InvoiceReconExport($organization->id, $startdate, $enddate, $this->getCategory(), $status), $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 

@@ -1,4 +1,4 @@
-<div class="modal modal-blur fade" id="entity-export" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal modal-blur fade" id="{{ isset($modal_id) ? $modal_id : 'entity-export' }}" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-md" role="document">
     <form id="batch-import-form" action="{{ $url }}" method="POST" enctype="multipart/form-data">
     @csrf

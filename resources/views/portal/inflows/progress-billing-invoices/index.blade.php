@@ -28,7 +28,9 @@
       @endcan
       @canany(['batch-delete progress-billing-invoices','export progress-billing-invoices'])
       @include('_partials.drop-actions', [
-        'xlxs' => '#entity-export',
+        // 'xlxs' => '#entity-export',
+        'financial_export' => '#modal-financial-export',
+        'recon_export' => '#modal-recon-export',
       ])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
@@ -65,7 +67,14 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('portal.progress-billing-invoices.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Progress Billing Invoice'])
-@include('_partials.modals.export', ['url' => route(userside(). '.progress-billing-invoices.export')])
+@include('_partials.modals.export', [
+  'url' => route(userside(). '.progress-billing-invoices.export'),
+  'modal_id' => 'modal-financial-export',
+])
+@include('_partials.modals.export', [
+  'url' => route(userside(). '.progress-billing-invoices.exportBankRecon'),
+  'modal_id' => 'modal-recon-export',
+])
 @endsection
 
 @section('offcanvas')
