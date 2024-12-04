@@ -926,7 +926,7 @@ class BaseInvoiceController extends Controller
         $category = $this->getCategory();
         $status = session('status') ?? null;
 
-        ProcessExport::dispatch(new InvoiceExport($organization->id, $startdate, $enddate, $this->getCategory(), $status), $request->file_name, auth()->user(), 'local_public')
+        ProcessExport::dispatch(new InvoiceExport($organization->id, $startdate, $enddate, $this->getCategory(), $status), $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 
@@ -951,7 +951,7 @@ class BaseInvoiceController extends Controller
         $category = $this->getCategory();
         $status = session('status') ?? null;
 
-        ProcessExport::dispatch(new InvoiceReconExport($organization->id))
+        ProcessExport::dispatch(new InvoiceReconExport($organization->id, $startdate, $enddate, $this->getCategory(), $status), $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 
