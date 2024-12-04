@@ -204,8 +204,8 @@
           @endcanany
           {{-- deposits/withdrawals --}}
           @canany([
-            'list aging-report',
-            'list accounts-payable-aging-report',
+            'list aging-reports',
+            'list accounts-payable-aging-reports',
             'list arc-reports',
             'list cash-flow-summaries',
             'list overpayments',
@@ -219,12 +219,12 @@
               </span>
             </a>
             <div class="dropdown-menu" data-bs-popper="static">
-              @can('list aging-report')
+              @can('list aging-reports')
               <a class="dropdown-item {{ activeMenu('portal.aging-reports.index') }}" href="{{ route('portal.aging-reports.index') }}">
                 <span class="nav-link-title">AR Aging Report</span>
               </a>  
               @endcan
-              @can('list accounts-payable-aging-report')
+              @can('list accounts-payable-aging-reports')
               <a class="dropdown-item {{ activeMenu('portal.accounts-payable-aging-reports.index') }}" href="{{ route('portal.accounts-payable-aging-reports.index') }}">
                 <span class="nav-link-title">AP Aging Report</span>
               </a>  
