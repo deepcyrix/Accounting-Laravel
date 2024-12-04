@@ -924,7 +924,7 @@ class BaseInvoiceController extends Controller
             $enddate = Carbon::now()->endOfMonth()->toDateString();
         }
         $category = $this->getCategory();
-        $status = session('status') ?? null;
+        $status = session('status') ?? '';
 
         ProcessExport::dispatch(new InvoiceExport($organization->id, $startdate, $enddate, $this->getCategory(), $status), $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
@@ -949,7 +949,7 @@ class BaseInvoiceController extends Controller
         }
 
         $category = $this->getCategory();
-        $status = session('status') ?? null;
+        $status = session('status') ?? '';
 
         ProcessExport::dispatch(new InvoiceReconExport($organization->id, $startdate, $enddate, $this->getCategory(), $status), $request->file_name, auser(), 'local_public')
             ->onConnection('redis')

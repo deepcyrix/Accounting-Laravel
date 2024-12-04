@@ -65,7 +65,14 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('portal.progress-billing-invoices.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Progress Billing Invoice'])
-@include('_partials.modals.export', ['url' => route(userside(). '.progress-billing-invoices.export')])
+@include('_partials.modals.export', [
+  'url' => route(userside(). '.progress-billing-invoices.export'),
+  'modal_id' => 'modal-financial-export',
+])
+@include('_partials.modals.export', [
+  'url' => route(userside(). '.progress-billing-invoices.exportBankRecon'),
+  'modal_id' => 'modal-recon-export',
+])
 @endsection
 
 @section('offcanvas')
