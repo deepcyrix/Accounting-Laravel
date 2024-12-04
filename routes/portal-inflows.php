@@ -86,6 +86,7 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::post('export', 'export')->name('export');
+            Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
             //Process
             Route::post('/{cipher}/submit', [SalesInvoiceController::class, 'submit'])->name('submit');
             Route::post('/{cipher}/upload', [SalesInvoiceController::class, 'upload'])->name('upload');

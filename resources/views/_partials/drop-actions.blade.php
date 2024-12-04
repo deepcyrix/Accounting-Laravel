@@ -14,6 +14,16 @@
         <i class="ti ti-file-export me-2"></i> Export as xlxs
       </a>
     @endif
+    @if (isset($financial_export))
+      <a data-bs-toggle="modal" data-bs-target="{{ $financial_export?? '#' }}" class="dropdown-item">
+        <i class="ti ti-file-export me-2"></i> Export Financial Entries
+      </a>
+    @endif
+    @if (isset($recon_export))
+      <a data-bs-toggle="modal" data-bs-target="{{ $recon_export?? '#' }}" class="dropdown-item">
+        <i class="ti ti-file-export me-2"></i> Export Bank Recon
+      </a>
+    @endif
     {{-- <a
         class="dropdown-item"
         data-bs-target="#bulk-export-to-pdf"
