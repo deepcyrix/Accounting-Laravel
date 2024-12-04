@@ -1,13 +1,23 @@
 @extends('_layouts.portal')
 
-@section('title', 'Payment Terms')
-
-@section('vendor-styles')
-@endsection
+@section('title', $organization->name. ' Payment Terms')
 
 @section('page-styles')
   @include('_partials.tables.styles.header-dark')
   <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
+  <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/tabs.css') }}">
+  <style>
+    .circle-check-marker {
+      /*background: var(--tblr-primary);*/
+      padding: 2px 3px 0px 3px;
+      border-radius: 20px;
+    }
+    .circle-check-marker  > i {
+      font-size: 1.11em;
+      color: white;
+      font-weight: 800;
+    }
+  </style>
 @endsection
 
 @section('content')
@@ -18,27 +28,111 @@
           @include('portal.organization._partials.sidemenu')
         </div>
         <div class="col d-flex flex-column mb-4">
-          <div class="card-body">
-            {{-- <h2 class="mt-1 mb-4">Users</h2> --}}
-            <div class="row mb-3">
+          <div class="card-body"> 
+            <div class="d-flex mb-2">
+              <div>
+                <h2 class="mt-1">Payment Terms Settings</h2>
+                <p>All information here will be shown in your Organization's Invoice as headings</p>
+              </div>
+              <div class="ms-auto">
+                <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col">
+                <ul class="nav nav-tabs-primary tabs-line mb-3" data-bs-toggle="tabs">
+                  <li class="nav-item">
+                    <a href="#global-pt" class="nav-link nav-link-title active show" data-bs-toggle="tab">
+                      Global Setup
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="#customer-spec-pt" class="nav-link nav-link-title" data-bs-toggle="tab">
+                      Customer-Specific
+                    </a>
+                  </li>
+                </ul>
+              </div>
               <div class="col-4">
                 @include('_partials.forms.search')
               </div>
-              <div class="col-auto ms-auto">
-                <div class="btn-list">
-                  <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
-                    href="#" class="btn btn-primary store-record">
-                      <i class="ti ti-plus icon me-2"></i>
-                    New
-                  </a>
-                  @if ($activities->count() > 0)
-                    <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
-                  @endif
+            </div>
+            <div class="tab-content">
+              <div class="tab-pane active show" id="global-pt">
+                <div class="text-muted mb-3 ps-3">
+                  <i class="ti ti-world icon text-primary me-2"></i>Set a default payment term that applies to all customers unless overridden. Only one global term can be active at a time.
+                </div>
+                <div class="d-flex align-items-end mb-3 pt-1">
+
+                  {{-- Active global payment term set card --}}
+                  {{-- <div class="col-md-6 col-xl-4 me-auto">
+                    <div class="card card-sm card-active">
+                      <div class="card-body py-2">
+                        <div class="row align-items-center">
+                          <div class="col-auto">
+                            <span class="circle-check-marker bg-primary"><i class="ti ti-check"></i></span>
+                          </div>
+                          <div class="col">
+                            <div class="text-muted">
+                              Active Global Payment Term:
+                            </div>
+                            <div class="font-weight-medium fs-3">
+                              NET 30
+                            </div>
+                          </div>
+                          <div class="col-auto text-center">
+                            <div class="bg-yellow-lt border rounded text-white fs-3 py-2 px-3">
+                              30
+                            </div>
+                            <div class="subheader">DAYS</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div> --}}
+                  {{-- Active global payment term set card end --}}
+
+                  {{-- if no active global payment term is set card --}}
+                  <div class="col-md-6 col-xl-4 me-auto">
+                    <div class="card card-sm bg-muted-lt">
+                      <div class="card-body">
+                        <div class="row align-items-center">
+                          <div class="col-auto">
+                            <span class="circle-check-marker bg-muted"><i class="ti ti-x"></i></span>
+                          </div>
+                          <div class="col">
+                            <div class="text-muted" style="font-size: 13px">
+                              No Active Global Payment Term Set
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  {{-- if no active global payment term is set card end --}}
+                  <div class="col-auto ms-2">
+                    <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
+                      href="#" class="btn btn-primary store-record">
+                        <i class="ti ti-plus icon me-2"></i>New</a>
+                  </div>
+                </div>
+                <div id="tag_container">
+                  @include('portal.organization.payment-terms.table-global')
                 </div>
               </div>
-            </div>
-            <div id="tag_container">
-              @include('portal.organization.payment-terms.table')
+              <div class="tab-pane" id="customer-spec-pt">
+                <div class="d-flex align-items-end">
+                  <div class="text-muted me-auto mb-4 ps-3 pe-5">
+                    <i class="ti ti-users-group icon text-primary me-2"></i>Assign unique payment terms to specific customers. These terms override the global payment term for the selected customers. If no specific term exists for a customer, the global term is applied by default.
+                  </div>
+                  <div class="text-end mb-3"><a data-bs-toggle="offcanvas" href="#add-custTerm" role="button" aria-controls="offcanvasEnd" href="#" class="btn btn-primary store-record">
+                    <i class="ti ti-plus icon me-2"></i>New</a>
+                  </div>
+                </div>
+                <div id="tag_container">
+                  @include('portal.organization.payment-terms.table-customer-spec')
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -207,8 +301,11 @@
       @method('PATCH')
       <div class="row">
         <div class="mb-3">
-          <label class="form-label required">Name</label>
+          <label class="form-label required">Term Name</label>
           <input type="text" class="form-control" name="name" id="name" placeholder="Enter name" required>
+          <span class="form-check-description">
+            The Term Name must be unique. Duplicate term names are not allowed.
+          </span>
           <div class="valid-feedback">
             Looks good!
           </div>
@@ -226,11 +323,73 @@
             Please enter number in days
           </div>
         </div>
+        <div class="mb-3">
+          <div class="form-label">Set as Global?</div>
+          <label class="form-check form-switch">
+            <input class="form-check-input" type="checkbox">
+            <span class="form-check-label">Activate</span>
+          </label>
+          <span class="form-check-description">
+            Note: Activating this toggle will deactivate all other active switches, as only one term can be active at a time.
+          </span>
+        </div>
       </div>
     </div>
     <div class="offcanvas-footer">
       <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
-        SAVE
+        Save
+      </button>
+    </div>
+  </form>
+</div>
+
+<div class="offcanvas offcanvas-end" tabindex="-1" id="add-custTerm" aria-labelledby="offcanvasEndLabel">
+  <div class="offcanvas-header">
+      <h2 class="offcanvas-title" id="offcanvasEndLabel"><span id="form-title">Add Payment Term</span></h2>
+      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <form action="" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
+    <div class="offcanvas-body">
+      @csrf
+      @method('PATCH')
+      <div class="row">
+        <div class="mb-3">
+          <label class="form-label required">Customer</label>
+          <select class="sel-cust tblr-input-round" name="cust-name">
+            <option value="1">Customer 1</option>
+            <option value="2">Customer 2</option>
+          </select>
+          {{-- <input type="text" class="form-control" name="name" id="name" placeholder="Enter name" required> --}}
+          <div class="valid-feedback">
+            Looks good!
+          </div>
+          <div class="invalid-feedback">
+            Please enter name
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label required">Payment Term to be Applied</label>
+          <select class="sel-payTerm tblr-input-round" name="payment-term">
+            <option value="1">NET30 (30 days)</option>
+            <option value="2">NET60 (60 days)</option>
+            <option value="2">NET90 (90 days)</option>
+          </select>
+          <span class="form-check-description">
+            Note: The selected payment term will override the global payment term for this customer.
+          </span>
+          {{-- <input type="text" class="form-control" name="name" id="name" placeholder="Enter name" required> --}}
+          <div class="valid-feedback">
+            Looks good!
+          </div>
+          <div class="invalid-feedback">
+            Please enter name
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="offcanvas-footer">
+      <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
+        Save
       </button>
     </div>
   </form>
@@ -250,6 +409,14 @@
   $("#organization-select").select2({
     placeholder: "Select Organization",
     dropdownAutoWidth: true,
+    width: '100%'
+  });
+  $('.sel-cust').select2({
+    placeholder: "Select Customer",
+    width: '100%'
+  });
+  $('.sel-payTerm').select2({
+    placeholder: "Select Payment Term",
     width: '100%'
   });
 </script>
