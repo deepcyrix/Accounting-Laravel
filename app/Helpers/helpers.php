@@ -296,6 +296,7 @@ function getDocModules($excludeReports = true)
                 'Arc Report',
                 'Overpayment',
                 'Cash Position',
+                'Cash Flow Summary',
                 'Rolling Cash Forecast',
             ];
 
