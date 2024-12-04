@@ -27,7 +27,7 @@ class TelexVoucherController extends BaseVoucherController
             $startdate = Carbon::now()->startOfMonth()->toDateString();
             $enddate = Carbon::now()->endOfMonth()->toDateString();
         }
-        $status = session('status') ?? null;
+        $status = session('status') ?? '';
 
         ProcessExport::dispatch(new TelexVoucherExport($organization->id, $startdate, $enddate, $status), $request->file_name, auth()->user(), 'local_public')
             ->onConnection('redis')

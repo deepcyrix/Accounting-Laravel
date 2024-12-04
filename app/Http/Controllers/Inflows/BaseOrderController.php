@@ -621,7 +621,7 @@ class BaseOrderController extends Controller
             $enddate = Carbon::now()->endOfMonth()->toDateString();
         }
         $category = $this->getCategory();
-        $status = session('status') ?? null;
+        $status = session('status') ?? '';
 
         ProcessExport::dispatch(new OrderExport($organization->id, $startdate, $enddate, $this->getCategory(), $status), $request->file_name, auth()->user(), 'local_public')
             ->onConnection('redis')

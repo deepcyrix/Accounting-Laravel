@@ -28,7 +28,9 @@
       @endcan
       @canany(['batch-delete progress-billing-invoices','export progress-billing-invoices'])
       @include('_partials.drop-actions', [
-        'xlxs' => '#entity-export',
+        // 'xlxs' => '#entity-export',
+        'financial_export' => '#modal-financial-export',
+        'recon_export' => '#modal-recon-export',
       ])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
