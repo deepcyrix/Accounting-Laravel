@@ -257,14 +257,14 @@ function moduleCategory($module)
 
 /**
  * @param  string  $str
+ * @param boolean $excludeReports
  * @return object
  */
-function getDocModules()
+function getDocModules($excludeReports = true)
 {
-    // $modules = Module::pluck('name')->toArray();
     $modules = collect(Module::with('verbs')->get())
-        ->filter(function ($value) {
-            return in_array($value['name'], [
+        ->filter(function ($value) use ($excludeReports) {
+            $defaultModules = [
                 'Acknowledgment Receipt',
                 'Sales Order',
                 'Job Order',
@@ -288,7 +288,23 @@ function getDocModules()
                 'Approver',
                 'Voucher',
                 'Role',
-            ]);
+            ];
+
+            $reportModules = [
+                'Accounts Payable Aging Report',
+                'Aging Report',
+                'Arc Report',
+                'Overpayment',
+                'Cash Position',
+                'Rolling Cash Forecast',
+            ];
+
+            // Merge report modules if $excludeReports is false
+            if (!$excludeReports) {
+                $defaultModules = array_merge($defaultModules, $reportModules);
+            }
+
+            return in_array($value['name'], $defaultModules);
         });
 
     return $modules;

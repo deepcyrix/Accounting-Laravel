@@ -51,8 +51,15 @@ class OrganizationRoleController extends Controller
     {
         $organization = auser()->organization;
         $this->authorize('view', $organization);
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Organization'],
+            ['name' => $organization->name],
+            ['link' => route('portal.organization.roles.index'), 'name' => 'Roles'],
+            ['name' => 'Create Role'],
+        ];
 
-        $modules = getDocModules();
+        $modules = getDocModules(excludeReports: false);
         // $safePermissions = getSafePermissions();
 
         // $firstHalfModules = array_slice($modules, 0, floor(count($modules) / 2));
@@ -60,7 +67,11 @@ class OrganizationRoleController extends Controller
         $secondHalfModules = $modules->skip($modules->count()/2);
 
         return view('portal.organization.roles.create',
-            compact('firstHalfModules', 'secondHalfModules'));
+            compact(
+                'breadcrumbs',
+                'firstHalfModules', 
+                'secondHalfModules'
+            ));
     }
 
     public function store(OrganizationRoleRequest $request)

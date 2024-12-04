@@ -203,7 +203,15 @@
           </li>
           @endcanany
           {{-- deposits/withdrawals --}}
-          @canany(['list rolling-cash-forecasts', 'list cash-positions'])
+          @canany([
+            'list aging-report',
+            'list accounts-payable-aging-report',
+            'list arc-reports',
+            'list cash-flow-summaries',
+            'list overpayments',
+            'list rolling-cash-forecasts', 
+            'list cash-positions',
+          ])
           <li class="nav-item dropdown {{ activeReportsMenu() }}">
             <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">
               <span class="nav-link-title">
@@ -211,15 +219,21 @@
               </span>
             </a>
             <div class="dropdown-menu" data-bs-popper="static">
+              @can('list aging-report')
               <a class="dropdown-item {{ activeMenu('portal.aging-reports.index') }}" href="{{ route('portal.aging-reports.index') }}">
                 <span class="nav-link-title">AR Aging Report</span>
-              </a>
+              </a>  
+              @endcan
+              @can('list accounts-payable-aging-report')
               <a class="dropdown-item {{ activeMenu('portal.accounts-payable-aging-reports.index') }}" href="{{ route('portal.accounts-payable-aging-reports.index') }}">
                 <span class="nav-link-title">AP Aging Report</span>
-              </a>
+              </a>  
+              @endcan
+              @can('list arc-reports')
               <a class="dropdown-item {{ activeMenu('portal.arc-reports.index') }}" href="{{ route('portal.arc-reports.index') }}">
                 <span class="nav-link-title">ARC Report</span>
               </a>
+              @endcan
               <a class="dropdown-item {{ activeMenu('portal.cashflow-summary') }}" href="{{ route('portal.cashflow-summary') }}">
                 <span class="nav-link-title">Cash Flow Summary</span>
               </a>
@@ -228,9 +242,11 @@
                 <span class="nav-link-title">Cash Position</span>
               </a>
               @endcan
+              @can('list overpayments')
               <a class="dropdown-item {{ activeMenu('portal.overpayments.customer') }}" href="{{ route('portal.overpayments.index') }}">
                 <span class="nav-link-title">Overpayments</span>
-              </a>
+              </a>  
+              @endcan
               @can('list rolling-cash-forecasts')
               <a class="dropdown-item {{ activeMenu('portal.reports.rolling-forecast') }}" href="{{ route('portal.reports.rolling-forecast') }}">
                 <span class="nav-link-title">Rolling Cash Forecast</span>

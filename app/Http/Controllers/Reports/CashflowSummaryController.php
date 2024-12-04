@@ -10,6 +10,7 @@ use App\Models\Inflows\CollectionHistory;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Project;
+use App\Policies\CashFlowSummaryPolicy;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -17,6 +18,7 @@ class CashflowSummaryController extends Controller
 {
     public function index(Request $request)
     {
+        $this->authorize('view-any', CashFlowSummaryPolicy::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -269,6 +271,7 @@ class CashflowSummaryController extends Controller
 
     public function projects(Request $request)
     {
+        $this->authorize('view-any', CashFlowSummaryPolicy::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -436,6 +439,7 @@ class CashflowSummaryController extends Controller
 
     public function detailed(Request $request)
     {
+        $this->authorize('view-any', CashFlowSummaryPolicy::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
