@@ -1,6 +1,6 @@
 /* Ensures all the styles && scripts are loaded before enabling print */
   $(document).ready(function() {
-    var printButton = $('#download-button');
+    var printButton = $('#btn-print');
     var spinner = $('#spinner');
 
     printButton.on('click', function() {
