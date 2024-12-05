@@ -14,7 +14,7 @@
             </button>
           @endif
         @endif
-        <a href="{{ route('portal.' . $routePrefix . '.viewPdf', $cipher) }}" id="viewDoc-button" class="btn btn-primary" target="_blank">
+        {{-- <a href="{{ route('portal.' . $routePrefix . '.viewPdf', $cipher) }}" id="viewDoc-button" class="btn btn-primary" target="_blank">
             <i class="ti ti-file-text icon"></i> View Document
         </a>
         <a href="{{ route('portal.' . $routePrefix . '.downloadPdf', $cipher) }}" id="download-button" class="btn btn-outline-primary">
@@ -25,7 +25,14 @@
         </a>
         <a href="{{ route('portal.' . $routePrefix . '.printPdf', $cipher) }}" target="_blank" class="btn btn-outline-primary">
           <i class="ti ti-printer icon"></i> Print Document
-        </a>
+        </a> --}}
+        <button id="btn-print" class="btn btn-outline-primary">
+          <span id="button-text">
+            <i class="ti ti-printer icon"></i>
+            Print Document
+          </span>
+          <div id="spinner" class="spinner-border text-white text-center" role="status" style="display: none;"></div>
+        </button>
       </div>
     </div>
   </div>
