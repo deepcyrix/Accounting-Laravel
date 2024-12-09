@@ -65,12 +65,12 @@
 @include('_partials.modals.batch-delete', ['url' => route('portal.check-vouchers.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Check Voucher'])
 @include('_partials.modals.export', [
-  'url' => route(userside(). '.cash-vouchers.export'),
+  'url' => route(userside(). '.check-vouchers.export'),
   'modal_id' => 'modal-financial-export',
 ])
 
 @include('_partials.modals.export', [
-  'url' => route(userside(). '.cash-vouchers.exportBankRecon'),
+  'url' => route(userside(). '.check-vouchers.exportBankRecon'),
   'modal_id' => 'modal-recon-export',
 ])
 @endsection

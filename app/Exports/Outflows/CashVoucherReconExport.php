@@ -57,7 +57,7 @@ class CashVoucherReconExport  implements FromView, ShouldAutoSize, WithColumnFor
             }
         });
 
-        return view('exports.outflows.cash-vouchers', compact(
+        return view('exports.outflows.cash-voucher-recons', compact(
             'rows',
             'startDate',
             'endDate',

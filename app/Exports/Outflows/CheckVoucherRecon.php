@@ -55,7 +55,7 @@ class CheckVoucherRecon implements FromView, ShouldAutoSize, WithColumnFormattin
             }
         });
 
-        return view('exports.outflows.check-vouchers', compact(
+        return view('exports.outflows.check-voucher-recons', compact(
             'rows',
             'startDate',
             'endDate',
