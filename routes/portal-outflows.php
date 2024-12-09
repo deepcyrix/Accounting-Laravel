@@ -44,6 +44,7 @@ Route::group([
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::delete('removeItem/{id}', 'removeItem')->name('removeItem');
             Route::post('export', 'export')->name('export');
+            Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
             Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
@@ -134,6 +135,7 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::post('export', 'export')->name('export');
+            Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
             Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
@@ -156,6 +158,7 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::post('export', 'export')->name('export');
+            Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
             Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
@@ -178,6 +181,7 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::post('export', 'export')->name('export');
+            Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
             Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
@@ -200,6 +204,7 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::post('export', 'export')->name('export');
+            Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
             Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
@@ -222,6 +227,7 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::post('export', 'export')->name('export');
+            Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
             Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');

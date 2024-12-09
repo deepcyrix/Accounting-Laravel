@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Outflows;
 
 use App\Exports\Outflows\TelexVoucherExport;
+use App\Exports\Outflows\TelexVoucherReconExport;
 use App\Http\Requests\Core\ExportRequest;
 use Illuminate\Http\Request;
 use App\Jobs\ProcessExport;
@@ -30,6 +31,30 @@ class TelexVoucherController extends BaseVoucherController
         $status = session('status') ?? '';
 
         ProcessExport::dispatch(new TelexVoucherExport($organization->id, $startdate, $enddate, $status), $request->file_name, auth()->user(), 'local_public')
+            ->onConnection('redis')
+            ->onQueue('export');
+
+        return redirect()
+            ->route(userSide().'.telex-vouchers.index')
+            ->withInfo('Your Export has begun and will processed in background.');
+    }
+
+    public function exportBankRecon(ExportRequest $request)
+    {
+        $organization = auser()->organization;
+
+        // Filter
+        if (session('startdate') && session('enddate')) {
+            $startdate = session('startdate');
+            $enddate = session('enddate');
+        } else {
+            $startdate = Carbon::now()->startOfMonth()->toDateString();
+            $enddate = Carbon::now()->endOfMonth()->toDateString();
+        }
+
+        $status = session('status') ?? '';
+
+        ProcessExport::dispatch(new TelexVoucherReconExport($organization->id, $startdate, $enddate, $status), $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 

@@ -27,7 +27,11 @@
       </a>
       @endcan
       @canany(['batch-delete payment-requests','export payment-requests'])
-      @include('_partials.drop-actions', ['xlxs' => '#entity-export'])
+      @include('_partials.drop-actions', [
+        // 'xlxs' => '#entity-export',
+        'financial_export' => '#modal-financial-export',
+        'recon_export' => '#modal-recon-export',
+      ])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
@@ -62,7 +66,15 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('portal.payment-requests.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Payment Request'])
-@include('_partials.modals.export', ['url' => route(userside(). '.payment-requests.export')])
+@include('_partials.modals.export', [
+  'url' => route(userside(). '.payment-requests.export'),
+  'modal_id' => 'modal-financial-export',
+])
+
+@include('_partials.modals.export', [
+  'url' => route(userside(). '.payment-requests.exportBankRecon'),
+  'modal_id' => 'modal-recon-export',
+])
 @endsection
 
 @section('offcanvas')
