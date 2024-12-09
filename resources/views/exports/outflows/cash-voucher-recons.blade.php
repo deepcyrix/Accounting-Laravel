@@ -1,7 +1,7 @@
 <table>
   <thead>
     <tr>
-        <th>CVID</th>
+        <th>CAVID</th>
         <th>Bank Recon ID</th>
         <th>Bank Transaction Code</th>
         <th>Total Allocated Amount</th>
