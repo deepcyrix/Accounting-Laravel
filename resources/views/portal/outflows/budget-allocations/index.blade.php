@@ -28,7 +28,10 @@
       @include('_particles.ba-multi-new', ['side' => 'portal'])
       @endcan
       @canany(['batch-delete budget-allocations','export budget-allocations'])
-      @include('_partials.drop-actions', ['xlxs' => '#entity-export'])
+        @include('_partials.drop-actions', [
+          'financial_export' => '#modal-financial-export',
+          'recon_export' => '#modal-recon-export',
+        ])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
@@ -63,7 +66,15 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('portal.budget-allocations.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Budget Allocation'])
-@include('_partials.modals.export', ['url' => route(userside(). '.budget-allocations.export')])
+@include('_partials.modals.export', [
+  'url' => route(userside(). '.budget-allocations.export'),
+  'modal_id' => 'modal-financial-export',
+])
+
+@include('_partials.modals.export', [
+  'url' => route(userside(). '.budget-allocations.exportBankRecon'),
+  'modal_id' => 'modal-recon-export',
+])
 @endsection
 
 @section('offcanvas')
