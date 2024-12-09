@@ -234,9 +234,11 @@
                 <span class="nav-link-title">ARC Report</span>
               </a>
               @endcan
+              @can('list cash-flow-summaries')
               <a class="dropdown-item {{ activeMenu('portal.cashflow-summary') }}" href="{{ route('portal.cashflow-summary') }}">
                 <span class="nav-link-title">Cash Flow Summary</span>
-              </a>
+              </a>  
+              @endcan
               @can('list cash-positions')
               <a class="dropdown-item {{ activeMenu('portal.cash-positions.index') }}" href="{{ route('portal.cash-positions.index') }}">
                 <span class="nav-link-title">Cash Position</span>
