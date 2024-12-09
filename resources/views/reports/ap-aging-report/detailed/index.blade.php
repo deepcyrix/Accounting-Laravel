@@ -89,6 +89,7 @@
 @endsection
 
 @section('page-scripts')
+@include('_partials.forms.search-js')
 <script>
   $('input[name="reportDate"]').daterangepicker({
     singleDatePicker: true,
@@ -100,6 +101,17 @@
 $(document).ready(function() {
   $('#search-model').on('submit', function(e){
     e.preventDefault();
+    var category = $('#select_invoices').find(':selected').val();
+    var date = $('#report-date').val();
+    var search = $('#indexSearch').val();
+
+    // Populate the hidden form with the gathered values
+    $('#hidden-select-invoices').val(category);
+    $('#hidden-report-date').val(date);
+    $('#hidden-search').val(search);
+
+    // Submit the hidden form
+    $('#main-form').submit();
   });
   $('#generate-btn').on('click', function(e) {
     e.preventDefault(); // Prevent the default form submission

@@ -18,7 +18,7 @@
 @section('header-actions')
 <div class="d-flex col-auto ms-auto align-items-center">
   <div>@include('_partials.forms.search')</div>
-  <form class="d-flex d-inline">
+  <form class="d-flex d-inline" method="GET" action="{{ route('portal.aging-reports.index', array_merge(request()->all())) }}">
     <div class="ps-2">
       <div class="input-icon">
         <span class="input-icon-addon">
@@ -82,7 +82,7 @@
     </ul>
   </div>
   <h3 class="fw-normal mb-2">Detailed Aging Report</h3>
-  <form id="detailed-form">
+  <form id="detailed-form" method="GET" action="{{ route('portal.aging-reports.index', array_merge(request()->all())) }}">
     @csrf
     <div class="d-flex my-3">
       <div class="col-auto">
@@ -137,6 +137,7 @@
 @endsection
 
 @section('page-scripts')
+@include('_partials.forms.search-js')
 <script>
   $('input[name="reportDate"]').daterangepicker({
     singleDatePicker: true,
@@ -145,15 +146,41 @@
   });
 </script>
 <script>
-  $('#select_invoices').on('change', function(){
-    $('#detailed-form').submit();
+  $('#select_invoices').on('change', function(e){
+    // const formAction = "{{ route('portal.aging-reports.index', array_merge(request()->all())) }}";
+    // $('#detailed-form').attr('action', formAction);
+    var category = $('#select_invoices').find(':selected').val();
+    var date = $('#report-date').val();
+    var search = $('#indexSearch').val();
+
+    // $('#detailed-form').submit();
+
+    // Populate the hidden form with the gathered values
+    $('#hidden-select-invoices').val(category);
+    $('#hidden-report-date').val(date);
+    $('#hidden-search').val(search);
+
+    // Submit the hidden form
+    $('#main-form').submit();
   });
 </script>
 <script>
 $(document).ready(function() {
   $('#search-model').on('submit', function(e){
     e.preventDefault();
+    var category = $('#select_invoices').find(':selected').val();
+    var date = $('#report-date').val();
+    var search = $('#indexSearch').val();
+
+    // Populate the hidden form with the gathered values
+    $('#hidden-select-invoices').val(category);
+    $('#hidden-report-date').val(date);
+    $('#hidden-search').val(search);
+
+    // Submit the hidden form
+    $('#main-form').submit();
   });
+
   $('#generate-btn').on('click', function(e) {
     e.preventDefault(); // Prevent the default form submission
 
