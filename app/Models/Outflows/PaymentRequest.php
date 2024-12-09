@@ -85,6 +85,10 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         'req_payment_date',
         'total_amt',
         'project.name',
+        'payee.first_name',
+        'payee.middle_name',
+        'payee.last_name',
+        'payee.company_name',
     ];
 
     protected $table = 'payment_requests';
