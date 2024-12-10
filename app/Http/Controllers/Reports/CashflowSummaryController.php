@@ -8,7 +8,12 @@ use App\Models\Banking\BankAccount;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\CollectionHistory;
 use App\Models\Inflows\OtherInflow;
+use App\Models\Outflows\BudgetAllocation;
+use App\Models\Outflows\CashVoucher;
+use App\Models\Outflows\CheckVoucher;
 use App\Models\Outflows\PaymentRequest;
+use App\Models\Outflows\TelexVoucher;
+use App\Models\Outflows\Voucher;
 use App\Models\Project;
 use App\Policies\CashFlowSummaryPolicy;
 use Carbon\Carbon;
@@ -117,6 +122,73 @@ class CashflowSummaryController extends Controller
                         });
                 })
                 ->get();
+            
+            $preloadCashVouchers = CashVoucher::organizationWide()
+                ->with([
+                    'bankTransactions'
+                ])
+                ->where(function($query){
+                    $query->doesntHave('paymentRequests');
+                })
+                ->whereHas('bankTransactions')
+                ->whereHas('bankTransactions', function ($query) {
+                    $query->where('recon_status', 'reconciled');
+                })
+                ->whereIn('status', ['uploaded', 'approved'])
+                ->get();
+            
+            $preloadCheckVouchers = CheckVoucher::organizationWide()
+                ->with([
+                    'bankTransactions'
+                ])
+                ->where(function($query){
+                    $query->doesntHave('paymentRequests');
+                })
+                ->whereHas('bankTransactions')
+                ->whereHas('bankTransactions', function ($query) {
+                    $query->where('recon_status', 'reconciled');
+                })
+                ->whereIn('status', ['uploaded', 'approved'])
+                ->get();
+            
+            $preloadTelexVouchers = TelexVoucher::organizationWide()
+                ->with([
+                    'bankTransactions'
+                ])
+                ->where(function($query){
+                    $query->doesntHave('paymentRequests');
+                })
+                ->whereHas('bankTransactions')
+                ->whereHas('bankTransactions', function ($query) {
+                    $query->where('recon_status', 'reconciled');
+                })
+                ->whereIn('status', ['uploaded', 'approved'])
+                ->get();
+
+            $preloadDisbursementVouchers = Voucher::organizationWide()
+                ->with([
+                    'bankTransactions'
+                ])
+                ->where(function($query){
+                    $query->doesntHave('paymentRequests');
+                })
+                ->whereHas('bankTransactions')
+                ->whereHas('bankTransactions', function ($query) {
+                    $query->where('recon_status', 'reconciled');
+                })
+                ->whereIn('status', ['uploaded', 'approved'])
+                ->get();
+
+            $preloadBudgetAllocations = BudgetAllocation::organizationWide()
+                ->with([
+                    'bankTransactions'
+                ])
+                ->whereHas('bankTransactions', function($query) {
+                    $query->where('recon_status', 'reconciled');
+                })
+                ->whereIn('status', ['processed'])
+                ->get();
+
             // Preload BankTransaction data for the date ranges
             $bankTransactionsVat = BankTransaction::organizationWide()
                 ->where( function ($query) use ($validRanges) {
@@ -140,6 +212,11 @@ class CashflowSummaryController extends Controller
                 $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay();
                 $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay();
                 $paymentRequests = collect();
+                $cashVouchers = collect();
+                $checkVouchers = collect();
+                $telexVouchers = collect();
+                $disbursementVouchers = collect();
+                $budgetAllocations = collect();
                 array_push($endOfRanges, $range['end_date']);
                 array_push($startOfRanges, $range['start_date']);
 
@@ -189,8 +266,85 @@ class CashflowSummaryController extends Controller
                     }
                 }
 
+                //Vouchers
+
+                $cashVouchersForRange = collect([]);
+                foreach($preloadCashVouchers as $cashVoucher) {
+                    $transactions = $cashVoucher->bankTransactions;
+
+                    if ($transactions->count() > 0) {
+                        foreach ($transactions as $transaction) {
+                            if ($transaction->date->between($timeStampStart, $timeStampEnd)) {
+                                $cashVouchersForRange->push($transaction);
+                            }
+                        }
+                    }
+                }
+
+                $checkVouchersForRange = collect([]);
+                foreach($preloadCheckVouchers as $checkVoucher) {
+                    $transactions = $checkVoucher->bankTransactions;
+
+                    if ($transactions->count() > 0) {
+                        foreach ($transactions as $transaction) {
+                            if ($transaction->date->between($timeStampStart, $timeStampEnd)) {
+                                $checkVouchersForRange->push($transaction);
+                            }
+                        }
+                    }
+                }
+
+                $telexVouchersForRange = collect([]);
+                foreach($preloadTelexVouchers as $telexVoucher) {
+                    $transactions = $telexVoucher->bankTransactions;
+
+                    if ($transactions->count() > 0) {
+                        foreach ($transactions as $transaction) {
+                            if ($transaction->date->between($timeStampStart, $timeStampEnd)) {
+                                $telexVouchersForRange->push($transaction);
+                            }
+                        }
+                    }
+                }
+
+                $disbursementVouchersForRange = collect([]);
+                foreach($preloadDisbursementVouchers as $disbursementVoucher) {
+                    $transactions = $disbursementVoucher->bankTransactions;
+
+                    if ($transactions->count() > 0) {
+                        foreach ($transactions as $transaction) {
+                            if ($transaction->date->between($timeStampStart, $timeStampEnd)) {
+                                $disbursementVouchersForRange->push($transaction);
+                            }
+                        }
+                    }
+                }
+
+                $budgetAllocationsForRange = collect([]);
+                foreach($preloadBudgetAllocations as $budgetAllocation) {
+                    $transactions = $budgetAllocation->bankTransactions;
+
+                    if ($transactions->count() > 0) {
+                        foreach ($transactions as $transaction) {
+                            if ($transaction->date->between($timeStampStart, $timeStampEnd)) {
+                                $budgetAllocationsForRange->push($transaction);
+                            }
+                        }
+                    }
+                }
+
+                $budgetAllocations = $budgetAllocations->merge($budgetAllocationsForRange);
+                $cashVouchers = $cashVouchers->merge($cashVouchersForRange);
+                $checkVouchers = $checkVouchers->merge($checkVouchersForRange);
+                $telexVouchers = $telexVouchers->merge($telexVouchersForRange);
+                $disbursementVouchers = $disbursementVouchers->merge($disbursementVouchersForRange);
                 $paymentRequests = $paymentRequests->merge($paymentRequestsForRange);
-                $disbursements[$range['end_date']] = $paymentRequests->sum('pivot.allocated_amount');
+                $disbursements[$range['end_date']] = $paymentRequests->sum('pivot.allocated_amount')
+                    + $cashVouchers->sum('pivot.allocated_amount') 
+                    + $checkVouchers->sum('pivot.allocated_amount')
+                    + $telexVouchers->sum('pivot.allocated_amount')
+                    + $disbursementVouchers->sum('pivot.allocated_amount')
+                    + $budgetAllocations->sum('pivot.allocated_amount');
 
                 $vatReservesForRange = $bankTransactionsVat
                     ->filter(function ($transactions) use ($range) {
