@@ -540,7 +540,7 @@ class RollingCashController extends Controller
 
             //use voucher date
             $paymentRequests = $project->paymentRequests()
-                ->whereIn('req_payment_date', $dateRanges)
+                // ->whereIn('req_payment_date', $dateRanges)
                 ->with('bankTransactions')
                 ->whereHas('bankTransactions', function($query){
                     $query->where('recon_status', 'reconciled');
