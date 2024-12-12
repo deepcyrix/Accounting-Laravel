@@ -22,7 +22,7 @@
     },
     "dependencies": {
         "froala-editor": "^4.1.4",
-        "puppeteer": "^23.9.0",
+        "puppeteer": "^23.10.3",
         "yy-tree": "^0.6.2"
     }
 }

@@ -26,6 +26,7 @@ class ProjectController extends Controller
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Master List'],
             ['name' => $organization->name],
+            ['name' => 'Projects']
         ];
 
         //$customerIds = $organization->customers->pluck('id');

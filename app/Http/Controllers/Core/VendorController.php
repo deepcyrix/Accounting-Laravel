@@ -27,6 +27,7 @@ class VendorController extends MasterlistController
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Master List'],
             ['name' => $organization->name],
+            ['name' => 'Vendors']
         ];
 
         $search = $request->get('search', '');
@@ -64,7 +65,7 @@ class VendorController extends MasterlistController
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Master List'],
             ['name' => $organization->name],
-            ['link' => route('portal.master-lists.vendors'), 'name' => 'Vendors'],
+            ['link' => route('portal.vendors.index'), 'name' => 'Vendors'],
             ['name' => $vendor->entry],
         ];
 
