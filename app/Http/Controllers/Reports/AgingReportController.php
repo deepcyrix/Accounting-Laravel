@@ -12,6 +12,7 @@ use App\Models\Inflows\Invoice;
 use App\Policies\AgingReportPolicy;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Spatie\Browsershot\Browsershot;
 
 class AgingReportController extends Controller
 {
@@ -22,14 +23,174 @@ class AgingReportController extends Controller
         return redirect()->route(userside().'.aging-reports.detailedReport');
     }
 
-    public function detailedReport(Request $request)
+    // public function detailedReport(Request $request)
+    // {
+    //     $this->authorize('view-any', AgingReportPolicy::class);
+    //     $organization = auser()->organization;
+    //     $breadcrumbs = [
+    //         ['link' => '/', 'name' => 'Home'],
+    //         ['name' => 'Reports'],
+    //         ['name' => 'Detailed Account Receivables Aging Report for '.$organization->name],
+    //     ];
+
+    //     session()->forget('reportDate');
+    //     $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+    //     session()->put('reportDate', $reportDate);
+    //     $reportDate = Carbon::parse($reportDate);
+
+    //     $search = $request->get('search', '');
+    //     session()->forget('category');
+    //     $category = $request->get('select_invoices', '');
+    //     session()->put('category', $category);
+    //     $invoices = Invoice::organizationWide()
+    //         ->search($search)
+    //         ->with('customer')
+    //         ->where('inv_date', '<=', $reportDate->copy())
+    //         ->when($category, function ($query, $category) {
+    //             return $query->where('category', $category);
+    //         })
+    //         ->sortable()
+    //         // ->whereIn('collection_status', ['unpaid', 'partial'])
+    //         ->whereHas('statusFlags', function ($q) {
+    //             $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
+    //                 ->where('id', function ($q) {
+    //                     $q->selectRaw('MAX(id)')
+    //                         ->from('status_flags')
+    //                         ->whereColumn('flaggable_id', 'invoices.id')
+    //                         ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+    //                 });
+    //         })
+    //         ->where(function ($query) {
+    //             $query->whereHas('statusFlags', function ($q) {
+    //                 $q->where('name', 'Fully collected')
+    //                     ->whereNotNull('tax_code_id');
+    //             })
+    //             ->orWhereDoesntHave('statusFlags', function ($q) {
+    //                 $q->where('name', 'Fully collected');
+    //             });
+    //         })        
+    //         ->orderBy('due_date')
+    //         ->paginate(150)
+    //         ->withQueryString();
+
+    //     $invoiceRep = Invoice::organizationWide()
+    //         // ->whereIn('collection_status', ['unpaid', 'partial'])
+    //         ->with('histories')
+    //         ->whereHas('statusFlags', function ($q) {
+    //             $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
+    //                 ->where('id', function ($q) {
+    //                     $q->selectRaw('MAX(id)')
+    //                         ->from('status_flags')
+    //                         ->whereColumn('flaggable_id', 'invoices.id')
+    //                         ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+    //                 });
+    //         })
+    //         ->where(function ($query) {
+    //             $query->whereHas('statusFlags', function ($q) {
+    //                 $q->where('name', 'Fully collected')
+    //                     ->whereNotNull('tax_code_id');
+    //             })
+    //             ->orWhereDoesntHave('statusFlags', function ($q) {
+    //                 $q->where('name', 'Fully collected');
+    //             });
+    //         })        
+    //         ->when($category, function ($query, $category) {
+    //             return $query->where('category', $category);
+    //         })
+    //         ->search($search)
+    //         ->get();
+
+    //     $taxCred = $invoiceRep->where('inv_date', '<=', $reportDate->copy())->sum('ewt');
+    //     $gross_amount = $invoiceRep->where('inv_date', '<=', $reportDate->copy())->sum('total');
+    //     // $unpaid_amount = $gross_amount - $invoiceRep->sum('ptd');
+    //     $unpaid_amount = $gross_amount - $invoiceRep->where('inv_date', '<=', $reportDate->copy())
+    //     ->flatMap(function ($invoice) use($reportDate){
+    //         return $invoice->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount');
+    //     })->sum();
+    //     $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
+
+    //     // Clone the $reportDate to ensure it is not modified for each calculation
+    //     $oneDayAgo = $reportDate->copy()->subDays(1);
+    //     $thirtyDaysAgo = $reportDate->copy()->subDays(30);
+    //     $sixtyDaysAgo = $reportDate->copy()->subDays(60);
+    //     $ninetyDaysAgo = $reportDate->copy()->subDays(90);
+
+    //     $current = $invoiceRep
+    //         ->where('inv_date', '<=', $reportDate->copy())
+    //         ->where('due_date', '>=', $reportDate->copy())
+    //         ->map(function ($item) use($reportDate) {
+    //             return $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+    //         })
+    //         ->sum();
+    //     $less_thirty = $invoiceRep
+    //         ->where('inv_date', '<=', $reportDate->copy())
+    //         ->where('due_date', '<=', $oneDayAgo)
+    //         ->where('due_date', '>=', $thirtyDaysAgo)
+    //         ->map(function ($item) use($reportDate) {
+    //             $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+
+    //             return $amount;
+    //         })
+    //         ->sum();
+    //     $thirty_sixty = $invoiceRep
+    //         ->where('inv_date', '<=', $reportDate->copy())
+    //         ->where('due_date', '<', $thirtyDaysAgo)
+    //         ->where('due_date', '>=', $sixtyDaysAgo)
+    //         ->map(function ($item) use($reportDate) {
+    //             $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+
+    //             return $amount;
+    //         })
+    //         ->sum();
+    //     $sixty_ninety = $invoiceRep
+    //         ->where('inv_date', '<=', $reportDate->copy())
+    //         ->where('due_date', '<', $sixtyDaysAgo)
+    //         ->where('due_date', '>=', $ninetyDaysAgo)
+    //         ->map(function ($item) use($reportDate) {
+    //             $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+
+    //             return $amount;
+    //         })
+    //         ->sum();
+    //     $more_ninety = $invoiceRep
+    //         ->where('inv_date', '<=', $reportDate->copy())
+    //         ->where('due_date', '<', $ninetyDaysAgo)
+    //         ->map(function ($item) use($reportDate) {
+    //             $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+
+    //             return $amount;
+    //         })
+    //         ->sum();
+
+    //     if ($request->ajax()) {
+    //         return view('reports.aging-report.detailed.table', compact('invoices'));
+    //     }
+
+    //     return view('reports.aging-report.detailed.index', compact(
+    //         'organization',
+    //         'breadcrumbs',
+    //         'invoices',
+    //         'gross_amount',
+    //         'unpaid_amount',
+    //         'current',
+    //         'less_thirty',
+    //         'thirty_sixty',
+    //         'sixty_ninety',
+    //         'more_ninety',
+    //         'ninetyDaysAgo',
+    //         'reportDate',
+    //         'taxCred'
+    //     ));
+    // }
+
+    protected function prepareDetailedReportData(Request $request)
     {
         $this->authorize('view-any', AgingReportPolicy::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Reports'],
-            ['name' => 'Detailed Account Receivables Aging Report for '.$organization->name],
+            ['name' => 'Detailed Account Receivables Aging Report for ' . $organization->name],
         ];
 
         session()->forget('reportDate');
@@ -41,6 +202,7 @@ class AgingReportController extends Controller
         session()->forget('category');
         $category = $request->get('select_invoices', '');
         session()->put('category', $category);
+
         $invoices = Invoice::organizationWide()
             ->search($search)
             ->with('customer')
@@ -49,7 +211,6 @@ class AgingReportController extends Controller
                 return $query->where('category', $category);
             })
             ->sortable()
-            // ->whereIn('collection_status', ['unpaid', 'partial'])
             ->whereHas('statusFlags', function ($q) {
                 $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
                     ->where('id', function ($q) {
@@ -67,13 +228,12 @@ class AgingReportController extends Controller
                 ->orWhereDoesntHave('statusFlags', function ($q) {
                     $q->where('name', 'Fully collected');
                 });
-            })        
+            })
             ->orderBy('due_date')
             ->paginate(150)
             ->withQueryString();
 
         $invoiceRep = Invoice::organizationWide()
-            // ->whereIn('collection_status', ['unpaid', 'partial'])
             ->with('histories')
             ->whereHas('statusFlags', function ($q) {
                 $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
@@ -92,7 +252,7 @@ class AgingReportController extends Controller
                 ->orWhereDoesntHave('statusFlags', function ($q) {
                     $q->where('name', 'Fully collected');
                 });
-            })        
+            })
             ->when($category, function ($query, $category) {
                 return $query->where('category', $category);
             })
@@ -101,11 +261,10 @@ class AgingReportController extends Controller
 
         $taxCred = $invoiceRep->where('inv_date', '<=', $reportDate->copy())->sum('ewt');
         $gross_amount = $invoiceRep->where('inv_date', '<=', $reportDate->copy())->sum('total');
-        // $unpaid_amount = $gross_amount - $invoiceRep->sum('ptd');
         $unpaid_amount = $gross_amount - $invoiceRep->where('inv_date', '<=', $reportDate->copy())
-        ->flatMap(function ($invoice) use($reportDate){
-            return $invoice->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount');
-        })->sum();
+            ->flatMap(function ($invoice) use ($reportDate) {
+                return $invoice->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount');
+            })->sum();
         $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
 
         // Clone the $reportDate to ensure it is not modified for each calculation
@@ -117,7 +276,7 @@ class AgingReportController extends Controller
         $current = $invoiceRep
             ->where('inv_date', '<=', $reportDate->copy())
             ->where('due_date', '>=', $reportDate->copy())
-            ->map(function ($item) use($reportDate) {
+            ->map(function ($item) use ($reportDate) {
                 return $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
             })
             ->sum();
@@ -125,9 +284,8 @@ class AgingReportController extends Controller
             ->where('inv_date', '<=', $reportDate->copy())
             ->where('due_date', '<=', $oneDayAgo)
             ->where('due_date', '>=', $thirtyDaysAgo)
-            ->map(function ($item) use($reportDate) {
+            ->map(function ($item) use ($reportDate) {
                 $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
-
                 return $amount;
             })
             ->sum();
@@ -135,9 +293,8 @@ class AgingReportController extends Controller
             ->where('inv_date', '<=', $reportDate->copy())
             ->where('due_date', '<', $thirtyDaysAgo)
             ->where('due_date', '>=', $sixtyDaysAgo)
-            ->map(function ($item) use($reportDate) {
+            ->map(function ($item) use ($reportDate) {
                 $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
-
                 return $amount;
             })
             ->sum();
@@ -145,27 +302,21 @@ class AgingReportController extends Controller
             ->where('inv_date', '<=', $reportDate->copy())
             ->where('due_date', '<', $sixtyDaysAgo)
             ->where('due_date', '>=', $ninetyDaysAgo)
-            ->map(function ($item) use($reportDate) {
+            ->map(function ($item) use ($reportDate) {
                 $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
-
                 return $amount;
             })
             ->sum();
         $more_ninety = $invoiceRep
             ->where('inv_date', '<=', $reportDate->copy())
             ->where('due_date', '<', $ninetyDaysAgo)
-            ->map(function ($item) use($reportDate) {
+            ->map(function ($item) use ($reportDate) {
                 $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
-
                 return $amount;
             })
             ->sum();
 
-        if ($request->ajax()) {
-            return view('reports.aging-report.detailed.table', compact('invoices'));
-        }
-
-        return view('reports.aging-report.detailed.index', compact(
+        return compact(
             'organization',
             'breadcrumbs',
             'invoices',
@@ -179,7 +330,18 @@ class AgingReportController extends Controller
             'ninetyDaysAgo',
             'reportDate',
             'taxCred'
-        ));
+        );
+    }
+
+    public function detailedReport(Request $request)
+    {
+        $data = $this->prepareDetailedReportData($request);
+
+        if ($request->ajax()) {
+            return view('reports.aging-report.detailed.table', compact('invoices'));
+        }
+
+        return view('reports.aging-report.detailed.index', $data);
     }
 
     public function perCustomer(Request $request)
@@ -512,4 +674,98 @@ class AgingReportController extends Controller
         return redirect()->route('portal.aging-reports.perCustomer')
             ->withInfo('Your Export has begun and will processed in background.');
     }
+
+
+    // protected function preparePdf($cipher)
+    // {
+    //     $organization = auser()->organization;
+
+    //     $documentView = "reports.aging-report.detailed.table";
+
+    //     $html = view('_partials.displays.pdf-generation-template', compact('organization', 'order', 'documentView'))->render();
+
+    //     $pdfContent = Browsershot::html($html)
+    //         ->format('Legal')
+    //         ->setOption('landscape', true)
+    //         ->showBackground()
+    //         ->margins(10, 10, 10, 10)
+    //         ->noSandbox()
+    //         ->timeout(30)
+    //         ->disableJavascript()
+    //         ->pdf();
+
+    //     return [
+    //         'order' => $order,
+    //         'pdfContent' => $pdfContent,
+    //     ];
+    // }
+
+protected function preparePdf()
+{
+    $data = $this->prepareDetailedReportData(request());
+
+    $documentView = "reports.aging-report.detailed.table";
+
+    $data['documentView'] = $documentView;
+    $organization = $data['organization'];
+
+    $html = view('reports._partials.report-layout', array_merge($data, [
+        'documentView' => $documentView,
+    ]))->render();
+
+    $footerHtml = view('reports._partials.report-footer', ['organization' => $organization])->render();
+
+
+    $pdfContent = Browsershot::html($html)
+        ->setOption('width', '25in')
+        ->setOption('height', '14in')
+        ->showBackground()
+        ->showBrowserHeaderAndFooter()->hideHeader()
+        ->footerHtml($footerHtml)
+        ->margins(8, 8, 21, 8)
+        ->noSandbox()
+        ->timeout(30)
+        ->disableJavascript()
+        ->pdf();
+
+    return [
+        'pdfContent' => $pdfContent,
+    ];
+}
+    // public function viewPdf(Request $request, $cipher)
+    // {
+    //     $data = $this->preparePdf($cipher);
+
+    //     return response($data['pdfContent'], 200, [
+    //         'Content-Type' => 'application/pdf',
+    //         'Content-Disposition' => "inline; filename=Sales_Order-{$data['order']->code}.pdf",
+    //     ]);
+
+    // }
+
+public function viewPdf(Request $request)
+{
+    // Assuming that you will need some other data to generate the PDF
+    $data = $this->preparePdf();
+
+    return response($data['pdfContent'], 200, [
+        'Content-Type' => 'application/pdf',
+        'Content-Disposition' => "inline; filename=AgingReport.pdf",
+    ]);
+}
+
+
+
+    // public function printPdf($cipher)
+    // {
+    //     $data = $this->preparePdf($cipher);
+
+    //     $pdfPath = storage_path("app/public/{$data['order']->code}.pdf");
+
+    //     file_put_contents($pdfPath, $data['pdfContent']); 
+        
+    //     $pdfUrl = asset("storage/{$data['order']->code}.pdf");
+
+    //     return view('_partials.functions.pdf-print', compact('pdfUrl'));
+    // }
 }

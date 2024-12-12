@@ -59,6 +59,9 @@ Route::group([
             Route::get('statement', 'statement')->name('statement');
             Route::post('/export/detailed', 'exportDetailed')->name('export-detailed');
             Route::post('/export/per-customer', 'exportPerCustomer')->name('export-per-customer');
+            Route::get('/view-pdf', 'viewPdf')->name('viewPdf');
+            Route::get('/download-pdf', 'downloadPdf')->name('downloadPdf');
+            Route::get('/print-pdf', 'printPdf')->name('printPdf');
         });
     Route::resource('/aging-reports', AgingReportController::class)->only(['index']);
 

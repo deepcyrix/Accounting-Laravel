@@ -49,6 +49,9 @@
     <a data-bs-toggle="modal" data-bs-target="#entity-export" class="btn btn-outline-primary mx-1">
       <i class="ti ti-database-export me-1"></i> Export
     </a>
+    <a  href="{{ route('portal.aging-reports.viewPdf') }}" target="_blank" class="btn btn-outline-primary mx-1">
+      <i class="ti ti-file me-1"></i> PDF
+    </a>
   </div>
 </div>
 @endsection
