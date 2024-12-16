@@ -675,97 +675,49 @@ class AgingReportController extends Controller
             ->withInfo('Your Export has begun and will processed in background.');
     }
 
+    protected function preparePdf()
+    {
+        $data = $this->prepareDetailedReportData(request());
 
-    // protected function preparePdf($cipher)
-    // {
-    //     $organization = auser()->organization;
+        $documentView = "reports.aging-report.detailed.table";
 
-    //     $documentView = "reports.aging-report.detailed.table";
+        // $data['documentView'] = $documentView;
+        $organization = $data['organization'];
+        $reportTitle = "Account Receivables Aging Report";
 
-    //     $html = view('_partials.displays.pdf-generation-template', compact('organization', 'order', 'documentView'))->render();
+        $html = view('reports._partials.report-layout', $data + [
+            'documentView' => $documentView,
+            'reportTitle' => $reportTitle,
+        ])->render();
 
-    //     $pdfContent = Browsershot::html($html)
-    //         ->format('Legal')
-    //         ->setOption('landscape', true)
-    //         ->showBackground()
-    //         ->margins(10, 10, 10, 10)
-    //         ->noSandbox()
-    //         ->timeout(30)
-    //         ->disableJavascript()
-    //         ->pdf();
-
-    //     return [
-    //         'order' => $order,
-    //         'pdfContent' => $pdfContent,
-    //     ];
-    // }
-
-protected function preparePdf()
-{
-    $data = $this->prepareDetailedReportData(request());
-
-    $documentView = "reports.aging-report.detailed.table";
-
-    $data['documentView'] = $documentView;
-    $organization = $data['organization'];
-
-    $html = view('reports._partials.report-layout', array_merge($data, [
-        'documentView' => $documentView,
-    ]))->render();
-
-    $footerHtml = view('reports._partials.report-footer', ['organization' => $organization])->render();
+        $footerHtml = view('reports._partials.report-footer', ['organization' => $organization])->render();
 
 
-    $pdfContent = Browsershot::html($html)
-        ->setOption('width', '25in')
-        ->setOption('height', '14in')
-        ->showBackground()
-        ->showBrowserHeaderAndFooter()->hideHeader()
-        ->footerHtml($footerHtml)
-        ->margins(8, 8, 21, 8)
-        ->noSandbox()
-        ->timeout(30)
-        ->disableJavascript()
-        ->pdf();
+        $pdfContent = Browsershot::html($html)
+            ->setOption('width', '25in')
+            ->setOption('height', '14in')
+            ->showBackground()
+            ->showBrowserHeaderAndFooter()->hideHeader()
+            ->footerHtml($footerHtml)
+            ->margins(8, 8, 21, 8)
+            ->noSandbox()
+            ->timeout(30)
+            ->disableJavascript()
+            ->pdf();
 
-    return [
-        'pdfContent' => $pdfContent,
-    ];
-}
-    // public function viewPdf(Request $request, $cipher)
-    // {
-    //     $data = $this->preparePdf($cipher);
+        return [
+            'pdfContent' => $pdfContent,
+        ];
+    }
 
-    //     return response($data['pdfContent'], 200, [
-    //         'Content-Type' => 'application/pdf',
-    //         'Content-Disposition' => "inline; filename=Sales_Order-{$data['order']->code}.pdf",
-    //     ]);
+    public function generatePdf(Request $request)
+    {
+        $data = $this->preparePdf();
 
-    // }
+        return response($data['pdfContent'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "inline; filename=AgingReport.pdf",
+        ]);
+    }
 
-public function viewPdf(Request $request)
-{
-    // Assuming that you will need some other data to generate the PDF
-    $data = $this->preparePdf();
-
-    return response($data['pdfContent'], 200, [
-        'Content-Type' => 'application/pdf',
-        'Content-Disposition' => "inline; filename=AgingReport.pdf",
-    ]);
-}
-
-
-
-    // public function printPdf($cipher)
-    // {
-    //     $data = $this->preparePdf($cipher);
-
-    //     $pdfPath = storage_path("app/public/{$data['order']->code}.pdf");
-
-    //     file_put_contents($pdfPath, $data['pdfContent']); 
-        
-    //     $pdfUrl = asset("storage/{$data['order']->code}.pdf");
-
-    //     return view('_partials.functions.pdf-print', compact('pdfUrl'));
-    // }
 }

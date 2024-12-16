@@ -4,11 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    @include('_layouts.sections.branding.ico')
     <title>Export PDF</title>
-
-    <!-- <link rel="stylesheet" href="{{ asset('doi/css/core/tabler-doi.min.css') }}"> -->
-    <!-- Poppins -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
@@ -16,15 +12,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <!-- Chivo Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <!-- <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/rcff-reports.css') }}"> -->
-    <!-- @include('reports.aging-report.ar-layout') -->
+    <link rel="icon" type="image/png" href="{{ asset('doi/assets/branding/maxima.ico') }}">
     <style>
       body {
-        /*font-family: "Azeret Mono", monospace;*/
         font-family: "Poppins", sans-serif;
         -webkit-print-color-adjust: exact !important;
       }
@@ -138,8 +128,8 @@
   <body data-framework="laravel">
     <div class="report-header">
       <div class="report-info">
-        <h3 class="report-title">Aging Report</h3>
-        <span class="report-date">December 12, 2024</span>
+        <h3 class="report-title">{{ $reportTitle }}</h3>
+        <span class="report-date"><!-- {{ $reportDate }} -->{{ request()->reportDate?? date('M d, Y') }}<!-- December 12, 2024 --></span>
       </div>
       <div class="logo-container">
         <img class="print-logo" id="client_logo" src="{{ getSftpStaticFile($organization->logo) }}" alt="Company Logo" height="60px" />
