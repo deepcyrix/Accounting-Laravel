@@ -28,6 +28,7 @@ class CustomerController extends MasterlistController
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Master List'],
             ['name' => $organization->name],
+            ['name' => 'Customers']
         ];
 
         $search = $request->get('search', '');
