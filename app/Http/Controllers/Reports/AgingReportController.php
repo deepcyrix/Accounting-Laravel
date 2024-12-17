@@ -23,7 +23,6 @@ class AgingReportController extends Controller
         return redirect()->route(userside().'.aging-reports.detailedReport');
     }
 
-    // public function detailedReport(Request $request)
     // {
     //     $this->authorize('view-any', AgingReportPolicy::class);
     //     $organization = auser()->organization;
