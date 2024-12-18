@@ -107,6 +107,37 @@
                   ])
                 </div>
                 <div class="mb-3">
+                  <label class="form-label">Balance Date</label>
+                  <input type="date" id="bb_date" class="form-control" name="date" value="{{ date('Y-m-d') }}">
+                  @include('_partials.validation', [
+                    'invalid' => 'select balance date'
+                  ])
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" id="bb-label">Opening Balance</label>
+                  <input type="text" id="bb_balance" step="0.01" class="maskedInput form-control" name="" placeholder="Opening Balance" value="0.00" data-hidden-input="amount_fieldx">
+                  <input type="hidden" id="amount_fieldx" name="balance" />
+                  @include('_partials.validation', [
+                    'invalid' => 'enter opening balance'
+                  ])
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" id="bb-label">Replenishment Threshold</label>
+                  <input type="text" id="bb_balance" step="0.01" class="maskedInput form-control" name="" placeholder="Replenishment Threshold" value="0.00" data-hidden-input="amount_fieldx">
+                  <input type="hidden" id="amount_fieldx" name="balance" />
+                  @include('_partials.validation', [
+                    'invalid' => 'enter replenishment threshold'
+                  ])
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" id="bb-label">Maximum Limit</label>
+                  <input type="text" id="bb_balance" step="0.01" class="maskedInput form-control" name="" placeholder="Maximum Limit" value="0.00" data-hidden-input="amount_fieldx">
+                  <input type="hidden" id="amount_fieldx" name="balance" />
+                  @include('_partials.validation', [
+                    'invalid' => 'enter maximum limit'
+                  ])
+                </div>
+                <div class="mb-3">
                   <label class="form-label required">Currency</label>
                   <select class="basic form-select" name="currency_id" id="currency_id" required>
                     <option value="" selected disabled>Select Currency</option>
@@ -118,21 +149,6 @@
                   </select>
                   @include('_partials.validation', [
                     'invalid' => 'select currency'
-                  ])
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">Balance Date</label>
-                  <input type="date" id="bb_date" class="form-control" name="date" value="{{ date('Y-m-d') }}">
-                  @include('_partials.validation', [
-                    'invalid' => 'select balance date'
-                  ])
-                </div>
-                <div class="mb-3">
-                  <label class="form-label" id="bb-label">Balance</label>
-                  <input type="text" id="bb_balance" step="0.01" class="maskedInput form-control" name="" placeholder="Balance" value="0.00" data-hidden-input="amount_fieldx">
-                  <input type="hidden" id="amount_fieldx" name="balance" />
-                  @include('_partials.validation', [
-                    'invalid' => 'enter beginning balance'
                   ])
                 </div>
               </div>
