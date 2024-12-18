@@ -2,9 +2,16 @@
 
 @section('title',' Projects')
 
+@section('vendor-styles')
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" />
+@endsection
+
 @section('page-styles')
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/components/table-scroll.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <style type="text/css">
   .dtheader {
     background: #fff !important; color: #1ea1f1 !important; /*206bc4*/
@@ -77,11 +84,23 @@
                 @canany(['batch-delete projects', 'export projects'])
                   @include('_partials.drop-actions', [])
                 @endcanany
-                
+                {{-- Filter Feature buttons commented out START--}}
+                {{-- <a id="show-filter-btn" class="btn btn-outline-primary ms-2">
+                  <i class="ti ti-filter icon"></i>
+                  Show filter
+                </a>
+
+                <a id="hide-filter-btn" class="btn btn-outline-primary ms-2 d-none">
+                  <i class="ti ti-filter-off icon"></i>
+                  Hide filter
+                </a> --}}
+                {{-- Filter Feature buttons commented out END--}}
               </div>
             </div>
           </div>
-          <!--div id="masterlist-stats" class="row mb-1">
+
+          {{-- Filter Feature commented out START--}}
+          <!-- <div id="masterlist-stats" class="row mb-1">
             <div class="col-sm-6 col-lg-2 mb-2">
               <a href="#" class="card card-sm p-0">
                 <div class="card-body p-2">
@@ -124,7 +143,88 @@
                 </div>
               </a>
             </div>
-          </div-->
+          </div>
+          <div id="masterlist-filter" class="card mb-3 border-primary d-none">
+            <div class="card-body pb-2">
+              <div class="subheader mb-2">Filter</div>
+              <form action="#" >
+                <div class="row mb-2 ms-1">
+                  <div class="col-3">
+                    <select class="dynamic-filter tblr-input-round" name="filter-field">
+                      <option value="1">Project Name</option>
+                      <option value="2">Project Lead</option>
+                      <option value="3">Customer</option>
+                      <option value="4">Vendor</option>
+                      <option value="5">Contract File</option>
+                      <option value="6">Location</option>
+                      <option value="7">Start Date</option>
+                      <option value="8">Expected Completion Date</option>
+                      <option value="9">Currency</option>
+                      <option value="10">Tax Type</option>
+                      <option value="11">Tags</option>
+                    </select>
+                  </div>
+                  
+                  <div class="col-2">
+                    <select class="dynamic-filter condition-select tblr-input-round" name="filter-condition">
+                      <option value="has value">has value{{--  (Dropdown values) --}}</option>
+                      <option value="contains">contains{{--  (Text-input) --}}</option>
+                      <option value="equals">equals{{--  (Text-input) --}}</option>
+                      <option value="is greater than">is greater than{{--  (Number-input) --}}</option>
+                      <option value="is less than">is less than{{--  (Number-input) --}}</option>
+                      <option value="is between">is between{{--  (Number-input/Date input) --}}</option>
+                      <option value="is empty">is empty</option>
+                      <option value="is not empty">is not empty</option>
+                    </select>
+                  </div>
+                  <div class="col-3 dynamic-input-group" data-condition="has value">
+                    <select class="dynamic-filter tblr-input-round" name="filter-vals" multiple>
+                      <option value="1">None Uploaded</option>
+                      <option value="2">Agreement</option>
+                      <option value="3">Amendment</option>
+                      <option value="4">Addendum</option>
+                    </select>
+                  </div>
+                  {{-- contains --}}
+                  <div class="col-3 dynamic-input-group d-none" data-condition="contains">
+                    <input type="text" class="form-control" placeholder="Enter partial text">
+                  </div>
+
+                  {{-- equals --}}
+                  <div class="col-3 dynamic-input-group d-none" data-condition="equals">
+                    <input type="text" class="form-control" placeholder="Enter exact match">
+                  </div>
+
+                  {{-- greater/less than number data --}}
+                  <div class="col-3 dynamic-input-group d-none" data-condition="is greater than">
+                    <input type="number" class="form-control" placeholder="Enter number">
+                  </div>
+                  <div class="col-3 dynamic-input-group d-none" data-condition="is less than">
+                    <input type="number" class="form-control" placeholder="Enter number">
+                  </div>
+
+                  {{-- is between: number data --}}
+                  <div class="col-6 d-flex d-inline align-items-center dynamic-input-group d-none" data-condition="is between">
+                    <input type="number" class="form-control" placeholder="Start value">
+                    <span class="px-2">and</span>
+                    <input type="number" class="form-control" placeholder="End value">
+                  </div>
+
+                  {{-- is between: date data --}}
+                  <div class="col-4 d-flex d-inline align-items-center dynamic-input-group d-none">
+                    <input type="text" name="filter-date" class="form-control" />
+                  </div>
+                  <div class="dynamic-input-group col-auto d-none" data-condition="is empty"></div>
+                  <div class="dynamic-input-group col-auto d-none" data-condition="is not empty"></div>
+                  <div class="row mt-2 mb-1">
+                    <div class="col-auto"><button class="btn btn-primary" type="submit">Apply Filter</button></div>
+                  </div> 
+                </div>
+              </form>
+            </div>
+          </div> -->
+          {{-- Filter Feature commented out START--}}
+
           <div id="tag_container">
             @include('portal.organization.master-lists.projects.table')
           </div>
@@ -183,7 +283,7 @@
             </div>
             <div class="col-12 mb-3">
               <label class="form-label">Remarks <span class="text-small">(Optional)</span></label>
-					    <textarea id="remarks" class="form-control mb-3" name="remarks" rows="4" placeholder="Enter Remarks"></textarea>
+              <textarea id="remarks" class="form-control mb-3" name="remarks" rows="4" placeholder="Enter Remarks"></textarea>
             </div>
           </div>
         </div>
@@ -282,7 +382,10 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 @endsection
 
 @section('page-scripts')
@@ -292,11 +395,26 @@
 @include('_partials.forms.search-js')
 @include('_partials.modals.batch-delete-js')
 @include('_partials.modals.delete-js')
+<script>
+  $(".dynamic-filter").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select Field"
+  });
+</script>{{-- 
+<script>
+  $(".dynamic-filter-tags").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select Field",
+    tag
+  });
+</script> --}}
 <script type="text/javascript">
   $('.customerselect').select2({
     dropdownAutoWidth: true,
     width: '100%',
-    placeholder: "Select..",
+    placeholder: "Select",
     // allowClear: true,
     dropdownParent: $('#project-create-modal')
   });
@@ -397,4 +515,48 @@
     $('#entity-activate-form').attr('action', url);
   });
 </script>
+<script>
+  $(function() {
+    $('input[name="filter-date"]').daterangepicker({ startDate: moment(), endDate: moment().add(7, 'day')});
+  });
+</script>
+
+{{-- Filter Scripts Commented out --}}
+{{-- <script type="text/javascript">
+  $(document).ready(function() {
+  $('#show-filter-btn').on('click', function() {
+    $('#masterlist-filter').removeClass('d-none'); 
+    $(this).addClass('d-none'); 
+    $('#hide-filter-btn').removeClass('d-none'); 
+  });
+
+  $('#hide-filter-btn').on('click', function() {
+    $('#masterlist-filter').addClass('d-none'); 
+    $(this).addClass('d-none'); 
+    $('#show-filter-btn').removeClass('d-none'); 
+  });
+});
+</script>
+<script type="text/javascript">
+$(document).ready(function() {
+  // For handling of condition dropdown change
+  $('.condition-select').on('change', function() {
+    var selectedCondition = $(this).val();  // Get the selected condition value
+    console.log('Selected condition:', selectedCondition); // For debugging
+    
+    // Hide all input groups
+    $('.dynamic-input-group').addClass('d-none');
+    
+    // Show the relevant input group
+    $('.dynamic-input-group[data-condition="' + selectedCondition + '"]').removeClass('d-none');
+  });
+
+  // Initialize the visibility of the condition fields based on the selected value
+  var initialCondition = $('.condition-select').val();  // Get the initial selected condition
+  $('.dynamic-input-group[data-condition="' + initialCondition + '"]').removeClass('d-none');  // Show the corresponding field
+});
+
+</script> --}}
+
+{{-- Filter Scripts Commented out --}}
 @endsection
