@@ -24,7 +24,7 @@ class AgingReportController extends Controller
         return redirect()->route(userside().'.aging-reports.detailedReport');
     }
 
-    protected function prepareDetailedReportData(Request $request)
+    protected function prepareDetailedReportData(Request $request, $isPaginated = true)
     {
         $this->authorize('view-any', AgingReportPolicy::class);
         $organization = auser()->organization;
@@ -44,7 +44,7 @@ class AgingReportController extends Controller
         $category = $request->get('select_invoices', '');
         session()->put('category', $category);
 
-        $invoices = Invoice::organizationWide()
+        $query = Invoice::organizationWide()
             ->search($search)
             ->with('customer')
             ->where('inv_date', '<=', $reportDate->copy())
@@ -70,9 +70,11 @@ class AgingReportController extends Controller
                     $q->where('name', 'Fully collected');
                 });
             })
-            ->orderBy('due_date')
-            ->paginate(150)
-            ->withQueryString();
+            ->orderBy('due_date');
+        
+        $invoices = $isPaginated
+            ? $query->paginate(150)->withQueryString()
+            : $query->get();
 
         $invoiceRep = Invoice::organizationWide()
             ->with('histories')
@@ -563,7 +565,7 @@ class AgingReportController extends Controller
 
     protected function preparePdf()
     {
-        $data = $this->prepareDetailedReportData(request());
+        $data = $this->prepareDetailedReportData(request(), false);
 
         $documentView = "reports.aging-report.detailed.document-table";
         $organization = $data['organization'];

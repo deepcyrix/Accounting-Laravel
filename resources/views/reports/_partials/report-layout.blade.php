@@ -62,6 +62,12 @@
         border-bottom: 1px solid #dae4ef;
         padding: 0 10px;
       }
+      td, th {
+          word-wrap: break-word; /* Breaks long words onto the next line */
+          white-space: normal; /* Allows text to wrap normally */
+          max-width: 200px; /* Optional: Define a max-width to force wrapping */
+          padding: 8px;
+      }
       tfoot td {
         border-top: 1px solid #0c3a7e;
         border-bottom: 4px double #0c3a7e;
@@ -120,7 +126,7 @@
         font-size: 14px;
       }
 
-      @page { margin: 180px 50px; }
+      @page { margin: 230px 50px; }
       #header { position: fixed; left: 0px; top: -180px; right: 0px; height: 150px; text-align: center; }
       #footer { position: fixed; left: 0px; bottom: -180px; right: 0px; height: 150px; }
       #footer .pageNumber:after {  
@@ -133,12 +139,12 @@
   </head>
   <body>
     <div class="report-header" id="header">
+      <div class="logo-container">
+        <img class="print-logo" id="client_logo" src="{{ getSftpStaticFile($organization->logo) }}" alt="Company Logo" height="60">
+      </div>
       <div class="report-info">
         <h3 class="report-title">{{ $reportTitle }}</h3>
         <span class="report-date">{{ request()->reportDate ?? date('M d, Y') }}</span>
-      </div>
-      <div class="logo-container">
-        <img class="print-logo" id="client_logo" src="{{ getSftpStaticFile($organization->logo) }}" alt="Company Logo" height="60">
       </div>
     </div>
     @include('reports._partials.report-footer')

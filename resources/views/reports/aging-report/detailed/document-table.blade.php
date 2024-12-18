@@ -15,9 +15,9 @@
   }
 
   .table th, .table td {
-      border: 1px solid #ddd;
+      /* border: 1px solid #ddd; */
       padding: 8px;
-      text-align: left;
+      /* text-align: left; */
   }
 
   .table th {
@@ -50,11 +50,11 @@
     <table class="table card-table table-vcenter text-nowrap datatable">
       <thead>
         <tr>
-          <th class="dtheader">@sortablelink('code','INVID')</th>
-          <th class="dtheader text-start">@sortablelink('inv_date', 'Invoice Date')</th>
-          <th class="dtheader">@sortablelink('customer_id','Customer')</th>
+          <th class="dtheader">INVID</th>
+          <th class="dtheader text-start">Invoice Date</th>
+          <th class="dtheader">Customer</th>
           <th class="dtheader text-end">Invoice Amount</th>
-          <th class="dtheader text-end">@sortablelink('due_date', 'Due Date')</th>
+          <th class="dtheader text-center">Due Date</th>
           <th class="dtheader text-end">CWT Receivable(2307)</th>
           <th class="dtheader text-end">Outstanding Amount</th>
           <th class="dtheader text-center">Days Outstanding</th>
@@ -82,14 +82,14 @@
           @endphp
           <tr>
             <td class="text-primary">
-              <a class="show-record" href="{{ route(userside().".{$item->category}-invoices.show", encrypt($item->code)) }}">{{ $item->code }}</a>
+              <a class="show-record" href="#">{{ $item->code }}</a>
             </td>
             <td class="text-start">{{ date('M d, Y', strtotime($item->inv_date)) }}</td>
             <td>{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>
-            <td style="max-width: 300px;" class="text-end">{{ numReport($item->total) }}</td>
-            <td class="report-mono-col">{{ date('M d, Y', strtotime($item->due_date)) }}</td>
+            <td style="max-width: 300px;" class="text-center">{{ numReport($item->total) }}</td>
+            <td class="report-mono-col text-center">{{ date('M d, Y', strtotime($item->due_date)) }}</td>
             <td class="text-end report-mono-col">{{ numReport($item->ewt) }}</td>
-            <td class="text-end report-mono-col">{{ numReport($amount) }}</td>
+            <td class="text-center report-mono-col">{{ numReport($amount) }}</td>
             <td class="text-center">{{ isPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) ? numReport(daysPastDue($item->due_date, request()->reportDate ?? date('Y-m-d'))) : 0 }}</td>
             <td class="ar-item text-end report-mono-col">{{ $currentDate->lessThanOrEqualTo($dueDate) ? numReport($amount) : '' }}</td>
             <td class="text-end report-mono-col">{{ $before30 ? numReport($amount) : '' }}</td>
@@ -97,7 +97,7 @@
             <td class="text-end report-mono-col">{{ $overdue60 ? numReport($amount) : '' }}</td>
             <td class="text-end report-mono-col">{{ $overdue90 ? numReport($amount) : '' }}</td>
             <td id="grand-total" class="text-end report-mono-col">
-              <div class="ar-total-amt">{{ monefy($amount, getCurrencySymbol()) }}</div>
+              <div class="ar-total-amt">{{ format2Dec($amount) }}</div>
               <div class="text-primary fs-6">{{ $amount > 0 ? number_format(($amount / $unpaid_amount) * 100, 2) : 0 }}%</div>
             </td>
           </tr>
@@ -115,15 +115,25 @@
               <span class="pe-4">Total</span>
           </td>
           <td class="ar-total">
-            <div class="ar-total-amt mb-3">{{ monefy($gross_amount, getCurrencySymbol()) }}</div>
+            <div class="ar-total-amt mb-3">{{ format2Dec($gross_amount) }}</div>
           </td>
           <td></td>
           @php
             $percentage = $unpaid_amount > 0 ? number_format(($unpaid_amount / $unpaid_amount) * 100, 2) : 0;
           @endphp
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ format2Dec($taxCred) }}</div>
+          </td>
+          <td class="ar-total">
+            <div class="ar-total-amt">{{ format2Dec($unpaid_amount) }}</div>
+            <div class="text-primary fs-6">
+              {{ $percentage }}%
+            </div>
+          </td>
+          <td></td>
           @foreach([$current, $less_thirty, $thirty_sixty, $sixty_ninety, $more_ninety] as $amount)
             <td class="ar-total">
-              <div class="ar-total-amt">{{ monefy($amount, getCurrencySymbol()) }}</div>
+              <div class="ar-total-amt">{{ format2Dec($amount) }}</div>
               <div class="text-primary fs-6">
                 {{ $unpaid_amount > 0 ? number_format(($amount / $unpaid_amount) * 100, 2) : 0 }}%
               </div>
@@ -131,7 +141,7 @@
           @endforeach
           <td id="grand-total" class="ar-total">
             <div class="ar-total-amt last">
-              {{ monefy($unpaid_amount, getCurrencySymbol()) }}
+              {{ format2Dec($unpaid_amount) }}
             </div>
             <div class="text-primary last fs-6">
               {{ $percentage }}%
@@ -141,5 +151,5 @@
       </tfoot>
     </table>
   </div>
-  <div class="px-3">{!! $invoices->render() !!}</div>
+  {{-- <div class="px-3">{!! $invoices->render() !!}</div> --}}
 </div>
