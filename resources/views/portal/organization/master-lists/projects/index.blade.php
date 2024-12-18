@@ -84,7 +84,8 @@
                 @canany(['batch-delete projects', 'export projects'])
                   @include('_partials.drop-actions', [])
                 @endcanany
-                <a id="show-filter-btn" class="btn btn-outline-primary ms-2">
+                {{-- Filter Feature buttons commented out START--}}
+                {{-- <a id="show-filter-btn" class="btn btn-outline-primary ms-2">
                   <i class="ti ti-filter icon"></i>
                   Show filter
                 </a>
@@ -92,11 +93,14 @@
                 <a id="hide-filter-btn" class="btn btn-outline-primary ms-2 d-none">
                   <i class="ti ti-filter-off icon"></i>
                   Hide filter
-                </a>
+                </a> --}}
+                {{-- Filter Feature buttons commented out END--}}
               </div>
             </div>
           </div>
-          <div id="masterlist-stats" class="row mb-1">
+
+          {{-- Filter Feature commented out START--}}
+          <!-- <div id="masterlist-stats" class="row mb-1">
             <div class="col-sm-6 col-lg-2 mb-2">
               <a href="#" class="card card-sm p-0">
                 <div class="card-body p-2">
@@ -218,7 +222,8 @@
                 </div>
               </form>
             </div>
-          </div>
+          </div> -->
+          {{-- Filter Feature commented out START--}}
 
           <div id="tag_container">
             @include('portal.organization.master-lists.projects.table')
@@ -515,7 +520,9 @@
     $('input[name="filter-date"]').daterangepicker({ startDate: moment(), endDate: moment().add(7, 'day')});
   });
 </script>
-<script type="text/javascript">
+
+{{-- Filter Scripts Commented out --}}
+{{-- <script type="text/javascript">
   $(document).ready(function() {
   $('#show-filter-btn').on('click', function() {
     $('#masterlist-filter').removeClass('d-none'); 
@@ -549,5 +556,7 @@ $(document).ready(function() {
   $('.dynamic-input-group[data-condition="' + initialCondition + '"]').removeClass('d-none');  // Show the corresponding field
 });
 
-</script>
+</script> --}}
+
+{{-- Filter Scripts Commented out --}}
 @endsection
