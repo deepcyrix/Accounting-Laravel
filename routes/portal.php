@@ -47,7 +47,14 @@ Route::group([
         Route::patch('disbursement-settings/update', [DisbursementSettingsController::class, 'update'])->name('disbursement-settings.update');
         Route::resource('disbursement-settings', DisbursementSettingsController::class)->only(['index']);
 
-        Route::post('payment-terms/batch-delete', [PaymentTermController::class, 'batchDelete'])->name('payment-terms.batchDelete');
+        Route::controller(PaymentTermController::class)
+            ->prefix('payment-terms')
+            ->name('payment-terms.')
+            ->group( function(){
+                Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+                Route::post('assignTerm', 'assignTerm')->name('assignTerm');
+                Route::get('edit-assign-term/{payment_term}', 'editAssignTerm')->name('editAssignTerm');
+            });
         Route::resource('payment-terms', PaymentTermController::class)->except(['create']);
 
         /*

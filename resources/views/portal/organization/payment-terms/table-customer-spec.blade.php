@@ -13,17 +13,32 @@
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($paymentTerms as $paymentTerm)
+        @forelse ($customers as $customer)
         <tr>
-          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $paymentTerm->id }}"></td>
-          <td>{{ $paymentTerm->name }}</td>
-          <td>{{-- {{ $paymentTerm->code }} --}} NET60</td>
-          <td>{{-- {{ $paymentTerm->number_in_days }} --}} 60</td>
-          <td class="text-center">{{ date('M j, Y h:i A', strtotime($paymentTerm->created_at)) }}</td>
+          {{-- Checkbox --}}
+          <td>
+            <input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $customer->id }}">
+          </td>
+          {{-- Customer Name --}}
+          <td>{{ $customer->entry }}</td>
+          {{-- Term Name --}}
+          <td>
+            {{-- NET60 --}}
+            {{ $customer->paymentTerm->name }}
+          </td>
+          {{-- Number in Days --}}
+          <td>
+            {{ $customer->paymentTerm->number_in_days }}
+          </td>
+          {{-- Created At --}}
+          <td class="text-center">
+            {{ date('M j, Y h:i A', strtotime($customer->created_at)) }}
+          </td>
+          {{-- Actions --}}
           <td class="text-center">
             <span class="text-nowrap">
-              <a class="me-1 update-record" data-id="{{ $paymentTerm->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i></a>
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.organization.payment-terms.destroy', $paymentTerm->id) }}"><i class="ti ti-trash"></i></a>
+              <a class="me-1 update-assign-record" data-id="{{ $customer->id }}" data-bs-toggle="offcanvas" href="#add-custTerm" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i></a>
+              {{-- <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.organization.payment-terms.destroy', $customer->id) }}"><i class="ti ti-trash"></i></a> --}}
             </span>
           </td>
         </tr>
@@ -44,6 +59,6 @@
     </table>
   </div>
   <div class="px-3">
-    {!! $paymentTerms->render() !!}
+    {!! $customers->render() !!}
   </div>
 </div>
