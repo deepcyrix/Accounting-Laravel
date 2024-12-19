@@ -78,7 +78,12 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-100{{-- w-px-150 --}}">
-                        <input type="date" id="due_date_field" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
+                        {{-- <input type="date" id="due_date_field" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" /> --}}
+                        <input type="date" 
+                          id="due_date_field" 
+                          name="due_date" 
+                          value="{{ old('due_date') ?? date('Y-m-d', strtotime('+'. ($organization->paymentTerms->where('is_global', true)->first()?->number_in_days ?? 7) .' days')) }}" 
+                          class="form-control" required />
                       </div>
                     </dd>
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
