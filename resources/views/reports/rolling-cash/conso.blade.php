@@ -87,7 +87,7 @@
 </form>
 
 {{-- Print View Start --}}
-<div id="rcff-reportt" class="container-fluid">
+<div id="rcff-reportt" class="container-fluid d-none">
   <div class="row mt-2 px-2">
     <div id="form-printable" class="col-lg-12">
       <div class="card pb-0 mb-3">
