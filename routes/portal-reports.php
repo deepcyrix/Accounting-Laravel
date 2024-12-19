@@ -31,9 +31,12 @@ Route::group([
         ->prefix('rolling-cashflow')
         ->name('reports.')
         ->group(function () {
+            //Tabs
             Route::get('/forecast', 'index')->name('rolling-forecast');
             Route::get('/projects', 'projects')->name('rolling-projects');
             Route::get('/detailed', 'detailed')->name('rolling-detailed');
+            //Export
+            Route::post('export/rolling-forecast','exportForecastExport')->name('rolling-forecast-export');
         });
 
     Route::controller(CashPositionController::class)
