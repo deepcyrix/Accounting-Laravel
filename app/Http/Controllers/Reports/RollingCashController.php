@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Reports;
 
+use App\Exports\Reports\RollingCash\Consolidated\ConsolidatedReport;
 use App\Http\Controllers\Controller;
+use App\Jobs\ProcessExport;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
 use App\Models\Inflows\Invoice;
@@ -29,12 +31,15 @@ class RollingCashController extends Controller
             ['name' => 'Rolling Cash Flow Forecast Report for '.$organization->name],
         ];
 
+        session()->forget('reportDate');
+        session()->forget('period');
         // report parameters
         $type = 'conso'; //default rolling cash report tab
         $period = strtolower($request->period ?? 'daily');
+        session()->put('period', $period);
         $reportDate = request()->report_date ?
             date('Y-m-d', strtotime(request()->report_date)) : date('Y-m-d');
-        $bankStatus = $request->bank_options === 'onlyConfirmed' ? 'confirmed' : 'unconfirmed';
+        session()->put('reportDate', $reportDate);
 
         $titleRange = $this->getTitleRange($reportDate, $period);
         $rangeBefore = $titleRange['rangeBefore'];
@@ -971,5 +976,28 @@ class RollingCashController extends Controller
             'projects',
             'project'
         ));
+    }
+
+    public function exportForecastExport(Request $request)
+    {
+        $request->validate([
+            'file_name' => 'required|string|max:255', // Define the validation rule
+        ]);
+        $organization = auser()->organization;
+        $user = auser();
+        $reportDate = session()->get('reportDate');
+        $period = session()->get('period');
+
+        ProcessExport::dispatch(
+            new ConsolidatedReport($organization->id, $reportDate, $period), 
+                $request->file_name, 
+                $user, 
+                'local_public'
+            )
+            ->onConnection('redis')
+            ->onQueue('export');
+
+        return redirect()->route('portal.reports.rolling-forecast')
+            ->withInfo('Your Export has begun and will processed in background.');
     }
 }

@@ -54,7 +54,8 @@
   <div class="col-auto ms-auto">
   	<form>
   		<div id="rcff-report" class="btn-list">
-			<button type="button" onclick="exportToExcel()" class="btn btn-outline-info" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Export table to excel">
+      <button type="button" class="btn btn-outline-info"
+        data-bs-target="#entity-export" data-bs-toggle="modal">
 				<i class="ti ti-file-analytics icon"></i> Export
 			</button>
       @if($type == 'conso')
@@ -76,6 +77,10 @@
   </div>
 </div>
 
+@endsection
+
+@section('modals')
+  @include('_partials.modals.export', ['url' => route(userside(). '.reports.rolling-forecast-export')])
 @endsection
 
 @section('vendor-scripts')
@@ -142,21 +147,21 @@ $("#doc-table-view-btn").click(function(){
     return isParentHidden(element.parentElement);
   }
 
-  function exportToExcel() {
-    const tables = document.querySelectorAll('table');
-    const wb = XLSX.utils.book_new();
-    let sheetIndex = 1;
+  // function exportToExcel() {
+  //   const tables = document.querySelectorAll('table');
+  //   const wb = XLSX.utils.book_new();
+  //   let sheetIndex = 1;
 
-    tables.forEach((table) => {
-      if (!isParentHidden(table)) {
-        const ws = XLSX.utils.table_to_sheet(table);
-        XLSX.utils.book_append_sheet(wb, ws, 'Table ' + sheetIndex);
-        sheetIndex++;
-      }
-    });
+  //   tables.forEach((table) => {
+  //     if (!isParentHidden(table)) {
+  //       const ws = XLSX.utils.table_to_sheet(table);
+  //       XLSX.utils.book_append_sheet(wb, ws, 'Table ' + sheetIndex);
+  //       sheetIndex++;
+  //     }
+  //   });
 
-    XLSX.writeFile(wb, 'quick_export_rolling_cash.xlsx');
-  }
+  //   XLSX.writeFile(wb, 'quick_export_rolling_cash.xlsx');
+  // }
   </script>
   <script>
   document.addEventListener('DOMContentLoaded', function () {
