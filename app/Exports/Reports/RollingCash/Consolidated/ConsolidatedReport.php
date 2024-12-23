@@ -34,21 +34,35 @@ class ConsolidatedReport implements WithMultipleSheets
             $this->period,
         );
 
-        // $sheets['Invoice Transaction'] = new InvoicePerTransaction(
-        //     $this->organization_id,
-        //     $this->startDate,
-        //     $this->endDate,
-        //     $this->category,
-        //     $this->status
-        // );
+        $sheets['Rolling Cash Flow Forecast'] = new RollingCashFlowForecast(
+            $this->organization_id,
+            $this->reportDate,
+            $this->period,
+        );
 
-        // $sheets['Invoice Collection'] = new InvoicePerCollection(
-        //     $this->organization_id,
-        //     $this->startDate,
-        //     $this->endDate,
-        //     $this->category,
-        //     $this->status
-        // );
+        $sheets['Expected Invoice Collections'] = new ExpectedInvoices(
+            $this->organization_id,
+            $this->reportDate,
+            $this->period,
+        );
+
+        $sheets['Expected Other Inflows'] = new ExpectedOtherInflows(
+            $this->organization_id,
+            $this->reportDate,
+            $this->period,
+        );
+
+        $sheets['Anticipated Disbursement'] = new AnticipatedDisbursements(
+            $this->organization_id,
+            $this->reportDate,
+            $this->period,
+        );
+
+        $sheets['Anticipated Budget Allocation'] = new AnticipatedBudgetAllocation(
+            $this->organization_id,
+            $this->reportDate,
+            $this->period,
+        );
 
         return $sheets;
     }

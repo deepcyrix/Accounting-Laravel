@@ -8,9 +8,10 @@ use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
+use Maatwebsite\Excel\Concerns\WithTitle;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 
-class CashPosition implements FromView, ShouldAutoSize, WithColumnFormatting
+class CashPosition implements FromView, ShouldAutoSize, WithColumnFormatting, WithTitle
 {
 
     public $organization_id;
@@ -24,6 +25,11 @@ class CashPosition implements FromView, ShouldAutoSize, WithColumnFormatting
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->period = $period;
+    }
+
+    public function title(): string
+    {
+        return "Cash Position Report";
     }
 
 
