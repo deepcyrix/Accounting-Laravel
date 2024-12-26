@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Reports;
 
 use App\Exports\Reports\RollingCash\AllProjects\ProjectsReport;
 use App\Exports\Reports\RollingCash\Consolidated\ConsolidatedReport;
+use App\Exports\Reports\RollingCash\PerProject\PerProjectReport;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
 use App\Models\Banking\BankAccount;
@@ -688,13 +689,22 @@ class RollingCashController extends Controller
             ['name' => 'Rolling Cash Flow Forecast Report for '.$organization->name],
         ];
 
+        session()->forget('projectCode');
+        session()->forget('period');
+        session()->forget('reportDate');
+        session()->forget('type');
+
         $projects = Project::organizationWide()->get();
         $requestProject = Project::whereCode($request->project)->first();
         $project = $requestProject ?? $projects[0];
+        session()->put('projectCode', $project->code);
 
         $type = 'detailed';
+        session()->put('type', $type);
         $period = $request->period ? strtolower($request->period) : 'daily';
+        session()->put('period', $period);
         $reportDate = request()->report_date ? date('Y-m-d', strtotime(request()->report_date)) : date('Y-m-d');
+        session()->put('reportDate', $reportDate);
         $bankStatus = $request->bank_options ? ($request->bank_options == 'onlyConfirmed' ? 'confirmed' : 'unconfirmed') : 'unconfirmed';
 
         $titleRange = $this->getTitleRange($reportDate, $period);
@@ -1008,6 +1018,9 @@ class RollingCashController extends Controller
         $endDate = session()->get('endDate');
         $dateRanges = session()->get('dateRanges');
 
+        //Session Parameter for Per Project
+        $projectCode = session()->get('projectCode');
+
         switch($type) {
             case 'conso':
                 $exportClass = new ConsolidatedReport($organization->id, $reportDate, $period);
@@ -1016,6 +1029,10 @@ class RollingCashController extends Controller
             case 'projects':
                 $exportClass = new ProjectsReport($organization->id, $startDate, $endDate, $dateRanges);
                 $returnRoute = 'portal.reports.rolling-projects';
+                break;
+            case 'detailed':
+                $exportClass = new PerProjectReport($organization->id,$reportDate,$period,$projectCode);
+                $returnRoute = 'portal.reports.rolling-detailed';
                 break;
             default:
                 $exportClass = new ConsolidatedReport($organization->id, $reportDate, $period);
