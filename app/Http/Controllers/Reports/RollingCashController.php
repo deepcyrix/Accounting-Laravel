@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Reports;
 
+use App\Exports\Reports\RollingCash\AllProjects\ProjectsReport;
 use App\Exports\Reports\RollingCash\Consolidated\ConsolidatedReport;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
@@ -33,8 +34,10 @@ class RollingCashController extends Controller
 
         session()->forget('reportDate');
         session()->forget('period');
+        session()->forget('type');
         // report parameters
         $type = 'conso'; //default rolling cash report tab
+        session()->put('type', $type);
         $period = strtolower($request->period ?? 'daily');
         session()->put('period', $period);
         $reportDate = request()->report_date ?
@@ -444,7 +447,13 @@ class RollingCashController extends Controller
             ['name' => 'Rolling Cash Flow Forecast Report for '.$organization->name],
         ];
 
+        session()->forget('startDate');
+        session()->forget('endDate');
+        session()->forget('dateRanges');
+        session()->forget('type');
+
         $type = 'projects';
+        session()->put('type', $type);
         $dateView = $request->date_view ?? '1';
         if ($request->date_view == '2' && $request->period_range) {
             $periodRange = $request->period_range;
@@ -472,6 +481,9 @@ class RollingCashController extends Controller
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-12 months'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
         $dateRanges = generateDateRange($startDate, $endDate);
+        session()->put('startDate', $startDate);
+        session()->put('endDate', $endDate);
+        session()->put('dateRanges', $dateRanges);
 
         $projects = Project::organizationWide()
             ->with([
@@ -985,11 +997,33 @@ class RollingCashController extends Controller
         ]);
         $organization = auser()->organization;
         $user = auser();
+
+        //Session Parameters
         $reportDate = session()->get('reportDate');
         $period = session()->get('period');
+        $type = session()->get('type');
+
+        //Session Parameter for All Projects
+        $startDate = session()->get('startDate');
+        $endDate = session()->get('endDate');
+        $dateRanges = session()->get('dateRanges');
+
+        switch($type) {
+            case 'conso':
+                $exportClass = new ConsolidatedReport($organization->id, $reportDate, $period);
+                $returnRoute = 'portal.reports.rolling-forecast';
+                break;
+            case 'projects':
+                $exportClass = new ProjectsReport($organization->id, $startDate, $endDate, $dateRanges);
+                $returnRoute = 'portal.reports.rolling-projects';
+                break;
+            default:
+                $exportClass = new ConsolidatedReport($organization->id, $reportDate, $period);
+                $returnRoute = 'portal.reports.rolling-forecast';
+        }
 
         ProcessExport::dispatch(
-            new ConsolidatedReport($organization->id, $reportDate, $period), 
+                $exportClass, 
                 $request->file_name, 
                 $user, 
                 'local_public'
@@ -997,7 +1031,8 @@ class RollingCashController extends Controller
             ->onConnection('redis')
             ->onQueue('export');
 
-        return redirect()->route('portal.reports.rolling-forecast')
+        return redirect()
+            ->route($returnRoute)
             ->withInfo('Your Export has begun and will processed in background.');
     }
 }

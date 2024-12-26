@@ -38,6 +38,14 @@
     </div>
   </div>
 </form>
+<div class="row">
+  <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+    @include('_partials.error-alert')
+    @include('_partials.warning-alert')
+    @include('_partials.danger-alert')
+    @include('_partials.info-alert')
+  </div>
+</div>
 <h3 class="fw-normal mt-3 mb-3">Rolling Cash Flow Forecast (All Projects - As of {{ date('F d, Y', strtotime($endDate)) }})</h3>
 <div class="card mt-3 mb-4">
   <div class="table-responsive">
