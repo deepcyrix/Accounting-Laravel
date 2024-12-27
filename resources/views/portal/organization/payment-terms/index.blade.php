@@ -22,6 +22,12 @@
 
 @section('content')
   <div class="container-fluid">
+    <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+      @include('_partials.error-alert')
+      @include('_partials.warning-alert')
+      @include('_partials.danger-alert')
+      @include('_partials.info-alert')
+    </div>
     <div class="card">
       <div class="row g-0">
         <div class="col-3 d-md-block border-end">
@@ -34,20 +40,22 @@
                 <h2 class="mt-1">Payment Terms Settings</h2>
                 <p>All information here will be shown in your Organization's Invoice as headings</p>
               </div>
-              <div class="ms-auto">
-                <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
-              </div>
+              @if ($activities->count() > 0)
+                <div class="ms-auto">
+                  <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
+                </div>
+              @endif
             </div>
             <div class="row">
               <div class="col">
                 <ul class="nav nav-tabs-primary tabs-line mb-3" data-bs-toggle="tabs">
                   <li class="nav-item">
-                    <a href="#global-pt" class="nav-link nav-link-title active show" data-bs-toggle="tab">
+                    <a href="{{ route('portal.organization.payment-terms.index', ['tabView' => 'global']) }}" class="nav-link nav-link-title {{ $tabView == 'global' ? 'active' : '' }}">
                       Global Setup
                     </a>
                   </li>
                   <li class="nav-item">
-                    <a href="#customer-spec-pt" class="nav-link nav-link-title" data-bs-toggle="tab">
+                    <a href="{{ route('portal.organization.payment-terms.index', ['tabView' => 'customer']) }}" class="nav-link nav-link-title {{ $tabView == 'customer' ? 'active' : '' }}">
                       Customer-Specific
                     </a>
                   </li>
@@ -58,58 +66,63 @@
               </div>
             </div>
             <div class="tab-content">
-              <div class="tab-pane active show" id="global-pt">
+              {{-- Global Tab Start --}}
+              @if($tabView == 'global')
+              <div class="tab-pane {{ $tabView == 'global' ? 'active' : '' }}" id="global-pt">
                 <div class="text-muted mb-3 ps-3">
                   <i class="ti ti-world icon text-primary me-2"></i>Set a default payment term that applies to all customers unless overridden. Only one global term can be active at a time.
                 </div>
                 <div class="d-flex align-items-end mb-3 pt-1">
 
-                  {{-- Active global payment term set card --}}
-                  {{-- <div class="col-md-6 col-xl-4 me-auto">
-                    <div class="card card-sm card-active">
-                      <div class="card-body py-2">
-                        <div class="row align-items-center">
-                          <div class="col-auto">
-                            <span class="circle-check-marker bg-primary"><i class="ti ti-check"></i></span>
-                          </div>
-                          <div class="col">
-                            <div class="text-muted">
-                              Active Global Payment Term:
+                  @if ($globalTerm)
+                    {{-- Active global payment term set card --}}
+                    <div class="col-md-6 col-xl-4 me-auto">
+                      <div class="card card-sm card-active">
+                        <div class="card-body py-2">
+                          <div class="row align-items-center">
+                            <div class="col-auto">
+                              <span class="circle-check-marker bg-primary"><i class="ti ti-check"></i></span>
                             </div>
-                            <div class="font-weight-medium fs-3">
-                              NET 30
+                            <div class="col">
+                              <div class="text-muted">
+                                Active Global Payment Term:
+                              </div>
+                              <div class="font-weight-medium fs-3">
+                                {{ $globalTerm->name }}
+                              </div>
                             </div>
-                          </div>
-                          <div class="col-auto text-center">
-                            <div class="bg-yellow-lt border rounded text-white fs-3 py-2 px-3">
-                              30
-                            </div>
-                            <div class="subheader">DAYS</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div> --}}
-                  {{-- Active global payment term set card end --}}
-
-                  {{-- if no active global payment term is set card --}}
-                  <div class="col-md-6 col-xl-4 me-auto">
-                    <div class="card card-sm bg-muted-lt">
-                      <div class="card-body">
-                        <div class="row align-items-center">
-                          <div class="col-auto">
-                            <span class="circle-check-marker bg-muted"><i class="ti ti-x"></i></span>
-                          </div>
-                          <div class="col">
-                            <div class="text-muted" style="font-size: 13px">
-                              No Active Global Payment Term Set
+                            <div class="col-auto text-center">
+                              <div class="bg-yellow-lt border rounded text-white fs-3 py-2 px-3">
+                                {{ $globalTerm->number_in_days }}
+                              </div>
+                              <div class="subheader">DAYS</div>
                             </div>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                  {{-- if no active global payment term is set card end --}}
+                    {{-- Active global payment term set card end --}}
+                  @else
+                    {{-- if no active global payment term is set card --}}
+                    <div class="col-md-6 col-xl-4 me-auto">
+                      <div class="card card-sm bg-muted-lt">
+                        <div class="card-body">
+                          <div class="row align-items-center">
+                            <div class="col-auto">
+                              <span class="circle-check-marker bg-muted"><i class="ti ti-x"></i></span>
+                            </div>
+                            <div class="col">
+                              <div class="text-muted" style="font-size: 13px">
+                                No Active Global Payment Term Set
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    {{-- if no active global payment term is set card end --}}
+                  @endif
+                  
                   <div class="col-auto ms-2">
                     <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
                       href="#" class="btn btn-primary store-record">
@@ -120,12 +133,17 @@
                   @include('portal.organization.payment-terms.table-global')
                 </div>
               </div>
-              <div class="tab-pane" id="customer-spec-pt">
+              @endif
+              {{-- Global Tab End --}}
+              {{-- Customer Tab Start --}}
+              @if ($tabView == 'customer')
+              <div class="tab-pane {{ $tabView == 'customer' ? 'active' : '' }}" id="customer-spec-pt">
                 <div class="d-flex align-items-end">
                   <div class="text-muted me-auto mb-4 ps-3 pe-5">
                     <i class="ti ti-users-group icon text-primary me-2"></i>Assign unique payment terms to specific customers. These terms override the global payment term for the selected customers. If no specific term exists for a customer, the global term is applied by default.
                   </div>
-                  <div class="text-end mb-3"><a data-bs-toggle="offcanvas" href="#add-custTerm" role="button" aria-controls="offcanvasEnd" href="#" class="btn btn-primary store-record">
+                  <div class="text-end mb-3">
+                    <a data-bs-toggle="offcanvas" href="#add-custTerm" role="button" aria-controls="offcanvasEnd" class="btn btn-primary assign-record">
                     <i class="ti ti-plus icon me-2"></i>New</a>
                   </div>
                 </div>
@@ -133,6 +151,8 @@
                   @include('portal.organization.payment-terms.table-customer-spec')
                 </div>
               </div>
+              @endif
+              {{-- Customer Tab End --}}
             </div>
           </div>
         </div>
@@ -315,18 +335,22 @@
         </div>
         <div class="mb-3">
           <label class="form-label required">Number in Days</label>
-          <input type="number" class="form-control" name="number_in_days" id="number_in_days" placeholder="Enter number in days" required>
+          <input type="number" class="form-control" name="number_in_days" id="number_in_days" placeholder="Enter number in days" required
+          min="1" max="365">
           <div class="valid-feedback">
             Looks good!
           </div>
           <div class="invalid-feedback">
             Please enter number in days
           </div>
+          <span class="form-check-description">
+            Note: You can enter up to 365 days only.
+          </span>
         </div>
         <div class="mb-3">
           <div class="form-label">Set as Global?</div>
           <label class="form-check form-switch">
-            <input class="form-check-input" type="checkbox">
+            <input class="form-check-input" name="is_global" type="checkbox" value="1">
             <span class="form-check-label">Activate</span>
           </label>
           <span class="form-check-description">
@@ -345,19 +369,23 @@
 
 <div class="offcanvas offcanvas-end" tabindex="-1" id="add-custTerm" aria-labelledby="offcanvasEndLabel">
   <div class="offcanvas-header">
-      <h2 class="offcanvas-title" id="offcanvasEndLabel"><span id="form-title">Add Payment Term</span></h2>
+      <h2 class="offcanvas-title" id="offcanvasEndLabel"><span id="form-title">Assign Payment Term</span></h2>
       <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
-  <form action="" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
+  <form action="" class="needs-validation" novalidate id="offcanvas-customer-term-form" method="POST" enctype="multipart/form-data">
     <div class="offcanvas-body">
       @csrf
       @method('PATCH')
       <div class="row">
         <div class="mb-3">
           <label class="form-label required">Customer</label>
-          <select class="sel-cust tblr-input-round" name="cust-name">
-            <option value="1">Customer 1</option>
-            <option value="2">Customer 2</option>
+          <select class="sel-cust tblr-input-round" name="customer_code">
+            <option value="" disabled selected>Select Customer</option>
+            @foreach($customersOptions as $customer)
+              <option value="{{ obfuscate($customer->code) }}">
+                {{ $customer->entry }}
+              </option>
+            @endforeach
           </select>
           {{-- <input type="text" class="form-control" name="name" id="name" placeholder="Enter name" required> --}}
           <div class="valid-feedback">
@@ -369,10 +397,13 @@
         </div>
         <div class="mb-3">
           <label class="form-label required">Payment Term to be Applied</label>
-          <select class="sel-payTerm tblr-input-round" name="payment-term">
-            <option value="1">NET30 (30 days)</option>
-            <option value="2">NET60 (60 days)</option>
-            <option value="2">NET90 (90 days)</option>
+          <select class="sel-payTerm tblr-input-round" name="payment_term_code">
+            <option value="" disabled selected>Select Payment Term</option>
+            @foreach ($paymentTerms as $paymentTerm)
+              <option value="{{ obfuscate($paymentTerm->id) }}">
+                {{ $paymentTerm->name }} ({{ $paymentTerm->number_in_days }} days)
+              </option>
+            @endforeach
           </select>
           <span class="form-check-description">
             Note: The selected payment term will override the global payment term for this customer.
@@ -402,7 +433,7 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
-@include('_partials.tables.ajax-table-js')
+{{-- @include('_partials.tables.ajax-table-js') --}}
 @include('_partials.forms.search-js')
 @include('_partials.modals.batch-delete-js')
 <script>
@@ -413,11 +444,14 @@
   });
   $('.sel-cust').select2({
     placeholder: "Select Customer",
-    width: '100%'
+    width: '100%',
+    dropdownAutoWidth: true,
+    dropdownParent: $('#add-custTerm'),
   });
   $('.sel-payTerm').select2({
     placeholder: "Select Payment Term",
-    width: '100%'
+    width: '100%',
+    dropdownParent: $('#add-custTerm'),
   });
 </script>
 <script>
@@ -433,7 +467,7 @@
 
     // Clears out the whole inputs in the form
     $(':input','#offcanvas-form')
-      .not(':button, :submit, :reset, :hidden')
+      .not(':button, :submit, :reset, :hidden, :checkbox')
       .val('')
       .prop('checked', false)
       .prop('selected', false);
@@ -453,7 +487,44 @@
     $.get(route('portal.organization.payment-terms.edit', mod_id), function (data) {
       offcanvas.find('input[name="name"]').val(data.name);
       offcanvas.find('input[name="number_in_days"]').val(data.number_in_days);
+      if (data.is_global) {
+        offcanvas.find('input[name="is_global"]').prop('checked', true);
+      } else {
+          offcanvas.find('input[name="is_global"]').prop('checked', false);
+      }
       offcanvas.find('#form-submit-btn').text('UPDATE');
+    });
+  });
+</script>
+
+<script>
+  $(document).on('click', '.assign-record', function () {
+    var url = route('portal.organization.payment-terms.assignTerm');
+    var offcanvas = $('#offcanvas-customer-term-form');
+
+    offcanvas.attr('action', url);
+    offcanvas.find('input[name=_method]').val('POST');
+
+    $(':input','#offcanvas-customer-term-form')
+      .not(':button, :submit, :reset, :hidden, :checkbox')
+      .val('')
+      .prop('checked', false)
+      .prop('selected', false);
+  });
+</script>
+
+<script>
+  $(document).on('click', '.update-assign-record', function () {
+    var mod_id = $(this).data('id');
+    var url = route('portal.organization.payment-terms.assignTerm');
+    var offcanvas = $('#offcanvas-customer-term-form');
+
+    offcanvas.attr('action', url);
+    offcanvas.find('input[name=_method]').val('POST');
+
+    $.get(route('portal.organization.payment-terms.editAssignTerm', mod_id), function (data) {
+      offcanvas.find('select[name="customer_code"]').val(data.customer_code).trigger('change');
+      offcanvas.find('select[name="payment_term_code"]').val(data.payment_term_code).trigger('change');
     });
   });
 </script>

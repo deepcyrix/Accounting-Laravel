@@ -15,16 +15,24 @@ class PaymentTerm extends Model
     use Searchable;
     use SoftDeletes;
 
+    protected $connection = 'mysql';
+
     protected $fillable = [
         'code',
         'organization_id',
         'name',
         'number_in_days',
+        'is_global',
     ];
 
     public function organization()
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function customers()
+    {
+        return $this->hasMany(Customer::class);
     }
 
     public static function boot()

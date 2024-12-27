@@ -15,17 +15,27 @@
       <tbody id="entitybody">
         @forelse ($paymentTerms as $paymentTerm)
         <tr>
+          {{-- Checkbox --}}
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $paymentTerm->id }}"></td>
           {{-- <td>{{ $paymentTerm->code }}</td> --}}
-          <td>{{-- {{ $paymentTerm->name }} --}}NET30</td>
+          {{-- Term Name --}}
+          <td>{{-- {{ $paymentTerm->name }} --}}
+            {{ $paymentTerm->name }}
+          </td>
+          {{-- Number in Days --}}
           <td>{{ $paymentTerm->number_in_days }}</td>
+          {{-- Set as Global --}}
           <td>
             <label class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" {{-- checked --}}>
-              <span class="form-check-label">No</span>
+              <input class="form-check-input" type="checkbox" {{-- checked --}}
+              {{ $paymentTerm->is_global == true ? 'checked' : '' }}
+              disabled>
+              <span class="form-check-label">Yes</span>
             </label>
           </td>
+          {{-- Created At --}}
           <td class="text-center">{{ date('M j, Y h:i A', strtotime($paymentTerm->created_at)) }}</td>
+          {{-- Actions --}}
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $paymentTerm->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i></a>

@@ -84,7 +84,12 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-100">
-                        <input type="date" id="due_date_field" name="due_date" value="{{ old('due_date', date( 'Y-m-d', strtotime( '+7 days' ) )) }}" class="form-control" required/>
+                        {{-- <input type="date" id="due_date_field" name="due_date" value="{{ old('due_date', date( 'Y-m-d', strtotime( '+7 days' ) )) }}" class="form-control" required/> --}}
+                        <input type="date" 
+                          id="due_date_field" 
+                          name="due_date" 
+                          value="{{ old('due_date') ?? date('Y-m-d', strtotime('+'. ($organization->paymentTerms->where('is_global', true)->first()?->number_in_days ?? 7) .' days')) }}" 
+                          class="form-control" required />
                         @include('_partials.validation', [
                           'invalid' => 'enter due date'
                         ])
