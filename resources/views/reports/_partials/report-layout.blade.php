@@ -1,49 +1,41 @@
-<!doctype html>
-<html lang="en" data-assets-path="{{ asset('/') }}">
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Export PDF</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
-    <!-- Azeret Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" href="{{ asset('doi/assets/branding/maxima.ico') }}">
-    <style>
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Poppins:400,500,600,700&display=swap">
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Azeret+Mono:400,500,600,700&display=swap">
+    <link rel="shortcut icon" type="image/png" href="{{ asset('doi/assets/branding/maxima.ico') }}">
+    <style type="text/css">
       body {
-        font-family: "Poppins", sans-serif;
-        -webkit-print-color-adjust: exact !important;
+        font-family: Poppins, sans-serif;
+        color-adjust: exact;
       }
       table {
         border-collapse: separate;
-        border-spacing: 0 5px !important;
+        border-spacing: 0 5px;
         width: 100%;
         white-space: nowrap;
       }
       thead th {
-        background-color: #0b3a7e !important;
+        background-color: #0b3a7e;
         color: #fff;
-        font-size: 0.7rem;
-        font-weight: 600;
+        font-size: 11px;
+        font-weight: bold;
         text-transform: uppercase;
         letter-spacing: 0.04em;
         line-height: 1.6;
         white-space: nowrap;
-        padding-top: 8px;
-        padding-bottom: 8px;
+        padding: 8px 0;
       }
       thead {
         display: table-header-group;
       }
-
       tfoot {
-        display: table-row-group;
-        page-break-before: avoid; 
-        page-break-inside: avoid; 
+        display: table-footer-group;
+        page-break-before: avoid;
+        page-break-inside: avoid;
       }
       tbody {
         display: table-row-group;
@@ -54,32 +46,39 @@
         cursor: default;
       }
       a.show-record {
-        font-family: "Azeret Mono", monospace;
+        font-family: 'Azeret Mono', monospace;
         text-decoration: none;
         color: #000;
-        cursor: default !important;
+        cursor: default;
       }
       td#grand-total {
         color: #0b3a7e;
-        font-weight: 600 !important;
+        font-weight: bold;
       }
-      th#grand-total, td#grand-total { border-left: 1px solid #ededed}
+      th#grand-total, td#grand-total {
+        border-left: 1px solid #ededed;
+      }
       td {
-        border-bottom: 1px solid #dae4ef !important;
-        padding: 0 10px !important;
+        border-bottom: 1px solid #dae4ef;
+        padding: 0 10px;
+      }
+      td, th {
+          word-wrap: break-word; /* Breaks long words onto the next line */
+          white-space: normal; /* Allows text to wrap normally */
+          max-width: 200px; /* Optional: Define a max-width to force wrapping */
+          padding: 8px;
       }
       tfoot td {
-        border-top: 0.097rem solid #0c3a7e !important;
-        border-bottom: 4px double #0c3a7e !important;
+        border-top: 1px solid #0c3a7e;
+        border-bottom: 4px double #0c3a7e;
         color: #0b3a7e;
-        font-weight: 600 !important;
-        padding-top: 7px;
-        padding-bottom: 7px;
+        font-weight: bold;
+        padding: 7px 0;
       }
       tbody.summary > tr {
-        border-bottom: transparent !important;
+        border-bottom: transparent;
       }
-      tbody > tr:not(tbody.summary > tr) {
+      tbody > tr {
         border-bottom: 1px solid #dae4ef;
       }
       thead th:last-child {
@@ -90,7 +89,7 @@
       }
       td.no-entries-print {
         text-align: center;
-        padding: 0.5rem 0 0.65rem;
+        padding: 0.5em 0;
       }
       .text-center {
         text-align: center;
@@ -99,15 +98,18 @@
         text-align: right;
       }
       .fs-6 {
-        font-size: 0.625rem !important;
+        font-size: 10px;
         font-weight: normal;
-      }  
+      }
       .report-header {
-        display: flex;
+        display: -moz-box;
+        display: -webkit-box;
+        display: -ms-flexbox;
+        display: box;
         align-items: center;
         justify-content: space-between;
-        margin: 1.25rem 0; 
-        color: #0b3a7e
+        margin: 20px 0;
+        color: #0b3a7e;
       }
       .logo-container {
         flex-shrink: 0;
@@ -117,25 +119,36 @@
       }
       .report-title {
         margin: 0;
-        font-size: 1.45rem
+        font-size: 18px;
         font-weight: bold;
       }
       .report-date {
-        font-size: 0.9rem; 
+        font-size: 14px;
+      }
+
+      @page { margin: 230px 50px; }
+      #header { position: fixed; left: 0px; top: -180px; right: 0px; height: 150px; text-align: center; }
+      #footer { position: fixed; left: 0px; bottom: -180px; right: 0px; height: 150px; }
+      #footer .pageNumber:after {  
+        content: counter(page); 
+      }
+      #footer .totalPages:after {
+        content: counter(pages);
       }
     </style>
   </head>
-  <body data-framework="laravel">
-    <div class="report-header">
+  <body>
+    <div class="report-header" id="header">
+      <div class="logo-container">
+        <img class="print-logo" id="client_logo" src="{{ getSftpStaticFile($organization->logo) }}" alt="Company Logo" height="60">
+      </div>
       <div class="report-info">
         <h3 class="report-title">{{ $reportTitle }}</h3>
-        <span class="report-date"><!-- {{ $reportDate }} -->{{ request()->reportDate?? date('M d, Y') }}<!-- December 12, 2024 --></span>
-      </div>
-      <div class="logo-container">
-        <img class="print-logo" id="client_logo" src="{{ getSftpStaticFile($organization->logo) }}" alt="Company Logo" height="60px" />
+        <span class="report-date">{{ request()->reportDate ?? date('M d, Y') }}</span>
       </div>
     </div>
-    <div class="content-wrapper">
+    @include('reports._partials.report-footer')
+    <div class="content-wrapper" id="content">
       @include($documentView)
     </div>
   </body>

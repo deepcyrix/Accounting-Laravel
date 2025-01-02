@@ -74,6 +74,7 @@ Route::group([
             Route::get('per-vendor', 'perVendor')->name('perVendor');
             Route::post('/export/detailed', 'exportDetailed')->name('export-detailed');
             Route::post('/export/per-vendor', 'exportPerVendor')->name('export-per-vendor');
+            Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
     Route::resource('/accounts-payable-aging-reports', ApAgingReportController::class)->only(['index']);
 

@@ -9,6 +9,7 @@ use App\Jobs\ProcessExport;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Vendor;
 use App\Policies\ApAgingReportPolicy;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -21,10 +22,8 @@ class ApAgingReportController extends Controller
         return redirect()->route(userside().'.accounts-payable-aging-reports.detailedReport');
     }
 
-    public function detailedReport(Request $request)
+    public function prepareDetailedReportData(Request $request, $isPaginated = true)
     {
-        $this->authorize('view-any', ApAgingReportPolicy::class);
-
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -39,7 +38,7 @@ class ApAgingReportController extends Controller
 
         $search = $request->get('search', '');
 
-        $paymentRequests = PaymentRequest::organizationWide()
+        $query = PaymentRequest::organizationWide()
             ->search($search)
             ->with('payee')
             ->where('request_date', '<=', $reportDate->copy())
@@ -54,8 +53,12 @@ class ApAgingReportController extends Controller
                     });
             })
             ->orderBy('req_payment_date')
-            ->paginate(50)
+            // ->paginate(50)
             ;
+
+        $paymentRequests = $isPaginated
+            ? $query->paginate(50)->withQueryString()
+            : $query->get();
 
         $paymentRequestsRep = PaymentRequest::organizationWide()
             ->search($search)
@@ -144,11 +147,7 @@ class ApAgingReportController extends Controller
             })
             ->sum();
 
-        if ($request->ajax()) {
-            return view('reports.ap-aging-report.detailed.table', compact('invoices'));
-        }
-
-        return view('reports.ap-aging-report.detailed.index', compact(
+        return compact(
             'organization',
             'breadcrumbs',
             'paymentRequests',
@@ -161,13 +160,24 @@ class ApAgingReportController extends Controller
             'more_ninety',
             'ninetyDaysAgo',
             'reportDate',
-            // 'taxCred'
-        ));
+        );
     }
 
-    public function perVendor(Request $request)
+    public function detailedReport(Request $request)
     {
         $this->authorize('view-any', ApAgingReportPolicy::class);
+
+        $data = $this->prepareDetailedReportData($request);
+
+        // if ($request->ajax()) {
+        //     return view('reports.ap-aging-report.detailed.table', compact('invoices'));
+        // }
+
+        return view('reports.ap-aging-report.detailed.index', $data);
+    }
+
+    public function preparePerVendorData(Request $request, $isPaginated = true)
+    {
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -181,7 +191,7 @@ class ApAgingReportController extends Controller
         session()->put('reportDate', $reportDate);
         $reportDate = Carbon::parse($reportDate);
 
-        $vendors = Vendor::organizationWide()
+        $query = Vendor::organizationWide()
             ->search($search)
             ->with([
                 'paymentRequests' => function ($query) use ($reportDate){
@@ -213,8 +223,12 @@ class ApAgingReportController extends Controller
                 $query->where('request_date', '<=', $reportDate->copy());
                 $query->orderBy('req_payment_date');
             })
-            ->paginate(25)
+            // ->paginate(25)
             ;
+
+        $vendors = $isPaginated
+            ? $query->paginate(50)->withQueryString()
+            : $query->get();
 
         $paymentRequestsRep = PaymentRequest::organizationWide()
             ->search($search)
@@ -312,7 +326,7 @@ class ApAgingReportController extends Controller
             })->sum();
         $grand_total = $grand_total > 0 ? max($grand_total, 1) : 0;
 
-        return view('reports.ap-aging-report.per-vendor.index', compact(
+        return compact(
             'organization',
             'breadcrumbs',
             'vendors',
@@ -326,7 +340,17 @@ class ApAgingReportController extends Controller
             'ninetyDaysAgo',
             'reportDate',
             'grand_total'
-        ));
+        );
+    }
+
+
+    public function perVendor(Request $request)
+    {
+        $this->authorize('view-any', ApAgingReportPolicy::class);
+        
+        $data = $this->preparePerVendorData($request);
+
+        return view('reports.ap-aging-report.per-vendor.index', $data);
     }
 
     public function exportDetailed(Request $request)
@@ -361,5 +385,69 @@ class ApAgingReportController extends Controller
 
         return redirect()->route('portal.accounts-payable-aging-reports.perVendor')
             ->withInfo('Your Export has begun and will processed in background.');
+    }
+
+    protected function preparePdf($category = 'detailed')
+    {
+        switch ($category) {
+            case 'detailed':
+                $data = $this->prepareDetailedReportData(request(), false);
+                $documentView = "reports.ap-aging-report.detailed.document-table";
+                break;
+            case 'perVendor':
+                $data = $this->preparePerVendorData(request(), false);
+                $documentView = "reports.ap-aging-report.per-vendor.document-table";
+                break;
+            default:
+                $data = $this->prepareDetailedReportData(request(), false);
+                $documentView = "reports.ap-aging-report.detailed.document-table";
+                break;
+        }
+
+        $reportTitle = "Accounts Payables Aging Report";
+
+        // Render the main content
+        $html = view('reports._partials.report-layout', $data + [
+            'documentView' => $documentView,
+            'reportTitle' => $reportTitle,
+        ])->render();
+
+        // Render the footer content
+        // $footerHtml = view('reports._partials.report-footer', ['organization' => $organization])->render();
+
+        // Combine the main content and footer
+        $fullHtml = $html;
+
+        // Load the HTML into DOMPDF
+        $pdf = Pdf::loadHTML($fullHtml);
+
+        // Set paper size and orientation if needed
+        $pdf->setPaper('A2', 'landscape');
+
+        // Set margins (top, right, bottom, left)
+        $pdf->setOptions([
+            'margin-top' => 8,
+            'margin-right' => 8,
+            'margin-bottom' => 21,
+            'margin-left' => 8,
+            'isRemoteEnabled' => true
+        ]);
+
+        // Render the PDF
+        $pdfContent = $pdf->output();
+
+        return [
+            'pdfContent' => $pdfContent,
+        ];
+    }
+
+    public function generatePdf(Request $request)
+    {
+        $data = $this->preparePdf($request->category);
+
+        return response($data['pdfContent'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "inline; filename=AgingReport.pdf",
+        ]);
     }
 }
