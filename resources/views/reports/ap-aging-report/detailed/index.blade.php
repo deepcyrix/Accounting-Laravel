@@ -33,10 +33,23 @@
       </button>
     </div>
   </form>
-  <div class="ps-2">
+  {{-- <div class="ps-2">
     <a data-bs-toggle="modal" data-bs-target="#entity-export" class="btn btn-outline-primary mx-1">
       <i class="ti ti-database-export me-1"></i> Export
     </a>
+  </div> --}}
+  <div class="dropdown ps-2">
+    <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
+      <i class="ti ti-file-export me-2 icon"></i> Export
+    </button>
+    <div class="dropdown-menu dropdown-menu-end">
+      <a class="dropdown-item" data-bs-target="#entity-export" data-bs-toggle="modal">
+        <i class="ti ti-file-type-xls icon me-2"></i> Excel
+      </a>
+      <a class="dropdown-item" href="{{ route('portal.accounts-payable-aging-reports.generatePdf', array_merge(request()->all(), ['category' => 'detailed'])) }}" target="_blank">
+        <i class="ti ti-file-type-pdf icon me-2"></i> PDF
+      </a>
+    </div>
   </div>
 </div>
 @endsection
