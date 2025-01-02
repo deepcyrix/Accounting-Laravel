@@ -73,7 +73,7 @@ class AgingReportController extends Controller
             ->orderBy('due_date');
         
         $invoices = $isPaginated
-            ? $query->paginate(150)->withQueryString()
+            ? $query->paginate(50)->withQueryString()
             : $query->get();
 
         $invoiceRep = Invoice::organizationWide()
@@ -187,9 +187,9 @@ class AgingReportController extends Controller
         return view('reports.aging-report.detailed.index', $data);
     }
 
-    public function perCustomer(Request $request)
+
+    public function preparePerCustomerData(Request $request, $isPaginated = true)
     {
-        $this->authorize('view-any', AgingReportPolicy::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -202,7 +202,7 @@ class AgingReportController extends Controller
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         session()->put('reportDate', $reportDate);
         $reportDate = Carbon::parse($reportDate);
-        $customers = Customer::organizationWide()
+        $query = Customer::organizationWide()
             ->search($search)
             ->with([
                 'invoices' => function ($query) use ($reportDate){
@@ -251,9 +251,11 @@ class AgingReportController extends Controller
                 });
                 $query->where('inv_date', '<=', $reportDate->copy());
                 $query->orderBy('due_date');
-            })
-            ->paginate(25)
-            ->withQueryString();
+            });
+
+        $customers = $isPaginated
+            ? $query->paginate(25)->withQueryString()
+            : $query->get();
         
         $invoiceRep = Invoice::organizationWide()
             // ->where('due_date', '<=', $reportDate)
@@ -350,11 +352,7 @@ class AgingReportController extends Controller
             })->sum();
         $grand_total = $grand_total > 0 ? max($grand_total, 1) : 0;
 
-        if ($request->ajax()) {
-            return view('reports.aging-report.per-customer.table', compact('customers'));
-        }
-
-        return view('reports.aging-report.per-customer.index', compact(
+        return compact(
             'organization',
             'breadcrumbs',
             'customers',
@@ -366,12 +364,24 @@ class AgingReportController extends Controller
             'sixty_ninety',
             'more_ninety',
             'grand_total'
-        ));
+        );
     }
 
-    public function statement(Request $request)
+    public function perCustomer(Request $request)
     {
         $this->authorize('view-any', AgingReportPolicy::class);
+        
+        $data = $this->preparePerCustomerData($request);
+
+        // if ($request->ajax()) {
+        //     return view('reports.aging-report.per-customer.table', compact('customers'));
+        // }
+
+        return view('reports.aging-report.per-customer.index', $data);
+    }
+
+    public function prepareStatementData(Request $request, $isPaginated = true)
+    {
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -468,7 +478,7 @@ class AgingReportController extends Controller
             }
         }
 
-        return view('reports.aging-report.statement.index', compact(
+        return compact(
             'organization',
             'breadcrumbs',
             'customers',
@@ -480,7 +490,16 @@ class AgingReportController extends Controller
             'unpaid_amount',
             'gross_amount',
             'collected_amount',
-        ));
+        );
+    }
+
+    public function statement(Request $request)
+    {
+        $this->authorize('view-any', AgingReportPolicy::class);
+        
+        $data = $this->prepareStatementData($request, false);
+
+        return view('reports.aging-report.statement.index', $data);
     }
 
     public function exportDetailed(Request $request)
@@ -518,57 +537,23 @@ class AgingReportController extends Controller
             ->withInfo('Your Export has begun and will processed in background.');
     }
 
-    // protected function preparePdf()
-    // {
-    //     $data = $this->prepareDetailedReportData(request());
-
-    //     $documentView = "reports.aging-report.detailed.table";
-
-    //     // $data['documentView'] = $documentView;
-    //     $organization = $data['organization'];
-    //     $reportTitle = "Account Receivables Aging Report";
-
-    //     $html = view('reports._partials.report-layout', $data + [
-    //         'documentView' => $documentView,
-    //         'reportTitle' => $reportTitle,
-    //     ])->render();
-
-    //     $footerHtml = view('reports._partials.report-footer', ['organization' => $organization])->render();
-
-
-    //     $pdfContent = Browsershot::html($html)
-    //         ->setOption('width', '25in')
-    //         ->setOption('height', '14in')
-    //         ->showBackground()
-    //         ->showBrowserHeaderAndFooter()->hideHeader()
-    //         ->footerHtml($footerHtml)
-    //         ->margins(8, 8, 21, 8)
-    //         ->noSandbox()
-    //         ->timeout(30)
-    //         ->disableJavascript()
-    //         ->pdf();
-
-    //     return [
-    //         'pdfContent' => $pdfContent,
-    //     ];
-    // }
-
-    // public function generatePdf(Request $request)
-    // {
-    //     $data = $this->preparePdf();
-
-    //     return response($data['pdfContent'], 200, [
-    //         'Content-Type' => 'application/pdf',
-    //         'Content-Disposition' => "inline; filename=AgingReport.pdf",
-    //     ]);
-    // }
-
-    protected function preparePdf()
+    protected function preparePdf($category = 'detailed')
     {
-        $data = $this->prepareDetailedReportData(request(), false);
+        switch ($category) {
+            case 'detailed':
+                $data = $this->prepareDetailedReportData(request(), false);
+                $documentView = "reports.aging-report.detailed.document-table";
+                break;
+            case 'perCustomer':
+                $data = $this->preparePerCustomerData(request(), false);
+                $documentView = "reports.aging-report.per-customer.document-table";
+                break;
+            default:
+                $data = $this->prepareDetailedReportData(request(), false);
+                $documentView = "reports.aging-report.detailed.document-table";
+                break;
+        }
 
-        $documentView = "reports.aging-report.detailed.document-table";
-        $organization = $data['organization'];
         $reportTitle = "Account Receivables Aging Report";
 
         // Render the main content
@@ -608,7 +593,7 @@ class AgingReportController extends Controller
 
     public function generatePdf(Request $request)
     {
-        $data = $this->preparePdf();
+        $data = $this->preparePdf($request->category);
 
         return response($data['pdfContent'], 200, [
             'Content-Type' => 'application/pdf',
