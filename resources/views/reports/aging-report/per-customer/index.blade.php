@@ -32,15 +32,6 @@
         <i class="ti ti-report icon"></i> Generate
       </button>
     </div>
-    <div class="ps-2">
-      <button id="btn-print" class="btn btn-outline-primary">
-        <span id="button-text">
-          <i class="ti ti-printer icon"></i>
-          Print Document
-        </span>
-        <div id="spinner" class="spinner-border text-white text-center" role="status" style="display: none;"></div>
-      </button>
-    </div>
   </form>
   {{-- <div class="ps-2">
     <a data-bs-toggle="modal" data-bs-target="#entity-export" class="btn btn-outline-primary mx-1">
