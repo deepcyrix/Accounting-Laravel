@@ -84,5 +84,11 @@ Route::group([
         });
     Route::resource('/accounts-payable-aging-reports', ApAgingReportController::class)->only(['index']);
 
-    Route::get('/overpayments', [OverpaymentController::class, 'index'])->name('overpayments.index');
+    Route::controller(OverpaymentController::class)
+        ->prefix('overpayments')
+        ->name('overpayments.')
+        ->group(function(){
+            Route::get('/', 'index')->name('index');
+            Route::get('generate-pdf', 'generatePdf')->name('generatePdf');
+        });
 });

@@ -20,7 +20,7 @@
           </td>
           <td>{{ $invoice->customer?->entry }}</td>
           <td>{{ date('M j, Y', strtotime($invoice->histories()->first()?->created_at)) }}</td>
-          <td class="text-end">{{ numReport($invoice->histories->sum('credit')) }}</td>
+          <td class="text-end">{{ format2Dec($invoice->histories->sum('credit')) }}</td>
           <td class="text-center">
             @if($invoice->overpayment)
               @switch($invoice->overpayment->status)
@@ -74,5 +74,8 @@
         </tr>
       </tfoot>
     </table>
+    <div class="px-3">
+      {!! $invoices->render() !!}
     </div>
+  </div>
 </div>
