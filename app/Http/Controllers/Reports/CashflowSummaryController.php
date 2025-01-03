@@ -16,6 +16,7 @@ use App\Models\Outflows\TelexVoucher;
 use App\Models\Outflows\Voucher;
 use App\Models\Project;
 use App\Policies\CashFlowSummaryPolicy;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -423,9 +424,8 @@ class CashflowSummaryController extends Controller
                 );
     }
 
-    public function projects(Request $request)
+    public function prepareProjectsData(Request $request)
     {
-        $this->authorize('view-any', CashFlowSummaryPolicy::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -572,7 +572,7 @@ class CashflowSummaryController extends Controller
         $sumActualDisbursements = array_sum($actual_disbursements);
         $sumNetCashFlow = array_sum($net_cash_flow);
 
-        return view('reports.cashflow-summary.index', [
+        return [
             'organization' => $organization,
             'breadcrumbs' => $breadcrumbs,
             'type' => $type, 
@@ -588,12 +588,21 @@ class CashflowSummaryController extends Controller
             'sumActualCashInflow' => $sumActualCashInflow,
             'sumActualDisbursements' => $sumActualDisbursements,
             'sumNetCashFlow' => $sumNetCashFlow,
-        ]);
+        ];
     }
 
-    public function detailed(Request $request)
+    public function projects(Request $request)
     {
         $this->authorize('view-any', CashFlowSummaryPolicy::class);
+        
+        $data = $this->prepareProjectsData(request());
+
+        return view('reports.cashflow-summary.index', $data);
+    }
+
+
+    public function prepareDetailedData(Request $request)
+    {
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -805,7 +814,7 @@ class CashflowSummaryController extends Controller
 
         $dateRanges = $endOfRanges;
 
-        return view('reports.cashflow-summary.index', compact(
+        return compact(
             'organization',
             'breadcrumbs',
             'type',
@@ -822,6 +831,76 @@ class CashflowSummaryController extends Controller
             'sumActualInflows',
             'disbursements',
             'net_cash_flow',
-        ));
+        );
+    }
+
+    public function detailed(Request $request)
+    {
+        $this->authorize('view-any', CashFlowSummaryPolicy::class);
+        
+        $data = $this->prepareDetailedData(request());
+
+        return view('reports.cashflow-summary.index', $data);
+    }
+
+    public function preparePdf($type = 'projects')// Change default to 'conso' later
+    {
+        switch ($type) {
+            case 'projects':
+                $data = $this->prepareProjectsData(request());
+                $documentView = "reports.cashflow-summary.document-all-projects";
+
+                $reportTitle = "Cashflow Summary Report (All Projects)";
+                break;
+            case 'detailed':
+                $data = $this->prepareDetailedData(request());
+                $documentView = "reports.cashflow-summary.document-per-project";
+
+                $reportTitle = "Cashflow Summary Report ({$data['project']->name})";
+                break;
+            default:
+                $data = $this->prepareProjectsData(request());
+                $documentView = "reports.cashflow-summary.document-all-projects";
+
+                $reportTitle = "Cashflow Summary Report (All Projects)";
+        }
+
+        $html = view('reports._partials.report-layout', $data + [
+            'documentView' => $documentView,
+            'reportTitle' => $reportTitle,
+        ])->render();
+
+        $fullHtml = $html;
+
+        $pdf = Pdf::loadHTML($fullHtml);
+
+        $pdf->setPaper('A2', 'landscape');
+
+
+        $pdf->setOptions([
+            'margin-top' => 8,
+            'margin-right' => 8,
+            'margin-bottom' => 10,
+            'margin-left' => 8,
+            'isHtml5ParserEnabled' => true,
+            'isRemoteEnabled' => true,
+        ]);
+
+        // Render the PDF
+        $pdfContent = $pdf->output();
+
+        return [
+            'pdfContent' => $pdfContent
+        ];
+    }
+
+    public function generatePdf(Request $request)
+    {
+        $data = $this->preparePdf($request->type);
+
+        return response($data['pdfContent'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "inline; filename=AgingReport.pdf",
+        ]);
     }
 }
