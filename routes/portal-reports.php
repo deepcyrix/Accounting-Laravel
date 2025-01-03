@@ -50,8 +50,14 @@ Route::group([
             Route::post('sync', 'sync')->name('sync');
         });
 
-    Route::get('/arc-reports', [ArcReportController::class, 'index'])->name('arc-reports.index');
-    Route::post('/arc-reports/export', [ArcReportController::class, 'export'])->name('arc-reports.export');
+    Route::controller(ArcReportController::class)
+        ->prefix('arc-reports')
+        ->name('arc-reports.')
+        ->group(function(){
+            Route::get('/', 'index')->name('index');
+            Route::post('/export', 'export')->name('export');
+            Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
+        });
 
     Route::controller(AgingReportController::class)
         ->prefix('aging-reports')

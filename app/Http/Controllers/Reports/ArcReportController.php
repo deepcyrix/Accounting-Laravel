@@ -7,14 +7,14 @@ use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
 use App\Models\Project;
 use App\Policies\ArcReportPolicy;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ArcReportController extends Controller
 {
-    public function index(Request $request)
+    public function prepareIndexData(Request $request, $isPaginated = true)
     {
-        $this->authorize('view-any', ArcReportPolicy::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -25,7 +25,7 @@ class ArcReportController extends Controller
         $reportDate = request()
             ->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         $search = $request->get('search', '');
-        $projects = Project::organizationWide()
+        $query = Project::organizationWide()
             ->with(['invoices' => function ($query) {
                 $query->where('category', 'progress-billing');
             }])
@@ -33,9 +33,11 @@ class ArcReportController extends Controller
                 $query->where('category', 'progress-billing');
             })
             ->search($search)
-            ->sortable()
-            ->paginate(50)
-            ->withQueryString();
+            ->sortable();
+
+        $projects = $isPaginated 
+            ? $query->paginate(50)->withQueryString()
+            : $query->get();
 
         $projectQuery = Project::organizationWide()
             ->with(['invoices' => function ($query) {
@@ -107,24 +109,7 @@ class ArcReportController extends Controller
             $projectBilled[$project->id] = $invoicesWithoutHistory->sum('total');
         }
 
-        if ($request->ajax()) {
-            return view(
-                'reports.arc-report.table',
-                compact(
-                    'projects',
-                    'projectQuery',
-                    'projectCollection',
-                    'projectCwt',
-                    'projectCollected',
-                    'projectPercent',
-                    'projectBilled',
-                    'projectTcr',
-                    'projectAR'
-                )
-            );
-        }
-
-        return view('reports.arc-report.index', compact(
+        return compact(
             'organization',
             'breadcrumbs',
             'projects',
@@ -136,7 +121,23 @@ class ArcReportController extends Controller
             'projectBilled',
             'projectTcr',
             'projectAR'
-        ));
+        );
+    }
+
+    public function index(Request $request)
+    {
+        $this->authorize('view-any', ArcReportPolicy::class);
+        
+        $data = $this->prepareIndexData($request);
+
+        if ($request->ajax()) {
+            return view(
+                'reports.arc-report.table',
+                $data
+            );
+        }
+
+        return view('reports.arc-report.index', $data);
     }
 
     public function export(Request $request)
@@ -208,5 +209,51 @@ class ArcReportController extends Controller
             'total_actual_collected' => $actualCollected,
             'outstanding' => $outstanding
         ];
+    }
+
+    public function preparePdf()
+    {
+        $data = $this->prepareIndexData(request(), false);
+        $documentView = "reports.arc-report.document-table";
+
+        $reportTitle = "ARC Report";
+
+        $html = view('reports._partials.report-layout', $data + [
+            'documentView' => $documentView,
+            'reportTitle' => $reportTitle,
+        ])->render();
+
+        $fullHtml = $html;
+
+        $pdf = Pdf::loadHTML($fullHtml);
+
+        $pdf->setPaper('A2', 'landscape');
+
+
+        $pdf->setOptions([
+            'margin-top' => 8,
+            'margin-right' => 8,
+            'margin-bottom' => 10,
+            'margin-left' => 8,
+            'isHtml5ParserEnabled' => true,
+            'isRemoteEnabled' => true,
+        ]);
+
+        // Render the PDF
+        $pdfContent = $pdf->output();
+
+        return [
+            'pdfContent' => $pdfContent
+        ];
+    }
+
+    public function generatePdf(Request $request)
+    {
+        $data = $this->preparePdf();
+
+        return response($data['pdfContent'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "inline; filename=AgingReport.pdf",
+        ]);
     }
 }
