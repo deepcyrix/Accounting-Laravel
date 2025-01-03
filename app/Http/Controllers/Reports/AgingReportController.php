@@ -543,18 +543,24 @@ class AgingReportController extends Controller
             case 'detailed':
                 $data = $this->prepareDetailedReportData(request(), false);
                 $documentView = "reports.aging-report.detailed.document-table";
+                $reportTitle = "Account Receivables Aging Report (Detailed)";
+                $filename = "{$data['organization']->name} Account Receivables Aging Report (Detailed)";
                 break;
             case 'perCustomer':
                 $data = $this->preparePerCustomerData(request(), false);
                 $documentView = "reports.aging-report.per-customer.document-table";
+                $reportTitle = "Account Receivables Aging Report (Per Customer)";
+                $filename = "{$data['organization']->name} Account Receivables Aging Report (Per Customer)";
                 break;
             default:
                 $data = $this->prepareDetailedReportData(request(), false);
                 $documentView = "reports.aging-report.detailed.document-table";
+                $reportTitle = "Account Receivables Aging Report (Detailed)";
+                $filename = "{$data['organization']->name} Account Receivables Aging Report (Detailed)";
                 break;
         }
 
-        $reportTitle = "Account Receivables Aging Report";
+        
 
         // Render the main content
         $html = view('reports._partials.report-layout', $data + [
@@ -588,6 +594,7 @@ class AgingReportController extends Controller
 
         return [
             'pdfContent' => $pdfContent,
+            'filename' => $filename
         ];
     }
 
@@ -597,7 +604,7 @@ class AgingReportController extends Controller
 
         return response($data['pdfContent'], 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "inline; filename=AgingReport.pdf",
+            'Content-Disposition' => "inline; filename=".$data['filename'].".pdf",
         ]);
     }
 

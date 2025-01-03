@@ -215,6 +215,7 @@ class ArcReportController extends Controller
     {
         $data = $this->prepareIndexData(request(), false);
         $documentView = "reports.arc-report.document-table";
+        $filename = "{$data['organization']->name} ARC Report";
 
         $reportTitle = "ARC Report";
 
@@ -243,7 +244,8 @@ class ArcReportController extends Controller
         $pdfContent = $pdf->output();
 
         return [
-            'pdfContent' => $pdfContent
+            'pdfContent' => $pdfContent,
+            'filename' => $filename
         ];
     }
 
@@ -253,7 +255,7 @@ class ArcReportController extends Controller
 
         return response($data['pdfContent'], 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "inline; filename=AgingReport.pdf",
+            'Content-Disposition' => "inline; filename=".$data['filename'].".pdf",
         ]);
     }
 }

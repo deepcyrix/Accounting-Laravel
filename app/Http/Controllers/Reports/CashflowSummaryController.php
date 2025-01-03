@@ -849,18 +849,21 @@ class CashflowSummaryController extends Controller
             case 'projects':
                 $data = $this->prepareProjectsData(request());
                 $documentView = "reports.cashflow-summary.document-all-projects";
+                $filename = "{$data['organization']->name} All Projects Cashflow Summary";
 
                 $reportTitle = "Cashflow Summary Report (All Projects)";
                 break;
             case 'detailed':
                 $data = $this->prepareDetailedData(request());
                 $documentView = "reports.cashflow-summary.document-per-project";
+                $filename = "{$data['project']->name} All Projects Cashflow Summary";
 
                 $reportTitle = "Cashflow Summary Report ({$data['project']->name})";
                 break;
             default:
                 $data = $this->prepareProjectsData(request());
                 $documentView = "reports.cashflow-summary.document-all-projects";
+                $filename = "{$data['organization']->name} All Projects Cashflow Summary";
 
                 $reportTitle = "Cashflow Summary Report (All Projects)";
         }
@@ -890,7 +893,8 @@ class CashflowSummaryController extends Controller
         $pdfContent = $pdf->output();
 
         return [
-            'pdfContent' => $pdfContent
+            'pdfContent' => $pdfContent,
+            'filename' => $filename
         ];
     }
 
@@ -900,7 +904,7 @@ class CashflowSummaryController extends Controller
 
         return response($data['pdfContent'], 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "inline; filename=AgingReport.pdf",
+            'Content-Disposition' => 'inline; filename="' . $data['filename'] . '.pdf"',
         ]);
     }
 }
