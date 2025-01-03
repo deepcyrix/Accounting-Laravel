@@ -1,0 +1,207 @@
+<style>
+  /* Basic style for the document */
+  body {
+      font-family: Arial, sans-serif;
+  }
+
+  .card {
+      border: 1px solid #ddd;
+      margin-bottom: 20px;
+  }
+
+  .table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+  }
+
+  .table th, .table td {
+      /* border: 1px solid #ddd; */
+      padding: 0.5rem;
+      /* text-align: left; */
+  }
+
+  .table th {
+      /* background-color: #f4f4f4; */
+  }
+
+  .text-center {
+      text-align: center;
+  }
+
+  .text-end {
+      text-align: right;
+  }
+
+  .ar-total-amt {
+      font-weight: bold;
+  }
+
+  .fs-6 {
+      font-size: 12px;
+  }
+
+  .pe-4 {
+      padding-right: 4px;
+  }
+
+  .dtheader {
+    max-width: 100px;
+    /* overflow: hidden; */
+    word-wrap: break-word; 
+    white-space: normal;
+  }
+  
+
+  .ar-total {
+    text-align: right;
+  }
+</style>
+
+<div class="card mb-3" id="form-printable">
+  <div class="table-responsive">
+    <table class="table card-table table-vcenter text-nowrap datatable" style="font-size: 15px;">
+      <thead>
+        <tr class="text-end">
+          <th class="dtheader text-start cursor-pointer">
+            Projects <i class="ti ti-arrows-sort"></i>
+          </th>
+          <th class="dtheader cursor-pointer">
+            Actual Invoice Collections <i class="ti ti-arrows-sort"></i> <br>
+            <span class="text-muted fw-normal fw-4 text-lowercase">a</span>
+          </th>
+          {{-- <th class="dtheader cursor-pointer">Actual Invoice CWT<i class="ti ti-arrows-sort"></i> <br><span class="text-muted fw-normal fw-4 text-lowercase">a</span></th> --}}
+          <th class="dtheader cursor-pointer">
+            Actual Other Inflows <i class="ti ti-arrows-sort"></i> <br>
+            <span class="text-muted fw-normal fw-4 text-lowercase">b</span>
+          </th>
+          <th class="dtheader cursor-pointer">
+            Actual Cash Inflows <i class="ti ti-arrows-sort"></i> <br>
+            <span class="text-muted fw-normal fw-4 text-lowercase">c = a + b </span>
+          </th>
+          <th class="dtheader cursor-pointer">
+            Actual Disbursements <i class="ti ti-arrows-sort"></i> <br>
+            <span class="text-muted fw-normal fw-4 text-lowercase">d</span>
+          </th>
+          <th id="grand-totalx" class="dtheader sorter-1 cursor-pointer">
+            Net Cash Flow <i class="ti ti-arrows-sort"></i><span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span><br>
+            <span class="text-muted fw-normal fw-4 text-lowercase">Net Cash Flow = c - d </span>
+          </th>
+        </tr>
+      </thead>
+      <tbody id="entitybody" style="text-align: right">
+        @foreach($projects as $project)
+          <tr>
+            {{-- Projects --}}
+            <td class="text-primary text-start fw-normal" style="text-align: left">
+              {{ $project->name }}
+            </td>
+            {{-- Actual Invoice Collections --}}
+            <td data-value="{{ $actual_invoice_collections[$project->id] }}">
+              {{ numReportCashFlow($actual_invoice_collections[$project->id]) }}
+              <div class="text-primary fs-6">
+                {{ $sumActualInvoiceCollections > 0? decimalToPercent($actual_invoice_collections[$project->id] / $sumActualInvoiceCollections) : decimalToPercent(0) }}
+              </div>
+            </td>
+            {{-- Actual Other Inflows --}}
+            <td data-value="{{ $actual_other_inflows[$project->id] }}">
+              {{ numReportCashFlow($actual_other_inflows[$project->id]) }}
+              <div class="text-primary fs-6">
+                {{ $sumActualOtherInflow > 0 ? decimalToPercent($actual_other_inflows[$project->id] / $sumActualOtherInflow) : decimalToPercent(0) }}
+              </div>
+            </td>
+            {{-- Actual Cash Inflows --}}
+            <td data-value="{{ $actual_cash_inflows[$project->id] }}">
+              {{ numReportCashFlow($actual_cash_inflows[$project->id]) }}
+              <div class="text-primary fs-6">
+                {{ $sumActualCashInflow > 0 ? decimalToPercent($actual_cash_inflows[$project->id] / $sumActualCashInflow) : decimalToPercent(0) }}
+              </div>
+            </td>
+            {{-- Actual Disbursements --}}
+            <td data-value="
+            {{ $actual_disbursements[$project->id] }}
+            ">
+              @if($actual_disbursements[$project->id] > 0)
+                ({{ numReportCashFlow($actual_disbursements[$project->id]) }})
+              @else
+              0
+              @endif
+              <div class="text-primary fs-6">
+                {{ $sumActualDisbursements > 0 ? decimalToPercent($actual_disbursements[$project->id] / $sumActualDisbursements) : decimalToPercent(0) }}
+              </div>
+            </td>
+            {{-- Net Cash Flow --}}
+            <td id="grand-total" class="text-end" data-value="
+            {{ $net_cash_flow[$project->id] }}
+            ">
+              <div class="ar-total-amt text-{{ repColor($net_cash_flow[$project->id]) }}">
+                @if($net_cash_flow[$project->id] > 0)
+                  {{ numReportCashFlow($net_cash_flow[$project->id]) }}
+                @else
+                  @if($net_cash_flow[$project->id] == 0)
+                    0
+                  @else
+                    ({{ numReportCashFlow(abs($net_cash_flow[$project->id])) }})
+                  @endif
+                @endif
+              </div>
+              <div class="text-primary fs-6 fw-bold">
+                {{ $sumNetCashFlow > 0 ? decimalToPercent($net_cash_flow[$project->id] / $sumNetCashFlow) : decimalToPercent(0) }}
+              </div>
+            </td>
+          </tr>
+        @endforeach
+      </tbody>
+      <tfoot class="ar-totals-footer text-end">
+        <tr>
+          {{-- Projects --}}
+          <td class="subheader fs-5">
+           TOTAL <span class="text-green">Positive </span>/<span class="text-pink"> (Negative)</span>
+          </td>
+          {{-- Actual Invoice Collections --}}
+          <td class="ar-total fw-bold">
+            <div class="ar-total-amt text-{{ repColor($sumActualInvoiceCollections) }}">{{ numReportCashFlow($sumActualInvoiceCollections) }}</div>
+            <div class="text-primary fs-6">
+              {{ $sumActualInvoiceCollections > 0 ? decimalToPercent($sumActualInvoiceCollections / $sumActualInvoiceCollections) : decimalToPercent(0) }}
+            </div>
+          </td>
+          {{-- Actual Other Inflows --}}
+          <td class="ar-total fw-bold">
+            <div class="ar-total-amt text-{{ repColor($sumActualOtherInflow) }}">{{ numReportCashFlow($sumActualOtherInflow) }}</div>
+            <div class="text-primary fs-6">
+              {{ $sumActualOtherInflow > 0 ? decimalToPercent($sumActualOtherInflow / $sumActualOtherInflow) : decimalToPercent(0) }}
+            </div>
+          </td>
+          {{-- Actual Cash Inflows --}}
+          <td class="ar-total fw-bold">
+            <div class="ar-total-amt text-{{ repColor($sumActualCashInflow) }}">{{ numReportCashFlow($sumActualCashInflow) }}</div>
+            <div class="text-primary fs-6">
+              {{ $sumActualCashInflow > 0 ? decimalToPercent($sumActualCashInflow / $sumActualCashInflow) : decimalToPercent(0) }}
+            </div>
+          </td>
+          {{-- Actual Disbursements --}}
+          <td class="ar-total fw-bold">
+            <div class="ar-total-amt text-{{ repColor($sumActualDisbursements) }}">{{ numReportCashFlow($sumActualDisbursements) }}</div>
+            <div class="text-primary fs-6">
+              {{ $sumActualDisbursements > 0 ? decimalToPercent($sumActualDisbursements / $sumActualDisbursements) : decimalToPercent(0) }}
+            </div>
+          </td>
+          {{-- Net Cash Flow --}}
+          <td id="grand-total" class="ar-total fw-bold">
+            <div class="ar-total-amt text-{{ repColor($sumNetCashFlow) }}">
+              @if($sumNetCashFlow > 0)
+                {{ numReportCashFlow($sumNetCashFlow) }}
+              @else
+                {{ $sumNetCashFlow == 0? '0': '('. numReportCashFlow(abs($sumNetCashFlow)) .')' }}
+              @endif
+            </div>
+            <div class="text-primary fs-6">
+              {{ $sumNetCashFlow > 0 ? decimalToPercent($sumNetCashFlow / $sumNetCashFlow) : decimalToPercent(0) }}
+            </div>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  {{-- <div class="px-3">{!! $invoices->render() !!}</div> --}}
+</div>

@@ -24,6 +24,7 @@ Route::group([
             Route::get('/summary', 'index')->name('cashflow-summary');
             Route::get('/projects', 'projects')->name('cashflow-projects');
             Route::get('/detailed', 'detailed')->name('cashflow-detailed');
+            Route::get('/generate-pdf', 'generatePdf')->name('cashflow.generatePdf');
         });
 
     Route::controller(RollingCashController::class)
@@ -50,8 +51,14 @@ Route::group([
             Route::post('sync', 'sync')->name('sync');
         });
 
-    Route::get('/arc-reports', [ArcReportController::class, 'index'])->name('arc-reports.index');
-    Route::post('/arc-reports/export', [ArcReportController::class, 'export'])->name('arc-reports.export');
+    Route::controller(ArcReportController::class)
+        ->prefix('arc-reports')
+        ->name('arc-reports.')
+        ->group(function(){
+            Route::get('/', 'index')->name('index');
+            Route::post('/export', 'export')->name('export');
+            Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
+        });
 
     Route::controller(AgingReportController::class)
         ->prefix('aging-reports')
@@ -78,5 +85,11 @@ Route::group([
         });
     Route::resource('/accounts-payable-aging-reports', ApAgingReportController::class)->only(['index']);
 
-    Route::get('/overpayments', [OverpaymentController::class, 'index'])->name('overpayments.index');
+    Route::controller(OverpaymentController::class)
+        ->prefix('overpayments')
+        ->name('overpayments.')
+        ->group(function(){
+            Route::get('/', 'index')->name('index');
+            Route::get('generate-pdf', 'generatePdf')->name('generatePdf');
+        });
 });
