@@ -61,12 +61,9 @@
         <i class="ti ti-file-export me-2 icon"></i> Export
       </button>
       <div class="dropdown-menu dropdown-menu-end">
-        {{-- <a class="dropdown-item" data-bs-target="#entity-export" data-bs-toggle="modal">
+        <a class="dropdown-item" data-bs-target="#entity-export" data-bs-toggle="modal">
           <i class="ti ti-file-type-xls icon me-2"></i> Excel
-        </a> --}}
-        <a type="button" onclick="exportToExcel()" class="dropdown-item" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Export table to excel">
-				  <i class="ti ti-file-analytics icon"></i> Export
-			  </a>
+        </a>
         <a class="dropdown-item" href="{{ route('portal.cashflow.generatePdf', array_merge(request()->all(), ['type' => $type])) }}" target="_blank">
           <i class="ti ti-file-type-pdf icon me-2"></i> PDF
         </a>
@@ -83,6 +80,10 @@
     </div>
   </div>
 </div>
+@endsection
+
+@section('modals')
+  @include('_partials.modals.export', ['url' => route(userside(). '.cashflow.export')])
 @endsection
 
 @section('vendor-scripts')

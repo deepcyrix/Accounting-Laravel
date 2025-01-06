@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers\Reports;
 
+use App\Exports\Reports\CashFlowSummary\PerProject\PerProject;
+use App\Exports\Reports\CashFlowSummary\AllProject;
+use App\Exports\Reports\CashFlowSummary\ConsolidatedReport;
 use App\Http\Controllers\Controller;
+use App\Jobs\ProcessExport;
 use App\Models\Banking\BankTransaction;
 use App\Models\Banking\BankAccount;
 use App\Models\Inflows\Invoice;
@@ -32,6 +36,13 @@ class CashflowSummaryController extends Controller
             ['name' => 'Summary Report for '.$organization->name],
         ];
 
+        session()->forget('startDate');
+        session()->forget('endDate');
+        session()->forget('period');
+        session()->forget('type');
+        session()->forget('perspective');
+        session()->put('perspective', request()->perspective);
+
         if ($request->period_range) {
             $periodRange = $request->period_range;
             $dateRange = explode(' - ', $periodRange);
@@ -51,9 +62,13 @@ class CashflowSummaryController extends Controller
         }
 
         $type = 'conso';
+        session()->put('type', $type);
         $period = $request->period ? strtolower($request->period) : 'daily';
+        session()->put('period', $period);
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
+        session()->put('startDate', $startDate);
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        session()->put('endDate',$endDate);
 
             $rangeValidators = [
                 'daily' => getValidDailyFromRange($startDate, $endDate),
@@ -433,7 +448,12 @@ class CashflowSummaryController extends Controller
             ['name' => 'Summary Report for '.$organization->name],
         ];
 
+        session()->forget('startDate');
+        session()->forget('endDate');
+        session()->forget('type');
+
         $type = 'projects';
+        session()->put('type', $type);
         $request->merge([
             'date_view' => $request?->date_view ?? 'as_of_date'
         ]);
@@ -447,6 +467,8 @@ class CashflowSummaryController extends Controller
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-12 months'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
         $dateRanges = generateDateRange($startDate, $endDate);
+        session()->put('startDate', $startDate);
+        session()->put('endDate', $endDate);
 
         $projects = Project::organizationWide()
             ->with([
@@ -610,12 +632,20 @@ class CashflowSummaryController extends Controller
             ['name' => 'Summary Report for '.$organization->name],
         ];
 
+        session()->forget('startDate');
+        session()->forget('endDate');
+        session()->forget('period');
+        session()->forget('type');
+        session()->forget('project');
+
         $projects = Project::organizationWide()->get();
         $type = 'detailed';
+        session()->put('type', $type);
 
         $requestProject = Project::whereCode($request->project)->first();
 
         $project = $requestProject ?? $projects[0];
+        session()->put('project',$project->id);
 
         if ($request->period_range) {
             $periodRange = $request->period_range;
@@ -636,8 +666,11 @@ class CashflowSummaryController extends Controller
         }
 
         $period = $request->period ? strtolower($request->period) : 'daily';
+        session()->put('period', $period);
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        session()->put('startDate', $startDate);
+        session()->put('endDate', $endDate);
 
         $rangeValidators = [
             'daily' => getValidDailyFromRange($startDate, $endDate),
@@ -841,6 +874,57 @@ class CashflowSummaryController extends Controller
         $data = $this->prepareDetailedData(request());
 
         return view('reports.cashflow-summary.index', $data);
+    }
+
+    public function export(Request $request)
+    {
+        $request->validate([
+            'file_name' => 'required|string|max:255', // Define the validation rule
+        ]);
+        $organization = auser()->organization;
+        $user = auser();
+
+        $type = session()->get('type') ?? 'conso';
+        $period = session()->get('period');
+
+        $startDate = session()->get('startDate');
+        $endDate = session()->get('endDate');
+        $perspective = session()->get('perspective') ?? 'inflows_and_outflow_perspective';
+
+        //Session Parameter Detailed
+        $project = session()->get('project');
+
+        switch($type) {
+            case 'conso':
+                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period, $perspective);
+                $returnRoute = 'portal.cashflow-summary';
+                break;
+            case 'projects':
+                $exportClass = new AllProject($organization->id,$startDate,$endDate);
+                $returnRoute = 'portal.cashflow-projects';
+                break;
+            case 'detailed':
+                $exportClass = new PerProject($organization->id,$startDate,$endDate, $period, $project);
+                $returnRoute = 'portal.cashflow-detailed';
+                break;
+            default:
+                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period, $perspective);
+                $returnRoute = 'portal.cashflow-summary';
+                break;
+        }
+
+        ProcessExport::dispatch(
+            $exportClass, 
+            $request->file_name, 
+            $user, 
+            'local_public'
+        )
+        ->onConnection('redis')
+        ->onQueue('export');
+
+        return redirect()
+            ->route($returnRoute)
+            ->withInfo('Your Export has begun and will processed in background.');
     }
 
     public function preparePdf($type = 'projects')// Change default to 'conso' later

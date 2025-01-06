@@ -24,6 +24,9 @@ Route::group([
             Route::get('/summary', 'index')->name('cashflow-summary');
             Route::get('/projects', 'projects')->name('cashflow-projects');
             Route::get('/detailed', 'detailed')->name('cashflow-detailed');
+
+            //Export
+            Route::post('export/cashflow-summary','export')->name('cashflow.export');
             Route::get('/generate-pdf', 'generatePdf')->name('cashflow.generatePdf');
         });
 

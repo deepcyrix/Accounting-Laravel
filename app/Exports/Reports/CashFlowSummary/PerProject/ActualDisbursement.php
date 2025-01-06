@@ -1,0 +1,152 @@
+<?php
+
+namespace App\Exports\Reports\CashFlowSummary\PerProject;
+
+use App\Models\Project;
+use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
+use Maatwebsite\Excel\Concerns\Exportable;
+use Maatwebsite\Excel\Concerns\FromView;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
+use Maatwebsite\Excel\Concerns\WithTitle;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+
+class ActualDisbursement implements FromView, ShouldAutoSize, WithColumnFormatting, WithTitle
+{
+    public $organization_id;
+
+    public $startDate;
+
+    public $endDate;
+
+    public $period;
+
+    public $dateRanges;
+
+    public $project;
+
+    public function __construct($organization_id, $startDate, $endDate, $period, $project)
+    {
+        $this->organization_id = $organization_id;
+        $this->startDate = $startDate;
+        $this->endDate = $endDate;
+        $this->period = $period;
+        $this->project = $project;
+    }
+
+    public function title(): string
+    {
+        return "Actual Disbursements";
+    }
+
+    public function view(): View
+    {
+        $projects = Project::where('organization_id', $this->organization_id)->get();
+        $requestProject = Project::whereId($this->project)->first();
+        $project = $requestProject ?? $projects[0];
+
+        $period = $this->period ? strtolower($this->period) : 'daily';
+        $startDate = date('Y-m-d', strtotime($this->startDate ?? '-6 days'));
+        $endDate = date('Y-m-d', strtotime($this->endDate ?? 'now'));
+
+        $rangeValidators = [
+            'daily' => getValidDailyFromRange($startDate, $endDate),
+            'weekly' => getValidWeeksFromRange($startDate, $endDate),
+            'monthly' => getValidMonthsFromRange($startDate, $endDate),
+            'quarterly' => getValidQuartersFromRange($startDate, $endDate),
+            'annually' => getValidYearsFromRange($startDate, $endDate),
+        ];
+
+        $validRanges = $rangeValidators[$period];
+        $endOfRanges = [];
+
+        $paymentRequests = collect();
+
+        $preloadPaymentRequests = $project->paymentRequests()
+                ->with([
+                    'checkVouchers',
+                    'cashVouchers',
+                    'pettyCashVouchers',
+                    'telexVouchers',
+                    'disbursementVouchers',
+                    'bankTransactions',
+                ])
+                ->whereHas('bankTransactions', function($query) {
+                    $query->where('recon_status', 'reconciled');
+                })
+                ->whereHas('statusFlags', function ($q) {
+                    $q->whereIn('name', ['Closed'])
+                        ->where('id', function ($q) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', 'payment_requests.id')
+                                ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
+                        });
+                })
+                ->get();
+
+        $actual_disbursements = [];
+
+        foreach ($validRanges as $range) {
+            $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay();
+            $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay();
+            
+            array_push($endOfRanges, $range['end_date']);
+
+            $paymentRequestsForRange = $preloadPaymentRequests
+                ->filter(function ($paymentRequest) use ($range, $timeStampStart, $timeStampEnd) {
+                    return $paymentRequest
+                        ->bankTransactions
+                        ->contains(function ($transaction) use ($range, $timeStampStart, $timeStampEnd) {
+                            return Carbon::parse($transaction->date)->between($timeStampStart, $timeStampEnd);
+                        });
+                });
+
+            $filteredPaymentRequests = $paymentRequestsForRange->map(function ($paymentRequest) use ($range, $timeStampStart, $timeStampEnd) {
+                $filteredBankTransactions = $paymentRequest
+                    ->bankTransactions
+                    ->filter(function ($transaction) use ($range, $timeStampStart, $timeStampEnd) {
+                        return Carbon::parse($transaction->date)->between($timeStampStart, $timeStampEnd);
+                    });
+                return [
+                    'payee' => $paymentRequest->payee?->entry,
+                    'code' => $paymentRequest->code,
+                    'description' => $paymentRequest->purpose,
+                    'transactions' => $filteredBankTransactions->map(function ($history) {
+                        return [
+                            'date' => $history->date,
+                            'amount' => $history->pivot->allocated_amount,
+                        ];
+                    }),
+                ];
+            });
+
+            $paymentRequests = $paymentRequests->merge($filteredPaymentRequests);
+            $actualPaymentRequests = $paymentRequestsForRange;
+            $disbursements[$range['end_date']] = $actualPaymentRequests->sum(function ($paymentRequest) use ($range, $timeStampStart, $timeStampEnd) {
+                return $paymentRequest
+                    ->bankTransactions
+                    ->whereBetween('date', [$timeStampStart, $timeStampEnd])
+                    ->sum('pivot.allocated_amount');
+            });
+        }
+
+        $dateRanges = $endOfRanges;
+
+        return view('exports.reports.cashflow-summary.per-project.actual-disbursements',[
+            'project' => $project,
+            'period' => $this->period,
+            'dateRanges' => $dateRanges,
+            'paymentRequests' => $paymentRequests,
+            'disbursements' => $disbursements,
+        ]);
+    }
+
+    public function columnFormats(): array
+    {
+        return [
+            'E' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1
+        ];
+    }
+}
