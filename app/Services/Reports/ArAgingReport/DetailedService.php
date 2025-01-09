@@ -10,7 +10,7 @@ class DetailedService
 
     public function defaultSort($invoice)
     {
-        return $invoice->code;
+        return $invoice->due_date;
     }
     public function getCurrent($invoice): float|int
     {
