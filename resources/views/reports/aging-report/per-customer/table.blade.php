@@ -3,13 +3,28 @@
     <table id="ar-per-cust" class="table card-table table-vcenter text-nowrap datatable">
     <thead>
         <tr>
-          <th class="dtheader">@sortablelink('customer_id','Customer')</th>
-          <th class="dtheader text-end">Current</th>
-          <th class="dtheader text-end">1-30 Days</th>
-          <th class="dtheader text-end">31-60 Days</th>
-          <th class="dtheader text-end">61-90 Days</th>
-          <th class="dtheader text-end">Over 90 Days</th>
-          <th id="grand-total" class="dtheader text-end">Total</th>
+          {{-- <th class="dtheader">@sortablelink('id','Customer')</th> --}}
+          <th class="dtheader">
+            <x-sortable-custom column="getEntry" label="Customer" direction="{{ request()->direction }}"></x-sortable-custom>
+          </th>
+          <th class="dtheader text-end">
+            <x-sortable-custom column="getCurrent" label="Current" direction="{{ request()->direction }}"></x-sortable-custom>
+          </th>
+          <th class="dtheader text-end">
+            <x-sortable-custom column="getOneThirty" label="1-30 Days" direction="{{ request()->direction }}"></x-sortable-custom>
+          </th>
+          <th class="dtheader text-end">
+            <x-sortable-custom column="getThirtySixty" label="31-60 Days" direction="{{ request()->direction }}"></x-sortable-custom>
+          </th>
+          <th class="dtheader text-end">
+            <x-sortable-custom column="getSixtyNinety" label="61-90 Days" direction="{{ request()->direction }}"></x-sortable-custom>
+          </th>
+          <th class="dtheader text-end">
+            <x-sortable-custom column="getOverNinety" label="Over 90 Days" direction="{{ request()->direction }}"></x-sortable-custom>
+          </th>
+          <th id="grand-total" class="dtheader text-end">
+            <x-sortable-custom column="getGrandTotal" label="Total" direction="{{ request()->direction }}"></x-sortable-custom>
+          </th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -118,6 +133,6 @@
     </table>
   </div>
   <div class="px-3">
-    {!! $customers->render() !!}
+    {!! $customers->appends(request()->input())->render() !!}
   </div>
 </div>

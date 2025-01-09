@@ -1,0 +1,134 @@
+<?php
+
+namespace App\Services\Reports\ArAgingReport;
+
+use App\Helpers\CollectionHelper;
+use Carbon\Carbon;
+
+class DetailedService 
+{
+
+    public function defaultSort($invoice)
+    {
+        return $invoice->code;
+    }
+    public function getCurrent($invoice): float|int
+    {
+        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+        $reportDate = Carbon::parse($reportDate);
+        $total = 0;
+        if($reportDate){
+            if($invoice->inv_date <= $reportDate->copy() && $invoice->due_date >= $reportDate->copy()){
+                $total = $invoice->total -  $invoice->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+            }
+        }
+        return $total;
+    }
+
+    public function getOneThirty($invoice): float|int
+    {
+        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+        $reportDate = Carbon::parse($reportDate);
+
+        $total = 0;
+        if($reportDate){
+            if($invoice->inv_date <= $reportDate->copy() && $invoice->due_date < $reportDate->copy(1) && $invoice->due_date >= $reportDate->copy()->subDays(30)){
+                $total = $invoice->total -  $invoice->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+            }
+        }
+
+        return $total;
+    }
+
+    public function getThirtySixty($invoice): float|int
+    {
+        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+        $reportDate = Carbon::parse($reportDate);
+        
+        $total = 0;
+        if($reportDate){
+            if($invoice->inv_date <= $reportDate->copy() && $invoice->due_date < $reportDate->copy(30) && $invoice->due_date >= $reportDate->copy()->subDays(60)){
+                $total = $invoice->total -  $invoice->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+            }
+        }
+
+        return $total;
+    }
+
+    public function getSixtyNinety($invoice): float|int
+    {
+        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+        $reportDate = Carbon::parse($reportDate);
+        
+        $total = 0;
+        if($reportDate){
+            if($invoice->inv_date <= $reportDate->copy() && $invoice->due_date < $reportDate->copy(60) && $invoice->due_date >= $reportDate->copy()->subDays(90)){
+                $total = $invoice->total -  $invoice->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+            }
+        }
+
+        return $total;
+
+    }
+
+    public function getOverNinety($invoice): float|int
+    {
+        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+        $reportDate = Carbon::parse($reportDate);
+        $total = 0;
+        if($reportDate){
+            if($invoice->inv_date <= $reportDate->copy() && $invoice->due_date < $reportDate->copy(90)){
+                $total = $invoice->total -  $invoice->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+            }
+        }
+        
+        return $total;
+    }
+
+    public function getGrandTotal($invoice)
+    {
+        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+        $reportDate = Carbon::parse($reportDate);
+
+        $total = 0;
+        if($reportDate){
+            if($invoice->inv_date <= $reportDate->copy()){
+                $total = $invoice->total -  $invoice->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+            }
+        }
+
+        return $total;
+    }
+
+    /**
+     * Handle sorting and pagination.
+     */
+    public function sortAndPaginate($query, bool $isPaginated)
+    {
+        $sort = request()->get('sort', 'defaultSort');
+        $direction = request()->get('direction', 'asc');
+
+
+        // Fetch data as a collection and sort
+        $sorted = $query->get()
+            ->sort(function ($a, $b) use ($sort, $direction) {
+                $method = method_exists($this, $sort) ? $sort : 'defaultSort';
+
+                $valueA = $this->$method($a);
+                $valueB = $this->$method($b);
+
+                return $direction === 'asc'
+                    ? $valueA <=> $valueB
+                    : $valueB <=> $valueA;
+            });
+
+        // Handle pagination if required
+        if ($isPaginated) {
+
+            return CollectionHelper::paginate($sorted, 50);
+        }
+
+        return $sorted;
+    }
+
+}

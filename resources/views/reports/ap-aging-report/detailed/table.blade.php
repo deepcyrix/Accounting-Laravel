@@ -11,12 +11,24 @@
           {{-- <th class="dtheader text-end">CWT Receivable(2307)</th> --}}
           <th class="dtheader text-end">Outstanding Amount</th>
           <th class="dtheader text-center">Days Outstanding</th>
-          <th class="dtheader ar-item text-end">Current</th>
-          <th class="dtheader text-end">1-30 Days</th>
-          <th class="dtheader text-end">31-60 Days</th>
-          <th class="dtheader text-end">61-90 Days</th>
-          <th class="dtheader text-end">Over 90 Days</th>
-          <th id="grand-total" class="dtheader text-end">Total</th>
+          <th class="dtheader ar-item text-end">
+            <x-sortable-custom column="getCurrent" label="Current" direction="{{ request()->direction }}"></x-sortable-custom>
+          </th>
+          <th class="dtheader text-end">
+            <x-sortable-custom column="getOneThirty" label="1-30 Days" direction="{{ request()->direction }}"></x-sortable-custom>
+          </th>
+          <th class="dtheader text-end">
+            <x-sortable-custom column="getThirtySixty" label="31-60 Days" direction="{{ request()->direction }}"></x-sortable-custom>
+          </th>
+          <th class="dtheader text-end">
+            <x-sortable-custom column="getSixtyNinety" label="61-90 Days" direction="{{ request()->direction }}"></x-sortable-custom>
+          </th>
+          <th class="dtheader text-end">
+            <x-sortable-custom column="getOverNinety" label="Over 90 Days" direction="{{ request()->direction }}"></x-sortable-custom>
+          </th>
+          <th id="grand-total" class="dtheader text-end">
+            <x-sortable-custom column="getGrandTotal" label="Total" direction="{{ request()->direction }}"></x-sortable-custom>
+          </th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -117,5 +129,5 @@
       </tfoot>
     </table>
   </div>
-  <div class="px-3">{!! $paymentRequests->render() !!}</div>
+  <div class="px-3">{!! $paymentRequests->appends(request()->input())->render() !!}</div>
 </div>

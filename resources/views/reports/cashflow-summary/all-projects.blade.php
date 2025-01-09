@@ -44,31 +44,37 @@
 <h3 class="fw-normal mt-3 mb-3">Cash Flow Summary (All Projects - As of {{ date('F d, Y', strtotime($endDate)) }})</h3>
 <div class="card mt-3 mb-4">
   <div class="table-responsive">
-    <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap table-bordered" data-sortable>
+    <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap table-bordered">
       <thead style="background-color: white">
         <tr class="text-end">
           <th class="dtheader text-start cursor-pointer">
-            Projects <i class="ti ti-arrows-sort"></i>
+            {{-- Projects --}}
+            @sortablelink('name', 'Project')
           </th>
           <th class="dtheader cursor-pointer">
-            Actual Invoice Collections <i class="ti ti-arrows-sort"></i> <br>
+            <x-sortable-custom column="getActualInvoiceCollection" label=" Actual Invoice Collections" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+            {{-- <br> --}}
             <span class="text-muted fw-normal fw-4 text-lowercase">a</span>
           </th>
           {{-- <th class="dtheader cursor-pointer">Actual Invoice CWT<i class="ti ti-arrows-sort"></i> <br><span class="text-muted fw-normal fw-4 text-lowercase">a</span></th> --}}
           <th class="dtheader cursor-pointer">
-            Actual Other Inflows <i class="ti ti-arrows-sort"></i> <br>
+            <x-sortable-custom column="getActualOtherInflow" label=" Actual Other Inflows" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+            {{-- <br> --}}
             <span class="text-muted fw-normal fw-4 text-lowercase">b</span>
           </th>
           <th class="dtheader cursor-pointer">
-            Actual Cash Inflows <i class="ti ti-arrows-sort"></i> <br>
+            <x-sortable-custom column="getActualCashInflow" label=" Actual Cash Inflows" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+            {{-- <br> --}}
             <span class="text-muted fw-normal fw-4 text-lowercase">c = a + b </span>
           </th>
           <th class="dtheader cursor-pointer">
-            Actual Disbursements <i class="ti ti-arrows-sort"></i> <br>
+            <x-sortable-custom column="getActualDisbursement" label=" Actual Disbursements" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+            {{-- <br> --}}
             <span class="text-muted fw-normal fw-4 text-lowercase">d</span>
           </th>
           <th id="grand-totalx" class="dtheader sorter-1 cursor-pointer">
-            Net Cash Flow <i class="ti ti-arrows-sort"></i><span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span><br>
+            <x-sortable-custom column="getNetCashFlow" label="Net Cash Flow <span class='ms-1 text-green'>+</span>/<span class='text-pink'>(-)</span>" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+            {{-- <br> --}}
             <span class="text-muted fw-normal fw-4 text-lowercase">Net Cash Flow = c - d </span>
           </th>
         </tr>
@@ -192,7 +198,7 @@
 </div>
 
 @push('scripts')
-<script src="{{ asset('doi/js/scripts/interface/plugins/sortable.min.js') }}"></script>
+{{-- <script src="{{ asset('doi/js/scripts/interface/plugins/sortable.min.js') }}"></script> --}}
 <script defer>
   $(document).ready(function() {
     $('.sorter-1').trigger('click');

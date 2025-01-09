@@ -20,6 +20,7 @@ use App\Models\Outflows\TelexVoucher;
 use App\Models\Outflows\Voucher;
 use App\Models\Project;
 use App\Policies\CashFlowSummaryPolicy;
+use  App\Services\Reports\CashflowSummary\AllProjectsService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -479,7 +480,7 @@ class CashflowSummaryController extends Controller
                 'otherInflows.bankTransactions',
                 'paymentRequests.bankTransactions',
             ])
-            ->get();
+            ;
         $preloadPaymentRequests = PaymentRequest::
             organizationWide()
             ->whereHas('project')
@@ -506,6 +507,9 @@ class CashflowSummaryController extends Controller
             ->whereBetween('request_date', [$startDate, $endDate])
             ->get()
             ;
+        
+        $allProjectsService = new AllProjectsService();
+        $projects = $allProjectsService->sortAndPaginate($projects, false);
 
         $invoicesQuery = Invoice::organizationWide()
             ->with([

@@ -123,13 +123,6 @@
   var tbody = table.querySelector("tbody");
   var rows = Array.from(tbody.querySelectorAll("tr"));
 
-  // Sort the rows based on the total amount
-  rows.sort(function(a, b) {
-    var totalA = parseFloat(a.querySelector(".ar-total-amt").textContent.replace(/[^0-9.-]+/g, ""));
-    var totalB = parseFloat(b.querySelector(".ar-total-amt").textContent.replace(/[^0-9.-]+/g, ""));
-    return totalB - totalA; // Sort in descending order
-  });
-
   // Remove existing rows from the table
   rows.forEach(function(row) {
     tbody.removeChild(row);

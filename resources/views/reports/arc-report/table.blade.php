@@ -40,20 +40,48 @@
           <th class="dtheader">@sortablelink('name','Name')</th>
           <th class="dtheader">@sortablelink('customer_id','Customer')</th>
           <th class="dtheader">Contract ID</th>
-          <th class="dtheader">Contract Tax Type</th>
-          <th class="dtheader">Contract Date</th>
-          <th class="dtheader text-end">Unit Price ex.VAT</th>
-          <th class="dtheader text-end">Unit Price VAT</th>
-          <th class="dtheader text-end">Contract Price</th>
-          <th class="dtheader text-end">Invoice Ex. of VAT</th>
-          <th class="dtheader text-end">Invoice VAT</th>
-          <th class="dtheader text-end">Invoice Amount</th>
-          <th class="dtheader text-end">Collection</th>
-          <th class="dtheader text-end">CWT On-hand(2307)</th>
-          <th class="dtheader text-end">Amount Collected</th>
-          <th class="dtheader text-end">CWT Receivable(2307)</th>
-          <th class="dtheader text-end">AR per Invoice <br />(billed, not yet collected)</th>
-          <th class="dtheader text-end">Unbilled Amount Per Contract  <br />(for billing, not yet collected)</th>
+          <th class="dtheader">
+            @sortablelink('tax_type', 'Contract Tax Type')
+          </th>
+          <th class="dtheader">
+            @sortablelink('contract_date', 'Contract Date')
+          </th>
+          <th class="dtheader text-end">
+            @sortablelink('exvat', 'Unit Price ex.VAT')
+          </th>
+          <th class="dtheader text-end">
+            @sortablelink('vat', 'Unit Price VAT')
+          </th>
+          <th class="dtheader text-end">
+            @sortablelink('amount', 'Contract Price')
+          </th>
+          <th class="dtheader text-end">
+            <x-sortable-custom column="getInvoiceExOfVat" label="Invoice Ex. of VAT" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+          </th>
+          <th class="dtheader text-end">
+            <x-sortable-custom column="getInvoiceVat" label="Invoice VAT" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+          </th>
+          <th class="dtheader text-end">
+            <x-sortable-custom column="getInvoiceAmount" label="Invoice Amount" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+          </th>
+          <th class="dtheader text-end">
+            <x-sortable-custom column="getCollection" label="Collection" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+          </th>
+          <th class="dtheader text-end">
+            <x-sortable-custom column="getCwtOnHand" label="CWT On-hand(2307)" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+          </th>
+          <th class="dtheader text-end">
+            <x-sortable-custom column="getAmountCollected" label="Amount Collected" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+          </th>
+          <th class="dtheader text-end">
+            <x-sortable-custom column="getCwtReceivable" label="CWT Receivable(2307)" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+          </th>
+          <th class="dtheader text-end">
+            <x-sortable-custom column="getArPerInvoice" label="AR per Invoice <br />(billed, not yet collected)" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+          </th>
+          <th class="dtheader text-end">
+            <x-sortable-custom column="getUnbilledAmount" label="Unbilled Amount Per Contract  <br />(for billing, not yet collected)" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+          </th>
           <th class="dtheader text-wrap">Expected Date of Collection</th>
           <th class="dtheader text-end">Percentage of  <br /> Completion</th>
           <th class="dtheader">Remarks</th>

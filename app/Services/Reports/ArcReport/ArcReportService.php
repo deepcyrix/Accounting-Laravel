@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Services\Reports\ArcReport;
+
+use App\Helpers\CollectionHelper;
+use App\Models\Project;
+
+class ArcReportService 
+{
+    public function defaultSort($project)
+    {
+        return $project->name; // Example default column
+    }
+
+    public function getInvoiceExOfVat($project)
+    {
+        return $project->invoices->sum('subtotal_sales');
+    }
+
+    public function getInvoiceVat($project)
+    {
+        return $project->invoices->sum('vat');
+    }
+
+    public function getInvoiceAmount($project)
+    {
+        return $project->invoices->sum('total');
+    }
+
+    public function getCollection($project)
+    {
+        $totalCash = $project->invoices->flatMap(function ($invoice) {
+            return $invoice->histories->pluck('pivot.amount');
+        })->sum();
+
+        return $totalCash;
+    }
+
+    public function getCwtOnHand($project)
+    {
+        $totalCwt = $project->invoices->filter(function ($invoice) {
+            return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
+        })->sum('ewt');
+
+        return $totalCwt;
+    }
+
+    public function getAmountCollected($project)
+    {
+        $totalCash = $project->invoices->flatMap(function ($invoice) {
+            return $invoice->histories->pluck('pivot.amount');
+        })->sum();
+
+        $totalCwt = $project->invoices->filter(function ($invoice) {
+            return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
+        })->sum('ewt');
+
+        return floatval($totalCash) + floatval($totalCwt);
+    }
+
+    public function getCwtReceivable($project)
+    {
+        $totalTcr = $project->invoices->filter(function ($invoice) {
+            return $invoice->tax_code_id !== null
+                && ! $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
+        })->sum('ewt');
+
+        return $totalTcr;
+    }
+
+    public function getArPerInvoice($project)
+    {
+        $total = $project->invocies->sum('total');
+        $paid_to_date = $project->invoices->sum('ptd');
+        $totalCwt = $project->invoices->filter(function ($invoice) {
+            return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
+        })->sum('ewt');
+
+        $computation = floatval($total - (floatval($paid_to_date + $totalCwt)));
+        return $computation;
+    }
+
+    public function getUnbilledAmount($project)
+    {
+        $total = $project->amount - $project->invoices->sum('total');
+
+        return $total;
+    }
+
+    /**
+     * Handle sorting and pagination.
+     */
+    public function sortAndPaginate($query, bool $isPaginated)
+    {
+        $sort = request()->get('sort', 'defaultSort');
+        $direction = request()->get('direction', 'asc');
+
+        // Fetch data as a collection and sort
+        $sorted = $query->get()
+            ->sort(function ($a, $b) use ($sort, $direction) {
+                $method = method_exists($this, $sort) ? $sort : 'defaultSort';
+
+                $valueA = $this->$method($a);
+                $valueB = $this->$method($b);
+
+                return $direction === 'asc'
+                    ? $valueA <=> $valueB
+                    : $valueB <=> $valueA;
+            });
+
+        // Handle pagination if required
+        if ($isPaginated) {
+
+            return CollectionHelper::paginate($sorted, 50);
+        }
+
+        return $sorted;
+    }
+}

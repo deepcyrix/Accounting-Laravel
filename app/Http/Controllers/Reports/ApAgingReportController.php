@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Reports;
 
 use App\Exports\Reports\ApAging\Detailed;
 use App\Exports\Reports\ApAging\PerVendor;
+use App\Helpers\CollectionHelper;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Vendor;
 use App\Policies\ApAgingReportPolicy;
+use App\Services\Reports\ApAgingReport\DetailedService;
+use App\Services\Reports\ApAgingReport\PerVendorService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -35,6 +38,8 @@ class ApAgingReportController extends Controller
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         session()->put('reportDate', $reportDate);
         $reportDate = Carbon::parse($reportDate);
+        $sort = $request->get('sort', 'default_column');
+        $direction = $request->get('direction', 'asc');
 
         $search = $request->get('search', '');
 
@@ -56,9 +61,12 @@ class ApAgingReportController extends Controller
             // ->paginate(50)
             ;
 
-        $paymentRequests = $isPaginated
-            ? $query->paginate(50)->withQueryString()
-            : $query->get();
+        // $paymentRequests = $isPaginated
+        //     ? $query->paginate(50)->withQueryString()
+        //     : $query->get();
+
+        $detailedService = new DetailedService();
+        $paymentRequests = $detailedService->sortAndPaginate($query, $isPaginated);
 
         $paymentRequestsRep = PaymentRequest::organizationWide()
             ->search($search)
@@ -190,6 +198,8 @@ class ApAgingReportController extends Controller
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         session()->put('reportDate', $reportDate);
         $reportDate = Carbon::parse($reportDate);
+        $sort = $request->get('sort', 'default_column');
+        $direction = $request->get('direction', 'asc');
 
         $query = Vendor::organizationWide()
             ->search($search)
@@ -226,9 +236,8 @@ class ApAgingReportController extends Controller
             // ->paginate(25)
             ;
 
-        $vendors = $isPaginated
-            ? $query->paginate(50)->withQueryString()
-            : $query->get();
+        $perVendorService = new PerVendorService();
+        $vendors = $perVendorService->sortAndPaginate($query, $isPaginated);
 
         $paymentRequestsRep = PaymentRequest::organizationWide()
             ->search($search)

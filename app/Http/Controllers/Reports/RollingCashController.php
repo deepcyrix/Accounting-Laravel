@@ -15,6 +15,7 @@ use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Project;
 use App\Policies\RollingCashPolicy;
+use App\Services\Reports\RollingForecast\AllProjectsService;
 use Carbon\Carbon;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\Request;
@@ -496,7 +497,11 @@ class RollingCashController extends Controller
                 'otherInflows.bankTransactions',
                 'paymentRequests.bankTransactions',
             ])
-            ->get();
+            // ->get()
+            ;
+
+        $allProjectsService = new AllProjectsService();
+        $projects = $allProjectsService->sortAndPaginate($projects, false);
 
         $actual_invoice_collection = [];
         $actual_other_inflow = [];

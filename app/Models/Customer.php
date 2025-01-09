@@ -7,6 +7,7 @@ use App\Models\Inflows\Invoice;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -56,7 +57,18 @@ class Customer extends Model
         'is_active' => 'boolean',
     ];
 
-    protected $appends = ['entry', 'address_id', 'line', 'city', 'region', 'country', 'zip'];
+    protected $appends = [
+        'entry', 
+        'address_id', 
+        'line', 
+        'city', 
+        'region', 
+        'country', 
+        'zip',
+    ];
+
+    //For Reports Attributes
+    public $reportDate;
 
     // Add the following method to override the connection
     // public function getConnectionName()
@@ -109,6 +121,20 @@ class Customer extends Model
     public function getZipAttribute()
     {
         return $this->primaryAddress()?->zip;
+    }
+
+    public function calculateGrandTotal($reportDate)
+    {
+        return $this->invoices
+            ->where('inv_date', '<=', $reportDate->copy())
+            ->map(function ($item) use ($reportDate) {
+                $amount = $item->total - $item->histories
+                    ->where('date', '<=', $reportDate->copy())
+                    ->pluck('pivot.amount')
+                    ->sum();
+                return $amount;
+            })
+            ->sum();
     }
 
     public function addresses()

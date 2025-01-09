@@ -117,11 +117,11 @@
   var rows = Array.from(tbody.querySelectorAll("tr"));
 
   // Sort the rows based on the total amount
-  rows.sort(function(a, b) {
-    var totalA = parseFloat(a.querySelector(".ar-total-amt").textContent.replace(/[^0-9.-]+/g, ""));
-    var totalB = parseFloat(b.querySelector(".ar-total-amt").textContent.replace(/[^0-9.-]+/g, ""));
-    return totalB - totalA; // Sort in descending order
-  });
+  // rows.sort(function(a, b) {
+  //   var totalA = parseFloat(a.querySelector(".ar-total-amt").textContent.replace(/[^0-9.-]+/g, ""));
+  //   var totalB = parseFloat(b.querySelector(".ar-total-amt").textContent.replace(/[^0-9.-]+/g, ""));
+  //   return totalB - totalA; // Sort in descending order
+  // });
 
   // Remove existing rows from the table
   rows.forEach(function(row) {
@@ -134,18 +134,5 @@
   });
 });
 
-</script>
-<script>
-  function exportToExcel() {
-    const tables = document.querySelectorAll('table');
-    const wb = XLSX.utils.book_new();
-
-    tables.forEach((table, index) => {
-      const ws = XLSX.utils.table_to_sheet(table);
-      XLSX.utils.book_append_sheet(wb, ws, 'Table ' + (index + 1));
-    });
-
-    XLSX.writeFile(wb, 'quick_export_per_customer_aging.xlsx');
-  }
 </script>
 @endsection

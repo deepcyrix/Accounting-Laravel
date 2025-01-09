@@ -42,6 +42,7 @@ class Project extends Model
         'tax_type',
         'sig_client',
         'sig_contractors',
+        'exvat',
     ];
 
     protected $sortable = [
@@ -59,6 +60,8 @@ class Project extends Model
         'tax_type',
         'sig_client',
         'sig_contractors',
+        'exvat',
+        'vat',
     ];
 
     protected $searchableFields = [

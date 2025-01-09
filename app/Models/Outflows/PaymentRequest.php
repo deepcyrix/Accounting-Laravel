@@ -178,6 +178,7 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         return route(userSide().'.payment-requests.show', encrypt($this->code));
     }
 
+
     public function payee()
     {
         return $this->belongsTo(Vendor::class, 'payee_id');

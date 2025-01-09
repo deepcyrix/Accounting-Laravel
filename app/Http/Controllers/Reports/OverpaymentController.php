@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Reports;
 use App\Http\Controllers\Controller;
 use App\Models\Inflows\Invoice;
 use App\Policies\OverpaymentPolicy;
+use App\Services\Reports\Overpayment\OverpaymentReportService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
@@ -24,10 +25,9 @@ class OverpaymentController extends Controller
             $query->where('credit', '>', 0);
         });
 
+        $overpaymentReportService = new OverpaymentReportService();
 
-        $invoices = $isPaginated 
-            ? $query->paginate(10)->withQueryString()
-            : $query->get();
+        $invoices = $overpaymentReportService->sortAndPaginate($query, $isPaginated);
 
         return compact('organization', 'breadcrumbs', 'invoices');
     }

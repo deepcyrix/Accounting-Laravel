@@ -4,16 +4,21 @@ namespace App\Http\Controllers\Reports;
 
 use App\Exports\Reports\Aging\Detailed;
 use App\Exports\Reports\Aging\PerCustomer;
+use App\Helpers\CollectionHelper;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
 use App\Models\Customer;
 use App\Models\Inflows\AccountStatement;
 use App\Models\Inflows\Invoice;
 use App\Policies\AgingReportPolicy;
+use App\Services\Reports\ArAgingReport\DetailedService;
+use App\Services\Reports\ArAgingReport\PerCustomerService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Spatie\Browsershot\Browsershot;
 use Barryvdh\DomPDF\Facade\Pdf;
+
+use function App\Helpers\paginate;
 
 class AgingReportController extends Controller
 {
@@ -43,6 +48,8 @@ class AgingReportController extends Controller
         session()->forget('category');
         $category = $request->get('select_invoices', '');
         session()->put('category', $category);
+        $sort = $request->get('sort', 'default_column');
+        $direction = $request->get('direction', 'asc');
 
         $query = Invoice::organizationWide()
             ->search($search)
@@ -72,9 +79,8 @@ class AgingReportController extends Controller
             })
             ->orderBy('due_date');
         
-        $invoices = $isPaginated
-            ? $query->paginate(50)->withQueryString()
-            : $query->get();
+        $detailedService = new DetailedService();
+        $invoices = $detailedService->sortAndPaginate($query, $isPaginated);
 
         $invoiceRep = Invoice::organizationWide()
             ->with('histories')
@@ -202,7 +208,12 @@ class AgingReportController extends Controller
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         session()->put('reportDate', $reportDate);
         $reportDate = Carbon::parse($reportDate);
+
+        $sort = $request->get('sort', 'default_column');
+        $direction = $request->get('direction', 'asc');
+
         $query = Customer::organizationWide()
+            ->sortable()
             ->search($search)
             ->with([
                 'invoices' => function ($query) use ($reportDate){
@@ -250,12 +261,17 @@ class AgingReportController extends Controller
                     });
                 });
                 $query->where('inv_date', '<=', $reportDate->copy());
-                $query->orderBy('due_date');
+                $query->orderBy('due_date')
+                ;
             });
 
-        $customers = $isPaginated
-            ? $query->paginate(25)->withQueryString()
-            : $query->get();
+        // $customers = $isPaginated
+        //     ? $query->paginate(25)->withQueryString()
+        //     : $query->get();
+
+        $perCustomerService = new PerCustomerService();
+        $customers = $perCustomerService->sortAndPaginate($query, $isPaginated);
+        
         
         $invoiceRep = Invoice::organizationWide()
             // ->where('due_date', '<=', $reportDate)

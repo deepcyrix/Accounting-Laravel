@@ -56,6 +56,7 @@ class Invoice extends Model implements ReconTransactionDetails
 
     protected $appends = ['viewProject', 'viewCustomer'];
 
+
     public function getFirstDiscountAttribute()
     {
         return $this->discounts->first();

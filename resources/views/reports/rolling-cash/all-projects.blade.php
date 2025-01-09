@@ -49,19 +49,40 @@
 <h3 class="fw-normal mt-3 mb-3">Rolling Cash Flow Forecast (All Projects - As of {{ date('F d, Y', strtotime($endDate)) }})</h3>
 <div class="card mt-3 mb-4">
   <div class="table-responsive">
-    <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap table-bordered" data-sortable>
+    <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap table-bordered">
       <thead style="background-color: white">
         <tr class="text-end">
           {{-- !!!NOTE!!!: Please make every columns sortable :))) Thankies so much! --}}
-          <th class="dtheader text-start">Projects</th>
-          <th class="dtheader">Actual Invoice Collections <br><span class="text-muted fw-normal fw-4 text-lowercase">a</span></th>
-          <th class="dtheader">Actual Other Inflows <br><span class="text-muted fw-normal fw-4 text-lowercase">b</span></th>
-          <th class="dtheader">Actual Cash Inflows <br><span class="text-muted fw-normal fw-4 text-lowercase">c = a + b</span></th>
-          <th class="dtheader">Actual Disbursements <br><span class="text-muted fw-normal fw-4 text-lowercase">d</span></th>
-          <th id="grand-total" class="dtheader cursor-pointer">Net Cash Flow <i class="ti ti-arrows-sort"></i><span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span><br><span class="text-muted fw-normal fw-4 text-lowercase">Net Cash Flow (e) = c - d </span></th>
-          <th class="dtheader">Expected Inflows <br><span class="text-muted fw-normal fw-4 text-lowercase">f</span></th>
-          <th class="dtheader">Expected Outflows <br><span class="text-muted fw-normal fw-4 text-lowercase">g</span></th>
-          <th id="grand-total" class="dtheader sorter-1" data-sort-desc>Cash Flow Forecast <i class="ti ti-arrows-sort"></i><span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span><br><span class="text-muted fw-normal fw-4 text-lowercase">Cash Flow Forecast (h) = (e + f) - g </span></th>
+          <th class="dtheader text-start">@sortablelink('name', 'Projects')</th>
+          <th class="dtheader">
+            <x-sortable-custom column="getActualInvoiceCollection" label=" Actual Invoice Collections" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+            <span class="text-muted fw-normal fw-4 text-lowercase">a</span>
+          </th>
+          <th class="dtheader">
+            <x-sortable-custom column="getActualOtherInflow" label=" Actual Other Inflows" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+            <span class="text-muted fw-normal fw-4 text-lowercase">b</span>
+          </th>
+          <th class="dtheader">
+            <x-sortable-custom column="getActualCashInflow" label=" Actual Cash Inflows" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+            <span class="text-muted fw-normal fw-4 text-lowercase">c = a + b</span></th>
+          <th class="dtheader">
+            <x-sortable-custom column="getActualDisbursement" label=" Actual Disbursements" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+            <span class="text-muted fw-normal fw-4 text-lowercase">d</span>
+          </th>
+          <th id="grand-total" class="dtheader cursor-pointer">
+            <x-sortable-custom column="getNetCashFlow" label="Net Cash Flow" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+            <span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span><br><span class="text-muted fw-normal fw-4 text-lowercase">Net Cash Flow (e) = c - d </span>
+          </th>
+          <th class="dtheader">
+            <x-sortable-custom column="getExpectedInflow" label="Expected Inflows" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+            <span class="text-muted fw-normal fw-4 text-lowercase">f</span>
+          </th>
+          <th class="dtheader">
+            <x-sortable-custom column="getExpectedOutflow" label="Expected Outflows" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+            <span class="text-muted fw-normal fw-4 text-lowercase">g</span></th>
+          <th id="grand-total" class="dtheader sorter-1">
+            <x-sortable-custom column="getCashFlowForecast" label="Cash Flow Forecast" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+            <span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span><br><span class="text-muted fw-normal fw-4 text-lowercase">Cash Flow Forecast (h) = (e + f) - g </span></th>
       </thead>
       <tbody class="text-end">
         @foreach($projects as $project)
@@ -251,7 +272,6 @@
 </div>
 
 @push('scripts')
-<script src="{{ asset('doi/js/scripts/interface/plugins/sortable.min.js') }}"></script>
 <script defer>
   $(document).ready(function() {
     $('.sorter-1').trigger('click');

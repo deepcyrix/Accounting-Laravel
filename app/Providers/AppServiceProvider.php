@@ -5,8 +5,11 @@ namespace App\Providers;
 use App\Actions\Compressor\Compressor;
 use App\Utils\FakerDictionary;
 use App\Utils\FakerNumberDivisibleBy;
+use App\View\Components\SortableCustom;
 use Faker\Generator;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Request;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -40,5 +43,8 @@ class AppServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function boot() {}
+    public function boot() 
+    {
+        Blade::component('sortable-custom', SortableCustom::class);
+    }
 }

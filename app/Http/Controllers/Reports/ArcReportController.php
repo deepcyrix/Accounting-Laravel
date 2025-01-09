@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Reports;
 
 use App\Exports\Reports\ArcExport;
+use App\Helpers\CollectionHelper;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
 use App\Models\Project;
 use App\Policies\ArcReportPolicy;
+use App\Services\Reports\ArcReport\ArcReportService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -35,9 +37,13 @@ class ArcReportController extends Controller
             ->search($search)
             ->sortable();
 
-        $projects = $isPaginated 
-            ? $query->paginate(50)->withQueryString()
-            : $query->get();
+        $arcReportService = new ArcReportService();
+
+        // $projects = $isPaginated 
+        //     ? $query->paginate(50)->withQueryString()
+        //     : $query->get();
+
+        $projects = $arcReportService->sortAndPaginate($query, $isPaginated);
 
         $projectQuery = Project::organizationWide()
             ->with(['invoices' => function ($query) {
