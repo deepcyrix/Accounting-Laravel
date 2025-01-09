@@ -10,7 +10,7 @@ class DetailedService
 
     public function defaultSort($paymentRequest)
     {
-        return $paymentRequest->request_date;
+        return null;
     }
     public function getCurrent($paymentRequest): float|int
     {

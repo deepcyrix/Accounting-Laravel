@@ -9,7 +9,7 @@ class ArcReportService
 {
     public function defaultSort($project)
     {
-        return $project->name; // Example default column
+        return null; // Example default column
     }
 
     public function getInvoiceExOfVat($project)
