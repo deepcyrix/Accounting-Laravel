@@ -211,6 +211,7 @@
             'list overpayments',
             'list rolling-cash-forecasts', 
             'list cash-positions',
+            'list collection-summaries',
           ])
           <li class="nav-item dropdown {{ activeReportsMenu() }}">
             <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">
@@ -232,6 +233,11 @@
               @can('list arc-reports')
               <a class="dropdown-item {{ activeMenu('portal.arc-reports.index') }}" href="{{ route('portal.arc-reports.index') }}">
                 <span class="nav-link-title">ARC Report</span>
+              </a>
+              @endcan
+              @can('list collection-summaries')
+              <a class="dropdown-item {{ activeMenu('portal.collection-summaries.index') }}" href="{{ route('portal.collection-summaries.index') }}">
+                <span class="nav-link-title">Collection Summary</span>
               </a>
               @endcan
               @can('list cash-flow-summaries')

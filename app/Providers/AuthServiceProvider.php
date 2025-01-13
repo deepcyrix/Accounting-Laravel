@@ -8,6 +8,7 @@ use App\Policies\ApAgingReportPolicy;
 use App\Policies\ArcReportPolicy;
 use App\Policies\CashFlowSummaryPolicy;
 use App\Policies\CashPositionPolicy;
+use App\Policies\CollectionSummaryReportPolicy;
 use App\Policies\JobOrderPolicy;
 use App\Policies\OverpaymentPolicy;
 use App\Policies\ProgressBillingInvoicePolicy;
@@ -39,6 +40,7 @@ class AuthServiceProvider extends ServiceProvider
         ApAgingReportPolicy::class => ApAgingReportPolicy::class,
         ArcReportPolicy::class => ArcReportPolicy::class,
         OverpaymentPolicy::class => OverpaymentPolicy::class,
+        CollectionSummaryReportPolicy::class => CollectionSummaryReportPolicy::class,
     ];
 
     /**

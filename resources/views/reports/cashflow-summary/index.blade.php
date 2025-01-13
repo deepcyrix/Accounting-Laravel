@@ -147,27 +147,4 @@ $("#doc-table-view-btn").click(function(){
   $("#rcff-report-table").removeClass("d-none")
 })
 </script>
-<script>
-  function isParentHidden(element) {
-    if (!element.parentElement) return false;
-    if (element.parentElement.classList.contains('d-none')) return true;
-    return isParentHidden(element.parentElement);
-  }
-
-  function exportToExcel() {
-    const tables = document.querySelectorAll('table');
-    const wb = XLSX.utils.book_new();
-    let sheetIndex = 1;
-
-    tables.forEach((table) => {
-      if (!isParentHidden(table)) {
-        const ws = XLSX.utils.table_to_sheet(table);
-        XLSX.utils.book_append_sheet(wb, ws, 'Table ' + sheetIndex);
-        sheetIndex++;
-      }
-    });
-
-    XLSX.writeFile(wb, 'quick_export_cash_flow.xlsx');
-  }
-  </script>
 @endsection

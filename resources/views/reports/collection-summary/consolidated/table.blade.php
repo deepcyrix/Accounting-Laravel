@@ -1,0 +1,64 @@
+<table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
+  <thead style="background-color: white">
+    <tr class="text-end">
+      <th class="dtheader"></th>
+      @php
+        $headerFormats = [
+          'daily' => 'M d',
+          'weekly' => 'M d',
+          'monthly' => 'M Y',
+          'quarterly' => 'M Y',
+          'annually' => 'Y'
+      ];
+      @endphp
+      @foreach($dateRanges as $date)
+        <th class="dtheader">
+          {{ date($headerFormats[$period], strtotime($date)) }}
+        </th>
+      @endforeach
+    </tr>
+  </thead>
+  <tbody class="text-end">
+    <tr>
+      <th class="text-primary text-start fw-normal">Sales Invoice Collections</th>
+      @foreach($dateRanges as $date)
+        <td>{{ numReport($invoice_collections['sales'][$date]) }}</td>
+      @endforeach
+    </tr>
+    <tr>
+      <th class="text-primary text-start fw-normal">Service Invoice Collections</th>
+      @foreach($dateRanges as $date)
+        <td>{{ numReport($invoice_collections['service'][$date]) }}</td>
+      @endforeach
+    </tr>
+    <tr>
+      <th class="text-primary text-start fw-normal">Progress Billing Invoice Collections</th>
+      @foreach($dateRanges as $date)
+        <td>{{ numReport($invoice_collections['progress-billing'][$date]) }}</td>
+      @endforeach
+    </tr>
+  </tbody>
+  <tfoot class="ar-totals-footer text-end">
+    <tr>
+      <th class="subheader fs-5 text-start">
+        Total Collected
+      </th>
+      @foreach($dateRanges as $index => $date)
+        <td class="ar-total fw-bold">
+          {{ format2Dec($sum_invoice_collections[$date]) }}
+        </td>
+      @endforeach
+    </tr>
+    {{-- <tr>
+      <th class="subheader fs-5 text-start">
+        Actual Invoice Collection
+      </th>
+    </tr>
+    <tr>
+      <th class="subheader fs-5 text-start">
+        Variance 
+        <span class="text-green">Increase </span>/<span class="text-pink"> Decrease</span>
+      </th>
+    </tr> --}}
+  </tfoot>
+</table>

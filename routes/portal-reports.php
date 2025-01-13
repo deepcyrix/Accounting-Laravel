@@ -5,6 +5,7 @@ use App\Http\Controllers\Reports\ApAgingReportController;
 use App\Http\Controllers\Reports\ArcReportController;
 use App\Http\Controllers\Reports\CashflowSummaryController;
 use App\Http\Controllers\Reports\CashPositionController;
+use App\Http\Controllers\Reports\CollectionSummaryReport;
 use App\Http\Controllers\Reports\ConsolidatedCashController;
 use App\Http\Controllers\Reports\OverpaymentController;
 use App\Http\Controllers\Reports\PerBankCashController;
@@ -93,6 +94,18 @@ Route::group([
         ->name('overpayments.')
         ->group(function(){
             Route::get('/', 'index')->name('index');
+            Route::get('generate-pdf', 'generatePdf')->name('generatePdf');
+        });
+
+    Route::controller(CollectionSummaryReport::class)
+        ->prefix('collection-summaries')
+        ->name('collection-summaries.')
+        ->group(function(){
+            Route::get('/', 'index')->name('index');
+            Route::get('/detailed', 'detailed')->name('detailed');
+
+            //Export
+            Route::post('/export', 'export')->name('export');
             Route::get('generate-pdf', 'generatePdf')->name('generatePdf');
         });
 });
