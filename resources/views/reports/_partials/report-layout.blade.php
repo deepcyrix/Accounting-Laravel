@@ -3,7 +3,7 @@
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Export PDF</title>
+    <title>{{ $reportTitle }}</title>
     <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Poppins:400,500,600,700&display=swap">
     <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Azeret+Mono:400,500,600,700&display=swap">
     <link rel="shortcut icon" type="image/png" href="{{ asset('doi/assets/branding/maxima.ico') }}">
@@ -124,6 +124,18 @@
       }
       .report-date {
         font-size: 14px;
+      }
+
+      .text-green {
+        color: #2fb344 !important;
+      }
+
+      .text-yellow {
+        color: #f59f00 !important;
+      }
+
+      .text-pink {
+        color: #d6336c !important;
       }
 
       @page { margin: 230px 50px; }

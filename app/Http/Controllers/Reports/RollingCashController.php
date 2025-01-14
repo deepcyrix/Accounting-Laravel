@@ -16,6 +16,7 @@ use App\Models\Outflows\PaymentRequest;
 use App\Models\Project;
 use App\Policies\RollingCashPolicy;
 use App\Services\Reports\RollingForecast\AllProjectsService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\Request;
@@ -23,10 +24,8 @@ use Illuminate\Support\Collection;
 
 class RollingCashController extends Controller
 {
-    public function index(Request $request)
+    public function prepareConsolidatedData(Request $request, $isPaginated = true)
     {
-        $this->authorize('view-any', RollingCashPolicy::class);
-
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -67,7 +66,7 @@ class RollingCashController extends Controller
         }
 
         $lastBankBalanceTotal = $balanceSum;
-        $invoices = Invoice::organizationWide()
+        $queryInvoices = Invoice::organizationWide()
             ->with([
                 'customer',
                 'project',
@@ -96,14 +95,18 @@ class RollingCashController extends Controller
                 });
             })
             ->orderBy('due_date')
-            ->paginate(50, ['*'], 'invoices')
-            ->appends([
+            // ->paginate(50, ['*'], 'invoices')
+            ;
+
+        $invoices = $isPaginated
+            ? $queryInvoices->paginate(50)->appends([
                 'period_range' => $request->period_range,
                 'period' => $request->period,
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
                 'bank_options' => $request->bank_options
-            ]);
+            ])
+            : $queryInvoices->get();
 
         $invoicesQuery = Invoice::organizationWide()
             ->where('due_date', '<=', end($rangeFromNow))
@@ -131,7 +134,7 @@ class RollingCashController extends Controller
         $invoicesByDueDate = $invoicesQuery;
         $invoiceTotals = $this->calculateTotalsByDueDateInvoice($invoicesByDueDate, $rangeFromNow);
 
-        $otherInflows = OtherInflow::organizationWide()
+        $queryOtherInflows = OtherInflow::organizationWide()
             ->with([
                 'customer',
                 'project',
@@ -140,14 +143,17 @@ class RollingCashController extends Controller
             ->where('status', 'active')
             ->where('expected_date', '<=', end($rangeFromNow))
             ->orderBy('expected_date')
-            ->paginate(50, ['*'], 'otherInflows')
-            ->appends([
+            ;
+
+        $otherInflows = $isPaginated
+            ? $queryOtherInflows->paginate(50, ['*'], 'otherInflows')->appends([
                 'period_range' => $request->period_range,
                 'period' => $request->period,
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
                 'bank_options' => $request->bank_options
-            ]);
+            ])
+            : $queryOtherInflows->get();
 
         $otherInflowsQuery = OtherInflow::organizationWide()
             ->with([
@@ -164,7 +170,7 @@ class RollingCashController extends Controller
         $otherInflowTotals = $this->calculateTotalsByDueDate($otherInflowsByDueDate, $rangeFromNow, 'expected_date', 'total_expected_amt');
 
         // $paymentRequests = collect();
-        $paymentRequests = PaymentRequest::organizationWide()
+        $queryPaymentRequests = PaymentRequest::organizationWide()
             ->with([
                 'project',
                 'payee'
@@ -180,14 +186,17 @@ class RollingCashController extends Controller
                     });
             })
             ->orderBy('req_payment_date')
-            ->paginate(50, ['*'], 'paymentRequests')
-            ->appends([
+            ;
+
+        $paymentRequests = $isPaginated
+            ? $queryPaymentRequests->paginate(50, ['*'], 'paymentRequests')->appends([
                 'period_range' => $request->period_range,
                 'period' => $request->period,
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
                 'bank_options' => $request->bank_options
-            ]);
+            ])
+            : $queryPaymentRequests->get();
 
         $eloPaymentRequests = PaymentRequest::organizationWide()
             ->where('req_payment_date', '<=', end($rangeFromNow))
@@ -205,7 +214,7 @@ class RollingCashController extends Controller
         $paymentRequestsByDueDate = $eloPaymentRequests;
         $paymentRequestTotals = $this->calculateTotalsByDueDate($eloPaymentRequests, $rangeFromNow, 'req_payment_date', 'total_amt');
 
-        $budgetAllocations = BudgetAllocation::organizationWide()
+        $queryBudgetAllocations = BudgetAllocation::organizationWide()
             ->with([
                 'project',
                 'payee',
@@ -216,14 +225,18 @@ class RollingCashController extends Controller
                 $query->where('approx_date', '<=', end($rangeFromNow));
             })
             ->orderBy('approx_date')
-            ->paginate(50, ['*'], 'budgetAllocations')
-            ->appends([
+            ;
+
+        $budgetAllocations = $isPaginated
+            ? $queryBudgetAllocations->paginate(50, ['*'], 'budgetAllocations')->appends([
                 'period_range' => $request->period_range,
                 'period' => $request->period,
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
                 'bank_options' => $request->bank_options
-            ]);
+            ])
+            : $queryBudgetAllocations->get();
+
         $budgetQuery = BudgetAllocation::organizationWide()
             ->with([
                 'project',
@@ -313,7 +326,7 @@ class RollingCashController extends Controller
 
         $rollingCash5 = [$f2, $f5, $f8, $f67, $f9, $f10];
 
-        return view('reports.rolling-cash.index', compact(
+        return compact(
             'breadcrumbs',
             'type',
             'period',
@@ -340,7 +353,16 @@ class RollingCashController extends Controller
             'rollingCash4',
             'rollingCash5',
             'bankAccounts'
-        ));
+        );
+    }
+
+    public function index(Request $request)
+    {
+        $this->authorize('view-any', RollingCashPolicy::class);
+
+        $data = $this->prepareConsolidatedData($request);
+
+        return view('reports.rolling-cash.index', $data);
     }
 
     public function getTitleRange($date, $type)
@@ -438,9 +460,8 @@ class RollingCashController extends Controller
         return $totals;
     }
 
-    public function projects(Request $request)
+    public function prepareProjectsData(Request $request, $isPaginated = true)
     {
-        $this->authorize('view-any', RollingCashPolicy::class);
 
         $organization = auser()->organization;
         $breadcrumbs = [
@@ -659,7 +680,7 @@ class RollingCashController extends Controller
         $sumNet = array_sum($net);
         $sum_cash_flow_forecast = array_sum($cash_flow_forecast);
 
-        return view('reports.rolling-cash.index', compact(
+        return compact(
             'organization',
             'breadcrumbs',
             'type',
@@ -680,12 +701,20 @@ class RollingCashController extends Controller
             'sumCash',
             'sumDisbursement',
             'sumNet',
-            'sum_cash_flow_forecast'));
+            'sum_cash_flow_forecast'
+        );
     }
-
-    public function detailed(Request $request)
+    public function projects(Request $request)
     {
         $this->authorize('view-any', RollingCashPolicy::class);
+
+        $data = $this->prepareProjectsData($request, false);
+
+        return view('reports.rolling-cash.index', $data);
+    }
+
+    public function prepareDetailedData(Request $request, $isPaginated = true)
+    {
 
         $organization = auser()->organization;
         $breadcrumbs = [
@@ -727,34 +756,14 @@ class RollingCashController extends Controller
                 $query->where('recon_status', 'reconciled');
             })
             ->get();
-        // $bankBalances = BankBalance::organizationWide()
-        //     ->where(function ($query) use ($rangeBefore, $latestDate) {
-        //         $query->whereIn('date', $rangeBefore)
-        //             ->orWhere('date', '<', $latestDate);
-        //     })
-        //     ->when($bankStatus === 'confirmed', function ($query) use ($bankStatus) {
-        //         $query->where('status', $bankStatus);
-        //     })
-        //     ->orderBy('date', 'asc')
-        //     ->get();
 
         $balanceSum = 0;
         foreach ($bankAccounts as $account) {
             $balanceSum += $account->getPreviousBalanceAttribute($reportDate);
-
-            // $latestBalance = $account->balances()
-            //     // ->where('date', '<=', $latestDate)
-            //     // ->where('status', 'confirmed')
-            //     ->latest('date')
-            //     ->first();
-
-            // if ($latestBalance) {
-            //     $balanceSum += $latestBalance->balance;
-            // }
         }
 
         $lastBankBalanceTotal = $balanceSum;
-        $invoices = $project->invoices()
+        $queryInvoices = $project->invoices()
             ->with([
                 'customer',
                 'project',
@@ -765,15 +774,17 @@ class RollingCashController extends Controller
             ->where('due_date', '<=', end($rangeFromNow))
             ->whereIn('collection_status', ['unpaid', 'partial'])
             ->orderBy('due_date')
-            ->paginate(50, ['*'], 'invoices')
-            ->appends([
+            ;
+
+        $invoices = $isPaginated
+            ? $queryInvoices->paginate(50, ['*'], 'invoices')->appends([
                 'period_range' => $request->period_range,
                 'period' => $request->period,
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
-                'bank_options' => $request->bank_options,
-                'project' => $request->project,
-            ]);
+                'bank_options' => $request->bank_options
+            ])
+            : $queryInvoices->get();
 
         $invoicesQuery = $project->invoices()
             ->where('due_date', '<=', end($rangeFromNow))
@@ -783,7 +794,7 @@ class RollingCashController extends Controller
         $invoicesByDueDate = $invoicesQuery;
         $invoiceTotals = $this->calculateTotalsByDueDateInvoice($invoicesByDueDate, $rangeFromNow);
 
-        $otherInflows = $project->otherInflows()
+        $queryOtherInflows = $project->otherInflows()
             ->with([
                 'customer',
                 'project',
@@ -791,16 +802,18 @@ class RollingCashController extends Controller
             ])
             ->where('status', 'active')
             ->where('expected_date', '<=', end($rangeFromNow))
-            ->orderBy('expected_date')
-            ->paginate(50, ['*'], 'otherInflows')
-            ->appends([
+            ->orderBy('expected_date');
+
+        $otherInflows = $isPaginated
+            ? $queryOtherInflows->paginate(50, ['*'], 'otherInflows')->appends([
                 'period_range' => $request->period_range,
                 'period' => $request->period,
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
-                'bank_options' => $request->bank_options,
-                'project' => $request->project,
-            ]);
+                'bank_options' => $request->bank_options
+            ])
+            : $queryOtherInflows->get();
+
         $otherInflowsQuery = $project->otherInflows()
             ->with([
                 'customer',
@@ -815,7 +828,7 @@ class RollingCashController extends Controller
         $otherInflowsByDueDate = $otherInflowsQuery;
         $otherInflowTotals = $this->calculateTotalsByDueDate($otherInflowsByDueDate, $rangeFromNow, 'expected_date', 'total_expected_amt');
 
-        $paymentRequests = $project->paymentRequests()
+        $queryPaymentRequests = $project->paymentRequests()
             ->with([
                 'project',
                 'payee'
@@ -833,16 +846,17 @@ class RollingCashController extends Controller
                             ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
                     });
             })
-            ->orderBy('req_payment_date')
-            ->paginate(50, ['*'], 'paymentRequests')
-            ->appends([
+            ->orderBy('req_payment_date');
+
+        $paymentRequests = $isPaginated
+            ? $queryPaymentRequests->paginate(50, ['*'], 'paymentRequests')->appends([
                 'period_range' => $request->period_range,
                 'period' => $request->period,
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
-                'bank_options' => $request->bank_options,
-                'project' => $request->project,
-            ]);
+                'bank_options' => $request->bank_options
+            ])
+            : $queryPaymentRequests->get();
 
         $eloPaymentRequests = $project->paymentRequests()
             ->where('req_payment_date', '<=', end($rangeFromNow))
@@ -863,7 +877,7 @@ class RollingCashController extends Controller
         $paymentRequestsByDueDate = $eloPaymentRequests;
         $paymentRequestTotals = $this->calculateTotalsByDueDate($paymentRequestsByDueDate, $rangeFromNow, 'req_payment_date', 'total_amt');
 
-        $budgetAllocations = $project->budgetAllocations()
+        $queryBudgetAllocations = $project->budgetAllocations()
             ->with([
                 'project',
                 'payee',
@@ -873,16 +887,17 @@ class RollingCashController extends Controller
             ->where(function ($query) use ($rangeFromNow) {
                 $query->where('approx_date', '<=', end($rangeFromNow));
             })
-            ->orderBy('approx_date')
-            ->paginate(50, ['*'], 'budgetAllocations')
-            ->appends([
+            ->orderBy('approx_date');
+
+        $budgetAllocations = $isPaginated
+            ? $queryBudgetAllocations->paginate(50, ['*'], 'otherInflows')->appends([
                 'period_range' => $request->period_range,
                 'period' => $request->period,
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
-                'bank_options' => $request->bank_options,
-                'project' => $request->project,
-            ]);
+                'bank_options' => $request->bank_options
+            ])
+            : $queryBudgetAllocations->get();
 
         $budgetQuery = $project->budgetAllocations()
             ->with([
@@ -973,7 +988,7 @@ class RollingCashController extends Controller
 
         $rollingCash5 = [$f2, $f5, $f8, $f67, $f9, $f10];
 
-        return view('reports.rolling-cash.index', compact(
+        return compact(
             'breadcrumbs',
             'type',
             'period',
@@ -1002,7 +1017,15 @@ class RollingCashController extends Controller
             'bankAccounts',
             'projects',
             'project'
-        ));
+        );
+    }
+    public function detailed(Request $request)
+    {
+        $this->authorize('view-any', RollingCashPolicy::class);
+
+        $data = $this->prepareDetailedData($request, true);
+
+        return view('reports.rolling-cash.index', $data);
     }
 
     public function exportForecastExport(Request $request)
@@ -1056,5 +1079,80 @@ class RollingCashController extends Controller
         return redirect()
             ->route($returnRoute)
             ->withInfo('Your Export has begun and will processed in background.');
+    }
+
+    public function preparePdf($type = 'conso')
+    {
+        switch ($type) {
+            case 'conso':
+                $data = $this->prepareConsolidatedData(request(), false);
+                $documentView = "reports.rolling-cash.document-conso";
+                $filename = "{$data['organization']->name} Consolidated Rolling Cashflow Forecast";
+                $reportTitle = "Rolling Cashflow Forecast (Consolidated)";
+                $orientation = 'portrait';
+                break;
+            case 'projects':
+                $data = $this->prepareProjectsData(request(), false);
+                $documentView = "reports.rolling-cash.document-all-projects";
+                $filename = "{$data['organization']->name} All Projects Rolling Cashflow Forecast";
+                $orientation = 'landscape';
+
+                $reportTitle = "Rolling Cashflow Forecast (All Projects)";
+                break;
+            case 'detailed':
+                $data = $this->prepareDetailedData(request(), false);
+                $documentView = "reports.rolling-cash.document-per-project";
+                $filename = "{$data['project']->name} Project Rolling Cashflow Forecast";
+                $orientation = 'portrait';
+
+                $reportTitle = "Rolling Cashflow Forecast ({$data['project']->name})";
+                break;
+            default:
+                $data = $this->prepareConsolidatedData(request());
+                $documentView = "reports.rolling-cash.document-conso";
+                $filename = "{$data['organization']->name} Consolidated Rolling Cashflow Forecast";
+                $reportTitle = "Rolling Cashflow Forecast (Consolidated)";
+                $orientation = 'portrait';
+                break;
+        }
+
+        $html = view('reports._partials.report-layout', $data + [
+            'documentView' => $documentView,
+            'reportTitle' => $reportTitle,
+        ])->render();
+
+        $fullHtml = $html;
+
+        $pdf = Pdf::loadHTML($fullHtml);
+
+        $pdf->setPaper('A2', $orientation);
+
+
+        $pdf->setOptions([
+            'margin-top' => 8,
+            'margin-right' => 8,
+            'margin-bottom' => 10,
+            'margin-left' => 8,
+            'isHtml5ParserEnabled' => true,
+            'isRemoteEnabled' => true,
+        ]);
+
+        // Render the PDF
+        $pdfContent = $pdf->output();
+
+        return [
+            'pdfContent' => $pdfContent,
+            'filename' => $filename
+        ];
+    }
+
+    public function generatePdf(Request $request)
+    {
+        $data = $this->preparePdf($request->type);
+
+        return response($data['pdfContent'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="' . $data['filename'] . '.pdf"',
+        ]);
     }
 }

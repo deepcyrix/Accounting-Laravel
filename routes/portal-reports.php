@@ -42,6 +42,7 @@ Route::group([
             Route::get('/detailed', 'detailed')->name('rolling-detailed');
             //Export
             Route::post('export/rolling-forecast','exportForecastExport')->name('rolling-forecast-export');
+            Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
 
     Route::controller(CashPositionController::class)

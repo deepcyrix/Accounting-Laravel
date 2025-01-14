@@ -52,19 +52,27 @@
 
 @section('header-actions')
   <div class="col-auto ms-auto">
-  	<form>
+    <div class="dropdown ps-2">
+      <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
+        <i class="ti ti-file-export me-2 icon"></i> Export
+      </button>
+      <div class="dropdown-menu dropdown-menu-end">
+        <a class="dropdown-item" data-bs-target="#entity-export" data-bs-toggle="modal">
+          <i class="ti ti-file-type-xls icon me-2"></i> Excel
+        </a>
+        <a class="dropdown-item" href="{{ route('portal.reports.generatePdf', array_merge(request()->all(), ['type' => $type])) }}" target="_blank">
+          <i class="ti ti-file-type-pdf icon me-2"></i> PDF
+        </a>
+      </div>
+    </div>
+  	{{-- <form>
   		<div id="rcff-report" class="btn-list">
       <button type="button" class="btn btn-outline-info"
         data-bs-target="#entity-export" data-bs-toggle="modal">
 				<i class="ti ti-file-analytics icon"></i> Export
 			</button>
-      @if($type == 'conso')
-        <button type="button" id="doc-printer-view-btn" class="btn btn-primary"><i class="ti ti-printer icon"></i><span>Print View</span></button>
-        <button type="button" id="doc-table-view-btn" class="btn btn-primary d-none"><i class="ti ti-table icon"></i><span>Table View</span></button>
-        <button type="button" id="doc-printer-btn" class="btn btn-primary d-none"><i class="ti ti-printer icon"></i><span>Print</span></button>
-      @endif
-		</div>
-  	</form>
+		  </div>
+  	</form> --}}
   </div>
 @endsection
 
@@ -125,45 +133,6 @@
 @include('_particles.print-doc-js', ['entity' => 'Rolling Cash Forecast'])
 
 <script>
-$("#doc-printer-view-btn").click(function(){
-  $("#doc-printer-btn").removeClass("d-none")
-  $("#rcff-reportt").removeClass("d-none")
-  $("#doc-table-view-btn").removeClass("d-none")
-  $("#doc-printer-view-btn").addClass("d-none")
-  $("#rcff-report-table").addClass("d-none")
-})
-$("#doc-table-view-btn").click(function(){
-  $("#doc-printer-btn").addClass("d-none")
-  $("#rcff-reportt").addClass("d-none")
-  $("#doc-table-view-btn").addClass("d-none")
-  $("#doc-printer-view-btn").removeClass("d-none")
-  $("#rcff-report-table").removeClass("d-none")
-})
-</script>
-<script>
-  function isParentHidden(element) {
-    if (!element.parentElement) return false;
-    if (element.parentElement.classList.contains('d-none')) return true;
-    return isParentHidden(element.parentElement);
-  }
-
-  // function exportToExcel() {
-  //   const tables = document.querySelectorAll('table');
-  //   const wb = XLSX.utils.book_new();
-  //   let sheetIndex = 1;
-
-  //   tables.forEach((table) => {
-  //     if (!isParentHidden(table)) {
-  //       const ws = XLSX.utils.table_to_sheet(table);
-  //       XLSX.utils.book_append_sheet(wb, ws, 'Table ' + sheetIndex);
-  //       sheetIndex++;
-  //     }
-  //   });
-
-  //   XLSX.writeFile(wb, 'quick_export_rolling_cash.xlsx');
-  // }
-  </script>
-  <script>
   document.addEventListener('DOMContentLoaded', function () {
     const perspectiveSelect = $('select[name="perspective"]').select2();
     const bankViewSection = $('#bank-view');
