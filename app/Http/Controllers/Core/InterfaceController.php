@@ -125,8 +125,8 @@ class InterfaceController extends Controller
     public function getCustomer($id)
     {
         $customer = Customer::find($id);
-        $address = $customer->primaryAddress()?->entry_display;
-        $term = $customer->paymentTerm;
+        $address = $customer?->primaryAddress()?->entry_display;
+        $term = $customer?->paymentTerm;
 
         return response()->json([
             'customer' => $customer, 'address' => $address,

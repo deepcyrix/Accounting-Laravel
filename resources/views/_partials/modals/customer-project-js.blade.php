@@ -24,6 +24,10 @@
       success: function (data) {
         preloadedData = data;
         initializeCustomerData(preloadedData);
+        const requestData = @json(request()->only(['customer_id', 'project_id']));
+        if (requestData.customer_id && requestData.project_id) {
+          setDefaultCustomer(requestData.customer_id);
+        }
       },
       error: function (error) {
         console.error(error);
@@ -40,7 +44,10 @@
     });
   }
 
-  loadInitialData();
+  $(document).ready(function (){
+    loadInitialData();
+  });
+  
   @if(isset($order))
     setDefaultCustomer({{ $order->customer_id }})
     getProjects({{ $order->customer_id }});
@@ -59,10 +66,10 @@
     setProjectFromModel();
   @endif
 
-  @if(request()->get('customer_id') && request()->get('project_id'))
-    setDefaultCustomer({{ request()->get('customer_id') }})
-    setDefaultProject({{ request()->get('project_id') }})
-  @endif
+  // @if(request()->get('customer_id') && request()->get('project_id'))
+  //   setDefaultCustomer({{ request()->get('customer_id') }})
+  //   // setDefaultProject({{ request()->get('project_id') }})
+  // @endif
 
   @if(old('customer_id'))
     setDefaultCustomer({{ old('customer_id') }})
@@ -96,23 +103,26 @@
     $.ajax({
       type: 'GET',
       url: route('customer.fetch', customer_id),
-    }).then(function(response) {
-      var number_in_days = response.term ? response.term.number_in_days : null;
-      var termDays = number_in_days || 7;
-      calculateDueDate(termDays, 'inv_date_field', 'due_date_field');
+      success: function(response) {
+        var number_in_days = response.term ? response.term.number_in_days : null;
+        var termDays = number_in_days || 7;
+        calculateDueDate(termDays, 'inv_date_field', 'due_date_field');
 
-      custElmt.val(response.customer.id).trigger('change');
-      $('#customer-details').removeClass('d-none');
-      var editLink = $('#edit-link');
-      if (!editLink.is(":visible")) {
-        editLink.toggle(true);
+        custElmt.val(response.customer.id).trigger('change');
+        $('#customer-details').removeClass('d-none');
+        var editLink = $('#edit-link');
+        if (!editLink.is(":visible")) {
+          editLink.toggle(true);
+        }
+        displayCustomerResponse(response);
+        getProjects(customer_id);
       }
-      displayCustomerResponse(response);
     });
   }
 
   function setProjectFromModel()
   {
+    const requestData = @json(request()->only(['customer_id', 'project_id']));
     @if(isset($advanceEntry))
       setDefaultProject({{ $advanceEntry->project_id }});
     @endif
@@ -140,9 +150,12 @@
     @if(old('project_id'))
       setDefaultProject({{ old('project_id') }});
     @endif
+    if (requestData.customer_id && requestData.project_id) {
+      setDefaultProject(requestData.project_id);
+    }
   }
 
-  function getProjects(customerId) {
+  function getProjects(customerId = null) {
     $.ajax({
       url: '/get-projects/' + customerId,
       method: 'GET',
@@ -156,6 +169,9 @@
           width: '100%',
           placeholder: "Select Project",
         });
+        if (customerId !== null) {
+          setProjectFromModel();
+        }
       }
     });
   }
@@ -166,8 +182,9 @@
       $.ajax({
         type: 'GET',
         url: route('project.fetch', project_id),
-      }).then(function (data) {
-        projElmt.val(data.project.id).trigger('change');
+        success: function(data) {
+          projElmt.val(project_id).trigger('change');
+        }
       });
     }
   }
@@ -175,7 +192,8 @@
 
   // Selection Changes
   custElmt.on('select2:select', function(e) {
-    const customer_id = e.params.data.id;
+    // const customer_id = e.params.data.id;
+    const customer_id = $(this).find('option:selected').val();
     $('#customer-details').removeClass('d-none');
     var editLink = $('#edit-link');
     if (!editLink.is(":visible")) {
@@ -188,13 +206,12 @@
         var termDays = response.term ? response.term.number_in_days : null;
         calculateDueDate(termDays, 'inv_date_field', 'due_date_field');
         displayCustomerResponse(response);
+        getProjects(customer_id);
       },
       error: function(error) {
         console.error(error);
       }
     });
-    getProjects(customer_id);
-    setProjectFromModel();
   });
 
   projElmt.on('change', function () {

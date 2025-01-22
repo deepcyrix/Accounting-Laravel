@@ -664,7 +664,7 @@
               <div class="card mb-3">
                 <div class="card-header d-flex py-2">
                   <h3 class="card-title">Billing and Payment Info (Progress Billing)</h3>
-                  <a class="btn btn-sm-new-variation btn-outline-primary text-decoration-none ms-auto" type="button" href="{{ route('portal.progress-billing-invoices.create', ['customer_id' => $project->customer_id, 'project_id' => $project->id]) }}">
+                  <a class="btn btn-sm-new-variation btn-outline-primary text-decoration-none ms-auto" type="button" href="{{ route('portal.progress-billing-invoices.create', ['customer_id' => encrypt($project->customer_id), 'project_id' => encrypt($project->id)]) }}">
                     <i class="ti ti-plus fs-3 me-1"></i> Create Invoice
                   </a>
                 </div>

@@ -158,6 +158,11 @@ class BaseInvoiceController extends Controller
         $taxcodes = Taxcode::all();
         $taxcodes->prepend(['id' => 0, 'atc_entry' => 'Select..']);
 
+        $request->merge([
+            'customer_id' => $request->has('customer_id') ? decrypt($request->customer_id) : null,
+            'project_id' => $request->has('project_id') ? decrypt($request->project_id) : null,
+        ]);
+
         if ($request->has('soid')) {
             $soid_cipher = $request->soid;
             $order = SalesOrder::with('salesOrderItems.itemBreakdowns')
