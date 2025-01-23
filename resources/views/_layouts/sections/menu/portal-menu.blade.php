@@ -13,7 +13,10 @@
       {{-- <a href="/lock-screen?url={{ url()->current() }}" class="nav-link px-0" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Lock Screen">
         <i class="ti ti-lock icon"></i>
       </a> --}}
-      <a href="{{ url("/docs/1.0/welcome") }}" target="_blank" class="nav-link px-0" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Documentation Guide">
+      @php
+        $larecipe_version = config('larecipe.versions.default');
+      @endphp
+      <a href="{{ url("/docs/{$larecipe_version}/welcome") }}" target="_blank" class="nav-link px-0" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Documentation Guide">
         <i class="ti ti-vocabulary icon" style="cursor:pointer"></i>
       </a>
       <a class="nav-link nav-link-expand px-0" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Maximize Screen">

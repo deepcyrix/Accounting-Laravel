@@ -332,7 +332,7 @@ function filterUsersByPermission(array $permissions)
  */
 function docRoute()
 {
-    $latestDocVersion = '1.0';
+    $latestDocVersion = config('larecipe.versions.default');
 
     $defaultReturn = request()->getUriForPath("/docs/{$latestDocVersion}/welcome");
 
