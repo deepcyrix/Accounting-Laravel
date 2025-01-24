@@ -1,6 +1,6 @@
 <script type="text/javascript">
   $(document).ready(function() {
-    loadPageFromHash();
+    // loadPageFromHash();
 
     $(document).on('click', '.pagination a', function(event) {
         event.preventDefault();
