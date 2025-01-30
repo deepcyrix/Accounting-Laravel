@@ -58,13 +58,31 @@ class BankAccountController extends Controller
             ->paginate(50)
             ->withQueryString();
 
+        $endOfMonthDates = collect([]);
+        if ($request->get('tab') == 'endingBalancePerMonth') {
+            $year = $request->get('year') ?? Carbon::now()->year;
+            $endOfMonthDates = [];
+
+            for ($month = 1; $month <= 12; $month++) {
+                $date = Carbon::createFromDate($year, $month, 1)->endOfMonth()->format('Y-m-d');
+                $endOfMonthDates[] = $date;
+            }
+        }
+
         if ($request->ajax()) {
             return view('banking.accounts.table', compact('bankAccounts'));
         }
 
         return view(
             'banking.accounts.index',
-            compact('breadcrumbs', 'banks', 'bankAccounts', 'accountTypes', 'currencies')
+            compact(
+                'breadcrumbs', 
+                'banks', 
+                'bankAccounts',
+                'accountTypes',
+                'currencies',
+                'endOfMonthDates'
+            )
         );
     }
 

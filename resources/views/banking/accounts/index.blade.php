@@ -47,8 +47,31 @@
   @include('_partials.alert-filter', ['allowedQueryParams' => [
     ['display' => 'Status',      'paramName' => 'status'],
   ]])
-  <div id="tag_container">
+  {{-- <div id="tag_container">
     @include('banking.accounts.table')
+  </div> --}}
+  <div class="row mb-2">
+    <ul id="bank-views" class="col nav nav-tabs px-1 pt-1" data-bs-toggle="tabs">
+      <li class="nav-item ">
+        {{-- <a href="#tab-all-tranx" class="nav-link active" data-bs-toggle="tab">All Transactions</a> --}}
+        <a href="{{ request()->fullUrlWithQuery(['tab' => 'allBankAccounts']) }}"
+          class="nav-link {{ request()->get('tab') !== 'endingBalancePerMonth' ? 'active' : '' }}"
+        >
+          All Bank Accounts
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{{ request()->fullUrlWithQuery(['tab' => 'endingBalancePerMonth']) }}"
+          class="nav-link {{ request()->get('tab') === 'endingBalancePerMonth' ? 'active' : '' }}"
+        >
+          Ending balance per month
+        </a>
+      </li>
+    </ul>
+  </div>
+  <div class="tab-content">
+    @include('banking.accounts.table')
+    @include('banking.accounts.table-ending-balance')
   </div>
 </div>
 @endsection
