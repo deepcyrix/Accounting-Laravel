@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::group([
     'prefix' => 'portal/inflows',
-    'middleware' => ['web', 'type:clientend', 'auth', 'verified'],
+    'middleware' => ['web', 'auth', 'verified'],
     'as' => 'portal.',
 ], function () {
     Route::controller(BaseOrderController::class)

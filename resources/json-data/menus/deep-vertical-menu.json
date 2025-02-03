@@ -1,88 +1,6 @@
 {
   "menu": [
     {
-      "type": "",
-      "url": "/",
-      "name": "Home",
-      "slug": "deep.home",
-      "icon": "home",
-      "permission": "view dashboard-area"
-    },
-    {
-      "type": "navheader",
-      "navheader": "PrimeCC"
-    },
-    {
-      "type": "url",
-      "url": "{PRIMECC_URL}/deep/platforms",
-      "name": "Platforms",
-      "icon": "apps",
-      "permission": "list platforms"
-    },
-    {
-      "type": "url",
-      "url": "{PRIMECC_URL}/deep/organizations",
-      "name": "Organizations",
-      "icon": "building-skyscraper",
-      "permission": "list organizations"
-    },
-    {
-      "type": "url",
-      "url": "{PRIMECC_URL}/deep/users",
-      "name": "Users",
-      "icon": "users",
-      "permission": "list users"
-    },
-    {
-      "type": "url",
-      "url": "{PRIMECC_URL}/deep/invitations",
-      "name": "Invited Users",
-      "icon": "user-check",
-      "permission": "list invitations"
-    },
-    {
-      "type": "url",
-      "url": "{PRIMECC_URL}/core/banks",
-      "name": "Banks",
-      "icon": "building-bank",
-      "permission": "list banks"
-    },
-    {
-      "type": "url",
-      "url": "{PRIMECC_URL}/core/currencies",
-      "name": "Currencies",
-      "icon": "battery-automotive",
-      "permission": "list currencies"
-    },
-    {
-      "type": "url",
-      "url": "{PRIMECC_URL}/core/tax-codes",
-      "name": "Tax Codes",
-      "icon": "scale",
-      "permission": "list taxcodes"
-    },
-    {
-      "type": "url",
-      "url": "{PRIMECC_URL}/core/industries",
-      "name": "Industries",
-      "icon": "building-factory-2",
-      "permission": "list industries"
-    },
-    {
-      "type": "url",
-      "url": "{PRIMECC_URL}/core/verbs",
-      "name": "Module Verbs",
-      "icon": "atom",
-      "permission": "list verbs"
-    },
-    {
-      "type": "url",
-      "url": "{PRIMECC_URL}/core/timezones",
-      "name": "Timezones",
-      "icon": "clock",
-      "permission": "list timezones"
-    },
-    {
       "type": "navheader",
       "navheader": "Data Settings",
       "permission": "view data settings area"
@@ -109,38 +27,6 @@
       "slug": "core.categories.index",
       "icon": "tag",
       "permission": "list categories"
-    },
-    {
-      "type": "",
-      "url": "core/perspectives",
-      "name": "Perspectives",
-      "slug": "core.perspectives.index",
-      "icon": "triangle-square-circle",
-      "permission": "list perspectives"
-    },
-    {
-      "type": "",
-      "url": "core/projects",
-      "name": "Projects",
-      "slug": "core.projects.index",
-      "icon": "subtask",
-      "permission": "list projects"
-    },
-    {
-      "type": "",
-      "url": "core/customers",
-      "name": "Customers",
-      "slug": "core.customers.index",
-      "icon": "friends",
-      "permission": "list customers"
-    },
-    {
-      "type": "",
-      "url": "core/vendors",
-      "name": "Vendors",
-      "slug": "core.vendors.index",
-      "icon": "building-store",
-      "permission": "list vendors"
     },
     {
       "type": "",

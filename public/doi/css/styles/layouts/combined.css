@@ -207,29 +207,3 @@ a.nav-link:hover > span.nav-link-title {
 /* ---------------------------------------------------
     MEDIAQUERIES
 ----------------------------------------------------- */
-
-@media (min-width: 500px) {
-    .navbar-vertical {
-      margin-left: -15rem;
-      width: 210px;
-      position: fixed;
-      top: 0 !important;
-      left: 0 !important;
-      height: 100vh !important;
-      z-index: 999 !important;
-      overflow-x: auto;
-      align-items: flex-start;
-    }
-    .navbar-vertical.active {
-        margin-left: 0;
-    }
-    #content {
-        width: 100%;
-    }
-    #content.active {
-        width: calc(100% - 15rem);
-    }
-    #sidebarCollapse span {
-        display: none;
-    }
-}

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::group([
     'prefix' => 'portal/reports',
-    'middleware' => ['type:clientend', 'auth', 'verified'],
+    'middleware' => ['auth', 'verified'],
     'as' => 'portal.',
 ], function () {
     // Route::view('/cashflow-summary', 'reports.cashflow-summary.index')->name('cashflow-summary');
