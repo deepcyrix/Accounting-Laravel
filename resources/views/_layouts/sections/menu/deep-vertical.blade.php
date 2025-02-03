@@ -17,6 +17,12 @@
                       {{ strtoupper($menu->navheader) }}
                     </h5>
                   @endcan
+                @elseif(isset($menu->permission_any))
+                  @canany($menu->permission_any)
+                    <h5 class="ms-3 mt-2 text-secondary">
+                      {{ strtoupper($menu->navheader) }}
+                    </h5>
+                  @endcanany
                 @else
                   <h5 class="ms-3 mt-2 text-secondary">{{ strtoupper($menu->navheader) }}</h5>
                 @endif
@@ -27,6 +33,10 @@
                   @can($menu->permission)
                     @include('_layouts.sections.menu.menu-items.dropdown',['menu' => $menu])
                   @endcan
+                @elseif (isset($menu->permission_any))
+                  @canany($menu->permission_any)
+                    @include('_layouts.sections.menu.menu-items.dropdown',['menu' => $menu])
+                  @endcanany
                 @else
                   @include('_layouts.sections.menu.menu-items.dropdown',['menu' => $menu])
                 @endif
@@ -47,6 +57,10 @@
                     @can($menu->permission)
                       @include('_layouts.sections.menu.menu-items.item',['menu' => $menu])
                     @endcan
+                  @elseif (isset($menu->permission_any))
+                    @canany($menu->permission_any)
+                      @include('_layouts.sections.menu.menu-items.item',['menu' => $menu])
+                    @endcanany
                   @else
                     @include('_layouts.sections.menu.menu-items.item',['menu' => $menu])
                   @endif
