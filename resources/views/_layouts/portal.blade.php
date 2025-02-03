@@ -76,11 +76,14 @@
   </head>
   <body data-framework="laravel">
     <div class="page content-tblr">
+      @if (auser()->type == 'deepend')
+        @include('_layouts.sections.menu.deep-vertical')
+      @endif
+      @include('_layouts.sections.menu.portal-menu')
       <div class="overlay"></div>
-      <div id="content" class="page-wrapper">
+      <div class="page-wrapper">
         @include('_partials.alert-overlay')
 
-        @include('_layouts.sections.menu.portal-menu')
         @include('_layouts.sections.page-header.title-header-actions')
 
         {{-- @if(!empty($breadcrumbs))

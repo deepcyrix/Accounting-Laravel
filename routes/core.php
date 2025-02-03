@@ -3,7 +3,6 @@
 use App\Http\Controllers\Core\CategoryController;
 use App\Http\Controllers\Core\CityController;
 use App\Http\Controllers\Core\ConversionRateController;
-use App\Http\Controllers\Core\CustomerController;
 use App\Http\Controllers\Core\FeedbackController;
 use App\Http\Controllers\Core\InterfaceController;
 use App\Http\Controllers\Core\MediaController;
@@ -11,11 +10,9 @@ use App\Http\Controllers\Core\ModuleController;
 use App\Http\Controllers\Core\OrgRoleManagementController;
 use App\Http\Controllers\Core\PaymentTermController;
 use App\Http\Controllers\Core\PermissionController;
-use App\Http\Controllers\Core\PerspectiveController;
 use App\Http\Controllers\Core\ProjectController;
 use App\Http\Controllers\Core\RoleController;
 use App\Http\Controllers\Core\SignatoryController;
-use App\Http\Controllers\Core\VendorController;
 use App\Http\Controllers\Core\VerbController;
 use Illuminate\Support\Facades\Route;
 
@@ -145,9 +142,6 @@ Route::group([
 
     Route::post('/categories/batch-delete', [CategoryController::class, 'batchDelete'])->name('categories.batchDelete');
     Route::resource('/categories', CategoryController::class)->except(['create', 'show', 'edit']);
-
-    Route::post('/perspectives/batch-delete', [PerspectiveController::class, 'batchDelete'])->name('perspectives.batchDelete');
-    Route::resource('/perspectives', PerspectiveController::class)->except(['create', 'show', 'edit']);
 
     Route::post('/projects/batch-delete', [ProjectController::class, 'batchDelete'])->name('projects.batchDelete');
     Route::resource('/projects', ProjectController::class)->except(['create', 'show']);

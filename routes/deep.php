@@ -5,7 +5,6 @@ use App\Http\Controllers\Deep\MediaController as DeepMediaController;
 use App\Http\Controllers\Deep\OrganizationProfileController;
 use App\Http\Controllers\Deep\OrganizationRoleController;
 use App\Http\Controllers\Deep\OrganizationUserController;
-use App\Http\Controllers\Deep\PerspectiveController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,7 +15,6 @@ Route::group([
     'as' => 'deep.',
 ], function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
-    Route::get('/access-apps', [HomeController::class, 'access'])->name('access-apps');
 
     Route::resource('media-files', DeepMediaController::class)->except(['create', 'edit']);
 
@@ -36,13 +34,8 @@ Route::group([
         });
     Route::resource('/invitations', InvitationController::class)->only(['index', 'destroy']);
 
-    Route::group(['prefix' => 'settings', 'middleware' => ['type:deepend', 'auth', 'verified'], 'as' => 'settings.'], function () {
-        Route::resource('perspectives', PerspectiveController::class)->except(['show', 'destroy']);
-    });
-
     // Categories Tagging
     Route::view('category-tagging', 'deep.categories-tagging.category-tagging')->name('categ-tagging');
     Route::view('index/tagging', 'deep.categories-tagging.tagging')->name('index.tagging');
     Route::view('tags-playground', 'deep.categories-tagging.tag-playground')->name('tag.playground');
-    Route::view('prf-print', 'portal.outflows.payment-requests.print')->name('prf.print');
 });
