@@ -106,7 +106,7 @@
         display: -webkit-box;
         display: -ms-flexbox;
         display: box;
-        align-items: center;
+        align-items: left;
         justify-content: space-between;
         margin: 20px 0;
         color: #0b3a7e;
@@ -139,7 +139,7 @@
       }
 
       @page { margin: 230px 50px; }
-      #header { position: fixed; left: 0px; top: -180px; right: 0px; height: 150px; text-align: center; }
+      #header { position: fixed; left: 0px; top: -180px; right: 0px; height: 150px; text-align: left; }
       #footer { position: fixed; left: 0px; bottom: -180px; right: 0px; height: 150px; }
       #footer .pageNumber:after {  
         content: counter(page); 
@@ -151,7 +151,7 @@
   </head>
   <body>
     <div class="report-header" id="header">
-      <div class="logo-container">
+      <div class="logo-container" style="padding-bottom: 30px">
         <img class="print-logo" id="client_logo" src="{{ getSftpStaticFile($organization->logo) }}" alt="Company Logo" height="60">
       </div>
       <div class="report-info">
