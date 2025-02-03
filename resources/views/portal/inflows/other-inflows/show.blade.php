@@ -1,0 +1,100 @@
+@extends('_layouts.portal')
+
+@section('title', 'Other Inflow Details')
+
+@section('vendor-styles')
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/dropdown-tree.css') }}">
+@endsection
+
+@section('page-styles')
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<style>
+  .alert-container .alert{
+    width: 100%;
+  }
+  h1.doc-title {
+    font-weight: 800;
+  }
+  #doc-code {
+    font-size: 1.2em;
+    font-weight: 500;
+  }
+</style>
+@endsection
+
+@section('content')
+  <div class="container-fluid px-4">
+    <div class="row">
+      <div class="col-lg-9 mb-3">
+        @include('portal.inflows.other-inflows.document')
+      </div>
+
+      <div class="col-lg-3">
+        <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
+          @include('_partials.error-alert')
+          @include('_partials.warning-alert')
+          @include('_partials.danger-alert')
+          @include('_partials.info-alert')
+        </div>
+        @if($ot->status == 'active')
+          @include('_partials.forms.file-upload', [
+            'url' => route('portal.other-inflows.upload',encrypt($ot->code)),
+            'entity' => 'Other Inflow'
+          ])
+        @elseif ($ot->status == 'received' && $ot->received_date == null)
+          @include('_partials.forms.mark-as-received', [
+            'url' => route('portal.other-inflows.received',encrypt($ot->code)),
+            'entity' => 'Other Inflow'
+          ])
+        @endif
+
+        @if($ot->status == 'draft')
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="col-12">
+                <div class="d-grid gap-2">
+                  <a href="{{ route('portal.other-inflows.edit', ['cipher' => encrypt($ot->code), 'type' => $ot->frequency]) }}"
+                    class="btn btn-outline-primary mb-1 update-record">
+                    <i class="ti ti-edit icon"></i>
+                    <span>
+                        Edit Entry
+                    </span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        @endif
+
+        @include('_partials.multiple-uploads', [
+          'folder' => 'Inflows',
+          'model' => $ot
+        ])
+
+        @can('print other-inflows')
+          @include('_particles.print-doc', ['routePrefix' => 'other-inflows', 'cipher' => $cipher])
+        @endcan
+        @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Other Inflow'])
+      </div>
+    </div>
+  </div>
+@endsection
+
+
+@section('vendor-scripts')
+<script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+<script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
+@endsection
+
+@section('page-scripts')
+@include('_partials.validation-js')
+<script type="text/javascript">
+  $("#project_id").select2({
+    dropdownAutoWidth: true,
+    width: '100%'
+  });
+</script>
+@endsection

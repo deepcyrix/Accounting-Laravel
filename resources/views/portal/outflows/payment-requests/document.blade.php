@@ -1,0 +1,485 @@
+
+      <div id="outflows-doc" class="doc-preview card border-0 mb-3">
+        <div id="form-printable" class="card-body">
+          @include('_partials.displays.org-info', ['organization' => $organization])
+
+          <section id="doc-title">
+            <h1 class="text-center">PAYMENT REQUEST FORM</h1>
+            <div id="doc-id" class="text-center mb-3"><strong>PRF No. <u>{{ $pr->code }}</u></strong></div>
+          </section>
+
+          <section id="prf-body" class="outflow-body px-5">
+            <div class="table-responsive px-2">
+              <table id="tbl-info" class="table table-vcenter mb-3">
+                <tbody>
+                  @if($pr->type == 'ca' || $pr->type == 'pca')
+                    @if($pr->type == 'ca' && $pr->cashAdvance)
+                      <tr class="row">
+                        <td class="col-3"><label class="form-label mb-0">Related CALF Entry:</label></td>
+                        <td class="col-9">
+                          <input type="hidden" name="cash_advance_id" value="{{ $pr->cashAdvance?->id }}">
+                          <a id="cash-advance-link" href="{{ route('portal.cash-advances.show', encrypt($pr->cashAdvance?->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $pr->cashAdvance?->code }}</a>
+                        </td>
+                      </tr>
+                    @endif
+                    @if($pr->type == 'ca' && !$pr->cashAdvance)
+                      <tr class="row">
+                        <td class="col-3"><label class="form-label mb-0">Related CALF Entry:</label></td>
+                        <td class="col-9">
+                          <span class="text-danger">Missing</span>
+                          <input type="hidden" name="cash_advance_id" value="{{ $pr->cashAdvance?->id }}">
+                          Link New Entry
+                        </td>
+                      </tr>
+                    @endif
+                    @if($pr->type == 'pca' && $pr->projectCashAdvance)
+                      <tr class="row">
+                        <td class="col-3"><label class="form-label mb-0">Related PCALF Entry:</label></td>
+                        <td class="col">
+                          <input type="hidden" name="project_cash_advance_id" value="{{ $pr->projectCashAdvance?->id }}">
+                          <a id="cash-advance-link" href="{{ route('portal.project-cash-advances.show', encrypt($pr->projectCashAdvance?->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $pr->projectCashAdvance?->code }}</a>
+                        </td>
+                      </tr>
+                    @endif
+                    @if($pr->type == 'pca' && !$pr->projectCashAdvance)
+                      <tr class="row">
+                        <td class="col-3"><label class="form-label mb-0">Related PCALF Entry:</label></td>
+                        <td class="col-9">
+                          <span class="text-danger">Missing</span>
+                          <input type="hidden" name="project_cash_advance_id" value="{{ $pr->projectCashAdvance?->id }}">
+                          Link New Entry
+                        </td>
+                      </tr>
+                    @endif
+                  @endif
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Requested By:</label></td>
+                    <td class="col">{{ $pr->requestor }}</td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Request Date:</label></td>
+                    <td class="col">{{ date('M d, Y', strtotime($pr->request_date)) }}</td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Type of Request:</label></td>
+                    <td class="col">
+                      <div class="row form-group">
+                        <div class="col-auto me-2">
+                          <label class="form-check">
+                            <input class="form-check-input" type="radio" id="caid" name="request_type" value="ca" {{ $pr->type == 'ca'? 'checked':'disabled' }}>
+                            <span for="caid" class="form-check-label">Cash Advance (For Liquidation)</span>
+                          </label>
+                          <label class="form-check mb-0">
+                            <input class="form-check-input" type="radio" id="pcaid" name="request_type" value="pca" {{ $pr->type == 'pca'? 'checked':'disabled' }}>
+                            <span for="pcaid" class="form-check-label">Project Cash Advance (For Liquidation)</span>
+                          </label>
+                        </div>
+                        <div class="col-6">
+                          <label class="form-check">
+                            <input class="form-check-input" type="radio" id="invp" name="request_type" value="ip" {{ $pr->type == 'ip'? 'checked':'disabled' }}>
+                            <span for="invp" class="form-check-label">Invoice Payment</span>
+                          </label>
+                          <label class="form-check mb-0">
+                            <input class="form-check-input" type="radio" id="reid" name="request_type" value="re" {{ $pr->type == 're'? 'checked':'disabled' }}>
+                            <span for="reid" class="form-check-label">Reimbursement</span>
+                          </label>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Mode of Payment:</label></td>
+                    <td class="col">
+                      <div class="row form-group">
+                        <div class="col-auto me-2">
+                          <label class="form-check">
+                            <input class="form-check-input" type="radio" id="chvid" name="mop" value="chv" {{ $pr->mop == 'chv'? 'checked':'disabled' }}>
+                            <span for="chvid" class="form-check-label">Check Payment</span>
+                          </label>
+                          <label class="form-check">
+                            <input class="form-check-input" type="radio" id="cvid" name="mop" value="cav" {{ $pr->mop == 'cav'? 'checked':'disabled' }}>
+                            <span for="cvid" class="form-check-label">Cash Payment</span>
+                          </label>
+                          <label class="form-check mb-0">
+                            <input class="form-check-input" type="radio" id="txvid" name="mop" value="txv" {{ $pr->mop == 'txv'? 'checked':'disabled' }}>
+                            <span for="txvid" class="form-check-label">Telex Voucher</span>
+                          </label>
+                        </div>
+                        <div class="col">
+                          <label class="form-check">
+                            <input class="form-check-input" type="radio" id="pcvid" name="mop" value="pcv" {{ $pr->mop == 'pcv'? 'checked':'disabled' }}>
+                            <span for="pcvid" class="form-check-label">Petty Cash Voucher</span>
+                          </label>
+                          <label class="form-check">
+                            {{-- <input class="form-check-input" type="radio" id="wtid" name="mop" value="wt" {{ $pr->mop == 'wt'? 'checked':'disabled' }}>
+                            <span for="wtid" class="form-check-label">Bank/Wire Transfer</span> --}}
+                            <input class="form-check-input" type="radio" id="wtid" name="mop" value="wt" {{ $pr->mop == 'wt'? 'checked':'disabled' }}>
+                            <span for="wtid" class="form-check-label">Disbursement Voucher</span>
+                          </label>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Purpose of Request:</label></td>
+                    <td class="col">{{ $pr->purpose }}</td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Required Payment Date:</label></td>
+                    <td class="col">{{ date('M d, Y', strtotime($pr->req_payment_date)) }}</td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Payee Name:</label></td>
+                    <td class="col">{{ $pr->payee?->entry }}</td>
+                  </tr>
+                  <tr class="row">
+                    @switch($pr->type)
+                      @case('ca')
+                        <td class="col-3"><label class="form-label mb-0">Cash Advance Breakdown:</label>
+                        </td>
+                        <td class="col">
+                          <div class="row px-3">
+                            <table id="tbl-exp-breakdown" class="w-100">
+                              <thead>
+                                <tr>
+                                  <th>SD ID</th>
+                                  <th>Expense Item</th>
+                                  <th>Purpose</th>
+                                  <th>Amount</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                @isset($pr->cashAdvance)
+                                  @forelse($pr->cashAdvance->cashAdvanceBudgetItems as $lq)
+                                  <tr>
+                                    <td>SD{{ $lq->code }}</td>
+                                    <td>{{ $lq->budget_item }}</td>
+                                    <td>{{ $lq->purpose }}</td>
+                                    <td class="text-end">{{ monefy($lq->budget_amt, getDocSymbol($lq)) }}</td>
+                                  </tr>
+                                  @empty
+                                  <tr><td colspan="4" class="text-center">No expense breakdown</td></tr>
+                                  @endforelse
+                                @endisset
+                              </tbody>
+                            </table>
+                            <div class="total-amt-req col-auto ms-auto pe-0 py-1">
+                              <span class="pe-4">Total Amount Requested:</span>
+                              <span id="prf-total-amt">{{ monefy($pr->cashAdvance?->budget_amt, getDocSymbol($pr->cashAdvance)) }}</span>
+                            </div>
+                          </div>
+                        </td>
+                        @break
+                      @case('pca')
+                        <td class="col-3"><label class="form-label mb-0">Project Cash Advance Breakdown:</label>
+                        </td>
+                        <td class="col">
+                          <div class="row px-3">
+                            <table id="tbl-exp-breakdown" class="w-100">
+                              <thead>
+                                <tr>
+                                  <th>SD ID</th>
+                                  <th>Expense Item</th>
+                                  <th>Purpose</th>
+                                  <th>Amount</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                @if($pr->projectCashAdvance)
+                                @forelse($pr->projectCashAdvance->liquidations as $lq)
+                                <tr>
+                                  <td>SD{{ $lq->code }}</td>
+                                  <td>{{ $lq->budget_item }}</td>
+                                  <td>{{ $lq->purpose }}</td>
+                                  <td class="text-end">{{ monefy($lq->budget_amt, getDocSymbol($lq)) }}</td>
+                                </tr>
+                                @empty
+                                <tr><td colspan="4" class="text-center">No expense breakdown</td></tr>
+                                @endforelse
+                                @else
+                                <tr><td colspan="4" class="text-center">Missing related Project Cash Advance</td></tr>
+                                @endif
+                              </tbody>
+                            </table>
+                            <div class="total-amt-req col-auto ms-auto pe-0 py-1">
+                              <span class="pe-4">Total Amount Requested:</span>
+                              <span id="prf-total-amt">{{ monefy($pr->projectCashAdvance?->budget_amt, getDocSymbol($pr->projectCashAdvance)) }}</span>
+                            </div>
+                          </div>
+                        </td>
+                        @break
+                      @default
+                        <td class="col-3"><label class="form-label mb-0">Expense Description and Breakdown:
+                          (as applicable)</label>
+                        </td>
+                        <td class="col">
+                          <div class="row px-3">
+                            <table id="tbl-exp-breakdown" class="w-100">
+                              <thead>
+                                <tr>
+                                  <th>SD ID</th>
+                                  <th>Expense Item</th>
+                                  <th>Purpose</th>
+                                  <th>Amount</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                @forelse($pr->paymentRequestItems as $pri)
+                                <tr>
+                                  <td>SD{{ $pri->code }}</td>
+                                  <td>{{ $pri->name }}</td>
+                                  <td>{{ $pri->purpose }}</td>
+                                  <td class="text-end">{{ monefy($pri->amt, getDocSymbol($pri)) }}</td>
+                                </tr>
+                                @empty
+                                <tr><td colspan="4" class="text-center">No expense breakdown</td></tr>
+                                @endforelse
+                              </tbody>
+                            </table>
+                            <div class="total-amt-req col-auto ms-auto pe-0 py-1">
+                              <span class="pe-4">Total Amount Requested:</span>
+                              <span id="prf-total-amt">{{ monefy($pr->total_amt, getDocSymbol($pr)) }}</span>
+                            </div>
+                          </div>
+                        </td>
+                        @break
+                    @endswitch
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">With BIR Form 2307?</label></td>
+                    <td class="col">
+                      <div class="row form-group">
+                        <div class="col-auto me-4">
+                          @if($pr->tax_code_id)
+                          <label class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" id="birform_yes" name="with_form" value="1" checked>
+                            <span class="form-check-label">Yes</span>
+                          </label>
+                          <label class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" id="birform_no" name="with_form" disabled>
+                            <span class="form-check-label">No</span>
+                          </label>
+                          @else
+                          <label class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" id="birform_yes" name="with_form" disabled>
+                            <span class="form-check-label">Yes</span>
+                          </label>
+                          <label class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" id="birform_no" name="with_form" value="1" checked>
+                            <span class="form-check-label">No</span>
+                          </label>
+                          @endif
+                        </div>
+                        @if($pr->tax_code_id)
+                        <div class="col">
+                          <div>ATC: <strong>{{ $pr->taxCode?->code }}</strong></div>
+                          <div>Tax Rate: <strong>{{ $pr->taxCode?->rate }}</strong></div>
+                        </div>
+                        @endif
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Special Instructions:</label></td>
+                    <td class="col">{{ $pr->instructions }}</td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Project/Client Name:</label></td>
+                    <td class="col">
+                      @if($pr->type == 'pca')
+                        {{ $pr->projectCashAdvance?->project?->name }}
+                      @endif
+                      @if($pr->project_id)
+                        {{ $pr->project?->name }}
+                      @endif
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          @if($pr->paymentRequestItems()->count() > 0)
+            <div class="row mt-3 pagebreak">
+              <div class="col-3">
+              </div>
+              <div class="col-6 text-center">
+                <h1 style="font-weight:800">PRF ATTACHMENTS</h1>
+              </div>
+              <div class="col-3">
+              </div>
+            </div>
+            <div class="row mt-3 mb-3">
+              <div class="col-1"></div>
+              <div class="col-10">
+              @foreach($pr->paymentRequestItems as $pri)
+                @php
+                  $attachments = $pri->attachments;
+                @endphp
+                @if(count($attachments) > 0)
+                  <h3>PRF No. {{ $pr->code }}.{{ $pri->code }}
+                    <small class="no-print">
+                      <a class="me-1 repd-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replacepd" data-uuid="{{ $attachments->first()?->uuid }}"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
+                      </a>
+                      <a class="me-1 rename-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#atmt-rename" data-url="{{ route('portal.media-files.rename', $attachments->first()?->uuid) }}" data-filename="{{ $attachments->first()?->name }}"><i class="ti ti-edit text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rename Filename"></i>
+                      </a>
+                    </small>
+                  </h3>
+                  @php
+                    $extension = pathinfo($attachments->first()->attachment, PATHINFO_EXTENSION);
+                    $isImage = isImage($extension);
+                    $isDocument = isDocument($extension);
+                  @endphp
+                  <form action="{{ route('portal.media-files.replacepd', $attachments->first()->uuid) }}" method="POST" enctype="multipart/form-data" id="replacementpd-form-{{ $attachments->first()->uuid }}" style="display:none;">
+                    @csrf
+                    <input type="file" name="replacementFile" accept=".docx, .pdf, .png, .jpg" id="file-inputpd-{{ $attachments->first()->uuid }}" style="display: none;" required>
+                    <input type="hidden" name="modelFolder" value="Outflows">
+                    <input type="hidden" name="modelClass" value="{{ class_basename($pri) }}">
+                    <input type="hidden" name="modelCode" value="{{ encrypt($pri->code) }}">
+                  </form>
+                  @if ($isImage)
+                    @php
+                      $hasImage = true;
+                    @endphp
+                    <div class="item">
+                      <a href="{{ route('portal.media-files.retrieve', $attachments->first()->uuid) }}" class="imageLink">
+                        <i class="ti ti-external-link icon me-1"></i>View {{ $attachments->first()->name }}
+                      </a>
+                      <img class="image" src="{{ route('portal.media-files.retrieveImg', $attachments->first()->uuid) }}" style="display: none;" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="{{ $attachments->first()->name }}">
+                  </div>
+                  @elseif ($isDocument)
+                    <a href="{{ route('portal.media-files.retrieve', $attachments->first()->uuid) }}">
+                      <i class="ti ti-external-link icon me-1"></i>View {{ $attachments->first()->name }}
+                    </a>
+                  @endif
+                  @if(!$loop->last)
+                  <hr class="mb-3 mt-1">
+                  @endif
+                @endif
+              @endforeach
+              </div>
+              <div class="col-1"></div>
+            </div>
+          @endif
+
+          @if($pr->mop == 'wt' && $pr->hasWtFile())
+            <div class="row mt-3">
+              <div class="col-3">
+              </div>
+              <div class="col-6 text-center">
+                <h1 style="font-weight:800">BANK/WIRE TRANSFER DOCUMENT</h1>
+              </div>
+              <div class="col-3">
+              </div>
+            </div>
+            <div class="row mb-3">
+              <div class="col-1"></div>
+              <div class="col-10">
+                <img src="{{ route('portal.media-files.retrieve', $pr->wt_uuid) }}">
+              </div>
+              <div class="col-1"></div>
+            </div>
+          @endif
+
+          @if($pr->type == 'ca' && $pr->cashAdvance)
+            <div class="row mb-3">
+              <div class="col-1"></div>
+              <div class="col-10">
+                @if($pr->cashAdvance->status != 'liquidated')
+                @else
+                <div class="card-table table-responsive">
+                  <table class="table table-bordered table-vcenter" style="border-color:black;">
+                    <tbody>
+                      <tr>
+                        <td colspan="3" class="col-12 trhead" style="background-color: #e0dcdc;"><i>If Cash Advance, Liquidation Report must be submitted to Accounting for validation.</i></td>
+                      </tr>
+                      <tr>
+                        <td class="col-3 trline ps-2">Liquidated Amount:</td>
+                        <td class="col-3 p-1">
+                          <div class="input-icon">
+                            {{ monefy($pr->cashAdvance?->actual_amt, getDocSymbol($pr->cashAdvance)) }}
+                          </div>
+                        </td>
+                        <td class="col-3 trline">
+                          Liquidation Date: <br>{{ date('M d, Y', strtotime($pr->cashAdvance?->validated_date)) }}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td class="col-3 trline ps-2">Validated by:</td>
+                        <td class="col-3 p-1">
+                          {{ $pr->cashAdvance?->validated_by }}
+                        </td>
+                        <td class="col-3 trline m-0 pb-0 pt-1">
+                          Variance (Short)/Over:<br>
+                          {{ $pr->cashAdvance?->variance_value < 0 ? '('. monefy(abs($pr->cashAdvance?->variance_value), getDocSymbol($pr->cashAdvance)).')': monefy($pr->cashAdvance?->variance_value, getDocSymbol($pr->cashAdvance)) }}
+                        </td>
+                      </tr>
+                      @if($pr->cashAdvance->variance_value < 0)
+                        <tr>
+                          <td class="col-3 trline ps-2">Cash reimbursed:</td>
+                          <td class="col-3 p-1">
+                            {{ monefy(abs($pr->cashAdvance?->variance_value), getDocSymbol($pr->cashAdvance)) }}
+                          </td>
+                          <td class="col-3 trline m-0 pb-0 pt-1">Reimbursed by:<br>{{ $pr->cashAdvance?->validated_by }}</td>
+                        </tr>
+                        @else
+                        <tr>
+                          <td class="col-3 trline ps-2">Cash returned:</td>
+                          <td class="col-3 p-1">
+                          </td>
+                          <td class="col-3 trline m-0 pb-0 pt-1">Received by:</td>
+                        </tr>
+                        @endif
+                    </tbody>
+                  </table>
+                </div>
+                @endif
+              </div>
+              <div class="col-1"></div>
+            </div>
+          @endif
+
+          {{-- vouchers --}}
+          {{-- @if($pr->hasApprovedVoucherFile())
+            @php
+              $voucherFile = $pr->relatedVoucher();
+            @endphp
+            {{$voucherFile->ff_uuid}}
+          @endif --}}
+          
+          {{-- attachments --}}
+          @if($pr->attachments()->count() > 0)
+          <div class="row mb-3">
+            <div class="col-1"></div>
+            <div class="col-10">
+              @foreach($pr->attachments as $prFile)
+                @if(isImage(pathinfo($prFile->attachment, PATHINFO_EXTENSION)))
+                  @php
+                    $hasImage = true;
+                  @endphp
+                <div class="item">
+                  <a href="{{ route('portal.media-files.retrieve', $prFile->uuid) }}" class="imageLink">
+                    <i class="ti ti-external-link icon me-1"></i>View {{ $prFile->name }}
+                  </a>
+                  <img class="image" src="{{ route('portal.media-files.retrieveImg', $prFile->uuid) }}" style="display: none;" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="{{ $prFile->name }}">
+              </div>
+              @endif
+              @if(!$loop->last)
+                <br class="mb-3 mt-1">
+              @endif
+              @endforeach
+            </div>
+            <div class="col-1"></div>
+          </div>
+          @endif
+
+          <!--DOCUMENT STAMP COMPONENT -->
+          @if($pr->approvers)
+            @include('_partials.displays.document-stamp', [
+              'entity' => $pr
+            ])
+          @endif
+
+          @include('_partials.signatories.show-page', ['entry' => $pr])
+        </div>
+      </div>

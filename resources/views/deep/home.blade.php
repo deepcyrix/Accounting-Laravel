@@ -1,4 +1,4 @@
-@extends('_layouts.portal-header')
+@extends('_layouts.deep-header')
 
 @section('title', 'Dashboard')
 

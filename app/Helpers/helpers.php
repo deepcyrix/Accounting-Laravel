@@ -61,7 +61,7 @@ function getUserAvatar()
  */
 function userside()
 {
-    return auser()->type == 'deepend' ? 'portal' : 'portal'; // Old Code revamp needed but careful this method is used in most files.
+    return auser()->type == 'deepend' ? 'deep' : 'portal';
 }
 
 /**

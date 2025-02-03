@@ -1,0 +1,366 @@
+@extends('_layouts.deep')
+
+@section('title', 'Cash Advance Details')
+
+@section('vendor-styles')
+@endsection
+
+@section('page-styles')
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+@endsection
+
+@section('content')
+<div class="container-fluid px-4">
+  <div class="row">
+    <div class="col-md-12 col-lg-9 mb-3">
+      <!-- statuses -->
+      <div class="row">
+        <div class="col-12 text-center px-2">
+          @include('_partials.displays.activity-steps', ['steps' => $steps, 'model' => $advanceEntry])
+        </div>
+      </div>
+      <!-- /statuses -->
+      <div id="outflows-doc" class="doc-preview card border-0 mb-3">
+        <div id="form-printable" class="card-body">
+          @include('_partials.displays.org-info', ['organization' => $organization])
+
+          <section id="doc-title">
+            <h1 class="text-center">CASH ADVANCE FORM</h1>
+            <div id="doc-id" class="text-center mb-3">
+              <strong>CALF No. <u>{{ $advanceEntry->code }}</u></strong>
+            </div>
+          </section>
+
+          <section id="calf-body" class="outflow-body px-5 mb-3">
+            <div class="card-table table-responsive px-2">
+              <table id="tbl-info" class="table table-vcenter w-100">
+                <tbody>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Requested By:</label></td>
+                    <td class="col">{{ $advanceEntry->requestor }}</td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Request Date:</label></td>
+                    <td class="col">{{ date('M d, Y', strtotime($advanceEntry->request_date)) }}</td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Purpose of Request:</label></td>
+                    <td class="col">{{ $advanceEntry->purpose }}</td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Budget Amount:</label></td>
+                    <td class="col">{{ monefy($advanceEntry->budget_amt) }}</td>
+                  </tr>
+                  @if($advanceEntry->actual_amt > 0)
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Actual Amount:</label></td>
+                    <td class="col">{{ monefy($advanceEntry->actual_amt) }}</td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">(Over)/Under:</label></td>
+                    <td class="col">
+                      @if($advanceEntry->variance_value < 0)
+                        <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($advanceEntry->variance_value)) }}) For Reimbursement</span>
+                      @elseif($advanceEntry->variance_value > 0)
+                        <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($advanceEntry->variance_value)) }}) For Return</span>
+                      @else
+                        -
+                      @endif
+                    </td>
+                  </tr>
+                  @endif
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          @if($advanceEntry->liquidations()->count() > 0 && $advanceEntry->status != 'liquidated')
+          <section id="doc-title">
+            <h1 class="text-center">BUDGET BREAKDOWN</h1>
+          </section>
+
+          <section id="prf-body" class="outflow-body px-5">
+            <div class="card-table table-responsive px-2">
+              <table class="table-bordered table-vcenter w-100">
+                <thead>
+                  <tr>
+                    <th class="p-2">ID</th>
+                    <th class="p-2">Budget Item</th>
+                    <th class="p-2 text-center">Budget Amount</th>
+                    <th class="p-2 ">Purpose</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @forelse($advanceEntry->liquidations as $lq)
+                  <tr>
+                    <td class="p-2">SD{{ $lq->code }}</td>
+                    <td class="p-2">{{ $lq->budget_item }}</td>
+                    <td class="p-2 text-center">{{ monefy($lq->budget_amt) }}</td>
+                    <td class="p-2">{{ $lq->purpose }}</td>
+                  </tr>
+                  @empty
+                  <tr><td colspan="4" class="text-center">No budget breakdown</td></tr>
+                  @endforelse
+                </tbody>
+              </table>
+            </div>
+          </section>
+          @endif
+
+          <section class="outflow-body px-5 mt-3">
+            @if($advanceEntry->actual_amt > 0)
+              <div id="liquidation-form">
+                <div class="row mt-3">
+                  <div class="col-3">
+                  </div>
+                  <div class="col-6 text-center">
+                    <h1 style="font-weight:800">LIQUIDATION BREAKDOWN</h1>
+                  </div>
+                  <div class="col-3">
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="col-1"></div>
+                  <div class="col-10">
+                    <div class="card-table table-responsive">
+                      <table class="table table-bordered table-vcenter" style="border-color:black;">
+                        <tbody>
+
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="col-1"></div>
+                </div>
+                <div class="row mb-3">
+                  <div class="col-1"></div>
+                  <div class="col-10">
+                    <div class="card-table table-responsive">
+                      <ol>
+                        @foreach($advanceEntry->liquidations as $lq)
+                        <li>
+                          <strong>Budget Item:</strong> {{ $lq->budget_item }}<br>
+                          <strong>Purpose:</strong> {{ $lq->purpose }}<br>
+                          <strong>Supplier:</strong> {{ $lq->supplier }}<br>
+                          <strong>Date:</strong> {{ date('d-m-Y', strtotime($lq->date)) }}<br>
+                          <strong>Budget Amount:</strong> {{ monefy($lq->budget_amt) }}<br>
+                          <strong>Actual Amount:</strong> {{ monefy($lq->actual_amt) }}<br>
+                          <strong>(Over)/Under Budget:</strong>
+                          @if($lq->variance_value < 0)
+                            <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($lq->variance_value)) }})</span>
+                          @elseif($lq->variance_value > 0)
+                            <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($lq->variance_value)) }})</span>
+                          @else
+                            -
+                          @endif
+                          <br>
+                          <strong>Ref No:</strong> {{ $lq->ref_no }}<br>
+                          <strong>SD ID:</strong> SD{{ $lq->code }}<br>
+                        </li>
+                        @endforeach
+                      </ol>
+                    </div>
+                  </div>
+                  <div class="col-1"></div>
+                </div>
+                @if($advanceEntry->reimbursement || $advanceEntry->cashReturn)
+                <div class="row mt-3 pagebreak">
+                  <div class="col-3">
+                  </div>
+                  <div class="col-6 text-center">
+                    <h1 style="font-weight:800">CALF VALIDATION</h1>
+                  </div>
+                  <div class="col-3">
+                  </div>
+                </div>
+                <div class="row mt-3 mb-3">
+                  <div class="col-1"></div>
+                  <div class="col-10">
+                    <dl class="row mt-2">
+                      @if($advanceEntry->variance_value < 0)
+                        <dt class="col-sm-4 trline">Cash Reimbursed</dt>
+                        <dd class="col-sm-8">{{ monefy($advanceEntry->reimbursement->cash_reimbursed) }}</dd>
+                        <dt class="col-sm-4 trline">Reimbursed By</dt>
+                        <dd class="col-sm-8">{{ $advanceEntry->reimbursement->reimbursed_by }}</dd>
+                        <dt class="col-sm-4 trline">Reimbursed Date</dt>
+                        <dd class="col-sm-8">{{ date('M d, Y', strtotime($advanceEntry->reimbursement->reimbursed_date)) }}</dd>
+                        <dt class="col-sm-4 trline">Variance</dt>
+                        <dd class="col-sm-8">{{ monefy(abs($advanceEntry->reimbursement->variance_value)) }}</dd>
+                      @else
+                        <dt class="col-sm-4 trline">Cash Returned</dt>
+                        <dd class="col-sm-8">{{ monefy($advanceEntry->cashReturn->cash_returned) }}</dd>
+                        <dt class="col-sm-4 trline">Received By</dt>
+                        <dd class="col-sm-8">{{ $advanceEntry->cashReturn->received_by }}</dd>
+                        <dt class="col-sm-4 trline">Cash Returned Date</dt>
+                        <dd class="col-sm-8">{{ date('M d, Y', strtotime($advanceEntry->cashReturn->returned_date)) }}</dd>
+                        <dt class="col-sm-4 trline">Variance</dt>
+                        <dd class="col-sm-8">{{ monefy(abs($advanceEntry->cashReturn->variance_value)) }}</dd>
+                      @endif
+                    </dl>
+                  </div>
+                  <div class="col-1"></div>
+                </div>
+                @endif
+                <div class="row mt-3 pagebreak">
+                  <div class="col-3">
+                  </div>
+                  <div class="col-6 text-center">
+                    <h1 style="font-weight:800">LIQUIDATION ATTACHMENTS</h1>
+                  </div>
+                  <div class="col-3">
+                  </div>
+                </div>
+                <div class="row mt-3 mb-3">
+                  <div class="col-1"></div>
+                  <div class="col-10">
+                  @foreach($advanceEntry->liquidations as $lq)
+                    @if(!is_null($lq->attachments()->count() > 0))
+                      <h3>{{ $advanceEntry->code }}.{{ $advanceEntry->liquidations()->count() > 0? 'LQ'.$advanceEntry->code:'' }}.SD{{ $lq->code }}</h3>
+
+                      @foreach($lq->attachments as $atmt)
+                        @php
+                          $extension = pathinfo($atmt->name, PATHINFO_EXTENSION);
+                          $isImage = in_array($extension, ['jpeg', 'jpg', 'png', 'gif']);
+                          $isDocument = in_array($extension, ['pdf', 'doc', 'docx']);
+                        @endphp
+                        @if ($isImage)
+                          <img src="{{ route('deep.media-files.retrieveImg', $atmt->uuid) }}">
+                        @elseif ($isDocument)
+                          <a href="{{ route('deep.media-files.retrieve', $atmt->uuid) }}"><i class="ti ti-external-link icon me-1"></i>View {{$atmt->name}}</a>
+                        @endif
+                      @endforeach
+                    @endif
+                    @if(!$loop->last)
+                    <hr class="mb-3 mt-1">
+                    @endif
+                  @endforeach
+                  </div>
+                  <div class="col-1"></div>
+                </div>
+              </div>
+            @endif
+          </section>
+          @include('_partials.signatories.show-page', ['entry' => $advanceEntry])
+        </div>
+      </div>
+    </div>
+    <div class="col-md-12 col-lg-3">
+      <div class="col-md-6 col-lg-12">
+        @if($advanceEntry->status == 'draft')
+          @include('_particles.outflows-cta.ca-draft', ['side' => 'deep'])
+        @endif
+
+        @if($advanceEntry->status == 'liquidated')
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <label class="form-label">For CALF Closing Requirements</label>
+              @include('_partials.displays.span-check', ['log' => 'Payment Request exists'])
+              @if($advanceEntry->reimbursement || $advanceEntry->cashReturn)
+                @include('_partials.displays.span-check', ['log' => 'Cash Return/Reimbursement exists'])
+              @else
+                @include('_partials.displays.span-x', ['log' => 'Cash Return/Reimbursement does not exist'])
+              @endif
+            </div>
+          </div>
+        @endif
+
+        @if($advanceEntry->status == 'liquidated' && $advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed' && $advanceEntry->liquidations->whereNotNull('actual_amt')->count() > 0)
+          @if($advanceEntry->reimbursement || $advanceEntry->cashReturn)
+            @include('_partials.forms.approve-entry', [
+              'url' => route('deep.cash-advances.approve', $cipher)
+            ])
+          @endif
+        @else
+          @if($advanceEntry->status == 'uploaded')
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <label class="form-label">For Liquidation Requirements</label>
+                @if($advanceEntry->paymentRequest)
+                  @include('_partials.displays.span-check', ['log' => 'Payment Request exists'])
+                  @if($advanceEntry->paymentRequest->status != 'Closed')
+                    @include('_partials.displays.span-x', ['log' => 'Payment Request is not yet closed'])
+                    @include('_particles.outflows-cta.ca-switcher', ['ca' => $advanceEntry])
+                  @else
+                    @include('_partials.displays.span-check', ['log' => 'Payment Request is closed'])
+                    @include('_particles.outflows-cta.ca-switcher', ['ca' => $advanceEntry])
+                  @endif
+                @else
+                  @include('_partials.displays.span-x', ['log' => 'Payment Request does not exist'])
+                @endif
+              </div>
+            </div>
+          @endif
+        @endif
+
+        @if($advanceEntry->payment_request_id)
+          @include('_particles.related-prf', [
+            'side' => 'deep',
+            'pr' => $advanceEntry->paymentRequest
+          ])
+        @else
+          @if($advanceEntry->status == 'uploaded')
+            @include('_partials.forms.prf-create', [
+              'side' => 'deep',
+              'entry' => $advanceEntry,
+              'model_type' => encrypt("CashAdvance")
+            ])
+          @endif
+        @endif
+
+        @if($advanceEntry->status == 'submitted')
+          @include('_partials.forms.file-upload', [
+            'url' => route('deep.cash-advances.upload', $cipher),
+            'entity' => 'Cash Advance'
+          ])
+        @endif
+
+        @if($advanceEntry->status == 'liquidated')
+          @include('_partials.forms.cash-end', ['ca' => $advanceEntry, 'type' => 'ca', 'side' => 'deep'])
+        @endif
+
+        @if($advanceEntry->status == 'uploaded')
+          @if($advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed')
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="d-grid gap-2">
+                <a id="attach-liquidation-link" href="{{ route('deep.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $advanceEntry->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
+                </a>
+              </div>
+            </div>
+          </div>
+          @endif
+        @endif
+
+        @include('_partials.multiple-uploads', [
+          'folder' => 'Outflows',
+          'model' => $advanceEntry
+        ])
+
+        @if($advanceEntry->status != 'draft')
+          @include('_particles.print-doc')
+        @endif
+
+        @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Cash Advance'])
+      </div>
+    </div>
+  </div>
+</div>
+@endsection
+
+@section('vendor-scripts')
+@endsection
+
+@section('page-scripts')
+  @include('_partials.validation-js')
+  <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+  <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
+  @include('_partials.validation-js')
+  <script>
+    $('#form-submit-btn').click(function() {
+      document.getElementById('entityUploadForm').dispatchEvent(new Event('submit'));
+    });
+  </script>
+@endsection

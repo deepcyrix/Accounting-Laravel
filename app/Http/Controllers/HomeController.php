@@ -15,7 +15,14 @@ class HomeController extends Controller
     {
         $user = auth()->user();
 
-        return view('portal.home');
+        return view('deep.home');
+    }
+
+    public function access()
+    {
+        $platforms = Platform::all();
+
+        return view('deep.access-apps', compact('platforms'));
     }
 
     public function refreshPermissions()

@@ -7,7 +7,7 @@ use App\Http\Controllers\Funding\FundTransactionController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix' => 'portal/funds',
-    'middleware' => ['auth', 'verified', 'comingsoon'],
+    'middleware' => ['type:clientend', 'auth', 'verified', 'comingsoon'],
     'as' => 'portal.',
 ], function () {
     Route::post('custodians/batch-delete', [CustodianController::class, 'batchDelete'])->name('custodians.batchDelete');

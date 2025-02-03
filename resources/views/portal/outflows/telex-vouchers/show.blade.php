@@ -1,0 +1,154 @@
+@extends('_layouts.portal')
+
+@section('title', 'Telex Voucher Details')
+
+@section('vendor-styles')
+@endsection
+
+@section('page-styles')
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<style>
+  .alert-container .alert{
+    width: 100%;
+  }
+</style>
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
+<style>
+  table td {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  table td textarea {
+    height: 100%;
+    width: 100%;
+    border: none;
+  }
+  table td input {
+    height: 100%;
+    width: 100%;
+    border: none;
+  }
+  .table-hover>tbody>tr:hover>*{
+    --tblr-table-accent-bg: none;
+  }
+
+</style>
+@endsection
+
+@section('content')
+
+  <div class="container-fluid px-4">
+    <div class="row">
+      <div class="col-lg-9 mb-3">
+        <!-- statuses -->
+        <div class="row m-0 p-0">
+          <div class="col-12 text-center">
+            @include('_partials.displays.activity-steps', ['steps' => $steps, 'model' => $voucher])
+          </div>
+        </div>
+        <!-- /statuses -->
+        @include('portal.outflows.telex-vouchers.document')
+      </div>
+
+      <div class="col-lg-3">
+        <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
+          @include('_partials.error-alert')
+          @include('_partials.warning-alert')
+          @include('_partials.danger-alert')
+          @include('_partials.info-alert')
+        </div>
+        @if($voucher->status == 'draft')
+          @include('_particles.outflows-cta.pr-draft',[
+            'entry' => $voucher,
+            'edit_url' => route('portal.telex-vouchers.edit',$cipher),
+            'submit_url'=> route('portal.telex-vouchers.submit',$cipher)
+          ])
+        @endif
+
+        @if($voucher->status == 'submitted')
+          @can('approver telex-vouchers')
+            @include('_partials.forms.file-upload', [
+              // 'url' => (! $voucher->hasFormFile()) ? route(userside(). '.telex-vouchers.upload', $cipher) : null,
+              'entity' => 'Telex Voucher',
+              'approveUrl' => route(userSide().'.telex-vouchers.approve', $cipher),
+            ])
+          @endcan
+          @cannot('approver telex-vouchers')
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="fs-3 text-primary">
+                  Please wait for this document to be approved.
+                </div>
+              </div>
+            </div>
+          @endcannot
+        @endif
+
+        @if ($voucher->paymentRequests->count() > 0)
+          @if($voucher->paymentRequest?->type == 'ca')
+            @include('_particles.related-ca', [
+              'side' => 'portal',
+              'ca' => $voucher->paymentRequest?->cashAdvance
+            ])
+          @endif
+
+          @if($voucher->paymentRequest?->type == 'pca')
+            @include('_particles.related-pca', [
+              'side' => 'portal',
+              'ca' => $voucher->paymentRequest?->projectCashAdvance
+            ])
+          @endif
+          @include('_particles.related-prf', [
+            'side' => 'portal',
+            'prs' => $voucher->paymentRequests
+          ])
+        @else
+          @if($voucher->status == 'uploaded' || $voucher->status == 'approved')
+            @include('_partials.forms.prf-attach', [
+              'side' => 'portal',
+              'entry' => $voucher,
+              'mop' => 'Telex Voucher',
+              'model_type' => encrypt("TelexVoucher"),
+              'paymentRequests' => $paymentRequests,
+            ])
+          @endif
+        @endif
+
+        @if($voucher->status == 'uploaded' && $voucher->paymentRequests->count() > 0)
+            @include('_partials.forms.approve-entry', [
+              'url' => route('portal.telex-vouchers.close', $cipher)
+            ])
+        @endif
+
+        @include('_partials.multiple-uploads', [
+          'folder' => 'Outflows',
+          'model' => $voucher
+        ])
+
+        @can('print telex-vouchers')
+          @include('_particles.print-doc', ['routePrefix' => 'telex-vouchers', 'cipher' => $cipher])
+        @endcan
+        @include('_partials.displays.activity-log', [
+          'activities' => $activities, 'entity' => 'Telex Voucher'
+        ])
+      </div>
+    </div>
+  </div>
+@endsection
+
+@section('vendor-scripts')
+@endsection
+
+@section('page-scripts')
+<script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+<script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
+@include('_partials.validation-js')
+<script>
+  $('#form-submit-btn').click(function() {
+    document.getElementById('entityUploadForm').dispatchEvent(new Event('submit'));
+  });
+</script>
+@endsection

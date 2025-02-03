@@ -1,10 +1,17 @@
-<aside class="navbar navbar-vertical navbar-expand-lg d-none d-lg-flex d-print-none navbar-dark">
+<aside class="navbar navbar-vertical navbar-expand-lg navbar-transparent">
   <div class="container-fluid">
-    <h1 class="navbar-brand navbar-brand-autodark">
+
+    {{-- Sidebar header starts --}}
+    <div id="sidebar-header" class="d-flex align-items-center">
       <a href="/" class="navbar-brand navbar-brand-autodark">
         <img src="{{ asset('doi/assets/branding/maxima.png') }}" width="110" height="32" alt="{{ env('APP_NAME') }}" class="navbar-brand-image">
       </a>
-    </h1>
+      <a id="btn-closeSidebar" class="ms-auto">
+        <i class="ti ti-chevrons-left"></i>
+      </a>
+    </div>
+    {{-- Sidebar header ends --}}
+
     <div class="navbar-collapse" id="navbar-menu">
       <ul class="navbar-nav pt-lg-3">
         @if(!empty($menuData[1]) && isset($menuData[1]))
@@ -13,7 +20,7 @@
               @case('navheader')
                 @if(isset($menu->permission))
                   @can($menu->permission)
-                    <h5 class="ms-3 mt-2 text-secondary">
+                    <h5 class="ms-3 mt-2">
                       {{ strtoupper($menu->navheader) }}
                     </h5>
                   @endcan
@@ -24,7 +31,7 @@
                     </h5>
                   @endcanany
                 @else
-                  <h5 class="ms-3 mt-2 text-secondary">{{ strtoupper($menu->navheader) }}</h5>
+                  <h5 class="ms-3 mt-2">{{ strtoupper($menu->navheader) }}</h5>
                 @endif
                 @break
 
@@ -72,3 +79,5 @@
     </div>
   </div>
 </aside>
+
+

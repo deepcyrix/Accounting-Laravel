@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::group([
     'prefix' => 'portal',
-    'middleware' => ['auth', 'verified'],
+    'middleware' => ['type:clientend', 'auth', 'verified'],
     'as' => 'portal.',
 ], function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');

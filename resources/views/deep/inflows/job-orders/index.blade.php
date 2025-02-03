@@ -1,0 +1,99 @@
+@extends('_layouts.deep')
+
+@section('title', 'Job Orders')
+
+@section('vendor-styles')
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+@endsection
+
+@section('page-styles')
+  @include('_partials.tables.styles.header-dark')
+@endsection
+
+@section('header-actions')
+  <div class="col-auto ms-auto">
+    <div class="btn-list">
+      @include('_partials.forms.search')
+      @can('create salesorders')
+      <a href="{{ route(userside(). '.job-orders.create') }}" id="create-btn" class="btn btn-primary store-record">
+        <i class="ti ti-plus icon"></i>
+        New
+      </a>
+      @endcan
+      @canany(['batch-delete salesorders','export salesorders'])
+      @include('_partials.drop-actions', ['xlxs' => '#entity-export'])
+      @endcanany
+      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
+      </a>
+      @canany(['delete salesorders','restore salesorders','permanent-delete salesorders'])
+      <a id="archive-btn" href="{{ route(userside(). '.job-orders.archives') }}" id="archive-btn" class="btn btn-outline-primary">
+        <i class="ti ti-archive icon mx-0"></i>
+      </a>
+      @endcanany
+    </div>
+  </div>
+@endsection
+
+@section('content')
+<div class="container-fluid">
+  @widget('job_orders')
+  <div id="tag_container">
+    @include('deep.inflows.job-orders.table')
+  </div>
+</div>
+@endsection
+
+@section('modals')
+@include('_partials.modals.batch-delete', ['url' => route(userside(). '.job-orders.batchDelete')])
+@include('_partials.modals.delete', ['entity' => 'Job Order'])
+@include('_partials.modals.export', ['url' => route(userside(). '.job-orders.export')])
+@endsection
+
+@section('offcanvas')
+<div class="offcanvas offcanvas-end" tabindex="-1" id="filtercanvas" aria-labelledby="offcanvasEndLabel">
+  <div class="offcanvas-header">
+      <h2 class="offcanvas-title" id="offcanvasEndLabel">Filter</h2>
+      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    @include('components.side-filter', ['route' => route(userside(). '.job-orders.index'), 'listedStatus' => $listedStatus])
+  </div>
+</div>
+@endsection
+
+@section('vendor-scripts')
+<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+@endsection
+
+@section('page-scripts')
+@include('_partials.validation-js')
+@include('_partials.checkbox-js')
+@include('_partials.tables.ajax-table-js')
+@include('_partials.forms.search-js')
+@include('_partials.modals.batch-delete-js')
+@include('_partials.modals.delete-js')
+@include('_partials.calendar-js')
+<script type="text/javascript">
+  $(".platformselect").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select Platforms..",
+    dropdownParent: $('#add-org')
+  });
+  $("#org-status").select2({
+    placeholder: "Select Status",
+    dropdownAutoWidth: true,
+    allowClear: true,
+    width: '100%',
+    dropdownParent: $('#add-org')
+  });
+  $("#org-type").select2({
+    placeholder: "Select Type",
+    dropdownAutoWidth: true,
+    allowClear: true,
+    width: '100%',
+    dropdownParent: $('#add-org')
+  });
+</script>
+@endsection

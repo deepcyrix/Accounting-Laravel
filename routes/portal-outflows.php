@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::group([
     'prefix' => 'portal/outflows',
-    'middleware' => ['auth', 'verified'],
+    'middleware' => ['type:clientend', 'auth', 'verified'],
     'as' => 'portal.',
 ], function () {
     Route::controller(BudgetAllocationController::class)

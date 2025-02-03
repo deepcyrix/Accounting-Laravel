@@ -1,0 +1,113 @@
+<div class="card">
+  <div class="table-responsive">
+    <table class="table card-table table-vcenter text-nowrap datatable">
+      <thead>
+        <tr>
+          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
+          <th class="dtheader">@sortablelink('code','ARID')</th>
+          <th class="dtheader">@sortablelink('received_from','Received From')</th>
+          <th class="dtheader">@sortablelink('bank_id','Bank')</th>
+          <th class="dtheader">@sortablelink('receiver')</th>
+          <th class="dtheader">@sortablelink('amount')</th>
+          <th class="dtheader">@sortablelink('reference')</th>
+          <th class="dtheader">@sortablelink('purpose')</th>
+          <th class="dtheader">@sortablelink('received_date','Received Date')</th>
+          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="entitybody">
+        @forelse ($receipts as $item)
+        <tr>
+          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
+          </td>
+          <td class="text-primary">
+            <a class="show-record" href="{{ route('deep.acknowledgement-receipts.show', encrypt($item->code)) }}">{{ $item->code }}</a>
+          </td>
+          <td style="max-width: 300px;">
+            {{ substr($item->received_from, 0, 20).'...' }}
+          </td>
+          <td>
+            <!--Bank Column here -->
+            {{ isset($item->bank) ? $item->bank->name : '' }}
+          </td>
+          <td style="max-width: 300px;">
+            {{ substr($item->receiver, 0, 20).'...' }}
+          </td>
+          <td class="text-end">
+            {{ monefy($item->amount) }}
+          </td>
+          <td class="text-end">
+            {{ $item->reference }}
+          </td>
+          <td style="max-width: 300px;">
+            {{ substr($item->purpose, 0, 20).'...' }}
+          </td>
+          <td>
+            {{ date('M d, Y', strtotime($item->received_date)) }}
+          </td>
+          <td class="text-center">{{ date('M j, Y h:i A', strtotime($item->created_at)) }}</td>
+          <td class="text-center">
+            @if(!$item->deleted_at)
+            <!-- Start of Index Actions -->
+            <span class="text-nowrap">
+              @can('update acknowledgment-receipts')
+              <a class="me-1 update-record" data-id="{{ $item->id }}" href="{{route('deep.acknowledgement-receipts.edit',encrypt($item->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit text-decoration-none"></i>
+              </a>
+              @endcan
+              @can('delete acknowledgment-receipts')
+              <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.acknowledgement-receipts.destroy', $item->id) }}"><i class="ti ti-trash text-decoration-none"></i>
+              </a>
+              @endcan
+            </span>
+            @can('view acknowledgment-receipts')
+            <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+              <i class="ti ti-dots-vertical text-decoration-none"></i>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li>
+                <a class="dropdown-item" href=" {{ route('deep.acknowledgement-receipts.show', encrypt($item->code)) }}">
+                  <i class="ti ti-eye me-1"></i>View Details
+                </a>
+              </li>
+            </ul>
+            @endcan
+            <!-- End of Index Actions -->
+            @else
+              <!--Start of Archive Actions -->
+              <span class="text-nowrap">
+                @can('permanent-delete acknowledgment-receipts')
+                <a class="me-1 delete-record" href="javascript:void(0);"
+                  data-url="{{ route('deep.acknowledgement-receipts.forceDelete', $item->id) }}"
+                  data-bs-toggle="modal" data-bs-target="#entity-delete"
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
+                  <i class="ti ti-trash text-decoration-none icon"></i>
+                </a>
+                @endcan
+                @can('restore acknowledgment-receipts')
+                <a class="me-1 restore-record" href="javascript:void(0);"
+                  data-url="{{ route('deep.acknowledgement-receipts.restore', $item->id) }}"
+                  data-bs-toggle="modal" data-bs-target="#entity-restore"
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
+                  <i class="ti ti-repeat icon"></i>
+                </a>
+                @endcan
+              </span>
+              <!--End of Archive Actions -->
+            @endif
+          </td>
+        </tr>
+        @empty
+        <tr>
+          <td colspan="13" class="text-center">
+            @include('_partials.empty-with-add')
+          </td>
+        </tr>
+        @endforelse
+      </tbody>
+    </table>
+    </div>
+    <div class="px-3">
+      {!! $receipts->render() !!}
+    </div>
+</div>

@@ -1,0 +1,177 @@
+@extends('_layouts.portal')
+
+@section('title', 'New Sales Order')
+
+@section('vendor-styles')
+<link rel="stylesheet" href="{{ asset('doi/css/styles/interface/plugins/sweetalert2.min.css')}}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+@endsection
+
+@section('page-styles')
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
+
+<style>
+  .alert-container .alert{
+    width: 100%;
+  }
+</style>
+
+@include('_partials.solarform-style')
+
+@endsection
+
+@section('content')
+  <div class="container-fluid px-4">
+    <div class="row">
+      <div class="col-lg-9 mb-3">
+        <div class="row">
+          <div class="card card-lg">
+            <form id="so-form" class="needs-validation" novalidate action="{{ route(userside(). '.sales-orders.store') }}" method="POST" enctype="multipart/form-data">
+              @csrf
+              <div class="card-body p-3">
+                @include('_partials.displays.org-info', ['organization' => $organization])
+                <section id="doc-title">
+                  <h1 class="text-center">SALES ORDER FORM</h1>
+                  <div id="doc-id" class="text-center mb-3">
+                    <strong>SO No.
+                      <span class="text-muted fs-4"><<<span> Auto <span>>></span>
+                    </strong>
+                </div>
+                </section>
+                <div class="row mb-3">
+                  <div class="col"></div>
+                  <div class="col-10">
+                    <div class="card-table">
+                      <table class="table">
+                        <tbody>
+                          <tr>
+                            <td class="col-3 trlabel no-bb ps-2" style="border:none">Project:</td>
+                            <td class="col-9 p-1 no-bb" style="border:none">
+                              <div class="position-relative">
+                                  @include('_partials.forms.fields.projects-dropdown')
+                                <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
+                                  <div class="spinner-border" role="status"></div>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-3 trlabel no-bb ps-2" style="border:none">Customer:<x-req /></td>
+                            <td class="col-9 p-1 no-bb" style="border:none">
+                              <div class="position-relative">
+                                @include('_partials.forms.fields.customers-dropdown')
+                                <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
+                                  <div class="spinner-border" role="status"></div>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-3 trlabel ps-2 no-bb" style="border:none">Date:<x-req /></td>
+                            <td class="col-9 p-1 no-bb" style="border:none">
+                              <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ old('date') ?? date('Y-m-d') }}">
+                              @error('date')
+                                <span class="invalid-feedback">
+                                  <strong>{{ $message }}</strong>
+                                </span>
+                              @enderror
+                            </td>
+                          </tr>
+                          <input type="hidden" id="so-status" name="status" value="draft">
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="col"></div>
+                </div>
+
+                <div class="row">
+                  <div class="col"></div>
+                  <div class="col-10 text-center"><h3>Particulars</h3></div>
+                  <div class="col"></div>
+                </div>
+                <div class="row">
+                  <div class="col">
+                    @livewire('order-component',['orderId' => null])
+                  </div>
+                </div>
+                @include('_partials.signatories.create-page')
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+      <div class="col-lg-3">
+        <div class="alert-container p-0 m-0" id="alert-con">
+          @include('_partials.error-alert')
+          @include('_partials.warning-alert')
+          @include('_partials.danger-alert')
+          @include('_partials.info-alert')
+        </div>
+        @include('_partials.form-group-buttons', ['hasKnockout' => false])
+      </div>
+    </div>
+  </div>
+@endsection
+
+@section('modals')
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
+  @include('_partials.modals.project-create')
+  @include('_partials.modals.customer-create-nullable')
+@endsection
+
+@section('vendor-scripts')
+  <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
+  <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
+  @include('_partials.modals.customer-project-js')
+  @include('_partials.amount-masking-js')
+@endsection
+
+@section('page-scripts')
+@include('_partials.jshelpers.strings')
+@include('_partials.validation-js')
+@include('_partials.signatories.create-page-js', [
+  'module' => 'sales-orders'
+])
+@include('_partials.jshelpers.currency-format-js')
+<script>
+  $('#draft-btn').click(function() {
+    $('#so-status').val('draft');
+    document.getElementById('so-form').dispatchEvent(new Event('submit'));
+  });
+  $('#submit-btn').click(function() {
+    $('#so-status').val('sent');
+    document.getElementById('so-form').dispatchEvent(new Event('submit'));
+  });
+  $('#reset-btn').click(function() {
+    let alert = document.getElementById("alert-success")
+    alert.classList.remove("d-none");
+    document.getElementById("success-msg").innerHTML = 'Form Reset!' + 'Success!'
+    setTimeout(function() {
+      alert.classList.add('fade-out');
+    }, 1100);
+    document.getElementById('so-form').reset()
+  });
+</script>
+@endsection

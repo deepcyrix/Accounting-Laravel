@@ -1,0 +1,104 @@
+@extends('_layouts.portal')
+
+@section('title', 'Cash Advances')
+
+@section('vendor-styles')
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/components/table-scroll.css')}}">
+@endsection
+
+@section('page-styles')
+  @include('_partials.tables.styles.header-dark')
+<style>
+    .alert-container .alert{
+        width: 448px;
+      }
+  </style>
+  <style>
+    .table {
+        overflow: auto;
+    }
+    .table th:first-child,
+    .table th:nth-child(2),
+    .table td:first-child,
+    .table td:nth-child(2) {
+        position: sticky;
+        left: 0;
+        background-color: #fff;
+    }
+  </style>
+@endsection
+
+@section('header-actions')
+  <div class="col-auto ms-auto">
+    <div class="btn-list">
+      @include('_partials.forms.search')
+      @can('create cash-advances')
+      @include('_particles.ca-multi-new', ['side' => 'portal'])
+      @endcan
+      @canany(['batch-delete cash-advances','export cash-advances'])
+      @include('_partials.drop-actions', ['xlxs' => '#entity-export'])
+      @endcanany
+      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
+      </a>
+      @canany(['delete cash-advances','restore cash-advances','permanent-delete cash-advances'])
+      <a id="archive-btn" href="{{ route('portal.cash-advances.archives') }}" id="archive-btn" class="btn btn-outline-primary">
+        <i class="ti ti-archive icon mx-0"></i>
+      </a>
+      @endcanany
+    </div>
+  </div>
+@endsection
+
+@section('content')
+<div class="container-fluid">
+  <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+    @include('_partials.error-alert')
+    @include('_partials.warning-alert')
+    @include('_partials.danger-alert')
+    @include('_partials.info-alert')
+  </div>
+  @widget('cash_advances')
+  @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Status',      'paramName' => 'status'],
+    ['display' => 'Date Range',  'paramName' => 'daterange']
+  ], 'includesListedStatus' => true])
+  <div id="tag_container">
+    @include('portal.outflows.cash-advances.table')
+  </div>
+</div>
+@endsection
+
+@section('modals')
+@include('_partials.modals.batch-delete', ['url' => route('portal.cash-advances.batchDelete')])
+@include('_partials.modals.delete', ['entity' => 'Cash Advance'])
+@include('_partials.modals.export', ['url' => route(userside(). '.cash-advances.export')])
+@endsection
+
+@section('offcanvas')
+<div class="offcanvas offcanvas-end" tabindex="-1" id="filtercanvas" aria-labelledby="offcanvasEndLabel">
+  <div class="offcanvas-header">
+      <h2 class="offcanvas-title" id="offcanvasEndLabel">Filter</h2>
+      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    @include('components.side-filter', ['listedStatus' => $listedStatus])
+  </div>
+</div>
+@endsection
+
+@section('vendor-scripts')
+<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+@endsection
+
+@section('page-scripts')
+@include('_partials.validation-js')
+@include('_partials.checkbox-js')
+@include('_partials.tables.ajax-table-js')
+@include('_partials.forms.search-js')
+@include('_partials.modals.batch-delete-js')
+@include('_partials.modals.delete-js')
+@include('_partials.calendar-js')
+@include('_partials.copy-row-js')
+@endsection

@@ -1,0 +1,569 @@
+@extends('_layouts.deep')
+
+@section('title', 'Manage Liquidation Items')
+
+@section('vendor-styles')
+@endsection
+
+@section('page-styles')
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<style type="text/css">
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Firefox */
+  input[type=number] {
+    -moz-appearance: textfield;
+  }
+  /*input{}*/
+  input {
+    height:40px;
+    /*padding: 0;*/
+    margin-bottom: 2px;
+    /*outline: 0;*/
+    border-width: 1px;
+    border-color: gray;
+  }
+  input:focus {
+    border-color: #1ea1f1;
+    border-width: 1px;
+  }
+  /*input {height:30px;border:0;outline:0;}
+  input:focus {outline:none!important;}*/
+  textarea {
+    width: 314px;
+    height: 100px;
+  }
+  .trlabel {
+    text-align: left;
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .trstrong {
+    text-align: left;
+    font-weight: 500;
+    font-size: 15px;
+  }
+  .trline {
+    text-align: left;
+    font-weight: 500;
+    font-size: 16px;
+  }
+  .trnorm {
+    line-height: -10px;
+    font-weight: 400;
+  }
+  .trhead {
+    text-align: center;
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .cb-custom{
+    width: 18px !important;
+    height: 18px !important;
+    background-size: 18px !important;
+    border-width: 4px !important;
+    border-radius: 0px !important;
+  }
+</style>
+@endsection
+
+@section('content')
+
+  <div class="container-fluid px-4">
+    <div class="row">
+      <div class="col-lg-9 mb-3">
+        <!-- statuses -->
+        <div class="row m-0 p-0">
+          <div class="col-12 text-center">
+          </div>
+        </div>
+        <!-- /statuses -->
+        <div class="card card-lg">
+          <div class="card-body p-3" id="form-printable">
+            <div class="row">
+              <div class="col-4">
+              </div>
+              <div class="col-5"></div>
+              <div class="col-3">
+                <img id="organization_logo" src="{{ getSftpStaticFile($organization->logo) }}">
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-3">
+              </div>
+              <div class="col-6 text-center">
+                <h1 style="font-weight:800">CASH ADVANCE FORM</h1>
+              </div>
+              <div class="col-3">
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-4">
+              </div>
+              <div class="col-4">
+              </div>
+              <div class="col-4 text-right">
+                 <strong class="trlabel">CALF No. {{ $advanceEntry->code }}</strong>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <div class="col-1"></div>
+              <div class="col-10">
+                <div class="card-table table-responsive">
+                  <table class="table table-bordered table-vcenter" style="border-color:black;">
+                    <tbody>
+                      <tr>
+                        <td class="col-4 trlabel ps-2">Requested By:</td>
+                        <td class="col-8 p-1">
+                          {{ $advanceEntry->requestor }}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td class="col-4 trlabel ps-2">Request Date:</td>
+                        <td class="col-8 p-1">
+                          {{ date('M m, Y', strtotime($advanceEntry->request_date)) }}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td class="col-4 trlabel ps-2">Purpose:</td>
+                        <td class="col-8 p-1">
+                          {{ $advanceEntry->purpose }}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td class="col-4 trlabel ps-2">Budget Amount:</td>
+                        <td class="col-8 p-1">
+                          {{ monefy($advanceEntry->budget_amt) }}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="col-1"></div>
+            </div>
+
+            <hr>
+            <form id="lq-form" action="{{ route('deep.liquidations.store') }}" method="POST" enctype="multipart/form-data">
+              @csrf
+              <input type="hidden" name="ca_code" value="{{ $advanceEntry->code }}">
+              <div class="row mb-3" id="liquidation-table">
+                <div class="col-3">
+                </div>
+                <div class="col-6 text-center">
+                  <h1 style="font-weight:800">LIQUIDATION FORM</h1>
+                </div>
+                <div class="col-3">
+                </div>
+                <div class="col-1"></div>
+                <div class="col-10">
+                  <div class="card-table table-responsive">
+                    <table class="table table-bordered table-vcenter" style="border-color:black;">
+                      <tbody>
+                        <tr>
+                          <td class="col-12 lqitem-repeater m-0 pb-0 pt-1">
+                            <div data-repeater-list="lq_item_group">
+                              <div class="row mt-1 mb-1">
+                                <div class="col-4 trlabel ps-2 pt-1">Liquidation Breakdown:</div>
+                                <div class="col-8 mb-1">
+                                  <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus me-1"></i>Add Liquidation Item</button>
+                                </div>
+                              </div>
+                              <div class="row mb-1" data-repeater-item style="display:none;">
+                                <hr class="mb-1 mt-1">
+                                <div class="col-md-11 col-11">
+                                  <div class="row mb-1">
+                                    <div class="col-3">
+                                      <div class="form-floating mb-3">
+                                        <input type="text" class="form-control lq_budget_item @error('lq_budget_item') is-invalid @enderror" name="lq_budget_item"autocomplete="off">
+                                        <label for="lq_budget_item">Budget Item <x-req /></label>
+                                        @error('lq_budget_item')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                    <div class="col-6">
+                                      <div class="form-floating mb-3">
+                                        <input type="text" class="form-control lq_purpose @error('lq_purpose') is-invalid @enderror" name="lq_purpose" autocomplete="off">
+                                        <label for="lq_purpose">Purpose <x-req /></label>
+                                        @error('lq_purpose')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                    <div class="col-3">
+                                      <div class="form-floating mb-3">
+                                        <input type="date" class="form-control lq_date @error('lq_date') is-invalid @enderror" name="lq_date" value="{{ date('Y-m-d') }}" autocomplete="off">
+                                        <label for="lq_date">Date <x-req /></label>
+                                        @error('lq_date')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div class="row">
+                                    <div class="col-3">
+                                      <div class="form-floating input-icon mb-3">
+                                        <span class="input-icon-addon mt-3" style="width:10px;">
+                                            &#8369;
+                                          </span>
+                                        <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="0.00" readonly>
+                                        <label for="lq_budget_amt">Budget Amount <x-req /></label>
+                                        @error('lq_budget_amt')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                    <div class="col-3">
+                                      <div class="form-floating input-icon mb-3">
+                                        <span class="input-icon-addon mt-3" style="width:10px;">
+                                            &#8369;
+                                          </span>
+                                        <input type="number" class="form-control lq_actual_amt @error('lq_actual_amt') is-invalid @enderror" value="0.00" name="lq_actual_amt" autocomplete="off">
+                                        <label for="lq_actual_amt">Actual Amount <x-req /></label>
+                                        @error('lq_actual_amt')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                    <div class="col-3">
+                                      <div class="form-floating mb-3">
+                                        <input type="text" class="form-control lq_supplier @error('lq_supplier') is-invalid @enderror" name="lq_supplier" autocomplete="off">
+                                        <label for="lq_supplier">Supplier <x-req /></label>
+                                        @error('lq_supplier')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                    <div class="col-3">
+                                      <div class="form-floating mb-3">
+                                        <input type="text" class="form-control lq_ref @error('lq_ref') is-invalid @enderror" name="lq_ref" autocomplete="off">
+                                        <label for="lq_ref">Reference No. <x-req /></label>
+                                        @error('lq_ref')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                    <div class="col-12">
+                                      <div class="form-floating mb-3">
+                                        <input type="file" class="form-control lq_attachment @error('lq_attachment') is-invalid @enderror" name="lq_attachment" autocomplete="off">
+                                        <label for="lq_attachment">Attachment <x-req /></label>
+                                        @error('lq_attachment')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div class="col-md-1 col-1">
+                                  <button class="btn btn-icon btn-ghost-danger lq-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#lq-item-delete-modal" data-repeater-delete>
+                                    <i class="ti ti-trash text-decoration-none icon"></i>
+                                  </button>
+                                </div>
+                              </div>
+                              @foreach($advanceEntry->liquidations as $lq)
+                              <div class="row" data-repeater-item>
+                                {{-- {{ App\Models\Liquidation::find($lq->id) }} --}}
+                                <input type="hidden" name="lq_id" value="{{ $lq->id }}">
+                                <div class="col-md-11 col-11">
+                                  <div class="row mb-1">
+                                    <div class="col-3">
+                                      <div class="form-floating mb-3">
+                                        <input type="text" class="form-control lq_budget_item @error('lq_budget_item') is-invalid @enderror" name="lq_budget_item" value="{{ $lq->budget_item }}" autocomplete="off" readonly>
+                                        <label for="lq_budget_item">Budget Item <x-req /></label>
+                                        @error('lq_budget_item')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                    <div class="col-6">
+                                      <div class="form-floating mb-3">
+                                        <input type="text" class="form-control lq_purpose @error('lq_purpose') is-invalid @enderror" name="lq_purpose" value="{{ $lq->purpose }}" autocomplete="off" readonly>
+                                        <label for="lq_purpose">Purpose <x-req /></label>
+                                        @error('lq_purpose')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                    <div class="col-3">
+                                      <div class="form-floating mb-3">
+                                        <input type="date" class="form-control lq_date @error('lq_date') is-invalid @enderror" name="lq_date" value="{{ $lq->date? date('Y-m-d', strtotime($lq->date)): date('Y-m-d') }}" autocomplete="off">
+                                        <label for="lq_date">Date <x-req /></label>
+                                        @error('lq_date')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div class="row">
+                                    <div class="col-3">
+                                      <div class="form-floating input-icon mb-3">
+                                        <span class="input-icon-addon mt-3" style="width:10px;">
+                                            &#8369;
+                                          </span>
+                                        <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="{{ $lq->budget_amt }}" autocomplete="off" readonly>
+                                        <label for="lq_budget_amt">Budget Amount <x-req /></label>
+                                        @error('lq_budget_amt')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                    <div class="col-3">
+                                      <div class="form-floating input-icon mb-3">
+                                        <span class="input-icon-addon mt-3" style="width:10px;">
+                                            &#8369;
+                                          </span>
+                                        <input type="number" class="form-control lq_actual_amt @error('lq_actual_amt') is-invalid @enderror" value="{{ $lq->actual_amt ?? '0.00' }}" name="lq_actual_amt" autocomplete="off">
+                                        <label for="lq_actual_amt">Actual Amount <x-req /></label>
+                                        @error('lq_actual_amt')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                    <div class="col-3">
+                                      <div class="form-floating mb-3">
+                                        <input type="text" class="form-control lq_supplier @error('lq_supplier') is-invalid @enderror" name="lq_supplier" value="{{ $lq->supplier }}" autocomplete="off">
+                                        <label for="lq_supplier">Supplier <x-req /></label>
+                                        @error('lq_supplier')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                    <div class="col-3">
+                                      <div class="form-floating mb-3">
+                                        <input type="text" class="form-control lq_ref @error('lq_ref') is-invalid @enderror" name="lq_ref" value="{{ $lq->ref_no ?? '' }}" autocomplete="off">
+                                        <label for="lq_ref">Reference No. <x-req /></label>
+                                        @error('lq_ref')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                    <div class="col-12">
+                                      @if($lq->attachment != null)
+                                        @php
+                                          $arrFile = explode('/', $lq->attachment);
+                                        @endphp
+                                        <small class="text-muted">Existing File: {{ $arrFile[5] }}. <b>Upload below to replace file.</b></small>
+                                      @endif
+                                      <div class="form-floating mb-3">
+                                        <input type="file" class="form-control lq_attachment @error('lq_attachment') is-invalid @enderror" name="lq_attachment" autocomplete="off">
+                                        <label for="lq_attachment">Attachment <x-req /></label>
+                                        @error('lq_attachment')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div class="col-md-1 col-1">
+                                  <button class="btn btn-icon btn-ghost-danger lq-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#lq-item-delete-modal" data-repeater-delete>
+                                    <i class="ti ti-trash text-decoration-none icon"></i>
+                                  </button>
+                                </div>
+                                @if(!$loop->last)
+                                <hr class="mb-1 mt-1">
+                                @endif
+                              </div>
+                              @endforeach
+                            </div>
+                            <div class="mt-1 mb-2">
+                              <input type="hidden" name="ca_actual_amt" id="ca_actual_amt" value="{{ $advanceEntry->actual_amt ?? 0 }}">
+                              <strong>Total Actual Amount:</strong>
+                              <strong id="ca_amt_breakdown"><span class="text-success me-1">&nbsp;{{ monefy($advanceEntry->actual_amt) }}</span><i class="ti ti-checks text-success"></i></strong>
+                              <small id="ca_amt_msg"></small>
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="col-1"></div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-3">
+        <div class="card border-0 mb-3">
+          <div class="card-body row m-1">
+            <div class="col-12">
+              <div class="d-grid gap-2">
+                <button id="lq-submit" class="btn btn-primary"><i class="ti ti-send icon"></i> Submit Liquidation</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <h3>Document Activity</h3>
+        <div class="card">
+          <div class="card-body">
+            @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Cash Advance'])
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+@endsection
+
+@section('vendor-scripts')
+<script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
+@endsection
+
+@section('page-scripts')
+<script type="text/javascript">
+  if ($(".lqitem-repeater").length) {
+    $(".lqitem-repeater").repeater({
+      isFirstItemUndeletable: false,
+      show: function () {
+        $(this).find(".lq_budget_amt").val('0.00');
+        $(this).slideDown();
+      },
+      hide: function(deleteElement) {
+      Swal.fire({
+          title: "Are you sure to delete this item?",
+          text: "You will not able to revert this",
+          icon: "question",
+          showCancelButton: true,
+          confirmButtonText: "Yes, delete it!",
+          cancelButtonText: "No, revert it!",
+          reverseButtons: true,
+          }).then(function(result) {
+          if (result.value) {
+            deleteElement();
+            $(".lq_actual_amt").trigger("change");
+          } else if (result.dismiss === "cancel") {
+          }
+      });
+      }
+    });
+  }
+</script>
+<script type="text/javascript">
+  var totalActualAmt = $('#ca_actual_amt');
+  var totalText = $('#ca_amt_breakdown');
+  var repeater = $(".lqitem-repeater");
+  repeater.on("change", ".lq_actual_amt", function () {
+    var total = 0;
+    var formatter = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'PHP',
+    });
+    repeater.find(".lq_actual_amt").each(function () {
+        if (!isNaN(this.value) && this.value.length != 0) {
+          total += parseFloat(this.value);
+        }
+     });
+    totalActualAmt.val(total);
+    totalText.html('<span class="text-success me-1">' + formatter.format(total) + '</span><i class="ti ti-checks text-success"></i>');
+    compareMsg();
+  });
+</script>
+  <script type="text/javascript" defer>
+    $('#lq-reset').click(function(event) {
+      event.preventDefault();
+      Swal.fire({
+        title: "Are you sure to reset form?",
+        text: "You will lose unsaved changes..",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Yes, reset!",
+        cancelButtonText: "No, cancel!",
+        reverseButtons: true,
+        }).then(function(result) {
+        if (result.value) {
+          toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+          $("#lq-form")[0].reset();
+        } else if (result.dismiss === "cancel") {
+        }
+      });
+    });
+
+    $('#lq-submit').click(function() {
+      var totalActual = parseFloat($('#ca_actual_amt').val());
+      var totalBudget = {{ $advanceEntry->budget_amt }};
+      if(totalActual > 0){
+          Swal.fire({
+            title: "Are you sure to submit form?",
+            text: "Confirm to proceed..",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Yes, submit!",
+            cancelButtonText: "No, cancel!",
+            reverseButtons: true,
+            }).then(function(result) {
+            if (result.value) {
+              // $('#liquidation-hidden-item :input').attr('disabled', true);
+              $("#lq-form")[0].submit();
+            } else if (result.dismiss === "cancel") {
+            }
+          });
+      } else {
+        toastr.error('Budget amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
+      }
+    });
+  </script>
+  <script type="text/javascript">
+    function compareMsg(){
+      var formatter = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'PHP',
+      });
+      var totalActualAmt = $('#ca_actual_amt').val();
+      var totalBudget = {{ $advanceEntry->budget_amt }};
+      var totalmsg = $('#ca_amt_msg');
+
+      if(totalActualAmt == totalBudget){
+        totalmsg.html('<strong>Liquidation breakdown</strong> matched with <strong>total budget amount</strong>.');
+      } else {
+        if(totalActualAmt > totalBudget){
+          var xdiff1 = parseFloat(totalActualAmt) - parseFloat(totalBudget);
+          totalmsg.html('Cash to <span class="text-danger">reimburse: ' + formatter.format(Math.abs(xdiff1)) + '</span>.');
+        } else {
+          var xdiff2 = parseFloat(totalActualAmt) - parseFloat(totalBudget);
+          totalmsg.html('Cash to <span class="text-success">return: ' + formatter.format(Math.abs(xdiff2)) + '</span>.');
+        }
+      }
+    }
+  </script>
+@endsection

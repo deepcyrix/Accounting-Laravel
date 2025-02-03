@@ -27,7 +27,7 @@ class RedirectIfAuthenticated
                 switch ($type) {
                     case 'deepend':
                         // session()->flash('danger', 'Unauthorized Page! You do not have credentials to open the page');
-                        return redirect()->route('portal.home');
+                        return redirect()->route('deep.home');
                         break;
                     case 'clientend':
                         // session()->flash('danger', 'Unauthorized Page! You do not have credentials to open the page');
