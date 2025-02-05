@@ -168,23 +168,23 @@ class AddressController extends Controller
     {
         $decipher = decrypt($cipher);
         $modelClass = 'App\\Models\\'.ucfirst($model);
+        $organization = auser()->organization;
 
         if (! class_exists($modelClass)) {
             abort(404);
         }
 
-        if (request()->get('storeurl')) {
-            session()->put('addressurl', url()->previous());
-        }
-
-        $previous_url = session()->get('addressurl', url()->previous());
-
         $modelClass = $modelClass::where('code', $decipher)->first();
+        $table_name = method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable();
+        $masterlist_url = route("portal.{$table_name}.index");
+        $model_url = route("portal.{$table_name}.show", encrypt($modelClass->code));
 
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Documents'],
-            ['link' => $previous_url, 'name' => snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))],
+            ['name' => 'Master List'],
+            ['name' => $organization->name],
+            ['link' => $masterlist_url, 'name' => snakeToWords(pluralize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))],
+            ['link'=> $model_url, 'name' => $modelClass->entry],
             ['name' => 'Address Book'],
         ];
 

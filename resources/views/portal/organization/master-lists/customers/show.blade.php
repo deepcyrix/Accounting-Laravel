@@ -10,6 +10,22 @@
   .dtheader {
     background: #fff !important; color: #1ea1f1 !important; /*206bc4*/
   }
+  .dtheader-sub {
+    background: #f4f7fa !important;
+    color: var(--tblr-primary) !important;
+  }
+</style>
+<style>
+  .circle-check-marker {
+    /*background: var(--tblr-primary);*/
+    padding: 2px 3px 0px 3px;
+    border-radius: 20px;
+  }
+  .circle-check-marker  > i {
+    font-size: 1.11em;
+    color: white;
+    font-weight: 800;
+  }
 </style>
 @endsection
 
@@ -30,138 +46,234 @@
               <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
             @endif
           </div>
-          <h2 class="mt-1 mb-4">{{ $customer->entry }}'s Profile</h2>
-          <div class="row mb-3">
-            <div class="col-4">
-              <div class="mb-2">
-                <span class="me-1">TIN:</span>
-                @if ($customer?->tin)
-                  {{ $customer?->tin}}
-                @else
-                <span id="span-tin" class="badge badge-outline text-pink text-capitalize fw-normal fs-6">
-                  No TIN found
-                </span>
-                @endif
-              </div>
-              <div class="mb-2">
-                <span class="me-1">Address:</span>
-                @if ($customer->activeAddress())
-                  {!! $customer->activeAddress()->entry ?? 'No active Address Found'!!}
-                @else
-                  <span id="span-address" class="badge badge-outline text-pink text-capitalize fw-normal fs-6">
-                    No active Address Found
-                  </span>
-                @endif
-              </div>
-              <div class="mb-1">
-                <span class="me-1">Email:</span>
-                @if ($customer->email)
-                  {{ $customer->email }}
-                @else
-                  <span id="span-email" class="badge badge-outline text-pink text-capitalize fw-normal fs-6">No Email Address Found</span>
-                @endif
-              </div>
-              <div class="mb-1">
-                <span class="me-1">Contact:</span>
-                @if ($customer->email)
-                  {{ $customer->contact_num }}
-                @else
-                  <span id="span-contact" class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">No Contact Number Found</span>
-                @endif
-              </div>
-            </div>
-            <div class="col-auto ms-auto">
-            </div>
-          </div>
-          <div id="tag_container">
-            <h3>Project's Invoices</h3>
-            <div class="card">
-              <div class="table-responsive">
-                <table class="table card-table table-vcenter text-nowrap datatable">
-                  <thead>
-                    <tr>
-                      <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-                      <th class="dtheader">ID</th>
-                      <th class="dtheader">Status</th>
-                      <th class="dtheader">Project</th>
-                      <th class="dtheader">Customer</th>
-                      <th class="dtheader text-end">Total Paid</th>
-                      <th class="dtheader text-end">Total Gross</th>
-                      <th class="dtheader text-center">Created At</th>
-                    </tr>
-                  </thead>
-                  <tbody id="entitybody">
-                    @forelse ($invoices as $key => $invoice)
-                    @php
-                      $totalx = 0;
-                    @endphp
-                      <tr class="group group-start">
-                        <td colspan="14" style="background-color: rgb(217, 231, 243); left: 0px; position: sticky;">
-                          <div class="d-flex fw-bolder">
-                            @php
-                              $project = $invoice->first()?->project;
-                            @endphp
-                            <div class="text-blue">
-                              {{ $project?->name }}
+          {{-- Customer Information Start --}}
+          <div class="row">
+            <div class="col-lg-4 mt-3 mb-2">
+              <div class="row mb-2">
+              <div class="card">
+                <div class="card-body">
+                  <h2 class="mt-1 mb-4">{{ $customer->entry }}'s Profile</h2>
+                  <!-- Active Payment Term Card Start-->
+                  <div class="row mb-3 align-items-center">
+                    @if ($customer->paymentTerm)
+                      <div class="d-flex justify-content-center">
+                        <div class="card card-sm card-active">
+                          <div class="card-body py-2">
+                            <div class="row align-items-center">
+                              <div class="col-auto d-none d-lg-flex d-print-none">
+                                <span class="circle-check-marker bg-primary">
+                                  <i class="ti ti-check"></i>
+                                </span>
+                              </div>
+                              <div class="col-lg mb-2">
+                                <div class="text-muted">Active Payment Term:</div>
+                                <div class="font-weight-medium fs-3">
+                                  {{ $customer->paymentTerm?->name }}
+                                </div>
+                              </div>
+                              <div class="col-lg-auto text-center">
+                                <div class="bg-yellow-lt border rounded text-white fs-3 py-2 px-3">
+                                  {{ $customer->paymentTerm?->number_in_days }}
+                                </div>
+                                <div class="subheader">DAYS</div>
+                              </div>
                             </div>
                           </div>
-                        </td>
-                      </tr>
-                    @foreach($invoice as $record)
-                      <tr>
-                        <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
-                        </td>
-                        <td>
-                          <a href="{{ route('portal.progress-billing-invoices.show',encrypt($record->code)) }}">
-                            {{ $record->code }}
-                          </a>
-                        </td>
-                        <td class="text-start">
-                          @switch($record->currentStatus()->name)
-                            @case('Draft')
-                              <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
-                              @break
-                            @case('Sent to client')
-                              <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sent to client</span>
-                              @break
-                            @case('Partially collected')
-                              <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Partially collected</span>
-                              @break
-                            @case('Fully collected')
-                              <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Fully collected</span>
-                              @break
-                            @case('Tax certificate on-hand')
-                              <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Tax certificate on-hand</span>
-                              @break
-                            @default
-                              <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">Draft</span>
-                          @endswitch
-                        </td>
-                        <td>{{ $record->project?->name }}</td>
-                        <td>{{ $record->customer?->entry }}</td>
-                        <td class="text-end">{{ format2Dec($record->ptd) }}</td>
-                        <td class="text-end">{{ format2Dec($record->total) }}</td>
-                        <td class="text-center">{{ $record->created_at?->diffForHumans() }}</td>
-                      </tr>
-                    @endforeach
-                    @empty
-                    <tr>
-                      <td colspan="10" class="text-center">
-                        @include('_partials.empty-with-add')
-                      </td>
-                    </tr>
-                    @endforelse
-                  </tbody>
-                </table>
+                        </div>
+                      </div>
+                    @endif
+                  </div>
+                  <!-- Active Payment Term Card End-->
+                  <div class="row mb-3 align-items-center">
+                    <div class="d-flex justify-content-center">
+                      <span class="badge badge-outline text-nowrap text-{{ $customer->is_active? 'green':'muted' }} text-capitalize">
+                        {{ $customer->is_active? 'Active':'Deactivated' }}
+                      </span>
+                    </div>
+                  </div>                  
                 </div>
-                <div class="px-3">
-                  {!! $invoices->render() !!}
+              </div>
+              </div>
+              <!-- Projects list Start -->
+              <div class="row">
+                <div class="card overflow-auto" style="max-height: 285px">
+                  <div class="card-header">
+                    <h3>Projects</h3>
+                  </div>
+                  <div class="card mb-2">
+                    <div class="table-responsive">
+                      <table class="table card-table table-vcenter text-nowrap datatable">
+                        <thead>
+                          <tr>
+                            <th class="dtheader">Code</th>
+                            <th class="dtheader">Name</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          @foreach ($customer->projects as $project)
+                            <tr>
+                              <td>
+                                <a href="{{ route('portal.projects.show', encrypt($project->code)) }}" target="_blank">
+                                  {{ $project->code }}
+                                </a>
+                              </td>
+                              <td>{{ $project->name }}</td>
+                            </tr>
+                          @endforeach
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
                 </div>
+              </div>
+              <!-- Projects list End -->
+            </div>
+            <div class="col-lg-8 mt-3 mb-2">
+              <div class="row">
+                <div class="col-lg-12">
+                  <div class="card">
+                    {{-- <div class="card-header">
+                      <h2>Basic Info</h2>
+                    </div> --}}
+                    <div class="card-body">
+                      <div class="col">
+                        <div class="mb-2">
+                          <span class="me-1">TIN:</span>
+                          @if ($customer?->tin)
+                            {{ $customer?->tin}}
+                          @else
+                          <span id="span-tin" class="badge badge-outline text-pink text-capitalize fw-normal fs-6">
+                            No TIN found
+                          </span>
+                          @endif
+                        </div>
+                        <div class="mb-1">
+                          <span class="me-1">Email:</span>
+                          @if ($customer->email)
+                            {{ $customer->email }}
+                          @else
+                            <span id="span-email" class="badge badge-outline text-pink text-capitalize fw-normal fs-6">No Email Address Found</span>
+                          @endif
+                        </div>
+                        <div class="mb-1">
+                          <span class="me-1">Contact:</span>
+                          @if ($customer->email)
+                            {{ $customer->contact_num }}
+                          @else
+                            <span id="span-contact" class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">No Contact Number Found</span>
+                          @endif
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row mt-3 mb-2">
+                <div class="col-lg-12">
+                  <div class="card">
+                    <div class="card-header">
+                      <div class="col-lg-auto">
+                        <h3>Address Book</h3>
+                      </div>
+                      <div class="ms-sm-auto">
+                        <a href="{{ route(userSide().'.addresses.book' , [ 'model'=> class_basename($customer) ,'id'=> encrypt($customer->code), 'storeurl' => true]) }}"
+                          class="btn btn-outline-primary">
+                          <i class="ti ti-address-book mx-1"></i>
+                          Manage Address
+                        </a>
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div class="card">
+                        <div class="table-responsive">
+                          <table class="table card-table table-vcenter text-nowrap datatable">
+                            <thead>
+                              <tr>
+                                <th class="dtheader">Type</th>
+                                <th class="dtheader">Entry</th>
+                                <th class="dtheader">Action</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              @forelse ($customer->addresses as $address)
+                                <tr>
+                                  <td>{{ ucfirst($address->type) }}</td>
+                                  <td>
+                                    <div class="row">
+                                      {!! $address?->entry ?? '-' !!}
+                                    </div>
+                                    @if ($address->is_active == true)
+                                      <span class="badge bg-blue text-capitalize mt-2">
+                                        Default
+                                      </span>
+                                    @endif
+                                  </td>
+                                  <td>
+                                    <div class="d-flex flex-column align-items-start">
+                                      <!-- Edit and Delete Buttons -->
+                                      <span class="text-nowrap mb-2">
+                                        @if ($address->is_active == false)
+                                          <a class="text-decoration-none text-hover cursor-pointer" 
+                                              data-bs-toggle="modal" 
+                                              data-bs-target="#entity-delete" 
+                                              data-url="{{ route(userSide().'.addresses.destroy', $address->id) }}">
+                                            <i class="ti ti-trash"></i>
+                                          </a>
+                                        @endif
+                                      </span>
+                                      <!-- Set as Default Button -->
+                                      @if ($address->is_active == false)
+                                        <span class="text-nowrap">
+                                          <button type="submit" class="btn btn-primary">Set as Default</button>
+                                        </span>
+                                      @endif
+                                    </div>
+                                  </td>                                  
+                                </tr>
+                              @empty
+                                <tr>
+                                  <td colspan="3">
+                                    @include('_partials.empty-state')
+                                  </td>
+                                </tr>
+                              @endforelse
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-          {{-- <div class="col-lg-12 mt-3">
-            @include('_partials.displays.activity-log-detailed', ['activities' => $activities, 'entity' => 'Customer'])
-          </div> --}}
+          {{-- Customer Information End --}}
+
+          <!-- Unpaid Invoices Start -->
+
+          <!-- Unpaid Invoices End -->
+
+          <div class="row">
+            <!-- Sales Order List Start -->
+            @livewire('masterlist.customers.sales-order-list', [$customer->code])
+            <!-- Sales Order List End -->
+
+            <!-- Job Order List Start -->
+            @livewire('masterlist.customers.job-order-list', [$customer->code])
+            <!-- Job Order List End -->
+          </div>
+          
+          <!-- Sales Invoices List Start -->
+            @livewire('masterlist.customers.sales-invoice-list', [$customer->code])
+          <!-- Sales Invoices List Start -->
+
+          <!-- Sales Invoices List Start -->
+            @livewire('masterlist.customers.service-invoice-list', [$customer->code])
+          <!-- Sales Invoices List Start -->
+
+          <!-- Sales Invoices List Start -->
+            @livewire('masterlist.customers.progress-billing-invoice-list', [$customer->code])
+          <!-- Sales Invoices List Start -->
         </div>
       </div>
     </div>
@@ -319,6 +431,7 @@
   </div> 
 @endif
 {{-- Activity Log Modal End --}}
+@include('_partials.modals.delete', ['entity' => 'Address'])
 @endsection
 
 @section('vendor-scripts')
@@ -326,7 +439,7 @@
 @endsection
 
 @section('page-scripts')
-
+@include('_partials.modals.delete-js')
 <script>
 
 </script>

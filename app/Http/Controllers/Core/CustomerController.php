@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Exports\Masterlist\CustomerExport;
+use App\Helpers\CollectionHelper;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\ExportRequest;
 use App\Imports\CustomerImport;
@@ -60,11 +61,15 @@ class CustomerController extends MasterlistController
     {
         $organization = auser()->organization;
         $decipher = decrypt($cipher);
-        $customer = Customer::where('code', $decipher)->with('invoices')->first();
+        $customer = Customer::where('code', $decipher)
+            ->with([
+                'addresses',
+                'projects',
+                'paymentTerm'
+            ])
+            ->first();
         $this->authorize('view', $customer, Customer::class);
-        $invoices = $customer->invoices()->paginate(10);
 
-        $invoices->setCollection($invoices->groupBy('project'));
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Master List'],
@@ -83,7 +88,6 @@ class CustomerController extends MasterlistController
             'organization',
             'cipher',
             'customer',
-            'invoices',
             'activities'
         ));
     }
