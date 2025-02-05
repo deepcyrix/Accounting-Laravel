@@ -170,7 +170,7 @@
               </div>
               <div class="row mt-3 mb-2">
                 <div class="col-lg-12">
-                  <div class="card">
+                  <div class="card overflow-auto" style="max-height: 325px">
                     <div class="card-header">
                       <div class="col-lg-auto">
                         <h3>Address Book</h3>
@@ -223,9 +223,13 @@
                                       </span>
                                       <!-- Set as Default Button -->
                                       @if ($address->is_active == false)
-                                        <span class="text-nowrap">
-                                          <button type="submit" class="btn btn-primary">Set as Default</button>
-                                        </span>
+                                        <form action="{{ route(userSide().'.addresses.setActive', [ 'model'=> class_basename($customer) ,'id'=> encrypt($customer->code)]) }}" method="POST">
+                                          @csrf
+                                          <input type="hidden" name="address_id" id="address_id" value="{{ $address->id }}">
+                                          <span class="text-nowrap">
+                                            <button type="submit" class="btn btn-primary">Set as Default</button>
+                                          </span>
+                                        </form>
                                       @endif
                                     </div>
                                   </td>                                  

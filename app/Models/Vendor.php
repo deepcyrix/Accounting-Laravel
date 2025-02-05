@@ -2,7 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Outflows\BudgetAllocation;
+use App\Models\Outflows\CashVoucher;
+use App\Models\Outflows\CheckVoucher;
 use App\Models\Outflows\PaymentRequest;
+use App\Models\Outflows\PettyCashVoucher;
+use App\Models\Outflows\TelexVoucher;
+use App\Models\Outflows\Voucher;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -163,6 +169,36 @@ class Vendor extends Model
     public function paymentRequests()
     {
         return $this->hasMany(PaymentRequest::class, 'payee_id');
+    }
+
+    public function cashVouchers()
+    {
+        return $this->hasMany(CashVoucher::class, 'payee_id');
+    }
+
+    public function checkVouchers()
+    {
+        return $this->hasMany(CheckVoucher::class, 'payee_id');
+    }
+
+    public function pettyCashVouchers()
+    {
+        return $this->hasMany(PettyCashVoucher::class, 'payee_id');
+    }
+
+    public function telexVouchers()
+    {
+        return $this->hasMany(TelexVoucher::class, 'payee_id');
+    }
+
+    public function disbursementVouchers()
+    {
+        return $this->hasMany(Voucher::class, 'payee_id');
+    }
+
+    public function budgetAllocations()
+    {
+        return $this->hasMany(BudgetAllocation::class, 'payee_id');
     }
 
     public static function boot()
