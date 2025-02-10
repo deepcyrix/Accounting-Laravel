@@ -43,32 +43,32 @@
       <td>
         {{ $project?->contract_date? date('M d, Y', strtotime($project?->contract_date)):'-' }}
       </td>
-      <td>{{ numReport($project?->exvat) }}</td>
-      <td>{{ numReport($project?->vat) }}</td>
-      <td>{{ numReport($project?->amount) }}</td>
-      <td>{{ numReport($project?->invoices?->sum('subtotal_sales')) }}</td>
-      <td>{{ numReport($project?->invoices?->sum('vat')) }}</td>
-      <td>{{ numReport($project?->invoices?->sum('total')) }}</td>
+      <td>{{ $project?->exvat }}</td>
+      <td>{{ $project?->vat }}</td>
+      <td>{{ $project?->amount }}</td>
+      <td>{{ $project?->invoices?->sum('subtotal_sales') }}</td>
+      <td>{{ $project?->invoices?->sum('vat') }}</td>
+      <td>{{ $project?->invoices?->sum('total') }}</td>
       <td>
-        {{ numReport($projectCollection[$project->id]) }}
+        {{ $projectCollection[$project->id] }}
       </td>
       <td>
-        {{ numReport($projectCwt[$project->id]) }}
+        {{ $projectCwt[$project->id] }}
       </td>
       <td>
-        {{ numReport($projectCollected[$project->id]) }}
+        {{ $projectCollected[$project->id] }}
       </td>
-      <td>{{ numReport($projectTcr[$project->id]) }}</td>
+      <td>{{ $projectTcr[$project->id] }}</td>
       <td>
-        {{ numReport(floatval($project?->invoices?->sum('total')) - (floatval($project?->invoices?->sum('ptd') + $projectCwt[$project->id]))) }}
+        {{ floatval($project?->invoices?->sum('total')) - (floatval($project?->invoices?->sum('ptd') + $projectCwt[$project->id])) }}
       </td>
       <td>
-        {{ numReport($project->amount - $project?->invoices?->sum('total')) }}
+        {{ $project->amount - $project?->invoices?->sum('total') }}
       </td>
       <td>
         {{ $project->arc ? date('M j, Y', strtotime($project->arc?->expected_date)) : '' }}
       </td>
-      <td>{{ numReport($projectPercent[$project->id]) }}%</td>
+      <td>{{ $projectPercent[$project->id] }}%</td>
       <td>{{ $project->arc?->remarks }}</td>
     </tr>
     @empty
@@ -88,49 +88,49 @@
     <tr>
       <td colspan="6"><span>T o t a l </span></td>
       <td>
-        <div>{{ monefy($projectQuery->sum('exvat')) }}</div>
+        <div>{{ $projectQuery->sum('exvat') }}</div>
       </td>
-      <td><div>{{ monefy($projectQuery->sum('vat')) }}</div></td>
+      <td><div>{{ $projectQuery->sum('vat') }}</div></td>
       <td>
-        <div>{{ monefy($projectQuery->sum('amount')) }}</div>
+        <div>{{ $projectQuery->sum('amount') }}</div>
       </td>
       <td>
         <div>
-          {{ monefy($projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('subtotal_sales'); })->sum()) }}
+          {{ $projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('subtotal_sales'); })->sum() }}
         </div>
       </td>
       <td>
         <div>
-          {{ monefy($projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('vat'); })->sum()) }}
+          {{ $projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('vat'); })->sum() }}
         </div>
       </td>
       <td>
         <div>
-          {{ monefy($totalSum) }}
+          {{ $totalSum }}
         </div>
       </td>
       <td>
-        <div>{{ monefy(array_sum($projectCollection)) }}</div>
+        <div>{{ array_sum($projectCollection) }}</div>
       </td>
       <td>
-        <div>{{ monefy(array_sum($projectCwt)) }}</div>
+        <div>{{ array_sum($projectCwt) }}</div>
       </td>
       <td>
-        <div>{{ monefy(array_sum($projectCollected)) }}</div>
-      </td>
-      <td>
-        <div>
-          {{ monefy(array_sum($projectTcr)) }}
-        </div>
+        <div>{{ array_sum($projectCollected) }}</div>
       </td>
       <td>
         <div>
-          {{ monefy($totalBilled) }}
+          {{ array_sum($projectTcr) }}
         </div>
       </td>
       <td>
         <div>
-          {{ monefy($totalUnbilled) }}
+          {{ $totalBilled }}
+        </div>
+      </td>
+      <td>
+        <div>
+          {{ $totalUnbilled }}
         </div>
       </td>
       <td></td>

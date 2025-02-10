@@ -39,7 +39,7 @@ class ArcReportController extends Controller
 
         $arcReportService = new ArcReportService();
 
-        // $projects = $isPaginated 
+        // $projects = $isPaginated
         //     ? $query->paginate(50)->withQueryString()
         //     : $query->get();
 
@@ -61,7 +61,7 @@ class ArcReportController extends Controller
                 $query->where('category', 'progress-billing');
             },
             'invoices.histories',
-            'invoices.statusFlags', 
+            'invoices.statusFlags',
             ])
             ->search($search)
             ->organizationWide()
@@ -72,27 +72,18 @@ class ArcReportController extends Controller
         $projectCollected = [];
         $projectPercent = [];
         $projectBilled = [];
-        $projectAR = []; 
+        $projectAR = [];
         $projectTcr = [];
         foreach ($projectsx as $project) {
-            $projectData = $this->getProjectCollectionData($project);
-
-            // $projectAR[$project->id] = $projectData['total_collection_amount'];
 
             $totalCash = $project->invoices->flatMap(function ($invoice) {
                 return $invoice->histories->pluck('pivot.amount');
             })->sum();
-            // $totalCash = $projectData['total_actual_collected'];
-            // $totalCash = $totalFull + $totalOnHand + $totalPartial;
             $totalCwt = $project->invoices->filter(function ($invoice) {
                 return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
             })->sum('ewt');
             $projectCollection[$project->id] = $totalCash;
-            // $projectCollection[$project->id] = $projectData['total_collection_amount'];
-            
-            // $totalCwt = $project->invoices->flatMap(function ($invoice) {
-            //     return $invoice->histories->where('type', 'others')->pluck('amount');
-            // })->sum();
+
             $projectCwt[$project->id] = $totalCwt;
             $projectCollected[$project->id] = floatval($totalCash) + floatval($totalCwt);
 
@@ -133,7 +124,7 @@ class ArcReportController extends Controller
     public function index(Request $request)
     {
         $this->authorize('view-any', ArcReportPolicy::class);
-        
+
         $data = $this->prepareIndexData($request);
 
         if ($request->ajax()) {
@@ -163,59 +154,6 @@ class ArcReportController extends Controller
             ->withInfo('Your Export has begun and will processed in background.');
     }
 
-    function getProjectCollectionData($project)
-    {
-        $projectRaw = DB::table('invoices')
-            ->leftJoin('collection_history_invoice', 'collection_history_invoice.invoice_id', '=', 'invoices.id')
-            ->leftJoin('status_flags as on_hand_flags', function ($join) {
-                $join->on('invoices.id', '=', 'on_hand_flags.flaggable_id')
-                    ->where('on_hand_flags.flaggable_type', '=', 'App\\Models\\Inflows\\Invoice')
-                    ->where('on_hand_flags.name', '=', 'Tax certificate on-hand');
-            })
-            ->select(
-                'invoices.id',
-                'invoices.project_id',
-                'invoices.total',
-                'invoices.ewt',
-                'invoices.ptd',
-                'invoices.balance',
-                DB::raw('SUM(collection_history_invoice.amount) AS sum_collection_history_amount'),
-                DB::raw('SUM(IF(on_hand_flags.id IS NOT NULL, invoices.ewt, 0)) AS total_invoice_ewt_on_hand'),
-                DB::raw('SUM(IF(on_hand_flags.id IS NULL AND invoices.tax_code_id IS NOT NULL, invoices.ewt, 0)) AS total_invoice_ewt_receivable')
-            )
-            ->where('category', 'progress-billing')
-            ->where('invoices.project_id', $project->id)
-            ->groupBy(
-                'invoices.id',
-                'invoices.project_id',
-                'invoices.total',
-                'invoices.ewt',
-                'invoices.ptd',
-                'invoices.balance'
-            )
-            ->get();
-
-        $totalCollectionAmount = $projectRaw->sum('sum_collection_history_amount');
-        $totalEwt = $projectRaw->sum('ewt');
-        $totalInvoiceAmount = $projectRaw->sum('total');
-        $totalPaidToDate = $projectRaw->sum('ptd');
-        $totalInvoiceBalance = $projectRaw->sum('balance');
-        $totalEwtOnHand = $projectRaw->sum('total_invoice_ewt_on_hand');
-        $totalEwtReceivable = $projectRaw->sum('total_invoice_ewt_receivable');
-        $actualCollected = $totalCollectionAmount + $totalEwtOnHand;
-        $outstanding = $totalInvoiceBalance;
-
-        return [
-            'total_collection_amount' => $totalCollectionAmount,
-            'total_invoice_amount' => $totalInvoiceAmount,
-            'total_paid_to_date' => $totalPaidToDate,
-            'total_ewt' => $totalEwt,
-            'total_ewt_on_hand' => $totalEwtOnHand,
-            'total_ewt_receivable' => $totalEwtReceivable,
-            'total_actual_collected' => $actualCollected,
-            'outstanding' => $outstanding
-        ];
-    }
 
     public function preparePdf()
     {
