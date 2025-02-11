@@ -9,11 +9,11 @@
       Detailed
     </a>
   </li>
-  {{-- <li class="nav-item">
-    <a href="{{ route('portal.cashflow-detailed') }}" id="tab-per-bank-id" class="nav-link nav-link-title {{ $type == 'detailed'? 'active':'' }}">
-      Per Project
+  <li class="nav-item">
+    <a href="{{ route('portal.collection-summaries.perCustomer') }}" id="tab-per-bank-id" class="nav-link nav-link-title {{ $type == 'per-customer'? 'active':'' }}">
+      Per Customer
     </a>
-  </li> --}}
+  </li>
 </ul>
 
 <div class="tab-content">
@@ -27,9 +27,9 @@
       @include('reports.collection-summary.detailed.index')
     @endif
   </div>
-  {{-- <div class="tab-pane {{ $type == 'detailed'? 'active show':'' }}" id="tab-per-proj">
-    @if($type == 'detailed')
-    @include('reports.cashflow-summary.per-project')
+  <div class="tab-pane {{ $type == 'per-customer'? 'active show':'' }}" id="tab-per-proj">
+    @if($type == 'per-customer')
+      @include('reports.collection-summary.per-customer.index')
     @endif
-  </div> --}}
+  </div>
 </div>

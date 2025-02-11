@@ -1,0 +1,71 @@
+<table>
+  <thead>
+    <tr>
+      <th>INVID</th>
+      <th>Invoice Date</th>
+      <th>Customer</th>
+      <th>Due Date</th>
+      <th></th>
+      @php
+        $headerFormats = [
+          'daily' => 'M d',
+          'weekly' => 'M d',
+          'monthly' => 'M Y',
+          'quarterly' => 'M Y',
+          'annually' => 'Y'
+      ];
+      @endphp
+      @foreach($dateRanges as $date)
+        <th>
+          {{ date($headerFormats[$period], strtotime($date)) }}
+        </th>
+      @endforeach
+    </tr>
+  </thead>
+  <tbody>
+    @foreach ($invoices as $invoice)
+      <tr>
+          {{-- INVID --}}
+          <td>
+            {{ $invoice->code }}
+          </td>
+          {{-- Invoice Date --}}
+          <td>{{ date('M d, Y', strtotime($invoice->inv_date)) }}</td>
+          {{-- Customer --}}
+          <td class="text-center">{{ $invoice->customer?->entry }}</td>
+          {{-- Due Date --}}
+          <td>{{ date('M d, Y', strtotime($invoice->due_date)) }}</td>
+          {{-- Blank --}}
+          <td></td>
+          {{-- Date Range --}}
+          @foreach($dateRanges as $date)
+              <td>{{ format2Dec($invoice_collections[$invoice->code][$date] ?? 0) }}</td>
+          @endforeach
+      </tr>
+    @endforeach
+
+  </tbody>
+  <tfoot>
+    {{-- <tr>
+      <th class="subheader fs-5 text-start">
+        Total Collected
+      </th>
+      @foreach($dateRanges as $index => $date)
+        <td class="ar-total fw-bold">
+          {{ format2Dec($sum_invoice_collections[$date]) }}
+        </td>
+      @endforeach
+    </tr> --}}
+    {{-- <tr>
+      <th class="subheader fs-5 text-start">
+        Actual Invoice Collection
+      </th>
+    </tr>
+    <tr>
+      <th class="subheader fs-5 text-start">
+        Variance 
+        <span class="text-green">Increase </span>/<span class="text-pink"> Decrease</span>
+      </th>
+    </tr> --}}
+  </tfoot>
+</table>

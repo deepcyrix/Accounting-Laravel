@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Reports;
 
 use App\Exports\Reports\CollectionSummary\ConsolidatedReport;
 use App\Exports\Reports\CollectionSummary\DetailedReport;
+use App\Exports\Reports\CollectionSummary\PerCustomerReport;
+use App\Helpers\CollectionHelper;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
 use App\Models\Customer;
 use App\Models\Inflows\Invoice;
 use App\Policies\CollectionSummaryReportPolicy;
+use App\Rules\DecryptAndCheckIfExists;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -363,6 +366,144 @@ class CollectionSummaryReport extends Controller
         return view('reports.collection-summary.index', $data);
     }
 
+    public function preparePerCustomerData($request, $isPaginated = false)
+    {
+        $validated = $request->validate([
+            'customer_code' => [
+                'nullable',
+                new DecryptAndCheckIfExists('customers', 'code', 'Customer not found.'),
+            ]
+        ]);
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Summary Report for '.$organization->name],
+        ];
+
+        if ($request->period_range) {
+            $periodRange = $request->period_range;
+            $dateRange = explode(' - ', $periodRange);
+
+            if (! $dateRange[1]) {
+                session()->flash('error', 'Invalid date range!'.json_encode($dateRange));
+            } else {
+                $request->merge([
+                    'start_date' => $dateRange[0],
+                    'end_date' => $dateRange[1],
+                ]);
+                $request->validate([
+                    'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
+                    'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
+                ]);
+            }
+        }
+
+        $type = 'per-customer';
+        $request->merge(['type'=>$type]);
+        $period = $request->period ? strtolower($request->period) : 'daily';
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+
+        $rangeValidators = [
+            'daily' => getValidDailyFromRange($startDate, $endDate),
+            'weekly' => getValidWeeksFromRange($startDate, $endDate),
+            'monthly' => getValidMonthsFromRange($startDate, $endDate),
+            'quarterly' => getValidQuartersFromRange($startDate, $endDate),
+            'annually' => getValidYearsFromRange($startDate, $endDate),
+        ];
+        // $dateRanges = generateDateRange($startDate, $endDate);
+        $validRanges = $rangeValidators[$period];
+        $endOfRanges = [];
+
+        $customers = Customer::select([
+                'id',
+                'code',
+                'organization_id',
+                'first_name',
+                'last_name',
+                'company_name'
+            ])
+            ->organizationWide()
+            ->with(['invoices'])
+            ->whereHas('invoices')
+            ->get();
+
+        $customer_code = $request->customer_code !== null ? decrypt($request->customer_code) : '';
+        $requestCustomer = Customer::organizationWide()
+            ->with(['invoices'])
+            ->whereHas('invoices')
+            ->when($customer_code, function ($query, $customer_code) {
+                $query->whereCode($customer_code);
+            })
+            ->first();
+
+        $request->merge(['customer'=> $requestCustomer]);
+
+        $invoices = collect();
+        $invoice_collections = [];
+
+        foreach ($requestCustomer->invoices as $invoice) {
+            $invoice_collections[$invoice->code] = [];
+
+            foreach ($validRanges as $range) {
+                $timeStampStart = Carbon::parse($range['start_date'])->startOfDay();
+                $timeStampEnd = Carbon::parse($range['end_date'])->endOfDay();
+
+                $amounts = $invoice->histories
+                    ->whereBetween('date', [$timeStampStart, $timeStampEnd])
+                    ->pluck('pivot.amount');
+
+                if ($amounts->sum() > 0) {
+                    $invoice_collections[$invoice->code][$range['end_date']] = $amounts->sum();
+                    if ($isPaginated == false) {
+                        $record = [
+                            'code' => $invoice->code,
+                            'inv_date' => $invoice->inv_date,
+                            'customer' => $requestCustomer->entry,
+                            'due_date' => $invoice->due_date,
+                            'collection_amount' => $amounts->sum(),
+                            'date_range' => $range['end_date'],
+                            'customer_code' => $requestCustomer->code, // Identifier
+                        ];
+                        $invoices->push($record);
+                    }
+                    else{
+                        $invoices->push($invoice);
+                    }
+                }
+            }
+        }
+
+        if ($isPaginated == true) {
+            $invoices = CollectionHelper::paginate($invoices, 25);
+        }
+
+        $dateRanges = array_map(fn($range) => $range['end_date'], $validRanges);
+
+        return compact(
+        'organization',
+            'breadcrumbs',
+            'type',
+            'period',
+            'dateRanges',
+            'validRanges',
+            'invoices',
+            'invoice_collections',
+            'customers',
+            'requestCustomer',
+        );
+    }
+
+    public function perCustomer(Request $request)
+    {
+        $this->authorize('view-any', CollectionSummaryReportPolicy::class);
+
+        $data = $this->preparePerCustomerData($request, true);
+
+        return view('reports.collection-summary.index', $data);
+    }
+
     public function export(Request $request)
     {
         $request->validate([
@@ -377,6 +518,8 @@ class CollectionSummaryReport extends Controller
         $startDate = $request->start_date;
         $endDate = $request->end_date;
 
+        $customer = $request->customer;
+
         switch($type) {
             case 'consolidated':
                 $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period);
@@ -385,6 +528,10 @@ class CollectionSummaryReport extends Controller
             case 'detailed':
                 $exportClass = new DetailedReport($organization->id,$startDate,$endDate, $period);
                 $returnRoute = 'portal.collection-summaries.detailed';
+                break;
+            case 'per-customer':
+                $exportClass = new PerCustomerReport($organization->id, $startDate, $endDate, $period, $customer);
+                $returnRoute = 'portal.collection-summaries.perCustomer';
                 break;
             default:
                 $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period);
@@ -420,6 +567,12 @@ class CollectionSummaryReport extends Controller
                 $documentView = "reports.collection-summary.detailed.document-table";
                 $reportTitle = "Collection Summary Report (Detailed)";
                 $filename = "{$data['organization']->name} Collection Summary Report (Detailed)";
+                break;
+            case 'per-customer':
+                $data = $this->preparePerCustomerData(request(), false);
+                $documentView = "reports.collection-summary.per-customer.document-table";
+                $reportTitle = "{$data['requestCustomer']->entry} Collection Summary Report";
+                $filename = "{$data['requestCustomer']->entry} Collection Summary Report";
                 break;
             default:
                 $data = $this->prepareConsolidatedData(request(), false);

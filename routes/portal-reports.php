@@ -104,6 +104,7 @@ Route::group([
         ->group(function(){
             Route::get('/', 'index')->name('index');
             Route::get('/detailed', 'detailed')->name('detailed');
+            Route::get('/per-customers', 'perCustomer')->name('perCustomer');
 
             //Export
             Route::post('/export', 'export')->name('export');
