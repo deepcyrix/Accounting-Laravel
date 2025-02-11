@@ -64,16 +64,13 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
         foreach ($projectsx as $project) {
 
             $totalCash = $project->invoices->flatMap(function ($invoice) {
-                return $invoice->histories->pluck('amount');
+                return $invoice->histories->pluck('pivot.amount');
             })->sum();
             $totalCwt = $project->invoices->filter(function ($invoice) {
                 return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
             })->sum('ewt');
             $projectCollection[$project->id] = $totalCash;
             
-            // $totalCwt = $project->invoices->flatMap(function ($invoice) {
-            //     return $invoice->histories->where('type', 'others')->pluck('amount');
-            // })->sum();
             $projectCwt[$project->id] = $totalCwt;
             $projectCollected[$project->id] = floatval($totalCash) + floatval($totalCwt);
 
