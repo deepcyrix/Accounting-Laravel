@@ -82,6 +82,7 @@ class CashVoucher extends Model implements ReconTransactionDetails
     protected $table = 'cash_vouchers';
 
     protected $casts = [
+        'date' => 'date',
         'drafted_date' => 'datetime',
         'submitted_date' => 'datetime',
         'uploaded_date' => 'datetime',

@@ -8,6 +8,7 @@ use App\Http\Controllers\Reports\CashPositionController;
 use App\Http\Controllers\Reports\CollectionSummaryReport;
 use App\Http\Controllers\Reports\ConsolidatedCashController;
 use App\Http\Controllers\Reports\OverpaymentController;
+use App\Http\Controllers\Reports\PaymentListingReportController;
 use App\Http\Controllers\Reports\PerBankCashController;
 use App\Http\Controllers\Reports\RollingCashController;
 use Illuminate\Support\Facades\Route;
@@ -109,5 +110,18 @@ Route::group([
             //Export
             Route::post('/export', 'export')->name('export');
             Route::get('generate-pdf', 'generatePdf')->name('generatePdf');
+        });
+
+    Route::controller(PaymentListingReportController::class)
+        ->prefix('payment-listings')
+        ->name('payment-listings.')
+        ->group(function(){
+            Route::get('/', 'index')->name('index');
+            Route::get('/detailed', 'detailed')->name('detailed');
+            Route::get('/per-vendor', 'perVendor')->name('perVendor');
+
+            //Export
+            Route::post('/export', 'export')->name('export');
+            Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
 });

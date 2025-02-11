@@ -11,6 +11,7 @@ use App\Policies\CashPositionPolicy;
 use App\Policies\CollectionSummaryReportPolicy;
 use App\Policies\JobOrderPolicy;
 use App\Policies\OverpaymentPolicy;
+use App\Policies\PaymentListingReportPolicy;
 use App\Policies\ProgressBillingInvoicePolicy;
 use App\Policies\RollingCashPolicy;
 use App\Policies\SalesInvoicePolicy;
@@ -41,6 +42,7 @@ class AuthServiceProvider extends ServiceProvider
         ArcReportPolicy::class => ArcReportPolicy::class,
         OverpaymentPolicy::class => OverpaymentPolicy::class,
         CollectionSummaryReportPolicy::class => CollectionSummaryReportPolicy::class,
+        PaymentListingReportPolicy::class => PaymentListingReportPolicy::class,
     ];
 
     /**

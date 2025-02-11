@@ -82,6 +82,7 @@ class Voucher extends Model implements ReconTransactionDetails
     protected $table = 'vouchers';
 
     protected $casts = [
+        'date' => 'date',
         'drafted_date' => 'datetime',
         'submitted_date' => 'datetime',
         'uploaded_date' => 'datetime',

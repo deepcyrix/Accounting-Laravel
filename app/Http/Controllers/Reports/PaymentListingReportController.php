@@ -1,0 +1,635 @@
+<?php
+
+namespace App\Http\Controllers\Reports;
+
+use App\Exports\Reports\CollectionSummary\PerVendorReport;
+use App\Exports\Reports\PaymentListing\ConsolidatedReport;
+use App\Exports\Reports\PaymentListing\DetailedReport;
+use App\Helpers\CollectionHelper;
+use App\Http\Controllers\Controller;
+use App\Jobs\ProcessExport;
+use App\Models\Outflows\PaymentRequest;
+use App\Models\Vendor;
+use App\Policies\PaymentListingReportPolicy;
+use App\Rules\DecryptAndCheckIfExists;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+
+class PaymentListingReportController extends Controller
+{
+
+    public function prepareConsolidatedData(Request $request, $isPaginated = false)
+    {
+
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Payment Listing Report for '.$organization->name],
+        ];
+
+        if ($request->period_range) {
+            $periodRange = $request->period_range;
+            $dateRange = explode(' - ', $periodRange);
+
+            if (! $dateRange[1]) {
+                session()->flash('error', 'Invalid date range!'.json_encode($dateRange));
+            } else {
+                $request->merge([
+                    'start_date' => $dateRange[0],
+                    'end_date' => $dateRange[1],
+                ]);
+                $request->validate([
+                    'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
+                    'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
+                ]);
+            }
+        }
+
+        $type = 'consolidated';
+        $request->merge(['type'=>$type]);
+        $period = $request->period ? strtolower($request->period) : 'daily';
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+
+        $rangeValidators = [
+            'daily' => getValidDailyFromRange($startDate, $endDate),
+            'weekly' => getValidWeeksFromRange($startDate, $endDate),
+            'monthly' => getValidMonthsFromRange($startDate, $endDate),
+            'quarterly' => getValidQuartersFromRange($startDate, $endDate),
+            'annually' => getValidYearsFromRange($startDate, $endDate),
+        ];
+        // $dateRanges = generateDateRange($startDate, $endDate);
+        $validRanges = $rangeValidators[$period];
+
+        $payment_listings = [];
+        $sum_payment_listings = [];
+        $categories = ['cashVouchers', 'checkVouchers', 'pettyCashVouchers', 'telexVouchers', 'disbursementVouchers'];
+
+        // Pre-build the valid ranges condition
+        $rangeConditions = function ($query) use ($startDate, $endDate) {
+            $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
+            $timeStampEnd = Carbon::createFromFormat('Y-m-d', $endDate)->endOfDay();
+            $query->whereBetween('date', [$timeStampStart, $timeStampEnd]);
+        };
+
+        $endOfRanges = [];
+        foreach ($categories as $category) {
+            $paymentRequestQuery = PaymentRequest::organizationWide()
+                ->with([$category => $rangeConditions])
+                ->whereHas('statusFlags', function ($q) {
+                    $q->whereIn('name', ['Approved','Closed'])
+                        ->where('id', function ($q) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', 'payment_requests.id')
+                                ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
+                        });
+                })
+                ->get()
+                ;
+            
+            // Process each range
+            foreach ($validRanges as $range) {
+                $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay();
+                $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay();
+
+                $payment_listings[$category][$range['end_date']] = $paymentRequestQuery->flatMap(function ($paymentRequest) use ($category, $timeStampStart, $timeStampEnd) {
+                    return $paymentRequest
+                        ->{$category}
+                        ->whereBetween('date', [$timeStampStart, $timeStampEnd])
+                        ->pluck('pivot.amount');
+                })->sum();
+            }
+        }
+
+        foreach($validRanges as $range){
+            $totalCashVouchers = $payment_listings['cashVouchers'][$range['end_date']];
+            $totalCheckVouchers = $payment_listings['checkVouchers'][$range['end_date']];
+            $totalPettyCashVouchers = $payment_listings['pettyCashVouchers'][$range['end_date']];
+            $totalTelexVouchers = $payment_listings['telexVouchers'][$range['end_date']];
+            $totalDisbursementVouchers = $payment_listings['disbursementVouchers'][$range['end_date']];
+            $sum_payment_listings[$range['end_date']] = $totalCashVouchers + $totalCheckVouchers + $totalPettyCashVouchers + $totalTelexVouchers + $totalDisbursementVouchers;
+
+            array_push($endOfRanges, $range['end_date']);
+        }
+        $dateRanges = $endOfRanges;
+
+        return compact(
+            'organization',
+            'breadcrumbs',
+            'type',
+            'period',
+            'dateRanges',
+            'payment_listings',
+            'sum_payment_listings'
+        );
+    }
+    public function index(Request $request)
+    {
+        $this->authorize('view-any', PaymentListingReportPolicy::class);
+        
+        $data = $this->prepareConsolidatedData($request, false);
+
+        return view('reports.payment-listing.index', $data);
+    }
+
+
+    //Payment Request Based
+    public function prepareDetailedData(Request $request, $isPaginated = false)
+    {
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Payment Listing Report for '.$organization->name],
+        ];
+
+        if ($request->period_range) {
+            $periodRange = $request->period_range;
+            $dateRange = explode(' - ', $periodRange);
+
+            if (! $dateRange[1]) {
+                session()->flash('error', 'Invalid date range!'.json_encode($dateRange));
+            } else {
+                $request->merge([
+                    'start_date' => $dateRange[0],
+                    'end_date' => $dateRange[1],
+                ]);
+                $request->validate([
+                    'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
+                    'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
+                ]);
+            }
+        }
+
+        $type = 'detailed';
+        $request->merge(['type'=>$type]);
+        $period = $request->period ? strtolower($request->period) : 'daily';
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+
+        $rangeValidators = [
+            'daily' => getValidDailyFromRange($startDate, $endDate),
+            'weekly' => getValidWeeksFromRange($startDate, $endDate),
+            'monthly' => getValidMonthsFromRange($startDate, $endDate),
+            'quarterly' => getValidQuartersFromRange($startDate, $endDate),
+            'annually' => getValidYearsFromRange($startDate, $endDate),
+        ];
+        // $dateRanges = generateDateRange($startDate, $endDate);
+        $validRanges = $rangeValidators[$period];
+        $payment_listings = [];
+
+        $endOfRanges = [];
+        // $categories = [$request->get('select_vouchers')] ?? ['cashVouchers', 'checkVouchers', 'pettyCashVouchers', 'telexVouchers', 'disbursementVouchers'];
+
+        $categories = $request->get('select_vouchers') ? [$request->get('select_vouchers')] : ['cashVouchers', 'checkVouchers', 'pettyCashVouchers', 'telexVouchers', 'disbursementVouchers'];
+
+        $paymentRequests = collect();  // Initialize the paymentRequests collection
+
+        // Iterate over selected voucher types
+        foreach ($categories as $voucherType) {
+            $paymentRequests = $paymentRequests->merge(
+                PaymentRequest::organizationWide()
+                    ->with([
+                        'checkVouchers',
+                        'cashVouchers',
+                        'pettyCashVouchers',
+                        'telexVouchers',
+                        'disbursementVouchers',
+                    ])
+                    ->whereHas($voucherType, function ($query) use ($startDate, $endDate) {
+                        $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
+                        $timeStampEnd = Carbon::createFromFormat('Y-m-d', $endDate)->endOfDay();
+                        $query->whereBetween('date', [$timeStampStart, $timeStampEnd]);
+                    })
+                    ->get()
+            );
+        }
+
+        $paymentRequests = CollectionHelper::paginate($paymentRequests, 25);
+
+        foreach($paymentRequests as $paymentRequest)
+        {
+            $payment_listings[$paymentRequest->code] = [];
+            foreach($validRanges as $range) {
+                $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay();
+                $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay();
+
+                $amounts = $paymentRequest->relatedVoucher()
+                    ->whereBetween('date', [$timeStampStart, $timeStampEnd])
+                    ->pluck('pivot.amount');
+
+                $payment_listings[$paymentRequest->code][$range['end_date']] = $amounts->sum();
+            }
+        }
+        $dateRanges = array_map(fn($range) => $range['end_date'], $validRanges);
+
+        return compact(
+            'organization',
+            'breadcrumbs',
+            'type',
+            'period',
+            'dateRanges',
+            'validRanges',
+            'payment_listings',
+            'paymentRequests',
+        );
+    }
+
+    //Vendor Based
+    public function prepareDetailedVendordata(Request $request, $isPaginated = false)
+    {
+
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Payment Listing Report for '.$organization->name],
+        ];
+
+        if ($request->period_range) {
+            $periodRange = $request->period_range;
+            $dateRange = explode(' - ', $periodRange);
+
+            if (! $dateRange[1]) {
+                session()->flash('error', 'Invalid date range!'.json_encode($dateRange));
+            } else {
+                $request->merge([
+                    'start_date' => $dateRange[0],
+                    'end_date' => $dateRange[1],
+                ]);
+                $request->validate([
+                    'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
+                    'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
+                ]);
+            }
+        }
+
+        $type = 'detailed';
+        $request->merge(['type'=>$type]);
+        $period = $request->period ? strtolower($request->period) : 'daily';
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+
+        $rangeValidators = [
+            'daily' => getValidDailyFromRange($startDate, $endDate),
+            'weekly' => getValidWeeksFromRange($startDate, $endDate),
+            'monthly' => getValidMonthsFromRange($startDate, $endDate),
+            'quarterly' => getValidQuartersFromRange($startDate, $endDate),
+            'annually' => getValidYearsFromRange($startDate, $endDate),
+        ];
+        // $dateRanges = generateDateRange($startDate, $endDate);
+        $validRanges = $rangeValidators[$period];
+
+        $endOfRanges = [];
+
+        $categories = $request->get('select_vouchers') ? [$request->get('select_vouchers')] : ['cashVouchers', 'checkVouchers', 'pettyCashVouchers', 'telexVouchers', 'disbursementVouchers'];
+
+        $vendors = Vendor::organizationWide()
+            ->with(['paymentRequests'])
+            ->whereHas('paymentRequests')
+            ->get();
+
+        $paymentRequests = collect([]);
+
+        foreach ($vendors as $vendor) {
+            $vendorPaymentRequests = collect(); // Vendor-specific collection for PaymentRequests
+        
+            // Fetch payment requests for this vendor based on selected voucher categories
+            foreach ($categories as $voucherType) {
+                $vendorPaymentRequests = $vendorPaymentRequests->merge(
+                    $vendor->paymentRequests()
+                        ->with([
+                            'checkVouchers',
+                            'cashVouchers',
+                            'pettyCashVouchers',
+                            'telexVouchers',
+                            'disbursementVouchers',
+                        ])
+                        ->whereHas($voucherType, function ($query) use ($startDate, $endDate) {
+                            $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
+                            $timeStampEnd = Carbon::createFromFormat('Y-m-d', $endDate)->endOfDay();
+                            $query->whereBetween('date', [$timeStampStart, $timeStampEnd]);
+                        })
+                        ->get()
+                );
+            }
+        
+            // Process each PaymentRequest for the vendor
+            foreach ($vendorPaymentRequests as $paymentRequest) {
+        
+                foreach ($validRanges as $range) {
+                    $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay();
+                    $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay();
+        
+                    // Calculate the total amounts for related vouchers within the date range
+                    $amounts = $paymentRequest->relatedVoucher()
+                        ->whereBetween('date', [$timeStampStart, $timeStampEnd])
+                        ->pluck('pivot.amount');
+                    
+                    if($amounts->sum() > 0) {
+                        $record = [
+                            'code' => $paymentRequest->code,
+                            'request_date' => $paymentRequest->request_date,
+                            'vendor' => $vendor->entry,
+                            'req_payment_date' => $paymentRequest->req_payment_date,
+                            'voucher_amount' => $amounts->sum(),
+                            'date_range' => $range['end_date'],
+                            'vendor_code' => $vendor->code, // Identifier
+                        ];
+                        $paymentRequests->push($record);
+                    }
+                }
+            }
+        }
+        
+        $dateRanges = array_map(fn($range) => $range['end_date'], $validRanges);
+
+        return compact(
+            'organization',
+            'breadcrumbs',
+            'type',
+            'period',
+            'dateRanges',
+            'validRanges',
+            'paymentRequests',
+            'vendors',
+        );
+    }
+
+    public function detailed(Request $request)
+    {
+        $this->authorize('view-any', PaymentListingReportPolicy::class);
+        
+        $data = $this->prepareDetailedData($request, true);
+
+        return view('reports.payment-listing.index', $data);
+    }
+
+
+    public function preparePerVendorData($request, $isPaginated = false)
+    {
+        // dd(decrypt($request->vendor_code));
+        $validated = $request->validate([
+            'vendor_code' => [
+                'nullable',
+                new DecryptAndCheckIfExists('vendors', 'code', 'Vendor not found.'),
+            ]
+        ]);
+
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Payment Listing Report for '.$organization->name],
+        ];
+
+        if ($request->period_range) {
+            $periodRange = $request->period_range;
+            $dateRange = explode(' - ', $periodRange);
+
+            if (! $dateRange[1]) {
+                session()->flash('error', 'Invalid date range!'.json_encode($dateRange));
+            } else {
+                $request->merge([
+                    'start_date' => $dateRange[0],
+                    'end_date' => $dateRange[1],
+                ]);
+                $request->validate([
+                    'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
+                    'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
+                ]);
+            }
+        }
+
+        $type = 'perVendor';
+        $request->merge(['type'=>$type]);
+        $period = $request->period ? strtolower($request->period) : 'daily';
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+
+        $rangeValidators = [
+            'daily' => getValidDailyFromRange($startDate, $endDate),
+            'weekly' => getValidWeeksFromRange($startDate, $endDate),
+            'monthly' => getValidMonthsFromRange($startDate, $endDate),
+            'quarterly' => getValidQuartersFromRange($startDate, $endDate),
+            'annually' => getValidYearsFromRange($startDate, $endDate),
+        ];
+        // $dateRanges = generateDateRange($startDate, $endDate);
+        $validRanges = $rangeValidators[$period];
+
+        $endOfRanges = [];
+
+        $vendors = Vendor::select([
+                'id',
+                'code',
+                'organization_id',
+                'first_name',
+                'last_name',
+                'company_name'
+            ])
+            ->organizationWide()
+            ->with(['paymentRequests'])
+            ->whereHas('paymentRequests')
+            ->get();
+
+        $vendor_code = $request->vendor_code !== null ? decrypt($request->vendor_code) : '';
+        $requestVendor = Vendor::organizationWide()
+            ->with(['paymentRequests'])
+            ->whereHas('paymentRequests')
+            ->when($vendor_code, function ($query, $vendor_code) {
+                $query->whereCode($vendor_code);
+            })
+            ->first();
+        $request->merge(['vendor'=>$requestVendor]);
+        
+        $paymentRequests = collect();
+        $payment_listings = [];
+
+        foreach ($requestVendor->paymentRequests as $paymentRequest) {
+            $payment_listings[$paymentRequest->code] = [];
+
+            foreach ($validRanges as $range) {
+                $timeStampStart = Carbon::parse($range['start_date'])->startOfDay();
+                $timeStampEnd = Carbon::parse($range['end_date'])->endOfDay();
+                
+                $amounts = $paymentRequest->relatedVoucher()
+                    ->whereBetween('date', [$timeStampStart, $timeStampEnd])
+                    ->pluck('pivot.amount');
+            
+                if ($amounts->sum() > 0) {
+                    $payment_listings[$paymentRequest->code][$range['end_date']] = $amounts->sum();
+                    if ($isPaginated == false) {
+                        $record = [
+                            'code' => $paymentRequest->code,
+                            'request_date' => $paymentRequest->request_date,
+                            'vendor' => $requestVendor->entry,
+                            'req_payment_date' => $paymentRequest->req_payment_date,
+                            'collection_amount' => $amounts->sum(),
+                            'date_range' => $range['end_date'],
+                            'vendor_code' => $requestVendor->code, // Identifier
+                        ];
+                        $paymentRequests->push($record);
+                    }
+                    else{
+                        $paymentRequests->push($paymentRequest);
+                    }
+                }
+            }
+            
+        }
+        
+        // Paginate results
+        if ($isPaginated == true) {
+            $paymentRequests = CollectionHelper::paginate($paymentRequests, 25);
+        }
+            
+        $dateRanges = array_map(fn($range) => $range['end_date'], $validRanges);
+
+        return compact(
+            'organization',
+            'breadcrumbs',
+            'type',
+            'period',
+            'dateRanges',
+            'validRanges',
+            'paymentRequests',
+            'payment_listings',
+            'vendors',
+            'requestVendor',
+        );
+    }
+
+    public function perVendor(Request $request)
+    {
+        $this->authorize('view-any', PaymentListingReportPolicy::class);
+
+        $data = $this->preparePerVendorData($request, true);
+
+        return view('reports.payment-listing.index', $data);
+
+    } 
+
+    public function export(Request $request)
+    {
+        $request->validate([
+            'file_name' => 'required|string|max:255', // Define the validation rule
+        ]);
+        $organization = auser()->organization;
+        $user = auser();
+
+        $type = $request->type ?? 'consolidated';
+        $period = $request->period;
+
+        $startDate = $request->start_date;
+        $endDate = $request->end_date;
+        $select_vouchers = $request->select_vouchers;
+
+        $vendor = $request->vendor;
+
+        switch($type) {
+            case 'consolidated':
+                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period);
+                $returnRoute = 'portal.payment-listings.index';
+                break;
+            case 'detailed':
+                $exportClass = new DetailedReport($organization->id,$startDate,$endDate, $period , $select_vouchers);
+                $returnRoute = 'portal.payment-listings.detailed';
+                break;
+            case 'per-vendor':
+                $exportClass = new PerVendorReport($organization->id, $startDate, $endDate, $period, $vendor);
+                $returnRoute = 'portal.payment-listings.perVendor';
+            default:
+                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period);
+                $returnRoute = 'portal.payment-listings.index';
+                break;
+        }
+
+        ProcessExport::dispatch(
+            $exportClass, 
+            $request->file_name, 
+            $user, 
+            'local_public'
+        )
+        ->onConnection('redis')
+        ->onQueue('export');
+
+        return redirect()
+            ->route($returnRoute, array_merge(request()->all()))
+            ->withInfo('Your Export has begun and will processed in background.');
+    }
+
+    public function preparePdf($category = 'consolidated')
+    {
+        switch ($category) {
+            case 'consolidated':
+                $data = $this->prepareConsolidatedData(request(), false);
+                $documentView = "reports.payment-listing.consolidated.document-table";
+                $reportTitle = "Payment Listing Report (Consolidated)";
+                $filename = "{$data['organization']->name} Payment Listing Report (Consolidated)";
+                break;
+            case 'detailed':
+                $data = $this->prepareDetailedVendordata(request(), false);
+                $documentView = "reports.payment-listing.detailed.document-table";
+                $reportTitle = "Payment Listing Report (Detailed)";
+                $filename = "{$data['organization']->name} Payment Listing Report (Detailed)";
+                break;
+            case 'perVendor':
+                $data = $this->preparePerVendorData(request(), false);
+                $documentView = "reports.payment-listing.per-vendor.document-table";
+                $reportTitle = "{$data['requestVendor']->entry} Payment Listing Report";
+                $filename = "{$data['requestVendor']->entry} Payment Listing Report";
+                break;
+            default:
+                $data = $this->prepareConsolidatedData(request(), false);
+                $documentView = "reports.payment-listing.consolidated.document-table";
+                $reportTitle = "Payment Listing Report (Consolidated)";
+                $filename = "{$data['organization']->name} Payment Listing Report (Consolidated)";
+                break;
+        }
+
+        // Render the main content
+        $html = view('reports._partials.report-layout', $data + [
+            'documentView' => $documentView,
+            'reportTitle' => $reportTitle,
+        ])->render();
+
+        // Combine the main content and footer
+        $fullHtml = $html;
+
+        // Load the HTML into DOMPDF
+        $pdf = Pdf::loadHTML($fullHtml);
+
+        // Set paper size and orientation if needed
+        $pdf->setPaper('A2', 'landscape');
+
+        // Set margins (top, right, bottom, left)
+        $pdf->setOptions([
+            'margin-top' => 8,
+            'margin-right' => 8,
+            'margin-bottom' => 21,
+            'margin-left' => 8,
+            'isRemoteEnabled' => true
+        ]);
+
+        // Render the PDF
+        $pdfContent = $pdf->output();
+
+        return [
+            'pdfContent' => $pdfContent,
+            'filename' => $filename
+        ];
+    }
+
+    public function generatePdf(Request $request)
+    {
+        $data = $this->preparePdf($request->category);
+
+        return response($data['pdfContent'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "inline; filename=".$data['filename'].".pdf",
+        ]);
+    }
+}

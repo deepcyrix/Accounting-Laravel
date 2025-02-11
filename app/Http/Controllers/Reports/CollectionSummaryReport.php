@@ -25,7 +25,7 @@ class CollectionSummaryReport extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Reports'],
-            ['name' => 'Summary Report for '.$organization->name],
+            ['name' => 'Collection Summary Report for '.$organization->name],
         ];
 
         if ($request->period_range) {
@@ -135,7 +135,7 @@ class CollectionSummaryReport extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Reports'],
-            ['name' => 'Summary Report for '.$organization->name],
+            ['name' => 'Collection Summary Report for '.$organization->name],
         ];
 
         if ($request->period_range) {

@@ -49,45 +49,6 @@
     }
 </style>
 
-{{-- @foreach ($validRanges as $rangeIndex => $dateRange)
-  <div class="page-break">
-    <p>Date Range: {{ $dateRange['start_date'] }} to {{ $dateRange['end_date'] }}</p>
-
-    <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
-        <thead>
-            <tr>
-                <th>INVID</th>
-                <th>Invoice Date</th>
-                <th>Customer</th>
-                <th>Due Date</th>
-                <th></th>
-                <th>Collected Amount</th>
-            </tr>
-        </thead>
-        <tbody>
-            @php
-                $invoices = $invoices->filter(function($invoice) use ($dateRange) {
-                    // Check if the invoice has any history within the date range
-                    return $invoice->histories->contains(function($history) use ($dateRange) {
-                        return $history->date >= $dateRange['start_date'] && $history->date <= $dateRange['end_date'];
-                    });
-                });
-            @endphp
-            @foreach ($invoices as $invoice)
-                <tr>
-                    <td>{{ $invoice->code }}</td>
-                    <td>{{ date('M d, Y', strtotime($invoice->inv_date)) }}</td>
-                    <td>{{ $invoice->customer?->entry }}</td>
-                    <td>{{ date('M d, Y', strtotime($invoice->due_date)) }}</td>
-                    <td></td>
-                    <td>{{ numReport($invoice_collections[$invoice->code][$dateRange] ?? 0) }}</td>
-                </tr>
-            @endforeach
-        </tbody>
-    </table>
-  </div>
-@endforeach --}}
-
 @foreach ($customers as $rangeIndex => $customer)
   <div class="page-break">
     <h2>{{ $customer->entry }}</h2>

@@ -63,6 +63,7 @@ class TelexVoucher extends Model implements ReconTransactionDetails
     protected $table = 'telex_vouchers';
 
     protected $casts = [
+        'date' => 'date',
         'drafted_date' => 'datetime',
         'submitted_date' => 'datetime',
         'uploaded_date' => 'datetime',

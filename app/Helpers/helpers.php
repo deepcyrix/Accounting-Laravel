@@ -299,6 +299,7 @@ function getDocModules($excludeReports = true)
                 'Cash Flow Summary',
                 'Rolling Cash Forecast',
                 'Collection Summary',
+                'Payment Listing',
             ];
 
             // Merge report modules if $excludeReports is false
