@@ -4,36 +4,70 @@
 <style>
   .table-scroll {
     position: relative;
-    width:100%;
-    z-index: 1;
+    width: 100%;
+    max-height: 88vh; /* Set max height for scrollability */
     overflow: auto;
-    max-height: 88vh;
   }
+
   .table-scroll table {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
+    table-layout: fixed; /* Ensures column alignment */
+  }
+
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 11;
+    background-color: white;
+    box-shadow: 0px 2px 5px rgba(17, 17, 26, 0.1);
+  }
+
+  /* thead th {
+    background: white; 
+    position: sticky;
+    top: 0;
+    z-index: 12;
+    padding: 10px;
+    border-bottom: 2px solid #ccd6e6;
+  } */
+
+  tbody th,
+  tbody td {
+    padding: 8px;
     white-space: nowrap;
   }
-  thead th:nth-child(1),
-  thead td:nth-child(1),
-  tbody th:nth-child(1),
-  tbody td:nth-child(1) {
+  thead th:nth-child(2),
+  thead td:nth-child(2),
+  tbody th:nth-child(2),
+  tbody td:nth-child(2) {
     position: -webkit-sticky;
     position: sticky;
     left: 0;
     z-index: 10;
     border-right: 0px solid #ccd6e6;
-    color: #2487c8 !important;
+    /* color: #2487c8 !important; */
     font-weight: normal;
     background-color: white !important;
     box-shadow: rgba(17, 17, 26, 0.1) 1px 0px 5px;
     padding-right: 2em;
   }
+  @media only screen and (max-width: 600px) {
+    thead th:nth-child(2),
+    thead td:nth-child(2),
+    tbody th:nth-child(2),
+    tbody td:nth-child(2) {
+      position: relative !important; /* Reset to default */
+      left: auto !important;
+      box-shadow: none !important;
+    }
+  }
+
 </style>
 <div class="card mb-3">
   <div class="table-scroll">
-    <table class="table card-table table-responsive table-vcenter text-nowrap">
+    <table class="table card-table table-responsive table-vcenter text-nowrap w-auto">
       <thead>
         <tr>
           <th class="dtheader">@sortablelink('code','ProjectID')</th>
