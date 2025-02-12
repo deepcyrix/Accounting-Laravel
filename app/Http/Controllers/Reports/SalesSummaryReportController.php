@@ -48,6 +48,7 @@ class SalesSummaryReportController extends Controller
         $sort = $request->get('sort', 'default_column');
         $direction = $request->get('direction', 'asc');
         $category = $request->get('select_invoices', '');
+        $request->merge(['category'=> $category]);
 
         $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
         $timeStampEnd = Carbon::createFromFormat('Y-m-d', $endDate)->endOfDay();
