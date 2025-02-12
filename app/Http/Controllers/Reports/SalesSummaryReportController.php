@@ -21,8 +21,28 @@ class SalesSummaryReportController extends Controller
             ['name' => 'Sales Summary Report for '.$organization->name],
         ];
 
+
+        if ($request->period_range) {
+            $periodRange = $request->period_range;
+            $dateRange = explode(' - ', $periodRange);
+
+            if (! $dateRange[1]) {
+                session()->flash('error', 'Invalid date range!'.json_encode($dateRange));
+            } else {
+                $request->merge([
+                    'start_date' => $dateRange[0],
+                    'end_date' => $dateRange[1],
+                ]);
+                $request->validate([
+                    'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
+                    'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
+                ]);
+            }
+        }
+
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-5 years'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+
 
         $search = $request->get('search', '');
         $sort = $request->get('sort', 'default_column');

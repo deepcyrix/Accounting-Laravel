@@ -105,7 +105,7 @@
                 <span class="input-icon-addon">
                   <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><rect x="4" y="5" width="16" height="16" rx="2" /><line x1="16" y1="3" x2="16" y2="7" /><line x1="8" y1="3" x2="8" y2="7" /><line x1="4" y1="11" x2="20" y2="11" /><line x1="11" y1="15" x2="12" y2="15" /><line x1="12" y1="15" x2="12" y2="18" /></svg>
                 </span>
-                <input type="text" name="period_range" class="form-control" value="{{ request()->period_range }}" />
+                <input type="text" id="period_range" name="period_range" class="form-control" value="{{ request()->period_range }}" />
               </div>
             </div>
             <div class="col-auto ps-2">
@@ -127,7 +127,7 @@
 
 <form id="main-form" method="GET" action="{{ url()->current() }}" style="display: none;">
   <input type="hidden" name="select_invoices" id="hidden-select-invoices">
-  <input type="hidden" name="reportDate" id="hidden-report-date">
+  <input type="hidden" name="period_range" id="hidden-report-date">
   <input type="hidden" name="search" id="hidden-search">
 </form>
 @endsection
@@ -164,7 +164,7 @@
     // const formAction = "{{ route('portal.aging-reports.index', array_merge(request()->all())) }}";
     // $('#detailed-form').attr('action', formAction);
     var category = $('#select_invoices').find(':selected').val();
-    var date = $('#report-date').val();
+    var date = $('#period_range').val();
     var search = $('#indexSearch').val();
 
     // $('#detailed-form').submit();
@@ -183,7 +183,7 @@
     $('#search-model').on('submit', function(e){
       e.preventDefault();
       var category = $('#select_invoices').find(':selected').val();
-      var date = $('#report-date').val();
+      var date = $('#period_range').val();
       var search = $('#indexSearch').val();
   
       // Populate the hidden form with the gathered values
@@ -199,7 +199,7 @@
       e.preventDefault(); // Prevent the default form submission
   
       var category = $('#select_invoices').find(':selected').val();
-      var date = $('#report-date').val();
+      var date = $('#period_range').val();
       var search = $('#indexSearch').val();
   
       // Populate the hidden form with the gathered values
