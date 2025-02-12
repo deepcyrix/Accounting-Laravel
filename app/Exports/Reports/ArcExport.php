@@ -17,15 +17,20 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public $organization_id;
 
-    public function __construct($organization_id)
+    public $reportDate;
+
+    public function __construct($organization_id, $reportDate)
     {
         $this->organization_id = $organization_id;
+        $this->reportDate = $reportDate;
     }
 
     public function view(): View
     {
+        $reportDate = $this->reportDate;
         $projects = Project::where('organization_id', $this->organization_id)
-            ->with(['invoices' => function ($query) {
+            ->with(['invoices' => function ($query) use($reportDate){
+                $query->where('inv_date', '<=', $reportDate);
                 $query->where('category', 'progress-billing');
             }])
             ->whereHas('invoices', function ($query) {
@@ -36,7 +41,8 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
             ->get();
 
         $projectQuery = Project::where('organization_id', $this->organization_id)
-            ->with(['invoices' => function ($query) {
+            ->with(['invoices' => function ($query) use($reportDate){
+                $query->where('inv_date', '<=', $reportDate);
                 $query->where('category', 'progress-billing');
             }])
             ->whereHas('invoices', function ($query) {
@@ -47,7 +53,8 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
             ->get();
 
         $projectsx = Project::with([
-            'invoices' => function ($query) {
+            'invoices' => function ($query) use($reportDate){
+                $query->where('inv_date', '<=', $reportDate);
                 $query->where('category', 'progress-billing');
             },
             'invoices.histories',

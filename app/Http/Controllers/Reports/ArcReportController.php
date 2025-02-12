@@ -10,6 +10,7 @@ use App\Models\Project;
 use App\Policies\ArcReportPolicy;
 use App\Services\Reports\ArcReport\ArcReportService;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -24,14 +25,19 @@ class ArcReportController extends Controller
             ['name' => 'ARC Report for '.$organization->name],
         ];
 
-        $reportDate = request()
-            ->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+        session()->forget('reportDate');
+        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+        session()->put('reportDate', $reportDate);
+        $reportDate = Carbon::parse($reportDate);
+
         $search = $request->get('search', '');
         $query = Project::organizationWide()
-            ->with(['invoices' => function ($query) {
+            ->with(['invoices' => function ($query) use($reportDate){
+                $query->where('inv_date', '<=', $reportDate);
                 $query->where('category', 'progress-billing');
             }])
-            ->whereHas('invoices', function ($query) {
+            ->whereHas('invoices', function ($query) use($reportDate) {
+                $query->where('inv_date', '<=', $reportDate);
                 $query->where('category', 'progress-billing');
             })
             ->search($search)
@@ -46,10 +52,12 @@ class ArcReportController extends Controller
         $projects = $arcReportService->sortAndPaginate($query, $isPaginated);
 
         $projectQuery = Project::organizationWide()
-            ->with(['invoices' => function ($query) {
+            ->with(['invoices' => function ($query) use($reportDate){
+                $query->where('inv_date', '<=', $reportDate);
                 $query->where('category', 'progress-billing');
             }])
-            ->whereHas('invoices', function ($query) {
+            ->whereHas('invoices', function ($query) use($reportDate) {
+                $query->where('inv_date', '<=', $reportDate);
                 $query->where('category', 'progress-billing');
             })
             ->search($search)
@@ -57,7 +65,8 @@ class ArcReportController extends Controller
             ->get();
 
         $projectsx = Project::with([
-            'invoices' => function ($query) {
+            'invoices' => function ($query) use($reportDate){
+                $query->where('inv_date', '<=', $reportDate);
                 $query->where('category', 'progress-billing');
             },
             'invoices.histories',
@@ -146,7 +155,8 @@ class ArcReportController extends Controller
         $organization = auser()->organization;
         $bank_account_id = session('bank_account_id');
         $xyear = session('xyear');
-        ProcessExport::dispatch(new ArcExport($organization->id), $request->file_name, auth()->user(), 'local_public')
+        $reportDate = session('reportDate');
+        ProcessExport::dispatch(new ArcExport($organization->id, $reportDate), $request->file_name, auth()->user(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 
