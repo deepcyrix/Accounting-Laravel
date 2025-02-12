@@ -12,6 +12,7 @@ use App\Http\Controllers\Reports\OverpaymentController;
 use App\Http\Controllers\Reports\PaymentListingReportController;
 use App\Http\Controllers\Reports\PerBankCashController;
 use App\Http\Controllers\Reports\RollingCashController;
+use App\Http\Controllers\Reports\SalesSummaryReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::group([
@@ -130,6 +131,17 @@ Route::group([
         ->prefix('in-house-sales-trends')
         ->name('in-house-sales-trends.')
         ->middleware('comingsoon')
+        ->group(function(){
+            Route::get('/', 'index')->name('index');
+
+            //Export
+            Route::post('/export', 'export')->name('export');
+            Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
+        });
+
+    Route::controller(SalesSummaryReportController::class)
+        ->prefix('sales-summaries')
+        ->name('sales-summaries.')
         ->group(function(){
             Route::get('/', 'index')->name('index');
 

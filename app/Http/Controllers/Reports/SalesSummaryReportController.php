@@ -1,0 +1,163 @@
+<?php
+
+namespace App\Http\Controllers\Reports;
+
+use App\Exports\Reports\SalesSummary\Index;
+use App\Http\Controllers\Controller;
+use App\Jobs\ProcessExport;
+use App\Models\Inflows\Invoice;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+
+class SalesSummaryReportController extends Controller
+{
+    public function prepareIndexData(Request $request, $isPaginated = false)
+    {
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Sales Summary Report for '.$organization->name],
+        ];
+
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-5 years'));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+
+        $search = $request->get('search', '');
+        $sort = $request->get('sort', 'default_column');
+        $direction = $request->get('direction', 'asc');
+        $category = $request->get('select_invoices', '');
+
+        $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
+        $timeStampEnd = Carbon::createFromFormat('Y-m-d', $endDate)->endOfDay();
+        $query = Invoice::organizationWide()
+            ->search($search)
+            ->with('customer')
+            ->whereBetween('inv_date', [$timeStampStart, $timeStampEnd])
+            ->when($category, function ($query, $category) {
+                return $query->where('category', $category);
+            })
+            ->sortable();
+
+        $totalVat = $query->sum('vat');
+        $totalInvoiceExVat = $query->sum('subtotal') - $totalVat;
+        $totalCwt = $query->sum('ewt');
+        $totalBalance = $query->sum('balance');
+        $totalPaid = $query->sum('ptd');
+        $grandTotal = $query->sum('total');
+
+        if($isPaginated == true) {
+            $invoices = $query->paginate(25);
+        }
+        else{
+            $invoices = $query->get();
+        }
+        
+
+        return compact(
+            'organization',
+            'breadcrumbs',
+            'invoices',
+            'totalInvoiceExVat',
+            'totalCwt',
+            'totalVat',
+            'totalBalance',
+            'totalPaid',
+            'grandTotal',
+        );
+    }
+
+
+    public function index(Request $request)
+    {
+        
+        $data = $this->prepareIndexData($request, true);
+        
+        return view('reports.sales-summary.index',$data);
+    }
+
+    public function export(Request $request)
+    {
+        $request->validate([
+            'file_name' => 'required|string|max:255', // Define the validation rule
+        ]);
+        $organization = auser()->organization;
+        $user = auser();
+
+        $category = request()->get('category');
+        $startDate = $request->start_date;
+        $endDate = $request->end_date;
+        $search = request()->get('search');
+
+
+        $exportClass = new Index($organization->id, $category, $startDate, $endDate, $search);
+        $returnRoute = 'portal.sales-summaries.index';
+
+        ProcessExport::dispatch(
+            $exportClass, 
+            $request->file_name, 
+            $user, 
+            'local_public'
+        )
+        ->onConnection('redis')
+        ->onQueue('export');
+
+        return redirect()
+            ->route($returnRoute, array_merge(request()->all()))
+            ->withInfo('Your Export has begun and will processed in background.');
+    }
+
+    protected function preparePdf($category = 'detailed')
+    {
+        $data = $this->prepareIndexData(request(), false);
+        $documentView = "reports.sales-summary.document-table";
+        $reportTitle = "Sales Summary Report (Detailed)";
+        $filename = "{$data['organization']->name} Sales Summary Report";
+
+        // Render the main content
+        $html = view('reports._partials.report-layout', $data + [
+            'documentView' => $documentView,
+            'reportTitle' => $reportTitle,
+        ])->render();
+
+        // Render the footer content
+        // $footerHtml = view('reports._partials.report-footer', ['organization' => $organization])->render();
+
+        // Combine the main content and footer
+        $fullHtml = $html;
+
+        // Load the HTML into DOMPDF
+        $pdf = Pdf::loadHTML($fullHtml);
+
+        // Set paper size and orientation if needed
+        $pdf->setPaper('A2', 'landscape');
+
+        // Set margins (top, right, bottom, left)
+        $pdf->setOptions([
+            'margin-top' => 8,
+            'margin-right' => 8,
+            'margin-bottom' => 21,
+            'margin-left' => 8,
+            'isRemoteEnabled' => true
+        ]);
+
+        // Render the PDF
+        $pdfContent = $pdf->output();
+
+        return [
+            'pdfContent' => $pdfContent,
+            'filename' => $filename
+        ];
+    }
+
+    public function generatePdf(Request $request)
+    {
+        $data = $this->preparePdf($request->category);
+
+        return response($data['pdfContent'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "inline; filename=".$data['filename'].".pdf",
+        ]);
+    }
+}

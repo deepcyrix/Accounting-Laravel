@@ -158,9 +158,9 @@
           <td class="text-end">{{ numReport($project?->exvat) }}</td>
           <td class="text-end">{{ numReport($project?->vat) }}</td>
           <td class="text-end">{{ numReport($project?->amount) }}</td> <!-- Denominator -->
-          <td class="text-end">{{ numReport($project?->invoices?->sum('subtotal_sales')) }}</td>
+          <td class="text-end">{{ numReport($project?->invoices?->sum('subtotal_sales')) }}dsfsd</td>
           <td class="text-end">{{ numReport($project?->invoices?->sum('vat')) }}</td>
-          <td class="text-end">{{ numReport($project?->invoices?->sum('total')) }}</td> <!-- target -->
+          <td class="text-end">{{ numReport($project?->invoices?->sum('total')) }}dfsfs</td> <!-- target -->
           <td class="text-end">
             {{ numReport($projectCollection[$project->id]) }}
           </td>

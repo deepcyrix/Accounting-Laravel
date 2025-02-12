@@ -229,13 +229,11 @@
                   'list aging-reports',
                   'list arc-reports',
                   'list collection-summaries',
-                  'list cash-flow-summaries',
-                  'list cash-positions',
-                  'list rolling-cash-forecasts'
+                  'list overpayments',
                 ])
                   <div class="dropdown-menu-column">
                     <div class="topnavheader">
-                      Cash Flow
+                      Inflows
                     </div>
                     @can('list aging-reports')
                       <a class="dropdown-item {{ activeMenu('portal.aging-reports.index') }}" href="{{ route('portal.aging-reports.index') }}">
@@ -255,6 +253,45 @@
                         <span class="nav-link-title">Collection Summary</span>
                       </a>
                     @endcan
+                    <a class="dropdown-item {{ activeMenu('portal.sales-summaries.index') }}" href="{{ route('portal.sales-summaries.index') }}">
+                      <span class="nav-link-title">Sales Summary Report</span>
+                    </a>
+                    @can('list overpayments')
+                      <a class="dropdown-item {{ activeMenu('portal.overpayments.customer') }}" href="{{ route('portal.overpayments.index') }}">
+                        <span class="nav-link-title">Overpayments</span>
+                      </a>  
+                    @endcan
+                  </div>
+                @endcanany
+                @canany([
+                  'list accounts-payable-aging-reports',
+                  'list payment-listings',
+                ])
+                  <div class="dropdown-menu-column">
+                    <div class="topnavheader">
+                      Outflows
+                    </div>
+                    @can('list accounts-payable-aging-reports')
+                      <a class="dropdown-item {{ activeMenu('portal.accounts-payable-aging-reports.index') }}" href="{{ route('portal.accounts-payable-aging-reports.index') }}">
+                        <span class="nav-link-title">AP Aging Report</span>
+                      </a>  
+                    @endcan
+                    @can('list payment-listings')
+                      <a class="dropdown-item {{ activeMenu('portal.payment-listings.index') }}" href="{{ route('portal.payment-listings.index') }}">
+                        <span class="nav-link-title">Payment Listing Report</span>
+                      </a>
+                    @endcan
+                  </div>
+                @endcanany
+                @canany([
+                  'list cash-flow-summaries',
+                  'list cash-positions',
+                  'list rolling-cash-forecasts',
+                ])
+                  <div class="dropdown-menu-column">
+                    <div class="topnavheader">
+                      Cash Flow
+                    </div>
                     @can('list cash-flow-summaries')
                       <a class="dropdown-item {{ activeMenu('portal.cashflow-summary') }}" href="{{ route('portal.cashflow-summary') }}">
                         <span class="nav-link-title">Cash Flow Summary</span>
@@ -267,33 +304,7 @@
                     @endcan
                     @can('list rolling-cash-forecasts')
                       <a class="dropdown-item {{ activeMenu('portal.reports.rolling-forecast') }}" href="{{ route('portal.reports.rolling-forecast') }}">
-                        <span class="nav-link-title">Rolling Cash Forecast</span>
-                      </a>
-                    @endcan
-                  </div>
-                @endcanany
-                @canany([
-                  'list accounts-payable-aging-reports',
-                  'list overpayments',
-                  'list payment-listings',
-                ])
-                  <div class="dropdown-menu-column">
-                    <div class="topnavheader">
-                      Reconciliation
-                    </div>
-                    @can('list accounts-payable-aging-reports')
-                      <a class="dropdown-item {{ activeMenu('portal.accounts-payable-aging-reports.index') }}" href="{{ route('portal.accounts-payable-aging-reports.index') }}">
-                        <span class="nav-link-title">AP Aging Report</span>
-                      </a>  
-                    @endcan
-                    @can('list overpayments')
-                      <a class="dropdown-item {{ activeMenu('portal.overpayments.customer') }}" href="{{ route('portal.overpayments.index') }}">
-                        <span class="nav-link-title">Overpayments</span>
-                      </a>  
-                    @endcan
-                    @can('list payment-listings')
-                      <a class="dropdown-item {{ activeMenu('portal.payment-listings.index') }}" href="{{ route('portal.payment-listings.index') }}">
-                        <span class="nav-link-title">Payment Listing Report</span>
+                        <span class="nav-link-title">Rolling Cashflow Forecast</span>
                       </a>
                     @endcan
                   </div>

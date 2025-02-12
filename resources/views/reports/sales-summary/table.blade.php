@@ -1,0 +1,160 @@
+<style>
+  .table-scroll {
+    position: relative;
+    width: 100%;
+    max-height: 88vh; /* Set max height for scrollability */
+    overflow: auto;
+  }
+
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 11;
+    background-color: white;
+    box-shadow: 0px 2px 5px rgba(17, 17, 26, 0.1);
+  }
+  thead th:nth-child(1),
+  thead td:nth-child(1),
+  tbody th:nth-child(1),
+  tbody td:nth-child(1) {
+    position: -webkit-sticky;
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    border-right: 0px solid #ccd6e6;
+    /* color: #2487c8 !important; */
+    font-weight: normal;
+    background-color: white !important;
+    box-shadow: rgba(17, 17, 26, 0.1) 1px 0px 5px;
+    padding-right: 2em;
+  }
+  @media only screen and (max-width: 600px) {
+    thead th:nth-child(1),
+    thead td:nth-child(1),
+    tbody th:nth-child(1),
+    tbody td:nth-child(1) {
+      position: relative !important; /* Reset to default */
+      left: auto !important;
+      box-shadow: none !important;
+    }
+  }
+</style>
+<div class="card mb-3" id="form-printable">
+  <div class="table-scroll">
+    <table class="table card-table table-responsive table-vcenter text-nowrap">
+      <thead>
+        <tr>
+          <th class="dtheader">@sortablelink('code','INVID')</th>
+          <th class="dtheader text-start">@sortablelink('inv_date', 'Status')</th>
+          <th class="dtheader">@sortablelink('customer_id','Customer')</th>
+          <th class="dtheader text-end">@sortablelink('inv_date', 'Invoice Date')</th>
+          <th class="dtheader text-end">@sortablelink('due_date', 'Due Date')</th>
+          <th class="dtheader text-end">@sortablelink('ewt', "CWT Receivable(2307)")</th>
+          <th class="dtheader text-end">@sortablelink('vat', "VAT")</th>
+          <th class="dtheader text-end">@sortablelink('balance', "Balance")</th>
+          <th class="dtheader text-end">@sortablelink('subtotal_sales', 'Invoice Ex. of VAT')</th>
+          <th class="dtheader text-end">@sortablelink('ptd', "Paid")</th>
+          <th id="grand-total" class="dtheader text-end">
+            <x-sortable-custom column="getGrandTotal" label="Total" direction="{{ request()->direction }}"></x-sortable-custom>
+          </th>
+        </tr>
+      </thead>
+      <tbody id="entitybody">
+        @forelse ($invoices as $item)
+        <tr>
+          <!-- INVID -->
+          <td class="text-primary">
+            <a class="show-record" href="{{ route(userside().".{$item->category}-invoices.show", encrypt($item->code)) }}">{{ $item->code }}</a>
+          </td>
+          <!-- Status -->
+          <td class="text-start">
+            @switch($item->currentStatus()->name)
+              @case('Draft')
+                <span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">Draft</span>
+                @break
+              @case('Sent to client')
+                <span class="badge badge-outline text-cyan text-capitalize fw-normal fs-6">Sent to client</span>
+                @break
+              @case('Partially collected')
+                <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">Partially collected</span>
+                @break
+              @case('Fully collected')
+              @if ($item->tax_code_id)
+                <span class="badge badge-outline text-warning text-capitalize fw-normal fs-6">Tax certificate receivable</span>
+              @else
+                <span class="badge badge-outline text-green text-capitalize fw-normal fs-6">Fully collected</span>
+              @endif
+              @break
+              @case('Tax certificate on-hand')
+                <span class="badge badge-outline text-azure text-capitalize fw-normal fs-6">Tax cert on-hand</span>
+                @break
+              @default
+                <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">Draft</span>
+            @endswitch
+          </td>
+          <!-- Customer -->
+          <td>{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>
+          <!-- Invoice Date -->
+          <td class="report-mono-col">{{ date('M d, Y', strtotime($item->inv_date)) }}</td>
+          <!-- Due Date -->
+          <td class="report-mono-col">{{ date('M d, Y', strtotime($item->due_date)) }}</td>
+          <!-- CWT Receivable(2307) -->
+          <td class="text-end report-mono-col">{{ numReport($item->ewt) }}</td>
+          <!-- Paid -->
+          <td class="text-end report-mono-col">{{ numReport($item->ptd) }}</td>
+          <!-- Outstanding Amount -->
+          <td class="text-end report-mono-col">{{ numReport($item->balance) }}</td>
+          <!-- Invoice Ex. of VAT -->
+          <td class="text-center" style="max-width: 300px;" class="text-end">{{ numReport($item->subtotal_sales) }}</td>
+          <!-- Invoice VAT -->
+          <td class="text-end report-mono-col">{{ numReport($item->vat) }}</td>
+          <!-- Total -->
+          <td id="grand-total" class="text-end report-mono-col">
+            <div class="ar-total-amt">{{ numReport($item->total) }}</div>
+            {{-- <div class="text-primary fs-6">{{ $amount > 0 ? number_format(($amount / $unpaid_amount) * 100, 2) : 0 }}%</div> --}}
+          </td>
+        </tr>
+        @empty
+        <tr>
+          <td colspan="13" class="text-center">
+            @include('_partials.empty-state')
+          </td>
+        </tr>
+        @endforelse
+      </tbody>
+      <tfoot id="ar-detailed" class="ar-totals-footer text-end">
+        <tr>
+          <td colspan="5" class="subheader fs-5 text-end">
+            <span class="pe-4">Total</span>
+          </td>
+          
+          <!-- CWT Receivable(2307) -->
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ numReport($totalCwt) }}</div>
+          </td>
+          <!-- Paid -->
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ numReport($totalPaid) }}</div>
+          </td>
+          <!-- Outstanding Amount -->
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ numReport($totalBalance) }}</div>
+          </td>
+          <!-- Invoice Ex. of VAT -->
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ numReport($totalInvoiceExVat) }}</div>
+          </td>
+          <!-- Invoice VAT -->
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ numReport($totalVat) }}</div>
+          </td>
+          <!-- Total -->
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ numReport($grandTotal) }}</div>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <div class="px-3">{!! $invoices->appends(request()->input())->render() !!}</div>
+</div>
