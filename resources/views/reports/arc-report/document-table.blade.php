@@ -71,7 +71,6 @@
           <th class="dtheader text-end">Amount Collected</th>
           <th class="dtheader text-end">AR per Invoice <br />(billed, not yet collected)</th>
           <th class="dtheader text-end">Unbilled Amount Per Contract  <br />(for billing, not yet collected)</th>
-          <th class="dtheader text-wrap">Expected Date of Collection</th>
           <th class="dtheader text-end">Percentage of  <br /> Completion</th>
         </tr>
       </thead>
@@ -92,10 +91,7 @@
           <td class="text-end">
             {{ numReport($project->amount - $project?->invoices?->sum('total')) }}
           </td>
-          <td>
-            {{ $project->arc ? date('M j, Y', strtotime($project->arc?->expected_date)) : '' }}
-          </td>
-          <td class="text-end">{{ numReport($projectPercent[$project->id]) }}%</td>
+          <td class="text-center" style="text-align: center">{{ numReport($projectPercent[$project->id]) }}%</td>
         </tr>
         @empty
         <tr>

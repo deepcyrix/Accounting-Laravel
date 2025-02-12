@@ -85,8 +85,8 @@ class ArcReportController extends Controller
         $projectTcr = [];
         foreach ($projectsx as $project) {
 
-            $totalCash = $project->invoices->flatMap(function ($invoice) {
-                return $invoice->histories->pluck('pivot.amount');
+            $totalCash = $project->invoices->flatMap(function ($invoice) use($reportDate) {
+                return $invoice->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount');
             })->sum();
             $totalCwt = $project->invoices->filter(function ($invoice) {
                 return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
@@ -109,8 +109,8 @@ class ArcReportController extends Controller
             }
             $projectPercent[$project->id] = $percentOfValue;
 
-            $invoicesWithoutHistory = $project->invoices->filter(function ($invoice) {
-                return $invoice->histories->isEmpty();
+            $invoicesWithoutHistory = $project->invoices->filter(function ($invoice) use($reportDate) {
+                return $invoice->histories->where('date', '<=', $reportDate)->isEmpty();
             });
             $projectBilled[$project->id] = $invoicesWithoutHistory->sum('total');
         }
