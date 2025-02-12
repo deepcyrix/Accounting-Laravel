@@ -7,6 +7,7 @@ use App\Http\Controllers\Reports\CashflowSummaryController;
 use App\Http\Controllers\Reports\CashPositionController;
 use App\Http\Controllers\Reports\CollectionSummaryReport;
 use App\Http\Controllers\Reports\ConsolidatedCashController;
+use App\Http\Controllers\Reports\InHouseSalesTrendController;
 use App\Http\Controllers\Reports\OverpaymentController;
 use App\Http\Controllers\Reports\PaymentListingReportController;
 use App\Http\Controllers\Reports\PerBankCashController;
@@ -119,6 +120,18 @@ Route::group([
             Route::get('/', 'index')->name('index');
             Route::get('/detailed', 'detailed')->name('detailed');
             Route::get('/per-vendor', 'perVendor')->name('perVendor');
+
+            //Export
+            Route::post('/export', 'export')->name('export');
+            Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
+        });
+
+    Route::controller(InHouseSalesTrendController::class)
+        ->prefix('in-house-sales-trends')
+        ->name('in-house-sales-trends.')
+        ->middleware('comingsoon')
+        ->group(function(){
+            Route::get('/', 'index')->name('index');
 
             //Export
             Route::post('/export', 'export')->name('export');

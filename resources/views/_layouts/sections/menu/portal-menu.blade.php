@@ -247,6 +247,9 @@
                         <span class="nav-link-title">ARC Report</span>
                       </a>
                     @endcan
+                    {{-- <a class="dropdown-item {{ activeMenu('portal.in-house-sales-trends.index') }}" href="{{ route('portal.in-house-sales-trends.index') }}">
+                      <span class="nav-link-title">In House Sales Trend</span>
+                    </a> --}}
                     @can('list collection-summaries')
                       <a class="dropdown-item {{ activeMenu('portal.collection-summaries.index') }}" href="{{ route('portal.collection-summaries.index') }}">
                         <span class="nav-link-title">Collection Summary</span>
