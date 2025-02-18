@@ -93,9 +93,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/get-feedback/{id}', [InterfaceController::class, 'getFeedback'])
         ->name('feedback.fetch');
 
-    Route::get('/get-organization-users/{id}', [InterfaceController::class, 'getOrganizationUsers'])
-        ->name('org-users.fetch');
-
     Route::get('/check-customer-duplicate', [InterfaceController::class, 'checkCustomerDuplicate'])
         ->name('customer.duplicate-check');
     Route::get('/check-vendor-duplicate', [InterfaceController::class, 'checkVendorDuplicate'])
@@ -127,8 +124,16 @@ Route::group([
         });
     Route::resource('/permissions', PermissionController::class);
 
+    Route::controller(OrgRoleManagementController::class)
+        ->prefix('organization-roles')
+        ->name('organization-roles.')
+        ->group(function(){
+            Route::get('/users/{organization}/{user}','getOrganizationUsers')->name('fetch');
+            Route::patch('update/{user}/{organization}', 'update')->name('update');
+            Route::post('remove/organization/{organization}/{user}', 'removeOrganization')->name('removeOrganization');
+        });
     Route::post('/organization-roles/invite', [OrgRoleManagementController::class, 'add'])->name('organization-roles.add');
-    Route::resource('/organization-roles', OrgRoleManagementController::class)->only(['index', 'edit', 'update']);
+    Route::resource('/organization-roles', OrgRoleManagementController::class)->only(['index','show']);
 
     Route::controller(CategoryController::class)
         ->prefix('categories')

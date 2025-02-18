@@ -114,6 +114,11 @@ class Organization extends Model
         return $this->hasMany(Vendor::class);
     }
 
+    public function roles()
+    {
+        return $this->hasMany(Role::class, 'active_organization_id');
+    }
+
     public function profile()
     {
         return $this->hasOne(OrgProfile::class);

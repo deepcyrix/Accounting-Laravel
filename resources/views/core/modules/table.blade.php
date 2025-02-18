@@ -5,7 +5,7 @@
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">Name</th>
-          <th class="dtheader">Type</th>
+          {{-- <th class="dtheader">Type</th> --}}
           <th class="dtheader text-center">Created At</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
@@ -16,7 +16,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $module->id }}">
           </td>
           <td>{{ $module->name }}</td>
-          <td>{{ ucfirst($module->type) }}</td>
+          {{-- <td>{{ ucfirst($module->type) }}</td> --}}
           <td class="text-center">{{ date('M j, Y h:i A', strtotime($module->created_at)) }}</td>
           <td class="text-center">
             <span class="text-nowrap">
@@ -25,17 +25,6 @@
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('core.modules.destroy', $module->id) }}"><i class="ti ti-trash"></i>
               </a>
             </span>
-            <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
-              <i class="ti ti-dots-vertical"></i>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end">
-              <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-symlink me-1"></i>View PRF</a></li>
-              <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-report me-1"></i>View Liquidation</a></li>
-              <li>
-                <hr class="dropdown-divider">
-              </li>
-              <li><a class="dropdown-item" href="javascript:void(0);">Separated link</a></li>
-            </ul>
           </td>
         </tr>
         @empty

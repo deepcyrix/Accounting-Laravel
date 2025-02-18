@@ -9,7 +9,7 @@
 @endsection
 
 @section('header-actions')
-  <div class="col-auto ms-auto">
+  {{-- <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
       <div class="dropdown">
@@ -24,151 +24,102 @@
         </div>
       </div>
     </div>
-  </div>
+  </div> --}}
 @endsection
 
 @section('content')
 <div class="container-fluid">
-  <div id="tag_container">
-    @include('core.org-roles.table')
+  <!-- Organization Based -->
+  {{-- <div class="row row-cards">
+    @foreach ($organizations as $organization)
+      <div class="col-md-6 col-lg-3">
+        <div class="card">
+          <div class="card-body p-4 text-center">
+            @if($organization->icon_logo)
+              <img class="avatar-xl mb-3 rounded" height="113" width="auto"
+              src="{{ getSftpStaticFile($organization->icon_logo) }}" 
+              alt="{{ "{$organization->name}-Logo" }}"/>
+            @else
+              <span class="avatar avatar-xl mb-3 rounded"
+              id="attachment-span-tag">{{ ucfirst($organization->name[0]) }}</span>
+            @endif
+            <h3 class="m-0 mb-1"> {{ $organization->name }} </h3>
+            <div class="text-secondary"> {{ $organization->industry?->name ?? '' }} </div>
+            <div class="mt-3">
+              <span class="badge bg-purple-lt">{{ $organization->users->count() }} Users</span>
+            </div>
+          </div>
+          <div class="d-flex">
+            <a href="{{ route('core.organization-roles.show', encrypt($organization->code)) }}" class="card-btn">
+              <i class="ti ti-edit me-2"></i>
+              Manage User Roles
+            </a>
+          </div>
+        </div>
+      </div>
+    @endforeach
   </div>
+  <div class="d-flex mt-4">
+    <div class="ms-auto">
+      {!! $organizations->links() !!}
+    </div>
+  </div> --}}
+
+  <!-- User Based --> 
+  <div class="row row-cards">
+    @foreach ($users as $user)
+      <div class="col-md-6 col-lg-3">
+        <div class="card">
+          <div class="card-body p-4 text-center">
+            @if($user->avatar)
+              <img class="avatar-xl mb-3 rounded" height="113" width="auto"
+              src="{{ getSftpStaticFile($user->avatar) }}" 
+              alt="{{ "{$user->full_name}-image" }}"/>
+            @else
+              <span class="avatar avatar-xl mb-3 rounded"
+              id="attachment-span-tag">{{ ucfirst($user->initialName()) }}</span>
+            @endif
+            <h3 class="m-0 mb-1"> {{ $user->full_name }} </h3>
+            <div class="text-secondary"> {{ $user->email ?? '' }} </div>
+            <div class="mt-3">
+              @if ($user->type == 'deepend')
+                <span class="badge bg-primary-lt">
+                  Deep
+                </span>
+              @else
+                <span class="badge bg-purple-lt">
+                  Client
+                </span>
+              @endif
+              
+            </div>
+          </div>
+          <div class="d-flex">
+            {{-- <a href="#" class="card-btn">
+              <i class="ti ti-mail me-2"></i>
+              Email
+            </a> --}}
+            <a href="{{ route('core.organization-roles.show', encrypt($user->id)) }}" class="card-btn">
+              <i class="ti ti-edit me-2"></i>
+              Manage User Roles
+            </a>
+          </div>
+        </div>
+      </div>
+    @endforeach
+  </div>
+  <div class="d-flex mt-4">
+    <div class="ms-auto">
+      {!! $organizations->links() !!}
+    </div>
+  </div>
+  {{-- <div id="tag_container">
+    @include('core.org-roles.table')
+  </div> --}}
 </div>
 @endsection
 
 @section('modals')
-<div class="modal fade scroll-out align-top" id="inviteUsers" tabindex="-1" role="dialog" aria-labelledby="overlayInviteUsersLabel" aria-hidden="true" data-cy="entity-add-modal">
-  <div class="modal-dialog modal-lg modal-dialog-scrollable short">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="form-title"><i class="ti ti-user-plus icon"></i> Invite Users</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <form class="needs-validation" id="offcanvas-form" novalidate action="{{ route('deep.invitations.process') }}" method="POST" enctype="multipart/form-data">
-        @csrf
-        @method('PATCH')
-      <div class="modal-body">
-        <div class="scroll-track-visible">
-            <div class="row">
-              <div class="col-6 mt-1 mb-3">
-                <label class="form-label required">Organizations <i>(can select multiple)</i></label>
-                <select id="org-select" class="orgselect" name="organizations[]" multiple required data-cy="user-organization">
-                  <option value="0">Technical Side</option>
-                  @foreach($organizations as $org)
-                    <option value="{{ $org->id }}">{{ $org->name }}</option>
-                  @endforeach
-                </select>
-                <div class="valid-feedback">
-                  Looks good!
-                </div>
-                <div class="invalid-feedback">
-                  Please select organizations
-                </div>
-               <small class="form-hint mt-1">If you cannot find the Organization, kindly <a href="">Add New</a> entry</small>
-              </div>
-              <div class="col-6 mb-3">
-                <label class="form-label required">Roles <i>(can select multiple)</i></label>
-                {{-- <select id="role-select" class="roleselect" name="roles[]" multiple required data-cy="user-role">
-                </select> --}}
-                <select name="roles[]" id="role-select" class="roleselect" multiple required>
-                  @foreach($roles as $role)
-                    <option value="{{ $role->id }}">
-                      {{ $role?->name }} ({{ $role->organization?->name ?? "DeepEnd" }})
-                    </option>
-                  @endforeach
-                </select>
-                <div class="valid-feedback">
-                  Looks good!
-                </div>
-                <div class="invalid-feedback">
-                  Please select roles
-                </div>
-              </div>
-            </div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" id="form-submit-btn" data-cy="submit">Invite User</button>
-      </div>
-      </form>
-    </div>
-  </div>
-</div>
-
-<!-- INVITE EXISTING USER -->
-<div class="modal fade scroll-out" id="availableUser" tabindex="-1" role="dialog" aria-labelledby="editUserLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-scrollable short modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="editUserLabel">Add a user to the Organization</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-    <form class="needs-validation" id="existing-form" novalidate action="" method="POST" enctype="multipart/form-data">
-      @csrf
-      @method('PATCH')
-    <div class="modal-body">
-      <div class="scroll-track-visible">
-        <div class="row">
-          <div class="col-12 mt-1 mb-3">
-            <label class="form-label required">Organizations</label>
-            <select class="orgselect-avail" name="organization" required data-cy="user-organization">
-              <option value="" selected disabled>Select Organization..</option>
-              @foreach($organizations as $org)
-                <option value="{{ encrypt($org->id) }}">{{ $org->name }}</option>
-              @endforeach
-            </select>
-            <div class="valid-feedback">
-              Looks good!
-            </div>
-            <div class="invalid-feedback">
-              Please select organization
-            </div>
-           <small class="form-hint mt-1">If you cannot find the Organization, kindly <a href="">Add New</a> entry</small>
-          </div>
-          <div class="col-md-12 mb-3">
-            <label id="firstNameLabel" class="form-label required">Available Users</label>
-            <select id="user-select" class="userselect" name="user_id" required>
-              <option value="" selected disabled>Select User..</option>
-              {{-- @foreach($availableUsers as $user)
-                <option value="{{ encrypt($user->id) }}">
-                  {{ $user->full_name }} ({{ $user->email }})
-                </option>
-              @endforeach --}}
-            </select>
-            <div class="valid-feedback">
-              Looks good!
-            </div>
-            <div class="invalid-feedback">
-              Please select user
-            </div>
-          </div>
-        </div>
-        <div class="row">
-          <div class="col-md-12 mb-3">
-            <label class="form-label required">Role</label>
-            <select class="roleselect-avail" name="roles[]" multiple required>
-              {{-- @foreach($roles as $role)
-                <option value="{{ $role->id }}"> {{ $role->name }}</option>
-              @endforeach --}}
-            </select>
-            <div class="valid-feedback">
-              Looks good!
-            </div>
-            <div class="invalid-feedback">
-              Please select roles
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary" id="form-submit-btn">Save changes</button>
-      </div>
-    </form>
-    </div>
-  </div>
-</div>
 @endsection
 
 @section('offcanvas')
@@ -182,42 +133,11 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
-@include('_partials.tables.ajax-table-js')
+{{-- @include('_partials.tables.ajax-table-js') --}}
 @include('_partials.forms.search-js')
 @include('_partials.modals.batch-delete-js')
 @include('_partials.modals.delete-js')
 
-<script type="text/javascript">
-  $(".orgselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    placeholder: "Select Organizations..",
-    dropdownParent: $('#inviteUsers')
-  });
-  $(".roleselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    placeholder: "Select Roles..",
-    dropdownParent: $('#inviteUsers')
-  });
-</script>
-<script>
-  $(document).on('click', '.update-record', function () {
-    var user_id = $(this).data('id');
-    var offcanvas = $('#offcanvas-form');
-    var url = route('core.organization-roles.update', user_id);
-
-    $('#form-title').text('Edit User');
-    offcanvas.attr('action', url);
-    offcanvas.find('input[name=_method]').val('PATCH');
-
-    $.get(route('core.organization-roles.edit', user_id), function (data) {
-      offcanvas.find('.orgselect').val(data.organizations).trigger('change');
-      offcanvas.find('#role-select').val(data.roles.map(role => role[0])).trigger('change');
-      offcanvas.find('#form-submit-btn').text('UPDATE');
-    });
-  });
-</script>
 
 <script type="text/javascript">
   $('#entity-delete').on('show.bs.modal', function(e) {
@@ -225,110 +145,6 @@
       url = link.data('url'),
       modal = $(this);
     $('#entity-delete-form').attr('action', url);
-  });
-</script>
-
-<script>
-  // Get the organization select element
-var orgSelect = document.getElementById('org-select');
-
-// Get the role select element
-var roleSelect = document.getElementById('role-select');
-
-var roleOrganizations = {!! json_encode($roleOrganizations) !!};
-
-  function filterRoles() {
-      // Get the selected organization IDs
-      // var selectedOrgs = Array.from(orgSelect.selectedOptions).map(option => option.value, optionx => option.text);
-      var selectedRoles = Array.from(roleSelect.selectedOptions).map(option => option.value, optionx => option.text);
-
-      var newValues = [];
-
-      // Loop through the selected roles
-      selectedRoles.forEach(function(roleId) {
-          var org = roleOrganizations[roleId] || [];
-          var orgId = org.organization_id; // Assuming `organization_id` property is defined
-
-          if (orgId !== null && orgId !== undefined && !newValues.includes(orgId)) {
-              newValues.push(orgId); // Add the organization ID to newValues
-          }
-      });
-
-      // Update the select element with the new values
-      $("#org-select").val(newValues).trigger('change');
-  }
-
-  // Call the filterRoles function initially to populate the roles based on the default selected organization(s)
-  $(document).on('change', '#role-select', function () {
-    filterRoles();
-  });
-
-
-</script>
-<script type="text/javascript">
-  $(".userselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    placeholder: "Select User..",
-    dropdownParent: $('#availableUser')
-  });
-</script>
-<script type="text/javascript">
-  $(".orgselect-avail").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    placeholder: "Select Organizations..",
-    dropdownParent: $('#availableUser')
-  });
-  $(".roleselect-avail").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    placeholder: "Select Roles..",
-    dropdownParent: $('#availableUser')
-  });
-</script>
-<script>
-  $(document).on('change','.orgselect-avail',function(){
-    var value = $(this).find(':selected').val();
-    var selectElement = $('.userselect');
-    var roleElement = $('.roleselect-avail');
-    if(value)
-    {
-      $.ajax({
-        url: route('org-users.fetch',value),
-        method: 'GET',
-        success: function(response) {
-          selectElement.empty(); // Clear existing options
-          selectElement.append('<option value="" disabled selected>Select User</option>');
-          roleElement.empty(); // Clear existing options
-          $.each(response.users, function(key, value) {
-            var option = $('<option></option>').attr('value', value.id).text(value.full_name);
-            selectElement.append(option); // Add fetched options
-          });
-          $.each(response.roles, function(key, value) {
-            var option = $('<option></option>').attr('value', value.id).text(value.name);
-            roleElement.append(option); // Add fetched options
-          });
-        }
-      });
-    }
-  });
-  $(document).on('click', '#avail-record', function () {
-    var url = route('core.organization-roles.add');
-    var offcanvas = $('#existing-form');
-
-    offcanvas.attr('action', url);
-    offcanvas.find('input[name=_method]').val('POST');
-
-    $('#existing-form')[0].reset();
-    $(':input','#existing-form')
-      .not(':button, :submit, :reset, :hidden')
-      .val('')
-      .prop('checked', false)
-      .prop('selected', false);
-    $('#existing-form').find('.orgselect-avail').val(null).trigger('change');
-    $('#existing-form').find('.userselect').val(null).trigger('change');
-    $('#existing-form').find('.roleselect-avail').val(null).trigger('change');
   });
 </script>
 @endsection

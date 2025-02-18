@@ -58,6 +58,7 @@
       "type": "",
       "url": "/core/organization-roles",
       "name": "Organization Role Management",
+      "slug": "core.organization-roles.index",
       "icon": "license",
       "permission": "list modules"
     },
@@ -66,6 +67,7 @@
       "url": "/core/modules",
       "name": "Modules",
       "icon": "battery-automotive",
+      "slug": "core.modules.index",
       "permission": "list modules"
     },
     {

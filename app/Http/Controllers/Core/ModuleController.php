@@ -11,7 +11,7 @@ use App\Models\Permission;
 use App\Models\Verb;
 use Illuminate\Http\Request;
 // use Spatie\Permission\Models\Permission;
-use Str;
+use Illuminate\Support\Str;
 
 class ModuleController extends Controller
 {
@@ -44,7 +44,7 @@ class ModuleController extends Controller
 
         $module = new Module();
         $module->name = $request->name;
-        $module->type = $request->type;
+        // $module->type = $request->type;
         $module->save();
 
         $module->verbs()->attach($request->verbs);
@@ -101,7 +101,7 @@ class ModuleController extends Controller
 
         $validated = $request->validated();
         $module->name = $request->name;
-        $module->type = $request->type;
+        // $module->type = $request->type;
         $module->save();
 
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();

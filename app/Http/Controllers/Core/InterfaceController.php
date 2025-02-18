@@ -563,31 +563,6 @@ class InterfaceController extends Controller
         return response()->json($feedback);
     }
 
-    public function getOrganizationUsers($id)
-    {
-        $decrypt = decrypt($id);
-        $organization = Organization::find($decrypt);
-        $userIds = $organization->users->pluck('id');
-        $availableUsers = User::whereNotIn('id', $userIds)
-            ->where('type', '!=', 'deepend')
-            ->inRandomOrder()
-            ->get();
-        $roles = Role::whereActiveOrganizationId($organization->id)->get();
-        $users = collect([]);
-        foreach ($availableUsers as $user) {
-            $record = [
-                'full_name' => $user->full_name,
-                'id' => encrypt($user->id),
-            ];
-            $users->push($record);
-        }
-
-        return response()->json([
-            'users' => $users,
-            'roles' => $roles,
-        ]);
-    }
-
     public function checkCustomerDuplicate(Request $request)
     {
         $firstName = $request->get('first_name');

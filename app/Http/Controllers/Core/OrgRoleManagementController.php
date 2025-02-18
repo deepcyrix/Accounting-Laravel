@@ -9,6 +9,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Rules\DecryptAndCheckIfExists;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use stdClass;
 
 class OrgRoleManagementController extends Controller
@@ -25,10 +26,12 @@ class OrgRoleManagementController extends Controller
         $search = $request->get('search', '');
         $users = User::search($search)
             ->with('roles')
-            ->paginate(10)
+            ->paginate(12)
             ->withQueryString();
         $roles = Role::all();
-        $organizations = Organization::all();
+        $organizations = Organization::search($search)
+            ->with('users')
+            ->paginate(12);
 
         $roleOrganizations = [];
 
@@ -61,9 +64,9 @@ class OrgRoleManagementController extends Controller
             }
         }
 
-        if ($request->ajax()) {
-            return view('core.org-roles.table', compact('users'));
-        }
+        // if ($request->ajax()) {
+        //     return view('core.org-roles.table', compact('users'));
+        // }
 
         return view(
             'core.org-roles.index',
@@ -78,58 +81,65 @@ class OrgRoleManagementController extends Controller
         );
     }
 
-    public function edit($id)
+    public function show($cipher)
     {
-        $user = User::with('roles')->find($id);
-        $roles = [];
-        foreach ($user->organizations as $org) {
-            $orgId = $org->id;
-            setPermissionsTeamId($org->id);
-            // Get roles for this organization and attach organization ID to each role
-            $orgRoles = $user->roles()->pluck('id')->map(function ($roleId) use ($orgId) {
-                return [$roleId, $orgId];
-            })->all();
+        $this->authorize('view roles');
 
-            // Merge roles for this organization with existing roles
-            $roles = array_merge($roles, $orgRoles);
-        }
-        //$roles = $user->roles()->pluck('id');
-        $organizations = $user->organizations->pluck('id');
-        setPermissionsTeamId($user->active_organization_id);
-        if (count($user->roles()->whereNull('roles.active_organization_id')->get()) > 0) {
-            $organizations->push(0);
-        }
-        if (empty($roles)) {
-            // $roles = $user->roles->pluck('id');
-            foreach ($user->roles as $role) {
-                $roles[] = [$role->id, 0];
-            }
-            // $organizations = [0];
-        }
+        $user = User::where('id', decrypt($cipher))->first();
+        $organizations = Organization::select('id','code','name')->get();
+
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['link' => route('core.organization-roles.index'), 'name' => 'Organization Roles Management'],
+            ['name' => "$user->full_name"]
+        ];
+
+        return view('core.org-roles.show', compact(
+            'breadcrumbs',
+            'user',
+            'organizations',
+        ));
+    }
+
+    /**
+     * JSON data of the Organization Roles
+     * @param $organization
+     * @param $user
+     * @return mixed|\Illuminate\Http\JsonResponse
+     */
+    public function getOrganizationUsers($organization, $user)
+    {
+        $decrypt = decrypt($organization);
+        $organization = Organization::find($decrypt);
+        $user = User::with('roles')->find(decrypt($user));
+        $roles = Role::whereActiveOrganizationId($organization->id)->get();
+        $user_roles = DB::table('model_has_roles')
+            ->where('model_id', $user->id)
+            ->where('active_organization_id', $organization->id) // Ensure correct team filter
+            ->pluck('role_id')
+            ->toArray();
 
         return response()->json([
-            'user' => $user,
+            'user_roles' => $user_roles,
             'roles' => $roles,
-            'organizations' => $organizations,
         ]);
     }
 
-    public function update(Request $request, $id)
+    /**
+     * update user organization roles
+     * @param \Illuminate\Http\Request $request
+     * @param mixed $user
+     * @param mixed $organization
+     * @return mixed|\Illuminate\Http\RedirectResponse
+     */
+    public function update(Request $request, $user, $organization)
     {
-        $user = User::find($id);
+        $user = User::find(decrypt($user));
         $this->authorize('update', $user);
+        setPermissionsTeamId(decrypt($organization));
 
-        $exroles = $user->getRoleNames(); // Assuming getRoleNames() returns an array of role names
-        setPermissionsTeamId(1);
         $user->roles()->detach();
-        foreach ($user->organizations as $org) {
-            setPermissionsTeamId($org);
-            $user->roles()->detach();
-        }
-        $user->organizations()->detach();
-        $user->organizations()->attach($request->organizations);
         foreach ($request->roles as $roleArray) {
-            // $rolex = explode(',', $roleArray);
             $role = Role::find($roleArray);
             if ($role && $role->active_organization_id == $role->active_organization_id) {
                 setPermissionsTeamId($role->active_organization_id ?? 1);
@@ -138,17 +148,32 @@ class OrgRoleManagementController extends Controller
                 $user->type = 'clientend';
                 $user->active_organization_id = getPermissionsTeamId();
                 $user->save();
-            } elseif ($role && $role->active_organization_id == null) {
-                setPermissionsTeamId(1);
-                $user->assignRole($role->name);
-                $user->type = 'deepend';
-                $user->save();
             }
         }
 
+        setPermissionsTeamId(auser()->organization->id);
+
         session()->flash('success', 'Selected user has been updated!');
 
-        return redirect()->route('core.organization-roles.index');
+        return redirect()->route('core.organization-roles.show', encrypt($user->id));
+    }
+
+    public function removeOrganization(Request $request, $organization, $user)
+    {
+        $user = User::find(decrypt($user));
+        $organization = Organization::find(decrypt($organization));
+
+        // Detach user from organization (assuming a many-to-many relationship)
+        $organization->users()->detach($user->id);
+
+        // Remove roles associated with the organization if using Spatie's Permissions
+        setPermissionsTeamId($organization->id);
+        $user->roles()->detach();
+        setPermissionsTeamId(auser()->organization->id); // Return to default
+
+        session()->flash('success', "User has been removed to {$organization->name}!");
+
+        return redirect()->route('core.organization-roles.show', encrypt($user->id));
     }
 
     public function add(Request $request)

@@ -67,7 +67,7 @@
           </select>
         </div>
       </div>
-      <div class="mb-3">
+      {{-- <div class="mb-3">
         <label class="form-label">Type</label>
         <select class="basic tblr-input-round" name="type" id="module-type">
           <option>None</option>
@@ -80,7 +80,7 @@
         <div class="invalid-feedback">
           Please select module type
         </div>
-      </div>
+      </div> --}}
     </div>
     <div class="offcanvas-footer">
       <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
@@ -126,7 +126,7 @@
 
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('POST');
-    offcanvas.find('#module-type').val('').trigger('change');
+    // offcanvas.find('#module-type').val('').trigger('change');
 
     //Clears out the whole inputs in the form
     $(':input','#offcanvas-form')
@@ -149,7 +149,7 @@
     $.get(route('core.modules.edit', mod_id), function (data) {
       offcanvas.find('input[name="name"]').val(data.module.name);
       offcanvas.find('#verbselect').val(data.verbs).trigger('change');
-      offcanvas.find('#module-type').val(data.module.type).trigger('change');
+      // offcanvas.find('#module-type').val(data.module.type).trigger('change');
       offcanvas.find('#form-submit-btn').text('UPDATE');
     });
   });
