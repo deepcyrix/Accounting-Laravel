@@ -12,6 +12,14 @@ class DetailedService
     {
         return null;
     }
+
+    public function getEntry($invoice)
+    {
+        $customer = $invoice?->customer;
+
+        return $customer?->entry;
+    }
+
     public function getCurrent($invoice): float|int
     {
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');

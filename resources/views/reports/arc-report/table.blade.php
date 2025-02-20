@@ -72,8 +72,10 @@
         <tr>
           <th class="dtheader">@sortablelink('code','ProjectID')</th>
           <th class="dtheader">@sortablelink('name','Name')</th>
-          <th class="dtheader">@sortablelink('customer_id','Customer')</th>
-          <th class="dtheader">Contract ID</th>
+          <th class="dtheader">
+            <x-sortable-custom column="getEntry" label="Customer" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+          </th>
+          <th class="dtheader">@sortablelink('customer_id','Customer ID')</th>
           <th class="dtheader">
             @sortablelink('tax_type', 'Contract Tax Type')
           </th>

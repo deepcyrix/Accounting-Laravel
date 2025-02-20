@@ -9,7 +9,13 @@ class ArcReportService
 {
     public function defaultSort($project)
     {
-        return null; // Example default column
+        return $project->contract_date; // Example default column
+    }
+
+    public function getEntry($project)
+    {
+        $customer = $project->customer;
+        return $customer->entry;
     }
 
     public function getInvoiceExOfVat($project)
@@ -93,7 +99,7 @@ class ArcReportService
     public function sortAndPaginate($query, bool $isPaginated)
     {
         $sort = request()->get('sort', 'defaultSort');
-        $direction = request()->get('direction', 'asc');
+        $direction = request()->get('direction', 'desc');
 
         // Fetch data as a collection and sort
         $sorted = $query->get()
