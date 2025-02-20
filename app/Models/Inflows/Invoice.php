@@ -51,6 +51,7 @@ class Invoice extends Model implements ReconTransactionDetails
 
     protected $casts = [
         'inv_date' => 'date',
+        'due_date' => 'datetime',
         'uploaded_date' => 'datetime',
     ];
 

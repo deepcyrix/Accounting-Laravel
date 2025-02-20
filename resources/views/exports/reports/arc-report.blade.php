@@ -60,7 +60,18 @@
       </td>
       <td>{{ $projectTcr[$project->id] }}</td>
       <td>
-        {{ floatval($project?->invoices?->sum('total')) - (floatval($project?->invoices?->sum('ptd') + $projectCwt[$project->id])) }}
+        @php
+          $totalCollected = 0;
+          $cwt = 0;
+          if ($projectCwt[$project->id] > 0 ){
+            $cwt = $projectCwt[$project->id];
+          }
+          foreach($project->invoices as $invoice){
+            $totalCollected += floatval($invoice->histories->where('date','<=', $reportDate)->sum('pivot.amount'));
+          }
+        @endphp
+        {{-- {{ numReport(floatval($project?->invoices?->sum('total')) - (floatval($project?->invoices?->sum('ptd') + $projectCwt[$project->id]))) }} --}}
+        {{ floatval($project?->invoices?->sum('total')) - ($totalCollected + $cwt) }}
       </td>
       <td>
         {{ $project->amount - $project?->invoices?->sum('total') }}

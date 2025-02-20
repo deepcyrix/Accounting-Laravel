@@ -125,15 +125,20 @@
       <tbody>
         @forelse($projects as $project)
         <tr>
+          <!-- PROJECTID -->
           <td class="text-primary">
             <a class="show-record" href="{{ route('portal.projects.show', encrypt($project?->code)) }}">
               {{ $project?->code }}
             </a>
           </td>
+          <!-- Project Name -->
           <td class="text-start">{{ strtoupper($project?->name) }}</td>
+          <!-- Customer -->
           <td class="text-start">{{ strtoupper($project?->customer?->entry) }}</td>
+          <!-- Customer Code -->
           <td class="text-start">{{ $project?->customer?->code }}</td>
           {{-- <td>{{ strtoupper($project?->tax_type ?? 'No info') }}</td> --}}
+          <!-- Contract VAT type -->
           <td>
             @switch($project?->tax_type)
               @case('vatz')
@@ -152,36 +157,65 @@
                 No Info
             @endswitch
           </td>
+          <!-- Contract Date -->
           <td>
             {{ $project?->contract_date? date('M d, Y', strtotime($project?->contract_date)):'-' }}
           </td>
+          <!-- Unit Price Ex. of VAT -->
           <td class="text-end">{{ numReport($project?->exvat) }}</td>
+          <!-- UNit Price VAT -->
           <td class="text-end">{{ numReport($project?->vat) }}</td>
+          <!-- Contract Price -->
           <td class="text-end">{{ numReport($project?->amount) }}</td> <!-- Denominator -->
+          <!-- Invoice Ex. of VAT -->
           <td class="text-end">{{ numReport($project?->invoices?->sum('subtotal_sales')) }}</td>
+          <!-- Invoice VAT -->
           <td class="text-end">{{ numReport($project?->invoices?->sum('vat')) }}</td>
+          <!-- Invoice Amount -->
           <td class="text-end">{{ numReport($project?->invoices?->sum('total')) }}</td> <!-- target -->
+          <!-- Collection -->
           <td class="text-end">
             {{ numReport($projectCollection[$project->id]) }}
           </td>
+          <!-- CWT On-hand -->
           <td class="text-end">
             {{ numReport($projectCwt[$project->id]) }}
           </td>
+          <!-- Amount Collected -->
           <td class="text-end">
             {{ numReport($projectCollected[$project->id]) }}
           </td>
+          <!-- CWT Receivable -->
           <td class="text-end">{{ numReport($projectTcr[$project->id]) }}</td>
+          <!-- AR Per Invoice -->
           <td class="text-end">
-            {{ numReport(floatval($project?->invoices?->sum('total')) - (floatval($project?->invoices?->sum('ptd') + $projectCwt[$project->id]))) }}
+            @php
+              $totalCollected = 0;
+              $cwt = 0;
+              if ($projectCwt[$project->id] > 0 ){
+                $cwt = $projectCwt[$project->id];
+              }
+              foreach($project->invoices as $invoice){
+                $totalCollected += floatval($invoice->histories->where('date','<=', $reportDate)->sum('pivot.amount'));
+                
+              }
+            @endphp
+            {{-- {{ numReport(floatval($project?->invoices?->sum('total')) - (floatval($project?->invoices?->sum('ptd') + $projectCwt[$project->id]))) }} --}}
+            {{ numReport(floatval($project?->invoices?->sum('total')) - ($totalCollected + $cwt)) }}
           </td>
+          <!-- Unbilled Amount Per Contract -->
           <td class="text-end">
             {{ numReport($project->amount - $project?->invoices?->sum('total')) }}
           </td>
+          <!-- Expected Date of Collection -->
           <td>
             {{ $project->arc ? date('M j, Y', strtotime($project->arc?->expected_date)) : '' }}
           </td>
+          <!-- Percentage -->
           <td class="text-end">{{ numReport($projectPercent[$project->id]) }}%</td>
+          <!-- Remarks -->
           <td>{{ $project->arc?->remarks }}</td>
+          <!-- Actions -->
           <td class="w-1 p-0 text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#modal-edit-arc" role="button"
@@ -212,47 +246,59 @@
       <tfoot id="ar-detailed" class="ar-totals-footer text-end">
         <tr>
           <td colspan="6" class="subheader fs-5 text-end"><span class="pe-4">T o t a l </span></td>
+          <!-- Unit Price Ex. of VAT -->
           <td class="ar-total">
             <div class="ar-total-amt">{{ monefy($projectQuery->sum('exvat'), $symbol) }}</div>
           </td>
+          <!-- Unit Price VAT -->
           <td class="ar-total"><div class="ar-total-amt">{{ monefy($projectQuery->sum('vat'), $symbol) }}</div></td>
+          <!-- Contract Price -->
           <td class="ar-total">
             <div class="ar-total-amt">{{ monefy($projectQuery->sum('amount'), $symbol) }}</div>
           </td>
+          <!-- Invoice Ex of VAT -->
           <td class="ar-total">
             <div class="ar-total-amt">
               {{ monefy($projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('subtotal_sales'); })->sum(), $symbol) }}
             </div>
           </td>
+          <!-- Invoice VAT -->
           <td class="ar-total">
             <div class="ar-total-amt">
               {{ monefy($projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('vat'); })->sum(), $symbol) }}
             </div>
           </td>
+          <!-- Invoice Amount -->
           <td class="ar-total">
             <div class="ar-total-amt">
               {{ monefy($totalSum, $symbol) }}
             </div>
           </td>
+          <!-- Collection -->
           <td class="ar-total">
             <div class="ar-total-amt">{{ monefy(array_sum($projectCollection), $symbol) }}</div>
           </td>
+          <!-- CWT On Hand -->
           <td class="ar-total">
             <div class="ar-total-amt">{{ monefy(array_sum($projectCwt), $symbol) }}</div>
           </td>
+          <!-- Amount Collected -->
           <td class="ar-total">
             <div class="ar-total-amt">{{ monefy(array_sum($projectCollected), $symbol) }}</div>
           </td>
+          <!-- CWT Receivable -->
           <td class="ar-total">
             <div class="ar-total-amt">
               {{ monefy(array_sum($projectTcr), $symbol) }}
             </div>
           </td>
+          <!-- AR Per Invoice -->
           <td class="ar-total">
             <div class="ar-total-amt">
               {{ monefy($totalBilled, $symbol) }}
             </div>
           </td>
+          <!-- Unbilled Invoice Per Contract -->
           <td class="ar-total">
             <div class="ar-total-amt">
               {{ monefy($totalUnbilled, $symbol) }}
@@ -264,7 +310,7 @@
       </tfoot>
     </table>
     <div class="px-3">
-      {!! $projects->render() !!}
+      {!! $projects->appends(request()->input())->render() !!}
     </div>
     </div>
 </div>

@@ -91,7 +91,7 @@
 @endsection
 
 @section('modals')
-  @include('_partials.modals.export', ['url' => route(userside(). '.aging-reports.export-per-customer')])
+  @include('_partials.modals.export', ['url' => route(userside(). '.aging-reports.export-per-customer',array_merge(request()->all()))])
 @endsection
 
 @section('vendor-scripts')

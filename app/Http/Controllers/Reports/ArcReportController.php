@@ -45,10 +45,6 @@ class ArcReportController extends Controller
 
         $arcReportService = new ArcReportService();
 
-        // $projects = $isPaginated
-        //     ? $query->paginate(50)->withQueryString()
-        //     : $query->get();
-
         $projects = $arcReportService->sortAndPaginate($query, $isPaginated);
 
         $projectQuery = Project::organizationWide()
@@ -69,7 +65,9 @@ class ArcReportController extends Controller
                 $query->where('inv_date', '<=', $reportDate);
                 $query->where('category', 'progress-billing');
             },
-            'invoices.histories',
+            'invoices.histories' => function ($query) use($reportDate){
+                $query->where('date', '<=', $reportDate);
+            },
             'invoices.statusFlags',
             ])
             ->search($search)
@@ -88,17 +86,17 @@ class ArcReportController extends Controller
             $totalCash = $project->invoices->flatMap(function ($invoice) use($reportDate) {
                 return $invoice->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount');
             })->sum();
-            $totalCwt = $project->invoices->filter(function ($invoice) {
-                return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
+            $totalCwt = $project->invoices->filter(function ($invoice) use($reportDate) {
+                return $invoice->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand');
             })->sum('ewt');
             $projectCollection[$project->id] = $totalCash;
 
             $projectCwt[$project->id] = $totalCwt;
             $projectCollected[$project->id] = floatval($totalCash) + floatval($totalCwt);
 
-            $totalTcr = $project->invoices->filter(function ($invoice) {
+            $totalTcr = $project->invoices->filter(function ($invoice) use($reportDate) {
                 return $invoice->tax_code_id !== null
-                    && ! $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
+                    && ! $invoice->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand');
             })->sum('ewt');
             $projectTcr[$project->id] = $totalTcr;
 
@@ -126,7 +124,8 @@ class ArcReportController extends Controller
             'projectPercent',
             'projectBilled',
             'projectTcr',
-            'projectAR'
+            'projectAR',
+            'reportDate'
         );
     }
 

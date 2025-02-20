@@ -22,7 +22,7 @@
     @php
       $currentDate = dateParse($reportDate);
       $dueDate = Carbon\Carbon::parse($item->due_date);
-      $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->sum('amount');
+      $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->sum('pivot.amount');
       $totalAmount = $item->total - $item->ptd;
       // $daysDifference = $dueDate->diffInDays($currentDate);
       $daysDifference = isPastDue($item->due_date, $reportDate ?? date('Y-m-d')) ? daysPastDue($item->due_date, $reportDate ?? date('Y-m-d')) : 0;
@@ -37,17 +37,18 @@
       </td>
       <td>{{ date('M d, Y', strtotime($item->inv_date)) }}</td>
       <td>{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>
-      <td>{{ numReport($item->total) }}</td>
+      <td>{{ $item->total }}</td>
       <td>{{ date('M d, Y', strtotime($item->due_date)) }}</td>
-      <td>{{ numReport($item->ewt) }}</td>
-      <td>{{ numReport($amount) }}</td>
+      <td>{{ $item->ewt }}</td>
+      <td>{{ $amount }}</td>
       <td>{{ isPastDue($item->due_date, $reportDate ?? date('Y-m-d')) ? numReport(daysPastDue($item->due_date, $reportDate ?? date('Y-m-d'))) : 0 }}</td>
-      <td>{{ $currentDate->lessThanOrEqualTo($dueDate) ? numReport($amount) : '' }}</td>
-      <td>{{ $before30 ? numReport($amount) : '' }}</td>
-      <td>{{ $overdue30 ? numReport($amount) : '' }}</td>
-      <td>{{ $overdue60 ? numReport($amount) : '' }}</td>
-      <td>{{ $overdue90 ? numReport($amount) : '' }}</td>
+      <td>{{ $currentDate->lessThanOrEqualTo($dueDate) ? $amount : '' }}</td>
+      <td>{{ $before30 ? $amount : '' }}</td>
+      <td>{{ $overdue30 ? $amount : '' }}</td>
+      <td>{{ $overdue60 ? $amount : '' }}</td>
+      <td>{{ $overdue90 ? $amount : '' }}</td>
       <td>
+        {{-- <div>{{ numReport($amount) }}</div> --}}
         <div>{{ monefy($amount, getCurrencySymbol()) }}</div>
         <div> &nbsp;({{ $amount > 0 ? number_format(($amount / $unpaid_amount) * 100, 2) : 0 }}%)</div>
       </td>
@@ -72,7 +73,7 @@
         $percentage = $unpaid_amount > 0 ? number_format(($unpaid_amount / $unpaid_amount) * 100, 2) : 0;
       @endphp
       <td>
-        <div>{{ monefy($taxCred, getCurrencySymbol()) }}</div>
+        <div>{{ monefy($taxCredReceivalble, getCurrencySymbol()) }}</div>
       </td>
       <td>
         <div>{{ monefy($unpaid_amount, getCurrencySymbol()) }}</div>

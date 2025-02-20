@@ -137,14 +137,24 @@ class PerCustomerService
     /**
      * Handle sorting and pagination.
      */
-    public function sortAndPaginate($query, bool $isPaginated)
+    public function sortAndPaginate($query, bool $isPaginated, $reportDate = null)
     {
+        $reportDate = $reportDate ?: date('Y-m-d');
         $sort = request()->get('sort', 'defaultSort');
         $direction = request()->get('direction', 'desc');
 
+        $collection = $query->get();
+
+        $filtered = $collection->filter(function ($customer) use ($reportDate) {
+            $customerInvoices = $customer->invoices->filter(function ($invoice) use ($reportDate) {
+                return $this->isInvoiceUnpaid($invoice, $reportDate);
+            });
+
+            return $customerInvoices->isNotEmpty(); // Keep only customers with unpaid invoices
+        });
 
         // Fetch data as a collection and sort
-        $sorted = $query->get()
+        $sorted = $filtered
             ->sort(function ($a, $b) use ($sort, $direction) {
                 $method = method_exists($this, $sort) ? $sort : 'defaultSort';
 
@@ -163,6 +173,32 @@ class PerCustomerService
         }
 
         return $sorted;
+    }
+
+    private function isInvoiceUnpaid($invoice, $reportDate)
+    {
+        // Check latest status flag
+        $latestStatus = $invoice->statusFlags->sortByDesc('created_at')->first();
+
+        $validStatuses = ['Sent to client', 'Partially collected', 'Fully collected'];
+        $hasValidStatus = $latestStatus && in_array($latestStatus->name, $validStatuses);
+
+        // Tax on-hand condition
+        $hasTaxCertificate = $invoice->statusFlags
+            ->where('created_at', '<=', $reportDate)
+            ->contains('name', 'Tax certificate on-hand');
+
+        $taxOnHand = $hasTaxCertificate ? $invoice->ewt : 0;
+
+        // Total payments up to report date
+        $paidAmount = $invoice->histories
+            ->where('date', '<=', $reportDate)
+            ->sum(fn($history) => $history->pivot->amount);
+
+        // Calculate unpaid amount
+        $unpaidAmount = $invoice->total - $paidAmount - $taxOnHand;
+
+        return $unpaidAmount > 0;
     }
 
 }

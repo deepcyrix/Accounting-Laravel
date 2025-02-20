@@ -57,7 +57,9 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
                 $query->where('inv_date', '<=', $reportDate);
                 $query->where('category', 'progress-billing');
             },
-            'invoices.histories',
+            'invoices.histories' => function ($query) use($reportDate){
+                $query->where('date', '<=', $reportDate);
+            },
             'invoices.statusFlags', 
             ])
             ->where('organization_id', $this->organization_id)
@@ -70,20 +72,20 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
         $projectBilled = [];
         foreach ($projectsx as $project) {
 
-            $totalCash = $project->invoices->flatMap(function ($invoice) {
-                return $invoice->histories->pluck('pivot.amount');
+            $totalCash = $project->invoices->flatMap(function ($invoice) use($reportDate) {
+                return $invoice->histories->where('date', '<=', $reportDate)->pluck('pivot.amount');
             })->sum();
-            $totalCwt = $project->invoices->filter(function ($invoice) {
-                return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
+            $totalCwt = $project->invoices->filter(function ($invoice) use($reportDate) {
+                return $invoice->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand');
             })->sum('ewt');
             $projectCollection[$project->id] = $totalCash;
             
             $projectCwt[$project->id] = $totalCwt;
             $projectCollected[$project->id] = floatval($totalCash) + floatval($totalCwt);
 
-            $totalTcr = $project->invoices->filter(function ($invoice) {
+            $totalTcr = $project->invoices->filter(function ($invoice) use($reportDate) {
                 return $invoice->tax_code_id !== null
-                    && ! $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
+                    && ! $invoice->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand');
             })->sum('ewt');
             $projectTcr[$project->id] = $totalTcr;
 
@@ -94,8 +96,8 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
             }
             $projectPercent[$project->id] = $percentOfValue;
 
-            $invoicesWithoutHistory = $project->invoices->filter(function ($invoice) {
-                return $invoice->histories->isEmpty();
+            $invoicesWithoutHistory = $project->invoices->filter(function ($invoice) use($reportDate) {
+                return $invoice->histories->where('date', '<=', $reportDate)->isEmpty();
             });
             $projectBilled[$project->id] = $invoicesWithoutHistory->sum('total');
         }
@@ -118,7 +120,8 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
                 'projectPercent',
                 'projectBilled',
                 'projectTcr',
-                'rows'
+                'rows',
+                'reportDate'
             ));
     }
     public function columnFormats(): array

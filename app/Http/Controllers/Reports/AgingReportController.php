@@ -59,61 +59,98 @@ class AgingReportController extends Controller
                 return $query->where('category', $category);
             })
             ->sortable()
-            ->whereHas('statusFlags', function ($q) {
-                $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
-                    ->where('id', function ($q) {
-                        $q->selectRaw('MAX(id)')
-                            ->from('status_flags')
-                            ->whereColumn('flaggable_id', 'invoices.id')
-                            ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
-                    });
-            })
-            ->where(function ($query) {
-                $query->whereHas('statusFlags', function ($q) {
-                    $q->where('name', 'Fully collected')
-                        ->whereNotNull('tax_code_id');
+            ->where(function ($query) use ($reportDate) {
+                // Regular invoices with the allowed statuses
+                $query->whereHas('statusFlags', function ($q) use($reportDate) {
+                    $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
+                        ->where('id', function ($q) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', 'invoices.id')
+                                ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                        });
                 })
-                ->orWhereDoesntHave('statusFlags', function ($q) {
-                    $q->where('name', 'Fully collected');
+                // OR invoices with "Tax certificate on-hand" regardless of when that status was created
+                ->orWhereHas('statusFlags', function ($q) use($reportDate) {
+                    $q->where('name', 'Tax certificate on-hand')
+                        ->where('id', function ($q) use($reportDate) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', 'invoices.id')
+                                ->where('status_flags.created_at', '>=', $reportDate)
+                                ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                        });
                 });
             })
             ->orderBy('due_date');
         
         $detailedService = new DetailedService();
-        $invoices = $detailedService->sortAndPaginate($query, $isPaginated);
+        $invoices = $detailedService->sortAndPaginate($query, $isPaginated, $reportDate);
 
         $invoiceRep = Invoice::organizationWide()
-            ->with('histories')
-            ->whereHas('statusFlags', function ($q) {
-                $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
-                    ->where('id', function ($q) {
-                        $q->selectRaw('MAX(id)')
-                            ->from('status_flags')
-                            ->whereColumn('flaggable_id', 'invoices.id')
-                            ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
-                    });
-            })
-            ->where(function ($query) {
-                $query->whereHas('statusFlags', function ($q) {
-                    $q->where('name', 'Fully collected')
-                        ->whereNotNull('tax_code_id');
+            ->with([
+                'histories',
+            ])
+            ->where('inv_date', '<=', $reportDate->copy())
+            ->where(function ($query) use ($reportDate) {
+                // Regular invoices with the allowed statuses
+                $query->whereHas('statusFlags', function ($q) use($reportDate) {
+                    $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
+                        ->where('id', function ($q) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', 'invoices.id')
+                                ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                        });
                 })
-                ->orWhereDoesntHave('statusFlags', function ($q) {
-                    $q->where('name', 'Fully collected');
+                // OR invoices with "Tax certificate on-hand" regardless of when that status was created
+                ->orWhereHas('statusFlags', function ($q) use($reportDate) {
+                    $q->where('name', 'Tax certificate on-hand')
+                        ->where('id', function ($q) use($reportDate) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', 'invoices.id')
+                                ->where('status_flags.created_at', '>=', $reportDate)
+                                ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                        });
                 });
             })
             ->when($category, function ($query, $category) {
                 return $query->where('category', $category);
             })
             ->search($search)
-            ->get();
+            ->get()
+            ->filter(function($invoice) use($reportDate) {
+                // Calculate tax certificate amount if applicable
+                $taxOnHand = $invoice->statusFlags->where('created_at', '<=', $reportDate)
+                    ->contains('name', 'Tax certificate on-hand') ? $invoice->ewt : 0;
+                
+                // Calculate total payments up to report date
+                $paidAmount = $invoice->histories
+                    ->where('date', '<=', $reportDate)
+                    ->sum(function($history) {
+                        return $history->pivot->amount;
+                    });
+                
+                // Calculate unpaid amount
+                $unpaidAmount = $invoice->total - $paidAmount - $taxOnHand;
+                
+                // Keep only if unpaid amount is greater than zero
+                return $unpaidAmount > 0;
+            });
 
-        $taxCred = $invoiceRep->where('inv_date', '<=', $reportDate->copy())->sum('ewt');
-        $gross_amount = $invoiceRep->where('inv_date', '<=', $reportDate->copy())->sum('total');
-        $unpaid_amount = $gross_amount - $invoiceRep->where('inv_date', '<=', $reportDate->copy())
-            ->flatMap(function ($invoice) use ($reportDate) {
+        $taxCredOnHand = $invoiceRep->filter(function($invoice) use($reportDate){
+            return $invoice->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand');
+        })->sum('ewt');
+
+        $taxCredReceivalble = $invoiceRep->filter(function ($invoice) use($reportDate) {
+            return $invoice->tax_code_id !== null
+                && ! $invoice->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand');
+        })->sum('ewt');
+        $gross_amount = $invoiceRep->sum('total');
+        $unpaid_amount = $gross_amount - $invoiceRep->flatMap(function ($invoice) use ($reportDate) {
                 return $invoice->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount');
-            })->sum();
+            })->sum() - $taxCredOnHand;
         $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
 
         // Clone the $reportDate to ensure it is not modified for each calculation
@@ -124,9 +161,16 @@ class AgingReportController extends Controller
 
         $current = $invoiceRep
             ->where('inv_date', '<=', $reportDate->copy())
-            ->where('due_date', '>=', $reportDate->copy())
+            ->where('due_date', '>=', $reportDate->startOfDay()->copy())
             ->map(function ($item) use ($reportDate) {
-                return $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+                $allocatedAmount = $item->histories
+                    ->where('date', '<=', $reportDate->copy())
+                    ->sum('pivot.amount');
+
+                $remainingAmount = $item->total - $allocatedAmount;
+                $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
+    
+            return $remainingAmount - $taxOnHand;
             })
             ->sum();
         $less_thirty = $invoiceRep
@@ -134,8 +178,14 @@ class AgingReportController extends Controller
             ->where('due_date', '<=', $oneDayAgo)
             ->where('due_date', '>=', $thirtyDaysAgo)
             ->map(function ($item) use ($reportDate) {
-                $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
-                return $amount;
+                $allocatedAmount = $item->histories
+                    ->where('date', '<=', $reportDate->copy())
+                    ->sum('pivot.amount');
+    
+                $remainingAmount = $item->total - $allocatedAmount;
+                $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
+        
+                return $remainingAmount - $taxOnHand;
             })
             ->sum();
         $thirty_sixty = $invoiceRep
@@ -143,8 +193,14 @@ class AgingReportController extends Controller
             ->where('due_date', '<', $thirtyDaysAgo)
             ->where('due_date', '>=', $sixtyDaysAgo)
             ->map(function ($item) use ($reportDate) {
-                $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
-                return $amount;
+                $allocatedAmount = $item->histories
+                    ->where('date', '<=', $reportDate->copy())
+                    ->sum('pivot.amount');
+    
+                $remainingAmount = $item->total - $allocatedAmount;
+                $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
+        
+                return $remainingAmount - $taxOnHand;
             })
             ->sum();
         $sixty_ninety = $invoiceRep
@@ -152,16 +208,28 @@ class AgingReportController extends Controller
             ->where('due_date', '<', $sixtyDaysAgo)
             ->where('due_date', '>=', $ninetyDaysAgo)
             ->map(function ($item) use ($reportDate) {
-                $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
-                return $amount;
+                $allocatedAmount = $item->histories
+                    ->where('date', '<=', $reportDate->copy())
+                    ->sum('pivot.amount');
+    
+                $remainingAmount = $item->total - $allocatedAmount;
+                $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
+        
+                return $remainingAmount - $taxOnHand;
             })
             ->sum();
         $more_ninety = $invoiceRep
             ->where('inv_date', '<=', $reportDate->copy())
             ->where('due_date', '<', $ninetyDaysAgo)
             ->map(function ($item) use ($reportDate) {
-                $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
-                return $amount;
+                $allocatedAmount = $item->histories
+                    ->where('date', '<=', $reportDate->copy())
+                    ->sum('pivot.amount');
+    
+                $remainingAmount = $item->total - $allocatedAmount;
+                $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
+        
+                return $remainingAmount - $taxOnHand;
             })
             ->sum();
 
@@ -178,7 +246,7 @@ class AgingReportController extends Controller
             'more_ninety',
             'ninetyDaysAgo',
             'reportDate',
-            'taxCred'
+            'taxCredReceivalble'
         );
     }
 
@@ -218,22 +286,27 @@ class AgingReportController extends Controller
             ->with([
                 'invoices' => function ($query) use ($reportDate){
                     $query->organizationWide();
-                    $query->whereHas('statusFlags', function ($q) {
-                        $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
-                            ->where('id', function ($q) {
-                                $q->selectRaw('MAX(id)')
-                                    ->from('status_flags')
-                                    ->whereColumn('flaggable_id', 'invoices.id')
-                                    ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
-                            });
-                    });
-                    $query->where(function ($query) {
-                        $query->whereHas('statusFlags', function ($q) {
-                            $q->where('name', 'Fully collected')
-                                ->whereNotNull('tax_code_id');
+                    $query->where(function ($query) use ($reportDate) {
+                        // Regular invoices with the allowed statuses
+                        $query->whereHas('statusFlags', function ($q) use($reportDate) {
+                            $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
+                                ->where('id', function ($q) {
+                                    $q->selectRaw('MAX(id)')
+                                        ->from('status_flags')
+                                        ->whereColumn('flaggable_id', 'invoices.id')
+                                        ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                                });
                         })
-                        ->orWhereDoesntHave('statusFlags', function ($q) {
-                            $q->where('name', 'Fully collected');
+                        // OR invoices with "Tax certificate on-hand" regardless of when that status was created
+                        ->orWhereHas('statusFlags', function ($q) use($reportDate) {
+                            $q->where('name', 'Tax certificate on-hand')
+                                ->where('id', function ($q) use($reportDate) {
+                                    $q->selectRaw('MAX(id)')
+                                        ->from('status_flags')
+                                        ->whereColumn('flaggable_id', 'invoices.id')
+                                        ->where('status_flags.created_at', '>=', $reportDate)
+                                        ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                                });
                         });
                     });
                     $query->where('inv_date', '<=', $reportDate->copy());
@@ -242,22 +315,27 @@ class AgingReportController extends Controller
             ])
             ->whereHas('invoices', function ($query) use ($reportDate) {
                 $query->organizationWide();
-                $query->whereHas('statusFlags', function ($q) {
-                    $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
-                        ->where('id', function ($q) {
-                            $q->selectRaw('MAX(id)')
-                                ->from('status_flags')
-                                ->whereColumn('flaggable_id', 'invoices.id')
-                                ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
-                        });
-                });
-                $query->where(function ($query) {
-                    $query->whereHas('statusFlags', function ($q) {
-                        $q->where('name', 'Fully collected')
-                            ->whereNotNull('tax_code_id');
+                $query->where(function ($query) use ($reportDate) {
+                    // Regular invoices with the allowed statuses
+                    $query->whereHas('statusFlags', function ($q) use($reportDate) {
+                        $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
+                            ->where('id', function ($q) {
+                                $q->selectRaw('MAX(id)')
+                                    ->from('status_flags')
+                                    ->whereColumn('flaggable_id', 'invoices.id')
+                                    ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                            });
                     })
-                    ->orWhereDoesntHave('statusFlags', function ($q) {
-                        $q->where('name', 'Fully collected');
+                    // OR invoices with "Tax certificate on-hand" regardless of when that status was created
+                    ->orWhereHas('statusFlags', function ($q) use($reportDate) {
+                        $q->where('name', 'Tax certificate on-hand')
+                            ->where('id', function ($q) use($reportDate) {
+                                $q->selectRaw('MAX(id)')
+                                    ->from('status_flags')
+                                    ->whereColumn('flaggable_id', 'invoices.id')
+                                    ->where('status_flags.created_at', '>=', $reportDate)
+                                    ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                            });
                     });
                 });
                 $query->where('inv_date', '<=', $reportDate->copy());
@@ -270,32 +348,55 @@ class AgingReportController extends Controller
         //     : $query->get();
 
         $perCustomerService = new PerCustomerService();
-        $customers = $perCustomerService->sortAndPaginate($query, $isPaginated);
+        $customers = $perCustomerService->sortAndPaginate($query, $isPaginated, $reportDate);
         
         
         $invoiceRep = Invoice::organizationWide()
             // ->where('due_date', '<=', $reportDate)
             // ->whereIn('collection_status', ['unpaid', 'partial'])
             ->search($search)
-            ->whereHas('statusFlags', function ($q) {
-                $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
-                    ->where('id', function ($q) {
-                        $q->selectRaw('MAX(id)')
-                            ->from('status_flags')
-                            ->whereColumn('flaggable_id', 'invoices.id')
-                            ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
-                    });
-            })
-            ->where(function ($query) {
-                $query->whereHas('statusFlags', function ($q) {
-                    $q->where('name', 'Fully collected')
-                        ->whereNotNull('tax_code_id');
+            ->where(function ($query) use ($reportDate) {
+                // Regular invoices with the allowed statuses
+                $query->whereHas('statusFlags', function ($q) use($reportDate) {
+                    $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
+                        ->where('id', function ($q) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', 'invoices.id')
+                                ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                        });
                 })
-                ->orWhereDoesntHave('statusFlags', function ($q) {
-                    $q->where('name', 'Fully collected');
+                // OR invoices with "Tax certificate on-hand" regardless of when that status was created
+                ->orWhereHas('statusFlags', function ($q) use($reportDate) {
+                    $q->where('name', 'Tax certificate on-hand')
+                        ->where('id', function ($q) use($reportDate) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', 'invoices.id')
+                                ->where('status_flags.created_at', '>=', $reportDate)
+                                ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                        });
                 });
             })
-            ->get();
+            ->get()
+            ->filter(function($invoice) use($reportDate) {
+                // Calculate tax certificate amount if applicable
+                $taxOnHand = $invoice->statusFlags->where('created_at', '<=', $reportDate)
+                    ->contains('name', 'Tax certificate on-hand') ? $invoice->ewt : 0;
+                
+                // Calculate total payments up to report date
+                $paidAmount = $invoice->histories
+                    ->where('date', '<=', $reportDate)
+                    ->sum(function($history) {
+                        return $history->pivot->amount;
+                    });
+                
+                // Calculate unpaid amount
+                $unpaidAmount = $invoice->total - $paidAmount - $taxOnHand;
+                
+                // Keep only if unpaid amount is greater than zero
+                return $unpaidAmount > 0;
+            });
         $taxCred = $invoiceRep->sum('ewt');
         $gross_amount = $invoiceRep->sum('total');
         // $unpaid_amount = $gross_amount - $invoiceRep->sum('ptd');
@@ -324,9 +425,14 @@ class AgingReportController extends Controller
             ->where('due_date', '<=', $oneDayAgo)
             ->where('due_date', '>=', $thirtyDaysAgo)
             ->map(function ($item) use($reportDate) {
-                $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
-
-                return $amount;
+                $allocatedAmount = $item->histories
+                    ->where('date', '<=', $reportDate->copy())
+                    ->sum('pivot.amount');
+    
+                $remainingAmount = $item->total - $allocatedAmount;
+                $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
+        
+                return $remainingAmount - $taxOnHand;
             })
             ->sum();
         $thirty_sixty = $invoiceRep
@@ -334,9 +440,14 @@ class AgingReportController extends Controller
             ->where('due_date', '<', $thirtyDaysAgo)
             ->where('due_date', '>=', $sixtyDaysAgo)
             ->map(function ($item) use($reportDate) {
-                $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
-
-                return $amount;
+                $allocatedAmount = $item->histories
+                    ->where('date', '<=', $reportDate->copy())
+                    ->sum('pivot.amount');
+    
+                $remainingAmount = $item->total - $allocatedAmount;
+                $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
+        
+                return $remainingAmount - $taxOnHand;
             })
             ->sum();
         $sixty_ninety = $invoiceRep
@@ -344,27 +455,42 @@ class AgingReportController extends Controller
             ->where('due_date', '<', $sixtyDaysAgo)
             ->where('due_date', '>=', $ninetyDaysAgo)
             ->map(function ($item) use($reportDate) {
-                $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
-
-                return $amount;
+                $allocatedAmount = $item->histories
+                    ->where('date', '<=', $reportDate->copy())
+                    ->sum('pivot.amount');
+    
+                $remainingAmount = $item->total - $allocatedAmount;
+                $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
+        
+                return $remainingAmount - $taxOnHand;
             })
             ->sum();
         $more_ninety = $invoiceRep
             ->where('inv_date', '<=', $reportDate->copy())
             ->where('due_date', '<', $ninetyDaysAgo)
             ->map(function ($item) use($reportDate) {
-                $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
-
-                return $amount;
+                $allocatedAmount = $item->histories
+                    ->where('date', '<=', $reportDate->copy())
+                    ->sum('pivot.amount');
+    
+                $remainingAmount = $item->total - $allocatedAmount;
+                $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
+        
+                return $remainingAmount - $taxOnHand;
             })
             ->sum();
 
         $grand_total = $invoiceRep
             ->where('inv_date', '<=', $reportDate->copy())
             ->map(function ($item) use($reportDate) {
-                $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
-
-                return $amount;
+                $allocatedAmount = $item->histories
+                    ->where('date', '<=', $reportDate->copy())
+                    ->sum('pivot.amount');
+    
+                $remainingAmount = $item->total - $allocatedAmount;
+                $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
+        
+                return $remainingAmount - $taxOnHand;
             })->sum();
         $grand_total = $grand_total > 0 ? max($grand_total, 1) : 0;
 
@@ -532,7 +658,7 @@ class AgingReportController extends Controller
             ->onConnection('redis')
             ->onQueue('export');
 
-        return redirect()->route('portal.aging-reports.detailedReport')
+        return redirect()->route('portal.aging-reports.detailedReport', array_merge(request()->all()))
             ->withInfo('Your Export has begun and will processed in background.');
     }
 
@@ -549,7 +675,7 @@ class AgingReportController extends Controller
             ->onConnection('redis')
             ->onQueue('export');
 
-        return redirect()->route('portal.aging-reports.perCustomer')
+        return redirect()->route('portal.aging-reports.perCustomer', array_merge(request()->all()))
             ->withInfo('Your Export has begun and will processed in background.');
     }
 

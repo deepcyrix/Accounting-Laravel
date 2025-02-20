@@ -36,7 +36,7 @@
         @php
           $currentDate = dateParse(request()->reportDate);
           $dueDate = Carbon\Carbon::parse($item->due_date);
-          $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->sum('amount');
+          $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->sum('pivot.amount');
           $totalAmount = $item->total - $item->ptd;
           // $daysDifference = $dueDate->diffInDays($currentDate);
           $daysDifference = isPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) ? daysPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) : 0;
@@ -87,7 +87,7 @@
             $percentage = $unpaid_amount > 0 ? number_format(($unpaid_amount / $unpaid_amount) * 100, 2) : 0;
           @endphp
           <td class="ar-total">
-            <div class="ar-total-amt mb-3">{{ monefy($taxCred, getCurrencySymbol()) }}</div>
+            <div class="ar-total-amt mb-3">{{ monefy($taxCredReceivalble, getCurrencySymbol()) }}</div>
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">{{ monefy($unpaid_amount, getCurrencySymbol()) }}</div>

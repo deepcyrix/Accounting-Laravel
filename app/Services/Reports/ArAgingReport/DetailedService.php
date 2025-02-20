@@ -103,14 +103,35 @@ class DetailedService
     /**
      * Handle sorting and pagination.
      */
-    public function sortAndPaginate($query, bool $isPaginated)
+    public function sortAndPaginate($query, bool $isPaginated, $reportDate = null)
     {
+        $reportDate = $reportDate ?: date('Y-m-d');
         $sort = request()->get('sort', 'defaultSort');
         $direction = request()->get('direction', 'asc');
-        // dd($sort);
+
+        $collection = $query->get();
+
+        $filtered = $collection->filter(function($invoice) use($reportDate) {
+            // Calculate tax certificate amount if applicable
+            $taxOnHand = $invoice->statusFlags->where('created_at', '<=', $reportDate)
+                ->contains('name', 'Tax certificate on-hand') ? $invoice->ewt : 0;
+            
+            // Calculate total payments up to report date
+            $paidAmount = $invoice->histories
+                ->where('date', '<=', $reportDate)
+                ->sum(function($history) {
+                    return $history->pivot->amount;
+                });
+            
+            // Calculate unpaid amount
+            $unpaidAmount = $invoice->total - $paidAmount - $taxOnHand;
+            
+            // Keep only if unpaid amount is greater than zero
+            return $unpaidAmount > 0;
+        });
 
         // Fetch data as a collection and sort
-        $sorted = $query->get()
+        $sorted = $filtered
             ->sort(function ($a, $b) use ($sort, $direction) {
                 $method = method_exists($this, $sort) ? $sort : 'defaultSort';
 

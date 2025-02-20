@@ -122,7 +122,7 @@
             $percentage = $unpaid_amount > 0 ? number_format(($unpaid_amount / $unpaid_amount) * 100, 2) : 0;
           @endphp
           <td class="ar-total">
-            <div class="ar-total-amt mb-3">{{ format2Dec($taxCred) }}</div>
+            <div class="ar-total-amt mb-3">{{ format2Dec($taxCredReceivalble) }}</div>
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">{{ format2Dec($unpaid_amount) }}</div>
