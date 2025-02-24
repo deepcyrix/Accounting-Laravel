@@ -105,7 +105,7 @@
                   </div>
                   <div class="text-muted mt-1">
                     <p class="mb-3" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Amount Paid & Remarks">
-                      {{ monefy($history->pivot?->amount, getDocSymbol($history->pivot)) }}: {{ $history->remarks ?? 'No remarks..' }}
+                      {{ monefy($history->amount, getDocSymbol($history)) }}: {{ $history->remarks ?? 'No remarks..' }}
                     </p>
                     @if ($history->attachments->count() > 0)
                       @if ($history->attachments->count() > 1)
@@ -138,6 +138,10 @@
 
                     <p><small>Recorded on {{ date('M j, Y h:i A', strtotime($history->created_at)) }} by {{ $history->creator->full_name ?? "System Account" }}</small></p>
                     @if ($history->credit != 0)
+                      <p class="text-muted">
+                        <b>Amount Applied:</b>
+                        {{ monefy($history->pivot?->amount, getDocSymbol($history->pivot)) }}
+                      </p>
                       <p class="text-muted">
                         <b>Overpayment:</b>
                         {{ monefy($history->credit, getDocSymbol($history)) }}
@@ -188,7 +192,7 @@
                   </div>
                   <div class="text-muted mt-1">
                     <p class="mb-3" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Amount Paid & Remarks">
-                      {{ monefy($history->pivot?->amount, getDocSymbol($history->pivot)) }} : {{ $history->remarks ?? 'No remarks..' }}
+                      {{ monefy($history->amount, getDocSymbol($history)) }}: {{ $history->remarks ?? 'No remarks..' }}
                     </p>
                     @if ($history->attachments->count() > 0)
                       @if ($history->attachments->count() > 1)
@@ -220,6 +224,10 @@
                     @endif
                     <p><small>Recorded on {{ date('M j, Y h:i A', strtotime($history->created_at)) }} by {{ $history->creator->full_name ?? "System Account" }}</small></p>
                     @if ($history->credit != 0)
+                      <p class="text-muted">
+                        <b>Amount Applied:</b>
+                        {{ monefy($history->pivot?->amount, getDocSymbol($history->pivot)) }}
+                      </p>
                       <p class="text-muted">
                         <b>Overpayment:</b>
                         {{ monefy($history->credit, getDocSymbol($history)) }}
@@ -272,7 +280,7 @@
                   </div>
                   <div class="text-muted mt-1">
                     <p class="mb-3" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Amount Paid & Remarks">
-                      {{ monefy($history->pivot?->amount, getDocSymbol($history->pivot)) }} : {{ $history->remarks ?? 'No remarks..' }}
+                      {{ monefy($history->amount, getDocSymbol($history)) }}: {{ $history->remarks ?? 'No remarks..' }}
                     </p>
                     @if ($history->attachments->count() > 0)
                       @if ($history->attachments->count() > 1)
@@ -304,6 +312,10 @@
                     @endif
                     <p><small>Recorded on {{ date('M j, Y h:i A', strtotime($history->created_at)) }} by {{ $history->creator->full_name ?? "System Account" }}</small></p>
                     @if ($history->credit != 0)
+                      <p class="text-muted">
+                        <b>Amount Applied:</b>
+                        {{ monefy($history->pivot?->amount, getDocSymbol($history->pivot)) }}
+                      </p>
                       <p class="text-muted">
                         <b>Overpayment:</b>
                         {{ monefy($history->credit, getDocSymbol($history)) }}
@@ -368,6 +380,7 @@
                 <tbody class="bg-white">
                   @forelse($histories as $history)
                     @php
+                      $ptd = $invoice->histories->where('id','!=',$history->id)->sum('pivot.amount');
                       $forhistoryDate = \Carbon\Carbon::parse($history->date);
                     @endphp
                     <tr>
@@ -421,7 +434,8 @@
                         {{-- Updated By --}}
                       </td>
                       <td class="text-end text-nowrap">
-                        <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" class="me-1 text-decoration-none cursor-pointer edit-record" data-id="{{ encrypt($history->id) }}">
+                        <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" class="me-1 text-decoration-none cursor-pointer edit-record" data-id="{{ encrypt($history->id) }}"
+                          data-ptd="{{ $ptd }}">
                           <i class="ti ti-edit"></i>
                         </a>
                         <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#collection-delete" 
@@ -699,7 +713,7 @@
       }
       if (maskedNumberValue !== '') {
         var inputValue = maskedNumberValue.replace(/[^\d.]/g, '');
-        var formattedValue = formatNumber(inputValue);
+        var formattedValue = formatNumber(amount);
         var formattedCredit = formatNumber(credit.toFixed(2))
 
         $("#amount-inp-dis").text(formattedValue)
