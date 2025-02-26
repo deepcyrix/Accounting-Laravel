@@ -1,10 +1,34 @@
+@push('styles')
+  <style>
+    tfoot.ar-totals-footer td { padding:0.6em !important; }
+    tfoot.ar-totals-footer td.ar-total, 
+    tbody.ar-totals-footer td.ar-total { 
+      border-top: 2px solid #8cb3cc/*#5db5f1*/ ;
+      border-bottom: 4px double var(--tblr-primary);
+      margin: 20px;
+      padding: 20px;
+    }
+    table#ar-per-cust th, 
+    tfoot.ar-totals-footer td.ar-total, 
+    tbody.ar-totals-footer td.ar-total { 
+      border-top: 2px solid #8cb3cc/*#5db5f1*/ ;
+      border-bottom: 4px double var(--tblr-primary);
+      margin: 20px;
+      padding: 20px;
+    }
+    td#grand-total {
+      border-left: 2px solid #ededed/*#f3f2f5*//*#8cb3cc*/;
+      background: #fbfdff/*#f7fdff*//*#fafafa*//*#fcfcfc*//*#f9fcff*/;
+    }
+  </style>
+@endpush
 <div class="table-scroll">
   <table class="table card-table table-responsive table-vcenter text-nowrap datatable">
     <thead style="background-color: white">
       <tr class="text-end">
         <th class="dtheader text-start">INVID</th>
         <th class="dtheader">Invoice Date</th>
-        <th class="dtheader text-center">Customer</th>
+        {{-- <th class="dtheader text-center">Customer</th> --}}
         <th class="dtheader">Due Date</th>
         {{-- <th class="dtheader">Date Paid</th> --}}
         <th class="dtheader ar-item"></th>
@@ -22,6 +46,9 @@
             {{ date($headerFormats[$period], strtotime($date)) }}
           </th>
         @endforeach
+        <th id="grand-total" class="dtheader text-end">
+          Grand Total
+        </th>
       </tr>
     </thead>
     <tbody class="text-end">
@@ -36,7 +63,7 @@
             {{-- Invoice Date --}}
             <td>{{ date('M d, Y', strtotime($invoice->inv_date)) }}</td>
             {{-- Customer --}}
-            <td class="text-center">{{ $invoice->customer?->entry }}</td>
+            {{-- <td class="text-center">{{ $invoice->customer?->entry }}</td> --}}
             {{-- Due Date --}}
             <td>{{ date('M d, Y', strtotime($invoice->due_date)) }}</td>
             {{-- Date Paid --}}
@@ -49,6 +76,12 @@
             @foreach($dateRanges as $date)
               <td>{{ numReport($invoice_collections[$invoice->code][$date] ?? 0) }}</td>
             @endforeach
+            {{-- Grand Total --}}
+            <td class="text-end report-mono-col">
+              <div class="ar-total-amt">
+                {{ numReport($invoice->grand_total) }}
+              </div>
+            </td>
         </tr>
       @empty
         <tr>
@@ -60,27 +93,22 @@
 
     </tbody>
     <tfoot class="ar-totals-footer text-end">
-      {{-- <tr>
-        <th class="subheader fs-5 text-start">
+      <tr>
+        <th colspan="4" class="subheader fs-5 text-end">
           Total Collected
         </th>
         @foreach($dateRanges as $index => $date)
           <td class="ar-total fw-bold">
-            {{ format2Dec($sum_invoice_collections[$date]) }}
+            {{ numReport($totalCollections[$date]) }}
           </td>
         @endforeach
-      </tr> --}}
-      {{-- <tr>
-        <th class="subheader fs-5 text-start">
-          Actual Invoice Collection
-        </th>
+        <td id="grand-total" class="ar-total">
+          <div class="ar-total-amt last fw-bold">
+            {{-- {{ numReport($invoices->pluck('grand_total')->sum()) }} --}}
+            {{ numReport(array_sum($totalCollections)) }}
+          </div>
+        </td>
       </tr>
-      <tr>
-        <th class="subheader fs-5 text-start">
-          Variance 
-          <span class="text-green">Increase </span>/<span class="text-pink"> Decrease</span>
-        </th>
-      </tr> --}}
     </tfoot>
   </table>
 </div>

@@ -20,6 +20,9 @@
           {{ date($headerFormats[$period], strtotime($date)) }}
         </th>
       @endforeach
+      <th>
+        Grand Total
+      </th>
     </tr>
   </thead>
   <tbody>
@@ -39,33 +42,31 @@
           <td></td>
           {{-- Date Range --}}
           @foreach($dateRanges as $date)
-              <td>{{ format2Dec($invoice_collections[$invoice->code][$date] ?? 0) }}</td>
+              <td>{{ $invoice_collections[$invoice->code][$date] ?? 0 }}</td>
           @endforeach
+          {{-- Grand Total --}}
+          <td>
+            <div>
+              {{ $invoice->grand_total }}
+            </div>
+          </td>
       </tr>
     @endforeach
 
   </tbody>
   <tfoot>
-    {{-- <tr>
-      <th class="subheader fs-5 text-start">
+    <tr>
+      <th colspan="5" style="text-align: end">
         Total Collected
       </th>
       @foreach($dateRanges as $index => $date)
-        <td class="ar-total fw-bold">
-          {{ format2Dec($sum_invoice_collections[$date]) }}
+        <td>
+          {{ $totalCollections[$date] }}
         </td>
       @endforeach
-    </tr> --}}
-    {{-- <tr>
-      <th class="subheader fs-5 text-start">
-        Actual Invoice Collection
-      </th>
+      <td>
+        {{ $invoices->pluck('grand_total')->sum() }}
+      </td>
     </tr>
-    <tr>
-      <th class="subheader fs-5 text-start">
-        Variance 
-        <span class="text-green">Increase </span>/<span class="text-pink"> Decrease</span>
-      </th>
-    </tr> --}}
   </tfoot>
 </table>

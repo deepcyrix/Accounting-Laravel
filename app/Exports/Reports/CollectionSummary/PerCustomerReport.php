@@ -61,7 +61,17 @@ class PerCustomerReport implements FromView, ShouldAutoSize, WithColumnFormattin
 
         $customer_id = $this->customer ?? '';
         $requestCustomer = Customer::where('organization_id', $this->organization_id)
-            ->with(['invoices'])
+            ->with([
+                'invoices' => function ($query) use ($validRanges) {
+                    $query->withSum(['histories as grand_total' => function ($query) use ($validRanges) {
+                        $query->where(function ($q) use ($validRanges) {
+                            foreach ($validRanges as $range) {
+                                $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                            }
+                        });
+                    }], 'collection_history_invoice.amount');
+                },
+            ])
             ->whereHas('invoices')
             ->when($customer_id, function ($query, $customer_id) {
                 $query->whereId($customer_id);
@@ -89,7 +99,23 @@ class PerCustomerReport implements FromView, ShouldAutoSize, WithColumnFormattin
             }
         }
 
+        $totalCollections = [];
+
+        foreach ($validRanges as $range) {
+            $timeStampStart = Carbon::parse($range['start_date'])->startOfDay();
+            $timeStampEnd = Carbon::parse($range['end_date'])->endOfDay();
+        
+            // Sum all invoice amounts for this range
+            $totalCollections[$range['end_date']] = $invoices
+                ->flatMap(fn($invoice) => 
+                    $invoice->histories
+                        ->whereBetween('date', [$timeStampStart, $timeStampEnd])
+                        ->pluck('pivot.amount')
+                )->sum();
+        }
+
         $dateRanges = array_map(fn($range) => $range['end_date'], $validRanges);
+        $this->dateRanges = $dateRanges;
 
         return view('exports.reports.collection-summary.per-customer', [
             'period' => $period,
@@ -97,11 +123,55 @@ class PerCustomerReport implements FromView, ShouldAutoSize, WithColumnFormattin
             'invoice_collections' => $invoice_collections,
             'invoices' => $invoices,
             'requestCustomer' => $requestCustomer,
+            'totalCollections' => $totalCollections,
         ]);
     }
 
     public function columnFormats(): array
     {
-        return [];
+        $columns = [];
+        $startColumn = 'F'; // Define the starting column
+        $dateRangesCount = count($this->dateRanges); // Ensure $dateRanges is available
+
+        // Convert startColumn letter to index
+        $startIndex = $this->getColumnIndex($startColumn); 
+
+        for ($i = 0; $i < $dateRangesCount; $i++) {
+            $column = $this->getColumnFromIndex($startIndex + $i); 
+            $columns[$column] = NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1; // 12,000.00
+        }
+
+        // Add formatting for an extra column (e.g., totals) after all date range columns
+        $extraColumn = $this->getColumnFromIndex($startIndex + $dateRangesCount);
+        $columns[$extraColumn] = NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1;
+
+        return $columns;
+    }
+
+    /**
+     * Helper function to get column letter from index.
+     */
+    private function getColumnFromIndex(int $index): string
+    {
+        $letters = '';
+        while ($index > 0) {
+            $index--;
+            $letters = chr(65 + ($index % 26)) . $letters;
+            $index = (int)($index / 26);
+        }
+        return $letters;
+    }
+
+    /**
+     * Helper function to get column index from letter (e.g., "F" → 6).
+     */
+    private function getColumnIndex(string $letter): int
+    {
+        $index = 0;
+        $length = strlen($letter);
+        for ($i = 0; $i < $length; $i++) {
+            $index = $index * 26 + (ord($letter[$i]) - 64);
+        }
+        return $index;
     }
 }

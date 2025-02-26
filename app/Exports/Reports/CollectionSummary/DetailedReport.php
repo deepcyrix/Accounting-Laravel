@@ -71,8 +71,26 @@ class DetailedReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
                     'customer'
                 ]) // Eager-load filtered histories
                 ->whereHas('histories', $rangeConditions) // Filter invoices with matching histories
+                ->withSum([
+                    'histories as grand_total' => function ($query) use ($rangeConditions) {
+                        $query->where($rangeConditions);
+                    }
+                ], 'collection_history_invoice.amount')
                 ->get();
 
+        $totalCollections = [];
+        foreach ($validRanges as $range) {
+            $timeStampStart = Carbon::parse($range['start_date'])->startOfDay();
+            $timeStampEnd = Carbon::parse($range['end_date'])->endOfDay();
+        
+            // Sum all invoice amounts for this range
+            $totalCollections[$range['end_date']] = $invoices
+                ->flatMap(fn($invoice) => 
+                    $invoice->histories
+                        ->whereBetween('date', [$timeStampStart, $timeStampEnd])
+                        ->pluck('pivot.amount')
+                )->sum();
+        }
         // Process each invoice and its associated histories
         foreach ($invoices as $invoice) {
             $invoice_collections[$invoice->code] = [];
@@ -93,17 +111,62 @@ class DetailedReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
 
         // Extract date ranges for the Blade view
         $dateRanges = array_map(fn($range) => $range['end_date'], $validRanges);
+        $this->dateRanges = $dateRanges;
 
         return view('exports.reports.collection-summary.detailed', [
             'period' => $period,
             'dateRanges' => $dateRanges,
             'invoice_collections' => $invoice_collections,
             'invoices' => $invoices,
+            'totalCollections' => $totalCollections,
         ]);
     }
 
     public function columnFormats(): array
     {
-        return [];
+        $columns = [];
+        $startColumn = 'F'; // Define the starting column
+        $dateRangesCount = count($this->dateRanges); // Ensure $dateRanges is available
+
+        // Convert startColumn letter to index
+        $startIndex = $this->getColumnIndex($startColumn); 
+
+        for ($i = 0; $i < $dateRangesCount; $i++) {
+            $column = $this->getColumnFromIndex($startIndex + $i); 
+            $columns[$column] = NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1; // 12,000.00
+        }
+
+        // Add formatting for an extra column (e.g., totals) after all date range columns
+        $extraColumn = $this->getColumnFromIndex($startIndex + $dateRangesCount);
+        $columns[$extraColumn] = NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1;
+
+        return $columns;
+    }
+
+    /**
+     * Helper function to get column letter from index.
+     */
+    private function getColumnFromIndex(int $index): string
+    {
+        $letters = '';
+        while ($index > 0) {
+            $index--;
+            $letters = chr(65 + ($index % 26)) . $letters;
+            $index = (int)($index / 26);
+        }
+        return $letters;
+    }
+
+    /**
+     * Helper function to get column index from letter (e.g., "F" → 6).
+     */
+    private function getColumnIndex(string $letter): int
+    {
+        $index = 0;
+        $length = strlen($letter);
+        for ($i = 0; $i < $length; $i++) {
+            $index = $index * 26 + (ord($letter[$i]) - 64);
+        }
+        return $index;
     }
 }

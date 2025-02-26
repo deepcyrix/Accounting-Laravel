@@ -194,12 +194,33 @@ class CollectionSummaryReport extends Controller
                     'customer'
                 ]) // Eager-load filtered histories
                 ->whereHas('histories', $rangeConditions) // Filter invoices with matching histories
+                ->withSum([
+                    'histories as grand_total' => function ($query) use ($rangeConditions) {
+                        $query->where($rangeConditions);
+                    }
+                ], 'collection_history_invoice.amount')
                 // ->paginate(25)
                 ;
-        
+        $totalCollections = [];
+
+        $allInvoices = $query->get();
+
         $invoices = $isPaginated
             ? $query->paginate(25)->withQueryString()
             : $query->get();
+
+        foreach ($validRanges as $range) {
+            $timeStampStart = Carbon::parse($range['start_date'])->startOfDay();
+            $timeStampEnd = Carbon::parse($range['end_date'])->endOfDay();
+        
+            // Sum all invoice amounts for this range
+            $totalCollections[$range['end_date']] = $allInvoices
+                ->flatMap(fn($invoice) => 
+                    $invoice->histories
+                        ->whereBetween('date', [$timeStampStart, $timeStampEnd])
+                        ->pluck('pivot.amount')
+                )->sum();
+        }
 
         // Process each invoice and its associated histories
         foreach ($invoices as $invoice) {
@@ -231,6 +252,8 @@ class CollectionSummaryReport extends Controller
             'validRanges',
             'invoice_collections',
             'invoices',
+            'totalCollections',
+            'allInvoices',
         );
     }
 
@@ -412,7 +435,6 @@ class CollectionSummaryReport extends Controller
             'quarterly' => getValidQuartersFromRange($startDate, $endDate),
             'annually' => getValidYearsFromRange($startDate, $endDate),
         ];
-        // $dateRanges = generateDateRange($startDate, $endDate);
         $validRanges = $rangeValidators[$period];
         $endOfRanges = [];
 
@@ -425,13 +447,22 @@ class CollectionSummaryReport extends Controller
                 'company_name'
             ])
             ->organizationWide()
-            ->with(['invoices'])
             ->whereHas('invoices')
             ->get();
 
         $customer_code = $request->customer_code !== null ? decrypt($request->customer_code) : '';
         $requestCustomer = Customer::organizationWide()
-            ->with(['invoices'])
+            ->with([
+                'invoices' => function ($query) use ($validRanges) {
+                    $query->withSum(['histories as grand_total' => function ($query) use ($validRanges) {
+                        $query->where(function ($q) use ($validRanges) {
+                            foreach ($validRanges as $range) {
+                                $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                            }
+                        });
+                    }], 'collection_history_invoice.amount');
+                },
+            ])
             ->whereHas('invoices')
             ->when($customer_code, function ($query, $customer_code) {
                 $query->whereCode($customer_code);
@@ -475,7 +506,20 @@ class CollectionSummaryReport extends Controller
             }
         }
 
+        $totalCollections = [];
         if ($isPaginated == true) {
+            foreach ($validRanges as $range) {
+                $timeStampStart = Carbon::parse($range['start_date'])->startOfDay();
+                $timeStampEnd = Carbon::parse($range['end_date'])->endOfDay();
+            
+                // Sum all invoice amounts for this range
+                $totalCollections[$range['end_date']] = $invoices
+                    ->flatMap(fn($invoice) => 
+                        $invoice->histories
+                            ->whereBetween('date', [$timeStampStart, $timeStampEnd])
+                            ->pluck('pivot.amount')
+                    )->sum();
+            }
             $invoices = CollectionHelper::paginate($invoices, 25);
         }
 
@@ -492,6 +536,7 @@ class CollectionSummaryReport extends Controller
             'invoice_collections',
             'customers',
             'requestCustomer',
+            'totalCollections'
         );
     }
 

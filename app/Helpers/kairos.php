@@ -697,14 +697,25 @@ function getValidWeeksFromRange($startDate, $endDate)
     $endDate = Carbon::parse($endDate);
 
     while ($startDate->lte($endDate)) {
-        if ($startDate->dayOfWeek === Carbon::SATURDAY) {
-            $validWeeks[] = [
-                'start_date' => $startDate->copy()->toDateString(),
-                'end_date' => $startDate->copy()->addDays(6)->toDateString(), // End of the week (Friday)
-            ];
-        }
-        $startDate->addDay(); // Move to the next day
+        $validWeeks[] = [
+            'start_date' => $startDate->copy()->toDateString(),
+            'end_date' => $startDate->copy()->addDays(6)->toDateString(),
+        ];
+        
+        // Move to the next week
+        $startDate->addWeek();
     }
+
+    // Start on Saturday
+    // while ($startDate->lte($endDate)) {
+    //     if ($startDate->dayOfWeek === Carbon::SATURDAY) {
+    //         $validWeeks[] = [
+    //             'start_date' => $startDate->copy()->toDateString(),
+    //             'end_date' => $startDate->copy()->addDays(6)->toDateString(), // End of the week (Friday)
+    //         ];
+    //     }
+    //     $startDate->addDay(); // Move to the next day
+    // }
 
     return $validWeeks;
 }

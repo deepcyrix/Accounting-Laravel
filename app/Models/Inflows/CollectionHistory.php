@@ -43,6 +43,10 @@ class CollectionHistory extends Model
         'others',
     ];
 
+    protected $casts = [
+        'date' => 'date',
+    ];
+
     public function scopeTypeWide($query, $type)
     {
         return $query->where('type', $type);
