@@ -78,8 +78,67 @@ class DetailedReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
                         $timeStampEnd = Carbon::createFromFormat('Y-m-d', $endDate)->endOfDay();
                         $query->whereBetween('date', [$timeStampStart, $timeStampEnd]);
                     })
+                    ->withSum([
+                        'checkVouchers as total_check_vouchers' => function ($query) use ($validRanges) {
+                            $query->where(function ($q) use ($validRanges) {
+                                foreach ($validRanges as $range) {
+                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                                }
+                            });
+                        }
+                    ], 'check_voucher_payment_request.amount')
+                    ->withSum([
+                        'cashVouchers as total_cash_vouchers' => function ($query) use ($validRanges) {
+                            $query->where(function ($q) use ($validRanges) {
+                                foreach ($validRanges as $range) {
+                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                                }
+                            });
+                        }
+                    ], 'cash_voucher_payment_request.amount')
+                    ->withSum([
+                        'pettyCashVouchers as total_petty_cash_vouchers' => function ($query) use ($validRanges) {
+                            $query->where(function ($q) use ($validRanges) {
+                                foreach ($validRanges as $range) {
+                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                                }
+                            });
+                        }
+                    ], 'payment_request_petty_cash_voucher.amount')
+                    ->withSum([
+                        'telexVouchers as total_telex_vouchers' => function ($query) use ($validRanges) {
+                            $query->where(function ($q) use ($validRanges) {
+                                foreach ($validRanges as $range) {
+                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                                }
+                            });
+                        }
+                    ], 'payment_request_telex_voucher.amount')
+                    ->withSum([
+                        'disbursementVouchers as total_disbursement_vouchers' => function ($query) use ($validRanges) {
+                            $query->where(function ($q) use ($validRanges) {
+                                foreach ($validRanges as $range) {
+                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                                }
+                            });
+                        }
+                    ], 'payment_request_voucher.amount')
                     ->get()
             );
+        }
+
+        $allPaymentRequests = $paymentRequests;
+        $totalPaymentRequest = [];
+        foreach($validRanges as $range) {
+            $timeStampStart = Carbon::parse($range['start_date'])->startOfDay();
+            $timeStampEnd = Carbon::parse($range['end_date'])->endOfDay();
+
+            $totalPaymentRequest[$range['end_date']] = $paymentRequests
+                ->flatMap(fn($paymentRequest) => 
+                    $paymentRequest->relatedVoucher()
+                        ->whereBetween('date', [$timeStampStart, $timeStampEnd])
+                        ->pluck('pivot.amount')
+                )->sum();
         }
 
         foreach($paymentRequests as $paymentRequest)
@@ -97,6 +156,7 @@ class DetailedReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
             }
         }
         $dateRanges = array_map(fn($range) => $range['end_date'], $validRanges);
+        $this->dateRanges = $dateRanges;
 
 
         return view('exports.reports.payment-listing.detailed',[
@@ -106,11 +166,56 @@ class DetailedReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
             'payment_listings' => $payment_listings,
             'paymentRequests' => $paymentRequests,
             'select_vouchers' => $this->select_vouchers ?? 'All',
+            'totalPaymentRequest' => $totalPaymentRequest,
+            'allPaymentRequests' => $allPaymentRequests,
         ]);
     }
 
     public function columnFormats(): array
     {
-        return [];
+        $columns = [];
+        $startColumn = 'F'; // Define the starting column
+        $dateRangesCount = count($this->dateRanges); // Ensure $dateRanges is available
+
+        // Convert startColumn letter to index
+        $startIndex = $this->getColumnIndex($startColumn); 
+
+        for ($i = 0; $i < $dateRangesCount; $i++) {
+            $column = $this->getColumnFromIndex($startIndex + $i); 
+            $columns[$column] = NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1; // 12,000.00
+        }
+
+        // Add formatting for an extra column (e.g., totals) after all date range columns
+        $extraColumn = $this->getColumnFromIndex($startIndex + $dateRangesCount);
+        $columns[$extraColumn] = NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1;
+
+        return $columns;
+    }
+
+    /**
+     * Helper function to get column letter from index.
+     */
+    private function getColumnFromIndex(int $index): string
+    {
+        $letters = '';
+        while ($index > 0) {
+            $index--;
+            $letters = chr(65 + ($index % 26)) . $letters;
+            $index = (int)($index / 26);
+        }
+        return $letters;
+    }
+
+    /**
+     * Helper function to get column index from letter (e.g., "F" → 6).
+     */
+    private function getColumnIndex(string $letter): int
+    {
+        $index = 0;
+        $length = strlen($letter);
+        for ($i = 0; $i < $length; $i++) {
+            $index = $index * 26 + (ord($letter[$i]) - 64);
+        }
+        return $index;
     }
 }

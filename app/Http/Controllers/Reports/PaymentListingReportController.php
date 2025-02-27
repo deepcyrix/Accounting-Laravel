@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Reports;
 
-use App\Exports\Reports\CollectionSummary\PerVendorReport;
+use App\Exports\Reports\PaymentListing\PerVendorReport;
 use App\Exports\Reports\PaymentListing\ConsolidatedReport;
 use App\Exports\Reports\PaymentListing\DetailedReport;
 use App\Helpers\CollectionHelper;
@@ -204,8 +204,67 @@ class PaymentListingReportController extends Controller
                         $timeStampEnd = Carbon::createFromFormat('Y-m-d', $endDate)->endOfDay();
                         $query->whereBetween('date', [$timeStampStart, $timeStampEnd]);
                     })
+                    ->withSum([
+                        'checkVouchers as total_check_vouchers' => function ($query) use ($validRanges) {
+                            $query->where(function ($q) use ($validRanges) {
+                                foreach ($validRanges as $range) {
+                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                                }
+                            });
+                        }
+                    ], 'check_voucher_payment_request.amount')
+                    ->withSum([
+                        'cashVouchers as total_cash_vouchers' => function ($query) use ($validRanges) {
+                            $query->where(function ($q) use ($validRanges) {
+                                foreach ($validRanges as $range) {
+                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                                }
+                            });
+                        }
+                    ], 'cash_voucher_payment_request.amount')
+                    ->withSum([
+                        'pettyCashVouchers as total_petty_cash_vouchers' => function ($query) use ($validRanges) {
+                            $query->where(function ($q) use ($validRanges) {
+                                foreach ($validRanges as $range) {
+                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                                }
+                            });
+                        }
+                    ], 'payment_request_petty_cash_voucher.amount')
+                    ->withSum([
+                        'telexVouchers as total_telex_vouchers' => function ($query) use ($validRanges) {
+                            $query->where(function ($q) use ($validRanges) {
+                                foreach ($validRanges as $range) {
+                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                                }
+                            });
+                        }
+                    ], 'payment_request_telex_voucher.amount')
+                    ->withSum([
+                        'disbursementVouchers as total_disbursement_vouchers' => function ($query) use ($validRanges) {
+                            $query->where(function ($q) use ($validRanges) {
+                                foreach ($validRanges as $range) {
+                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                                }
+                            });
+                        }
+                    ], 'payment_request_voucher.amount')
                     ->get()
             );
+        }
+
+        $allPaymentRequests = $paymentRequests;
+        $totalPaymentRequest = [];
+        foreach($validRanges as $range) {
+            $timeStampStart = Carbon::parse($range['start_date'])->startOfDay();
+            $timeStampEnd = Carbon::parse($range['end_date'])->endOfDay();
+
+            $totalPaymentRequest[$range['end_date']] = $paymentRequests
+                ->flatMap(fn($paymentRequest) => 
+                    $paymentRequest->relatedVoucher()
+                        ->whereBetween('date', [$timeStampStart, $timeStampEnd])
+                        ->pluck('pivot.amount')
+                )->sum();
         }
 
         $paymentRequests = CollectionHelper::paginate($paymentRequests, 25);
@@ -235,6 +294,8 @@ class PaymentListingReportController extends Controller
             'validRanges',
             'payment_listings',
             'paymentRequests',
+            'totalPaymentRequest',
+            'allPaymentRequests',
         );
     }
 
@@ -431,13 +492,60 @@ class PaymentListingReportController extends Controller
                 'company_name'
             ])
             ->organizationWide()
-            ->with(['paymentRequests'])
             ->whereHas('paymentRequests')
             ->get();
 
         $vendor_code = $request->vendor_code !== null ? decrypt($request->vendor_code) : '';
         $requestVendor = Vendor::organizationWide()
-            ->with(['paymentRequests'])
+            ->with([
+                'paymentRequests' => function ($query) use ($validRanges){
+                    $query->withSum([
+                        'checkVouchers as total_check_vouchers' => function ($query) use ($validRanges) {
+                            $query->where(function ($q) use ($validRanges) {
+                                foreach ($validRanges as $range) {
+                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                                }
+                            });
+                        }
+                    ], 'check_voucher_payment_request.amount');
+                    $query->withSum([
+                        'cashVouchers as total_cash_vouchers' => function ($query) use ($validRanges) {
+                            $query->where(function ($q) use ($validRanges) {
+                                foreach ($validRanges as $range) {
+                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                                }
+                            });
+                        }
+                    ], 'cash_voucher_payment_request.amount');
+                    $query->withSum([
+                        'pettyCashVouchers as total_petty_cash_vouchers' => function ($query) use ($validRanges) {
+                            $query->where(function ($q) use ($validRanges) {
+                                foreach ($validRanges as $range) {
+                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                                }
+                            });
+                        }
+                    ], 'payment_request_petty_cash_voucher.amount');
+                    $query->withSum([
+                        'telexVouchers as total_telex_vouchers' => function ($query) use ($validRanges) {
+                            $query->where(function ($q) use ($validRanges) {
+                                foreach ($validRanges as $range) {
+                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                                }
+                            });
+                        }
+                    ], 'payment_request_telex_voucher.amount');
+                    $query->withSum([
+                        'disbursementVouchers as total_disbursement_vouchers' => function ($query) use ($validRanges) {
+                            $query->where(function ($q) use ($validRanges) {
+                                foreach ($validRanges as $range) {
+                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                                }
+                            });
+                        }
+                    ], 'payment_request_voucher.amount');
+                }
+            ])
             ->whereHas('paymentRequests')
             ->when($vendor_code, function ($query, $vendor_code) {
                 $query->whereCode($vendor_code);
@@ -481,8 +589,20 @@ class PaymentListingReportController extends Controller
             
         }
         
+        $totalPaymentRequest = [];
         // Paginate results
         if ($isPaginated == true) {
+            foreach ($validRanges as $range) {
+                $timeStampStart = Carbon::parse($range['start_date'])->startOfDay();
+                $timeStampEnd = Carbon::parse($range['end_date'])->endOfDay();
+
+                $totalPaymentRequest[$range['end_date']] = $paymentRequests
+                    ->flatMap(fn($paymentRequest) => 
+                        $paymentRequest->relatedVoucher()
+                            ->whereBetween('date', [$timeStampStart, $timeStampEnd])
+                            ->pluck('pivot.amount')
+                    )->sum();
+            }
             $paymentRequests = CollectionHelper::paginate($paymentRequests, 25);
         }
             
@@ -499,6 +619,7 @@ class PaymentListingReportController extends Controller
             'payment_listings',
             'vendors',
             'requestVendor',
+            'totalPaymentRequest',
         );
     }
 
@@ -538,9 +659,10 @@ class PaymentListingReportController extends Controller
                 $exportClass = new DetailedReport($organization->id,$startDate,$endDate, $period , $select_vouchers);
                 $returnRoute = 'portal.payment-listings.detailed';
                 break;
-            case 'per-vendor':
+            case 'perVendor':
                 $exportClass = new PerVendorReport($organization->id, $startDate, $endDate, $period, $vendor);
                 $returnRoute = 'portal.payment-listings.perVendor';
+                break;
             default:
                 $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period);
                 $returnRoute = 'portal.payment-listings.index';

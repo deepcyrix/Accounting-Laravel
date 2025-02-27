@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Exports\Reports\CollectionSummary;
+namespace App\Exports\Reports\PaymentListing;
 
 use App\Models\Vendor;
 use Carbon\Carbon;
@@ -61,7 +61,55 @@ class PerVendorReport implements FromView, ShouldAutoSize, WithColumnFormatting,
 
         $vendor_id = $this->vendor ?? '';
         $requestVendor = Vendor::where('organization_id', $this->organization_id)
-            ->with(['paymentRequests'])
+            ->with([
+                'paymentRequests' => function ($query) use ($validRanges){
+                    $query->withSum([
+                        'checkVouchers as total_check_vouchers' => function ($query) use ($validRanges) {
+                            $query->where(function ($q) use ($validRanges) {
+                                foreach ($validRanges as $range) {
+                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                                }
+                            });
+                        }
+                    ], 'check_voucher_payment_request.amount');
+                    $query->withSum([
+                        'cashVouchers as total_cash_vouchers' => function ($query) use ($validRanges) {
+                            $query->where(function ($q) use ($validRanges) {
+                                foreach ($validRanges as $range) {
+                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                                }
+                            });
+                        }
+                    ], 'cash_voucher_payment_request.amount');
+                    $query->withSum([
+                        'pettyCashVouchers as total_petty_cash_vouchers' => function ($query) use ($validRanges) {
+                            $query->where(function ($q) use ($validRanges) {
+                                foreach ($validRanges as $range) {
+                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                                }
+                            });
+                        }
+                    ], 'payment_request_petty_cash_voucher.amount');
+                    $query->withSum([
+                        'telexVouchers as total_telex_vouchers' => function ($query) use ($validRanges) {
+                            $query->where(function ($q) use ($validRanges) {
+                                foreach ($validRanges as $range) {
+                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                                }
+                            });
+                        }
+                    ], 'payment_request_telex_voucher.amount');
+                    $query->withSum([
+                        'disbursementVouchers as total_disbursement_vouchers' => function ($query) use ($validRanges) {
+                            $query->where(function ($q) use ($validRanges) {
+                                foreach ($validRanges as $range) {
+                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
+                                }
+                            });
+                        }
+                    ], 'payment_request_voucher.amount');
+                }
+            ])
             ->whereHas('paymentRequests')
             ->when($vendor_id, function ($query, $vendor_id) {
                 $query->whereId($vendor_id);
@@ -89,19 +137,77 @@ class PerVendorReport implements FromView, ShouldAutoSize, WithColumnFormatting,
             }
         }
 
-        $dateRanges = array_map(fn($range) => $range['end_date'], $validRanges);
+        $totalPaymentRequest = [];
+        foreach ($validRanges as $range) {
+            $timeStampStart = Carbon::parse($range['start_date'])->startOfDay();
+            $timeStampEnd = Carbon::parse($range['end_date'])->endOfDay();
 
-        return view('exports.reports.collection-summary.per-vendor', [
+            $totalPaymentRequest[$range['end_date']] = $paymentRequests
+                ->flatMap(fn($paymentRequest) => 
+                    $paymentRequest->relatedVoucher()
+                        ->whereBetween('date', [$timeStampStart, $timeStampEnd])
+                        ->pluck('pivot.amount')
+                )->sum();
+        }
+
+        $dateRanges = array_map(fn($range) => $range['end_date'], $validRanges);
+        $this->dateRanges = $dateRanges;
+
+        return view('exports.reports.payment-listing.per-vendor', [
             'period' => $period,
             'dateRanges' => $dateRanges, 
             'payment_listings' => $payment_listings,
-            'paymentRequest' => $paymentRequests,
+            'paymentRequests' => $paymentRequests,
             'requestVendor' => $requestVendor,
+            'totalPaymentRequest' => $totalPaymentRequest,
         ]);
     }
 
     public function columnFormats(): array
     {
-        return [];
+        $columns = [];
+        $startColumn = 'F'; // Define the starting column
+        $dateRangesCount = count($this->dateRanges); // Ensure $dateRanges is available
+
+        // Convert startColumn letter to index
+        $startIndex = $this->getColumnIndex($startColumn); 
+
+        for ($i = 0; $i < $dateRangesCount; $i++) {
+            $column = $this->getColumnFromIndex($startIndex + $i); 
+            $columns[$column] = NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1; // 12,000.00
+        }
+
+        // Add formatting for an extra column (e.g., totals) after all date range columns
+        $extraColumn = $this->getColumnFromIndex($startIndex + $dateRangesCount);
+        $columns[$extraColumn] = NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1;
+
+        return $columns;
+    }
+
+    /**
+     * Helper function to get column letter from index.
+     */
+    private function getColumnFromIndex(int $index): string
+    {
+        $letters = '';
+        while ($index > 0) {
+            $index--;
+            $letters = chr(65 + ($index % 26)) . $letters;
+            $index = (int)($index / 26);
+        }
+        return $letters;
+    }
+
+    /**
+     * Helper function to get column index from letter (e.g., "F" → 6).
+     */
+    private function getColumnIndex(string $letter): int
+    {
+        $index = 0;
+        $length = strlen($letter);
+        for ($i = 0; $i < $length; $i++) {
+            $index = $index * 26 + (ord($letter[$i]) - 64);
+        }
+        return $index;
     }
 }

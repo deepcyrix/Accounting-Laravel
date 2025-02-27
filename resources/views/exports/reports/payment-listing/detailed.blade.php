@@ -20,6 +20,9 @@
           {{ date($headerFormats[$period], strtotime($date)) }}
         </th>
       @endforeach
+      <th>
+        Grand Total
+      </th>
     </tr>
   </thead>
   <tbody>
@@ -39,8 +42,18 @@
           <td></td>
           {{-- Date Range --}}
           @foreach($dateRanges as $date)
-            <td>{{ numReport($payment_listings[$paymentRequest->code][$date] ?? 0) }}</td>
+            <td>{{ $payment_listings[$paymentRequest->code][$date] ?? '' }}</td>
           @endforeach
+          {{-- Grand Total --}}
+          <td>
+            {{ 
+              ($paymentRequest->total_check_vouchers ?? 0) +
+              ($paymentRequest->total_cash_vouchers ?? 0) +
+              ($paymentRequest->total_petty_cash_vouchers ?? 0) +
+              ($paymentRequest->total_telex_vouchers ?? 0) +
+              ($paymentRequest->total_disbursement_vouchers ?? 0)
+             }}
+          </td>
       </tr>
     @empty
       <tr>
@@ -52,34 +65,24 @@
 
   </tbody>
   <tfoot>
-    {{-- <tr>
-      <th class="subheader fs-5 text-start">
-        Total Collected
+    <tr>
+      <th colspan="5" style="text-align: right">
+        Total
       </th>
       @foreach($dateRanges as $index => $date)
-        <td class="ar-total fw-bold">
-          {{ format2Dec($sum_invoice_collections[$date]) }}
+        <td>
+          {{ $totalPaymentRequest[$date] }}
         </td>
       @endforeach
-    </tr> --}}
-    {{-- <tr>
-      <th class="subheader fs-5 text-start">
-        Actual Invoice Collection
-      </th>
+      <td>
+        {{ 
+          $allPaymentRequests->sum('total_check_vouchers') +
+            $allPaymentRequests->sum('total_cash_vouchers') +
+            $allPaymentRequests->sum('total_petty_cash_vouchers') +
+            $allPaymentRequests->sum('total_telex_vouchers') +
+            $allPaymentRequests->sum('total_disbursement_vouchers')
+         }}
+      </td>
     </tr>
-    <tr>
-      <th class="subheader fs-5 text-start">
-        Variance 
-        <span class="text-green">Increase </span>/<span class="text-pink"> Decrease</span>
-      </th>
-    </tr> --}}
-    {{-- <tr>
-      <th>
-        Voucher View
-      </th>
-      <th>
-
-      </th>
-    </tr> --}}
   </tfoot>
 </table>
