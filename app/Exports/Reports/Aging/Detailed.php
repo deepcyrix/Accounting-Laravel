@@ -152,9 +152,10 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
                 && ! $invoice->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand');
         })->sum('ewt');
         $gross_amount = $invoiceRep->sum('total');
-        $unpaid_amount = $gross_amount - $invoiceRep->flatMap(function ($invoice) use ($reportDate) {
-                return $invoice->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount');
-            })->sum() - $taxCredOnHand;
+        $total_collected_receivable = $invoiceRep->flatMap(function ($invoice) use ($reportDate) {
+            return $invoice->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount');
+        })->sum();
+        $unpaid_amount = $gross_amount - $total_collected_receivable - $taxCredOnHand;
         $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
 
         // Clone the $reportDate to ensure it is not modified for each calculation
@@ -258,6 +259,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
                 'ninetyDaysAgo',
                 'reportDate',
                 'taxCredReceivalble',
+                'total_collected_receivable',
                 'rows',
             )
         );
@@ -275,6 +277,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
             'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
             'M' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
             'N' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            'O' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
         ];
     }
 }

@@ -10,6 +10,7 @@
           </th>
           <th class="dtheader text-end">@sortablelink('total', 'Invoice Amount')</th>
           <th class="dtheader text-end">@sortablelink('due_date', 'Due Date')</th>
+          <th class="dtheader text-end">Collected Receivable</th>
           <th class="dtheader text-end">@sortablelink('ewt', "CWT Receivable(2307)")</th>
           <th class="dtheader text-end">Outstanding Amount</th>
           <th class="dtheader text-center">Days Outstanding</th>
@@ -38,7 +39,8 @@
         @php
           $currentDate = dateParse(request()->reportDate);
           $dueDate = Carbon\Carbon::parse($item->due_date);
-          $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->sum('pivot.amount');
+          $collected_receivable = $item->histories->where('date', '<=', $reportDate->copy())->sum('pivot.amount');
+          $amount = $item->total - $collected_receivable;
           $totalAmount = $item->total - $item->ptd;
           // $daysDifference = $dueDate->diffInDays($currentDate);
           $daysDifference = isPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) ? daysPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) : 0;
@@ -55,6 +57,7 @@
           <td>{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>
           <td style="max-width: 300px;" class="text-end">{{ numReport($item->total) }}</td>
           <td class="report-mono-col">{{ date('M d, Y', strtotime($item->due_date)) }}</td>
+          <td class="text-end report-mono-col">{{ numReport($collected_receivable) }}</td>
           <td class="text-end report-mono-col">{{ numReport($item->ewt) }}</td>
           <td class="text-end report-mono-col">{{ numReport($amount) }}</td>
           <td class="text-center">{{ isPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) ? numReport(daysPastDue($item->due_date, request()->reportDate ?? date('Y-m-d'))) : 0 }}</td>
@@ -85,6 +88,9 @@
             <div class="ar-total-amt mb-3">{{ monefy($gross_amount, getCurrencySymbol()) }}</div>
           </td>
           <td></td>
+          <td>
+            <div class="ar-total-amt mb-3">{{ monefy($total_collected_receivable, getCurrencySymbol()) }}</div>
+          </td>
           @php
             $percentage = $unpaid_amount > 0 ? number_format(($unpaid_amount / $unpaid_amount) * 100, 2) : 0;
           @endphp
