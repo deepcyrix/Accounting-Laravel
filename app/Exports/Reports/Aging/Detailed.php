@@ -85,7 +85,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
             })
             // ->withUnpaidAmount($reportDate)
             ->orderBy('due_date')
-            ->groupBy('invoices.code');
+            ->groupBy('invoices.id', 'invoices.code');
 
         $detailedService = new DetailedService();
         $invoiceRep = $query
