@@ -3,6 +3,7 @@
 namespace App\Exports\Reports\Aging;
 
 use App\Models\Inflows\Invoice;
+use App\Services\Reports\ArAgingReport\DetailedService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
@@ -39,8 +40,21 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
         $reportDate = Carbon::parse($reportDate);
 
         $category = $this->category;
-        $collection = Invoice::where('organization_id', $this->organization_id)
-            ->with('customer')
+        $query = Invoice::where('organization_id', $this->organization_id)
+            ->with([
+                'customer',
+                'histories',
+                'statusFlags' => function ($query) use ($reportDate) {
+                    $query->where('created_at', '<=', $reportDate);
+                }
+            ])
+            ->withSum(['histories as paid_amount' => function ($query) use ($reportDate) {
+                $query->where('date', '<=', $reportDate);
+            }], 'collection_history_invoice.amount')
+            ->withSum(['statusFlags as tax_on_hand' => function ($query) use ($reportDate) {
+                $query->where('name', 'Tax certificate on-hand')
+                    ->where('created_at', '<=', $reportDate);
+            }], 'invoices.ewt')
             ->where('inv_date', '<=', $reportDate->copy()->toDateString())
             ->when($category, function ($query, $category) {
                 return $query->where('category', $category);
@@ -71,90 +85,24 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
             })
             // ->withUnpaidAmount($reportDate)
             ->orderBy('due_date')
-            ->get();
-        $invoices = $collection->filter(function($invoice) use($reportDate) {
-            // Calculate tax certificate amount if applicable
-            $taxOnHand = $invoice->statusFlags->where('created_at', '<=', $reportDate)
-                ->contains('name', 'Tax certificate on-hand') ? $invoice->ewt : 0;
-            
-            // Calculate total payments up to report date
-            $paidAmount = $invoice->histories
-                ->where('date', '<=', $reportDate)
-                ->sum(function($history) {
-                    return $history->pivot->amount;
-                });
-            
-            // Calculate unpaid amount
-            $unpaidAmount = $invoice->total - $paidAmount - $taxOnHand;
-            
-            // Keep only if unpaid amount is greater than zero
-            return $unpaidAmount > 0;
-        });
+            ->groupBy('code');
 
-        $invoiceRep = Invoice::where('organization_id', $this->organization_id)
-            ->with([
-                'histories',
-            ])
-            ->where('inv_date', '<=', $reportDate->copy())
-            ->where(function ($query) use ($reportDate) {
-                // Regular invoices with the allowed statuses
-                $query->whereHas('statusFlags', function ($q) use($reportDate) {
-                    $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
-                        ->where('id', function ($q) {
-                            $q->selectRaw('MAX(id)')
-                                ->from('status_flags')
-                                ->whereColumn('flaggable_id', 'invoices.id')
-                                ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
-                        });
-                })
-                // OR invoices with "Tax certificate on-hand" regardless of when that status was created
-                ->orWhereHas('statusFlags', function ($q) use($reportDate) {
-                    $q->where('name', 'Tax certificate on-hand')
-                        ->where('id', function ($q) use($reportDate) {
-                            $q->selectRaw('MAX(id)')
-                                ->from('status_flags')
-                                ->whereColumn('flaggable_id', 'invoices.id')
-                                ->where('status_flags.created_at', '>=', $reportDate)
-                                ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
-                        });
-                });
-            })
-            ->when($category, function ($query, $category) {
-                return $query->where('category', $category);
-            })
-            // ->search($search)
+        $detailedService = new DetailedService();
+        $invoiceRep = $query
             ->get()
             ->filter(function($invoice) use($reportDate) {
-                // Calculate tax certificate amount if applicable
-                $taxOnHand = $invoice->statusFlags->where('created_at', '<=', $reportDate)
-                    ->contains('name', 'Tax certificate on-hand') ? $invoice->ewt : 0;
-                
-                // Calculate total payments up to report date
-                $paidAmount = $invoice->histories
-                    ->where('date', '<=', $reportDate)
-                    ->sum(function($history) {
-                        return $history->pivot->amount;
-                    });
-                
-                // Calculate unpaid amount
-                $unpaidAmount = $invoice->total - $paidAmount - $taxOnHand;
-                
-                // Keep only if unpaid amount is greater than zero
+                $unpaidAmount = $invoice->total - $invoice->paid_amount - $invoice->tax_on_hand;
                 return $unpaidAmount > 0;
             });
+        $invoices = $detailedService->sortAndPaginate($invoiceRep, false, $reportDate);
 
-        $taxCredOnHand = $invoiceRep->filter(function($invoice) use($reportDate){
-            return $invoice->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand');
-        })->sum('ewt');
+        $taxCredOnHand = $invoiceRep->sum('tax_on_hand');
 
-        $taxCredReceivalble = $invoiceRep->filter(function ($invoice) use($reportDate) {
-            return $invoice->tax_code_id !== null
-                && ! $invoice->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand');
+        $taxCredReceivalble = $invoiceRep->filter(function ($invoice) {
+            return $invoice->tax_code_id !== null && $invoice->tax_on_hand == 0;
         })->sum('ewt');
         $gross_amount = $invoiceRep->sum('total');
-        $total_collected_receivable = $invoiceRep->flatMap(function ($invoice) use ($reportDate) {
-            return $invoice->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount');
-        })->sum();
+        $total_collected_receivable = $invoiceRep->sum('paid_amount');
         $unpaid_amount = $gross_amount - $total_collected_receivable - $taxCredOnHand;
         $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
 
@@ -271,6 +219,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
             'D' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
             'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
             'G' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            'H' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
             'I' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
             'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
             'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00

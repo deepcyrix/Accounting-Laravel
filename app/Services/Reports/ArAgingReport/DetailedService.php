@@ -20,6 +20,18 @@ class DetailedService
         return $customer?->entry;
     }
 
+    public function getCollectedReceivable($invoice)
+    {
+        return $invoice->paid_amount;
+    }
+
+    public function getOutstandingAmount($invoice)
+    {
+        $amount = $invoice->total - $invoice->paid_amount;
+
+        return $amount;
+    }
+
     public function getCurrent($invoice): float|int
     {
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
@@ -117,26 +129,28 @@ class DetailedService
         $sort = request()->get('sort', 'defaultSort');
         $direction = request()->get('direction', 'asc');
 
-        $collection = $query->get();
+        // $collection = $query->get();
 
-        $filtered = $collection->filter(function($invoice) use($reportDate) {
-            // Calculate tax certificate amount if applicable
-            $taxOnHand = $invoice->statusFlags->where('created_at', '<=', $reportDate)
-                ->contains('name', 'Tax certificate on-hand') ? $invoice->ewt : 0;
+        // $filtered = $collection->filter(function($invoice) use($reportDate) {
+        //     // Calculate tax certificate amount if applicable
+        //     $taxOnHand = $invoice->statusFlags->where('created_at', '<=', $reportDate)
+        //         ->contains('name', 'Tax certificate on-hand') ? $invoice->ewt : 0;
             
-            // Calculate total payments up to report date
-            $paidAmount = $invoice->histories
-                ->where('date', '<=', $reportDate)
-                ->sum(function($history) {
-                    return $history->pivot->amount;
-                });
+        //     // Calculate total payments up to report date
+        //     $paidAmount = $invoice->histories
+        //         ->where('date', '<=', $reportDate)
+        //         ->sum(function($history) {
+        //             return $history->pivot->amount;
+        //         });
             
-            // Calculate unpaid amount
-            $unpaidAmount = $invoice->total - $paidAmount - $taxOnHand;
+        //     // Calculate unpaid amount
+        //     $unpaidAmount = $invoice->total - $paidAmount - $taxOnHand;
             
-            // Keep only if unpaid amount is greater than zero
-            return $unpaidAmount > 0;
-        });
+        //     // Keep only if unpaid amount is greater than zero
+        //     return $unpaidAmount > 0;
+        // });
+
+        $filtered = $query;
 
         // Fetch data as a collection and sort
         $sorted = $filtered

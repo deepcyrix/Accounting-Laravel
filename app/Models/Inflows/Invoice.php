@@ -223,6 +223,31 @@ class Invoice extends Model implements ReconTransactionDetails
         return $query->whereBetween('created_at', [$start, $end]);
     }
 
+    public function scopeWithValidStatus($query, $reportDate)
+    {
+        return $query->where(function ($query) use ($reportDate) {
+            $query->whereHas('statusFlags', function ($q) {
+                $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
+                    ->where('id', function ($q) {
+                        $q->selectRaw('MAX(id)')
+                            ->from('status_flags')
+                            ->whereColumn('flaggable_id', 'invoices.id')
+                            ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                    });
+            })
+            ->orWhereHas('statusFlags', function ($q) use ($reportDate) {
+                $q->where('name', 'Tax certificate on-hand')
+                    ->where('id', function ($q) use ($reportDate) {
+                        $q->selectRaw('MAX(id)')
+                            ->from('status_flags')
+                            ->whereColumn('flaggable_id', 'invoices.id')
+                            ->where('status_flags.created_at', '>=', $reportDate)
+                            ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                    });
+            });
+        });
+    }
+
     public function creator()
     {
         return $this->belongsTo(User::class);

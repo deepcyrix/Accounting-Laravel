@@ -10,9 +10,13 @@
           </th>
           <th class="dtheader text-end">@sortablelink('total', 'Invoice Amount')</th>
           <th class="dtheader text-end">@sortablelink('due_date', 'Due Date')</th>
-          <th class="dtheader text-end">Collected Receivable</th>
+          <th class="dtheader text-end">
+            <x-sortable-custom column="getCollectedReceivable" label="Collected Receivable" direction="{{ request()->direction }}"></x-sortable-custom>
+          </th>
           <th class="dtheader text-end">@sortablelink('ewt', "CWT Receivable(2307)")</th>
-          <th class="dtheader text-end">Outstanding Amount</th>
+          <th class="dtheader text-end">
+            <x-sortable-custom column="getOutstandingAmount" label="Outstanding Amount" direction="{{ request()->direction }}"></x-sortable-custom>
+          </th>
           <th class="dtheader text-center">Days Outstanding</th>
           <th class="dtheader ar-item text-end">
             <x-sortable-custom column="getCurrent" label="Current" direction="{{ request()->direction }}"></x-sortable-custom>
@@ -39,7 +43,7 @@
         @php
           $currentDate = dateParse(request()->reportDate);
           $dueDate = Carbon\Carbon::parse($item->due_date);
-          $collected_receivable = $item->histories->where('date', '<=', $reportDate->copy())->sum('pivot.amount');
+          $collected_receivable = $item->paid_amount;
           $amount = $item->total - $collected_receivable;
           $totalAmount = $item->total - $item->ptd;
           // $daysDifference = $dueDate->diffInDays($currentDate);

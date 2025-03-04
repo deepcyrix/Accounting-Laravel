@@ -15,14 +15,7 @@ class PerCustomerService
 
         return $customer->invoices
             ->where('inv_date', '<=', $reportDate->copy())
-            ->map(function ($item) use ($reportDate) {
-                $amount = $item->total - $item->histories
-                    ->where('date', '<=', $reportDate->copy())
-                    ->pluck('pivot.amount')
-                    ->sum();
-                return $amount;
-            })
-            ->sum();
+            ->sum('grand_total');
     }
     public function getEntry($customer)
     {
@@ -146,11 +139,14 @@ class PerCustomerService
         $collection = $query->get();
 
         $filtered = $collection->filter(function ($customer) use ($reportDate) {
-            $customerInvoices = $customer->invoices->filter(function ($invoice) use ($reportDate) {
-                return $this->isInvoiceUnpaid($invoice, $reportDate);
-            });
+            $amount = $customer->invoices->sum('total') - $customer->invoices->sum('paid_amount') - $customer->taxOnHand;
 
-            return $customerInvoices->isNotEmpty(); // Keep only customers with unpaid invoices
+            if ($amount > 0){
+                return true;
+            }
+            else {
+                return false;
+            }
         });
 
         // Fetch data as a collection and sort
@@ -175,30 +171,5 @@ class PerCustomerService
         return $sorted;
     }
 
-    private function isInvoiceUnpaid($invoice, $reportDate)
-    {
-        // Check latest status flag
-        $latestStatus = $invoice->statusFlags->sortByDesc('created_at')->first();
-
-        $validStatuses = ['Sent to client', 'Partially collected', 'Fully collected'];
-        $hasValidStatus = $latestStatus && in_array($latestStatus->name, $validStatuses);
-
-        // Tax on-hand condition
-        $hasTaxCertificate = $invoice->statusFlags
-            ->where('created_at', '<=', $reportDate)
-            ->contains('name', 'Tax certificate on-hand');
-
-        $taxOnHand = $hasTaxCertificate ? $invoice->ewt : 0;
-
-        // Total payments up to report date
-        $paidAmount = $invoice->histories
-            ->where('date', '<=', $reportDate)
-            ->sum(fn($history) => $history->pivot->amount);
-
-        // Calculate unpaid amount
-        $unpaidAmount = $invoice->total - $paidAmount - $taxOnHand;
-
-        return $unpaidAmount > 0;
-    }
 
 }

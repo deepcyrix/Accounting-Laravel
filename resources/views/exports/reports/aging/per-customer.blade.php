@@ -15,85 +15,27 @@
     @forelse ($customers as $item)
       @php
         $reportDate = dateParse($reportDate);
-        $currentx = $item->invoices
+        $currentx = $item->currentx - $item->invoices
           ->where('inv_date', '<=', $reportDate->copy())
           ->where('due_date', '>=', $reportDate->copy())
-          ->map(function ($item) use($reportDate) {
-            $allocatedAmount = $item->histories
-                ->where('date', '<=', $reportDate->copy())
-                ->sum('pivot.amount');
-
-            $remainingAmount = $item->total - $allocatedAmount;
-            $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
-    
-            return $remainingAmount - $taxOnHand;
-          })
-          ->sum();
-        $days30 = $item->invoices
-                  ->where('inv_date', '<=', $reportDate->copy())
-                  ->where('due_date', '<=', $reportDate->copy()->subDays(1))
-                  ->where('due_date', '>=', $reportDate->copy()->subDays(30))
-                  ->map(function ($item) use($reportDate) {
-                    $allocatedAmount = $item->histories
-                        ->where('date', '<=', $reportDate->copy())
-                        ->sum('pivot.amount');
-        
-                    $remainingAmount = $item->total - $allocatedAmount;
-                    $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
-            
-                    return $remainingAmount - $taxOnHand;
-                  })
-                  ->sum();
-        $days60 = $item->invoices
-                  ->where('inv_date', '<=', $reportDate->copy())
-                  ->where('due_date', '<', $reportDate->copy()->subDays(30))
-                  ->where('due_date', '>=', $reportDate->copy()->subDays(60))
-                  ->map(function ($item) use($reportDate) {
-                    $allocatedAmount = $item->histories
-                        ->where('date', '<=', $reportDate->copy())
-                        ->sum('pivot.amount');
-        
-                    $remainingAmount = $item->total - $allocatedAmount;
-                    $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
-            
-                    return $remainingAmount - $taxOnHand;
-                  })
-                  ->sum();
-        $days90 = $item->invoices
-                  ->where('inv_date', '<=', $reportDate->copy())
-                  ->where('due_date', '<', $reportDate->copy()->subDays(60))
-                  ->where('due_date', '>=', $reportDate->copy()->subDays(90))
-                  ->map(function ($item) use($reportDate) {
-                    $allocatedAmount = $item->histories
-                        ->where('date', '<=', $reportDate->copy())
-                        ->sum('pivot.amount');
-        
-                    $remainingAmount = $item->total - $allocatedAmount;
-                    $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
-            
-                    return $remainingAmount - $taxOnHand;
-                  })
-                  ->sum();
-        $over90 = $item->invoices
-                  ->where('inv_date', '<=', $reportDate->copy())
-                  ->where('due_date', '<', $reportDate->copy()->subDays(90))
-                  ->map(function ($item) use($reportDate) {
-                    $allocatedAmount = $item->histories
-                        ->where('date', '<=', $reportDate->copy())
-                        ->sum('pivot.amount');
-        
-                    $remainingAmount = $item->total - $allocatedAmount;
-                    $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
-            
-                    return $remainingAmount - $taxOnHand;
-                  })
-                  ->sum();
-        $grandTotal = $item->invoices
+          ->sum('paid_amount');
+        $days30 = $item->days30 - $item->invoices
+          ->where('due_date', '<=', $reportDate->copy()->subDays(1))
+          ->where('due_date', '>=', $reportDate->copy()->subDays(30))
+          ->sum('paid_amount');
+        $days60 = $item->days60 - $item->invoices
+          ->where('due_date', '<', $reportDate->copy()->subDays(30))
+          ->where('due_date', '>=', $reportDate->copy()->subDays(60))
+          ->sum('paid_amount');
+        $days90 = $item->days90 - $item->invoices
+          ->where('due_date', '<', $reportDate->copy()->subDays(60))
+          ->where('due_date', '>=', $reportDate->copy()->subDays(90))
+          ->sum('paid_amount');
+        $over90 = $item->over90 - $item->invoices
           ->where('inv_date', '<=', $reportDate->copy())
-          ->map(function ($item) use($reportDate) {
-            $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
-            return $amount;
-          })->sum();
+          ->where('due_date', '<', $reportDate->copy()->subDays(90))
+          ->sum('paid_amount');
+        $grandTotal = $item->grandTotal - $item->invoices->sum('paid_amount');
       @endphp
 
       <tr>

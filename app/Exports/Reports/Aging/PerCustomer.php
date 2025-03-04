@@ -43,118 +43,89 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
             ->with([
                 'invoices' => function ($query) use ($reportDate){
                     $query->where('organization_id', $this->organization_id);
-                    $query->where(function ($query) use ($reportDate) {
-                        // Regular invoices with the allowed statuses
-                        $query->whereHas('statusFlags', function ($q) use($reportDate) {
-                            $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
-                                ->where('id', function ($q) {
-                                    $q->selectRaw('MAX(id)')
-                                        ->from('status_flags')
-                                        ->whereColumn('flaggable_id', 'invoices.id')
-                                        ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
-                                });
-                        })
-                        // OR invoices with "Tax certificate on-hand" regardless of when that status was created
-                        ->orWhereHas('statusFlags', function ($q) use($reportDate) {
-                            $q->where('name', 'Tax certificate on-hand')
-                                ->where('id', function ($q) use($reportDate) {
-                                    $q->selectRaw('MAX(id)')
-                                        ->from('status_flags')
-                                        ->whereColumn('flaggable_id', 'invoices.id')
-                                        ->where('status_flags.created_at', '>=', $reportDate)
-                                        ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
-                                });
-                        });
-                    });
+                    $query->withValidStatus($reportDate);
                     $query->where('inv_date', '<=', $reportDate->copy());
                     $query->orderBy('due_date');
+                    $query->withSum(['histories as paid_amount' => function ($query) use ($reportDate) {
+                        $query->where('date', '<=', $reportDate);
+                    }], 'collection_history_invoice.amount');
                 },
             ])
             ->whereHas('invoices', function ($query) use ($reportDate) {
                 $query->where('organization_id', $this->organization_id);
-                $query->where(function ($query) use ($reportDate) {
-                    // Regular invoices with the allowed statuses
-                    $query->whereHas('statusFlags', function ($q) use($reportDate) {
-                        $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
-                            ->where('id', function ($q) {
-                                $q->selectRaw('MAX(id)')
-                                    ->from('status_flags')
-                                    ->whereColumn('flaggable_id', 'invoices.id')
-                                    ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
-                            });
-                    })
-                    // OR invoices with "Tax certificate on-hand" regardless of when that status was created
-                    ->orWhereHas('statusFlags', function ($q) use($reportDate) {
-                        $q->where('name', 'Tax certificate on-hand')
-                            ->where('id', function ($q) use($reportDate) {
-                                $q->selectRaw('MAX(id)')
-                                    ->from('status_flags')
-                                    ->whereColumn('flaggable_id', 'invoices.id')
-                                    ->where('status_flags.created_at', '>=', $reportDate)
-                                    ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
-                            });
-                    });
-                });
+                $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy());
                 $query->orderBy('due_date')
                 ;
-            });
+            })
+            ->withSum(['invoices as unpaidTotal' => function ($query) use ($reportDate) {
+                $query->where('inv_date', '<=', $reportDate->copy())
+                    ->selectRaw('SUM(total - (SELECT COALESCE(SUM(ch.pivot_amount), 0) 
+                                    FROM collection_histories ch 
+                                    WHERE ch.invoice_id = invoices.id 
+                                    AND ch.date <= ?))', [$reportDate]);
+            }], 'total')
+            ->withSum(['invoices as taxOnHand' => function ($query) use ($reportDate) {
+                $query->withValidStatus($reportDate);
+                $query->whereHas('statusFlags', function ($q) use ($reportDate) {
+                    $q->where('name', 'Tax certificate on-hand')
+                        ->where('created_at', '<=', $reportDate);
+                });
+            }], 'ewt')
+            ->withSum(['invoices as currentx' => function ($query) use ($reportDate) {
+                $query->withValidStatus($reportDate);
+                $query->where('inv_date', '<=', $reportDate->copy())
+                    ->where('due_date', '>=', $reportDate->copy());
+            }], 'total')
+            ->withSum(['invoices as days30' => function ($query) use ($reportDate) {
+                $query->withValidStatus($reportDate);
+                $query->where('inv_date', '<=', $reportDate->copy())
+                    ->whereBetween('due_date', [$reportDate->copy()->subDays(30), $reportDate->copy()->subDays(1)]);
+            }], 'total')
+            ->withSum(['invoices as days60' => function ($query) use ($reportDate) {
+                $query->withValidStatus($reportDate);
+                $query->where('inv_date', '<=', $reportDate->copy())
+                    ->whereBetween('due_date', [$reportDate->copy()->subDays(60), $reportDate->copy()->subDays(30)]);
+            }], 'total')
+            ->withSum(['invoices as days90' => function ($query) use ($reportDate) {
+                $query->withValidStatus($reportDate);
+                $query->where('inv_date', '<=', $reportDate->copy())
+                    ->whereBetween('due_date', [$reportDate->copy()->subDays(90), $reportDate->copy()->subDays(60)]);
+            }], 'total')
+            ->withSum(['invoices as over90' => function ($query) use ($reportDate) {
+                $query->withValidStatus($reportDate);
+                $query->where('inv_date', '<=', $reportDate->copy())
+                    ->where('due_date', '<', $reportDate->copy()->subDays(90));
+            }], 'total')
+            ->withSum(['invoices as grandTotal' => function ($query) use ($reportDate) {
+                $query->withValidStatus($reportDate);
+                $query->where('inv_date', '<=', $reportDate->copy());
+            }], 'total')
+            ;
 
         $perCustomerService = new PerCustomerService();
         $customers = $perCustomerService->sortAndPaginate($query, false, $reportDate);
 
         $invoiceRep = Invoice::where('organization_id', $this->organization_id)
-            // ->where('due_date', '<=', $reportDate)
-            // ->whereIn('collection_status', ['unpaid', 'partial'])
             // ->search($search)
-            ->where(function ($query) use ($reportDate) {
-                // Regular invoices with the allowed statuses
-                $query->whereHas('statusFlags', function ($q) use($reportDate) {
-                    $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
-                        ->where('id', function ($q) {
-                            $q->selectRaw('MAX(id)')
-                                ->from('status_flags')
-                                ->whereColumn('flaggable_id', 'invoices.id')
-                                ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
-                        });
-                })
-                // OR invoices with "Tax certificate on-hand" regardless of when that status was created
-                ->orWhereHas('statusFlags', function ($q) use($reportDate) {
-                    $q->where('name', 'Tax certificate on-hand')
-                        ->where('id', function ($q) use($reportDate) {
-                            $q->selectRaw('MAX(id)')
-                                ->from('status_flags')
-                                ->whereColumn('flaggable_id', 'invoices.id')
-                                ->where('status_flags.created_at', '>=', $reportDate)
-                                ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
-                        });
-                });
-            })
+            ->withSum(['histories as paid_amount' => function ($query) use ($reportDate) {
+                $query->where('date', '<=', $reportDate);
+            }], 'collection_history_invoice.amount')
+            ->withSum(['statusFlags as tax_on_hand' => function ($query) use ($reportDate) {
+                $query->where('name', 'Tax certificate on-hand')
+                    ->where('created_at', '<=', $reportDate);
+            }], 'invoices.ewt')
+            ->withValidStatus($reportDate)
+            ->groupBy('code')
             ->get()
             ->filter(function($invoice) use($reportDate) {
-                // Calculate tax certificate amount if applicable
-                $taxOnHand = $invoice->statusFlags->where('created_at', '<=', $reportDate)
-                    ->contains('name', 'Tax certificate on-hand') ? $invoice->ewt : 0;
-                
-                // Calculate total payments up to report date
-                $paidAmount = $invoice->histories
-                    ->where('date', '<=', $reportDate)
-                    ->sum(function($history) {
-                        return $history->pivot->amount;
-                    });
-                
-                // Calculate unpaid amount
-                $unpaidAmount = $invoice->total - $paidAmount - $taxOnHand;
-                
-                // Keep only if unpaid amount is greater than zero
+                $unpaidAmount = $invoice->total - $invoice->paid_amount - $invoice->tax_on_hand;
                 return $unpaidAmount > 0;
             });
         $taxCred = $invoiceRep->sum('ewt');
         $gross_amount = $invoiceRep->sum('total');
         // $unpaid_amount = $gross_amount - $invoiceRep->sum('ptd');
-        $unpaid_amount = $gross_amount - $invoiceRep->flatMap(function ($invoice){
-            return $invoice->histories->pluck('pivot.amount');
-        })->sum();
+        $unpaid_amount = $gross_amount - $invoiceRep->sum('paid_amount');
         $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
         // Clone the $reportDate to ensure it is not modified for each calculation
         $oneDayAgo = $reportDate->copy()->subDays(1);
@@ -166,10 +137,7 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
             ->where('inv_date', '<=', $reportDate->copy())
             ->where('due_date', '>=', $reportDate->copy())
             ->map(function ($item) use($reportDate) {
-                return $item->total - $item->histories
-                    ->where('date', '<=', $reportDate->copy())
-                    ->pluck('pivot.amount')
-                    ->sum();
+                return $item->total - $item->paid_amount;
             })
             ->sum();
         $less_thirty = $invoiceRep
@@ -177,12 +145,10 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
             ->where('due_date', '<=', $oneDayAgo)
             ->where('due_date', '>=', $thirtyDaysAgo)
             ->map(function ($item) use($reportDate) {
-                $allocatedAmount = $item->histories
-                    ->where('date', '<=', $reportDate->copy())
-                    ->sum('pivot.amount');
+                $allocatedAmount = $item->paid_amount;
     
                 $remainingAmount = $item->total - $allocatedAmount;
-                $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
+                $taxOnHand = $item->tax_on_hand;
         
                 return $remainingAmount - $taxOnHand;
             })
@@ -192,12 +158,10 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
             ->where('due_date', '<', $thirtyDaysAgo)
             ->where('due_date', '>=', $sixtyDaysAgo)
             ->map(function ($item) use($reportDate) {
-                $allocatedAmount = $item->histories
-                    ->where('date', '<=', $reportDate->copy())
-                    ->sum('pivot.amount');
+                $allocatedAmount = $item->paid_amount;
     
                 $remainingAmount = $item->total - $allocatedAmount;
-                $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
+                $taxOnHand = $item->tax_on_hand;
         
                 return $remainingAmount - $taxOnHand;
             })
@@ -207,12 +171,10 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
             ->where('due_date', '<', $sixtyDaysAgo)
             ->where('due_date', '>=', $ninetyDaysAgo)
             ->map(function ($item) use($reportDate) {
-                $allocatedAmount = $item->histories
-                    ->where('date', '<=', $reportDate->copy())
-                    ->sum('pivot.amount');
+                $allocatedAmount = $item->paid_amount;
     
                 $remainingAmount = $item->total - $allocatedAmount;
-                $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
+                $taxOnHand = $item->tax_on_hand;
         
                 return $remainingAmount - $taxOnHand;
             })
@@ -221,12 +183,10 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
             ->where('inv_date', '<=', $reportDate->copy())
             ->where('due_date', '<', $ninetyDaysAgo)
             ->map(function ($item) use($reportDate) {
-                $allocatedAmount = $item->histories
-                    ->where('date', '<=', $reportDate->copy())
-                    ->sum('pivot.amount');
+                $allocatedAmount = $item->paid_amount;
     
                 $remainingAmount = $item->total - $allocatedAmount;
-                $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
+                $taxOnHand = $item->tax_on_hand;
         
                 return $remainingAmount - $taxOnHand;
             })
@@ -235,12 +195,10 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
         $grand_total = $invoiceRep
             ->where('inv_date', '<=', $reportDate->copy())
             ->map(function ($item) use($reportDate) {
-                $allocatedAmount = $item->histories
-                    ->where('date', '<=', $reportDate->copy())
-                    ->sum('pivot.amount');
+                $allocatedAmount = $item->paid_amount;
     
                 $remainingAmount = $item->total - $allocatedAmount;
-                $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
+                $taxOnHand = $item->tax_on_hand;
         
                 return $remainingAmount - $taxOnHand;
             })->sum();
