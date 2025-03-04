@@ -37,6 +37,7 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
         $reportDate = $this->reportDate ? date('Y-m-d', strtotime($this->reportDate)) : date('Y-m-d');
         $reportDate = Carbon::parse($reportDate);
 
+        DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
         $query = Customer::where('organization_id', $this->organization_id)
             ->sortable()
             // ->search($search)
@@ -203,6 +204,7 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
                 return $remainingAmount - $taxOnHand;
             })->sum();
         $grand_total = $grand_total > 0 ? max($grand_total, 1) : 0;
+        DB::statement("SET sql_mode=(SELECT CONCAT(@@sql_mode, ',ONLY_FULL_GROUP_BY'));");
 
         return view("exports.reports.aging.per-customer", compact(
             'organization',

@@ -17,6 +17,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Spatie\Browsershot\Browsershot;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\DB;
 
 use function App\Helpers\paginate;
 
@@ -51,6 +52,7 @@ class AgingReportController extends Controller
         $sort = $request->get('sort', 'default_column');
         $direction = $request->get('direction', 'asc');
 
+        DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
         $query = Invoice::organizationWide()
             ->search($search)
             ->with([
@@ -196,6 +198,7 @@ class AgingReportController extends Controller
                 return $remainingAmount - $taxOnHand;
             })
             ->sum();
+        DB::statement("SET sql_mode=(SELECT CONCAT(@@sql_mode, ',ONLY_FULL_GROUP_BY'));");
 
         return compact(
             'organization',
@@ -314,7 +317,7 @@ class AgingReportController extends Controller
         $perCustomerService = new PerCustomerService();
         $customers = $perCustomerService->sortAndPaginate($query, $isPaginated, $reportDate);
         
-        
+        DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
         $invoiceRep = Invoice::organizationWide()
             ->withSum(['histories as paid_amount' => function ($query) use ($reportDate) {
                 $query->where('date', '<=', $reportDate);
@@ -412,6 +415,7 @@ class AgingReportController extends Controller
                 return $remainingAmount - $taxOnHand;
             })->sum();
         $grand_total = $grand_total > 0 ? max($grand_total, 1) : 0;
+        DB::statement("SET sql_mode=(SELECT CONCAT(@@sql_mode, ',ONLY_FULL_GROUP_BY'));");
 
         return compact(
             'organization',

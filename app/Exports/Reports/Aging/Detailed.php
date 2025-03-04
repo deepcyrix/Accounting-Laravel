@@ -40,6 +40,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
         $reportDate = Carbon::parse($reportDate);
 
         $category = $this->category;
+        DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
         $query = Invoice::where('organization_id', $this->organization_id)
             ->with([
                 'customer',
@@ -192,6 +193,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
                 $rows->push($row);
             }
         });
+        DB::statement("SET sql_mode=(SELECT CONCAT(@@sql_mode, ',ONLY_FULL_GROUP_BY'));");
 
         return view('exports.reports.aging.detailed',
             compact(
