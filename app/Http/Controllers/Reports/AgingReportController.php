@@ -96,7 +96,7 @@ class AgingReportController extends Controller
                 });
             })
             ->orderBy('due_date')
-            ->groupBy('code');
+            ->groupBy('invoices.code');
         
         $detailedService = new DetailedService();
         $invoiceRep = $query
@@ -325,7 +325,7 @@ class AgingReportController extends Controller
             }], 'invoices.ewt')
             ->search($search)
             ->withValidStatus($reportDate)
-            ->groupBy('code')
+            ->groupBy('invoices.code')
             ->get()
             ->filter(function($invoice) use($reportDate) {
                 $unpaidAmount = $invoice->total - $invoice->paid_amount - $invoice->tax_on_hand;

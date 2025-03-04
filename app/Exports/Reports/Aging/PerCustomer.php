@@ -116,7 +116,7 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
                     ->where('created_at', '<=', $reportDate);
             }], 'invoices.ewt')
             ->withValidStatus($reportDate)
-            ->groupBy('code')
+            ->groupBy('invoices.code')
             ->get()
             ->filter(function($invoice) use($reportDate) {
                 $unpaidAmount = $invoice->total - $invoice->paid_amount - $invoice->tax_on_hand;
