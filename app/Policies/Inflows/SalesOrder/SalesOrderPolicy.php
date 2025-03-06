@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Policies;
+namespace App\Policies\Inflows\SalesOrder;
 
-use App\Models\Inflows\Invoice;
+use App\Models\Inflows\SalesOrder;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
-class ProgressBillingInvoicePolicy
+class SalesOrderPolicy
 {
     use HandlesAuthorization;
 
@@ -17,7 +17,7 @@ class ProgressBillingInvoicePolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list progress-billing-invoices');
+        return $user->hasPermissionTo('list sales-orders');
     }
 
     /**
@@ -25,9 +25,9 @@ class ProgressBillingInvoicePolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function view(User $user, Invoice $invoice)
+    public function view(User $user, SalesOrder $salesOrder)
     {
-        return $user->hasPermissionTo('view progress-billing-invoices');
+        return $user->hasPermissionTo('view sales-orders');
     }
 
     /**
@@ -37,7 +37,7 @@ class ProgressBillingInvoicePolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create progress-billing-invoices');
+        return $user->hasPermissionTo('create sales-orders');
     }
 
     /**
@@ -45,9 +45,9 @@ class ProgressBillingInvoicePolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function update(User $user, Invoice $invoice)
+    public function update(User $user, SalesOrder $salesOrder)
     {
-        return $user->hasPermissionTo('update progress-billing-invoices');
+        return $user->hasPermissionTo('update sales-orders');
     }
 
     /**
@@ -55,9 +55,9 @@ class ProgressBillingInvoicePolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function delete(User $user, Invoice $invoice)
+    public function delete(User $user, SalesOrder $salesOrder)
     {
-        return $user->hasPermissionTo('delete progress-billing-invoices');
+        return $user->hasPermissionTo('delete sales-orders');
     }
 
     /**
@@ -67,7 +67,7 @@ class ProgressBillingInvoicePolicy
      */
     public function archive(User $user)
     {
-        return $user->hasPermissionTo('delete progress-billing-invoices');
+        return $user->hasPermissionTo('delete sales-orders');
     }
 
     /**
@@ -77,7 +77,7 @@ class ProgressBillingInvoicePolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete progress-billing-invoices');
+        return $user->hasPermissionTo('batch-delete sales-orders');
     }
 
     /**
@@ -85,9 +85,9 @@ class ProgressBillingInvoicePolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function restore(User $user, Invoice $invoice)
+    public function restore(User $user, SalesOrder $salesOrder)
     {
-        return $user->hasPermissionTo('restore progress-billing-invoices');
+        return $user->hasPermissionTo('restore sales-orders');
     }
 
     /**
@@ -97,7 +97,7 @@ class ProgressBillingInvoicePolicy
      */
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore progress-billing-invoices');
+        return $user->hasPermissionTo('batch-restore sales-orders');
     }
 
     /**
@@ -105,13 +105,13 @@ class ProgressBillingInvoicePolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function forceDelete(User $user, Invoice $invoice)
+    public function forceDelete(User $user, SalesOrder $salesOrder)
     {
-        return $user->hasPermissionTo('permanent-delete progress-billing-invoices');
+        return $user->hasPermissionTo('permanent-delete sales-orders');
     }
 
     public function forceDeleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-permanent-delete progress-billing-invoices');
+        return $user->hasPermissionTo('batch-permanent-delete sales-orders');
     }
 }

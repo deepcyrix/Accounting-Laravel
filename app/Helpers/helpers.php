@@ -327,6 +327,7 @@ function getSafePermissions($module)
                 'export',
                 'print',
                 'approver',
+                'reconcile',
             ]);
         })->toArray();
     return $verbs;

@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Policies;
+namespace App\Policies\Outflows\PettyCashVoucher;
 
-use App\Models\Outflows\CashAdvance;
+use App\Models\Outflows\PettyCashVoucher;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
-class CashAdvancePolicy
+class PettyCashVoucherPolicy
 {
     use HandlesAuthorization;
 
@@ -17,7 +17,7 @@ class CashAdvancePolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list cash-advances');
+        return $user->hasPermissionTo('list petty-cash-vouchers');
     }
 
     /**
@@ -25,9 +25,9 @@ class CashAdvancePolicy
      *
      * @return mixed
      */
-    public function view(User $user, CashAdvance $model)
+    public function view(User $user, PettyCashVoucher $model)
     {
-        return $user->hasPermissionTo('view cash-advances');
+        return $user->hasPermissionTo('view petty-cash-vouchers');
     }
 
     /**
@@ -37,7 +37,7 @@ class CashAdvancePolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create cash-advances');
+        return $user->hasPermissionTo('create petty-cash-vouchers');
     }
 
     /**
@@ -45,9 +45,9 @@ class CashAdvancePolicy
      *
      * @return mixed
      */
-    public function update(User $user, CashAdvance $model)
+    public function update(User $user, PettyCashVoucher $model)
     {
-        return $user->hasPermissionTo('update cash-advances');
+        return $user->hasPermissionTo('update petty-cash-vouchers');
     }
 
     /**
@@ -55,9 +55,9 @@ class CashAdvancePolicy
      *
      * @return mixed
      */
-    public function delete(User $user, CashAdvance $model)
+    public function delete(User $user, PettyCashVoucher $model)
     {
-        return $user->hasPermissionTo('delete cash-advances');
+        return $user->hasPermissionTo('delete petty-cash-vouchers');
     }
 
     /**
@@ -67,7 +67,7 @@ class CashAdvancePolicy
      */
     public function archive(User $user)
     {
-        return $user->hasPermissionTo('delete cash-advances');
+        return $user->hasPermissionTo('delete petty-cash-vouchers');
     }
 
     /**
@@ -77,12 +77,12 @@ class CashAdvancePolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete cash-advances');
+        return $user->hasPermissionTo('batch-delete petty-cash-vouchers');
     }
 
-    public function restore(User $user, CashAdvance $model)
+    public function restore(User $user, PettyCashVoucher $model)
     {
-        return $user->hasPermissionTo('restore cash-advances');
+        return $user->hasPermissionTo('restore petty-cash-vouchers');
     }
 
     /**
@@ -92,7 +92,7 @@ class CashAdvancePolicy
      */
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore cash-advances');
+        return $user->hasPermissionTo('batch-restore petty-cash-vouchers');
     }
 
     /**
@@ -100,18 +100,18 @@ class CashAdvancePolicy
      *
      * @return mixed
      */
-    public function forceDelete(User $user, CashAdvance $model)
+    public function forceDelete(User $user, PettyCashVoucher $model)
     {
-        return $user->hasPermissionTo('permanent-delete cash-advances');
+        return $user->hasPermissionTo('permanent-delete petty-cash-vouchers');
     }
 
     public function forceDeleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-permanent-delete cash-advances');
+        return $user->hasPermissionTo('batch-permanent-delete petty-cash-vouchers');
     }
-    
+
     public function approve(User $user)
     {
-        return $user->hasPermissionTo('approver cash-advances');
+        return $user->hasPermissionTo('approver petty-cash-vouchers');
     }
 }

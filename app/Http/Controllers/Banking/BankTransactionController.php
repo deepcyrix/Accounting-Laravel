@@ -34,7 +34,6 @@ class BankTransactionController extends Controller
 {
     public function index(Request $request, $cipher = null)
     {
-        // dd($request->input());
         $this->authorize('view-any', BankTransaction::class);
         $organization = auser()->organization;
         if ($cipher != null) {
@@ -531,9 +530,10 @@ class BankTransactionController extends Controller
 
     public function reconciled(Request $request, $cipher = null)
     {
-
+        
         $selectedReconcileds = json_decode($request->selectedReconcileds);
         $bankTransaction = BankTransaction::where('code',decrypt($cipher))->firstOrFail();
+        $this->authorize('reconcile', $bankTransaction, BankTransaction::class);
         $bankRecon = $bankTransaction->bankRecon;
 
         if (empty($bankRecon)) {
@@ -890,7 +890,7 @@ class BankTransactionController extends Controller
         $organization = auser()->organization;
         $bank_account_id = decrypt($request->bank_account_id);
         $creator = auser()->id;
-        ProcessImport::dispatch(new BankTransactionImport($bank_account_id, $organization->id, $creator), $file, auth()->user(), 'local_public')
+        ProcessImport::dispatch(new BankTransactionImport($bank_account_id, $organization->id, $creator), $file, auser(), 'local_public')
             ->onConnection('redis')
             ->onQueue('import');
 

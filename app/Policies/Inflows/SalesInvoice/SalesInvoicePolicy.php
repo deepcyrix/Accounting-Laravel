@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Policies;
+namespace App\Policies\Inflows\SalesInvoice;
 
 use App\Models\Inflows\Invoice;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
-class ServiceInvoicePolicy
+class SalesInvoicePolicy
 {
     use HandlesAuthorization;
 
@@ -17,7 +17,7 @@ class ServiceInvoicePolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list service-invoices');
+        return $user->hasPermissionTo('list sales-invoices');
     }
 
     /**
@@ -27,7 +27,7 @@ class ServiceInvoicePolicy
      */
     public function view(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('view service-invoices');
+        return $user->hasPermissionTo('view sales-invoices') && $invoice->category === 'sales';
     }
 
     /**
@@ -37,7 +37,7 @@ class ServiceInvoicePolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create service-invoices');
+        return $user->hasPermissionTo('create sales-invoices');
     }
 
     /**
@@ -47,7 +47,7 @@ class ServiceInvoicePolicy
      */
     public function update(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('update service-invoices');
+        return $user->hasPermissionTo('update sales-invoices') && $invoice->category === 'sales';
     }
 
     /**
@@ -57,7 +57,7 @@ class ServiceInvoicePolicy
      */
     public function delete(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('delete service-invoices');
+        return $user->hasPermissionTo('delete sales-invoices') && $invoice->category === 'sales';
     }
 
     /**
@@ -67,7 +67,7 @@ class ServiceInvoicePolicy
      */
     public function archive(User $user)
     {
-        return $user->hasPermissionTo('delete service-invoices');
+        return $user->hasPermissionTo('delete sales-invoices');
     }
 
     /**
@@ -77,7 +77,7 @@ class ServiceInvoicePolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete service-invoices');
+        return $user->hasPermissionTo('batch-delete sales-invoices');
     }
 
     /**
@@ -87,7 +87,7 @@ class ServiceInvoicePolicy
      */
     public function restore(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('restore service-invoices');
+        return $user->hasPermissionTo('restore sales-invoices') && $invoice->category === 'sales';
     }
 
     /**
@@ -97,7 +97,7 @@ class ServiceInvoicePolicy
      */
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore service-invoices');
+        return $user->hasPermissionTo('batch-restore sales-invoices');
     }
 
     /**
@@ -107,11 +107,11 @@ class ServiceInvoicePolicy
      */
     public function forceDelete(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('permanent-delete service-invoices');
+        return $user->hasPermissionTo('permanent-delete sales-invoices') && $invoice->category === 'sales';
     }
 
     public function forceDeleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-permanent-delete service-invoices');
+        return $user->hasPermissionTo('batch-permanent-delete sales-invoices');
     }
 }

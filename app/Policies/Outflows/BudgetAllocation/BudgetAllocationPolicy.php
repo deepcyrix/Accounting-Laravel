@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Policies;
+namespace App\Policies\Outflows\BudgetAllocation;
 
 use App\Models\Outflows\BudgetAllocation;
 use App\Models\User;

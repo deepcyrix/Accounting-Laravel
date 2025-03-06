@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Policies;
+namespace App\Policies\Banking\BankTransaction;
 
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
@@ -72,5 +72,10 @@ class BankTransactionPolicy
     public function export(User $user): bool
     {
         return $user->hasPermissionTo('export bank-transactions');
+    }
+
+    public function reconcile(User $user): bool
+    {
+        return $user->hasPermissionTo('reconcile bank-transactions');
     }
 }

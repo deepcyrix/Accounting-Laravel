@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Policies;
+namespace App\Policies\Outflows\CashVoucher;
 
-use App\Models\Outflows\PaymentRequest;
+use App\Models\Outflows\CashVoucher;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
-class PaymentRequestPolicy
+class CashVoucherPolicy
 {
     use HandlesAuthorization;
 
@@ -17,7 +17,7 @@ class PaymentRequestPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list payment-requests');
+        return $user->hasPermissionTo('list cash-vouchers');
     }
 
     /**
@@ -25,9 +25,9 @@ class PaymentRequestPolicy
      *
      * @return mixed
      */
-    public function view(User $user, PaymentRequest $model)
+    public function view(User $user, CashVoucher $model)
     {
-        return $user->hasPermissionTo('view payment-requests');
+        return $user->hasPermissionTo('view cash-vouchers');
     }
 
     /**
@@ -37,7 +37,7 @@ class PaymentRequestPolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create payment-requests');
+        return $user->hasPermissionTo('create cash-vouchers');
     }
 
     /**
@@ -45,9 +45,9 @@ class PaymentRequestPolicy
      *
      * @return mixed
      */
-    public function update(User $user, PaymentRequest $model)
+    public function update(User $user, CashVoucher $model)
     {
-        return $user->hasPermissionTo('update payment-requests');
+        return $user->hasPermissionTo('update cash-vouchers');
     }
 
     /**
@@ -55,9 +55,9 @@ class PaymentRequestPolicy
      *
      * @return mixed
      */
-    public function delete(User $user, PaymentRequest $model)
+    public function delete(User $user, CashVoucher $model)
     {
-        return $user->hasPermissionTo('delete payment-requests');
+        return $user->hasPermissionTo('delete cash-vouchers');
     }
 
     /**
@@ -67,7 +67,7 @@ class PaymentRequestPolicy
      */
     public function archive(User $user)
     {
-        return $user->hasPermissionTo('delete payment-requests');
+        return $user->hasPermissionTo('delete cash-vouchers');
     }
 
     /**
@@ -77,17 +77,12 @@ class PaymentRequestPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete payment-requests');
+        return $user->hasPermissionTo('batch-delete cash-vouchers');
     }
 
-    /**
-     * Determine whether the module can restore the model.
-     *
-     * @return mixed
-     */
-    public function restore(User $user, PaymentRequest $model)
+    public function restore(User $user, CashVoucher $model)
     {
-        return $user->hasPermissionTo('restore payment-requests');
+        return $user->hasPermissionTo('restore cash-vouchers');
     }
 
     /**
@@ -97,7 +92,7 @@ class PaymentRequestPolicy
      */
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore payment-requests');
+        return $user->hasPermissionTo('batch-restore cash-vouchers');
     }
 
     /**
@@ -105,18 +100,18 @@ class PaymentRequestPolicy
      *
      * @return mixed
      */
-    public function forceDelete(User $user, PaymentRequest $model)
+    public function forceDelete(User $user, CashVoucher $model)
     {
-        return $user->hasPermissionTo('permanent-delete payment-requests');
+        return $user->hasPermissionTo('permanent-delete cash-vouchers');
     }
 
     public function forceDeleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-permanent-delete payment-requests');
+        return $user->hasPermissionTo('batch-permanent-delete cash-vouchers');
     }
 
     public function approve(User $user)
     {
-        return $user->hasPermissionTo('approver payment-requests');
+        return $user->hasPermissionTo('approver cash-vouchers');
     }
 }

@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Policies;
+namespace App\Policies\Outflows\TelexVoucher;
 
-use App\Models\Outflows\CheckVoucher;
+use App\Models\Outflows\TelexVoucher;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
-class CheckVoucherPolicy
+class TelexVoucherPolicy
 {
     use HandlesAuthorization;
 
@@ -17,7 +17,7 @@ class CheckVoucherPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list check-vouchers');
+        return $user->hasPermissionTo('list telex-vouchers');
     }
 
     /**
@@ -25,9 +25,9 @@ class CheckVoucherPolicy
      *
      * @return mixed
      */
-    public function view(User $user, CheckVoucher $model)
+    public function view(User $user, TelexVoucher $model)
     {
-        return $user->hasPermissionTo('view check-vouchers');
+        return $user->hasPermissionTo('view telex-vouchers');
     }
 
     /**
@@ -37,7 +37,7 @@ class CheckVoucherPolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create check-vouchers');
+        return $user->hasPermissionTo('create telex-vouchers');
     }
 
     /**
@@ -45,9 +45,9 @@ class CheckVoucherPolicy
      *
      * @return mixed
      */
-    public function update(User $user, CheckVoucher $model)
+    public function update(User $user, TelexVoucher $model)
     {
-        return $user->hasPermissionTo('update check-vouchers');
+        return $user->hasPermissionTo('update telex-vouchers');
     }
 
     /**
@@ -55,9 +55,9 @@ class CheckVoucherPolicy
      *
      * @return mixed
      */
-    public function delete(User $user, CheckVoucher $model)
+    public function delete(User $user, TelexVoucher $model)
     {
-        return $user->hasPermissionTo('delete check-vouchers');
+        return $user->hasPermissionTo('delete telex-vouchers');
     }
 
     /**
@@ -67,7 +67,7 @@ class CheckVoucherPolicy
      */
     public function archive(User $user)
     {
-        return $user->hasPermissionTo('delete check-vouchers');
+        return $user->hasPermissionTo('delete telex-vouchers');
     }
 
     /**
@@ -77,12 +77,12 @@ class CheckVoucherPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete check-vouchers');
+        return $user->hasPermissionTo('batch-delete telex-vouchers');
     }
 
-    public function restore(User $user, CheckVoucher $model)
+    public function restore(User $user, TelexVoucher $model)
     {
-        return $user->hasPermissionTo('restore check-vouchers');
+        return $user->hasPermissionTo('restore telex-vouchers');
     }
 
     /**
@@ -92,7 +92,7 @@ class CheckVoucherPolicy
      */
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore check-vouchers');
+        return $user->hasPermissionTo('batch-restore telex-vouchers');
     }
 
     /**
@@ -100,18 +100,18 @@ class CheckVoucherPolicy
      *
      * @return mixed
      */
-    public function forceDelete(User $user, CheckVoucher $model)
+    public function forceDelete(User $user, TelexVoucher $model)
     {
-        return $user->hasPermissionTo('permanent-delete check-vouchers');
+        return $user->hasPermissionTo('permanent-delete telex-vouchers');
     }
 
     public function forceDeleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-permanent-delete check-vouchers');
+        return $user->hasPermissionTo('batch-permanent-delete telex-vouchers');
     }
 
     public function approve(User $user)
     {
-        return $user->hasPermissionTo('approver check-vouchers');
+        return $user->hasPermissionTo('approver telex-vouchers');
     }
 }

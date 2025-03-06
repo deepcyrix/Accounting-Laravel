@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Policies;
+namespace App\Policies\Inflows\OtherInflow;
 
-use App\Models\Inflows\SalesOrder;
+use App\Models\Inflows\OtherInflow;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
-class SalesOrderPolicy
+class OtherInflowPolicy
 {
     use HandlesAuthorization;
 
@@ -17,7 +17,7 @@ class SalesOrderPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list sales-orders');
+        return $user->hasPermissionTo('list other-inflows');
     }
 
     /**
@@ -25,9 +25,9 @@ class SalesOrderPolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function view(User $user, SalesOrder $salesOrder)
+    public function view(User $user, OtherInflow $otherInflow)
     {
-        return $user->hasPermissionTo('view sales-orders');
+        return $user->hasPermissionTo('view other-inflows');
     }
 
     /**
@@ -37,7 +37,7 @@ class SalesOrderPolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create sales-orders');
+        return $user->hasPermissionTo('create other-inflows');
     }
 
     /**
@@ -45,9 +45,9 @@ class SalesOrderPolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function update(User $user, SalesOrder $salesOrder)
+    public function update(User $user, OtherInflow $otherInflow)
     {
-        return $user->hasPermissionTo('update sales-orders');
+        return $user->hasPermissionTo('update other-inflows');
     }
 
     /**
@@ -55,9 +55,9 @@ class SalesOrderPolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function delete(User $user, SalesOrder $salesOrder)
+    public function delete(User $user, OtherInflow $otherInflow)
     {
-        return $user->hasPermissionTo('delete sales-orders');
+        return $user->hasPermissionTo('delete other-inflows');
     }
 
     /**
@@ -67,7 +67,7 @@ class SalesOrderPolicy
      */
     public function archive(User $user)
     {
-        return $user->hasPermissionTo('delete sales-orders');
+        return $user->hasPermissionTo('delete other-inflows');
     }
 
     /**
@@ -77,7 +77,7 @@ class SalesOrderPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete sales-orders');
+        return $user->hasPermissionTo('batch-delete other-inflows');
     }
 
     /**
@@ -85,9 +85,9 @@ class SalesOrderPolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function restore(User $user, SalesOrder $salesOrder)
+    public function restore(User $user, OtherInflow $otherInflow)
     {
-        return $user->hasPermissionTo('restore sales-orders');
+        return $user->hasPermissionTo('restore other-inflows');
     }
 
     /**
@@ -97,7 +97,7 @@ class SalesOrderPolicy
      */
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore sales-orders');
+        return $user->hasPermissionTo('batch-restore other-inflows');
     }
 
     /**
@@ -105,13 +105,13 @@ class SalesOrderPolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function forceDelete(User $user, SalesOrder $salesOrder)
+    public function forceDelete(User $user, OtherInflow $otherInflow)
     {
-        return $user->hasPermissionTo('permanent-delete sales-orders');
+        return $user->hasPermissionTo('permanent-delete other-inflows');
     }
 
     public function forceDeleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-permanent-delete sales-orders');
+        return $user->hasPermissionTo('batch-permanent-delete other-inflows');
     }
 }

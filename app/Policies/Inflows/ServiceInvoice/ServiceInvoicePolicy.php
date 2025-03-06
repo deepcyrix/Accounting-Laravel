@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Policies;
+namespace App\Policies\Inflows\ServiceInvoice;
 
-use App\Models\Inflows\OtherInflow;
+use App\Models\Inflows\Invoice;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
-class OtherInflowPolicy
+class ServiceInvoicePolicy
 {
     use HandlesAuthorization;
 
@@ -17,7 +17,7 @@ class OtherInflowPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list other-inflows');
+        return $user->hasPermissionTo('list service-invoices');
     }
 
     /**
@@ -25,9 +25,9 @@ class OtherInflowPolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function view(User $user, OtherInflow $otherInflow)
+    public function view(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('view other-inflows');
+        return $user->hasPermissionTo('view service-invoices');
     }
 
     /**
@@ -37,7 +37,7 @@ class OtherInflowPolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create other-inflows');
+        return $user->hasPermissionTo('create service-invoices');
     }
 
     /**
@@ -45,9 +45,9 @@ class OtherInflowPolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function update(User $user, OtherInflow $otherInflow)
+    public function update(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('update other-inflows');
+        return $user->hasPermissionTo('update service-invoices');
     }
 
     /**
@@ -55,9 +55,9 @@ class OtherInflowPolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function delete(User $user, OtherInflow $otherInflow)
+    public function delete(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('delete other-inflows');
+        return $user->hasPermissionTo('delete service-invoices');
     }
 
     /**
@@ -67,7 +67,7 @@ class OtherInflowPolicy
      */
     public function archive(User $user)
     {
-        return $user->hasPermissionTo('delete other-inflows');
+        return $user->hasPermissionTo('delete service-invoices');
     }
 
     /**
@@ -77,7 +77,7 @@ class OtherInflowPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete other-inflows');
+        return $user->hasPermissionTo('batch-delete service-invoices');
     }
 
     /**
@@ -85,9 +85,9 @@ class OtherInflowPolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function restore(User $user, OtherInflow $otherInflow)
+    public function restore(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('restore other-inflows');
+        return $user->hasPermissionTo('restore service-invoices');
     }
 
     /**
@@ -97,7 +97,7 @@ class OtherInflowPolicy
      */
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore other-inflows');
+        return $user->hasPermissionTo('batch-restore service-invoices');
     }
 
     /**
@@ -105,13 +105,13 @@ class OtherInflowPolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function forceDelete(User $user, OtherInflow $otherInflow)
+    public function forceDelete(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('permanent-delete other-inflows');
+        return $user->hasPermissionTo('permanent-delete service-invoices');
     }
 
     public function forceDeleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-permanent-delete other-inflows');
+        return $user->hasPermissionTo('batch-permanent-delete service-invoices');
     }
 }
