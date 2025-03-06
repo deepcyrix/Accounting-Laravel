@@ -38,8 +38,8 @@
       <div class="tab-pane {{ $activeTab == 'transaction_recon_details_tab' ? 'active' : '' }}" id="tab-recon">
         @livewire('banking.transaction-recon-details', ['bankAcct' => $bankAcct])
       </div>
-      <div class="tab-pane p-3" id="tab-logs">
-        <h4 class="card-title">Activity Logs</h4>
+      <div class="tab-pane p-3 {{ $activeTab == 'transaction_activity_log_tab' ? 'active' : '' }}" id="tab-logs">
+        @livewire('banking.transaction-activity-log', ['bankAcct' => $bankAcct])
       </div>
     </div>
   </div>

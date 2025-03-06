@@ -16,6 +16,7 @@ class TransactionDetailsHeader extends Component
     protected $listeners = [
         'setTransactionDetailsFormTab' => 'setTransactionDetailsFormTab',
         'setTransactionReconDetailsTab' => 'setTransactionReconDetailsTab',
+        'setTransactionActivityLogTab' => 'setTransactionActivityLogTab',
     ];
 
     public function mount($bankAcct)
@@ -33,6 +34,13 @@ class TransactionDetailsHeader extends Component
     public function setTransactionReconDetailsTab($cipher = null)
     {
         $this->activeTab = 'transaction_recon_details_tab';
+        $this->cipher = $cipher;
+        $this->dispatch('setCipher', $cipher);
+    }
+
+    public function setTransactionActivityLogTab($cipher = null)
+    {
+        $this->activeTab = 'transaction_activity_log_tab';
         $this->cipher = $cipher;
         $this->dispatch('setCipher', $cipher);
     }

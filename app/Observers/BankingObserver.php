@@ -23,6 +23,7 @@ class BankingObserver
             'updated_at',
             'transactionable_type',
             'transactionable_id',
+            'level',
             // Add Columns not to be recorded
         ]);
         if ($changes->isNotEmpty()) {

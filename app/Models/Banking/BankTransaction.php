@@ -85,6 +85,8 @@ class BankTransaction extends Model
         'module_name'
     ];
 
+    protected $observables = ['reconcile'];
+
     // public function getFormattedDateAttribute()
     // {
     //     return date('Y-m-d', strtotime($this->date));
@@ -186,10 +188,10 @@ class BankTransaction extends Model
     }
 
     // HASMANY RELATIONSHIPS START
-        public function bankStatements()
-        {
-            return $this->hasMany(BankStatement::class);
-        }
+    public function bankStatements()
+    {
+        return $this->hasMany(BankStatement::class);
+    }
     // HASMANY RELATIONSHIPS END
     
     // BELONGSTO RELATIONSHIPS START
@@ -327,6 +329,13 @@ class BankTransaction extends Model
     {
         return (bool) $this->deposit;
     }
+
+    /**Start Custom Events here */
+    public function reconcile()
+    {
+        $this->fireModelEvent('reconciled');
+    }
+    /**End Custom Events here */
 
     public static function boot()
     {

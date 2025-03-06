@@ -19,6 +19,8 @@ class BankRecon extends Model
         'outstanding_balance',
     ];
 
+    protected $observables = ['reconcile'];
+
     public function bankTransactions()
     {
         return $this->hasOne(BankTransaction::class);
@@ -33,6 +35,14 @@ class BankRecon extends Model
     {
         return $this->belongsTo(Organization::class);
     }
+
+     /**Start Custom Events here */
+
+    public function reconcile()
+    {
+        $this->fireModelEvent('reconciled');
+    }
+    /**End Custom Events here */
 
     public static function boot()
     {
