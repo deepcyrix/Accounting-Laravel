@@ -11,8 +11,9 @@
           <th class="dtheader text-end">@sortablelink('total', 'Invoice Amount')</th>
           <th class="dtheader text-end">@sortablelink('due_date', 'Due Date')</th>
           <th class="dtheader text-end">
-            <x-sortable-custom column="getCollectedReceivable" label="Collected Receivable" direction="{{ request()->direction }}"></x-sortable-custom>
+            <x-sortable-custom column="getCashCollected" label="Cash Collected" direction="{{ request()->direction }}"></x-sortable-custom>
           </th>
+          <th class="dtheader text-end">Remaining Cash Balance</th>
           <th class="dtheader text-end">@sortablelink('ewt', "CWT Receivable(2307)")</th>
           <th class="dtheader text-end">
             <x-sortable-custom column="getOutstandingAmount" label="Outstanding Amount" direction="{{ request()->direction }}"></x-sortable-custom>
@@ -43,8 +44,8 @@
         @php
           $currentDate = dateParse(request()->reportDate);
           $dueDate = Carbon\Carbon::parse($item->due_date);
-          $collected_receivable = $item->paid_amount;
-          $amount = $item->total - $collected_receivable;
+          $cash_collected = $item->paid_amount;
+          $amount = $item->total - $cash_collected;
           $totalAmount = $item->total - $item->ptd;
           // $daysDifference = $dueDate->diffInDays($currentDate);
           $daysDifference = isPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) ? daysPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) : 0;
@@ -61,7 +62,8 @@
           <td>{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>
           <td style="max-width: 300px;" class="text-end">{{ numReport($item->total) }}</td>
           <td class="report-mono-col">{{ date('M d, Y', strtotime($item->due_date)) }}</td>
-          <td class="text-end report-mono-col">{{ numReport($collected_receivable) }}</td>
+          <td class="text-end report-mono-col">{{ numReport($cash_collected) }}</td>
+          <td class="text-end report-mono-col">{{ numReport($item->balance) }}</td>
           <td class="text-end report-mono-col">{{ numReport($item->ewt) }}</td>
           <td class="text-end report-mono-col">{{ numReport($amount) }}</td>
           <td class="text-center">{{ isPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) ? numReport(daysPastDue($item->due_date, request()->reportDate ?? date('Y-m-d'))) : 0 }}</td>
@@ -98,6 +100,9 @@
           @php
             $percentage = $unpaid_amount > 0 ? number_format(($unpaid_amount / $unpaid_amount) * 100, 2) : 0;
           @endphp
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ monefy($total_cash_balance, getCurrencySymbol()) }}</div>
+          </td>
           <td class="ar-total">
             <div class="ar-total-amt mb-3">{{ monefy($taxCredReceivalble, getCurrencySymbol()) }}</div>
           </td>

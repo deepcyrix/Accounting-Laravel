@@ -114,6 +114,7 @@ class AgingReportController extends Controller
         $taxCredReceivalble = $invoiceRep->filter(function ($invoice) {
             return $invoice->tax_code_id !== null && $invoice->tax_on_hand == 0;
         })->sum('ewt');
+        $total_cash_balance = $invoiceRep->sum('balance');
         $gross_amount = $invoiceRep->sum('total');
         $total_collected_receivable = $invoiceRep->sum('paid_amount');
         $unpaid_amount = $gross_amount - $total_collected_receivable - $taxCredOnHand;
@@ -214,7 +215,8 @@ class AgingReportController extends Controller
             'ninetyDaysAgo',
             'reportDate',
             'taxCredReceivalble',
-            'total_collected_receivable'
+            'total_collected_receivable',
+            'total_cash_balance',
         );
     }
 

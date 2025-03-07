@@ -102,6 +102,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
         $taxCredReceivalble = $invoiceRep->filter(function ($invoice) {
             return $invoice->tax_code_id !== null && $invoice->tax_on_hand == 0;
         })->sum('ewt');
+        $total_cash_balance = $invoiceRep->sum('balance');
         $gross_amount = $invoiceRep->sum('total');
         $total_collected_receivable = $invoiceRep->sum('paid_amount');
         $unpaid_amount = $gross_amount - $total_collected_receivable - $taxCredOnHand;
@@ -210,6 +211,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
                 'reportDate',
                 'taxCredReceivalble',
                 'total_collected_receivable',
+                'total_cash_balance',
                 'rows',
             )
         );
@@ -223,7 +225,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
             'G' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
             'H' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
             'I' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
-            'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            // 'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
             'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
             'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
             'M' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00

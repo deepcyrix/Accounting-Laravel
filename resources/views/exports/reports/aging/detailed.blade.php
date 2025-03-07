@@ -6,7 +6,8 @@
       <th>Customer</th>
       <th>Invoice Amount</th>
       <th>Due Date</th>
-      <th>Collected Receivable</th>
+      <th>Cash Collected</th>
+      <th>Remaining Cash Balance</th>
       <th>CWT Receivable(2307)</th>
       <th>Outstanding Amount</th>
       <th>Days Outstanding</th>
@@ -23,8 +24,8 @@
     @php
       $currentDate = dateParse($reportDate);
       $dueDate = Carbon\Carbon::parse($item->due_date);
-      $collected_receivable = $item->histories->where('date', '<=', $reportDate->copy())->sum('pivot.amount');
-      $amount = $item->total - $collected_receivable;
+      $cash_collected = $item->paid_amount;
+      $amount = $item->total - $cash_collected;
       $totalAmount = $item->total - $item->ptd;
       // $daysDifference = $dueDate->diffInDays($currentDate);
       $daysDifference = isPastDue($item->due_date, $reportDate ?? date('Y-m-d')) ? daysPastDue($item->due_date, $reportDate ?? date('Y-m-d')) : 0;
@@ -41,7 +42,8 @@
       <td>{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>
       <td>{{ $item->total }}</td>
       <td>{{ date('M d, Y', strtotime($item->due_date)) }}</td>
-      <td>{{ $collected_receivable }}</td>
+      <td>{{ $cash_collected }}</td>
+      <td>{{ $item->balance }}</td>
       <td>{{ $item->ewt }}</td>
       <td>{{ $amount }}</td>
       <td>{{ isPastDue($item->due_date, $reportDate ?? date('Y-m-d')) ? numReport(daysPastDue($item->due_date, $reportDate ?? date('Y-m-d'))) : 0 }}</td>
@@ -78,6 +80,9 @@
       @php
         $percentage = $unpaid_amount > 0 ? number_format(($unpaid_amount / $unpaid_amount) * 100, 2) : 0;
       @endphp
+      <td>
+        <div>{{ monefy($total_cash_balance, getCurrencySymbol()) }}</div>
+      </td>
       <td>
         <div>{{ monefy($taxCredReceivalble, getCurrencySymbol()) }}</div>
       </td>

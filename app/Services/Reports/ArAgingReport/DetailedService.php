@@ -20,7 +20,7 @@ class DetailedService
         return $customer?->entry;
     }
 
-    public function getCollectedReceivable($invoice)
+    public function getCashCollected($invoice)
     {
         return $invoice->paid_amount;
     }
