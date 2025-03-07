@@ -6,7 +6,7 @@
           <th class="dtheader">@sortablelink('code','INVID')</th>
           <th class="dtheader text-start">@sortablelink('inv_date', 'Invoice Date')</th>
           <th class="dtheader">
-            <x-sortable-custom column="getEntry" label="Current" direction="{{ request()->direction }}"></x-sortable-custom>
+            <x-sortable-custom column="getEntry" label="Customer" direction="{{ request()->direction }}"></x-sortable-custom>
           </th>
           <th class="dtheader text-end">@sortablelink('total', 'Invoice Amount')</th>
           <th class="dtheader text-end">@sortablelink('due_date', 'Due Date')</th>
