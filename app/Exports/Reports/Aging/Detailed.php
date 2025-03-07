@@ -102,11 +102,11 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
         $taxCredReceivalble = $invoiceRep->filter(function ($invoice) {
             return $invoice->tax_code_id !== null && $invoice->tax_on_hand == 0;
         })->sum('ewt');
-        $total_cash_balance = $invoiceRep->sum('balance');
         $gross_amount = $invoiceRep->sum('total');
         $total_collected_receivable = $invoiceRep->sum('paid_amount');
         $unpaid_amount = $gross_amount - $total_collected_receivable - $taxCredOnHand;
         $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
+        $total_cash_balance = $unpaid_amount - $taxCredReceivalble;
 
         // Clone the $reportDate to ensure it is not modified for each calculation
         $oneDayAgo = $reportDate->copy()->subDays(1);

@@ -26,6 +26,7 @@
       $dueDate = Carbon\Carbon::parse($item->due_date);
       $cash_collected = $item->paid_amount;
       $amount = $item->total - $cash_collected;
+      $cash_balance = $amount - $item->ewt;
       $totalAmount = $item->total - $item->ptd;
       // $daysDifference = $dueDate->diffInDays($currentDate);
       $daysDifference = isPastDue($item->due_date, $reportDate ?? date('Y-m-d')) ? daysPastDue($item->due_date, $reportDate ?? date('Y-m-d')) : 0;
@@ -43,7 +44,7 @@
       <td>{{ $item->total }}</td>
       <td>{{ date('M d, Y', strtotime($item->due_date)) }}</td>
       <td>{{ $cash_collected }}</td>
-      <td>{{ $item->balance }}</td>
+      <td>{{ $cash_balance }}</td>
       <td>{{ $item->ewt }}</td>
       <td>{{ $amount }}</td>
       <td>{{ isPastDue($item->due_date, $reportDate ?? date('Y-m-d')) ? numReport(daysPastDue($item->due_date, $reportDate ?? date('Y-m-d'))) : 0 }}</td>

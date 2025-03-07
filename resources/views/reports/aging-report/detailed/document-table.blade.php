@@ -55,6 +55,8 @@
           <th class="dtheader">Customer</th>
           <th class="dtheader text-end">Invoice Amount</th>
           <th class="dtheader text-center">Due Date</th>
+          <th class="dtheader text-end">Cash Collected</th>
+          <th class="dtheader text-end">Remaining Cash Balance</th>
           <th class="dtheader text-end">CWT Receivable(2307)</th>
           <th class="dtheader text-end">Outstanding Amount</th>
           <th class="dtheader text-center">Days Outstanding</th>
@@ -71,7 +73,9 @@
           @php
             $currentDate = dateParse(request()->reportDate);
             $dueDate = Carbon\Carbon::parse($item->due_date);
-            $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->sum('amount');
+            $cash_collected = $item->paid_amount;
+            $amount = $item->total - $cash_collected;
+            $cash_balance = $amount - $item->ewt;
             $totalAmount = $item->total - $item->ptd;
             // $daysDifference = $dueDate->diffInDays($currentDate);
             $daysDifference = isPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) ? daysPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) : 0;
@@ -88,6 +92,8 @@
             <td>{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>
             <td style="max-width: 300px;" class="text-center">{{ numReport($item->total) }}</td>
             <td class="report-mono-col text-center">{{ date('M d, Y', strtotime($item->due_date)) }}</td>
+            <td class="text-end report-mono-col">{{ numReport($cash_collected) }}</td>
+            <td class="text-end report-mono-col">{{ numReport($cash_balance) }}</td>
             <td class="text-end report-mono-col">{{ numReport($item->ewt) }}</td>
             <td class="text-center report-mono-col">{{ numReport($amount) }}</td>
             <td class="text-center">{{ isPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) ? numReport(daysPastDue($item->due_date, request()->reportDate ?? date('Y-m-d'))) : 0 }}</td>
@@ -118,9 +124,15 @@
             <div class="ar-total-amt mb-3">{{ format2Dec($gross_amount) }}</div>
           </td>
           <td></td>
+          <td>
+            <div class="ar-total-amt mb-3">{{ format2Dec($total_collected_receivable) }}</div>
+          </td>
           @php
             $percentage = $unpaid_amount > 0 ? number_format(($unpaid_amount / $unpaid_amount) * 100, 2) : 0;
           @endphp
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ format2Dec($total_cash_balance) }}</div>
+          </td>
           <td class="ar-total">
             <div class="ar-total-amt mb-3">{{ format2Dec($taxCredReceivalble) }}</div>
           </td>
