@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Policies\Inflows\AcknowledgementReceipt;
+namespace App\Policies;
 
-use App\Models\Inflows\AcknowledgementReceipt;
+use App\Models\Inflows\Invoice;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
-class AckReceiptPolicy
+class SalesInvoicePolicy
 {
     use HandlesAuthorization;
 
@@ -17,7 +17,7 @@ class AckReceiptPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list acknowledgment-receipts');
+        return $user->hasPermissionTo('list sales-invoices');
     }
 
     /**
@@ -25,9 +25,9 @@ class AckReceiptPolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function view(User $user, AcknowledgementReceipt $acknowledgementReceipt)
+    public function view(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('view acknowledgment-receipts');
+        return $user->hasPermissionTo('view sales-invoices') && $invoice->category === 'sales';
     }
 
     /**
@@ -37,7 +37,7 @@ class AckReceiptPolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create acknowledgment-receipts');
+        return $user->hasPermissionTo('create sales-invoices');
     }
 
     /**
@@ -45,9 +45,9 @@ class AckReceiptPolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function update(User $user, AcknowledgementReceipt $acknowledgementReceipt)
+    public function update(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('update acknowledgment-receipts');
+        return $user->hasPermissionTo('update sales-invoices') && $invoice->category === 'sales';
     }
 
     /**
@@ -55,9 +55,9 @@ class AckReceiptPolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function delete(User $user, AcknowledgementReceipt $acknowledgementReceipt)
+    public function delete(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('delete acknowledgment-receipts');
+        return $user->hasPermissionTo('delete sales-invoices') && $invoice->category === 'sales';
     }
 
     /**
@@ -67,7 +67,7 @@ class AckReceiptPolicy
      */
     public function archive(User $user)
     {
-        return $user->hasPermissionTo('delete acknowledgment-receipts');
+        return $user->hasPermissionTo('delete sales-invoices');
     }
 
     /**
@@ -77,7 +77,7 @@ class AckReceiptPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete acknowledgment-receipts');
+        return $user->hasPermissionTo('batch-delete sales-invoices');
     }
 
     /**
@@ -85,9 +85,9 @@ class AckReceiptPolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function restore(User $user, AcknowledgementReceipt $acknowledgementReceipt)
+    public function restore(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('restore acknowledgment-receipts');
+        return $user->hasPermissionTo('restore sales-invoices') && $invoice->category === 'sales';
     }
 
     /**
@@ -97,7 +97,7 @@ class AckReceiptPolicy
      */
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore acknowledgment-receipts');
+        return $user->hasPermissionTo('batch-restore sales-invoices');
     }
 
     /**
@@ -105,13 +105,13 @@ class AckReceiptPolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function forceDelete(User $user, AcknowledgementReceipt $acknowledgementReceipt)
+    public function forceDelete(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('permanent-delete acknowledgment-receipts');
+        return $user->hasPermissionTo('permanent-delete sales-invoices') && $invoice->category === 'sales';
     }
 
     public function forceDeleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-permanent-delete acknowledgment-receipts');
+        return $user->hasPermissionTo('batch-permanent-delete sales-invoices');
     }
 }

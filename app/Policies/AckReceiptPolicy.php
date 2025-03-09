@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Policies\Inflows\ProgressBillingInvoice;
+namespace App\Policies;
 
-use App\Models\Inflows\Invoice;
+use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
-class ProgressBillingInvoicePolicy
+class AckReceiptPolicy
 {
     use HandlesAuthorization;
 
@@ -17,7 +17,7 @@ class ProgressBillingInvoicePolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list progress-billing-invoices');
+        return $user->hasPermissionTo('list acknowledgment-receipts');
     }
 
     /**
@@ -25,9 +25,9 @@ class ProgressBillingInvoicePolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function view(User $user, Invoice $invoice)
+    public function view(User $user, AcknowledgementReceipt $acknowledgementReceipt)
     {
-        return $user->hasPermissionTo('view progress-billing-invoices');
+        return $user->hasPermissionTo('view acknowledgment-receipts');
     }
 
     /**
@@ -37,7 +37,7 @@ class ProgressBillingInvoicePolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create progress-billing-invoices');
+        return $user->hasPermissionTo('create acknowledgment-receipts');
     }
 
     /**
@@ -45,9 +45,9 @@ class ProgressBillingInvoicePolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function update(User $user, Invoice $invoice)
+    public function update(User $user, AcknowledgementReceipt $acknowledgementReceipt)
     {
-        return $user->hasPermissionTo('update progress-billing-invoices');
+        return $user->hasPermissionTo('update acknowledgment-receipts');
     }
 
     /**
@@ -55,9 +55,9 @@ class ProgressBillingInvoicePolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function delete(User $user, Invoice $invoice)
+    public function delete(User $user, AcknowledgementReceipt $acknowledgementReceipt)
     {
-        return $user->hasPermissionTo('delete progress-billing-invoices');
+        return $user->hasPermissionTo('delete acknowledgment-receipts');
     }
 
     /**
@@ -67,7 +67,7 @@ class ProgressBillingInvoicePolicy
      */
     public function archive(User $user)
     {
-        return $user->hasPermissionTo('delete progress-billing-invoices');
+        return $user->hasPermissionTo('delete acknowledgment-receipts');
     }
 
     /**
@@ -77,7 +77,7 @@ class ProgressBillingInvoicePolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete progress-billing-invoices');
+        return $user->hasPermissionTo('batch-delete acknowledgment-receipts');
     }
 
     /**
@@ -85,9 +85,9 @@ class ProgressBillingInvoicePolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function restore(User $user, Invoice $invoice)
+    public function restore(User $user, AcknowledgementReceipt $acknowledgementReceipt)
     {
-        return $user->hasPermissionTo('restore progress-billing-invoices');
+        return $user->hasPermissionTo('restore acknowledgment-receipts');
     }
 
     /**
@@ -97,7 +97,7 @@ class ProgressBillingInvoicePolicy
      */
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore progress-billing-invoices');
+        return $user->hasPermissionTo('batch-restore acknowledgment-receipts');
     }
 
     /**
@@ -105,13 +105,13 @@ class ProgressBillingInvoicePolicy
      *
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function forceDelete(User $user, Invoice $invoice)
+    public function forceDelete(User $user, AcknowledgementReceipt $acknowledgementReceipt)
     {
-        return $user->hasPermissionTo('permanent-delete progress-billing-invoices');
+        return $user->hasPermissionTo('permanent-delete acknowledgment-receipts');
     }
 
     public function forceDeleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-permanent-delete progress-billing-invoices');
+        return $user->hasPermissionTo('batch-permanent-delete acknowledgment-receipts');
     }
 }

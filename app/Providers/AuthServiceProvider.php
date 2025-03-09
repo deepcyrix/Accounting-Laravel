@@ -11,14 +11,14 @@ use App\Policies\Banking\BankTransaction\BankTransactionPolicy;
 use App\Policies\CashFlowSummaryPolicy;
 use App\Policies\CashPositionPolicy;
 use App\Policies\CollectionSummaryReportPolicy;
-use App\Policies\Inflows\JobOrder\JobOrderPolicy;
+use App\Policies\JobOrderPolicy;
 use App\Policies\OverpaymentPolicy;
 use App\Policies\PaymentListingReportPolicy;
-use App\Policies\Inflows\ProgressBillingInvoice\ProgressBillingInvoicePolicy;
+use App\Policies\ProgressBillingInvoicePolicy;
 use App\Policies\RollingCashPolicy;
-use App\Policies\Inflows\SalesInvoice\SalesInvoicePolicy;
-use App\Policies\Inflows\SalesOrder\SalesOrderPolicy;
-use App\Policies\Inflows\ServiceInvoice\ServiceInvoicePolicy;
+use App\Policies\SalesInvoicePolicy;
+use App\Policies\SalesOrderPolicy;
+use App\Policies\ServiceInvoicePolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 
@@ -31,7 +31,7 @@ class AuthServiceProvider extends ServiceProvider
      */
     protected $policies = [
         //Inflows
-        'App\Models\Inflows\AcknowledgementReceipt' => 'App\Policies\Inflows\AcknowledgementReceipt\AckReceiptPolicy',
+        'App\Models\Inflows\AcknowledgementReceipt' => 'App\Policies\AckReceiptPolicy',
         SalesOrderPolicy::class => SalesOrderPolicy::class,
         JobOrderPolicy::class => JobOrderPolicy::class,
         SalesInvoicePolicy::class => SalesInvoicePolicy::class,
@@ -63,17 +63,9 @@ class AuthServiceProvider extends ServiceProvider
     {
         // Automatically finding the Policies
         Gate::guessPolicyNamesUsing(function ($modelClass) {
-            // Remove the 'App\Models\' namespace to get the relative model path
-            $relativeNamespace = str_replace('App\Models\\', '', $modelClass);
-            $model = class_basename($modelClass);
-        
-            // If the model is in the root 'App\Models' directory
-            if ($relativeNamespace === $model) {
-                return "App\\Policies\\{$model}Policy"; // e.g., 'App\Policies\OrganizationPolicy'
+            if ($modelClass != 'App\Models\Inflows\Invoice') {
+                return 'App\\Policies\\'.class_basename($modelClass).'Policy';
             }
-        
-            // If the model is in a subfolder (e.g., 'App\Models\Inflows\Invoice')
-            return "App\\Policies\\{$relativeNamespace}\\{$model}Policy"; // e.g., 'App\Policies\Inflows\InvoicePolicy'
         });
 
         $this->registerPolicies();

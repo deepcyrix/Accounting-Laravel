@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Policies\Inflows\JobOrder;
+namespace App\Policies;
 
 use App\Models\Inflows\SalesOrder;
 use App\Models\User;
