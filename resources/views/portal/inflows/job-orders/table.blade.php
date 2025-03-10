@@ -89,13 +89,13 @@
                 @php
                   $unsafeList = ['Approved by client', 'With service invoice', 'Served'];
                 @endphp
-                @if(in_array($item->currentStatus()->name, $unsafeList))
+                {{-- @if(in_array($item->currentStatus()->name, $unsafeList))
                   <a class="me-1 delete-record disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
                   </a>
-                @else
+                @else --}}
                   <a class="me-1 delete-record text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.job-orders.destroy', $item->id) }}"><i class="ti ti-trash"></i>
                   </a>
-                @endif
+                {{-- @endif --}}
               @endcan
               @cannot('delete job-orders')
               <a class="me-1 delete-record disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>

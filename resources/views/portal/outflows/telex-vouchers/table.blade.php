@@ -91,16 +91,16 @@
                   </a>
                 @endif
                 @can('delete telex-vouchers')
-                  @php
+                  {{-- @php
                     $unsafeList = ['uploaded', 'approved']
                   @endphp
                   @if(in_array($item->status, $unsafeList))
                     <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
                     </a>
-                  @else
+                  @else --}}
                     <a href="javascript:void(0);" class="text-decoration-none text-hover" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.telex-vouchers.destroy', $item->id) }}"><i class="ti ti-trash"></i>
                     </a>
-                  @endif
+                  {{-- @endif --}}
                 @endcan
                 @cannot('delete telex-vouchers')
                 <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>

@@ -108,16 +108,16 @@
                   </a>
                 @endif
                 @can('delete cash-advances')
-                  @php
+                  {{-- @php
                     $unsafeList = ['uploaded', 'liquidated', 'approved']
                   @endphp
                   @if(in_array($item->status, $unsafeList))
                   <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
                   </a>
-                  @else
+                  @else --}}
                   <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.cash-advances.destroy', $item->id) }}"><i class="ti ti-trash"></i>
                   </a>
-                  @endif
+                  {{-- @endif --}}
                 @endcan
                 @cannot('delete cash-advances')
                 <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
