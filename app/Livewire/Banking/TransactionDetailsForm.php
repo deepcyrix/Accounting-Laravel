@@ -100,8 +100,12 @@ class TransactionDetailsForm extends Component
         $this->previousBalance($this->cipher);
 
         // Update running balance based on the current deposit and withdrawal
-        $this->running_balance += $this->formatCurrencyToFloat($deposit);
-        $this->running_balance -= $this->formatCurrencyToFloat($withdrawal);
+        $newBalance = $this->running_balance 
+            + $this->formatCurrencyToFloat($this->deposit) 
+            - $this->formatCurrencyToFloat($this->withdrawal);
+
+        // Format the number before updating
+        $this->running_balance = number_format($newBalance, 2, '.', ',');
 
     }
 

@@ -1,5 +1,6 @@
-<div class="modal modal-right large fade" id="addBankTrans" tabindex="-1" role="dialog" aria-hidden="true"
-    wire:ignore>
+  <div class="modal modal-right large fade" id="addBankTrans" tabindex="-1" role="dialog" aria-hidden="true"
+    wire:ignore
+    data-bs-backdrop="static">
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
@@ -90,6 +91,7 @@
                         maxlength="26"
                         required
                         wire:model.blur="running_balance"
+                        readonly
                       >
                 @include('_partials.validation', [
                   'invalid' => 'enter balance'
@@ -187,6 +189,82 @@
     </div>
   </div>
 
+@push('modals-push')
+  {{-- Alert Mismatch Modal: Modal for alerting users for Mismatch Balances in Reconciliation --}}
+    <div class="modal modal-blur fade" id="modal-invalid-date" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static">
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <div class="modal-status bg-danger"></div>
+          <div class="modal-body text-center py-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-danger icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v2m0 4v.01" /><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" /></svg>
+            <h3>Warning: No Balance Found for the Selected Date.</h3>
+            <div class="text-muted">
+              <p>The system could not find a recorded balance for the selected date. Please review the transactions and ensure they are correctly entered before proceeding.</p>
+              {{-- <p><b>Note:</b> The most recent valid date is [Something_variable].</p> --}}
+            </div>
+          </div>
+          <div class="modal-footer">
+            <div class="w-100">
+              <div class="row">
+                <div class="col">
+                  <a href="#" class="btn w-100" data-bs-toggle="modal" data-bs-target="#addBankTrans"
+                  onclick="Livewire.dispatch('reset_date')">
+                    Go Back
+                  </a>
+                </div>
+                <div class="col">
+                  <a id="btn-confirmed-cancelrecon" href="#" class="btn btn-danger w-100" data-bs-toggle="modal"
+                  data-bs-target="#addBankTrans">
+                    Cancel Transaction Form
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {{-- Alert Mismatch Modal End --}}
+
+  {{-- Alert Mismatch Modal: Modal for alerting users for Mismatch Balances in Reconciliation --}}
+    <div class="modal modal-blur fade" id="modal-invalid-date-reconciled" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static">
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <div class="modal-status bg-danger"></div>
+          <div class="modal-body text-center py-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-danger icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v2m0 4v.01" /><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" /></svg>
+            <h3>Warning: No Balance Found for the Selected Date.</h3>
+            <div class="text-muted">
+              <p>The system could not find a recorded balance for the selected date. Please review the transactions and ensure they are correctly entered before proceeding.</p>
+              {{-- <p><b>Note:</b> The most recent valid date is [Something_variable].</p> --}}
+            </div>
+          </div>
+          <div class="modal-footer">
+            <div class="w-100">
+              <div class="row">
+                <div class="col">
+                  <a href="#" class="btn w-100" data-bs-toggle="modal" data-bs-target="#addBankTrans"
+                  onclick="Livewire.dispatch('reset_date')">
+                    Go Back
+                  </a>
+                </div>
+                <div class="col">
+                  <a id="btn-confirmed-cancelrecon" href="#" class="btn btn-danger w-100" data-bs-toggle="modal"
+                  data-bs-target="#addBankTrans">
+                    Cancel Transaction Form
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {{-- Alert Mismatch Modal End --}}
+@endpush
+
 
 @push('scripts')
   <script>
@@ -274,6 +352,14 @@
                     cancelable: true,
                 }));
             }, 400);
+        });
+        Livewire.on('invalid_date', function(){
+          $('#addBankTrans').modal('hide');
+          $('#modal-invalid-date').modal('show');
+        });
+        Livewire.on('invalid_date_reconciled', function(){
+          $('#addBankTrans').modal('hide');
+          $('#modal-invalid-date-reconciled').modal('show');
         });
     });
   </script>

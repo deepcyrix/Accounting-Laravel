@@ -5,6 +5,7 @@ namespace App\Livewire\Banking;
 use App\Models\Banking\BankTransaction;
 use Carbon\Carbon;
 use Livewire\Component;
+use Livewire\Attributes\On;
 
 class TransactionForm extends Component
 {
@@ -57,42 +58,56 @@ class TransactionForm extends Component
         $this->dispatch('input_event');
     }
 
+    #[On('reset_date')]
+    public function resetDate()
+    {
+        $this->transaction_date = Carbon::now()->format('Y-m-d');
+        $this->previousBalance();
+    }
+
     protected function updateRunningBalance()
     {
         $this->previousBalance();
 
         // Update running balance based on the current deposit and withdrawal
-        $this->running_balance += $this->formatCurrencyToFloat($this->deposit);
-        $this->running_balance -= $this->formatCurrencyToFloat($this->withdrawal);
+        $newBalance = $this->running_balance 
+            + $this->formatCurrencyToFloat($this->deposit) 
+            - $this->formatCurrencyToFloat($this->withdrawal);
+
+        // Format the number before updating
+        $this->running_balance = number_format($newBalance, 2, '.', ',');
     }
 
     public function previousBalance() {
         $decipher = null;
-        // if ($code) {
-        //     $decipher = decrypt($code);
-        // }
-        // $transaction = BankTransaction::
-        //     accountWide($bank_account_id)
-        //     ->organizationWide()
-        //     ->where('code', $decipher)
-        //     ->where('date', '<=', $date)
-        //     ->orderBy('date', 'desc')
-        //     ->orderBy('level', 'desc')
-        //     ->first();
-        // if (! $transaction) {
-            $transaction = BankTransaction::
+        $transaction = BankTransaction::
+            accountWide($this->bankAcct->id)
+            ->organizationWide()
+            ->where('date', '<=', $this->transaction_date)
+            ->orderBy('date', 'desc')
+            ->orderBy('level', 'desc')
+            ->first();
+        if ($transaction) {
+            $future_transaction = BankTransaction::
                 accountWide($this->bankAcct->id)
                 ->organizationWide()
-                ->where('date', '<=', $this->transaction_date)
+                ->where('date', '>=', $transaction->date)
                 ->orderBy('date', 'desc')
                 ->orderBy('level', 'desc')
                 ->first();
-        // }
-        if ($transaction) {
+            
+            if($transaction->recon_status == "reconciled" && $transaction->date != $future_transaction->date) {
+                $this->running_balance = 0;
+                $this->dispatch('invalid_date_reconciled');
+            }
             $this->running_balance = $transaction->balance;
         }
         else if ($this->bankAcct->opening_date <= $this->transaction_date){
             $this->running_balance = $this->bankAcct->opening_balance;
+        }
+        else if ($this->transaction_date < $this->bankAcct->opening_date) {
+            $this->running_balance = 0;
+            $this->dispatch('invalid_date');
         }
         else {
             $this->running_balance = 0;

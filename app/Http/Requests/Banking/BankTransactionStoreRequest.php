@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Banking;
 
+use App\Rules\Banking\ValidTransactionDateRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class BankTransactionStoreRequest extends FormRequest
@@ -42,7 +43,11 @@ class BankTransactionStoreRequest extends FormRequest
     {
         return [
             'txntype' => ['required', 'in:withdrawal,deposit'],
-            'transaction_date' => ['required', 'date'],
+            'transaction_date' => [
+                'required', 
+                'date',
+                new ValidTransactionDateRule('bank_transactions','date', 'Invalid date entered.')
+            ],
             'description' => ['required', 'max:255', 'string'],
             'withdrawal' => ['nullable', 'required_if:txntype,withdrawal', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
             'deposit' => ['nullable', 'required_if:txntype,deposit', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],

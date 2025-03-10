@@ -350,6 +350,7 @@ class BankTransaction extends Model
             $lastTransaction = self::whereDate('date', $model->date)
                 ->where('bank_account_id', $model->bank_account_id)
                 ->orderByDesc('level')
+                ->withTrashed()
                 ->first();
             // If there's a transaction on the same date, increment the level; otherwise, set level to 1
             if ($lastTransaction) {
@@ -360,10 +361,10 @@ class BankTransaction extends Model
             $model->organization_id = auser()->active_organization_id ?? 1;
 
             $baseCode = $model->bankAccount?->bank?->alias.substr(decrypt($model->bankAccount?->account_number), -4).$model->bankAccount?->currency_code;
-            $num = self::where('bank_account_id', $model->bank_account_id)->max('id') + 1;
+            $num = self::where('bank_account_id', $model->bank_account_id)->withTrashed()->max('id') + 1;
             $code = $baseCode.str_pad($num, 7, '0', STR_PAD_LEFT);
 
-            while (self::where('code', $code)->exists()) {
+            while (self::where('code', $code)->withTrashed()->exists()) {
                 $num++;
                 $code = $baseCode.str_pad($num, 7, '0', STR_PAD_LEFT);
             }

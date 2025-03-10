@@ -356,7 +356,7 @@
 {{-- Manual Entry Modal End  --}}
 
 {{-- Bank Transaction Info Modal Start  --}}
-	<div class="modal modal-right large fade" id="mdl-banktrans-info" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal modal-right large fade" id="mdl-banktrans-info" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">

@@ -128,7 +128,6 @@
                 @endforeach
               </ul>
             @endif
-            {{ $activity->event }}
           </div>
         </div>
       </div>
