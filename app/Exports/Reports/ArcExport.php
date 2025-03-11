@@ -28,6 +28,7 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
     public function view(): View
     {
         $reportDate = $this->reportDate;
+        DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
         $projects = Project::where('organization_id', $this->organization_id)
             ->with([
                 'invoices' => function ($query) use($reportDate){
@@ -104,6 +105,7 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
                 $rows->push($row);
             }
         });
+        DB::statement("SET sql_mode=(SELECT CONCAT(@@sql_mode, ',ONLY_FULL_GROUP_BY'));");
 
         return view('exports.reports.arc-report', 
             compact(

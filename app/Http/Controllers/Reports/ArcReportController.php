@@ -31,6 +31,7 @@ class ArcReportController extends Controller
         $reportDate = Carbon::parse($reportDate);
 
         $search = $request->get('search', '');
+        DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
         $query = Project::organizationWide()
             ->with([
                 'invoices' => function ($query) use($reportDate){
@@ -106,6 +107,7 @@ class ArcReportController extends Controller
             $projectPercent[$project->id] = $percentOfValue;
 
         }
+        DB::statement("SET sql_mode=(SELECT CONCAT(@@sql_mode, ',ONLY_FULL_GROUP_BY'));");
 
         return compact(
             'organization',
