@@ -66,9 +66,7 @@
           if ($projectCwt[$project->id] > 0 ){
             $cwt = $projectCwt[$project->id];
           }
-          foreach($project->invoices as $invoice){
-            $totalCollected += floatval($invoice->histories->where('date','<=', $reportDate)->sum('pivot.amount'));
-          }
+          $totalCollected = $projectCollection[$project->id];
         @endphp
         {{-- {{ numReport(floatval($project?->invoices?->sum('total')) - (floatval($project?->invoices?->sum('ptd') + $projectCwt[$project->id]))) }} --}}
         {{ floatval($project?->invoices?->sum('total')) - ($totalCollected + $cwt) }}

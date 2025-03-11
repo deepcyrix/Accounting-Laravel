@@ -32,10 +32,14 @@ class ArcReportController extends Controller
 
         $search = $request->get('search', '');
         $query = Project::organizationWide()
-            ->with(['invoices' => function ($query) use($reportDate){
-                $query->where('inv_date', '<=', $reportDate);
-                $query->where('category', 'progress-billing');
-            }])
+            ->with([
+                'invoices' => function ($query) use($reportDate){
+                    $query->where('inv_date', '<=', $reportDate);
+                    $query->where('category', 'progress-billing');
+                },
+                'customer',
+                'arc',
+            ])
             ->whereHas('invoices', function ($query) use($reportDate) {
                 $query->where('inv_date', '<=', $reportDate);
                 $query->where('category', 'progress-billing');
@@ -51,7 +55,22 @@ class ArcReportController extends Controller
             ->with(['invoices' => function ($query) use($reportDate){
                 $query->where('inv_date', '<=', $reportDate);
                 $query->where('category', 'progress-billing');
+                $query->withSum(['histories as paid_cash'=> function ($query) use ($reportDate) {
+                    $query->where('date', '<=', $reportDate->copy());
+                }],'collection_history_invoice.amount');
+                $query->withSum(['statusFlags as total_cwt'=> function ($query) use ($reportDate) {
+                    $query->where('created_at', '<=', $reportDate);
+                    $query->where('name', 'Tax certificate on-hand');
+                }],'invoices.ewt');
+                $query->groupBy('code');
             }])
+            ->withSum(['invoices as total_tcr'=> function ($query) use ($reportDate) {
+                $query->whereNotNull('tax_code_id')
+                    ->whereDoesntHave('statusFlags', function ($statusQuery) use ($reportDate) {
+                        $statusQuery->where('created_at', '<=', $reportDate)
+                                    ->where('name', 'Tax certificate on-hand');
+                    });
+            }],'ewt')
             ->whereHas('invoices', function ($query) use($reportDate) {
                 $query->where('inv_date', '<=', $reportDate);
                 $query->where('category', 'progress-billing');
@@ -60,44 +79,23 @@ class ArcReportController extends Controller
             ->sortable()
             ->get();
 
-        $projectsx = Project::with([
-            'invoices' => function ($query) use($reportDate){
-                $query->where('inv_date', '<=', $reportDate);
-                $query->where('category', 'progress-billing');
-            },
-            'invoices.histories' => function ($query) use($reportDate){
-                $query->where('date', '<=', $reportDate);
-            },
-            'invoices.statusFlags',
-            ])
-            ->search($search)
-            ->organizationWide()
-            ->get();
         $projectCollection = [];
         $projectCwt = [];
         $projecTcr = [];
         $projectCollected = [];
         $projectPercent = [];
-        $projectBilled = [];
         $projectAR = [];
         $projectTcr = [];
-        foreach ($projectsx as $project) {
+        foreach ($projectQuery as $project) {
 
-            $totalCash = $project->invoices->flatMap(function ($invoice) use($reportDate) {
-                return $invoice->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount');
-            })->sum();
-            $totalCwt = $project->invoices->filter(function ($invoice) use($reportDate) {
-                return $invoice->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand');
-            })->sum('ewt');
+            $totalCash = $project->invoices->sum('paid_cash');
+            $totalCwt = $project->invoices->sum('total_cwt');
             $projectCollection[$project->id] = $totalCash;
 
             $projectCwt[$project->id] = $totalCwt;
             $projectCollected[$project->id] = floatval($totalCash) + floatval($totalCwt);
 
-            $totalTcr = $project->invoices->filter(function ($invoice) use($reportDate) {
-                return $invoice->tax_code_id !== null
-                    && ! $invoice->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand');
-            })->sum('ewt');
+            $totalTcr = $project->total_tcr;
             $projectTcr[$project->id] = $totalTcr;
 
             $percentOfValue = 0;
@@ -107,10 +105,6 @@ class ArcReportController extends Controller
             }
             $projectPercent[$project->id] = $percentOfValue;
 
-            $invoicesWithoutHistory = $project->invoices->filter(function ($invoice) use($reportDate) {
-                return $invoice->histories->where('date', '<=', $reportDate)->isEmpty();
-            });
-            $projectBilled[$project->id] = $invoicesWithoutHistory->sum('total');
         }
 
         return compact(
@@ -122,7 +116,6 @@ class ArcReportController extends Controller
             'projectCwt',
             'projectCollected',
             'projectPercent',
-            'projectBilled',
             'projectTcr',
             'projectAR',
             'reportDate'
@@ -155,7 +148,7 @@ class ArcReportController extends Controller
         $bank_account_id = session('bank_account_id');
         $xyear = session('xyear');
         $reportDate = session('reportDate');
-        ProcessExport::dispatch(new ArcExport($organization->id, $reportDate), $request->file_name, auth()->user(), 'local_public')
+        ProcessExport::dispatch(new ArcExport($organization->id, $reportDate), $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 
