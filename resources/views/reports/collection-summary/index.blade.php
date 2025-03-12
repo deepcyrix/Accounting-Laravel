@@ -86,7 +86,7 @@
 @endsection
 
 @section('page-scripts')
-<script>
+{{-- <script>
   // Date Range initialization
   var periodRange = '{{ request()->period_range }}';
   var startDate = periodRange ? moment(periodRange.split(' - ')[0]) :  moment().subtract(6, 'day');
@@ -99,5 +99,50 @@
         "days": 730
     },
   });
+</script> --}}
+<script>
+  $(document).ready(function () {
+    function getMaxSpanDays(period) {
+        switch (period) {
+            case 'Daily':
+            case 'Weekly':
+                return 730;
+            case 'Monthly':
+            case 'Quarterly':
+                return 5 * 365; // 5 years
+            case 'Annually':
+                return 10 * 365 + 3; // 10 years (including leap years)
+            default:
+                return 730; // Default to 2 years
+        }
+    }
+
+    // Date Range initialization
+    var periodRange = '{{ request()->period_range }}';
+    var startDate = periodRange ? moment(periodRange.split(' - ')[0]) : moment().subtract(6, 'day');
+    var endDate = periodRange ? moment(periodRange.split(' - ')[1]) : moment();
+    var selectedPeriod = $("#select-period").val();
+    
+    $('input[name="period_range"]').daterangepicker({
+        startDate: startDate,
+        endDate: endDate,
+        maxSpan: {
+            "days": getMaxSpanDays(selectedPeriod)
+        }
+    });
+
+    $("#select-period").on('change', function () {
+        var newMaxSpan = getMaxSpanDays($(this).val());
+
+        $('input[name="period_range"]').daterangepicker({
+            startDate: startDate,
+            endDate: endDate,
+            maxSpan: {
+                "days": newMaxSpan
+            }
+        });
+    });
+  });
+
 </script>
 @endsection
