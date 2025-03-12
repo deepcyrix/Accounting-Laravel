@@ -9,17 +9,13 @@ use App\Models\Module;
 use App\Models\Organization;
 use App\Models\Role;
 use App\Models\Verb;
-use DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission;
 
 class RoleController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+
     public function index(Request $request)
     {
         $this->authorize('view roles');
@@ -42,11 +38,6 @@ class RoleController extends Controller
         return view('core.roles.index', compact('roles', 'permissions', 'breadcrumbs', 'search'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
         $this->authorize('create roles');
@@ -54,11 +45,20 @@ class RoleController extends Controller
         $organizations = Organization::all(['id', 'name']);
         $permissions = Permission::all();
 
-        $entities = Module::with('verbs')->get();
-        $verbs = Verb::pluck('name');
+        $modules = Module::with('verbs')->get();
+
+        $firstHalfModules = $modules->take($modules->count()/2);
+        $secondHalfModules = $modules->skip($modules->count()/2);
 
         return view('core.roles.create',
-            compact('role', 'verbs', 'entities', 'organizations', 'permissions')
+            compact('role',
+                // 'verbs', 
+                // 'entities', 
+                'firstHalfModules', 
+                'secondHalfModules',
+                'organizations', 
+                'permissions'
+            )
         );
     }
 
@@ -83,29 +83,32 @@ class RoleController extends Controller
             ->withSuccess('Role created successfully!');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
         $role = Role::find($id);
         $this->authorize('update', $role);
         $permissions = Permission::all();
 
-        $entities = Module::with('verbs')->get();
-        $verbs = Verb::pluck('name');
+        $modules = Module::with('verbs')->get();
+
+        $firstHalfModules = $modules->take($modules->count()/2);
+        $secondHalfModules = $modules->skip($modules->count()/2);
 
         $organizations = Organization::all(['id', 'name']);
 
-        $rolePermissions = DB::table('role_has_permissions')->where('role_has_permissions.role_id', $role->id)
+        $rolePermissions = DB::table('role_has_permissions')
+            ->where('role_has_permissions.role_id', $role->id)
             ->pluck('role_has_permissions.permission_id', 'role_has_permissions.permission_id')
             ->all();
 
         return view('core.roles.edit',
-            compact('role', 'verbs', 'entities', 'permissions', 'rolePermissions', 'organizations')
+            compact('role',
+                'permissions', 
+                'rolePermissions', 
+                'firstHalfModules',
+                'secondHalfModules',
+                'organizations'
+            )
         );
     }
 

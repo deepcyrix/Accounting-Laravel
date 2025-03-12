@@ -17,11 +17,11 @@
             @csrf
             @method('POST')
             <div class="row">
-              <div class="col-6 mb-2">
+              <div class="col-lg-6 col-sm-12 mb-2">
                 <label for="form-label">Role</label>
                 <input type="text" class="form-control" name="role" id="role-edit" placeholder="Enter Role Name" required data-cy="role-name">
               </div>
-              <div class="col-6 mb-2">
+              {{-- <div class="col-6 mb-2">
                 <label for="form-label">Manual Permission</label>
                 <select name="additional[]" id="permission_select" class="permission_select" multiple data-cy="role-permission">
                   @foreach($permissions as $permission)
@@ -29,10 +29,8 @@
                   @endforeach
                 </select>
                 <small class="form-hint mt-1">If you cannot find the Permission kindly manual select here.</small>
-              </div>
-            </div>
-            <div class="row">
-              <div class="col-6 mb-2">
+              </div> --}}
+              <div class="col-lg-6 col-sm-12 mb-2">
                 <label for="form-label">Organization</label>
                   <select name="active_organization_id" class="form-control">
                     <option value="0">-- SELECT ORGANIZATION --</option>
@@ -43,116 +41,111 @@
               </div>
             </div>
             <div class="row">
+              
+            </div>
+            <div class="row">
               <div class="row">
-                <div class="col-md-12">
-                  <div class="form-check">
-                    <input type="checkbox" id="select-all" class="form-check-input">
-                    <label class="form-check-label" for="select-all">Select All</label>
+                <div class="col-md-12 my-2">
+                  <div class="row mt-2 ms-1">
+                    <div class="form-check col-auto">
+                      <input type="checkbox" id="select-all" class="form-check-input">
+                      <label class="form-check-label" for="select-all">Select All</label>
+                    </div>
+                    <div class="form-check col-auto">
+                      <input type="checkbox" id="expand-collapse-all" class="form-check-input">
+                      <label class="form-check-label" for="expand-collapse-all">Expand All</label>
+                    </div>
                   </div>
                 </div>
                 <div class="col-md-6">
-                  <ul class="list-group">
-                    @foreach($entities->take($entities->count()/2) as $module)
-                      <li class="list-group-item">
-                        <div class="checkbox">
-                          <input type="checkbox" id="module" class="form-check-input module-chk">
-                          <a data-bs-toggle="collapse" href=".verbs{{ kebize($module->name) }}" data-cy="{{ 'module-' . $module->name }}">
-                            <label>{{$module->name}}</label>
-                          </a>
-                        </div>
-                        <div class="row">
-                          <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}">
-                              @foreach($module->verbs->take($module->verbs->count()/3) as $verb)
-                              <li class="list-group-item">
-                                <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . kebize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . kebize($module->name) }}">
-                                  <label for="{{ $module->name . '.' .$verb->name }}">{{ $verb->name }}</label>
-                                </div>
-                              </li>
-                              @endforeach
-                            </ul>
+                  @foreach($firstHalfModules as $module)
+                    <div class="accordion-item">
+                      <h3 class="accordion-header" id="heading-2">
+                        <div class="d-flex align-items-center">
+                          <div class="me-3 ms-2 d-flex align-items-center">
+                            <input type="checkbox" id="module" class="form-check-input module-chk">
                           </div>
-                          <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}" style="padding-left: 10px;">
-                              @foreach($module->verbs->slice($module->verbs->count()/3, $module->verbs->count()/3) as $verb)
-                              <li class="list-group-item">
-                                <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . kebize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . kebize($module->name) }}">
-                                  <label for="{{ $module->name . '.' .$verb->name }}">{{ $verb->name }}</label>
-                                </div>
-                              </li>
-                              @endforeach
-                            </ul>
-                          </div>
-                          <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}" style="padding-left: 10px;">
-                              @foreach($module->verbs->slice($module->verbs->count()*2/3) as $verb)
-                              <li class="list-group-item">
-                                <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . kebize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . kebize($module->name) }}">
-                                  <label for="{{ $module->name . '.' .$verb->name }}">{{ $verb->name }}</label>
-                                </div>
-                              </li>
-                              @endforeach
-                            </ul>
+                          <div class="flex-grow-1">
+                            <button class="accordion-button collapsed py-0 ps-0" type="button" data-bs-toggle="collapse" 
+                            data-bs-target="#collapse-{{ kebize($module->name) }}" aria-expanded="false">
+                              <div class="px-3 py-2 text-primary fs-3 fw-400">
+                                {{ kebabToWords($module->name) }}
+                              </div>
+                            </button>
                           </div>
                         </div>
-                      </li>
-                    @endforeach
-                  </ul>
+                      </h3>                      
+                      <div id="collapse-{{ kebize($module->name) }}" class="accordion-collapse collapse" data-bs-parent="#accordion-example">
+                        @php
+                          $safePermissions = $module->verbs->pluck('name')->toArray();
+                          $permissionChunks = array_chunk($safePermissions, 3);
+                        @endphp
+                        <div class="accordion-body pt-0">
+                          @foreach($permissionChunks as $chunk)
+                            <div class="row">
+                              @foreach($chunk as $permission)
+                                <div class="col-md-4">
+                                  <ul class="list-group-flush">
+                                    <li class="list-group-item bg-white p-0">
+                                      <div class="checkbox ps-2">
+                                        <input type="checkbox" id="{{ $module->name . '.' .$permission }}" name="permissions[]" value="{{ $permission . ' ' . kebize($module->name) }}" class="form-check-input px-2">
+                                        <label for="{{ $module->name . '.' .$permission }}">{{ ucfirst($permission) }}</label>
+                                      </div>
+                                    </li>
+                                  </ul>
+                                </div>
+                              @endforeach
+                            </div>
+                          @endforeach
+                        </div>
+                      </div>
+                    </div>
+                  @endforeach
                 </div>
                 <div class="col-md-6">
-                  <ul class="list-group">
-                    @foreach($entities->skip($entities->count()/2) as $module)
-                      <li class="list-group-item">
-                        <div class="checkbox">
-                          <input type="checkbox" id="module" class="form-check-input module-chk">
-                          <a data-bs-toggle="collapse" href=".verbs{{ kebize($module->name) }}" data-cy="{{ 'module-' . $module->name }}">
-                            <label>{{$module->name}}</label>
-                          </a>
-                        </div>
-                        <div class="row">
-                          <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}">
-                              @foreach($module->verbs->take($module->verbs->count()/3) as $verb)
-                              <li class="list-group-item">
-                                <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . kebize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . kebize($module->name) }}">
-                                  <label for="{{ $module->name . '.' .$verb->name }}">{{ $verb->name }}</label>
-                                </div>
-                              </li>
-                              @endforeach
-                            </ul>
+                  @foreach($secondHalfModules as $module)
+                    <div class="accordion-item">
+                      <h3 class="accordion-header" id="heading-2">
+                        <div class="d-flex align-items-center">
+                          <div class="ps-3 d-flex align-items-center">
+                            <input type="checkbox" id="module" class="form-check-input module-chk">
                           </div>
-                          <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}" style="padding-left: 10px;">
-                              @foreach($module->verbs->slice($module->verbs->count()/3, $module->verbs->count()/3) as $verb)
-                              <li class="list-group-item">
-                                <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . kebize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . kebize($module->name) }}">
-                                  <label for="{{ $module->name . '.' .$verb->name }}">{{ $verb->name }}</label>
-                                </div>
-                              </li>
-                              @endforeach
-                            </ul>
-                          </div>
-                          <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}" style="padding-left: 10px;">
-                              @foreach($module->verbs->slice($module->verbs->count()*2/3) as $verb)
-                              <li class="list-group-item">
-                                <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . kebize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . kebize($module->name) }}">
-                                  <label for="{{ $module->name . '.' .$verb->name }}">{{ $verb->name }}</label>
-                                </div>
-                              </li>
-                              @endforeach
-                            </ul>
+                          <div class="flex-grow-1">
+                            <button class="accordion-button collapsed py-0 ps-0" type="button" data-bs-toggle="collapse" 
+                            data-bs-target="#collapse-{{ kebize($module->name) }}" aria-expanded="false">
+                              <div class="px-3 py-2 text-primary fs-3 fw-400">
+                                {{ kebabToWords($module->name) }}
+                              </div>
+                            </button>
                           </div>
                         </div>
-                      </li>
-                    @endforeach
-                  </ul>
+                      </h3>                      
+                      <div id="collapse-{{ kebize($module->name) }}" class="accordion-collapse collapse" data-bs-parent="#accordion-example">
+                        @php
+                          $safePermissions = $module->verbs->pluck('name')->toArray();
+                          $permissionChunks = array_chunk($safePermissions, 3);
+                        @endphp
+                        <div class="accordion-body pt-0">
+                          @foreach($permissionChunks as $chunk)
+                            <div class="row">
+                              @foreach($chunk as $permission)
+                                <div class="col-md-4">
+                                  <ul class="list-group-flush">
+                                    <li class="list-group-item bg-white p-0">
+                                      <div class="checkbox ps-2">
+                                        <input type="checkbox" id="{{ $module->name . '.' .$permission }}" name="permissions[]" value="{{ $permission . ' ' . kebize($module->name) }}" class="form-check-input px-2">
+                                        <label for="{{ $module->name . '.' .$permission }}">{{ ucfirst($permission) }}</label>
+                                      </div>
+                                    </li>
+                                  </ul>
+                                </div>
+                              @endforeach
+                            </div>
+                          @endforeach
+                        </div>
+                      </div>
+                    </div>
+                  @endforeach
                 </div>
               </div>
 
@@ -177,10 +170,19 @@
 @section('page-scripts')
 @include('_partials.checkbox-js')
 <script type="text/javascript">
+  $(document).ready(function() {
+    $('.module-chk').on('click', function() {
+      // Find all checkboxes within the same accordion item
+      let accordionItem = $(this).closest('.accordion-item');
+      accordionItem.find('.form-check-input').not(this).prop('checked', this.checked);
+    });
+  });
+</script>
+{{-- <script type="text/javascript">
   $('.module-chk').on('click', function() {
     $(this).closest('li').find(':checkbox').prop('checked', this.checked);
   });
-</script>
+</script> --}}
 <script>
   $(".permission_select").select2({
     dropdownAutoWidth: true,
@@ -189,21 +191,34 @@
   });
 </script>
 <script>
-  document.addEventListener("DOMContentLoaded", function() {
-    // Get the "Select All" checkbox
-    var selectAllCheckbox = document.getElementById("select-all");
+  $(document).ready(function() {
+    // Select All functionality
+    $('#select-all').on('change', function() {
+      const isChecked = $(this).is(':checked');
+      $('input[type="checkbox"]').prop('checked', isChecked);
+      $('#expand-collapse-all').prop('checked', false);
+    });
 
-    // Get all the checkboxes in the list
-    var checkboxes = document.querySelectorAll(".form-check-input");
+    $('#expand-collapse-all').on('change', function() {
+      const isChecked = $(this).is(':checked');
+      
+      if (isChecked) {
+        $('.accordion-collapse').collapse('show');
+      } else {
+        $('.accordion-collapse').collapse('hide');
+      }
+    });
 
-    // Add event listener to the "Select All" checkbox
-    selectAllCheckbox.addEventListener("change", function() {
-      var isChecked = selectAllCheckbox.checked;
+    $('.module-chk').on('change', function() {
+      if (!$(this).is(':checked')) {
+        $('#select-all').prop('checked', false);
+      }
+    });
 
-      // Set the checked state of all checkboxes in the list
-      checkboxes.forEach(function(checkbox) {
-        checkbox.checked = isChecked;
-      });
+    $('input[name="permissions[]"]').on('change', function() {
+      if (!$(this).is(':checked')) {
+        $('#select-all').prop('checked', false);
+      }
     });
   });
 </script>
