@@ -395,7 +395,8 @@ class MasterlistController extends Controller
         $entity->delete();
 
         return redirect()
-            ->route($this->getReturnPath($this->kbModulePlural, 1))
+            ->back()
+            // ->route($this->getReturnPath($this->kbModulePlural, 1))
             ->withSuccess("Successfully deleted $this->ucModuleSingle");
     }
 
@@ -429,7 +430,8 @@ class MasterlistController extends Controller
             ->log("deactivated");
 
         return redirect()
-            ->route($this->getReturnPath('index'))
+            ->back()
+            // ->route($this->getReturnPath('index'))
             ->withSuccess("Successfully deactivated $this->ucModuleSingle");
     }
 
@@ -449,7 +451,8 @@ class MasterlistController extends Controller
             ->log("activated");
 
         return redirect()
-            ->route($this->getReturnPath('index'))
+            ->back()
+            // ->route($this->getReturnPath('index'))
             ->withSuccess("Successfully activated $this->ucModuleSingle");
     }
 
