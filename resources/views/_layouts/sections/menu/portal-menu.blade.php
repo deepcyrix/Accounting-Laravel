@@ -216,6 +216,7 @@
             'list cash-positions',
             'list collection-summaries',
             'list payment-listings',
+            'list cwt-summaries',
           ])
           <li class="nav-item dropdown {{ activeReportsMenu() }}">
             <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">
@@ -287,6 +288,7 @@
                   'list cash-flow-summaries',
                   'list cash-positions',
                   'list rolling-cash-forecasts',
+                  'list cwt-summaries',
                 ])
                   <div class="dropdown-menu-column">
                     <div class="topnavheader">
@@ -305,6 +307,11 @@
                     @can('list rolling-cash-forecasts')
                       <a class="dropdown-item {{ activeMenu('portal.reports.rolling-forecast') }}" href="{{ route('portal.reports.rolling-forecast') }}">
                         <span class="nav-link-title">Rolling Cashflow Forecast</span>
+                      </a>
+                    @endcan
+                    @can('list cwt-summaries')
+                      <a class="dropdown-item {{ activeMenu('portal.cwt-summaries.index') }}" href="{{ route('portal.cwt-summaries.index') }}">
+                        <span class="nav-link-title">CWT 2307 Summary</span>
                       </a>
                     @endcan
                   </div>

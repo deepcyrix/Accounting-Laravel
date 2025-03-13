@@ -7,6 +7,7 @@ use App\Http\Controllers\Reports\CashflowSummaryController;
 use App\Http\Controllers\Reports\CashPositionController;
 use App\Http\Controllers\Reports\CollectionSummaryReport;
 use App\Http\Controllers\Reports\ConsolidatedCashController;
+use App\Http\Controllers\Reports\CwtSummaryReportController;
 use App\Http\Controllers\Reports\InHouseSalesTrendController;
 use App\Http\Controllers\Reports\OverpaymentController;
 use App\Http\Controllers\Reports\PaymentListingReportController;
@@ -144,6 +145,19 @@ Route::group([
         ->name('sales-summaries.')
         ->group(function(){
             Route::get('/', 'index')->name('index');
+
+            //Export
+            Route::post('/export', 'export')->name('export');
+            Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
+        });
+    
+    Route::controller(CwtSummaryReportController::class)
+        ->middleware('comingsoon')
+        ->prefix('cwt-summaries')
+        ->name('cwt-summaries.')
+        ->group(function(){
+            Route::get('/', 'index')->name('index');
+            Route::get('/vendors', 'vendor')->name('vendor');
 
             //Export
             Route::post('/export', 'export')->name('export');

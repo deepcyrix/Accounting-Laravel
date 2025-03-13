@@ -1,0 +1,981 @@
+
+  ANY             / ..................................................................................................................................... Illuminate\Routing › RedirectController
+  GET|HEAD        _debugbar/assets/javascript ....................................................................................... debugbar.assets.js › Barryvdh\Debugbar › AssetController@js
+  GET|HEAD        _debugbar/assets/stylesheets .................................................................................... debugbar.assets.css › Barryvdh\Debugbar › AssetController@css
+  DELETE          _debugbar/cache/{key}/{tags?} .............................................................................. debugbar.cache.delete › Barryvdh\Debugbar › CacheController@delete
+  GET|HEAD        _debugbar/clockwork/{id} ............................................................................. debugbar.clockwork › Barryvdh\Debugbar › OpenHandlerController@clockwork
+  GET|HEAD        _debugbar/open ........................................................................................ debugbar.openhandler › Barryvdh\Debugbar › OpenHandlerController@handle
+  POST            _debugbar/queries/explain ............................................................................ debugbar.queries.explain › Barryvdh\Debugbar › QueriesController@explain
+  GET|HEAD        _debugbar/telescope/{id} .................................................................................... debugbar.telescope › Barryvdh\Debugbar › TelescopeController@show
+  POST            _ignition/execute-solution ...................................................................... ignition.executeSolution › Spatie\LaravelIgnition › ExecuteSolutionController
+  GET|HEAD        _ignition/health-check .................................................................................. ignition.healthCheck › Spatie\LaravelIgnition › HealthCheckController
+  POST            _ignition/update-config ............................................................................... ignition.updateConfig › Spatie\LaravelIgnition › UpdateConfigController
+  GET|HEAD        _testing/compression .......................................................................................................................................................... 
+  GET|HEAD        _testing/login-deep ........................................................................................................................................................... 
+  GET|HEAD        _testing/login-portal ......................................................................................................................................................... 
+  GET|HEAD        _testing/mail ................................................................................................................................................................. 
+  GET|HEAD        _testing/policies ............................................................................................................................................................. 
+  GET|HEAD        account/devices/logged-in-devices ...................................................................................... account.devices.index › Account\DeviceController@index
+  POST            account/devices/logout/all .............................................................................. account.devices.logoutAll › Account\DeviceController@logoutAllDevices
+  GET|HEAD        account/devices/logout/{device_id} ....................................................................... account.devices.logoutDevice › Account\DeviceController@logoutDevice
+  GET|HEAD        account/feedback ........................................................................................................ account.feedback › Account\ProfileController@feedback
+  POST            account/feedback ............................................................................................. account.feedback.store › Account\ProfileController@feedbackStore
+  PUT             account/feedback/{feedback} ................................................................................ account.feedback.update › Account\ProfileController@feedbackUpdate
+  POST            account/mark-read ................................................................................................ account.notifications.read › NotificationController@markRead
+  GET|HEAD        account/notifications .................................................................................................... account.notifications › NotificationController@index
+  GET|HEAD        account/settings/2fa .................................................................................................... account.2fa › Account\ProfileController@twoFactorAuth
+  GET|HEAD        account/settings/activity-logs .................................................................................. account.activityLogs › Account\ProfileController@activityLogs
+  POST            account/settings/avatar-upload .................................................................................. account.uploadAvatar › Account\ProfileController@uploadAvatar
+  GET|HEAD        account/settings/password-change ........................................................................... account.password-change › Account\ProfileController@passwordChange
+  GET|HEAD        account/settings/profile .................................................................................................. account.profile › Account\ProfileController@profile
+  GET|HEAD        account/settings/smtp ........................................................................................................... account.smtp › Account\ProfileController@smtp
+  GET|HEAD        api-docs/asset/{asset} ............................................................................... l5-swagger.default.asset › L5Swagger\Http › SwaggerAssetController@index
+  GET|HEAD        api-docs/{jsonFile?} ........................................................................................ l5-swagger.default.docs › L5Swagger\Http › SwaggerController@docs
+  GET|HEAD        api/api/docs .................................................................................................................................................................. 
+  GET|HEAD        api/docs ...................................................................................................... l5-swagger.default.api › L5Swagger\Http › SwaggerController@api
+  POST            api/login ................................................................................................................................ api.login › Api\AuthController@login
+  GET|HEAD        api/oauth2-callback .................................................................... l5-swagger.default.oauth2_callback › L5Swagger\Http › SwaggerController@oauth2Callback
+  GET|HEAD        api/permissions ........................................................................................................ api.permissions.index › Api\PermissionController@index
+  POST            api/permissions ........................................................................................................ api.permissions.store › Api\PermissionController@store
+  GET|HEAD        api/permissions/{permission} ............................................................................................. api.permissions.show › Api\PermissionController@show
+  PUT|PATCH       api/permissions/{permission} ......................................................................................... api.permissions.update › Api\PermissionController@update
+  DELETE          api/permissions/{permission} ....................................................................................... api.permissions.destroy › Api\PermissionController@destroy
+  GET|HEAD        api/roles .......................................................................................................................... api.roles.index › Api\RoleController@index
+  POST            api/roles .......................................................................................................................... api.roles.store › Api\RoleController@store
+  GET|HEAD        api/roles/{role} ..................................................................................................................... api.roles.show › Api\RoleController@show
+  PUT|PATCH       api/roles/{role} ................................................................................................................. api.roles.update › Api\RoleController@update
+  DELETE          api/roles/{role} ............................................................................................................... api.roles.destroy › Api\RoleController@destroy
+  GET|HEAD        api/user ............................................................................................................................................................. api.user
+  GET|HEAD        api/users .......................................................................................................................... api.users.index › Api\UserController@index
+  POST            api/users .......................................................................................................................... api.users.store › Api\UserController@store
+  GET|HEAD        api/users/{user} ..................................................................................................................... api.users.show › Api\UserController@show
+  PUT|PATCH       api/users/{user} ................................................................................................................. api.users.update › Api\UserController@update
+  DELETE          api/users/{user} ............................................................................................................... api.users.destroy › Api\UserController@destroy
+  GET|HEAD        api/word/countries/{country}/states/{state}/cities ............................................................... api.world.cities › Api\WorldController@cityByStateAndCountry
+  GET|HEAD        api/world ............................................................................................................................... api.world › Api\WorldController@index
+  GET|HEAD        api/world/countries ....................................................................................................... api.world.countries › Api\WorldController@countries
+  GET|HEAD        api/world/countries/{country}/states .................................................................................... api.world.states › Api\WorldController@stateByCountry
+  GET|HEAD        arrilot/load-widget ............................................................................................................. Arrilot\Widgets › WidgetController@showWidget
+  GET|POST|HEAD   broadcasting/auth .................................................................................................. Illuminate\Broadcasting › BroadcastController@authenticate
+  GET|HEAD        check-customer-duplicate ........................................................................... customer.duplicate-check › Core\InterfaceController@checkCustomerDuplicate
+  GET|HEAD        check-vendor-duplicate ................................................................................. vendor.duplicate-check › Core\InterfaceController@checkVendorDuplicate
+  GET|HEAD        coming-soon ....................................................................................................................................................... coming-soon
+  GET|HEAD        core/categories ......................................................................................................... core.categories.index › Core\CategoryController@index
+  POST            core/categories ......................................................................................................... core.categories.store › Core\CategoryController@store
+  POST            core/categories/ajax ............................................................................................ core.categories.ajaxStore › Core\CategoryController@ajaxStore
+  DELETE          core/categories/ajax/destroy/{id} ........................................................................... core.categories.ajaxDestroy › Core\CategoryController@ajaxDestroy
+  POST            core/categories/ajax/update/{id} .............................................................................. core.categories.ajaxUpdate › Core\CategoryController@ajaxUpdate
+  POST            core/categories/batch-delete ................................................................................ core.categories.batchDelete › Core\CategoryController@batchDelete
+  GET|HEAD        core/categories/fetch/data .............................................................................................. core.categories.fetch › Core\CategoryController@fetch
+  PUT|PATCH       core/categories/{category} ............................................................................................ core.categories.update › Core\CategoryController@update
+  DELETE          core/categories/{category} .......................................................................................... core.categories.destroy › Core\CategoryController@destroy
+  GET|HEAD        core/conversion-rates ....................................................................................... core.conversion-rates.index › Core\ConversionRateController@index
+  POST            core/conversion-rates ....................................................................................... core.conversion-rates.store › Core\ConversionRateController@store
+  POST            core/conversion-rates/batch-delete .............................................................. core.conversion-rates.batchDelete › Core\ConversionRateController@batchDelete
+  PUT|PATCH       core/conversion-rates/{conversion_rate} ................................................................... core.conversion-rates.update › Core\ConversionRateController@update
+  DELETE          core/conversion-rates/{conversion_rate} ................................................................. core.conversion-rates.destroy › Core\ConversionRateController@destroy
+  GET|HEAD        core/conversion-rates/{conversion_rate}/edit .................................................................. core.conversion-rates.edit › Core\ConversionRateController@edit
+  GET|HEAD        core/feedbacks ........................................................................................................... core.feedbacks.index › Core\FeedbackController@index
+  POST            core/media-files/multiple/email/store/{folder}/{model}/{id} ..................................... core.media-files.multipleEmailStore › Core\MediaController@multipleEmailStore
+  POST            core/media-files/multiple/store/{folder}/{model}/{id} ..................................................... core.media-files.multipleStore › Core\MediaController@multipleStore
+  GET|HEAD        core/media-files/{folder}/{model}/{id} .................................................................................... core.media-files.index › Core\MediaController@index
+  GET|HEAD        core/media-files/{uuid}/attachment .................................................................................. core.media-files.retrieve › Core\MediaController@retrieve
+  GET|HEAD        core/media-files/{uuid}/attachment-img ........................................................................ core.media-files.retrieveImg › Core\MediaController@retrieveImg
+  GET|HEAD        core/modules ................................................................................................................. core.modules.index › Core\ModuleController@index
+  POST            core/modules ................................................................................................................. core.modules.store › Core\ModuleController@store
+  POST            core/modules/batch-delete ........................................................................................ core.modules.batchDelete › Core\ModuleController@batchDelete
+  PUT|PATCH       core/modules/{module} ...................................................................................................... core.modules.update › Core\ModuleController@update
+  DELETE          core/modules/{module} .................................................................................................... core.modules.destroy › Core\ModuleController@destroy
+  GET|HEAD        core/modules/{module}/edit ..................................................................................................... core.modules.edit › Core\ModuleController@edit
+  GET|HEAD        core/organization-roles ................................................................................ core.organization-roles.index › Core\OrgRoleManagementController@index
+  POST            core/organization-roles/invite ............................................................................. core.organization-roles.add › Core\OrgRoleManagementController@add
+  POST            core/organization-roles/remove/organization/{organization}/{user} ............ core.organization-roles.removeOrganization › Core\OrgRoleManagementController@removeOrganization
+  PATCH           core/organization-roles/update/{user}/{organization} ................................................. core.organization-roles.update › Core\OrgRoleManagementController@update
+  GET|HEAD        core/organization-roles/users/{organization}/{user} ..................................... core.organization-roles.fetch › Core\OrgRoleManagementController@getOrganizationUsers
+  GET|HEAD        core/organization-roles/{organization_role} .............................................................. core.organization-roles.show › Core\OrgRoleManagementController@show
+  GET|HEAD        core/payment-terms ................................................................................................ core.payment-terms.index › Core\PaymentTermController@index
+  POST            core/payment-terms ................................................................................................ core.payment-terms.store › Core\PaymentTermController@store
+  POST            core/payment-terms/batch-delete ....................................................................... core.payment-terms.batchDelete › Core\PaymentTermController@batchDelete
+  PUT|PATCH       core/payment-terms/{payment_term} ............................................................................... core.payment-terms.update › Core\PaymentTermController@update
+  DELETE          core/payment-terms/{payment_term} ............................................................................. core.payment-terms.destroy › Core\PaymentTermController@destroy
+  GET|HEAD        core/payment-terms/{payment_term}/edit .............................................................................. core.payment-terms.edit › Core\PaymentTermController@edit
+  GET|HEAD        core/permissions ..................................................................................................... core.permissions.index › Core\PermissionController@index
+  POST            core/permissions ..................................................................................................... core.permissions.store › Core\PermissionController@store
+  POST            core/permissions/batch-delete ............................................................................ core.permissions.batchDelete › Core\PermissionController@batchDelete
+  GET|HEAD        core/permissions/create ............................................................................................ core.permissions.create › Core\PermissionController@create
+  POST            core/permissions/fetch ............................................................................................... core.permissions.fetch › Core\PermissionController@fetch
+  POST            core/permissions/refresh ......................................................................................... core.permissions.refresh › Core\PermissionController@refresh
+  GET|HEAD        core/permissions/{permission} .......................................................................................... core.permissions.show › Core\PermissionController@show
+  PUT|PATCH       core/permissions/{permission} ...................................................................................... core.permissions.update › Core\PermissionController@update
+  DELETE          core/permissions/{permission} .................................................................................... core.permissions.destroy › Core\PermissionController@destroy
+  GET|HEAD        core/permissions/{permission}/edit ..................................................................................... core.permissions.edit › Core\PermissionController@edit
+  GET|HEAD        core/projects .............................................................................................................. core.projects.index › Core\ProjectController@index
+  POST            core/projects .............................................................................................................. core.projects.store › Core\ProjectController@store
+  POST            core/projects/batch-delete ..................................................................................... core.projects.batchDelete › Core\ProjectController@batchDelete
+  PUT|PATCH       core/projects/{project} .................................................................................................. core.projects.update › Core\ProjectController@update
+  DELETE          core/projects/{project} ................................................................................................ core.projects.destroy › Core\ProjectController@destroy
+  GET|HEAD        core/projects/{project}/edit ................................................................................................. core.projects.edit › Core\ProjectController@edit
+  GET|HEAD        core/roles ....................................................................................................................... core.roles.index › Core\RoleController@index
+  POST            core/roles ....................................................................................................................... core.roles.store › Core\RoleController@store
+  POST            core/roles/batch-delete .............................................................................................. core.roles.batchDelete › Core\RoleController@batchDelete
+  GET|HEAD        core/roles/create .............................................................................................................. core.roles.create › Core\RoleController@create
+  GET|HEAD        core/roles/{role} .................................................................................................................. core.roles.show › Core\RoleController@show
+  PUT|PATCH       core/roles/{role} .............................................................................................................. core.roles.update › Core\RoleController@update
+  DELETE          core/roles/{role} ............................................................................................................ core.roles.destroy › Core\RoleController@destroy
+  GET|HEAD        core/roles/{role}/edit ............................................................................................................. core.roles.edit › Core\RoleController@edit
+  GET|HEAD        core/signatories ...................................................................................................... core.signatories.index › Core\SignatoryController@index
+  POST            core/signatories ...................................................................................................... core.signatories.store › Core\SignatoryController@store
+  POST            core/signatories/batch-delete ............................................................................. core.signatories.batchDelete › Core\SignatoryController@batchDelete
+  PUT|PATCH       core/signatories/{signatory} ........................................................................................ core.signatories.update › Core\SignatoryController@update
+  DELETE          core/signatories/{signatory} ...................................................................................... core.signatories.destroy › Core\SignatoryController@destroy
+  GET|HEAD        core/signatories/{signatory}/edit ....................................................................................... core.signatories.edit › Core\SignatoryController@edit
+  GET|HEAD        core/verbs ....................................................................................................................... core.verbs.index › Core\VerbController@index
+  POST            core/verbs ....................................................................................................................... core.verbs.store › Core\VerbController@store
+  POST            core/verbs/batch-delete .............................................................................................. core.verbs.batchDelete › Core\VerbController@batchDelete
+  PUT|PATCH       core/verbs/{verb} .............................................................................................................. core.verbs.update › Core\VerbController@update
+  DELETE          core/verbs/{verb} ............................................................................................................ core.verbs.destroy › Core\VerbController@destroy
+  GET|HEAD        deep ......................................................................................................................................... deep.home › HomeController@index
+  GET|HEAD        deep/category-tagging ...................................................................................................................................... deep.categ-tagging
+  GET|HEAD        deep/index/tagging ......................................................................................................................................... deep.index.tagging
+  GET|HEAD        deep/invitations ..................................................................................................... deep.invitations.index › Deep\InvitationController@index
+  POST            deep/invitations/bulk-resend ............................................................................... deep.invitations.bulkResend › Deep\InvitationController@bulkResend
+  POST            deep/invitations/process ......................................................................................... deep.invitations.process › Deep\InvitationController@process
+  POST            deep/invitations/resends ..................................................................................... deep.invitations.resendAll › Deep\InvitationController@resendAll
+  DELETE          deep/invitations/{invitation} .................................................................................... deep.invitations.destroy › Deep\InvitationController@destroy
+  GET|HEAD        deep/media-files .......................................................................................................... deep.media-files.index › Deep\MediaController@index
+  POST            deep/media-files .......................................................................................................... deep.media-files.store › Deep\MediaController@store
+  GET|HEAD        deep/media-files/{media_file} ............................................................................................... deep.media-files.show › Deep\MediaController@show
+  PUT|PATCH       deep/media-files/{media_file} ........................................................................................... deep.media-files.update › Deep\MediaController@update
+  DELETE          deep/media-files/{media_file} ......................................................................................... deep.media-files.destroy › Deep\MediaController@destroy
+  POST            deep/organization/{uuid}/org-profile ........................................................................ deep.org-profile.store › Deep\OrganizationProfileController@store
+  PUT|PATCH       deep/organization/{uuid}/org-profile/{org_profile} ........................................................ deep.org-profile.update › Deep\OrganizationProfileController@update
+  DELETE          deep/organization/{uuid}/org-profile/{org_profile} ...................................................... deep.org-profile.destroy › Deep\OrganizationProfileController@destroy
+  GET|HEAD        deep/organization/{uuid}/org-profile/{org_profile}/edit ....................................................... deep.org-profile.edit › Deep\OrganizationProfileController@edit
+  GET|HEAD        deep/organization/{uuid}/org-roles ............................................................................... deep.org-roles.index › Deep\OrganizationRoleController@index
+  GET|HEAD        deep/organization/{uuid}/org-roles/create ...................................................................... deep.org-roles.create › Deep\OrganizationRoleController@create
+  GET|HEAD        deep/organization/{uuid}/org-users ............................................................................... deep.org-users.index › Deep\OrganizationUserController@index
+  GET|HEAD        deep/tags-playground ...................................................................................................................................... deep.tag.playground
+  GET|HEAD        docs .................................................................................................... larecipe.index › BinaryTorch\LaRecipe › DocumentationController@index
+  GET|HEAD        docs/scripts/{script} .............................................................................................. larecipe.scripts › BinaryTorch\LaRecipe › ScriptController
+  GET|HEAD        docs/search-index/{version} ......................................................................................... larecipe.search › BinaryTorch\LaRecipe › SearchController
+  GET|HEAD        docs/styles/{style} .................................................................................................. larecipe.styles › BinaryTorch\LaRecipe › StyleController
+  GET|HEAD        docs/{version}/{page?} .................................................................................... larecipe.show › BinaryTorch\LaRecipe › DocumentationController@show
+  GET|HEAD        email-changed ............................................................................................................. password.changed › ForgotPasswordController@changed
+  GET|HEAD        email-received .................................................................................................... password.email-received › ForgotPasswordController@received
+  POST            email/verification-notification ........................................................... verification.send › Laravel\Fortify › EmailVerificationNotificationController@store
+  GET|HEAD        email/verify ............................................................................... verification.notice › Laravel\Fortify › EmailVerificationPromptController@__invoke
+  GET|HEAD        email/verify/{id}/{hash} ............................................................................... verification.verify › Laravel\Fortify › VerifyEmailController@__invoke
+  GET|HEAD        forgot-password ....................................................................................... password.request › Laravel\Fortify › PasswordResetLinkController@create
+  POST            forgot-password ............................................................................................................... password.email › ForgotPasswordController@store
+  GET|HEAD        funding/get-previous-balance/{id}/{date}/{code?} ........................................... funding.previousBalance.fetch › Core\InterfaceController@getFundingPreviousBalance
+  GET|HEAD        get-approvers ......................................................................................................... approvers.fetch › Core\InterfaceController@getApprovers
+  GET|HEAD        get-cities/{id} ..................................................................................................................... cities.fetch › Core\CityController@cities
+  GET|HEAD        get-contract-terms/{id} ............................................................................................ contract.terms › Core\InterfaceController@getContractTerms
+  GET|HEAD        get-conversion-rate/{date} ...................................................................................... conversion.fetch › Core\InterfaceController@getConvertionRate
+  GET|HEAD        get-countries ................................................................................................................. countries.fetch › Core\CityController@countries
+  GET|HEAD        get-customer-details/{id} ............................................................................................... customer.fetch › Core\InterfaceController@getCustomer
+  GET|HEAD        get-customers ......................................................................................................... customers.fetch › Core\InterfaceController@getCustomers
+  GET|HEAD        get-feedback/{id} ....................................................................................................... feedback.fetch › Core\InterfaceController@getFeedback
+  GET|HEAD        get-module-signatories/{type}/{entry} ...................................................................... modules.signatories › Core\InterfaceController@getEntrySignatories
+  GET|HEAD        get-previous-balance/{id}/{date}/{code?} .................................................................. previousBalance.fetch › Core\InterfaceController@getPreviousBalance
+  GET|HEAD        get-product-details/{id} ........................................................................................... product.fetch › Core\InterfaceController@getProductDetails
+  GET|HEAD        get-productItems ................................................................................................ productItems.fetch › Core\InterfaceController@getProductItems
+  GET|HEAD        get-project-details/{id} .................................................................................................. project.fetch › Core\InterfaceController@getProject
+  GET|HEAD        get-project-terms/{id} ............................................................................................... project.terms › Core\InterfaceController@getProjectTerms
+  GET|HEAD        get-projectServiceItems/{projectId?} .................................................................. projects.serviceItems › Core\InterfaceController@getProjectServiceItems
+  GET|HEAD        get-projects/{customerId?} .......................................................................................... customers.projects › Core\InterfaceController@getProjects
+  GET|HEAD        get-regions/{id} .................................................................................................................. regions.fetch › Core\CityController@regions
+  GET|HEAD        get-service-details/{id} ........................................................................................... service.fetch › Core\InterfaceController@getServiceDetails
+  GET|HEAD        get-serviceItems ................................................................................................ serviceItems.fetch › Core\InterfaceController@getServiceItems
+  GET|HEAD        get-signatories/{type} ............................................................................................ signatories.fetch › Core\InterfaceController@getSignatories
+  GET|HEAD        get-term-amount/{id} ..................................................................................................... term.amount › Core\InterfaceController@getTermAmount
+  GET|HEAD        get-vendor-details/{id} ..................................................................................................... vendor.fetch › Core\InterfaceController@getVendor
+  GET|HEAD        get-vendors ............................................................................................................... vendors.fetch › Core\InterfaceController@getVendors
+  GET|HEAD        invitations/accept/{token} .............................................................................................. invitations.accept › Deep\InvitationController@accept
+  POST            invitations/complete ................................................................................................ invitations.complete › Deep\InvitationController@complete
+  GET|HEAD        jobs ............................................................................................... queue-monitor::index › romanzipp\QueueMonitor › ShowQueueMonitorController
+  PATCH           jobs/monitors/retry/{monitor} .......................................................................... queue-monitor::retry › romanzipp\QueueMonitor › RetryMonitorController
+  DELETE          jobs/monitors/{monitor} ............................................................................. queue-monitor::destroy › romanzipp\QueueMonitor › DeleteMonitorController
+  DELETE          jobs/purge ............................................................................................ queue-monitor::purge › romanzipp\QueueMonitor › PurgeMonitorsController
+  GET|HEAD        livewire/livewire.js .............................................................................................. Livewire\Mechanisms › FrontendAssets@returnJavaScriptAsFile
+  GET|HEAD        livewire/livewire.min.js.map ........................................................................................................ Livewire\Mechanisms › FrontendAssets@maps
+  GET|HEAD        livewire/preview-file/{filename} ..................................................................... livewire.preview-file › Livewire\Features › FilePreviewController@handle
+  POST            livewire/update ........................................................................................... livewire.update › Livewire\Mechanisms › HandleRequests@handleUpdate
+  POST            livewire/upload-file ................................................................................... livewire.upload-file › Livewire\Features › FileUploadController@handle
+  POST            log-viewer/api/clear-cache-all ........................................................... log-viewer.files.clear-cache-all › Opcodes\LogViewer › FilesController@clearCacheAll
+  POST            log-viewer/api/delete-multiple-files ......................................... log-viewer.files.delete-multiple-files › Opcodes\LogViewer › FilesController@deleteMultipleFiles
+  GET|HEAD        log-viewer/api/files ............................................................................................. log-viewer.files › Opcodes\LogViewer › FilesController@index
+  DELETE          log-viewer/api/files/{fileIdentifier} .................................................................... log-viewer.files.delete › Opcodes\LogViewer › FilesController@delete
+  POST            log-viewer/api/files/{fileIdentifier}/clear-cache ............................................... log-viewer.files.clear-cache › Opcodes\LogViewer › FilesController@clearCache
+  GET|HEAD        log-viewer/api/files/{fileIdentifier}/download ....................................................... log-viewer.files.download › Opcodes\LogViewer › FilesController@download
+  GET|HEAD        log-viewer/api/files/{fileIdentifier}/download/request ................................ log-viewer.files.request-download › Opcodes\LogViewer › FilesController@requestDownload
+  GET|HEAD        log-viewer/api/folders ....................................................................................... log-viewer.folders › Opcodes\LogViewer › FoldersController@index
+  DELETE          log-viewer/api/folders/{folderIdentifier} ............................................................ log-viewer.folders.delete › Opcodes\LogViewer › FoldersController@delete
+  POST            log-viewer/api/folders/{folderIdentifier}/clear-cache ....................................... log-viewer.folders.clear-cache › Opcodes\LogViewer › FoldersController@clearCache
+  GET|HEAD        log-viewer/api/folders/{folderIdentifier}/download ............................................... log-viewer.folders.download › Opcodes\LogViewer › FoldersController@download
+  GET|HEAD        log-viewer/api/folders/{folderIdentifier}/download/request ........................ log-viewer.folders.request-download › Opcodes\LogViewer › FoldersController@requestDownload
+  GET|HEAD        log-viewer/api/hosts ............................................................................................. log-viewer.hosts › Opcodes\LogViewer › HostsController@index
+  GET|HEAD        log-viewer/api/logs ................................................................................................ log-viewer.logs › Opcodes\LogViewer › LogsController@index
+  GET|HEAD        log-viewer/{view?} ..................................................................................................... log-viewer.index › Opcodes\LogViewer › IndexController
+  GET|HEAD        login ......................................................................................................... login › Laravel\Fortify › AuthenticatedSessionController@create
+  POST            login .................................................................................................... login.store › Laravel\Fortify › AuthenticatedSessionController@store
+  POST            logout ...................................................................................................... logout › Laravel\Fortify › AuthenticatedSessionController@destroy
+  GET|HEAD        new-email-confirm/{old}/{new} ..................................................................................... newEmail.confirm › Account\ProfileController@newEmailUpdate
+  GET|HEAD        new-email-verify/{new} ............................................................................................. newEmail.verify › Account\ProfileController@newEmailVerify
+  GET|HEAD        pluck-budget-allocations ........................................................................... budget-allocations.pluck › Core\InterfaceController@pluckBudgetAllocations
+  GET|HEAD        pluck-invoices ........................................................................................................ invoices.pluck › Core\InterfaceController@pluckInvoices
+  GET|HEAD        pluck-other-inflows .......................................................................................... other-inflows.pluck › Core\InterfaceController@pluckOtherInflows
+  GET|HEAD        pluck-payment-requests ................................................................................. payment-requests.pluck › Core\InterfaceController@pluckPaymentRequests
+  GET|HEAD        policies/cookie-policy ................................................................................................................................. policies.cookie-policy
+  GET|HEAD        policies/data-privacy ................................................................................................................................... policies.data-privacy
+  GET|HEAD        policies/data-retention-policy ................................................................................................................. policies.data-retention-policy
+  GET|HEAD        policies/security-policy ............................................................................................................................. policies.security-policy
+  GET|HEAD        policies/terms-conditions ........................................................................................................................... policies.terms-conditions
+  GET|HEAD        portal .............................................................................................................................. portal.home › Portal\HomeController@index
+  GET|HEAD        portal/addresses ........................................................................................................ portal.addresses.index › Core\AddressController@index
+  POST            portal/addresses ........................................................................................................ portal.addresses.store › Core\AddressController@store
+  POST            portal/addresses/batch-delete ............................................................................... portal.addresses.batchDelete › Core\AddressController@batchDelete
+  POST            portal/addresses/book/active/{model}/{id} ....................................................................... portal.addresses.setActive › Core\AddressController@setActive
+  GET|HEAD        portal/addresses/book/{model}/{id} ........................................................................................ portal.addresses.book › Core\AddressController@book
+  PUT|PATCH       portal/addresses/{address} ............................................................................................ portal.addresses.update › Core\AddressController@update
+  DELETE          portal/addresses/{address} .......................................................................................... portal.addresses.destroy › Core\AddressController@destroy
+  GET|HEAD        portal/addresses/{address}/edit ........................................................................................... portal.addresses.edit › Core\AddressController@edit
+  GET|HEAD        portal/approvers ........................................................................................ portal.approvers.index › Portal\Organization\ApproverController@index
+  POST            portal/approvers ........................................................................................ portal.approvers.store › Portal\Organization\ApproverController@store
+  POST            portal/approvers/batch-delete ............................................................... portal.approvers.batchDelete › Portal\Organization\ApproverController@batchDelete
+  PUT|PATCH       portal/approvers/{approver} ........................................................................... portal.approvers.update › Portal\Organization\ApproverController@update
+  DELETE          portal/approvers/{approver} ......................................................................... portal.approvers.destroy › Portal\Organization\ApproverController@destroy
+  GET|HEAD        portal/approvers/{approver}/edit .......................................................................... portal.approvers.edit › Portal\Organization\ApproverController@edit
+  GET|HEAD        portal/banking/bank-accounts ................................................................................. portal.bank-accounts.index › Banking\BankAccountController@index
+  POST            portal/banking/bank-accounts ................................................................................. portal.bank-accounts.store › Banking\BankAccountController@store
+  GET|HEAD        portal/banking/bank-accounts/archives .................................................................. portal.bank-accounts.archives › Banking\BankAccountController@archives
+  POST            portal/banking/bank-accounts/batch-delete ........................................................ portal.bank-accounts.batchDelete › Banking\BankAccountController@batchDelete
+  POST            portal/banking/bank-accounts/export ........................................................................ portal.bank-accounts.export › Banking\BankAccountController@export
+  DELETE          portal/banking/bank-accounts/force-delete/{id} ................................................... portal.bank-accounts.forceDelete › Banking\BankAccountController@forceDelete
+  GET|HEAD        portal/banking/bank-accounts/restore/{id} ................................................................ portal.bank-accounts.restore › Banking\BankAccountController@restore
+  PUT|PATCH       portal/banking/bank-accounts/{bank_account} ................................................................ portal.bank-accounts.update › Banking\BankAccountController@update
+  DELETE          portal/banking/bank-accounts/{bank_account} .............................................................. portal.bank-accounts.destroy › Banking\BankAccountController@destroy
+  GET|HEAD        portal/banking/bank-accounts/{bank_account}/edit ............................................................... portal.bank-accounts.edit › Banking\BankAccountController@edit
+  PATCH           portal/banking/bank-accounts/{cipher}/activate ......................................................... portal.bank-accounts.activate › Banking\BankAccountController@activate
+  PATCH           portal/banking/bank-accounts/{cipher}/close .................................................................. portal.bank-accounts.close › Banking\BankAccountController@close
+  PATCH           portal/banking/bank-accounts/{cipher}/deactivate ................................................... portal.bank-accounts.deactivate › Banking\BankAccountController@deactivate
+  GET|HEAD        portal/banking/bank-accounts/{id}/statement/{day} .......................................... portal.bank-accounts.fetchStatement › Banking\BankAccountController@fetchStatement
+  POST            portal/banking/bank-transactions ..................................................................... portal.bank-transactions.store › Banking\BankTransactionController@store
+  POST            portal/banking/bank-transactions/batch-delete ............................................ portal.bank-transactions.batchDelete › Banking\BankTransactionController@batchDelete
+  POST            portal/banking/bank-transactions/exports ........................................................... portal.bank-transactions.export › Banking\BankTransactionController@export
+  DELETE          portal/banking/bank-transactions/force-delete/{id}/{cipher?} ............................. portal.bank-transactions.forceDelete › Banking\BankTransactionController@forceDelete
+  POST            portal/banking/bank-transactions/import ............................................................ portal.bank-transactions.import › Banking\BankTransactionController@import
+  POST            portal/banking/bank-transactions/reconciled/{cipher?} ...................................... portal.bank-transactions.reconciled › Banking\BankTransactionController@reconciled
+  GET|HEAD        portal/banking/bank-transactions/restore/{id}/{cipher?} .......................................... portal.bank-transactions.restore › Banking\BankTransactionController@restore
+  GET|HEAD        portal/banking/bank-transactions/{bank_transaction} .................................................... portal.bank-transactions.show › Banking\BankTransactionController@show
+  PUT|PATCH       portal/banking/bank-transactions/{bank_transaction} ................................................ portal.bank-transactions.update › Banking\BankTransactionController@update
+  DELETE          portal/banking/bank-transactions/{bank_transaction} .............................................. portal.bank-transactions.destroy › Banking\BankTransactionController@destroy
+  GET|HEAD        portal/banking/bank-transactions/{bank_transaction}/edit ............................................... portal.bank-transactions.edit › Banking\BankTransactionController@edit
+  GET|HEAD        portal/banking/bank-transactions/{cipher?} ........................................................... portal.bank-transactions.index › Banking\BankTransactionController@index
+  GET|HEAD        portal/banking/bank-transactions/{cipher?}/archives ............................................ portal.bank-transactions.archives › Banking\BankTransactionController@archives
+  GET|HEAD        portal/banking/new-fund ....................................................................................................................................... portal.new-fund
+  POST            portal/batch-delete ............................................................ portal.conversion-rates.batchDelete › Portal\Organization\ConversionRateController@batchDelete
+  GET|HEAD        portal/category-tagging .................................................................................................................................. portal.categ-tagging
+  GET|HEAD        portal/company/{cipher}/activate ............................................................................. portal.company.activate › Portal\OrganizationController@activate
+  GET|HEAD        portal/contract-files .......................................................................... portal.contract-files.index › Portal\Organization\ContractFileController@index
+  POST            portal/contract-files .......................................................................... portal.contract-files.store › Portal\Organization\ContractFileController@store
+  PUT|PATCH       portal/contract-files/{contract_file} ........................................................ portal.contract-files.update › Portal\Organization\ContractFileController@update
+  DELETE          portal/contract-files/{contract_file} ...................................................... portal.contract-files.destroy › Portal\Organization\ContractFileController@destroy
+  GET|HEAD        portal/contract-files/{contract_file}/edit ....................................................... portal.contract-files.edit › Portal\Organization\ContractFileController@edit
+  GET|HEAD        portal/contract-terms .......................................................................... portal.contract-terms.index › Portal\Organization\ContractTermController@index
+  POST            portal/contract-terms .......................................................................... portal.contract-terms.store › Portal\Organization\ContractTermController@store
+  PUT|PATCH       portal/contract-terms/{contract_term} ........................................................ portal.contract-terms.update › Portal\Organization\ContractTermController@update
+  DELETE          portal/contract-terms/{contract_term} ...................................................... portal.contract-terms.destroy › Portal\Organization\ContractTermController@destroy
+  GET|HEAD        portal/contract-terms/{contract_term}/edit ....................................................... portal.contract-terms.edit › Portal\Organization\ContractTermController@edit
+  GET|HEAD        portal/conversion-rates .................................................................... portal.conversion-rates.index › Portal\Organization\ConversionRateController@index
+  POST            portal/conversion-rates .................................................................... portal.conversion-rates.store › Portal\Organization\ConversionRateController@store
+  PUT|PATCH       portal/conversion-rates/{conversion_rate} ................................................ portal.conversion-rates.update › Portal\Organization\ConversionRateController@update
+  DELETE          portal/conversion-rates/{conversion_rate} .............................................. portal.conversion-rates.destroy › Portal\Organization\ConversionRateController@destroy
+  GET|HEAD        portal/conversion-rates/{conversion_rate}/edit ............................................... portal.conversion-rates.edit › Portal\Organization\ConversionRateController@edit
+  GET|HEAD        portal/customers ....................................................................................................... portal.customers.index › Core\CustomerController@index
+  POST            portal/customers ....................................................................................................... portal.customers.store › Core\CustomerController@store
+  POST            portal/customers/activate/{cipher} ............................................................................... portal.customers.activate › Core\CustomerController@activate
+  POST            portal/customers/ajaxStore ..................................................................................... portal.customers.ajaxStore › Core\CustomerController@ajaxStore
+  POST            portal/customers/ajaxUpdate .................................................................................. portal.customers.ajaxUpdate › Core\CustomerController@ajaxUpdate
+  POST            portal/customers/batch-delete .............................................................................. portal.customers.batchDelete › Core\CustomerController@batchDelete
+  GET|HEAD        portal/customers/create .............................................................................................. portal.customers.create › Core\CustomerController@create
+  POST            portal/customers/deactivate/{cipher} ......................................................................... portal.customers.deactivate › Core\CustomerController@deactivate
+  POST            portal/customers/export .............................................................................................. portal.customers.export › Core\CustomerController@export
+  GET|HEAD        portal/customers/fetch ................................................................................................. portal.customers.fetch › Core\CustomerController@fetch
+  POST            portal/customers/import .............................................................................................. portal.customers.import › Core\CustomerController@import
+  GET|HEAD        portal/customers/{customer} .............................................................................................. portal.customers.show › Core\CustomerController@show
+  PUT|PATCH       portal/customers/{customer} .......................................................................................... portal.customers.update › Core\CustomerController@update
+  DELETE          portal/customers/{customer} ........................................................................................ portal.customers.destroy › Core\CustomerController@destroy
+  GET|HEAD        portal/funds/custodians ........................................................................................... portal.custodians.index › Funding\CustodianController@index
+  POST            portal/funds/custodians ........................................................................................... portal.custodians.store › Funding\CustodianController@store
+  POST            portal/funds/custodians/batch-delete .................................................................. portal.custodians.batchDelete › Funding\CustodianController@batchDelete
+  PUT|PATCH       portal/funds/custodians/{custodian} ............................................................................. portal.custodians.update › Funding\CustodianController@update
+  DELETE          portal/funds/custodians/{custodian} ........................................................................... portal.custodians.destroy › Funding\CustodianController@destroy
+  GET|HEAD        portal/funds/custodians/{custodian}/edit ............................................................................ portal.custodians.edit › Funding\CustodianController@edit
+  GET|HEAD        portal/funds/fund-accounts ................................................................................... portal.fund-accounts.index › Funding\FundAccountController@index
+  POST            portal/funds/fund-accounts ................................................................................... portal.fund-accounts.store › Funding\FundAccountController@store
+  POST            portal/funds/fund-accounts/batch-delete .......................................................... portal.fund-accounts.batchDelete › Funding\FundAccountController@batchDelete
+  POST            portal/funds/fund-accounts/confirm ....................................................................... portal.fund-accounts.confirm › Funding\FundAccountController@confirm
+  POST            portal/funds/fund-accounts/unconfirm ................................................................. portal.fund-accounts.unconfirm › Funding\FundAccountController@unconfirm
+  POST            portal/funds/fund-accounts/update-beginning .............................................. portal.fund-accounts.updateBeginning › Funding\FundAccountController@updateBeginning
+  PUT|PATCH       portal/funds/fund-accounts/{fund_account} .................................................................. portal.fund-accounts.update › Funding\FundAccountController@update
+  DELETE          portal/funds/fund-accounts/{fund_account} ................................................................ portal.fund-accounts.destroy › Funding\FundAccountController@destroy
+  GET|HEAD        portal/funds/fund-accounts/{fund_account}/edit ................................................................. portal.fund-accounts.edit › Funding\FundAccountController@edit
+  GET|HEAD        portal/funds/fund-accounts/{id}/balance-today .................................................. portal.fund-accounts.fetchBalance › Funding\FundAccountController@fetchBalance
+  GET|HEAD        portal/funds/fund-balances/{cipher}/balance-history .............................................................. portal.fund-balances.index › Funding\BalanceController@index
+  POST            portal/funds/fund-balances/{cipher}/balance-sync ................................................................... portal.fund-balances.sync › Funding\BalanceController@sync
+  GET|HEAD        portal/funds/fund-balances/{id} .................................................................................... portal.fund-balances.show › Funding\BalanceController@show
+  PATCH           portal/funds/fund-balances/{id}/balance-history ................................................................ portal.fund-balances.update › Funding\BalanceController@update
+  POST            portal/funds/fund-transactions ....................................................................... portal.fund-transactions.store › Funding\FundTransactionController@store
+  POST            portal/funds/fund-transactions-upload/multiple/{id} ................................ portal.fund-transactions.multipleUpload › Funding\FundTransactionController@multipleUpload
+  POST            portal/funds/fund-transactions/batch-delete .............................................. portal.fund-transactions.batchDelete › Funding\FundTransactionController@batchDelete
+  POST            portal/funds/fund-transactions/fetch/balance-history ..................... portal.fund-transactions.fetchBalanceHistory › Funding\FundTransactionController@fetchBalanceHistory
+  POST            portal/funds/fund-transactions/fetch/statement ............................. portal.fund-transactions.fetchFundStatement › Funding\FundTransactionController@fetchFundStatement
+  POST            portal/funds/fund-transactions/import .............................................................. portal.fund-transactions.import › Funding\FundTransactionController@import
+  POST            portal/funds/fund-transactions/table/fetch ........................................................... portal.fund-transactions.fetch › Funding\FundTransactionController@fetch
+  POST            portal/funds/fund-transactions/upload/{id} ....................................... portal.fund-transactions.uploadStatement › Funding\FundTransactionController@uploadStatement
+  GET|HEAD        portal/funds/fund-transactions/{cipher?} ............................................................. portal.fund-transactions.index › Funding\FundTransactionController@index
+  PUT|PATCH       portal/funds/fund-transactions/{fund_transaction} .................................................. portal.fund-transactions.update › Funding\FundTransactionController@update
+  DELETE          portal/funds/fund-transactions/{fund_transaction} ................................................ portal.fund-transactions.destroy › Funding\FundTransactionController@destroy
+  GET|HEAD        portal/funds/fund-transactions/{fund_transaction}/edit ................................................. portal.fund-transactions.edit › Funding\FundTransactionController@edit
+  GET|HEAD        portal/index/tagging ..................................................................................................................................... portal.index.tagging
+  GET|HEAD        portal/inflows/acknowledgement-receipts ................................................ portal.acknowledgement-receipts.index › Inflows\AcknowledgementReceiptController@index
+  POST            portal/inflows/acknowledgement-receipts ................................................ portal.acknowledgement-receipts.store › Inflows\AcknowledgementReceiptController@store
+  GET|HEAD        portal/inflows/acknowledgement-receipts/archives ................................. portal.acknowledgement-receipts.archives › Inflows\AcknowledgementReceiptController@archives
+  POST            portal/inflows/acknowledgement-receipts/batch-delete ....................... portal.acknowledgement-receipts.batchDelete › Inflows\AcknowledgementReceiptController@batchDelete
+  POST            portal/inflows/acknowledgement-receipts/batch-force-delete ....... portal.acknowledgement-receipts.batchForceDelete › Inflows\AcknowledgementReceiptController@batchForceDelete
+  POST            portal/inflows/acknowledgement-receipts/batch-restore .................... portal.acknowledgement-receipts.batchRestore › Inflows\AcknowledgementReceiptController@batchRestore
+  GET|HEAD        portal/inflows/acknowledgement-receipts/create ....................................... portal.acknowledgement-receipts.create › Inflows\AcknowledgementReceiptController@create
+  POST            portal/inflows/acknowledgement-receipts/export ....................................... portal.acknowledgement-receipts.export › Inflows\AcknowledgementReceiptController@export
+  DELETE          portal/inflows/acknowledgement-receipts/force-delete/{id} .................. portal.acknowledgement-receipts.forceDelete › Inflows\AcknowledgementReceiptController@forceDelete
+  GET|HEAD        portal/inflows/acknowledgement-receipts/restore/{id} ............................... portal.acknowledgement-receipts.restore › Inflows\AcknowledgementReceiptController@restore
+  GET|HEAD        portal/inflows/acknowledgement-receipts/{acknowledgement_receipt} ........................ portal.acknowledgement-receipts.show › Inflows\AcknowledgementReceiptController@show
+  PUT|PATCH       portal/inflows/acknowledgement-receipts/{acknowledgement_receipt} .................... portal.acknowledgement-receipts.update › Inflows\AcknowledgementReceiptController@update
+  DELETE          portal/inflows/acknowledgement-receipts/{acknowledgement_receipt} .................. portal.acknowledgement-receipts.destroy › Inflows\AcknowledgementReceiptController@destroy
+  GET|HEAD        portal/inflows/acknowledgement-receipts/{cipher}/download-pdf .............. portal.acknowledgement-receipts.downloadPdf › Inflows\AcknowledgementReceiptController@downloadPdf
+  GET|HEAD        portal/inflows/acknowledgement-receipts/{cipher}/edit .................................... portal.acknowledgement-receipts.edit › Inflows\AcknowledgementReceiptController@edit
+  GET|HEAD        portal/inflows/acknowledgement-receipts/{cipher}/print-pdf ....................... portal.acknowledgement-receipts.printPdf › Inflows\AcknowledgementReceiptController@printPdf
+  POST            portal/inflows/acknowledgement-receipts/{cipher}/submit .............................. portal.acknowledgement-receipts.submit › Inflows\AcknowledgementReceiptController@submit
+  POST            portal/inflows/acknowledgement-receipts/{cipher}/upload .............................. portal.acknowledgement-receipts.upload › Inflows\AcknowledgementReceiptController@upload
+  GET|HEAD        portal/inflows/acknowledgement-receipts/{cipher}/view-pdf .......................... portal.acknowledgement-receipts.viewPdf › Inflows\AcknowledgementReceiptController@viewPdf
+  POST            portal/inflows/arcs/store/{id?} ............................................................................................... portal.arcs.store › Inflows\ArcController@store
+  POST            portal/inflows/collection-histories ............................................................. portal.collection-histories.store › Inflows\CollectionHistoryController@store
+  PUT|PATCH       portal/inflows/collection-histories/{collection_history} ...................................... portal.collection-histories.update › Inflows\CollectionHistoryController@update
+  DELETE          portal/inflows/collection-histories/{collection_history} .................................... portal.collection-histories.destroy › Inflows\CollectionHistoryController@destroy
+  GET|HEAD        portal/inflows/collection-histories/{collection_history}/edit ..................................... portal.collection-histories.edit › Inflows\CollectionHistoryController@edit
+  GET|HEAD        portal/inflows/job-orders .......................................................................................... portal.job-orders.index › Inflows\JobOrderController@index
+  POST            portal/inflows/job-orders .......................................................................................... portal.job-orders.store › Inflows\JobOrderController@store
+  GET|HEAD        portal/inflows/job-orders/archives ........................................................................... portal.job-orders.archives › Inflows\JobOrderController@archives
+  POST            portal/inflows/job-orders/batch-delete ................................................................. portal.job-orders.batchDelete › Inflows\JobOrderController@batchDelete
+  POST            portal/inflows/job-orders/batch-force-delete ................................................. portal.job-orders.batchForceDelete › Inflows\JobOrderController@batchForceDelete
+  POST            portal/inflows/job-orders/batch-restore .............................................................. portal.job-orders.batchRestore › Inflows\JobOrderController@batchRestore
+  GET|HEAD        portal/inflows/job-orders/create ................................................................................. portal.job-orders.create › Inflows\JobOrderController@create
+  POST            portal/inflows/job-orders/export ................................................................................. portal.job-orders.export › Inflows\JobOrderController@export
+  DELETE          portal/inflows/job-orders/force-delete/{id} ............................................................ portal.job-orders.forceDelete › Inflows\JobOrderController@forceDelete
+  GET|HEAD        portal/inflows/job-orders/restore/{id} ......................................................................... portal.job-orders.restore › Inflows\JobOrderController@restore
+  POST            portal/inflows/job-orders/{cipher}/approve ..................................................................... portal.job-orders.approve › Inflows\JobOrderController@approve
+  GET|HEAD        portal/inflows/job-orders/{cipher}/download-pdf ........................................................ portal.job-orders.downloadPdf › Inflows\JobOrderController@downloadPdf
+  POST            portal/inflows/job-orders/{cipher}/fulfill ..................................................................... portal.job-orders.fulfill › Inflows\JobOrderController@fulfill
+  GET|HEAD        portal/inflows/job-orders/{cipher}/print-pdf ................................................................. portal.job-orders.printPdf › Inflows\JobOrderController@printPdf
+  POST            portal/inflows/job-orders/{cipher}/submit ........................................................................ portal.job-orders.submit › Inflows\JobOrderController@submit
+  POST            portal/inflows/job-orders/{cipher}/upload ........................................................................ portal.job-orders.upload › Inflows\JobOrderController@upload
+  GET|HEAD        portal/inflows/job-orders/{cipher}/view-pdf .................................................................... portal.job-orders.viewPdf › Inflows\JobOrderController@viewPdf
+  GET|HEAD        portal/inflows/job-orders/{job_order} ................................................................................ portal.job-orders.show › Inflows\JobOrderController@show
+  PUT|PATCH       portal/inflows/job-orders/{job_order} ............................................................................ portal.job-orders.update › Inflows\JobOrderController@update
+  DELETE          portal/inflows/job-orders/{job_order} .......................................................................... portal.job-orders.destroy › Inflows\JobOrderController@destroy
+  GET|HEAD        portal/inflows/job-orders/{job_order}/edit ........................................................................... portal.job-orders.edit › Inflows\JobOrderController@edit
+  DELETE          portal/inflows/orders/remove-item/{item} .................................................................... portal.orders.removeItem › Inflows\BaseOrderController@removeItem
+  GET|HEAD        portal/inflows/other-inflows ................................................................................. portal.other-inflows.index › Inflows\OtherInflowController@index
+  POST            portal/inflows/other-inflows ................................................................................. portal.other-inflows.store › Inflows\OtherInflowController@store
+  GET|HEAD        portal/inflows/other-inflows/archives .................................................................. portal.other-inflows.archives › Inflows\OtherInflowController@archives
+  POST            portal/inflows/other-inflows/batch-delete ........................................................ portal.other-inflows.batchDelete › Inflows\OtherInflowController@batchDelete
+  POST            portal/inflows/other-inflows/batch-force-delete ........................................ portal.other-inflows.batchForceDelete › Inflows\OtherInflowController@batchForceDelete
+  POST            portal/inflows/other-inflows/batch-restore ..................................................... portal.other-inflows.batchRestore › Inflows\OtherInflowController@batchRestore
+  GET|HEAD        portal/inflows/other-inflows/create/{type} ................................................................. portal.other-inflows.create › Inflows\OtherInflowController@create
+  POST            portal/inflows/other-inflows/export ........................................................................ portal.other-inflows.export › Inflows\OtherInflowController@export
+  POST            portal/inflows/other-inflows/export-bank-recons .......................................... portal.other-inflows.exportBankRecon › Inflows\OtherInflowController@exportBankRecon
+  DELETE          portal/inflows/other-inflows/force-delete/{id} ................................................... portal.other-inflows.forceDelete › Inflows\OtherInflowController@forceDelete
+  GET|HEAD        portal/inflows/other-inflows/restore/{id} ................................................................ portal.other-inflows.restore › Inflows\OtherInflowController@restore
+  GET|HEAD        portal/inflows/other-inflows/{cipher}/download-pdf ............................................... portal.other-inflows.downloadPdf › Inflows\OtherInflowController@downloadPdf
+  POST            portal/inflows/other-inflows/{cipher}/mark-as-received ................................................. portal.other-inflows.received › Inflows\OtherInflowController@received
+  GET|HEAD        portal/inflows/other-inflows/{cipher}/print-pdf ........................................................ portal.other-inflows.printPdf › Inflows\OtherInflowController@printPdf
+  POST            portal/inflows/other-inflows/{cipher}/submit ............................................................... portal.other-inflows.submit › Inflows\OtherInflowController@submit
+  POST            portal/inflows/other-inflows/{cipher}/upload ............................................................... portal.other-inflows.upload › Inflows\OtherInflowController@upload
+  GET|HEAD        portal/inflows/other-inflows/{cipher}/view-pdf ........................................................... portal.other-inflows.viewPdf › Inflows\OtherInflowController@viewPdf
+  GET|HEAD        portal/inflows/other-inflows/{cipher}/{type} ................................................................... portal.other-inflows.edit › Inflows\OtherInflowController@edit
+  GET|HEAD        portal/inflows/other-inflows/{other_inflow} .................................................................... portal.other-inflows.show › Inflows\OtherInflowController@show
+  PUT|PATCH       portal/inflows/other-inflows/{other_inflow} ................................................................ portal.other-inflows.update › Inflows\OtherInflowController@update
+  DELETE          portal/inflows/other-inflows/{other_inflow} .............................................................. portal.other-inflows.destroy › Inflows\OtherInflowController@destroy
+  POST            portal/inflows/overpayments/store/{id?} ....................................................................... portal.overpayments.store › Inflows\OverpaymentController@store
+  GET|HEAD        portal/inflows/progress-billing-invoices ..................................................... portal.progress-billing-invoices.index › Inflows\ProgressInvoiceController@index
+  POST            portal/inflows/progress-billing-invoices ..................................................... portal.progress-billing-invoices.store › Inflows\ProgressInvoiceController@store
+  GET|HEAD        portal/inflows/progress-billing-invoices/archives ...................................... portal.progress-billing-invoices.archives › Inflows\ProgressInvoiceController@archives
+  POST            portal/inflows/progress-billing-invoices/batch-delete ............................ portal.progress-billing-invoices.batchDelete › Inflows\ProgressInvoiceController@batchDelete
+  POST            portal/inflows/progress-billing-invoices/batch-force-delete ............ portal.progress-billing-invoices.batchForceDelete › Inflows\ProgressInvoiceController@batchForceDelete
+  POST            portal/inflows/progress-billing-invoices/batch-restore ......................... portal.progress-billing-invoices.batchRestore › Inflows\ProgressInvoiceController@batchRestore
+  GET|HEAD        portal/inflows/progress-billing-invoices/create ............................................ portal.progress-billing-invoices.create › Inflows\ProgressInvoiceController@create
+  GET|HEAD        portal/inflows/progress-billing-invoices/document/{id} ................................. portal.progress-billing-invoices.document › Inflows\ProgressInvoiceController@document
+  POST            portal/inflows/progress-billing-invoices/export ............................................ portal.progress-billing-invoices.export › Inflows\ProgressInvoiceController@export
+  POST            portal/inflows/progress-billing-invoices/export-bank-recons .............. portal.progress-billing-invoices.exportBankRecon › Inflows\ProgressInvoiceController@exportBankRecon
+  DELETE          portal/inflows/progress-billing-invoices/force-delete/{id} ....................... portal.progress-billing-invoices.forceDelete › Inflows\ProgressInvoiceController@forceDelete
+  GET|HEAD        portal/inflows/progress-billing-invoices/invoice-initial/{cipher?} ........ portal.progress-billing-invoices.invoice-initial › Inflows\ProgressInvoiceController@invoiceInitial
+  GET|HEAD        portal/inflows/progress-billing-invoices/invoice-reminder/{cipher?} ..... portal.progress-billing-invoices.invoice-reminder › Inflows\ProgressInvoiceController@invoiceReminder
+  POST            portal/inflows/progress-billing-invoices/invoice-sent-to-client/{cipher} ...... portal.progress-billing-invoices.invoice-email › Inflows\ProgressInvoiceController@invoiceEmail
+  GET|HEAD        portal/inflows/progress-billing-invoices/invoice-taxcert/{cipher?} ........ portal.progress-billing-invoices.invoice-taxcert › Inflows\ProgressInvoiceController@invoiceTaxcert
+  GET|HEAD        portal/inflows/progress-billing-invoices/restore/{id} .................................... portal.progress-billing-invoices.restore › Inflows\ProgressInvoiceController@restore
+  DELETE          portal/inflows/progress-billing-invoices/vat-exclusive/removeBreak/{id} .............. portal.progress-billing-invoices.removeBreak › Inflows\BaseInvoiceController@removeBreak
+  DELETE          portal/inflows/progress-billing-invoices/vat-exclusive/removeDown/{id} ................. portal.progress-billing-invoices.removeDown › Inflows\BaseInvoiceController@removeDown
+  DELETE          portal/inflows/progress-billing-invoices/vat-exclusive/removeItem/{id} ................. portal.progress-billing-invoices.removeItem › Inflows\BaseInvoiceController@removeItem
+  GET|HEAD        portal/inflows/progress-billing-invoices/{cipher}/download-pdf ................... portal.progress-billing-invoices.downloadPdf › Inflows\ProgressInvoiceController@downloadPdf
+  GET|HEAD        portal/inflows/progress-billing-invoices/{cipher}/due_date ................... portal.progress-billing-invoices.fetch-due-date › Inflows\ProgressInvoiceController@fetchDueDate
+  GET|HEAD        portal/inflows/progress-billing-invoices/{cipher}/duplicate .............. portal.progress-billing-invoices.createDuplicate › Inflows\ProgressInvoiceController@createDuplicate
+  GET|HEAD        portal/inflows/progress-billing-invoices/{cipher}/print-pdf ............................ portal.progress-billing-invoices.printPdf › Inflows\ProgressInvoiceController@printPdf
+  POST            portal/inflows/progress-billing-invoices/{cipher}/submit ................................... portal.progress-billing-invoices.submit › Inflows\ProgressInvoiceController@submit
+  POST            portal/inflows/progress-billing-invoices/{cipher}/upload ................................... portal.progress-billing-invoices.upload › Inflows\ProgressInvoiceController@upload
+  POST            portal/inflows/progress-billing-invoices/{cipher}/uploadCert ....................... portal.progress-billing-invoices.uploadCert › Inflows\ProgressInvoiceController@uploadCert
+  GET|HEAD        portal/inflows/progress-billing-invoices/{cipher}/view-pdf ............................... portal.progress-billing-invoices.viewPdf › Inflows\ProgressInvoiceController@viewPdf
+  GET|HEAD        portal/inflows/progress-billing-invoices/{code}/edit ........................................... portal.progress-billing-invoices.edit › Inflows\ProgressInvoiceController@edit
+  GET|HEAD        portal/inflows/progress-billing-invoices/{progress_billing_invoice} ............................ portal.progress-billing-invoices.show › Inflows\ProgressInvoiceController@show
+  PUT|PATCH       portal/inflows/progress-billing-invoices/{progress_billing_invoice} ........................ portal.progress-billing-invoices.update › Inflows\ProgressInvoiceController@update
+  DELETE          portal/inflows/progress-billing-invoices/{progress_billing_invoice} ...................... portal.progress-billing-invoices.destroy › Inflows\ProgressInvoiceController@destroy
+  GET|HEAD        portal/inflows/sales-invoices .............................................................................. portal.sales-invoices.index › Inflows\SalesInvoiceController@index
+  POST            portal/inflows/sales-invoices .............................................................................. portal.sales-invoices.store › Inflows\SalesInvoiceController@store
+  GET|HEAD        portal/inflows/sales-invoices/archives ............................................................... portal.sales-invoices.archives › Inflows\SalesInvoiceController@archives
+  POST            portal/inflows/sales-invoices/batch-delete ..................................................... portal.sales-invoices.batchDelete › Inflows\SalesInvoiceController@batchDelete
+  POST            portal/inflows/sales-invoices/batch-force-delete ..................................... portal.sales-invoices.batchForceDelete › Inflows\SalesInvoiceController@batchForceDelete
+  POST            portal/inflows/sales-invoices/batch-restore .................................................. portal.sales-invoices.batchRestore › Inflows\SalesInvoiceController@batchRestore
+  GET|HEAD        portal/inflows/sales-invoices/create ..................................................................... portal.sales-invoices.create › Inflows\SalesInvoiceController@create
+  GET|HEAD        portal/inflows/sales-invoices/document/{id} .......................................................... portal.sales-invoices.document › Inflows\SalesInvoiceController@document
+  POST            portal/inflows/sales-invoices/export ..................................................................... portal.sales-invoices.export › Inflows\SalesInvoiceController@export
+  POST            portal/inflows/sales-invoices/export-bank-recons ....................................... portal.sales-invoices.exportBankRecon › Inflows\SalesInvoiceController@exportBankRecon
+  DELETE          portal/inflows/sales-invoices/force-delete/{id} ................................................ portal.sales-invoices.forceDelete › Inflows\SalesInvoiceController@forceDelete
+  GET|HEAD        portal/inflows/sales-invoices/invoice-initial/{cipher?} ................................. portal.sales-invoices.invoice-initial › Inflows\SalesInvoiceController@invoiceInitial
+  GET|HEAD        portal/inflows/sales-invoices/invoice-reminder/{cipher?} .............................. portal.sales-invoices.invoice-reminder › Inflows\SalesInvoiceController@invoiceReminder
+  POST            portal/inflows/sales-invoices/invoice-sent-to-client/{cipher} ............................... portal.sales-invoices.invoice-email › Inflows\SalesInvoiceController@invoiceEmail
+  GET|HEAD        portal/inflows/sales-invoices/invoice-taxcert/{cipher?} ................................. portal.sales-invoices.invoice-taxcert › Inflows\SalesInvoiceController@invoiceTaxcert
+  GET|HEAD        portal/inflows/sales-invoices/restore/{id} ............................................................. portal.sales-invoices.restore › Inflows\SalesInvoiceController@restore
+  DELETE          portal/inflows/sales-invoices/vat-exclusive/removeBreak/{id} .................................... portal.sales-invoices.removeBreak › Inflows\BaseInvoiceController@removeBreak
+  DELETE          portal/inflows/sales-invoices/vat-exclusive/removeDown/{id} ....................................... portal.sales-invoices.removeDown › Inflows\BaseInvoiceController@removeDown
+  DELETE          portal/inflows/sales-invoices/vat-exclusive/removeItem/{id} ....................................... portal.sales-invoices.removeItem › Inflows\BaseInvoiceController@removeItem
+  GET|HEAD        portal/inflows/sales-invoices/{cipher}/download-pdf ............................................ portal.sales-invoices.downloadPdf › Inflows\SalesInvoiceController@downloadPdf
+  GET|HEAD        portal/inflows/sales-invoices/{cipher}/due_date ............................................ portal.sales-invoices.fetch-due-date › Inflows\SalesInvoiceController@fetchDueDate
+  GET|HEAD        portal/inflows/sales-invoices/{cipher}/print-pdf ..................................................... portal.sales-invoices.printPdf › Inflows\SalesInvoiceController@printPdf
+  POST            portal/inflows/sales-invoices/{cipher}/submit ............................................................ portal.sales-invoices.submit › Inflows\SalesInvoiceController@submit
+  POST            portal/inflows/sales-invoices/{cipher}/upload ............................................................ portal.sales-invoices.upload › Inflows\SalesInvoiceController@upload
+  POST            portal/inflows/sales-invoices/{cipher}/uploadCert ................................................ portal.sales-invoices.uploadCert › Inflows\SalesInvoiceController@uploadCert
+  GET|HEAD        portal/inflows/sales-invoices/{cipher}/view-pdf ........................................................ portal.sales-invoices.viewPdf › Inflows\SalesInvoiceController@viewPdf
+  GET|HEAD        portal/inflows/sales-invoices/{code}/edit .................................................................... portal.sales-invoices.edit › Inflows\SalesInvoiceController@edit
+  GET|HEAD        portal/inflows/sales-invoices/{sales_invoice} ................................................................ portal.sales-invoices.show › Inflows\SalesInvoiceController@show
+  PUT|PATCH       portal/inflows/sales-invoices/{sales_invoice} ............................................................ portal.sales-invoices.update › Inflows\SalesInvoiceController@update
+  DELETE          portal/inflows/sales-invoices/{sales_invoice} .......................................................... portal.sales-invoices.destroy › Inflows\SalesInvoiceController@destroy
+  GET|HEAD        portal/inflows/sales-orders .................................................................................... portal.sales-orders.index › Inflows\SalesOrderController@index
+  POST            portal/inflows/sales-orders .................................................................................... portal.sales-orders.store › Inflows\SalesOrderController@store
+  GET|HEAD        portal/inflows/sales-orders/archives ..................................................................... portal.sales-orders.archives › Inflows\SalesOrderController@archives
+  POST            portal/inflows/sales-orders/batch-delete ........................................................... portal.sales-orders.batchDelete › Inflows\SalesOrderController@batchDelete
+  POST            portal/inflows/sales-orders/batch-force-delete ........................................... portal.sales-orders.batchForceDelete › Inflows\SalesOrderController@batchForceDelete
+  POST            portal/inflows/sales-orders/batch-restore ........................................................ portal.sales-orders.batchRestore › Inflows\SalesOrderController@batchRestore
+  GET|HEAD        portal/inflows/sales-orders/create ........................................................................... portal.sales-orders.create › Inflows\SalesOrderController@create
+  POST            portal/inflows/sales-orders/export ........................................................................... portal.sales-orders.export › Inflows\SalesOrderController@export
+  DELETE          portal/inflows/sales-orders/force-delete/{id} ...................................................... portal.sales-orders.forceDelete › Inflows\SalesOrderController@forceDelete
+  POST            portal/inflows/sales-orders/import ........................................................................... portal.sales-orders.import › Inflows\SalesOrderController@import
+  GET|HEAD        portal/inflows/sales-orders/restore/{id} ................................................................... portal.sales-orders.restore › Inflows\SalesOrderController@restore
+  POST            portal/inflows/sales-orders/{cipher}/approve ............................................................... portal.sales-orders.approve › Inflows\SalesOrderController@approve
+  GET|HEAD        portal/inflows/sales-orders/{cipher}/download-pdf .................................................. portal.sales-orders.downloadPdf › Inflows\SalesOrderController@downloadPdf
+  POST            portal/inflows/sales-orders/{cipher}/fulfill ............................................................... portal.sales-orders.fulfill › Inflows\SalesOrderController@fulfill
+  GET|HEAD        portal/inflows/sales-orders/{cipher}/print-pdf ........................................................... portal.sales-orders.printPdf › Inflows\SalesOrderController@printPdf
+  POST            portal/inflows/sales-orders/{cipher}/submit .................................................................. portal.sales-orders.submit › Inflows\SalesOrderController@submit
+  POST            portal/inflows/sales-orders/{cipher}/upload .................................................................. portal.sales-orders.upload › Inflows\SalesOrderController@upload
+  GET|HEAD        portal/inflows/sales-orders/{cipher}/view-pdf .............................................................. portal.sales-orders.viewPdf › Inflows\SalesOrderController@viewPdf
+  GET|HEAD        portal/inflows/sales-orders/{sales_order} ........................................................................ portal.sales-orders.show › Inflows\SalesOrderController@show
+  PUT|PATCH       portal/inflows/sales-orders/{sales_order} .................................................................... portal.sales-orders.update › Inflows\SalesOrderController@update
+  DELETE          portal/inflows/sales-orders/{sales_order} .................................................................. portal.sales-orders.destroy › Inflows\SalesOrderController@destroy
+  GET|HEAD        portal/inflows/sales-orders/{sales_order}/edit ................................................................... portal.sales-orders.edit › Inflows\SalesOrderController@edit
+  GET|HEAD        portal/inflows/service-invoices ........................................................................ portal.service-invoices.index › Inflows\ServiceInvoiceController@index
+  POST            portal/inflows/service-invoices ........................................................................ portal.service-invoices.store › Inflows\ServiceInvoiceController@store
+  GET|HEAD        portal/inflows/service-invoices/archives ......................................................... portal.service-invoices.archives › Inflows\ServiceInvoiceController@archives
+  POST            portal/inflows/service-invoices/batch-delete ............................................... portal.service-invoices.batchDelete › Inflows\ServiceInvoiceController@batchDelete
+  POST            portal/inflows/service-invoices/batch-force-delete ............................... portal.service-invoices.batchForceDelete › Inflows\ServiceInvoiceController@batchForceDelete
+  POST            portal/inflows/service-invoices/batch-restore ............................................ portal.service-invoices.batchRestore › Inflows\ServiceInvoiceController@batchRestore
+  GET|HEAD        portal/inflows/service-invoices/create ............................................................... portal.service-invoices.create › Inflows\ServiceInvoiceController@create
+  GET|HEAD        portal/inflows/service-invoices/document/{id} .................................................... portal.service-invoices.document › Inflows\ServiceInvoiceController@document
+  POST            portal/inflows/service-invoices/export ............................................................... portal.service-invoices.export › Inflows\ServiceInvoiceController@export
+  POST            portal/inflows/service-invoices/export-bank-recons ................................. portal.service-invoices.exportBankRecon › Inflows\ServiceInvoiceController@exportBankRecon
+  DELETE          portal/inflows/service-invoices/force-delete/{id} .......................................... portal.service-invoices.forceDelete › Inflows\ServiceInvoiceController@forceDelete
+  GET|HEAD        portal/inflows/service-invoices/invoice-initial/{cipher?} ........................... portal.service-invoices.invoice-initial › Inflows\ServiceInvoiceController@invoiceInitial
+  GET|HEAD        portal/inflows/service-invoices/invoice-reminder/{cipher?} ........................ portal.service-invoices.invoice-reminder › Inflows\ServiceInvoiceController@invoiceReminder
+  POST            portal/inflows/service-invoices/invoice-sent-to-client/{cipher} ......................... portal.service-invoices.invoice-email › Inflows\ServiceInvoiceController@invoiceEmail
+  GET|HEAD        portal/inflows/service-invoices/invoice-taxcert/{cipher?} ........................... portal.service-invoices.invoice-taxcert › Inflows\ServiceInvoiceController@invoiceTaxcert
+  GET|HEAD        portal/inflows/service-invoices/restore/{id} ....................................................... portal.service-invoices.restore › Inflows\ServiceInvoiceController@restore
+  DELETE          portal/inflows/service-invoices/vat-exclusive/removeBreak/{id} ................................ portal.service-invoices.removeBreak › Inflows\BaseInvoiceController@removeBreak
+  DELETE          portal/inflows/service-invoices/vat-exclusive/removeDown/{id} ................................... portal.service-invoices.removeDown › Inflows\BaseInvoiceController@removeDown
+  DELETE          portal/inflows/service-invoices/vat-exclusive/removeItem/{id} ................................... portal.service-invoices.removeItem › Inflows\BaseInvoiceController@removeItem
+  GET|HEAD        portal/inflows/service-invoices/{cipher}/download-pdf ...................................... portal.service-invoices.downloadPdf › Inflows\ServiceInvoiceController@downloadPdf
+  GET|HEAD        portal/inflows/service-invoices/{cipher}/due_date ...................................... portal.service-invoices.fetch-due-date › Inflows\ServiceInvoiceController@fetchDueDate
+  GET|HEAD        portal/inflows/service-invoices/{cipher}/print-pdf ............................................... portal.service-invoices.printPdf › Inflows\ServiceInvoiceController@printPdf
+  POST            portal/inflows/service-invoices/{cipher}/submit ...................................................... portal.service-invoices.submit › Inflows\ServiceInvoiceController@submit
+  POST            portal/inflows/service-invoices/{cipher}/upload ...................................................... portal.service-invoices.upload › Inflows\ServiceInvoiceController@upload
+  POST            portal/inflows/service-invoices/{cipher}/uploadCert .......................................... portal.service-invoices.uploadCert › Inflows\ServiceInvoiceController@uploadCert
+  GET|HEAD        portal/inflows/service-invoices/{cipher}/view-pdf .................................................. portal.service-invoices.viewPdf › Inflows\ServiceInvoiceController@viewPdf
+  GET|HEAD        portal/inflows/service-invoices/{code}/edit .............................................................. portal.service-invoices.edit › Inflows\ServiceInvoiceController@edit
+  GET|HEAD        portal/inflows/service-invoices/{service_invoice} ........................................................ portal.service-invoices.show › Inflows\ServiceInvoiceController@show
+  PUT|PATCH       portal/inflows/service-invoices/{service_invoice} .................................................... portal.service-invoices.update › Inflows\ServiceInvoiceController@update
+  DELETE          portal/inflows/service-invoices/{service_invoice} .................................................. portal.service-invoices.destroy › Inflows\ServiceInvoiceController@destroy
+  PATCH           portal/media-files-rename/{uuid} ...................................................................................... portal.media-files.rename › Core\MediaController@rename
+  POST            portal/media-files-replace-pd/{uuid} ............................................................................ portal.media-files.replacepd › Core\MediaController@replacepd
+  POST            portal/media-files-replace/{uuid} ................................................................................... portal.media-files.replace › Core\MediaController@replace
+  POST            portal/media-files-replaceewt/{uuid} .......................................................................... portal.media-files.replaceewt › Core\MediaController@replaceewt
+  POST            portal/media-files-replacewt/{uuid} ............................................................................. portal.media-files.replacewt › Core\MediaController@replacewt
+  POST            portal/media-files/multiple/store/{folder}/{model}/{id} ................................................. portal.media-files.multipleStore › Core\MediaController@multipleStore
+  PATCH           portal/media-files/rename/{uuid} ...................................................................................... portal.media-files.rename › Core\MediaController@rename
+  POST            portal/media-files/replace-pd/{uuid} ............................................................................ portal.media-files.replacepd › Core\MediaController@replacepd
+  POST            portal/media-files/replace-wt/{uuid} ............................................................................ portal.media-files.replacewt › Core\MediaController@replacewt
+  POST            portal/media-files/replace/{uuid} ................................................................................... portal.media-files.replace › Core\MediaController@replace
+  GET|HEAD        portal/media-files/{folder}/{model}/{id} ................................................................................ portal.media-files.index › Core\MediaController@index
+  GET|HEAD        portal/media-files/{folder}/{model}/{id}/email ............................................................. portal.media-files.email-record › Core\MediaController@emailRecord
+  DELETE          portal/media-files/{media_file} ..................................................................................... portal.media-files.destroy › Core\MediaController@destroy
+  GET|HEAD        portal/media-files/{uuid}/attachment .............................................................................. portal.media-files.retrieve › Core\MediaController@retrieve
+  GET|HEAD        portal/media-files/{uuid}/attachment-img .................................................................... portal.media-files.retrieveImg › Core\MediaController@retrieveImg
+  GET|HEAD        portal/organization ........................................................................................... portal.organization.index › Portal\OrganizationController@index
+  GET|HEAD        portal/organization-settings/activity-log .................................................................................................... portal.org-settings.activity-log
+  GET|HEAD        portal/organization-settings/billing-setting .............................................................................................. portal.org-settings.billing-setting
+  GET|HEAD        portal/organization-settings/feedback ............................................................................................................ portal.org-settings.feedback
+  GET|HEAD        portal/organization-settings/users .................................................................................................................. portal.org-settings.users
+  GET|HEAD        portal/organization/activity-log ............................................................................ portal.organization.logs › Portal\OrganizationLogController@index
+  GET|HEAD        portal/organization/bank-settings .................................................. portal.organization.bank-settings.index › Portal\Organization\BankSettingsController@index
+  PATCH           portal/organization/bank-settings/update ......................................... portal.organization.bank-settings.update › Portal\Organization\BankSettingsController@update
+  GET|HEAD        portal/organization/disbursement-settings .......................... portal.organization.disbursement-settings.index › Portal\Organization\DisbursementSettingsController@index
+  PATCH           portal/organization/disbursement-settings/update ................. portal.organization.disbursement-settings.update › Portal\Organization\DisbursementSettingsController@update
+  GET|HEAD        portal/organization/document-settings .............................................. portal.organization.document-settings.index › Portal\Organization\SettingsController@index
+  POST            portal/organization/document-settings .............................................. portal.organization.document-settings.store › Portal\Organization\SettingsController@store
+  GET|HEAD        portal/organization/document-settings/create ..................................... portal.organization.document-settings.create › Portal\Organization\SettingsController@create
+  GET|HEAD        portal/organization/document-settings/{document_setting} ............................. portal.organization.document-settings.show › Portal\Organization\SettingsController@show
+  PUT|PATCH       portal/organization/document-settings/{document_setting} ......................... portal.organization.document-settings.update › Portal\Organization\SettingsController@update
+  DELETE          portal/organization/document-settings/{document_setting} ....................... portal.organization.document-settings.destroy › Portal\Organization\SettingsController@destroy
+  GET|HEAD        portal/organization/document-settings/{document_setting}/edit ........................ portal.organization.document-settings.edit › Portal\Organization\SettingsController@edit
+  GET|HEAD        portal/organization/invitations ........................................................ portal.organization.invitations.index › Portal\Organization\InvitationController@index
+  POST            portal/organization/invitations/batch-delete ............................... portal.organization.invitations.batchDelete › Portal\Organization\InvitationController@batchDelete
+  POST            portal/organization/invitations/batch-resend ................................ portal.organization.invitations.batchResend › Portal\Organization\InvitationController@bulkResend
+  POST            portal/organization/invitations/process ............................................ portal.organization.invitations.process › Portal\Organization\InvitationController@process
+  POST            portal/organization/invitations/resend/{id} ............................................ portal.organization.invitations.rsend › Portal\Organization\InvitationController@rsend
+  DELETE          portal/organization/invitations/{invitation} ....................................... portal.organization.invitations.destroy › Portal\Organization\InvitationController@destroy
+  GET|HEAD        portal/organization/payment-terms ................................................... portal.organization.payment-terms.index › Portal\Organization\PaymentTermController@index
+  POST            portal/organization/payment-terms ................................................... portal.organization.payment-terms.store › Portal\Organization\PaymentTermController@store
+  POST            portal/organization/payment-terms/assignTerm .............................. portal.organization.payment-terms.assignTerm › Portal\Organization\PaymentTermController@assignTerm
+  POST            portal/organization/payment-terms/batch-delete .......................... portal.organization.payment-terms.batchDelete › Portal\Organization\PaymentTermController@batchDelete
+  GET|HEAD        portal/organization/payment-terms/edit-assign-term/{payment_term} . portal.organization.payment-terms.editAssignTerm › Portal\Organization\PaymentTermController@editAssignTerm
+  GET|HEAD        portal/organization/payment-terms/{payment_term} ...................................... portal.organization.payment-terms.show › Portal\Organization\PaymentTermController@show
+  PUT|PATCH       portal/organization/payment-terms/{payment_term} .................................. portal.organization.payment-terms.update › Portal\Organization\PaymentTermController@update
+  DELETE          portal/organization/payment-terms/{payment_term} ................................ portal.organization.payment-terms.destroy › Portal\Organization\PaymentTermController@destroy
+  GET|HEAD        portal/organization/payment-terms/{payment_term}/edit ................................. portal.organization.payment-terms.edit › Portal\Organization\PaymentTermController@edit
+  GET|HEAD        portal/organization/roles ........................................................................... portal.organization.roles.index › Portal\OrganizationRoleController@index
+  POST            portal/organization/roles ........................................................................... portal.organization.roles.store › Portal\OrganizationRoleController@store
+  POST            portal/organization/roles/batch-delete .................................................. portal.organization.roles.batchDelete › Portal\OrganizationRoleController@batchDelete
+  GET|HEAD        portal/organization/roles/create .................................................................. portal.organization.roles.create › Portal\OrganizationRoleController@create
+  GET|HEAD        portal/organization/roles/{role} ...................................................................... portal.organization.roles.show › Portal\OrganizationRoleController@show
+  PUT|PATCH       portal/organization/roles/{role} .................................................................. portal.organization.roles.update › Portal\OrganizationRoleController@update
+  DELETE          portal/organization/roles/{role} ................................................................ portal.organization.roles.destroy › Portal\OrganizationRoleController@destroy
+  GET|HEAD        portal/organization/roles/{role}/edit ................................................................. portal.organization.roles.edit › Portal\OrganizationRoleController@edit
+  GET|HEAD        portal/organization/users ................................................................................. portal.organization.users › Portal\OrganizationUserController@index
+  GET|HEAD        portal/organization/users/accept/{organization}/{roles}/{details} ................................. portal.organization.users.accept › Portal\OrganizationUserController@accept
+  POST            portal/organization/users/add ........................................................................... portal.organization.users.add › Portal\OrganizationUserController@add
+  POST            portal/organization/users/invitation ............................................................ portal.organization.users.process › Portal\OrganizationUserController@process
+  PATCH           portal/organization/users/{user} .................................................................. portal.organization.users.update › Portal\OrganizationUserController@update
+  POST            portal/organization/users/{user}/activate ..................................................... portal.organization.users.activate › Portal\OrganizationUserController@activate
+  POST            portal/organization/users/{user}/deactivate ............................................... portal.organization.users.deactivate › Portal\OrganizationUserController@deactivate
+  GET|HEAD        portal/organization/users/{user}/edit ................................................................. portal.organization.users.edit › Portal\OrganizationUserController@edit
+  POST            portal/organization/users/{user}/send-reset/password ....................................... portal.organization.users.send-reset › Portal\OrganizationUserController@sendReset
+  POST            portal/organization/users/{user}/{organization}/remove-in-organization ... portal.organization.users.remove.organization › Portal\OrganizationUserController@removeOrganization
+  PUT             portal/organization/{organization} .......................................................................... portal.organization.update › Portal\OrganizationController@update
+  GET|HEAD        portal/outflows/budget-allocations ................................................................ portal.budget-allocations.index › Outflows\BudgetAllocationController@index
+  POST            portal/outflows/budget-allocations ................................................................ portal.budget-allocations.store › Outflows\BudgetAllocationController@store
+  POST            portal/outflows/budget-allocations/batch-delete ....................................... portal.budget-allocations.batchDelete › Outflows\BudgetAllocationController@batchDelete
+  POST            portal/outflows/budget-allocations/batch-force-delete ....................... portal.budget-allocations.batchForceDelete › Outflows\BudgetAllocationController@batchForceDelete
+  POST            portal/outflows/budget-allocations/batch-restore .................................... portal.budget-allocations.batchRestore › Outflows\BudgetAllocationController@batchRestore
+  GET|HEAD        portal/outflows/budget-allocations/create/{type} ................................................ portal.budget-allocations.create › Outflows\BudgetAllocationController@create
+  POST            portal/outflows/budget-allocations/export ....................................................... portal.budget-allocations.export › Outflows\BudgetAllocationController@export
+  POST            portal/outflows/budget-allocations/export-bank-recons ......................... portal.budget-allocations.exportBankRecon › Outflows\BudgetAllocationController@exportBankRecon
+  DELETE          portal/outflows/budget-allocations/force-delete/{id} .................................. portal.budget-allocations.forceDelete › Outflows\BudgetAllocationController@forceDelete
+  GET|HEAD        portal/outflows/budget-allocations/records/archives ......................................... portal.budget-allocations.archives › Outflows\BudgetAllocationController@archives
+  DELETE          portal/outflows/budget-allocations/removeItem/{id} ...................................... portal.budget-allocations.removeItem › Outflows\BudgetAllocationController@removeItem
+  GET|HEAD        portal/outflows/budget-allocations/restore/{id} ............................................... portal.budget-allocations.restore › Outflows\BudgetAllocationController@restore
+  GET|HEAD        portal/outflows/budget-allocations/{budget_allocation} .............................................. portal.budget-allocations.show › Outflows\BudgetAllocationController@show
+  PUT|PATCH       portal/outflows/budget-allocations/{budget_allocation} .......................................... portal.budget-allocations.update › Outflows\BudgetAllocationController@update
+  DELETE          portal/outflows/budget-allocations/{budget_allocation} ........................................ portal.budget-allocations.destroy › Outflows\BudgetAllocationController@destroy
+  POST            portal/outflows/budget-allocations/{cipher}/approve ........................................... portal.budget-allocations.approve › Outflows\BudgetAllocationController@approve
+  GET|HEAD        portal/outflows/budget-allocations/{cipher}/download-pdf .............................. portal.budget-allocations.downloadPdf › Outflows\BudgetAllocationController@downloadPdf
+  GET|HEAD        portal/outflows/budget-allocations/{cipher}/print-pdf ....................................... portal.budget-allocations.printPdf › Outflows\BudgetAllocationController@printPdf
+  POST            portal/outflows/budget-allocations/{cipher}/submit .............................................. portal.budget-allocations.submit › Outflows\BudgetAllocationController@submit
+  GET|HEAD        portal/outflows/budget-allocations/{cipher}/view-pdf .......................................... portal.budget-allocations.viewPdf › Outflows\BudgetAllocationController@viewPdf
+  GET|HEAD        portal/outflows/budget-allocations/{id}/{type} ...................................................... portal.budget-allocations.edit › Outflows\BudgetAllocationController@edit
+  GET|HEAD        portal/outflows/cash-advances ............................................................................... portal.cash-advances.index › Outflows\CashAdvanceController@index
+  POST            portal/outflows/cash-advances ............................................................................... portal.cash-advances.store › Outflows\CashAdvanceController@store
+  GET|HEAD        portal/outflows/cash-advances/archives ................................................................ portal.cash-advances.archives › Outflows\CashAdvanceController@archives
+  POST            portal/outflows/cash-advances/batch-delete ...................................................... portal.cash-advances.batchDelete › Outflows\CashAdvanceController@batchDelete
+  POST            portal/outflows/cash-advances/batch-force-delete ...................................... portal.cash-advances.batchForceDelete › Outflows\CashAdvanceController@batchForceDelete
+  POST            portal/outflows/cash-advances/batch-restore ................................................... portal.cash-advances.batchRestore › Outflows\CashAdvanceController@batchRestore
+  GET|HEAD        portal/outflows/cash-advances/create ...................................................................... portal.cash-advances.create › Outflows\CashAdvanceController@create
+  POST            portal/outflows/cash-advances/export ...................................................................... portal.cash-advances.export › Outflows\CashAdvanceController@export
+  DELETE          portal/outflows/cash-advances/force-delete/{id} ................................................. portal.cash-advances.forceDelete › Outflows\CashAdvanceController@forceDelete
+  GET|HEAD        portal/outflows/cash-advances/quick-create ...................................................... portal.cash-advances.quickcreate › Outflows\CashAdvanceController@quickCreate
+  POST            portal/outflows/cash-advances/quickstore .......................................................... portal.cash-advances.quickstore › Outflows\CashAdvanceController@quickStore
+  GET|HEAD        portal/outflows/cash-advances/restore/{id} .............................................................. portal.cash-advances.restore › Outflows\CashAdvanceController@restore
+  GET|HEAD        portal/outflows/cash-advances/{cash_advance} .................................................................. portal.cash-advances.show › Outflows\CashAdvanceController@show
+  PUT|PATCH       portal/outflows/cash-advances/{cash_advance} .............................................................. portal.cash-advances.update › Outflows\CashAdvanceController@update
+  DELETE          portal/outflows/cash-advances/{cash_advance} ............................................................ portal.cash-advances.destroy › Outflows\CashAdvanceController@destroy
+  GET|HEAD        portal/outflows/cash-advances/{cash_advance}/edit ............................................................. portal.cash-advances.edit › Outflows\CashAdvanceController@edit
+  POST            portal/outflows/cash-advances/{cipher}/approve .......................................................... portal.cash-advances.approve › Outflows\CashAdvanceController@approve
+  GET|HEAD        portal/outflows/cash-advances/{cipher}/attach-liquidation ........................................... portal.cash-advances.liquidize › Outflows\CashAdvanceController@liquidize
+  POST            portal/outflows/cash-advances/{cipher}/close ................................................................ portal.cash-advances.close › Outflows\CashAdvanceController@close
+  GET|HEAD        portal/outflows/cash-advances/{cipher}/download-pdf ............................................. portal.cash-advances.downloadPdf › Outflows\CashAdvanceController@downloadPdf
+  GET|HEAD        portal/outflows/cash-advances/{cipher}/print-pdf ...................................................... portal.cash-advances.printPdf › Outflows\CashAdvanceController@printPdf
+  POST            portal/outflows/cash-advances/{cipher}/submit ............................................................. portal.cash-advances.submit › Outflows\CashAdvanceController@submit
+  GET|HEAD        portal/outflows/cash-advances/{cipher}/view-pdf ......................................................... portal.cash-advances.viewPdf › Outflows\CashAdvanceController@viewPdf
+  GET|HEAD        portal/outflows/cash-advances/{uuid}/attachment ....................................................... portal.cash-advances.retrieve › Outflows\CashAdvanceController@retrieve
+  POST            portal/outflows/cash-returns .................................................................................. portal.cash-returns.store › Outflows\CashReturnController@store
+  GET|HEAD        portal/outflows/cash-vouchers ............................................................................... portal.cash-vouchers.index › Outflows\CashVoucherController@index
+  POST            portal/outflows/cash-vouchers ............................................................................... portal.cash-vouchers.store › Outflows\CashVoucherController@store
+  GET|HEAD        portal/outflows/cash-vouchers/archives ................................................................ portal.cash-vouchers.archives › Outflows\CashVoucherController@archives
+  POST            portal/outflows/cash-vouchers/batch-delete ...................................................... portal.cash-vouchers.batchDelete › Outflows\CashVoucherController@batchDelete
+  POST            portal/outflows/cash-vouchers/batch-force-delete ...................................... portal.cash-vouchers.batchForceDelete › Outflows\CashVoucherController@batchForceDelete
+  POST            portal/outflows/cash-vouchers/batch-restore ................................................... portal.cash-vouchers.batchRestore › Outflows\CashVoucherController@batchRestore
+  GET|HEAD        portal/outflows/cash-vouchers/create ...................................................................... portal.cash-vouchers.create › Outflows\CashVoucherController@create
+  POST            portal/outflows/cash-vouchers/export ...................................................................... portal.cash-vouchers.export › Outflows\CashVoucherController@export
+  POST            portal/outflows/cash-vouchers/export-bank-recons ........................................ portal.cash-vouchers.exportBankRecon › Outflows\CashVoucherController@exportBankRecon
+  DELETE          portal/outflows/cash-vouchers/force-delete/{id} ................................................. portal.cash-vouchers.forceDelete › Outflows\CashVoucherController@forceDelete
+  GET|HEAD        portal/outflows/cash-vouchers/restore/{id} .............................................................. portal.cash-vouchers.restore › Outflows\CashVoucherController@restore
+  GET|HEAD        portal/outflows/cash-vouchers/{cash_voucher} .................................................................. portal.cash-vouchers.show › Outflows\CashVoucherController@show
+  PUT|PATCH       portal/outflows/cash-vouchers/{cash_voucher} .............................................................. portal.cash-vouchers.update › Outflows\CashVoucherController@update
+  DELETE          portal/outflows/cash-vouchers/{cash_voucher} ............................................................ portal.cash-vouchers.destroy › Outflows\CashVoucherController@destroy
+  GET|HEAD        portal/outflows/cash-vouchers/{cash_voucher}/edit ............................................................. portal.cash-vouchers.edit › Outflows\CashVoucherController@edit
+  POST            portal/outflows/cash-vouchers/{cipher}/approve .......................................................... portal.cash-vouchers.approve › Outflows\CashVoucherController@approve
+  POST            portal/outflows/cash-vouchers/{cipher}/attach-payment-request ....................................... portal.cash-vouchers.attachPrf › Outflows\CashVoucherController@attachPrf
+  POST            portal/outflows/cash-vouchers/{cipher}/close ................................................................ portal.cash-vouchers.close › Outflows\CashVoucherController@close
+  GET|HEAD        portal/outflows/cash-vouchers/{cipher}/download-pdf ............................................. portal.cash-vouchers.downloadPdf › Outflows\CashVoucherController@downloadPdf
+  GET|HEAD        portal/outflows/cash-vouchers/{cipher}/print-pdf ...................................................... portal.cash-vouchers.printPdf › Outflows\CashVoucherController@printPdf
+  POST            portal/outflows/cash-vouchers/{cipher}/submit ............................................................. portal.cash-vouchers.submit › Outflows\CashVoucherController@submit
+  GET|HEAD        portal/outflows/cash-vouchers/{cipher}/view-pdf ......................................................... portal.cash-vouchers.viewPdf › Outflows\CashVoucherController@viewPdf
+  GET|HEAD        portal/outflows/check-vouchers ............................................................................ portal.check-vouchers.index › Outflows\CheckVoucherController@index
+  POST            portal/outflows/check-vouchers ............................................................................ portal.check-vouchers.store › Outflows\CheckVoucherController@store
+  GET|HEAD        portal/outflows/check-vouchers/archives ............................................................. portal.check-vouchers.archives › Outflows\CheckVoucherController@archives
+  POST            portal/outflows/check-vouchers/batch-delete ................................................... portal.check-vouchers.batchDelete › Outflows\CheckVoucherController@batchDelete
+  POST            portal/outflows/check-vouchers/batch-force-delete ................................... portal.check-vouchers.batchForceDelete › Outflows\CheckVoucherController@batchForceDelete
+  POST            portal/outflows/check-vouchers/batch-restore ................................................ portal.check-vouchers.batchRestore › Outflows\CheckVoucherController@batchRestore
+  GET|HEAD        portal/outflows/check-vouchers/create ................................................................... portal.check-vouchers.create › Outflows\CheckVoucherController@create
+  POST            portal/outflows/check-vouchers/export ................................................................... portal.check-vouchers.export › Outflows\CheckVoucherController@export
+  POST            portal/outflows/check-vouchers/export-bank-recons ..................................... portal.check-vouchers.exportBankRecon › Outflows\CheckVoucherController@exportBankRecon
+  DELETE          portal/outflows/check-vouchers/force-delete/{id} .............................................. portal.check-vouchers.forceDelete › Outflows\CheckVoucherController@forceDelete
+  GET|HEAD        portal/outflows/check-vouchers/restore/{id} ........................................................... portal.check-vouchers.restore › Outflows\CheckVoucherController@restore
+  GET|HEAD        portal/outflows/check-vouchers/{check_voucher} .............................................................. portal.check-vouchers.show › Outflows\CheckVoucherController@show
+  PUT|PATCH       portal/outflows/check-vouchers/{check_voucher} .......................................................... portal.check-vouchers.update › Outflows\CheckVoucherController@update
+  DELETE          portal/outflows/check-vouchers/{check_voucher} ........................................................ portal.check-vouchers.destroy › Outflows\CheckVoucherController@destroy
+  GET|HEAD        portal/outflows/check-vouchers/{check_voucher}/edit ......................................................... portal.check-vouchers.edit › Outflows\CheckVoucherController@edit
+  POST            portal/outflows/check-vouchers/{cipher}/approve ....................................................... portal.check-vouchers.approve › Outflows\CheckVoucherController@approve
+  POST            portal/outflows/check-vouchers/{cipher}/attach-payment-request .................................... portal.check-vouchers.attachPrf › Outflows\CheckVoucherController@attachPrf
+  POST            portal/outflows/check-vouchers/{cipher}/close ............................................................. portal.check-vouchers.close › Outflows\CheckVoucherController@close
+  GET|HEAD        portal/outflows/check-vouchers/{cipher}/download-pdf .......................................... portal.check-vouchers.downloadPdf › Outflows\CheckVoucherController@downloadPdf
+  GET|HEAD        portal/outflows/check-vouchers/{cipher}/print-pdf ................................................... portal.check-vouchers.printPdf › Outflows\CheckVoucherController@printPdf
+  POST            portal/outflows/check-vouchers/{cipher}/submit .......................................................... portal.check-vouchers.submit › Outflows\CheckVoucherController@submit
+  GET|HEAD        portal/outflows/check-vouchers/{cipher}/view-pdf ...................................................... portal.check-vouchers.viewPdf › Outflows\CheckVoucherController@viewPdf
+  GET|HEAD        portal/outflows/liquidations ................................................................................. portal.liquidations.index › Outflows\LiquidationController@index
+  POST            portal/outflows/liquidations ................................................................................. portal.liquidations.store › Outflows\LiquidationController@store
+  PUT|PATCH       portal/outflows/liquidations/{liquidation} ................................................................. portal.liquidations.update › Outflows\LiquidationController@update
+  GET|HEAD        portal/outflows/liquidations/{liquidation}/edit ................................................................ portal.liquidations.edit › Outflows\LiquidationController@edit
+  GET|HEAD        portal/outflows/liquidations/{uuid}/attachment ......................................................... portal.liquidations.retrieve › Outflows\LiquidationController@retrieve
+  GET|HEAD        portal/outflows/payment-requests ...................................................................... portal.payment-requests.index › Outflows\PaymentRequestController@index
+  POST            portal/outflows/payment-requests ...................................................................... portal.payment-requests.store › Outflows\PaymentRequestController@store
+  GET|HEAD        portal/outflows/payment-requests/archives ....................................................... portal.payment-requests.archives › Outflows\PaymentRequestController@archives
+  POST            portal/outflows/payment-requests/batch-delete ............................................. portal.payment-requests.batchDelete › Outflows\PaymentRequestController@batchDelete
+  POST            portal/outflows/payment-requests/batch-force-delete ............................. portal.payment-requests.batchForceDelete › Outflows\PaymentRequestController@batchForceDelete
+  POST            portal/outflows/payment-requests/batch-restore .......................................... portal.payment-requests.batchRestore › Outflows\PaymentRequestController@batchRestore
+  GET|HEAD        portal/outflows/payment-requests/create ............................................................. portal.payment-requests.create › Outflows\PaymentRequestController@create
+  POST            portal/outflows/payment-requests/export ............................................................. portal.payment-requests.export › Outflows\PaymentRequestController@export
+  POST            portal/outflows/payment-requests/export-bank-recons ............................... portal.payment-requests.exportBankRecon › Outflows\PaymentRequestController@exportBankRecon
+  GET|HEAD        portal/outflows/payment-requests/fetch ................................................................ portal.payment-requests.fetch › Outflows\PaymentRequestController@fetch
+  DELETE          portal/outflows/payment-requests/force-delete/{id} ........................................ portal.payment-requests.forceDelete › Outflows\PaymentRequestController@forceDelete
+  GET|HEAD        portal/outflows/payment-requests/restore/{id} ..................................................... portal.payment-requests.restore › Outflows\PaymentRequestController@restore
+  POST            portal/outflows/payment-requests/{cipher}/approve ................................................. portal.payment-requests.approve › Outflows\PaymentRequestController@approve
+  POST            portal/outflows/payment-requests/{cipher}/close ....................................................... portal.payment-requests.close › Outflows\PaymentRequestController@close
+  GET|HEAD        portal/outflows/payment-requests/{cipher}/download-pdf .................................... portal.payment-requests.downloadPdf › Outflows\PaymentRequestController@downloadPdf
+  GET|HEAD        portal/outflows/payment-requests/{cipher}/editx ....................................................... portal.payment-requests.editx › Outflows\PaymentRequestController@editx
+  GET|HEAD        portal/outflows/payment-requests/{cipher}/print-pdf ............................................. portal.payment-requests.printPdf › Outflows\PaymentRequestController@printPdf
+  POST            portal/outflows/payment-requests/{cipher}/release ................................................. portal.payment-requests.release › Outflows\PaymentRequestController@release
+  POST            portal/outflows/payment-requests/{cipher}/review .................................................... portal.payment-requests.review › Outflows\PaymentRequestController@review
+  POST            portal/outflows/payment-requests/{cipher}/submit .................................................... portal.payment-requests.submit › Outflows\PaymentRequestController@submit
+  PATCH           portal/outflows/payment-requests/{cipher}/updatex ................................................. portal.payment-requests.updatex › Outflows\PaymentRequestController@updatex
+  POST            portal/outflows/payment-requests/{cipher}/uploadwt .............................................. portal.payment-requests.uploadwt › Outflows\PaymentRequestController@uploadwt
+  GET|HEAD        portal/outflows/payment-requests/{cipher}/view-pdf ................................................ portal.payment-requests.viewPdf › Outflows\PaymentRequestController@viewPdf
+  GET|HEAD        portal/outflows/payment-requests/{payment_request} ...................................................... portal.payment-requests.show › Outflows\PaymentRequestController@show
+  PUT|PATCH       portal/outflows/payment-requests/{payment_request} .................................................. portal.payment-requests.update › Outflows\PaymentRequestController@update
+  DELETE          portal/outflows/payment-requests/{payment_request} ................................................ portal.payment-requests.destroy › Outflows\PaymentRequestController@destroy
+  GET|HEAD        portal/outflows/payment-requests/{payment_request}/edit ................................................. portal.payment-requests.edit › Outflows\PaymentRequestController@edit
+  GET|HEAD        portal/outflows/petty-cash-vouchers .............................................................. portal.petty-cash-vouchers.index › Outflows\PettyCashVoucherController@index
+  POST            portal/outflows/petty-cash-vouchers .............................................................. portal.petty-cash-vouchers.store › Outflows\PettyCashVoucherController@store
+  GET|HEAD        portal/outflows/petty-cash-vouchers/archives ............................................... portal.petty-cash-vouchers.archives › Outflows\PettyCashVoucherController@archives
+  POST            portal/outflows/petty-cash-vouchers/batch-delete ..................................... portal.petty-cash-vouchers.batchDelete › Outflows\PettyCashVoucherController@batchDelete
+  POST            portal/outflows/petty-cash-vouchers/batch-force-delete ..................... portal.petty-cash-vouchers.batchForceDelete › Outflows\PettyCashVoucherController@batchForceDelete
+  POST            portal/outflows/petty-cash-vouchers/batch-restore .................................. portal.petty-cash-vouchers.batchRestore › Outflows\PettyCashVoucherController@batchRestore
+  GET|HEAD        portal/outflows/petty-cash-vouchers/create ..................................................... portal.petty-cash-vouchers.create › Outflows\PettyCashVoucherController@create
+  POST            portal/outflows/petty-cash-vouchers/export ..................................................... portal.petty-cash-vouchers.export › Outflows\PettyCashVoucherController@export
+  DELETE          portal/outflows/petty-cash-vouchers/force-delete/{id} ................................ portal.petty-cash-vouchers.forceDelete › Outflows\PettyCashVoucherController@forceDelete
+  GET|HEAD        portal/outflows/petty-cash-vouchers/restore/{id} ............................................. portal.petty-cash-vouchers.restore › Outflows\PettyCashVoucherController@restore
+  POST            portal/outflows/petty-cash-vouchers/{cipher}/approve ......................................... portal.petty-cash-vouchers.approve › Outflows\PettyCashVoucherController@approve
+  POST            portal/outflows/petty-cash-vouchers/{cipher}/attach-payment-request ...................... portal.petty-cash-vouchers.attachPrf › Outflows\PettyCashVoucherController@attachPrf
+  POST            portal/outflows/petty-cash-vouchers/{cipher}/close ............................................... portal.petty-cash-vouchers.close › Outflows\PettyCashVoucherController@close
+  GET|HEAD        portal/outflows/petty-cash-vouchers/{cipher}/download-pdf ............................ portal.petty-cash-vouchers.downloadPdf › Outflows\PettyCashVoucherController@downloadPdf
+  GET|HEAD        portal/outflows/petty-cash-vouchers/{cipher}/print-pdf ..................................... portal.petty-cash-vouchers.printPdf › Outflows\PettyCashVoucherController@printPdf
+  POST            portal/outflows/petty-cash-vouchers/{cipher}/submit ............................................ portal.petty-cash-vouchers.submit › Outflows\PettyCashVoucherController@submit
+  GET|HEAD        portal/outflows/petty-cash-vouchers/{cipher}/view-pdf ........................................ portal.petty-cash-vouchers.viewPdf › Outflows\PettyCashVoucherController@viewPdf
+  GET|HEAD        portal/outflows/petty-cash-vouchers/{petty_cash_voucher} ........................................... portal.petty-cash-vouchers.show › Outflows\PettyCashVoucherController@show
+  PUT|PATCH       portal/outflows/petty-cash-vouchers/{petty_cash_voucher} ....................................... portal.petty-cash-vouchers.update › Outflows\PettyCashVoucherController@update
+  DELETE          portal/outflows/petty-cash-vouchers/{petty_cash_voucher} ..................................... portal.petty-cash-vouchers.destroy › Outflows\PettyCashVoucherController@destroy
+  GET|HEAD        portal/outflows/petty-cash-vouchers/{petty_cash_voucher}/edit ...................................... portal.petty-cash-vouchers.edit › Outflows\PettyCashVoucherController@edit
+  GET|HEAD        portal/outflows/project-cash-advances ........................................................ portal.project-cash-advances.index › Outflows\ProjectCashAdvanceController@index
+  POST            portal/outflows/project-cash-advances ........................................................ portal.project-cash-advances.store › Outflows\ProjectCashAdvanceController@store
+  GET|HEAD        portal/outflows/project-cash-advances/archives ......................................... portal.project-cash-advances.archives › Outflows\ProjectCashAdvanceController@archives
+  POST            portal/outflows/project-cash-advances/batch-delete ............................... portal.project-cash-advances.batchDelete › Outflows\ProjectCashAdvanceController@batchDelete
+  POST            portal/outflows/project-cash-advances/batch-force-delete ............... portal.project-cash-advances.batchForceDelete › Outflows\ProjectCashAdvanceController@batchForceDelete
+  POST            portal/outflows/project-cash-advances/batch-restore ............................ portal.project-cash-advances.batchRestore › Outflows\ProjectCashAdvanceController@batchRestore
+  GET|HEAD        portal/outflows/project-cash-advances/create ............................................... portal.project-cash-advances.create › Outflows\ProjectCashAdvanceController@create
+  POST            portal/outflows/project-cash-advances/export ............................................... portal.project-cash-advances.export › Outflows\ProjectCashAdvanceController@export
+  DELETE          portal/outflows/project-cash-advances/force-delete/{id} .......................... portal.project-cash-advances.forceDelete › Outflows\ProjectCashAdvanceController@forceDelete
+  GET|HEAD        portal/outflows/project-cash-advances/quick-create ............................... portal.project-cash-advances.quickcreate › Outflows\ProjectCashAdvanceController@quickCreate
+  POST            portal/outflows/project-cash-advances/quickstore ................................... portal.project-cash-advances.quickstore › Outflows\ProjectCashAdvanceController@quickStore
+  GET|HEAD        portal/outflows/project-cash-advances/restore/{id} ....................................... portal.project-cash-advances.restore › Outflows\ProjectCashAdvanceController@restore
+  POST            portal/outflows/project-cash-advances/{cipher}/approve ................................... portal.project-cash-advances.approve › Outflows\ProjectCashAdvanceController@approve
+  GET|HEAD        portal/outflows/project-cash-advances/{cipher}/attach-liquidation .................... portal.project-cash-advances.liquidize › Outflows\ProjectCashAdvanceController@liquidize
+  POST            portal/outflows/project-cash-advances/{cipher}/close ......................................... portal.project-cash-advances.close › Outflows\ProjectCashAdvanceController@close
+  GET|HEAD        portal/outflows/project-cash-advances/{cipher}/download-pdf ...................... portal.project-cash-advances.downloadPdf › Outflows\ProjectCashAdvanceController@downloadPdf
+  POST            portal/outflows/project-cash-advances/{cipher}/link ............................................ portal.project-cash-advances.link › Outflows\ProjectCashAdvanceController@link
+  GET|HEAD        portal/outflows/project-cash-advances/{cipher}/print-pdf ............................... portal.project-cash-advances.printPdf › Outflows\ProjectCashAdvanceController@printPdf
+  POST            portal/outflows/project-cash-advances/{cipher}/submit ...................................... portal.project-cash-advances.submit › Outflows\ProjectCashAdvanceController@submit
+  GET|HEAD        portal/outflows/project-cash-advances/{cipher}/view-pdf .................................. portal.project-cash-advances.viewPdf › Outflows\ProjectCashAdvanceController@viewPdf
+  GET|HEAD        portal/outflows/project-cash-advances/{project_cash_advance} ................................... portal.project-cash-advances.show › Outflows\ProjectCashAdvanceController@show
+  PUT|PATCH       portal/outflows/project-cash-advances/{project_cash_advance} ............................... portal.project-cash-advances.update › Outflows\ProjectCashAdvanceController@update
+  DELETE          portal/outflows/project-cash-advances/{project_cash_advance} ............................. portal.project-cash-advances.destroy › Outflows\ProjectCashAdvanceController@destroy
+  GET|HEAD        portal/outflows/project-cash-advances/{project_cash_advance}/edit .............................. portal.project-cash-advances.edit › Outflows\ProjectCashAdvanceController@edit
+  GET|HEAD        portal/outflows/project-liquidations .......................................................... portal.project-liquidations.index › Outflows\ProjectLiquidationController@index
+  POST            portal/outflows/project-liquidations .......................................................... portal.project-liquidations.store › Outflows\ProjectLiquidationController@store
+  PUT|PATCH       portal/outflows/project-liquidations/{project_liquidation} .................................. portal.project-liquidations.update › Outflows\ProjectLiquidationController@update
+  GET|HEAD        portal/outflows/project-liquidations/{project_liquidation}/edit ................................. portal.project-liquidations.edit › Outflows\ProjectLiquidationController@edit
+  GET|HEAD        portal/outflows/project-liquidations/{uuid}/attachment .................................. portal.project-liquidations.retrieve › Outflows\ProjectLiquidationController@retrieve
+  POST            portal/outflows/reimbursements ........................................................................... portal.reimbursements.store › Outflows\ReimbursementController@store
+  GET|HEAD        portal/outflows/telex-vouchers ............................................................................ portal.telex-vouchers.index › Outflows\TelexVoucherController@index
+  POST            portal/outflows/telex-vouchers ............................................................................ portal.telex-vouchers.store › Outflows\TelexVoucherController@store
+  GET|HEAD        portal/outflows/telex-vouchers/archives ............................................................. portal.telex-vouchers.archives › Outflows\TelexVoucherController@archives
+  POST            portal/outflows/telex-vouchers/batch-delete ................................................... portal.telex-vouchers.batchDelete › Outflows\TelexVoucherController@batchDelete
+  POST            portal/outflows/telex-vouchers/batch-force-delete ................................... portal.telex-vouchers.batchForceDelete › Outflows\TelexVoucherController@batchForceDelete
+  POST            portal/outflows/telex-vouchers/batch-restore ................................................ portal.telex-vouchers.batchRestore › Outflows\TelexVoucherController@batchRestore
+  GET|HEAD        portal/outflows/telex-vouchers/create ................................................................... portal.telex-vouchers.create › Outflows\TelexVoucherController@create
+  POST            portal/outflows/telex-vouchers/export ................................................................... portal.telex-vouchers.export › Outflows\TelexVoucherController@export
+  POST            portal/outflows/telex-vouchers/export-bank-recons ..................................... portal.telex-vouchers.exportBankRecon › Outflows\TelexVoucherController@exportBankRecon
+  DELETE          portal/outflows/telex-vouchers/force-delete/{id} .............................................. portal.telex-vouchers.forceDelete › Outflows\TelexVoucherController@forceDelete
+  GET|HEAD        portal/outflows/telex-vouchers/restore/{id} ........................................................... portal.telex-vouchers.restore › Outflows\TelexVoucherController@restore
+  POST            portal/outflows/telex-vouchers/{cipher}/approve ....................................................... portal.telex-vouchers.approve › Outflows\TelexVoucherController@approve
+  POST            portal/outflows/telex-vouchers/{cipher}/attach-payment-request .................................... portal.telex-vouchers.attachPrf › Outflows\TelexVoucherController@attachPrf
+  POST            portal/outflows/telex-vouchers/{cipher}/close ............................................................. portal.telex-vouchers.close › Outflows\TelexVoucherController@close
+  GET|HEAD        portal/outflows/telex-vouchers/{cipher}/download-pdf .......................................... portal.telex-vouchers.downloadPdf › Outflows\TelexVoucherController@downloadPdf
+  GET|HEAD        portal/outflows/telex-vouchers/{cipher}/print-pdf ................................................... portal.telex-vouchers.printPdf › Outflows\TelexVoucherController@printPdf
+  POST            portal/outflows/telex-vouchers/{cipher}/submit .......................................................... portal.telex-vouchers.submit › Outflows\TelexVoucherController@submit
+  GET|HEAD        portal/outflows/telex-vouchers/{cipher}/view-pdf ...................................................... portal.telex-vouchers.viewPdf › Outflows\TelexVoucherController@viewPdf
+  GET|HEAD        portal/outflows/telex-vouchers/{telex_voucher} .............................................................. portal.telex-vouchers.show › Outflows\TelexVoucherController@show
+  PUT|PATCH       portal/outflows/telex-vouchers/{telex_voucher} .......................................................... portal.telex-vouchers.update › Outflows\TelexVoucherController@update
+  DELETE          portal/outflows/telex-vouchers/{telex_voucher} ........................................................ portal.telex-vouchers.destroy › Outflows\TelexVoucherController@destroy
+  GET|HEAD        portal/outflows/telex-vouchers/{telex_voucher}/edit ......................................................... portal.telex-vouchers.edit › Outflows\TelexVoucherController@edit
+  GET|HEAD        portal/outflows/vouchers ............................................................................................. portal.vouchers.index › Outflows\VoucherController@index
+  POST            portal/outflows/vouchers ............................................................................................. portal.vouchers.store › Outflows\VoucherController@store
+  GET|HEAD        portal/outflows/vouchers/archives .............................................................................. portal.vouchers.archives › Outflows\VoucherController@archives
+  POST            portal/outflows/vouchers/batch-delete .................................................................... portal.vouchers.batchDelete › Outflows\VoucherController@batchDelete
+  POST            portal/outflows/vouchers/batch-force-delete .................................................... portal.vouchers.batchForceDelete › Outflows\VoucherController@batchForceDelete
+  POST            portal/outflows/vouchers/batch-restore ................................................................. portal.vouchers.batchRestore › Outflows\VoucherController@batchRestore
+  GET|HEAD        portal/outflows/vouchers/create .................................................................................... portal.vouchers.create › Outflows\VoucherController@create
+  POST            portal/outflows/vouchers/export .................................................................................... portal.vouchers.export › Outflows\VoucherController@export
+  POST            portal/outflows/vouchers/export-bank-recons ...................................................... portal.vouchers.exportBankRecon › Outflows\VoucherController@exportBankRecon
+  DELETE          portal/outflows/vouchers/force-delete/{id} ............................................................... portal.vouchers.forceDelete › Outflows\VoucherController@forceDelete
+  GET|HEAD        portal/outflows/vouchers/restore/{id} ............................................................................ portal.vouchers.restore › Outflows\VoucherController@restore
+  POST            portal/outflows/vouchers/{cipher}/approve ........................................................................ portal.vouchers.approve › Outflows\VoucherController@approve
+  POST            portal/outflows/vouchers/{cipher}/attach-payment-request ..................................................... portal.vouchers.attachPrf › Outflows\VoucherController@attachPrf
+  POST            portal/outflows/vouchers/{cipher}/close .............................................................................. portal.vouchers.close › Outflows\VoucherController@close
+  GET|HEAD        portal/outflows/vouchers/{cipher}/download-pdf ........................................................... portal.vouchers.downloadPdf › Outflows\VoucherController@downloadPdf
+  GET|HEAD        portal/outflows/vouchers/{cipher}/print-pdf .................................................................... portal.vouchers.printPdf › Outflows\VoucherController@printPdf
+  POST            portal/outflows/vouchers/{cipher}/submit ........................................................................... portal.vouchers.submit › Outflows\VoucherController@submit
+  GET|HEAD        portal/outflows/vouchers/{cipher}/view-pdf ....................................................................... portal.vouchers.viewPdf › Outflows\VoucherController@viewPdf
+  GET|HEAD        portal/outflows/vouchers/{voucher} ..................................................................................... portal.vouchers.show › Outflows\VoucherController@show
+  PUT|PATCH       portal/outflows/vouchers/{voucher} ................................................................................. portal.vouchers.update › Outflows\VoucherController@update
+  DELETE          portal/outflows/vouchers/{voucher} ............................................................................... portal.vouchers.destroy › Outflows\VoucherController@destroy
+  GET|HEAD        portal/outflows/vouchers/{voucher}/edit ................................................................................ portal.vouchers.edit › Outflows\VoucherController@edit
+  GET|HEAD        portal/prf-print ............................................................................................................................................. portal.prf.print
+  GET|HEAD        portal/product-items ............................................................................. portal.product-items.index › Portal\Organization\ProductItemController@index
+  POST            portal/product-items ............................................................................. portal.product-items.store › Portal\Organization\ProductItemController@store
+  POST            portal/product-items/batch-delete .................................................... portal.product-items.batchDelete › Portal\Organization\ProductItemController@batchDelete
+  PUT|PATCH       portal/product-items/{product_item} ............................................................ portal.product-items.update › Portal\Organization\ProductItemController@update
+  DELETE          portal/product-items/{product_item} .......................................................... portal.product-items.destroy › Portal\Organization\ProductItemController@destroy
+  GET|HEAD        portal/product-items/{product_item}/edit ........................................................... portal.product-items.edit › Portal\Organization\ProductItemController@edit
+  POST            portal/project-contract-upload/{cipher} ................................................................................ portal.projects.upload › Core\ProjectController@upload
+  GET|HEAD        portal/projects .......................................................................................................... portal.projects.index › Core\ProjectController@index
+  POST            portal/projects .......................................................................................................... portal.projects.store › Core\ProjectController@store
+  POST            portal/projects/activate/{cipher} .................................................................................. portal.projects.activate › Core\ProjectController@activate
+  POST            portal/projects/ajaxStore ........................................................................................ portal.projects.ajaxStore › Core\ProjectController@ajaxStore
+  POST            portal/projects/ajaxUpdate ..................................................................................... portal.projects.ajaxUpdate › Core\ProjectController@ajaxUpdate
+  POST            portal/projects/batch-delete ................................................................................. portal.projects.batchDelete › Core\ProjectController@batchDelete
+  GET|HEAD        portal/projects/create ................................................................................................. portal.projects.create › Core\ProjectController@create
+  POST            portal/projects/create-default/project ..................................................... portal.projects.createDefaultProject › Core\ProjectController@createDefaultProject
+  POST            portal/projects/deactivate/{cipher} ............................................................................ portal.projects.deactivate › Core\ProjectController@deactivate
+  POST            portal/projects/quick-create ................................................................................. portal.projects.quickCreate › Core\ProjectController@quickCreate
+  POST            portal/projects/quick-update/{cipher} ........................................................................ portal.projects.quickUpdate › Core\ProjectController@quickUpdate
+  GET|HEAD        portal/projects/{project} .................................................................................................. portal.projects.show › Core\ProjectController@show
+  PUT|PATCH       portal/projects/{project} .............................................................................................. portal.projects.update › Core\ProjectController@update
+  DELETE          portal/projects/{project} ............................................................................................ portal.projects.destroy › Core\ProjectController@destroy
+  GET|HEAD        portal/projects/{project}/edit ............................................................................................. portal.projects.edit › Core\ProjectController@edit
+  GET|HEAD        portal/reports/accounts-payable-aging-reports ............................................. portal.accounts-payable-aging-reports.index › Reports\ApAgingReportController@index
+  GET|HEAD        portal/reports/accounts-payable-aging-reports/detailed-report ........... portal.accounts-payable-aging-reports.detailedReport › Reports\ApAgingReportController@detailedReport
+  POST            portal/reports/accounts-payable-aging-reports/export/detailed .......... portal.accounts-payable-aging-reports.export-detailed › Reports\ApAgingReportController@exportDetailed
+  POST            portal/reports/accounts-payable-aging-reports/export/per-vendor ..... portal.accounts-payable-aging-reports.export-per-vendor › Reports\ApAgingReportController@exportPerVendor
+  GET|HEAD        portal/reports/accounts-payable-aging-reports/generate-pdf .................... portal.accounts-payable-aging-reports.generatePdf › Reports\ApAgingReportController@generatePdf
+  GET|HEAD        portal/reports/accounts-payable-aging-reports/per-vendor .......................... portal.accounts-payable-aging-reports.perVendor › Reports\ApAgingReportController@perVendor
+  GET|HEAD        portal/reports/aging-reports ................................................................................. portal.aging-reports.index › Reports\AgingReportController@index
+  GET|HEAD        portal/reports/aging-reports/detailed-report ............................................... portal.aging-reports.detailedReport › Reports\AgingReportController@detailedReport
+  POST            portal/reports/aging-reports/export/detailed .............................................. portal.aging-reports.export-detailed › Reports\AgingReportController@exportDetailed
+  POST            portal/reports/aging-reports/export/per-customer ................................... portal.aging-reports.export-per-customer › Reports\AgingReportController@exportPerCustomer
+  GET|HEAD        portal/reports/aging-reports/generate-pdf ........................................................ portal.aging-reports.generatePdf › Reports\AgingReportController@generatePdf
+  GET|HEAD        portal/reports/aging-reports/per-customer ........................................................ portal.aging-reports.perCustomer › Reports\AgingReportController@perCustomer
+  GET|HEAD        portal/reports/aging-reports/statement ............................................................... portal.aging-reports.statement › Reports\AgingReportController@statement
+  GET|HEAD        portal/reports/arc-reports ....................................................................................... portal.arc-reports.index › Reports\ArcReportController@index
+  POST            portal/reports/arc-reports/export .............................................................................. portal.arc-reports.export › Reports\ArcReportController@export
+  GET|HEAD        portal/reports/arc-reports/generate-pdf .............................................................. portal.arc-reports.generatePdf › Reports\ArcReportController@generatePdf
+  GET|HEAD        portal/reports/cash-positions .............................................................................. portal.cash-positions.index › Reports\CashPositionController@index
+  GET|HEAD        portal/reports/cash-positions/allbanks ............................................................... portal.cash-positions.allbanks › Reports\CashPositionController@allbanks
+  GET|HEAD        portal/reports/cash-positions/perbank .................................................................. portal.cash-positions.perbank › Reports\CashPositionController@perbank
+  POST            portal/reports/cash-positions/sync ........................................................................... portal.cash-positions.sync › Reports\CashPositionController@sync
+  GET|HEAD        portal/reports/cashflow/detailed ........................................................................ portal.cashflow-detailed › Reports\CashflowSummaryController@detailed
+  POST            portal/reports/cashflow/export/cashflow-summary ............................................................. portal.cashflow.export › Reports\CashflowSummaryController@export
+  GET|HEAD        portal/reports/cashflow/generate-pdf .............................................................. portal.cashflow.generatePdf › Reports\CashflowSummaryController@generatePdf
+  GET|HEAD        portal/reports/cashflow/projects ........................................................................ portal.cashflow-projects › Reports\CashflowSummaryController@projects
+  GET|HEAD        portal/reports/cashflow/summary ............................................................................. portal.cashflow-summary › Reports\CashflowSummaryController@index
+  GET|HEAD        portal/reports/collection-summaries ................................................................. portal.collection-summaries.index › Reports\CollectionSummaryReport@index
+  GET|HEAD        portal/reports/collection-summaries/detailed .................................................. portal.collection-summaries.detailed › Reports\CollectionSummaryReport@detailed
+  POST            portal/reports/collection-summaries/export ........................................................ portal.collection-summaries.export › Reports\CollectionSummaryReport@export
+  GET|HEAD        portal/reports/collection-summaries/generate-pdf ........................................ portal.collection-summaries.generatePdf › Reports\CollectionSummaryReport@generatePdf
+  GET|HEAD        portal/reports/collection-summaries/per-customers ....................................... portal.collection-summaries.perCustomer › Reports\CollectionSummaryReport@perCustomer
+  GET|HEAD        portal/reports/cwt-summaries ............................................................................. portal.cwt-summariesindex › Reports\CwtSummaryReportController@index
+  POST            portal/reports/cwt-summaries/export .................................................................... portal.cwt-summariesexport › Reports\CwtSummaryReportController@export
+  GET|HEAD        portal/reports/cwt-summaries/generate-pdf .................................................... portal.cwt-summariesgeneratePdf › Reports\CwtSummaryReportController@generatePdf
+  GET|HEAD        portal/reports/in-house-sales-trends ........................................................... portal.in-house-sales-trends.index › Reports\InHouseSalesTrendController@index
+  POST            portal/reports/in-house-sales-trends/export .................................................. portal.in-house-sales-trends.export › Reports\InHouseSalesTrendController@export
+  GET|HEAD        portal/reports/in-house-sales-trends/generate-pdf .................................. portal.in-house-sales-trends.generatePdf › Reports\InHouseSalesTrendController@generatePdf
+  GET|HEAD        portal/reports/overpayments ................................................................................... portal.overpayments.index › Reports\OverpaymentController@index
+  GET|HEAD        portal/reports/overpayments/generate-pdf .......................................................... portal.overpayments.generatePdf › Reports\OverpaymentController@generatePdf
+  GET|HEAD        portal/reports/payment-listings .................................................................. portal.payment-listings.index › Reports\PaymentListingReportController@index
+  GET|HEAD        portal/reports/payment-listings/detailed ................................................... portal.payment-listings.detailed › Reports\PaymentListingReportController@detailed
+  POST            portal/reports/payment-listings/export ......................................................... portal.payment-listings.export › Reports\PaymentListingReportController@export
+  GET|HEAD        portal/reports/payment-listings/generate-pdf ......................................... portal.payment-listings.generatePdf › Reports\PaymentListingReportController@generatePdf
+  GET|HEAD        portal/reports/payment-listings/per-vendor ............................................... portal.payment-listings.perVendor › Reports\PaymentListingReportController@perVendor
+  GET|HEAD        portal/reports/rolling-cashflow/detailed ............................................................. portal.reports.rolling-detailed › Reports\RollingCashController@detailed
+  POST            portal/reports/rolling-cashflow/export/rolling-forecast ........................... portal.reports.rolling-forecast-export › Reports\RollingCashController@exportForecastExport
+  GET|HEAD        portal/reports/rolling-cashflow/forecast ................................................................ portal.reports.rolling-forecast › Reports\RollingCashController@index
+  GET|HEAD        portal/reports/rolling-cashflow/generate-pdf ........................................................... portal.reports.generatePdf › Reports\RollingCashController@generatePdf
+  GET|HEAD        portal/reports/rolling-cashflow/projects ............................................................. portal.reports.rolling-projects › Reports\RollingCashController@projects
+  GET|HEAD        portal/reports/sales-summaries ...................................................................... portal.sales-summaries.index › Reports\SalesSummaryReportController@index
+  POST            portal/reports/sales-summaries/export ............................................................. portal.sales-summaries.export › Reports\SalesSummaryReportController@export
+  GET|HEAD        portal/reports/sales-summaries/generate-pdf ............................................. portal.sales-summaries.generatePdf › Reports\SalesSummaryReportController@generatePdf
+  POST            portal/service-breakdowns .............................................................. portal.service-breakdowns.store › Portal\Organization\ServiceBreakdownController@store
+  PUT|PATCH       portal/service-breakdowns/{service_breakdown} ........................................ portal.service-breakdowns.update › Portal\Organization\ServiceBreakdownController@update
+  DELETE          portal/service-breakdowns/{service_breakdown} ...................................... portal.service-breakdowns.destroy › Portal\Organization\ServiceBreakdownController@destroy
+  GET|HEAD        portal/service-breakdowns/{service_breakdown}/edit ....................................... portal.service-breakdowns.edit › Portal\Organization\ServiceBreakdownController@edit
+  GET|HEAD        portal/service-items ............................................................................. portal.service-items.index › Portal\Organization\ServiceItemController@index
+  POST            portal/service-items ............................................................................. portal.service-items.store › Portal\Organization\ServiceItemController@store
+  POST            portal/service-items/batch-delete .................................................... portal.service-items.batchDelete › Portal\Organization\ServiceItemController@batchDelete
+  PUT|PATCH       portal/service-items/{service_item} ............................................................ portal.service-items.update › Portal\Organization\ServiceItemController@update
+  DELETE          portal/service-items/{service_item} .......................................................... portal.service-items.destroy › Portal\Organization\ServiceItemController@destroy
+  GET|HEAD        portal/service-items/{service_item}/edit ........................................................... portal.service-items.edit › Portal\Organization\ServiceItemController@edit
+  GET|HEAD        portal/tags-playground .................................................................................................................................. portal.tag.playground
+  POST            portal/upload-icon ....................................................................................... portal.uploadIcon › Portal\Organization\ProfileController@uploadIcon
+  POST            portal/upload-logo ....................................................................................... portal.uploadLogo › Portal\Organization\ProfileController@uploadLogo
+  GET|HEAD        portal/vendors ............................................................................................................. portal.vendors.index › Core\VendorController@index
+  POST            portal/vendors ............................................................................................................. portal.vendors.store › Core\VendorController@store
+  POST            portal/vendors/activate/{cipher} ..................................................................................... portal.vendors.activate › Core\VendorController@activate
+  POST            portal/vendors/ajaxStore ........................................................................................... portal.vendors.ajaxStore › Core\VendorController@ajaxStore
+  POST            portal/vendors/ajaxUpdate ........................................................................................ portal.vendors.ajaxUpdate › Core\VendorController@ajaxUpdate
+  POST            portal/vendors/batch-delete .................................................................................... portal.vendors.batchDelete › Core\VendorController@batchDelete
+  POST            portal/vendors/deactivate/{cipher} ............................................................................... portal.vendors.deactivate › Core\VendorController@deactivate
+  POST            portal/vendors/export .................................................................................................... portal.vendors.export › Core\VendorController@export
+  GET|HEAD        portal/vendors/fetch ....................................................................................................... portal.vendors.fetch › Core\VendorController@fetch
+  POST            portal/vendors/import .................................................................................................... portal.vendors.import › Core\VendorController@import
+  DELETE          portal/vendors/vendors/delete/{id} .............................................................................. portal.vendors.destroy-vendor › Core\VendorController@destroy
+  GET|HEAD        portal/vendors/vendors/{id} .................................................................................................. portal.vendors.show › Core\VendorController@show
+  GET|HEAD        portal/vendors/{vendor} ...................................................................................................... portal.vendors.show › Core\VendorController@show
+  PUT|PATCH       portal/vendors/{vendor} .................................................................................................. portal.vendors.update › Core\VendorController@update
+  DELETE          portal/vendors/{vendor} ................................................................................................ portal.vendors.destroy › Core\VendorController@destroy
+  GET|HEAD        portal/vendors/{vendor}/edit ................................................................................................. portal.vendors.edit › Core\VendorController@edit
+  GET|HEAD        public/media-files/{uuid}/attachment .............................................................................. public.media-files.retrieve › Core\MediaController@retrieve
+  GET|HEAD        public/media-files/{uuid}/attachment-img .................................................................... public.media-files.retrieveImg › Core\MediaController@retrieveImg
+  GET|HEAD        register ......................................................................................................... register › Laravel\Fortify › RegisteredUserController@create
+  POST            register .................................................................................................... register.store › Laravel\Fortify › RegisteredUserController@store
+  POST            resend/webhook .............................................................................................. resend.webhook › Resend\Laravel › WebhookController@handleWebhook
+  GET|HEAD        reset-cache .......................................................................................................................... cache.reset › CacheController@resetCache
+  POST            reset-password ................................................................................................ password.update › Laravel\Fortify › NewPasswordController@store
+  GET|HEAD        reset-password/{token} ........................................................................................ password.reset › Laravel\Fortify › NewPasswordController@create
+  GET|HEAD        sanctum/csrf-cookie ......................................................................................... sanctum.csrf-cookie › Laravel\Sanctum › CsrfCookieController@show
+  GET|HEAD        save-signatories/{type} .......................................................................................... signatories.store › Core\InterfaceController@saveSignatories
+  POST            telescope/telescope-api/batches .............................................................................................. Laravel\Telescope › QueueBatchesController@index
+  GET|HEAD        telescope/telescope-api/batches/{telescopeEntryId} ............................................................................ Laravel\Telescope › QueueBatchesController@show
+  POST            telescope/telescope-api/cache ....................................................................................................... Laravel\Telescope › CacheController@index
+  GET|HEAD        telescope/telescope-api/cache/{telescopeEntryId} ..................................................................................... Laravel\Telescope › CacheController@show
+  POST            telescope/telescope-api/client-requests ..................................................................................... Laravel\Telescope › ClientRequestController@index
+  GET|HEAD        telescope/telescope-api/client-requests/{telescopeEntryId} ................................................................... Laravel\Telescope › ClientRequestController@show
+  POST            telescope/telescope-api/commands ................................................................................................. Laravel\Telescope › CommandsController@index
+  GET|HEAD        telescope/telescope-api/commands/{telescopeEntryId} ............................................................................... Laravel\Telescope › CommandsController@show
+  POST            telescope/telescope-api/dumps ........................................................................................................ Laravel\Telescope › DumpController@index
+  DELETE          telescope/telescope-api/entries ................................................................................................. Laravel\Telescope › EntriesController@destroy
+  POST            telescope/telescope-api/events ..................................................................................................... Laravel\Telescope › EventsController@index
+  GET|HEAD        telescope/telescope-api/events/{telescopeEntryId} ................................................................................... Laravel\Telescope › EventsController@show
+  POST            telescope/telescope-api/exceptions .............................................................................................. Laravel\Telescope › ExceptionController@index
+  GET|HEAD        telescope/telescope-api/exceptions/{telescopeEntryId} ............................................................................ Laravel\Telescope › ExceptionController@show
+  PUT             telescope/telescope-api/exceptions/{telescopeEntryId} .......................................................................... Laravel\Telescope › ExceptionController@update
+  POST            telescope/telescope-api/gates ....................................................................................................... Laravel\Telescope › GatesController@index
+  GET|HEAD        telescope/telescope-api/gates/{telescopeEntryId} ..................................................................................... Laravel\Telescope › GatesController@show
+  POST            telescope/telescope-api/jobs ........................................................................................................ Laravel\Telescope › QueueController@index
+  GET|HEAD        telescope/telescope-api/jobs/{telescopeEntryId} ...................................................................................... Laravel\Telescope › QueueController@show
+  POST            telescope/telescope-api/logs .......................................................................................................... Laravel\Telescope › LogController@index
+  GET|HEAD        telescope/telescope-api/logs/{telescopeEntryId} ........................................................................................ Laravel\Telescope › LogController@show
+  POST            telescope/telescope-api/mail ......................................................................................................... Laravel\Telescope › MailController@index
+  GET|HEAD        telescope/telescope-api/mail/{telescopeEntryId} ....................................................................................... Laravel\Telescope › MailController@show
+  GET|HEAD        telescope/telescope-api/mail/{telescopeEntryId}/download ........................................................................... Laravel\Telescope › MailEmlController@show
+  GET|HEAD        telescope/telescope-api/mail/{telescopeEntryId}/preview ........................................................................... Laravel\Telescope › MailHtmlController@show
+  POST            telescope/telescope-api/models ..................................................................................................... Laravel\Telescope › ModelsController@index
+  GET|HEAD        telescope/telescope-api/models/{telescopeEntryId} ................................................................................... Laravel\Telescope › ModelsController@show
+  GET|HEAD        telescope/telescope-api/monitored-tags ....................................................................................... Laravel\Telescope › MonitoredTagController@index
+  POST            telescope/telescope-api/monitored-tags ....................................................................................... Laravel\Telescope › MonitoredTagController@store
+  POST            telescope/telescope-api/monitored-tags/delete .............................................................................. Laravel\Telescope › MonitoredTagController@destroy
+  POST            telescope/telescope-api/notifications ....................................................................................... Laravel\Telescope › NotificationsController@index
+  GET|HEAD        telescope/telescope-api/notifications/{telescopeEntryId} ..................................................................... Laravel\Telescope › NotificationsController@show
+  POST            telescope/telescope-api/queries ................................................................................................... Laravel\Telescope › QueriesController@index
+  GET|HEAD        telescope/telescope-api/queries/{telescopeEntryId} ................................................................................. Laravel\Telescope › QueriesController@show
+  POST            telescope/telescope-api/redis ....................................................................................................... Laravel\Telescope › RedisController@index
+  GET|HEAD        telescope/telescope-api/redis/{telescopeEntryId} ..................................................................................... Laravel\Telescope › RedisController@show
+  POST            telescope/telescope-api/requests ................................................................................................. Laravel\Telescope › RequestsController@index
+  GET|HEAD        telescope/telescope-api/requests/{telescopeEntryId} ............................................................................... Laravel\Telescope › RequestsController@show
+  POST            telescope/telescope-api/schedule ................................................................................................. Laravel\Telescope › ScheduleController@index
+  GET|HEAD        telescope/telescope-api/schedule/{telescopeEntryId} ............................................................................... Laravel\Telescope › ScheduleController@show
+  POST            telescope/telescope-api/toggle-recording ....................................................................................... Laravel\Telescope › RecordingController@toggle
+  POST            telescope/telescope-api/views ....................................................................................................... Laravel\Telescope › ViewsController@index
+  GET|HEAD        telescope/telescope-api/views/{telescopeEntryId} ..................................................................................... Laravel\Telescope › ViewsController@show
+  GET|HEAD        telescope/{view?} ........................................................................................................ telescope › Laravel\Telescope › HomeController@index
+  GET|HEAD        two-factor-challenge ...................................................................... two-factor.login › Laravel\Fortify › TwoFactorAuthenticatedSessionController@create
+  POST            two-factor-challenge ................................................................. two-factor.login.store › Laravel\Fortify › TwoFactorAuthenticatedSessionController@store
+  GET|HEAD        two-factor-recovery ................................................................................................... twofactor.recovery › Account\ProfileController@recovery
+  GET|HEAD        user/confirm-password ................................................................................. password.confirm › Laravel\Fortify › ConfirmablePasswordController@show
+  POST            user/confirm-password .......................................................................... password.confirm.store › Laravel\Fortify › ConfirmablePasswordController@store
+  GET|HEAD        user/confirmed-password-status ............................................................... password.confirmation › Laravel\Fortify › ConfirmedPasswordStatusController@show
+  POST            user/confirmed-two-factor-authentication .............................................. two-factor.confirm › Laravel\Fortify › ConfirmedTwoFactorAuthenticationController@store
+  PUT             user/password .............................................................................................. user-password.update › Laravel\Fortify › PasswordController@update
+  PUT             user/profile-information .............................................................. user-profile-information.update › Laravel\Fortify › ProfileInformationController@update
+  POST            user/two-factor-authentication .................................................................. two-factor.enable › Laravel\Fortify › TwoFactorAuthenticationController@store
+  DELETE          user/two-factor-authentication ............................................................... two-factor.disable › Laravel\Fortify › TwoFactorAuthenticationController@destroy
+  GET|HEAD        user/two-factor-qr-code ................................................................................. two-factor.qr-code › Laravel\Fortify › TwoFactorQrCodeController@show
+  GET|HEAD        user/two-factor-recovery-codes ..................................................................... two-factor.recovery-codes › Laravel\Fortify › RecoveryCodeController@index
+  POST            user/two-factor-recovery-codes ................................................................................................. Laravel\Fortify › RecoveryCodeController@store
+  GET|HEAD        user/two-factor-secret-key ........................................................................ two-factor.secret-key › Laravel\Fortify › TwoFactorSecretKeyController@show
+  GET|HEAD        vendor/get-projects/{vendorId?} ................................................................................. vendors.projects › Core\InterfaceController@getVendorProjects
+
+                                                                                                                                                                             Showing [977] routes
+

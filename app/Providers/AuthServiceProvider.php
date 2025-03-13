@@ -11,6 +11,7 @@ use App\Policies\BankTransactionPolicy;
 use App\Policies\CashFlowSummaryPolicy;
 use App\Policies\CashPositionPolicy;
 use App\Policies\CollectionSummaryReportPolicy;
+use App\Policies\CwtSummaryReportPolicy;
 use App\Policies\JobOrderPolicy;
 use App\Policies\OverpaymentPolicy;
 use App\Policies\PaymentListingReportPolicy;
@@ -52,6 +53,7 @@ class AuthServiceProvider extends ServiceProvider
         OverpaymentPolicy::class => OverpaymentPolicy::class,
         CollectionSummaryReportPolicy::class => CollectionSummaryReportPolicy::class,
         PaymentListingReportPolicy::class => PaymentListingReportPolicy::class,
+        CwtSummaryReportPolicy::class => CwtSummaryReportPolicy::class,
     ];
 
     /**
