@@ -50,8 +50,26 @@ class CustomerBreakdown extends Component
                 });
                 $query->whereNotNull('tax_code_id');
                 $query->whereBetween('inv_date', [$timeStampStart, $timeStampEnd]);
-                $query->withCount(['statusFlags as total_fully_collected' => function ($q) {
-                    $q->whereIn('name', ['Sent to client', 'Partially collected','Fully collected'])
+                $query->withCount(['statusFlags as total_fully_collected' => function ($q) use ($timeStampEnd) {
+                    $q->whereNotExists(function ($statusQuery) use ($timeStampEnd) {
+                        $statusQuery->select('id')
+                            ->from('status_flags')
+                            ->whereColumn('flaggable_id', 'invoices.id')
+                            ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice')
+                            ->where('created_at', '<=', $timeStampEnd)
+                            ->where('name', 'Tax certificate on-hand')
+                            ->where('id', function ($q) use ($timeStampEnd) {
+                                $q->selectRaw('MAX(id)')
+                                    ->from('status_flags')
+                                    ->whereColumn('flaggable_id', 'invoices.id')
+                                    ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice')
+                                    ->where('created_at', '<=', $timeStampEnd);
+                            });
+                    });
+                }]);
+                $query->withCount(['statusFlags as total_tax_cert_on_hand' => function ($q) use($timeStampEnd) {
+                    $q->where('created_at', '<=', $timeStampEnd);
+                    $q->whereIn('name', ['Tax certificate on-hand'])
                         ->where('id', function ($q) {
                             $q->selectRaw('MAX(id)')
                                 ->from('status_flags')
@@ -59,20 +77,12 @@ class CustomerBreakdown extends Component
                                 ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
                         });
                 }], 'id');
-                $query->withCount(['statusFlags as total_tax_cert_on_hand' => function ($q) {
-                    $q->where('name', 'Tax certificate on-hand')
-                        ->where('id', function ($q) {
-                            $q->selectRaw('MAX(id)')
-                                ->from('status_flags')
-                                ->whereColumn('flaggable_id', 'invoices.id')
-                                ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
-                        });
-                }], 'id');
+                $query->groupBy('code');
             }])
             ->first();
 
         $this->invoices = $customer?->invoices ?? [];
-        
+
     }
 
     public function render()

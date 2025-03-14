@@ -16,6 +16,11 @@ class StatusFlag extends Model
         'remarks',
     ];
 
+    protected $casts = [
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+    ];
+
     public function flaggable()
     {
         return $this->morphTo();

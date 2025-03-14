@@ -87,20 +87,32 @@ class CwtSummaryReportController extends Controller
             })
             ->withSum([
                 'invoices as total_tax_cert_receivable' => function ($query) use($timeStampStart,$timeStampEnd) {
-                    $query->whereNotNull('tax_code_id')
-                        ->whereDoesntHave('statusFlags', function ($statusQuery) use($timeStampStart,$timeStampEnd) {
-                            $statusQuery->whereBetween('created_at', [$timeStampStart, $timeStampEnd])
-                                ->where('name', 'Tax certificate on-hand');
-                        });
+                    $query->whereNotNull('tax_code_id');
+                    $query->whereBetween('inv_date', [$timeStampStart, $timeStampEnd]);
+                    $query->whereDoesntHave('statusFlags', function ($statusQuery) use ($timeStampEnd) {
+                        $statusQuery->where('created_at', '<=', $timeStampEnd)
+                                    ->where('name', 'Tax certificate on-hand');
+                    });
                 }
             ], 'ewt')
             ->withSum([
                 'invoices as total_tax_cert_on_hand' => function ($query) use($timeStampStart,$timeStampEnd) {
-                    $query->whereNotNull('tax_code_id')
-                        ->whereHas('statusFlags', function ($statusQuery) use($timeStampStart,$timeStampEnd) {
-                            $statusQuery->whereBetween('created_at', [$timeStampStart, $timeStampEnd])
-                                ->where('name', 'Tax certificate on-hand');
-                        });
+                    // $query->whereNotNull('tax_code_id')
+                    //     ->whereHas('statusFlags', function ($statusQuery) use($timeStampStart,$timeStampEnd) {
+                    //         $statusQuery->whereBetween('created_at', [$timeStampStart, $timeStampEnd])
+                    //             ->where('name', 'Tax certificate on-hand');
+                    //     });
+                    $query->whereBetween('inv_date', [$timeStampStart, $timeStampEnd]);
+                    $query->whereHas('statusFlags', function ($q) use ($timeStampStart, $timeStampEnd) {
+                        $q->where('created_at', '<=', $timeStampEnd);
+                        $q->whereIn('name', ['Tax certificate on-hand'])
+                            ->where('id', function ($q) {
+                                $q->selectRaw('MAX(id)')
+                                    ->from('status_flags')
+                                    ->whereColumn('flaggable_id', 'invoices.id')
+                                    ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                            });
+                    });
                 }
             ], 'ewt');
         
