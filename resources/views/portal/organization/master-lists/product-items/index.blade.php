@@ -137,7 +137,7 @@
                 <div class="d-flex py-1 align-items-center">
                   <div class="flex-fill">
                     <div class="form-label">Quantity</div>
-                    <input type="text" id="product-duration" name="duration" placeholder="enter duration.." class="form-control" />
+                    <input type="text" id="product-duration" name="duration" placeholder="enter quantity.." class="form-control" />
                   </div>
                 </div>
               </div>

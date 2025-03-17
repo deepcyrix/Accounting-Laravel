@@ -117,7 +117,7 @@ legend {
                   </div>
                   <div class="col-6">
                     <div class="pe-2">
-                      <label class="form-label">Contact</label>
+                      <label class="form-label">Contact Number</label>
                       <input type="text" class="regexInput form-control" maxlength="12" minlength="7" name="contact_num" placeholder="Enter Contact Number" id="contact_num">
                       <div class="valid-feedback">
                         Looks good!

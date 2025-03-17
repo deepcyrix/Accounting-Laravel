@@ -111,7 +111,7 @@
             {{ accting_format($item->total_amt) }}
           </td>
           <td>
-            {{ $item->project?->name }}
+            {{ $item->project?->name ?? "-" }}
           </td>
           <td>{{ date('M j, Y h:i A', strtotime($item->created_at)) }}</td>
           <td>

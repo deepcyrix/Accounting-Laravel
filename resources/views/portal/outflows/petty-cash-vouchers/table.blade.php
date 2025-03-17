@@ -56,7 +56,7 @@
             {{ $item->payor }}
           </td>
           <td>
-            {{ ucwords($item->payee?->entry) }}
+            {{ $item->payee?->entry ? ucwords($item->payee?->entry) : "-" }}
           </td>
           <td>
             @if($item->payment_request_id)

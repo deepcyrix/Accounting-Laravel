@@ -31,7 +31,7 @@
             @endif
           </td>
           <td>
-            {{ $item->project?->name }}
+            {{ $item->project?->name ?? "-" }}
           </td>
           <td>
             @switch($item->status)

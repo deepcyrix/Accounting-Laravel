@@ -53,7 +53,7 @@
             @endswitch
           </td>
           <td>
-            {{ ucwords($item->customer?->entry) ?? '-' }}
+            {{ $item->customer?->entry ? ucwords($item->customer?->entry) : '-' }}
           </td>
           <td style="max-width: 50px;" class="text-end">
             {{ $item->moneyable?->iso_code ?? 'PHP' }}

@@ -53,7 +53,7 @@
                 <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
-          <td>{{ ucwords($item->customer?->entry) ?? '-' }}</td>
+          <td>{{ $item->customer?->entry ? ucwords($item->customer?->entry) : '-' }}</td>
           <td style="max-width: 50px;" class="text-end">{{ $item->moneyable?->iso_code ?? 'PHP' }}</td>
           <td style="max-width: 300px;" class="text-end">{{ accting_format($item->total) }}</td>
           <td style="max-width: 300px;" class="text-end">{{ accting_format($item->balance) }}</td>
