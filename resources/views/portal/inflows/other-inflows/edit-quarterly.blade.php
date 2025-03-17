@@ -56,7 +56,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2" style="border: none;">Project/Client Name:</td>
                         <td class="col-8 p-2" id="ca_project_required" style="border: none;">
-                          @include('_partials.forms.fields.projects-dropdown')
+                          @include('_partials.forms.fields.projects-dropdown', ['note' => "Please select a customer before choosing a project."])
                         </td>
                       </tr>
                       <tr>

@@ -49,7 +49,7 @@
                             <td class="col-3 trlabel no-bb ps-2" style="border:none">Project:</td>
                             <td class="col-9 p-1 no-bb" style="border:none">
                               <div class="position-relative">
-                                  @include('_partials.forms.fields.projects-dropdown')
+                                @include('_partials.forms.fields.projects-dropdown', ['note' => "Please select a customer before choosing a project."])
                                 <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                                   <div class="spinner-border" role="status"></div>
                                 </div>

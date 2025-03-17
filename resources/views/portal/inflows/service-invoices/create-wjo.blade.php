@@ -99,7 +99,7 @@
                       <span class="fw-normal">Project:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      @include('_partials.forms.fields.projects-dropdown')
+                      @include('_partials.forms.fields.projects-dropdown', ['note' => "Please select a customer before choosing a project."])
                     </dd>
                   </dl>
                 </div>

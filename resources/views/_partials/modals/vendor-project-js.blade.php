@@ -99,6 +99,7 @@
       //   editLink.toggle(true);
       // }
       displayVendorResponse(response);
+      projElmt.removeAttr('disabled');
     });
   }
 
@@ -177,6 +178,7 @@
       type: 'GET',
       success: function(response) {
         displayVendorResponse(response);
+        projElmt.removeAttr('disabled');
       },
       error: function(error) {
         console.error(error);

@@ -116,6 +116,7 @@
         }
         displayCustomerResponse(response);
         getProjects(customer_id);
+        projElmt.removeAttr('disabled');
       }
     });
   }
@@ -207,6 +208,7 @@
         calculateDueDate(termDays, 'inv_date_field', 'due_date_field');
         displayCustomerResponse(response);
         getProjects(customer_id);
+        projElmt.removeAttr('disabled');
       },
       error: function(error) {
         console.error(error);
