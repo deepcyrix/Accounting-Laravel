@@ -78,7 +78,7 @@
                       </h3>                      
                       <div id="collapse-{{ kebize($module->name) }}" class="accordion-collapse collapse" data-bs-parent="#accordion-example">
                         @php
-                          $safePermissions = getSafePermissions($module);
+                          $safePermissions = $module->verbs->pluck('name')->toArray();
                           $permissionChunks = array_chunk($safePermissions, 3);
                         @endphp
                         <div class="accordion-body pt-0">
@@ -125,7 +125,7 @@
                       </h3>                      
                       <div id="collapse-{{ kebize($module->name) }}" class="accordion-collapse collapse" data-bs-parent="#accordion-example">
                         @php
-                          $safePermissions = getSafePermissions($module);
+                          $safePermissions = $module->verbs->pluck('name')->toArray();
                           $permissionChunks = array_chunk($safePermissions, 3);
                         @endphp
                         <div class="accordion-body pt-0">
