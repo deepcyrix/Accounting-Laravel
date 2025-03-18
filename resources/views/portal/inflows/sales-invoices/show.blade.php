@@ -142,12 +142,13 @@
             'invoice' => $invoice,
             'organization' => $organization
           ])
-
-        @include('_partials.displays.collection-log', [
-          'histories' => $invoice->histories->sortBy('date'),
-          'entity' => $invoice,
-          'module' => 'sales-invoices'
-        ])
+        @if($invoice->hasFormFile())
+          @include('_partials.displays.collection-log', [
+            'histories' => $invoice->histories->sortBy('date'),
+            'entity' => $invoice,
+            'module' => 'sales-invoices'
+          ])
+        @endif
 
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Sales Invoice'])
       </div>

@@ -434,10 +434,10 @@
                         {{-- Updated By --}}
                       </td>
                       <td class="text-end text-nowrap">
-                        <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" class="me-1 text-decoration-none cursor-pointer edit-record" data-id="{{ encrypt($history->id) }}"
+                        {{-- <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" class="me-1 text-decoration-none cursor-pointer edit-record" data-id="{{ encrypt($history->id) }}"
                           data-ptd="{{ $ptd }}">
                           <i class="ti ti-edit"></i>
-                        </a>
+                        </a> --}}
                         <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#collection-delete" 
                           data-url="{{ route(userSide().'.collection-histories.destroy', encrypt($history->id)) }}"><i class="ti ti-trash"></i>
                         </a>                    
@@ -456,7 +456,9 @@
           </div>
         </div>
         <div class="modal-footer border-top">
-          <button type="button" class="btn btn-primary px-4 mt-3 store-record" data-bs-toggle="modal" data-bs-target="#history-add"><i class="ti ti-plus icon"></i> Add Collection Entry</button>
+          @if ($invoice->balance > 0)
+            <button type="button" class="btn btn-primary px-4 mt-3 store-record" data-bs-toggle="modal" data-bs-target="#history-add"><i class="ti ti-plus icon"></i> Add Collection Entry</button>
+          @endif
           <button type="button" class="btn mt-3 px-4" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
@@ -636,6 +638,7 @@
   });
 </script>
 @auth
+<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
 <script>
   $(document).on('click', '.edit-record', function () {
     var id = $(this).data('id');
@@ -650,7 +653,8 @@
     $('.collection-files').show();
 
     $.get(route('portal.collection-histories.edit', id), function (data) {
-      $('input[name="date"]').val(data.history.date).trigger('change');
+      let formattedDate = moment(data.history.date).format('YYYY-MM-DD');
+      $('input[name="date"]').val(formattedDate).trigger('change');
       $('.maskedInput').val(data.history.amount).trigger('input');
       $('select[name="type"]').val(data.history.type).trigger('change');
       $('input[name="reference"]').val(data.history.reference);

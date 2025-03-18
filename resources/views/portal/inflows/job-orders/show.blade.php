@@ -98,7 +98,7 @@
                 <div class="col-12">
                   <div class="fs-3">Related Service Invoice No.:</div>
                   <div class="fs-3"><a id="related-inv-link" href="{{ route(userside(). '.service-invoices.show', encrypt($order->invoice->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $order->invoice->code }}</a><br>
-                    < {{ $order->invoice?->customer?->entry ?? '-' }} >: {{ monefy($order->invoice?->balance, getDocSymbol($order->invoice)) }}
+                    < {{ $order->invoice?->customer?->entry ?? '-' }} >: {{ monefy($order->invoice?->total, getDocSymbol($order->invoice)) }}
                   </div>
                 </div>
               </div>
