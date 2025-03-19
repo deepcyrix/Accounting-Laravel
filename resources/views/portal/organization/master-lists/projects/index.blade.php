@@ -99,6 +99,10 @@
             </div>
           </div>
 
+          <div id="masterlist-stats" class="row mb-1">
+            @widget('masterlist.project')
+          </div>
+
           {{-- Filter Feature commented out START--}}
           <!-- <div id="masterlist-stats" class="row mb-1">
             <div class="col-sm-6 col-lg-2 mb-2">

@@ -31,10 +31,29 @@ class ProjectController extends Controller
 
         //$customerIds = $organization->customers->pluck('id');
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
 
         $collectionProjects = Project::organizationWide()
             ->sortable()
             ->search($search)
+            ->when($status, function($query, $status){
+                if ($status == 'actives') {
+                    $query->where('is_active', true);
+                } 
+                else if ($status == 'deactivated') {
+                    $query->where('is_active', true);
+                }
+                else if ($status == 'missing_files') {
+                    $query->where('is_active', true);
+                    $query->where(function($query){
+                        $query->where('amount', '>', 0);
+                        $query->whereDoesntHave('files');
+                    });
+                }
+                else {
+                    $query->where('is_active', true);
+                }
+            })
             ->get()
             ->sortByDesc(function($project) {
                 // Ensures the data ending with 00000 is first
