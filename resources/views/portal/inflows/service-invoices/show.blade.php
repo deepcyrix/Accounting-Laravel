@@ -40,9 +40,6 @@
     </div>
       <div class="row">
         <div class="col-md-6 col-lg-12">
-          @php
-            $ptd_new = $invoice->histories->sum('pivot.amount');
-          @endphp
           @switch($invoice->currentStatus()->name)
             @case('Draft')
               @include('_particles.inflows-cta.service-draft', [
@@ -57,7 +54,7 @@
                     <form action="{{ route('portal.collection-histories.store', $cipher) }}" method="POST">
                       @csrf
                       <div class="d-grid gap-2">
-                        <a href="#history-add" data-ptd="{{ $ptd_new }}" class="btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#history-add">
+                        <a href="#history-add" data-ptd="{{ $invoice->total_paid }}" class="btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#history-add">
                             <i class="ti ti-file-plus icon"></i>
                           Add Collection History
                         </a>
@@ -78,7 +75,7 @@
                   <form action="{{ route('portal.collection-histories.store', $cipher) }}" method="POST">
                     @csrf
                     <div class="d-grid gap-2">
-                      <a href="#history-add" data-ptd="{{ $ptd_new }}" class="btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#history-add">
+                      <a href="#history-add" data-ptd="{{ $invoice->total_paid }}" class="btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#history-add">
                           <i class="ti ti-file-plus icon"></i>
                         Add Collection History
                       </a>
@@ -131,7 +128,8 @@
           @include('_partials.displays.collection-log', [
             'histories' => $invoice->histories->sortBy('date'),
             'entity' => $invoice,
-            'module' => 'service-invoices'
+            'module' => 'service-invoices',
+            'total_paid' => $invoice->total_paid
           ])
           @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Service Invoice'])
         </div>

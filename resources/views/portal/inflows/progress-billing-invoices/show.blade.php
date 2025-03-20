@@ -40,9 +40,6 @@
   </div>
       <div class="row">
         <div class="col-md-6 col-lg-12">
-          @php
-            $ptd_new = $invoice->histories->sum('pivot.amount');
-          @endphp
           @switch($invoice->currentStatus()->name)
             @case('Draft')
               @include('_particles.inflows-cta.progress-billing-draft', [
@@ -59,7 +56,7 @@
                       <div class="d-grid gap-2">
                         <a data-bs-toggle="modal" data-bs-target="#history-add"
                           href="#" class="btn btn-primary store-record"
-                          data-ptd="{{ $ptd_new }}">
+                          data-ptd="{{ $invoice->total_paid }}">
                             <i class="ti ti-file-plus icon"></i>
                           Add Collection History
                         </a>
@@ -82,7 +79,7 @@
                     <div class="d-grid gap-2">
                       <a data-bs-toggle="modal" data-bs-target="#history-add"
                         href="#" class="btn btn-primary store-record"
-                        data-ptd="{{ $ptd_new }}">
+                        data-ptd="{{ $invoice->total_paid }}">
                           <i class="ti ti-file-plus icon"></i>
                         Add Collection History
                       </a>
@@ -150,7 +147,8 @@
           @include('_partials.displays.collection-log', [
             'histories' => $invoice->histories->sortBy('date'),
             'entity' => $invoice,
-            'module' => 'progress-billing-invoices'
+            'module' => 'progress-billing-invoices',
+            'total_paid' => $invoice->total_paid
           ])
           @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Progress Billing Invoice'])
         </div>
