@@ -20,7 +20,7 @@
             <div class="h-100">
               <div class="d-flex flex-column justify-content-start">
                 <div class="d-flex flex-column">
-                  <a href="#" class="heading ">{{ $entity }} {{ $activity->event }}</a>
+                  <a href="#" class="heading ">{{ $entity }}</a>
                   <div class="text-alternate">{{ date('M j, Y h:i A', strtotime($activity->created_at)) }}</div>
                   <div class="text-muted mt-1">
                     {{ $activity->created_at?->diffForHumans() }}
@@ -54,7 +54,7 @@
             <div class="h-100">
               <div class="d-flex flex-column justify-content-start">
                 <div class="d-flex flex-column">
-                  <a href="#" class="heading pt-0">{{ $entity }} {{ $activity->event }}</a>
+                  <a href="#" class="heading pt-0">{{ $entity }}</a>
                   <div class="text-alternate">{{ date('M j, Y h:i A', strtotime($activity->created_at)) }}</div>
                   <div class="text-muted mt-1">
                     {{ $activity->created_at?->diffForHumans() }}
@@ -90,7 +90,7 @@
             <div class="h-100">
               <div class="d-flex flex-column justify-content-start">
                 <div class="d-flex flex-column">
-                  <a href="#" class="heading">{{ $entity }} {{ $activity->event }}</a>
+                  <a href="#" class="heading">{{ $entity }}</a>
                   <div class="text-alternate">{{ date('M j, Y h:i A', strtotime($activity->created_at)) }}</div>
                   <div class="text-muted mt-1">
                     {{ $activity->created_at?->diffForHumans() }}

@@ -73,7 +73,7 @@ Route::group([
         });
     Route::resource('job-orders', JobOrderController::class);
 
-    Route::resource('collection-histories', CollectionHistoryController::class)->only(['store', 'update', 'edit', 'destroy']);
+    Route::resource('collection-histories', CollectionHistoryController::class)->only(['store', 'destroy']);
 
     Route::controller(SalesInvoiceController::class)
         ->prefix('sales-invoices')

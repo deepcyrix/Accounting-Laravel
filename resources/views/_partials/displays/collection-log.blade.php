@@ -61,7 +61,6 @@
     @endif
     @foreach($histories as $history)
       @php
-        $ptd = $invoice->histories->where('id','!=',$history->id)->sum('pivot.amount');
         $historyDate = \Carbon\Carbon::parse($history->date);
         $dueDate = \Carbon\Carbon::parse($invoice->due_date);
       @endphp
@@ -81,8 +80,9 @@
             <div class="h-100">
               <div class="d-flex flex-column justify-content-start">
                 <div class="d-flex flex-column">
-                  <a @auth data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}" @endauth class="heading edit-record text-decoration-none" id="collection-edit"
-                  data-ptd="{{ $ptd }}">
+                  {{-- <a @auth data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}" @endauth class="heading edit-record text-decoration-none" id="collection-edit"
+                  data-ptd="{{ $ptd }}"> --}}
+                  <a class="heading edit-record text-decoration-none" id="collection-edit">
                     <div class="badge bg-primary-lt mb-1" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Mode of Payment">{{ $history->type ? parseCollectibleType($history->type) : ''}} </div><br />
                     <div class="d-flex justify-content-between">
                       <div data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Reference No.">{{ $history->reference }}</div>
@@ -90,7 +90,7 @@
                   </a>
                   <div class="text-alternate mb-1">
                     <span data-bs-toggle="tooltip" data-bs-placement="left" title="" data-bs-original-title="Payment Date">
-                      {{ date('M j, Y h:i A', strtotime($history->date)) }}
+                      {{ date('M j, Y', strtotime($history->date)) }}
                     </span>
                     @if ($historyDate->lt($dueDate))
                       <!-- Early Payment -->
@@ -136,7 +136,7 @@
                       @endif
                     @endif
 
-                    <p><small>Recorded on {{ date('M j, Y h:i A', strtotime($history->created_at)) }} by {{ $history->creator->full_name ?? "System Account" }}</small></p>
+                    <p><small>Recorded on {{ date('M j, Y', strtotime($history->created_at)) }} by {{ $history->creator->full_name ?? "System Account" }}</small></p>
                     @if ($history->credit != 0)
                       <p class="text-muted">
                         <b>Amount Applied:</b>
@@ -169,15 +169,16 @@
               <div class="d-flex flex-column justify-content-start">
                 <div class="d-flex flex-column">
                   <div class="d-inline-flex">
-                    <a @auth data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}" @endauth class="heading edit-record text-decoration-none" id="collection-edit"
-                    data-ptd="{{ $ptd }}">
+                    {{-- <a @auth data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}" @endauth class="heading edit-record text-decoration-none" id="collection-edit"
+                    data-ptd="{{ $ptd }}"> --}}
+                    <a class="heading edit-record text-decoration-none" id="collection-edit">
                     <div class="badge bg-primary-lt mb-1" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Mode of Payment">{{ $history->type ? parseCollectibleType($history->type) : ''}} </div> <br>
                       <div data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Reference No.">{{ $history->reference }} </div>
                     </a>
                   </div>
                   <div class="text-alternate mb-1">
                     <span data-bs-toggle="tooltip" data-bs-placement="left" title="" data-bs-original-title="Payment Date">
-                      {{ date('M j, Y h:i A', strtotime($history->date)) }}
+                      {{ date('M j, Y', strtotime($history->date)) }}
                     </span>
                     @if ($historyDate->lt($dueDate))
                       <!-- Early Payment -->
@@ -222,7 +223,7 @@
                         </a>
                       @endif
                     @endif
-                    <p><small>Recorded on {{ date('M j, Y h:i A', strtotime($history->created_at)) }} by {{ $history->creator->full_name ?? "System Account" }}</small></p>
+                    <p><small>Recorded on {{ date('M j, Y', strtotime($history->created_at)) }} by {{ $history->creator->full_name ?? "System Account" }}</small></p>
                     @if ($history->credit != 0)
                       <p class="text-muted">
                         <b>Amount Applied:</b>
@@ -257,15 +258,16 @@
               <div class="d-flex flex-column justify-content-start">
                 <div class="d-flex flex-column">
                   <div class="d-inline-flex">
-                    <a @auth data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}" @endauth class="heading edit-record text-decoration-none" id="collection-edit"
-                    data-ptd="{{ $ptd }}">
+                    {{-- <a @auth data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}" @endauth class="heading edit-record text-decoration-none" id="collection-edit"
+                    data-ptd="{{ $ptd }}"> --}}
+                    <a class="heading edit-record text-decoration-none" id="collection-edit">
                       <div class="badge bg-primary-lt mb-1" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Mode of Payment">{{ $history->type ? parseCollectibleType($history->type) : ''}} </div> <br>
                       <div data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Reference No.">{{ $history->reference }}</div>
                     </a>
                   </div>
                   <div class="text-alternate mb-1">
                     <span data-bs-toggle="tooltip" data-bs-placement="left" title="" data-bs-original-title="Payment Date">
-                      {{ date('M j, Y h:i A', strtotime($history->date)) }} 
+                      {{ date('M j, Y', strtotime($history->date)) }} 
                     </span>
                     @if ($historyDate->lt($dueDate))
                       <!-- Early Payment -->
@@ -310,7 +312,7 @@
                         </a>
                       @endif
                     @endif
-                    <p><small>Recorded on {{ date('M j, Y h:i A', strtotime($history->created_at)) }} by {{ $history->creator->full_name ?? "System Account" }}</small></p>
+                    <p><small>Recorded on {{ date('M j, Y', strtotime($history->created_at)) }} by {{ $history->creator->full_name ?? "System Account" }}</small></p>
                     @if ($history->credit != 0)
                       <p class="text-muted">
                         <b>Amount Applied:</b>
@@ -373,14 +375,13 @@
                     <th class="dtheader text-wrap-lg">Other Notes</th>
                     <th class="dtheader">Recorded Date</th>
                     <th class="dtheader">Recorded By</th>
-                    <th class="dtheader">Last Updated By</th>
+                    {{-- <th class="dtheader">Last Updated By</th> --}}
                     <th class="dtheader text-end">Actions</th>
                   </tr>
                 </thead>
                 <tbody class="bg-white">
                   @forelse($histories as $history)
                     @php
-                      $ptd = $invoice->histories->where('id','!=',$history->id)->sum('pivot.amount');
                       $forhistoryDate = \Carbon\Carbon::parse($history->date);
                     @endphp
                     <tr>
@@ -423,7 +424,7 @@
                       <td class="text-wrap text-wrap-lg">{{ $history->other_notes }}</td>
                       <td>{{ date('M d, Y h:i A', strtotime($history->created_at)) }}</td>
                       <td>{{ $history->creator->full_name ?? 'System Account' }}</td>
-                      <td> 
+                      {{-- <td> 
                         @php
                           $activity = \Spatie\Activitylog\Models\Activity::where('subject_type', get_class($history))
                               ->where('subject_id', $history->id)
@@ -431,16 +432,19 @@
                           $updated_by = $activity ? $activity->causer : null;
                         @endphp
                         {{ $updated_by->full_name ?? '' }}
-                        {{-- Updated By --}}
-                      </td>
+                        Updated By
+                      </td> --}}
                       <td class="text-end text-nowrap">
                         {{-- <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" class="me-1 text-decoration-none cursor-pointer edit-record" data-id="{{ encrypt($history->id) }}"
                           data-ptd="{{ $ptd }}">
                           <i class="ti ti-edit"></i>
                         </a> --}}
-                        <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#collection-delete" 
-                          data-url="{{ route(userSide().'.collection-histories.destroy', encrypt($history->id)) }}"><i class="ti ti-trash"></i>
-                        </a>                    
+                        <span data-bs-toggle="tooltip" data-bs-placement="left" title="" data-bs-original-title="Delete & Redo">
+                          <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#collection-delete" 
+                          data-url="{{ route(userSide().'.collection-histories.destroy', encrypt($history->id)) }}">
+                            <i class="ti ti-trash"></i>
+                          </a>   
+                        </span>             
                       </td>
                     </tr>
                     @empty
@@ -457,7 +461,10 @@
         </div>
         <div class="modal-footer border-top">
           @if ($invoice->balance > 0)
-            <button type="button" class="btn btn-primary px-4 mt-3 store-record" data-bs-toggle="modal" data-bs-target="#history-add"><i class="ti ti-plus icon"></i> Add Collection Entry</button>
+            <button type="button" class="btn btn-primary px-4 mt-3 store-record" data-bs-toggle="modal" data-bs-target="#history-add"
+            data-ptd="{{ $total_paid }}">
+              <i class="ti ti-plus icon"></i> Add Collection Entry
+            </button>
           @endif
           <button type="button" class="btn mt-3 px-4" data-bs-dismiss="modal">Close</button>
         </div>
@@ -638,43 +645,7 @@
   });
 </script>
 @auth
-<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
-<script>
-  $(document).on('click', '.edit-record', function () {
-    var id = $(this).data('id');
-    var url = route('portal.collection-histories.update',id);
-    var offcanvas = $('#offcanvas-form');
-
-    $('#form-title').text('Edit Collection History');
-
-    offcanvas.attr('action', url);
-    offcanvas.find('input[id=ptd]').val($(this).data('ptd'));
-    offcanvas.find('input[name=_method]').val('PATCH');
-    $('.collection-files').show();
-
-    $.get(route('portal.collection-histories.edit', id), function (data) {
-      let formattedDate = moment(data.history.date).format('YYYY-MM-DD');
-      $('input[name="date"]').val(formattedDate).trigger('change');
-      $('.maskedInput').val(data.history.amount).trigger('input');
-      $('select[name="type"]').val(data.history.type).trigger('change');
-      $('input[name="reference"]').val(data.history.reference);
-      $('textarea[name="remarks"]').val(data.history.remarks);
-      $('textarea[name="other_notes"]').val(data.history.other_notes);
-
-      //Attachment
-      $('.actual-collection-file').html('');
-      var userSide = "{{ userSide() }}";
-      $.each(data.attachment, function(index, attachment){
-        $('.actual-collection-file').append(`
-          <div class="d-flex mb-1">
-            <a href="`+ route(userSide + '.media-files.retrieve', {uuid: attachment.uuid}) +`" target="_blank"><i class="ti ti-file me-1"></i> `+ attachment.name +`</a>
-            <a class="text-decoration-none text-red cursor-pointer ms-3" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="`+ route(userSide +'.media-files.destroy', {media_file: attachment.id}) +`"><i class="ti ti-trash"></i></a>
-          </div>
-        `);
-      })
-    });
-  });
-</script>  
+<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>  
 @endauth
 
 
@@ -717,7 +688,7 @@
       }
       if (maskedNumberValue !== '') {
         var inputValue = maskedNumberValue.replace(/[^\d.]/g, '');
-        var formattedValue = formatNumber(amount);
+        var formattedValue = formatNumber(amount.toFixed(2));
         var formattedCredit = formatNumber(credit.toFixed(2))
 
         $("#amount-inp-dis").text(formattedValue)

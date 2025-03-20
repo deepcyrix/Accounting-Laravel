@@ -362,7 +362,10 @@ class BaseInvoiceController extends Controller
     {
         $organization = $this->getOrganization();
         $decipher = decrypt($cipher);
-        $invoice = $this->moduleClass::where('code', $decipher)->with('histories')->firstOrFail();
+        $invoice = $this->moduleClass::where('code', $decipher)
+            ->with('histories')
+            ->withSum('histories as total_paid', 'collection_history_invoice.amount')
+            ->firstOrFail();
         $project = $invoice->project;
         $for_unbilled = 0;
         $contractTerm = null;
