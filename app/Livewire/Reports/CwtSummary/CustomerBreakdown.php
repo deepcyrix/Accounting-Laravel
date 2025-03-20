@@ -4,6 +4,7 @@ namespace App\Livewire\Reports\CwtSummary;
 
 use App\Models\Customer;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\On; 
 use Livewire\Component;
 
@@ -36,6 +37,7 @@ class CustomerBreakdown extends Component
         $timeStampStart = Carbon::parse($this->startDate ?? '-6 days')->startOfDay();
         $timeStampEnd = Carbon::parse($this->endDate ?? 'now')->endOfDay();
 
+        DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
         $customer = Customer::where('id', $this->customer_id)
             ->with(['invoices' => function ($query) use ($timeStampStart, $timeStampEnd) {
                 $query->organizationWide();
@@ -80,6 +82,7 @@ class CustomerBreakdown extends Component
                 $query->groupBy('code');
             }])
             ->first();
+        DB::statement("SET sql_mode=(SELECT CONCAT(@@sql_mode, ',ONLY_FULL_GROUP_BY'));");
 
         $this->invoices = $customer?->invoices ?? [];
 

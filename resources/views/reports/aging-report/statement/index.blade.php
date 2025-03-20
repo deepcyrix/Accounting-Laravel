@@ -260,12 +260,6 @@
       @endif
     </div>
     <div class="col-md-12 col-lg-3">
-      <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
-        @include('_partials.error-alert')
-        @include('_partials.warning-alert')
-        @include('_partials.danger-alert')
-        @include('_partials.info-alert')
-      </div>
       @if (isset($person))
         @include('_particles.print-doc')
       @endif

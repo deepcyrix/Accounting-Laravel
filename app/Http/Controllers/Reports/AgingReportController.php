@@ -18,6 +18,7 @@ use Illuminate\Http\Request;
 use Spatie\Browsershot\Browsershot;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 use function App\Helpers\paginate;
 
@@ -437,7 +438,7 @@ class AgingReportController extends Controller
     public function perCustomer(Request $request)
     {
         $this->authorize('view-any', AgingReportPolicy::class);
-        
+
         $data = $this->preparePerCustomerData($request);
 
         // if ($request->ajax()) {
@@ -510,7 +511,7 @@ class AgingReportController extends Controller
                             $query->whereBetween('inv_date', [$startdate->startOfDay(), $enddate->endOfDay()]);
                         },
                     ])
-                    ->first();
+                    ->firstOrFail();
                 $request->session()->put('customer', $person->id);
 
                 $taxCred = $person->invoices->sum('ewt');
@@ -524,8 +525,9 @@ class AgingReportController extends Controller
                         return $invoice->histories->pluck('pivot.amount');
                     })->sum();
             } else {
-                return redirect()->back()
-                    ->withDanger('No customer selected..');
+                throw ValidationException::withMessages([
+                    'customer' => ['No customer selected.'], // The key should match your form field
+                ]);
             }
 
             //check if SOA identifier exists
@@ -563,7 +565,7 @@ class AgingReportController extends Controller
     public function statement(Request $request)
     {
         $this->authorize('view-any', AgingReportPolicy::class);
-        
+
         $data = $this->prepareStatementData($request, false);
 
         return view('reports.aging-report.statement.index', $data);
