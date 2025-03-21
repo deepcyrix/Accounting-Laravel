@@ -77,7 +77,7 @@ class JobOrderPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete job-orders');
+        return $user->hasPermissionTo('delete job-orders');
     }
 
     /**

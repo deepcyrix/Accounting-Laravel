@@ -77,7 +77,7 @@ class ProgressBillingInvoicePolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete progress-billing-invoices');
+        return $user->hasPermissionTo('delete progress-billing-invoices');
     }
 
     /**

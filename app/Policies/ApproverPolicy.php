@@ -77,6 +77,6 @@ class ApproverPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete approvers');
+        return $user->hasPermissionTo('delete approvers');
     }
 }

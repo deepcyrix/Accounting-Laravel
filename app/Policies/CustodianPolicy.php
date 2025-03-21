@@ -41,7 +41,7 @@ class CustodianPolicy
 
     public function deleteAny(User $user): bool
     {
-        return $user->hasPermissionTo('batch-delete custodians');
+        return $user->hasPermissionTo('delete custodians');
     }
 
     public function forceDeleteAny(User $user): bool

@@ -25,7 +25,7 @@
         New
       </a>
       @endcan
-      @canany(['batch-delete vouchers','export vouchers'])
+      @canany(['delete vouchers','export vouchers'])
         @include('_partials.drop-actions', [
           'financial_export' => '#modal-financial-export',
           'recon_export' => '#modal-recon-export',

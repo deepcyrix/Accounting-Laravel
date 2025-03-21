@@ -77,7 +77,7 @@ class PettyCashVoucherPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete petty-cash-vouchers');
+        return $user->hasPermissionTo('delete petty-cash-vouchers');
     }
 
     public function restore(User $user, PettyCashVoucher $model)

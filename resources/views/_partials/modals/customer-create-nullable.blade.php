@@ -146,7 +146,7 @@ legend {
                   <div class="row mb-3">
                     <div class="col-12">
                       <div class="ps-2">
-                        <select class="form-select address-input" name="term_id" id="term-select">
+                        <select class="form-select" name="term_id" id="term-select">
                           <option>--Select Payment term--</option>
                           @foreach($terms as $term)
                           <option value={{ $term->id }}>{{ $term->name }} : {{ $term->number_in_days }} days</option>

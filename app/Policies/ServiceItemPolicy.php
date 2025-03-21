@@ -62,7 +62,7 @@ class ServiceItemPolicy
 
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete service-items');
+        return $user->hasPermissionTo('delete service-items');
     }
 
     /**

@@ -26,7 +26,7 @@
         New
       </a>
       @endcan
-      @canany(['batch-delete acknowledgment-receipts','export acknowledgment-receipts'])
+      @canany(['delete acknowledgment-receipts','export acknowledgment-receipts'])
       @include('_partials.drop-actions', [
         'xlxs' => '#entity-export',
       ])

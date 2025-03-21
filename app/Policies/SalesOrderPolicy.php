@@ -77,7 +77,7 @@ class SalesOrderPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete sales-orders');
+        return $user->hasPermissionTo('delete sales-orders');
     }
 
     /**

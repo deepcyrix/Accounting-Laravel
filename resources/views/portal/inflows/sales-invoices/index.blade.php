@@ -29,7 +29,7 @@
         New
       </a>
       @endcan
-      @canany(['batch-delete sales-invoices','export sales-invoices'])
+      @canany(['delete sales-invoices','export sales-invoices'])
       @include('_partials.drop-actions', [
         // 'xlxs' => '#entity-export',
         'financial_export' => '#modal-financial-export',

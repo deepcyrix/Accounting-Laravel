@@ -77,7 +77,7 @@ class VoucherPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete vouchers');
+        return $user->hasPermissionTo('delete vouchers');
     }
 
     public function restore(User $user, Voucher $model)

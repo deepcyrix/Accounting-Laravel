@@ -282,7 +282,7 @@
                   </div>
                 </div>
                 @endcan
-                @canany(['export fund-transactions', 'batch-delete fund-transactions'])
+                @canany(['export fund-transactions', 'delete fund-transactions'])
                 <div class="dropdown mx-1">
                   <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
                     <i class="ti ti-command me-1"></i> Bulk Actions

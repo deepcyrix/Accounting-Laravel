@@ -41,7 +41,7 @@ class RollingCashPolicy
 
     public function deleteAny(User $user): bool
     {
-        return $user->hasPermissionTo('batch-delete rolling-cash-forecasts');
+        return $user->hasPermissionTo('delete rolling-cash-forecasts');
     }
 
     public function forceDeleteAny(User $user): bool

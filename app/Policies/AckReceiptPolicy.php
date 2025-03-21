@@ -77,7 +77,7 @@ class AckReceiptPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete acknowledgment-receipts');
+        return $user->hasPermissionTo('delete acknowledgment-receipts');
     }
 
     /**

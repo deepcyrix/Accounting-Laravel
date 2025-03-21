@@ -24,10 +24,10 @@
           New
         </a>
       @endcan
-      @canAny(['batch-delete bank-accounts', 'export bank-accounts'])
+      @canAny(['delete bank-accounts', 'export bank-accounts'])
         @include('_partials.drop-actions', ['xlxs' => '#entity-export'])
       @endcan
-      <a id="archive-btn" href="{{ route(userSide().'.bank-accounts.archives') }}" 
+      <a id="archive-btn" href="{{ route(userSide().'.bank-accounts.archives') }}"
       class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-placement="left" title="Go to Archived List">
         <i class="ti ti-archive icon mx-0"></i>
       </a>

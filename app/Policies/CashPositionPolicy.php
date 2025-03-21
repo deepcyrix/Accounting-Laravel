@@ -41,7 +41,7 @@ class CashPositionPolicy
 
     public function deleteAny(User $user): bool
     {
-        return $user->hasPermissionTo('batch-delete cash-positions');
+        return $user->hasPermissionTo('delete cash-positions');
     }
 
     public function forceDeleteAny(User $user): bool

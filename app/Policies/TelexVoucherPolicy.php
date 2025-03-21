@@ -77,7 +77,7 @@ class TelexVoucherPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete telex-vouchers');
+        return $user->hasPermissionTo('delete telex-vouchers');
     }
 
     public function restore(User $user, TelexVoucher $model)

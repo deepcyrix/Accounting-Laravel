@@ -26,7 +26,7 @@
         New
       </a>
       @endcan
-      @canany(['batch-delete payment-requests','export payment-requests'])
+      @canany(['delete payment-requests','export payment-requests'])
       @include('_partials.drop-actions', [
         // 'xlxs' => '#entity-export',
         'financial_export' => '#modal-financial-export',

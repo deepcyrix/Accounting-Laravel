@@ -77,7 +77,7 @@ class OtherInflowPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete other-inflows');
+        return $user->hasPermissionTo('delete other-inflows');
     }
 
     /**

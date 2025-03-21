@@ -36,7 +36,7 @@
       @can('create cash-advances')
       @include('_particles.ca-multi-new', ['side' => 'portal'])
       @endcan
-      @canany(['batch-delete cash-advances','export cash-advances'])
+      @canany(['delete cash-advances','export cash-advances'])
       @include('_partials.drop-actions', ['xlxs' => '#entity-export'])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>

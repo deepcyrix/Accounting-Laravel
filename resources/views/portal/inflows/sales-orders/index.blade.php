@@ -25,7 +25,7 @@
         New
       </a>
       @endcan
-      @canany(['batch-delete sales-orders','export sales-orders'])
+      @canany(['delete sales-orders','export sales-orders'])
       @include('_partials.drop-actions', ['xlxs' => '#entity-export', 'import' => route(userside(). '.sales-orders.import')])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>

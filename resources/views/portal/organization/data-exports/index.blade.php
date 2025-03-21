@@ -19,7 +19,7 @@
 <div class="col-auto ms-auto">
   <div class="btn-list">
     @include('_partials.forms.search')
-    @canany(['batch-delete sales-orders','export sales-orders'])
+    @canany(['delete sales-orders','export sales-orders'])
     @include('_partials.drop-actions', ['xlxs' => route('portal.reports.sales-xlsx'), 'import' => route('portal.sales-orders.import')])
     @endcanany
     <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>

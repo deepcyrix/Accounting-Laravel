@@ -68,7 +68,7 @@
                     New
                   </a>
                 @endcan
-                @canany(['export product-items', 'batch-delete product-items'])
+                @canany(['export product-items', 'delete product-items'])
                   @include('_partials.drop-actions', [
                     // 'xlxs' => route('portal.master-lists.customers-xlsx')
                   ])

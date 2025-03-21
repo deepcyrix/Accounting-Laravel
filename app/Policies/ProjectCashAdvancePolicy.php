@@ -77,7 +77,7 @@ class ProjectCashAdvancePolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete project-cash-advances');
+        return $user->hasPermissionTo('delete project-cash-advances');
     }
 
     public function restore(User $user, ProjectCashAdvance $model)
