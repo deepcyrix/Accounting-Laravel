@@ -244,7 +244,7 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('portal.projects.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Project'])
-<div class="modal modal-right fade" id="project-create-modal" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal modal-right fade" id="project-create-modal" tabindex="-1" role="dialog" aria-hidden="true" data-bs-backdrop="static">
   <div class="modal-dialog" role="document">
     <div class="modal-content">
       <div class="modal-header">
