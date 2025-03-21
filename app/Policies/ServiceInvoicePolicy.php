@@ -77,7 +77,7 @@ class ServiceInvoicePolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete service-invoices');
+        return $user->hasPermissionTo('delete service-invoices');
     }
 
     /**

@@ -62,7 +62,7 @@ class VendorPolicy
 
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete vendors');
+        return $user->hasPermissionTo('delete vendors');
     }
 
     /**

@@ -46,7 +46,7 @@ class BankTransactionPolicy
 
     public function deleteAny(User $user): bool
     {
-        return $user->hasPermissionTo('batch-delete bank-transactions');
+        return $user->hasPermissionTo('delete bank-transactions');
     }
 
     public function forceDeleteAny(User $user): bool

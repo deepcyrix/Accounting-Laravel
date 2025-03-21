@@ -25,7 +25,7 @@
         New
       </a>
       @endcan
-      @canany(['batch-delete telex-vouchers','export telex-vouchers'])
+      @canany(['delete telex-vouchers','export telex-vouchers'])
         @include('_partials.drop-actions', [
           'financial_export' => '#modal-financial-export',
           'recon_export' => '#modal-recon-export',

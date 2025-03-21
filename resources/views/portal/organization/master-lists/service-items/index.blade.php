@@ -68,7 +68,7 @@
                     New
                   </a>
                 @endcan
-                @canany(['export service-items', 'batch-delete service-items'])
+                @canany(['export service-items', 'delete service-items'])
                   @include('_partials.drop-actions', [
                     // 'xlxs' => route('portal.master-lists.customers-xlsx')
                   ])
@@ -93,7 +93,7 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.repeater-delete') 
+@include('_partials.modals.repeater-delete')
 @include('_partials.modals.batch-delete', ['url' => route('portal.service-items.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Service Item'])
 <div class="modal modal-right large fade" id="modal-edit-service" tabindex="-1" role="dialog" aria-hidden="true">
@@ -491,7 +491,7 @@
     var mod_id = $(this).data('id');
     var modal = $('#service-form');
     var url = route('portal.service-items.update', mod_id);
-    
+
     $('#form-title').text("Edit Service Item");
     modal.attr('action', url);
     modal.find('input[name=_method]').val('PATCH');

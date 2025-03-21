@@ -81,7 +81,7 @@
                     New
                   </a>
                 @endcan
-                @canany(['batch-delete projects', 'export projects'])
+                @canany(['delete projects', 'export projects'])
                   @include('_partials.drop-actions', [])
                 @endcanany
                 {{-- Filter Feature buttons commented out START--}}
@@ -168,7 +168,7 @@
                       <option value="11">Tags</option>
                     </select>
                   </div>
-                  
+
                   <div class="col-2">
                     <select class="dynamic-filter condition-select tblr-input-round" name="filter-condition">
                       <option value="has value">has value{{--  (Dropdown values) --}}</option>
@@ -222,7 +222,7 @@
                   <div class="dynamic-input-group col-auto d-none" data-condition="is not empty"></div>
                   <div class="row mt-2 mb-1">
                     <div class="col-auto"><button class="btn btn-primary" type="submit">Apply Filter</button></div>
-                  </div> 
+                  </div>
                 </div>
               </form>
             </div>
@@ -405,7 +405,7 @@
     width: '100%',
     placeholder: "Select Field"
   });
-</script>{{-- 
+</script>{{--
 <script>
   $(".dynamic-filter-tags").select2({
     dropdownAutoWidth: true,
@@ -529,15 +529,15 @@
 {{-- <script type="text/javascript">
   $(document).ready(function() {
   $('#show-filter-btn').on('click', function() {
-    $('#masterlist-filter').removeClass('d-none'); 
-    $(this).addClass('d-none'); 
-    $('#hide-filter-btn').removeClass('d-none'); 
+    $('#masterlist-filter').removeClass('d-none');
+    $(this).addClass('d-none');
+    $('#hide-filter-btn').removeClass('d-none');
   });
 
   $('#hide-filter-btn').on('click', function() {
-    $('#masterlist-filter').addClass('d-none'); 
-    $(this).addClass('d-none'); 
-    $('#show-filter-btn').removeClass('d-none'); 
+    $('#masterlist-filter').addClass('d-none');
+    $(this).addClass('d-none');
+    $('#show-filter-btn').removeClass('d-none');
   });
 });
 </script>
@@ -547,10 +547,10 @@ $(document).ready(function() {
   $('.condition-select').on('change', function() {
     var selectedCondition = $(this).val();  // Get the selected condition value
     console.log('Selected condition:', selectedCondition); // For debugging
-    
+
     // Hide all input groups
     $('.dynamic-input-group').addClass('d-none');
-    
+
     // Show the relevant input group
     $('.dynamic-input-group[data-condition="' + selectedCondition + '"]').removeClass('d-none');
   });

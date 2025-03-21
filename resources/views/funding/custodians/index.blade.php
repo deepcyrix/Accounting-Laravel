@@ -25,7 +25,7 @@
         New
       </a>
       @endcan
-      @canany(['batch-delete custodians', 'import custodians'])
+      @canany(['delete custodians', 'import custodians'])
       @include('_partials.drop-actions')
       @endcanany
     </div>

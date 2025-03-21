@@ -77,7 +77,7 @@ class CashVoucherPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete cash-vouchers');
+        return $user->hasPermissionTo('delete cash-vouchers');
     }
 
     public function restore(User $user, CashVoucher $model)

@@ -27,7 +27,7 @@
       </a> --}}
       @include('_particles.ba-multi-new', ['side' => 'portal'])
       @endcan
-      @canany(['batch-delete budget-allocations','export budget-allocations'])
+      @canany(['delete budget-allocations','export budget-allocations'])
         @include('_partials.drop-actions', [
           'financial_export' => '#modal-financial-export',
           'recon_export' => '#modal-recon-export',

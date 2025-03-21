@@ -46,7 +46,7 @@ class BankAccountPolicy
 
     public function deleteAny(User $user): bool
     {
-        return $user->hasPermissionTo('batch-delete bank-accounts');
+        return $user->hasPermissionTo('delete bank-accounts');
     }
 
     public function forceDeleteAny(User $user): bool

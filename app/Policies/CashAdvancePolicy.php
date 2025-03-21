@@ -77,7 +77,7 @@ class CashAdvancePolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete cash-advances');
+        return $user->hasPermissionTo('delete cash-advances');
     }
 
     public function restore(User $user, CashAdvance $model)
@@ -109,7 +109,7 @@ class CashAdvancePolicy
     {
         return $user->hasPermissionTo('batch-permanent-delete cash-advances');
     }
-    
+
     public function approve(User $user)
     {
         return $user->hasPermissionTo('approver cash-advances');

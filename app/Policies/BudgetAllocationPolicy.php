@@ -77,7 +77,7 @@ class BudgetAllocationPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete budget-allocations');
+        return $user->hasPermissionTo('delete budget-allocations');
     }
 
     public function restore(User $user, BudgetAllocation $model)

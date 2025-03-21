@@ -66,7 +66,7 @@
                     New
                   </a>
                 @endcan
-                @canany(['export approvers', 'batch-delete approvers'])
+                @canany(['export approvers', 'delete approvers'])
                   @include('_partials.drop-actions', [
                     // 'xlxs' => route('portal.master-lists.customers-xlsx')
                   ])

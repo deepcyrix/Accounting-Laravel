@@ -29,7 +29,7 @@
         New
       </a>
       @endcan
-      @canany(['batch-delete fund-accounts', 'export fund-accounts'])
+      @canany(['delete fund-accounts', 'export fund-accounts'])
       @include('_partials.drop-actions')
       @endcan
     </div>

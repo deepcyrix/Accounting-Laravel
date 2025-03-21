@@ -62,7 +62,7 @@ class ProductItemPolicy
 
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete product-items');
+        return $user->hasPermissionTo('delete product-items');
     }
 
     /**

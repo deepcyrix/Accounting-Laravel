@@ -23,7 +23,7 @@
       @can('create project-cash-advances')
       @include('_particles.pca-multi-new', ['side' => 'portal'])
       @endcan
-      @canany(['batch-delete project-cash-advances','export project-cash-advances'])
+      @canany(['delete project-cash-advances','export project-cash-advances'])
       @include('_partials.drop-actions', ['xlxs' => '#entity-export'])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>

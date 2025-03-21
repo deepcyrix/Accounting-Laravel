@@ -77,7 +77,7 @@ class PaymentRequestPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete payment-requests');
+        return $user->hasPermissionTo('delete payment-requests');
     }
 
     /**

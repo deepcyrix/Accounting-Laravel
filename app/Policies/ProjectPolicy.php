@@ -62,7 +62,7 @@ class ProjectPolicy
 
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete projects');
+        return $user->hasPermissionTo('delete projects');
     }
 
     /**

@@ -69,7 +69,7 @@
                     Import
                   </a>
                 @endcan
-                @canany(['batch-delete customers','export customers'])
+                @canany(['delete customers','export customers'])
                   @include('_partials.drop-actions', [
                     'xlxs' => '#entity-export'
                   ])

@@ -23,7 +23,7 @@
       @can('create other-inflows')
       @include('_particles.oi-multi-new', ['side' => 'portal'])
       @endcan
-      @canany(['batch-delete other-inflows','export other-inflows'])
+      @canany(['delete other-inflows','export other-inflows'])
       @include('_partials.drop-actions', [
         // 'xlxs' => '#entity-export'
         'financial_export' => '#modal-financial-export',

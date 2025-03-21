@@ -41,7 +41,7 @@ class FundTransactionPolicy
 
     public function deleteAny(User $user): bool
     {
-        return $user->hasPermissionTo('batch-delete fund-transactions');
+        return $user->hasPermissionTo('delete fund-transactions');
     }
 
     public function forceDeleteAny(User $user): bool
