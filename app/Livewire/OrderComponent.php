@@ -122,7 +122,9 @@ class OrderComponent extends Component
     public function fetchDescription($id, $index)
     {
         $this->itemArray[$index]['breakdowns'] = [];
+        // $decipher = $id;
         $product = ProductItem::findOrFail($id);
+        // $product = ProductItem::where('code', $decipher)->first();
         $this->itemArray[$index] = array_merge($this->itemArray[$index], [
             'item' => $product->name,
             'description' => $product->description,
@@ -168,7 +170,7 @@ class OrderComponent extends Component
 
     public function render()
     {
-        $options = ProductItem::organizationWide()->pluck('name', 'id');
+        $options = ProductItem::organizationWide()->select(['name','code', 'id'])->get();
         $this->dispatch('initselect');
 
         return view('livewire.order-component', compact('options'));

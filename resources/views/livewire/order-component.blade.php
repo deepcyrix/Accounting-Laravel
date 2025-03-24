@@ -37,8 +37,9 @@
                         data-index="{{ $itemIndex }}">
                           <option value="" selected disabled>Select Item</option>
                           @foreach ($options as $id => $text)
-                            <option value="{{ $id }}" {{ $id == $item['item_id'] ? 'selected' : '' }}>
-                              {{ $text }}
+                            <option value="{{ $text->id }}" {{ $text->id == $item['item_id'] ? 'selected' : '' }}
+                              data-code="{{ $text->code }}">
+                              {{ $text->name }}
                             </option>
                           @endforeach
                         </select>
@@ -212,9 +213,41 @@
 @push('scripts')
 <script>
   $(document).ready(function() {
+    const optionFormat = (item) => {
+      if (!item.id) {
+          return item.text;
+      }
+      var code = $(item.element).data('code');
+
+      var template = `
+        <div class="d-flex align-items-center">
+          <div class="d-flex flex-column">
+            <span class="fs-4 fw-bold lh-1">${item.text}</span>
+            <span class="badge badge-pill bg-primary text-capitalize fs-6 mt-1">${code}</span>
+          </div>
+        </div>
+      `;
+      return $(template);
+    }
+
+    function customMatcher(params, data) {
+        if ($.trim(params.term) === '') {
+            return data;
+        }
+
+        if (data.text.toLowerCase().includes(params.term.toLowerCase()) ||
+            $(data.element).data('code').toLowerCase().includes(params.term.toLowerCase())) {
+            return data;
+        }
+
+        return null;
+    }
+
     $('.productselect').select2({
       // dropdownAutoWidth: true,
-      // width: '100%',
+      // templateSelection: optionFormat,
+      // templateResult: optionFormat,
+      // matcher: customMatcher 
     });
     @can('list product-items')
       $(document).on('change', '.productselect', function(){
@@ -244,7 +277,8 @@
       setTimeout(function() {
         $('.productselect').select2({
           dropdownAutoWidth: true,
-          width: '100%',
+          templateSelection: optionFormat,
+          templateResult: optionFormat,
         });
           Livewire.on('fetch_input', function (index) {
             var inputElement = $('#unit_cost_display' + index);
