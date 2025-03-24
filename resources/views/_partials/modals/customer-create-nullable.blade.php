@@ -192,8 +192,8 @@ legend {
 
 <script>
   $(document).ready(function() {
-    $("#create-customer-form").one('submit', function(event) {
-      // event.preventDefault();
+    $("#create-customer-form").on('submit', function(event) {
+      event.preventDefault();
 
       let firstName = $('#first_name').val();
       let middleName = $('#middle_name').val();
@@ -211,18 +211,18 @@ legend {
           customer_id: customer_id,
         })).done(function (data) {
           if(data?.duplicate == false) {
+            $("#create-customer-form").off('submit').submit();
             // $('#create-customer-form').submit();
           } else {
+            $("#form-submit-btn").prop("disabled", true);
             if(confirm('Duplicate data found, do you want to continue?')) {
-              $('#create-customer-form').submit();
+              $("#create-customer-form").off('submit').submit();
+            }
+            else {
+              $("#form-submit-btn").prop("disabled", false);
             }
           }
         })
-
-      $("#form-submit-btn").prop("disabled", true);
-      setTimeout(function() {
-        $("#form-submit-btn").prop("disabled", false);
-      }, 5000); // 5 seconds delay (5000 milliseconds)
     });
   });
 </script>
