@@ -34,6 +34,7 @@ class VendorController extends MasterlistController
         $vendors = Vendor::organizationWide()
             ->sortable()
             // ->whereNull('project_id')
+            ->orderBy('id','desc')
             ->search($search)
             ->paginate(50);
 

@@ -153,8 +153,8 @@ legend {
 @push('scripts')
 <script>
   $(document).ready(function() {
-    $("#create-vendor-form").one('submit', function(event) {
-      // event.preventDefault();
+    $("#create-vendor-form").on('submit', function(event) {
+      event.preventDefault();
 
       let firstName = $('#first_name').val();
       let middleName = $('#middle_name').val();
@@ -172,18 +172,17 @@ legend {
           vendor_id: vendor_id,
         })).done(function (data) {
           if(data?.duplicate == false) {
-            // $('#create-vendor-form').submit();
+            $("#create-vendor-form").off('submit').submit();
           } else {
+            $("#form-submit-btn").prop("disabled", true);
             if(confirm('Duplicate data found, do you want to continue?')) {
-              $('#create-vendor-form').submit();
+              $("#create-vendor-form").off('submit').submit();
+            }
+            else {
+              $("#form-submit-btn").prop("disabled", false);
             }
           }
         })
-
-      $("#form-submit-btn").prop("disabled", true);
-      setTimeout(function() {
-        $("#form-submit-btn").prop("disabled", false);
-      }, 5000); // 5 seconds delay (5000 milliseconds)
     });
   });
 </script>
