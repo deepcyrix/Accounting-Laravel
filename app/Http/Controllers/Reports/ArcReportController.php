@@ -154,7 +154,7 @@ class ArcReportController extends Controller
             ->onConnection('redis')
             ->onQueue('export');
 
-        return redirect()->route('portal.arc-reports.index')
+        return redirect()->route('portal.arc-reports.index',array_merge(request()->all()))
             ->withInfo('Your Export has begun and will processed in background.');
     }
 

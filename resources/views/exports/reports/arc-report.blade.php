@@ -72,7 +72,7 @@
         {{ floatval($project?->invoices?->sum('total')) - ($totalCollected + $cwt) }}
       </td>
       <td>
-        {{ $project->amount - $project?->invoices?->sum('total') }}
+        {{ max(0, $project->amount - $project?->invoices?->sum('total')) }}
       </td>
       <td>
         {{ $project->arc ? date('M j, Y', strtotime($project->arc?->expected_date)) : '' }}
@@ -139,11 +139,18 @@
       </td>
       <td>
         <div>
-          {{ $totalUnbilled }}
+          {{ max(0,$totalUnbilled) }}
         </div>
       </td>
       <td></td>
       <td></td>
+    </tr>
+    <tr>
+      <td><span>As of Date:</span></td>
+      <td>
+        {{-- {{ date_format($reportDate, 'M d Y') }} --}}
+        {{ Carbon\Carbon::parse($reportDate)->format('M d Y') }}
+      </td>
     </tr>
   </tfoot>
 </table>

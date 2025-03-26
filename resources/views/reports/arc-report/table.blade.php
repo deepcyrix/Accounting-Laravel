@@ -204,7 +204,7 @@
           </td>
           <!-- Unbilled Amount Per Contract -->
           <td class="text-end">
-            {{ numReport($project->amount - $project?->invoices?->sum('total')) }}
+            {{ numReport(max(0, $project->amount - $project?->invoices?->sum('total'))) }}
           </td>
           <!-- Expected Date of Collection -->
           <td>
@@ -300,7 +300,7 @@
           <!-- Unbilled Invoice Per Contract -->
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ monefy($totalUnbilled, $symbol) }}
+              {{ monefy(max(0,$totalUnbilled), $symbol) }}
             </div>
           </td>
           <td></td>

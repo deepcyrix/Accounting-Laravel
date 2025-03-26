@@ -38,7 +38,8 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
                 'customer',
                 'arc',
             ])
-            ->whereHas('invoices', function ($query) {
+            ->whereHas('invoices', function ($query) use($reportDate) {
+                $query->where('inv_date', '<=', $reportDate);
                 $query->where('category', 'progress-billing');
             })
             // ->search($search)
