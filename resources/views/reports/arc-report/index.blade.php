@@ -103,7 +103,7 @@
       </div>
     </div>
   </div>
-  @include('_partials.modals.export', ['url' => route(userside(). '.arc-reports.export')])
+  @include('_partials.modals.export', ['url' => route(userside(). '.arc-reports.export',array_merge(request()->all()))])
 @endsection
 
 @section('vendor-scripts')
