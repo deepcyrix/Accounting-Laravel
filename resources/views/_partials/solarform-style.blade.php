@@ -75,9 +75,4 @@
   .card-body + .card-body{
     border: none;
   }
-  @media print {
-    .pagebreak {
-      page-break-before: always;
-    } /* page-break-after works, as well */
-  }
 </style>

@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Mail\InvoiceEmail;
+use App\Models\Inflows\Invoice;
 use Illuminate\Bus\Batchable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -49,6 +50,23 @@ class SendToClient implements ShouldQueue
      */
     public function handle(): void
     {
+        $invoice = Invoice::with('invoiceItems.itemBreakdowns')
+            ->whereCode($this->invoice->code)
+            ->with('histories')
+            ->withSum('histories as total_paid', 'collection_history_invoice.amount')
+            ->withSum(['debitNotes as total_decrease' => function($query){
+                $query->where('amount_type', 'decrease');
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
+            ->withSum(['debitNotes as total_increase' => function($query){
+                $query->where('amount_type', 'increase');
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
+            ->first();
         if ($this->batch()->cancelled()) {
             return;
         }
@@ -62,7 +80,7 @@ class SendToClient implements ShouldQueue
             ->cc($this->cc_receiver)
             ->bcc($this->bcc_receiver)
             ->send((new InvoiceEmail(
-                $this->invoice,
+                $invoice,
                 $this->organization,
                 $this->template,
                 $this->subject

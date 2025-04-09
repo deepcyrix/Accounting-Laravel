@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\DefaultSignatory;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\CollectionHistory;
+use App\Models\Inflows\DebitNote;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\ProductItem;
@@ -94,6 +95,7 @@ class ObserverServiceProvider extends ServiceProvider
     {
         // Not General for CRUD
         $modelsCustom = [
+            //Outflows
             PaymentRequest::class,
             CashAdvance::class,
             ProjectCashAdvance::class,
@@ -102,7 +104,10 @@ class ObserverServiceProvider extends ServiceProvider
             PettyCashVoucher::class,
             TelexVoucher::class,
             Voucher::class,
-            BudgetAllocation::class
+            BudgetAllocation::class,
+
+            //Inflows
+            DebitNote::class,
             // ...... more models here
         ];
 

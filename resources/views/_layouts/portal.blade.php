@@ -71,6 +71,56 @@
       .text-hover:hover{
         color: #D53839;
       }
+      @media print {
+        #company-header .flex-column,
+        #company-header .flex-md-row {
+          flex-direction: row !important;
+        }
+        
+        #company-header .text-center,
+        #company-header .text-lg-start {
+          text-align: left !important;
+        }
+        
+        /* Ensure all company sections keep their desktop widths */
+        #company-identity, #company-info, #company-address {
+          width: 33.33% !important;
+        }
+        #form-printable [class*="col-sm-"],
+        #form-printable [class*="col-md-"] {
+          width: auto !important;
+        }
+        
+        /* Use the large screen column sizes instead */
+        #form-printable .col-lg-9 { width: 75% !important; }
+        #form-printable .col-lg-3 { width: 25% !important; }
+        
+        /* If no large screen class exists, use medium screen sizes as fallback */
+        #form-printable .col-md-2:not([class*="col-lg"]) { width: 16.666% !important; }
+        #form-printable .col-md-3:not([class*="col-lg"]) { width: 25% !important; }
+        #form-printable .col-md-6:not([class*="col-lg"]) { width: 50% !important; }
+        #form-printable .col-md-9:not([class*="col-lg"]) { width: 75% !important; }
+        
+        /* Reset all responsive text alignments */
+        #form-printable [class*="text-sm-"],
+        #form-printable [class*="text-md-"] {
+          text-align: inherit !important;
+        }
+        
+        /* Apply large screen text alignments */
+        #form-printable .text-lg-end { text-align: right !important; }
+        #form-printable .text-lg-start { text-align: left !important; }
+        #form-printable .text-lg-center { text-align: center !important; }
+        
+        /* Ensure rows display as flex */
+        #form-printable .row { 
+          display: flex !important; 
+          flex-direction: row !important;
+        }
+        .pagebreak {
+          page-break-before: always;
+        } /* page-break-after works, as well */
+      }
     </style>
 
   </head>

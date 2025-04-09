@@ -141,6 +141,12 @@
                         <td>Paid to Date:</td>
                       <td>{{ monefy($invoice->ptd ?? 0, getDocSymbol($invoice)) }}</td>
                     </tr>
+                    @if ($invoice->debitNotes->count() > 0)
+                      <tr>
+                        <td>Debit</td>
+                        <td>{{ monefy($invoice->total_debit ?? 0, getDocSymbol($invoice)) }}</td>
+                      </tr>
+                    @endif
                     <tr>
                       <td>Balance:</td>
                       <td>{{ monefy($invoice->balance ?? 0, getDocSymbol($invoice)) }}</td>

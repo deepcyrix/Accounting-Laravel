@@ -491,8 +491,12 @@
             <input type="hidden" name="inv_type" value="{{ $module }}">
             @if($invoice->tax_code_id)
               <input type="hidden" id="balance" value="{{ $invoice->total_lewt ?? 0 }}">
+              <input type="hidden" id="increase_balance" value="{{ $invoice->total_increase ?? 0 }}">
+              <input type="hidden" id="decrease_balance" value="{{ $invoice->total_decrease ?? 0 }}">
             @else
               <input type="hidden" id="balance" value="{{ $invoice->total ?? 0 }}">
+              <input type="hidden" id="increase_balance" value="{{ $invoice->total_increase ?? 0 }}">
+              <input type="hidden" id="decrease_balance" value="{{ $invoice->total_decrease ?? 0 }}">
             @endif
             <input type="hidden" id="ptd" value="0.00">
             <div class="mb-3">
@@ -507,8 +511,8 @@
             </div>
             <div class="mb-3">
               <label class="form-label required">Amount Paid</label>
-              <input class="maskedInput form-control" id="amount-entered" data-hidden-input="collectionAmt" placeholder="0.00" min="0" />
-              <input type="hidden" id="collectionAmt" name="amount" required />
+              <input class="maskedInput form-control" name="amount" id="amount-entered" data-hidden-input="collectionAmt" placeholder="0.00" min="0" />
+              {{-- <input type="hidden" id="collectionAmt" name="amount" required /> --}}
               @include('_partials.validation', [
                 'invalid' => 'enter amount'
               ])
@@ -568,10 +572,10 @@
               <span id="credit-inp-dis"></span>
             </div>
           </div>
-          <button class="btn ms-auto" data-bs-dismiss="modal" aria-label="Close">
+          <button type="button" class="btn ms-auto" data-bs-dismiss="modal" aria-label="Close">
             Cancel
           </button>
-          <button id="form-submit-btn" class="btn btn-primary me-auto" type="submit">
+          <button type="submit" id="form-submit-btn" class="btn btn-primary me-auto" type="submit">
             Save
           </button>
         </div>
@@ -674,16 +678,17 @@
       var maskedNumberValue = $(this).val();
 
       
-      var balanceLeft = parseFloat($('#balance').val());
+      var balanceLeft = parseFloat($('#balance').val()) + parseFloat($('#increase_balance').val());
       var ptd = parseFloat($('#ptd').val());
-      var overall = enteredValue + ptd;
+      var decrease_balance = parseFloat($('#decrease_balance').val());
+      var overall = enteredValue + ptd + decrease_balance;
 
       var amount = enteredValue;
       var credit = 0; // Initialize credit to zero
 
       // Check if enteredValue exceeds balanceLeft
       if (overall > balanceLeft) {
-          amount = balanceLeft - ptd;
+          amount = balanceLeft - ptd - decrease_balance;
           credit = overall - balanceLeft; // Calculate credit if the entered value exceeds the balance
       }
       if (maskedNumberValue !== '') {

@@ -133,6 +133,11 @@
             'model' => $invoice
           ])
 
+          <!-- !! This is the debit note feature component !! !-->
+          @include('_partials.components.debit-note-button', [
+            'module' => $invoice
+          ])
+
           @can('print progress-billing-invoices')
             @include('_particles.print-doc', ['routePrefix' => 'progress-billing-invoices', 'cipher' => $cipher])
 

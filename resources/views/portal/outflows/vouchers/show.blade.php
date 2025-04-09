@@ -3,6 +3,7 @@
 @section('title', 'Disbursement Voucher Details')
 
 @section('vendor-styles')
+  @include('_partials.solarform-style')
 @endsection
 
 @section('page-styles')

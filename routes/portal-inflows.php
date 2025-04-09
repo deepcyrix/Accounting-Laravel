@@ -5,6 +5,7 @@ use App\Http\Controllers\Inflows\ArcController;
 use App\Http\Controllers\Inflows\BaseInvoiceController;
 use App\Http\Controllers\Inflows\BaseOrderController;
 use App\Http\Controllers\Inflows\CollectionHistoryController;
+use App\Http\Controllers\Inflows\DebitNoteController;
 use App\Http\Controllers\Inflows\JobOrderController;
 use App\Http\Controllers\Inflows\OtherInflowController;
 use App\Http\Controllers\Inflows\OverpaymentController;
@@ -269,4 +270,23 @@ Route::group([
             // Route::get('/{cipher}/edit', 'edit')->name('edit');
         });
     Route::resource('other-inflows', OtherInflowController::class)->except(['edit', 'create']);
+
+    Route::controller(DebitNoteController::class)
+        ->prefix('debit-notes')
+        ->name('debit-notes.')
+        ->group(function(){
+            // Create & Edit
+            Route::get('/create/{invoice}', 'create')->name('create');
+            Route::post('/store/{invoice}', 'store')->name('store');
+            Route::get('/{invoice}/{debit_note}', 'show')->name('show');
+            Route::get('/edit/{invoice}/{debit_note}', 'edit')->name('edit');
+            Route::patch('/update/{invoice}/{debit_note}', 'update')->name('update');
+            
+            //Delete
+            Route::delete('/destroy/{invoice}/{debit_note}', 'destroy')->name('destroy');
+
+            //Approve
+            Route::post('/save-for-approval/{invoice}/{debit_note}', 'forApproval')->name('for-approval');
+            Route::post('/approve/{invoice}/{debit_note}', 'approve')->name('approve');
+        });
 });

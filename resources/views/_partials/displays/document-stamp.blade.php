@@ -39,7 +39,7 @@
   </style>
 @endpush
 
-<section id="doc-stamp" class="mt-5 px-5">     
+<section id="doc-stamp" class="mt-5 ms-3">     
   <div class="mt-5">
     <div class="row d-flex justify-content-between">
       @if($entity->approvers)

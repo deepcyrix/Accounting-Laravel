@@ -365,6 +365,18 @@ class BaseInvoiceController extends Controller
         $invoice = $this->moduleClass::where('code', $decipher)
             ->with('histories')
             ->withSum('histories as total_paid', 'collection_history_invoice.amount')
+            ->withSum(['debitNotes as total_decrease' => function($query){
+                $query->where('amount_type', 'decrease');
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
+            ->withSum(['debitNotes as total_increase' => function($query){
+                $query->where('amount_type', 'increase');
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
             ->firstOrFail();
         $project = $invoice->project;
         $for_unbilled = 0;
@@ -1015,6 +1027,20 @@ class BaseInvoiceController extends Controller
         } else {
             $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
                 ->whereCode(decrypt($cipher))
+                ->with('histories')
+                ->withSum('histories as total_paid', 'collection_history_invoice.amount')
+                ->withSum(['debitNotes as total_decrease' => function($query){
+                    $query->where('amount_type', 'decrease');
+                    $query->whereHas('latestStatus', function ($query_status) {
+                        $query_status->where('name', 'Approve');
+                    });
+                }], 'debit_notes.total_amount')
+                ->withSum(['debitNotes as total_increase' => function($query){
+                    $query->where('amount_type', 'increase');
+                    $query->whereHas('latestStatus', function ($query_status) {
+                        $query_status->where('name', 'Approve');
+                    });
+                }], 'debit_notes.total_amount')
                 ->first();
             $organization = $this->getOrganization();
 
@@ -1044,8 +1070,22 @@ class BaseInvoiceController extends Controller
             );
         } else {
             $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
-            ->whereCode(decrypt($cipher))
-            ->first();
+                ->whereCode(decrypt($cipher))
+                ->with('histories')
+                ->withSum('histories as total_paid', 'collection_history_invoice.amount')
+                ->withSum(['debitNotes as total_decrease' => function($query){
+                    $query->where('amount_type', 'decrease');
+                    $query->whereHas('latestStatus', function ($query_status) {
+                        $query_status->where('name', 'Approve');
+                    });
+                }], 'debit_notes.total_amount')
+                ->withSum(['debitNotes as total_increase' => function($query){
+                    $query->where('amount_type', 'increase');
+                    $query->whereHas('latestStatus', function ($query_status) {
+                        $query_status->where('name', 'Approve');
+                    });
+                }], 'debit_notes.total_amount')
+                ->first();
             $organization = $this->getOrganization();
 
             return view(
@@ -1081,6 +1121,20 @@ class BaseInvoiceController extends Controller
         try{
             $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
                 ->whereCode(decrypt($cipher))
+                ->with('histories')
+                ->withSum('histories as total_paid', 'collection_history_invoice.amount')
+                ->withSum(['debitNotes as total_decrease' => function($query){
+                    $query->where('amount_type', 'decrease');
+                    $query->whereHas('latestStatus', function ($query_status) {
+                        $query_status->where('name', 'Approve');
+                    });
+                }], 'debit_notes.total_amount')
+                ->withSum(['debitNotes as total_increase' => function($query){
+                    $query->where('amount_type', 'increase');
+                    $query->whereHas('latestStatus', function ($query_status) {
+                        $query_status->where('name', 'Approve');
+                    });
+                }], 'debit_notes.total_amount')
                 ->first();
             $organization = $this->getOrganization();
             $email_history = $this->storeEmailHistory($invoice, $organization, $request, 'sending');
@@ -1162,7 +1216,22 @@ class BaseInvoiceController extends Controller
     public function document(Request $request, $cipher)
     {
         $decipher = decrypt($cipher);
-        $invoice = $this->moduleClass::where('code', $decipher)->with('histories')->firstOrFail();
+        $invoice = $this->moduleClass::where('code', $decipher)
+            ->with('histories')
+            ->withSum('histories as total_paid', 'collection_history_invoice.amount')
+            ->withSum(['debitNotes as total_decrease' => function($query){
+                $query->where('amount_type', 'decrease');
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
+            ->withSum(['debitNotes as total_increase' => function($query){
+                $query->where('amount_type', 'increase');
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
+            ->firstOrFail();
         $organization = $invoice->organization;
         $project = $invoice->project;
         $for_unbilled = 0;
