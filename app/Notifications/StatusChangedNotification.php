@@ -30,7 +30,10 @@ class StatusChangedNotification extends Notification
      */
     public function via($notifiable)
     {
-        $shouldSendNotification = $this->entity->creator->id !== auth()->user()->id;
+        if ($this->entity->creator == null) {
+            return [];
+        }
+        $shouldSendNotification = $this->entity->creator?->id !== auth()->user()->id;
 
         return $shouldSendNotification ? ['database'] : [];
     }

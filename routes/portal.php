@@ -147,7 +147,7 @@ Route::group([
             Route::post('/import', 'import')->name('import');
         });
 
-    Route::resource('/vendors', VendorController::class)->except(['create']);
+    Route::resource('/vendors', VendorController::class)->except(['create', 'show']);
 
     Route::controller(ProductItemController::class)->prefix('product-items')
         ->name('product-items.')->group(function () {
@@ -168,12 +168,6 @@ Route::group([
         Route::get('/media-files/{uuid}/attachment', [MediaController::class, 'retrieve'])->name('media-files.retrieve');
         Route::get('/media-files/{uuid}/attachment-img', [MediaController::class, 'retrieveImg'])->name('media-files.retrieveImg');
 
-        Route::patch('/media-files-rename/{uuid}', [MediaController::class, 'rename'])->name('media-files.rename');
-        Route::post('/media-files-replace-pd/{uuid}', [MediaController::class, 'replacepd'])->name('media-files.replacepd');
-        Route::post('/media-files-replace/{uuid}', [MediaController::class, 'replace'])->name('media-files.replace');
-        Route::post('/media-files-replacewt/{uuid}', [MediaController::class, 'replacewt'])->name('media-files.replacewt');
-        Route::post('/media-files-replaceewt/{uuid}', [MediaController::class, 'replaceewt'])->name('media-files.replaceewt');
-        Route::resource('media-files', MediaController::class)->only(['destroy']);
 
         Route::group(['prefix' => 'company', 'middleware' => ['type:clientend', 'auth', 'verified'], 'as' => '.'], function () {});
 
