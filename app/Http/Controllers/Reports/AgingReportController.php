@@ -70,6 +70,20 @@ class AgingReportController extends Controller
                 $query->where('name', 'Tax certificate on-hand')
                     ->where('created_at', '<=', $reportDate);
             }], 'invoices.ewt')
+            ->withSum(['debitNotes as total_decrease' => function($query) use($reportDate){
+                $query->where('amount_type', 'decrease');
+                $query->where('date', '<=', $reportDate);
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
+            ->withSum(['debitNotes as total_increase' => function($query) use($reportDate){
+                $query->where('amount_type', 'increase');
+                $query->where('date', '<=', $reportDate);
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
             ->where('inv_date', '<=', $reportDate->copy())
             ->when($category, function ($query, $category) {
                 return $query->where('category', $category);
@@ -103,11 +117,7 @@ class AgingReportController extends Controller
         
         $detailedService = new DetailedService();
         $invoiceRep = $query
-            ->get()
-            ->filter(function($invoice) use($reportDate) {
-                $unpaidAmount = $invoice->total - $invoice->paid_amount - $invoice->tax_on_hand;
-                return $unpaidAmount > 0;
-            });
+            ->get();
         $invoices = $detailedService->sortAndPaginate($invoiceRep, $isPaginated, $reportDate);
 
         $taxCredOnHand = $invoiceRep->sum('tax_on_hand');
@@ -115,7 +125,7 @@ class AgingReportController extends Controller
         $taxCredReceivalble = $invoiceRep->filter(function ($invoice) {
             return $invoice->tax_code_id !== null && $invoice->tax_on_hand == 0;
         })->sum('ewt');
-        $gross_amount = $invoiceRep->sum('total');
+        $gross_amount = $invoiceRep->sum('adjusted_total');
         $total_collected_receivable = $invoiceRep->sum('paid_amount');
         $unpaid_amount = $gross_amount - $total_collected_receivable - $taxCredOnHand;
         $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
@@ -135,7 +145,7 @@ class AgingReportController extends Controller
                     ->where('date', '<=', $reportDate->copy())
                     ->sum('pivot.amount');
 
-                $remainingAmount = $item->total - $allocatedAmount;
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
     
             return $remainingAmount - $taxOnHand;
@@ -150,7 +160,7 @@ class AgingReportController extends Controller
                     ->where('date', '<=', $reportDate->copy())
                     ->sum('pivot.amount');
     
-                $remainingAmount = $item->total - $allocatedAmount;
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
         
                 return $remainingAmount - $taxOnHand;
@@ -165,7 +175,7 @@ class AgingReportController extends Controller
                     ->where('date', '<=', $reportDate->copy())
                     ->sum('pivot.amount');
     
-                $remainingAmount = $item->total - $allocatedAmount;
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
         
                 return $remainingAmount - $taxOnHand;
@@ -180,7 +190,7 @@ class AgingReportController extends Controller
                     ->where('date', '<=', $reportDate->copy())
                     ->sum('pivot.amount');
     
-                $remainingAmount = $item->total - $allocatedAmount;
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
         
                 return $remainingAmount - $taxOnHand;
@@ -194,7 +204,7 @@ class AgingReportController extends Controller
                     ->where('date', '<=', $reportDate->copy())
                     ->sum('pivot.amount');
     
-                $remainingAmount = $item->total - $allocatedAmount;
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
         
                 return $remainingAmount - $taxOnHand;
@@ -263,6 +273,20 @@ class AgingReportController extends Controller
                     $query->withSum(['histories as paid_amount' => function ($query) use ($reportDate) {
                         $query->where('date', '<=', $reportDate);
                     }], 'collection_history_invoice.amount');
+                    $query->withSum(['debitNotes as total_decrease' => function($query) use($reportDate){
+                        $query->where('amount_type', 'decrease');
+                        $query->where('date', '<=', $reportDate);
+                        $query->whereHas('latestStatus', function ($query_status) {
+                            $query_status->where('name', 'Approve');
+                        });
+                    }], 'debit_notes.total_amount');
+                    $query->withSum(['debitNotes as total_increase' => function($query) use($reportDate){
+                        $query->where('amount_type', 'increase');
+                        $query->where('date', '<=', $reportDate);
+                        $query->whereHas('latestStatus', function ($query_status) {
+                            $query_status->where('name', 'Approve');
+                        });
+                    }], 'debit_notes.total_amount');
                 },
             ])
             ->whereHas('invoices', function ($query) use ($reportDate) {
@@ -329,16 +353,34 @@ class AgingReportController extends Controller
                 $query->where('name', 'Tax certificate on-hand')
                     ->where('created_at', '<=', $reportDate);
             }], 'invoices.ewt')
+            ->withSum(['debitNotes as total_decrease' => function($query) use($reportDate){
+                $query->where('amount_type', 'decrease');
+                $query->where('date', '<=', $reportDate);
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
+            ->withSum(['debitNotes as total_increase' => function($query) use($reportDate){
+                $query->where('amount_type', 'increase');
+                $query->where('date', '<=', $reportDate);
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
             ->search($search)
             ->withValidStatus($reportDate)
             ->groupBy('invoices.id', 'invoices.code')
             ->get()
+            ->map(function($invoice){
+                $invoice->adjusted_total = $invoice->total + $invoice->total_increase - $invoice->total_decrease;
+                return $invoice;
+            })
             ->filter(function($invoice) use($reportDate) {
-                $unpaidAmount = $invoice->total - $invoice->paid_amount - $invoice->tax_on_hand;
+                $unpaidAmount = $invoice->adjusted_total - $invoice->paid_amount - $invoice->tax_on_hand;
                 return $unpaidAmount > 0;
             });
         $taxCred = $invoiceRep->sum('ewt');
-        $gross_amount = $invoiceRep->sum('total');
+        $gross_amount = $invoiceRep->sum('adjusted_total');
         // $unpaid_amount = $gross_amount - $invoiceRep->sum('ptd');
         $unpaid_amount = $gross_amount - $invoiceRep->sum('paid_amount');
         $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
@@ -352,7 +394,7 @@ class AgingReportController extends Controller
             ->where('inv_date', '<=', $reportDate->copy())
             ->where('due_date', '>=', $reportDate->copy())
             ->map(function ($item) use($reportDate) {
-                return $item->total - $item->paid_amount;
+                return $item->adjusted_total - $item->paid_amount;
             })
             ->sum();
         $less_thirty = $invoiceRep
@@ -362,7 +404,7 @@ class AgingReportController extends Controller
             ->map(function ($item) use($reportDate) {
                 $allocatedAmount = $item->paid_amount;
     
-                $remainingAmount = $item->total - $allocatedAmount;
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->tax_on_hand;
         
                 return $remainingAmount - $taxOnHand;
@@ -375,7 +417,7 @@ class AgingReportController extends Controller
             ->map(function ($item) use($reportDate) {
                 $allocatedAmount = $item->paid_amount;
     
-                $remainingAmount = $item->total - $allocatedAmount;
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->tax_on_hand;
         
                 return $remainingAmount - $taxOnHand;
@@ -388,7 +430,7 @@ class AgingReportController extends Controller
             ->map(function ($item) use($reportDate) {
                 $allocatedAmount = $item->paid_amount;
     
-                $remainingAmount = $item->total - $allocatedAmount;
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->tax_on_hand;
         
                 return $remainingAmount - $taxOnHand;
@@ -400,7 +442,7 @@ class AgingReportController extends Controller
             ->map(function ($item) use($reportDate) {
                 $allocatedAmount = $item->paid_amount;
     
-                $remainingAmount = $item->total - $allocatedAmount;
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->tax_on_hand;
         
                 return $remainingAmount - $taxOnHand;
@@ -412,7 +454,7 @@ class AgingReportController extends Controller
             ->map(function ($item) use($reportDate) {
                 $allocatedAmount = $item->paid_amount;
     
-                $remainingAmount = $item->total - $allocatedAmount;
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->tax_on_hand;
         
                 return $remainingAmount - $taxOnHand;
@@ -509,21 +551,40 @@ class AgingReportController extends Controller
                                 });
                             });   
                             $query->whereBetween('inv_date', [$startdate->startOfDay(), $enddate->endOfDay()]);
+
+                            $query->withSum(['debitNotes as total_decrease' => function($query) use($enddate){
+                                $query->where('amount_type', 'decrease');
+                                $query->where('date', '<=', $enddate);
+                                $query->whereHas('latestStatus', function ($query_status) {
+                                    $query_status->where('name', 'Approve');
+                                });
+                            }], 'debit_notes.total_amount');
+                            $query->withSum(['debitNotes as total_increase' => function($query) use($enddate){
+                                $query->where('amount_type', 'increase');
+                                $query->where('date', '<=', $enddate);
+                                $query->whereHas('latestStatus', function ($query_status) {
+                                    $query_status->where('name', 'Approve');
+                                });
+                            }], 'debit_notes.total_amount');
                         },
                     ])
                     ->firstOrFail();
+                $person->invoices = $person->invoices->map(function ($invoice) {
+                    $invoice->adjusted_total = $invoice->total + ($invoice->total_increase ?? 0) - ($invoice->total_decrease ?? 0);
+                    $invoice->collected = $invoice->histories->pluck('pivot.amount')->sum();
+                    $invoice->outstanding = $invoice->adjusted_total - $invoice->collected;
+                    return $invoice;
+                });
                 $request->session()->put('customer', $person->id);
 
                 $taxCred = $person->invoices->sum('ewt');
-                $gross_amount = $person->invoices->sum('total');
-                $unpaid_amount = $gross_amount - $person->invoices
-                    ->flatMap(function ($invoice) use($reportDate){
-                        return $invoice->histories->pluck('pivot.amount');
-                    })->sum();
+                $gross_amount = $person->invoices->sum('adjusted_total');
                 $collected_amount = $person->invoices
                     ->flatMap(function ($invoice) use($reportDate){
                         return $invoice->histories->pluck('pivot.amount');
                     })->sum();
+                $unpaid_amount = $gross_amount - $collected_amount;
+                
             } else {
                 throw ValidationException::withMessages([
                     'customer' => ['No customer selected.'], // The key should match your form field

@@ -15,27 +15,27 @@
     @forelse ($customers as $item)
       @php
         $reportDate = dateParse($reportDate);
-        $currentx = $item->currentx - $item->invoices
+        $currentx = $item->adjusted_currentx - $item->invoices
           ->where('inv_date', '<=', $reportDate->copy())
           ->where('due_date', '>=', $reportDate->copy())
           ->sum('paid_amount');
-        $days30 = $item->days30 - $item->invoices
+        $days30 = $item->adjusted_days30 - $item->invoices
           ->where('due_date', '<=', $reportDate->copy()->subDays(1))
           ->where('due_date', '>=', $reportDate->copy()->subDays(30))
           ->sum('paid_amount');
-        $days60 = $item->days60 - $item->invoices
+        $days60 = $item->adjusted_days60 - $item->invoices
           ->where('due_date', '<', $reportDate->copy()->subDays(30))
           ->where('due_date', '>=', $reportDate->copy()->subDays(60))
           ->sum('paid_amount');
-        $days90 = $item->days90 - $item->invoices
+        $days90 = $item->adjusted_days90 - $item->invoices
           ->where('due_date', '<', $reportDate->copy()->subDays(60))
           ->where('due_date', '>=', $reportDate->copy()->subDays(90))
           ->sum('paid_amount');
-        $over90 = $item->over90 - $item->invoices
+        $over90 = $item->adjusted_over90 - $item->invoices
           ->where('inv_date', '<=', $reportDate->copy())
           ->where('due_date', '<', $reportDate->copy()->subDays(90))
           ->sum('paid_amount');
-        $grandTotal = $item->grandTotal - $item->invoices->sum('paid_amount');
+        $grandTotal = $item->adjusted_grandTotal - $item->invoices->sum('paid_amount');
       @endphp
 
       <tr>

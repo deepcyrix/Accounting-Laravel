@@ -173,10 +173,6 @@
                   </thead>
                   <tbody>
                     @foreach($person->invoices as $invoice)
-                      @php
-                        $collected = $invoice->histories->pluck('pivot.amount')->sum();
-                        $outstanding = $invoice->total - $collected;
-                      @endphp
                       <tr>
                         <td>{{ $invoice->code }}</td>
                         <td>{{ date('M d, Y', strtotime($invoice->inv_date)) }}</td>
@@ -186,10 +182,10 @@
                         </td>
                         <td class="text-end">
                           {{-- {{ numerify($item->qty) }} {{ $invoice->category == 'progress-billing' ? '%':'Qty' }} --}}
-                          {{ numReport($invoice->total) }}
+                          {{ numReport($invoice->adjusted_total) }}
                         </td>
-                        <td class="text-end">{{ numReport($collected) }}</td>
-                        <td class="text-end">{{ numReport($outstanding) }}</td>
+                        <td class="text-end">{{ numReport($invoice->collected) }}</td>
+                        <td class="text-end">{{ numReport($invoice->outstanding) }}</td>
                         <td class="text-center">
                           {{ isPastDue($invoice->due_date, request()->reportDate?? date('Y-m-d')) ? daysPastDue($invoice->due_date, request()->reportDate?? date('Y-m-d')) : 0 }}
                         </td>

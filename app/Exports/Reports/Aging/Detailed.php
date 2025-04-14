@@ -56,6 +56,18 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
                 $query->where('name', 'Tax certificate on-hand')
                     ->where('created_at', '<=', $reportDate);
             }], 'invoices.ewt')
+            ->withSum(['debitNotes as total_decrease' => function($query){
+                $query->where('amount_type', 'decrease');
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
+            ->withSum(['debitNotes as total_increase' => function($query){
+                $query->where('amount_type', 'increase');
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
             ->where('inv_date', '<=', $reportDate->copy()->toDateString())
             ->when($category, function ($query, $category) {
                 return $query->where('category', $category);
@@ -102,7 +114,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
         $taxCredReceivalble = $invoiceRep->filter(function ($invoice) {
             return $invoice->tax_code_id !== null && $invoice->tax_on_hand == 0;
         })->sum('ewt');
-        $gross_amount = $invoiceRep->sum('total');
+        $gross_amount = $invoiceRep->sum('adjusted_total');
         $total_collected_receivable = $invoiceRep->sum('paid_amount');
         $unpaid_amount = $gross_amount - $total_collected_receivable - $taxCredOnHand;
         $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
@@ -122,7 +134,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
                     ->where('date', '<=', $reportDate->copy())
                     ->sum('pivot.amount');
 
-                $remainingAmount = $item->total - $allocatedAmount;
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
         
                 return $remainingAmount - $taxOnHand;
@@ -137,7 +149,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
                     ->where('date', '<=', $reportDate->copy())
                     ->sum('pivot.amount');
 
-                $remainingAmount = $item->total - $allocatedAmount;
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
         
                 return $remainingAmount - $taxOnHand;
@@ -152,7 +164,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
                     ->where('date', '<=', $reportDate->copy())
                     ->sum('pivot.amount');
 
-                $remainingAmount = $item->total - $allocatedAmount;
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
         
                 return $remainingAmount - $taxOnHand;
@@ -167,7 +179,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
                     ->where('date', '<=', $reportDate->copy())
                     ->sum('pivot.amount');
 
-                $remainingAmount = $item->total - $allocatedAmount;
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
         
                 return $remainingAmount - $taxOnHand;
@@ -181,7 +193,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
                     ->where('date', '<=', $reportDate->copy())
                     ->sum('pivot.amount');
 
-                $remainingAmount = $item->total - $allocatedAmount;
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
         
                 return $remainingAmount - $taxOnHand;

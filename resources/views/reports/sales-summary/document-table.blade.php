@@ -65,10 +65,11 @@
           <th class="dtheader">Customer</th>
           <th class="dtheader text-end">Invoice Date</th>
           <th class="dtheader text-end">Due Date</th>
-          <th class="dtheader text-end">CWT Receivable(2307)</th>
+          <th class="dtheader text-end">CWT (2307)</th>
           <th class="dtheader text-end">VAT</th>
           <th class="dtheader text-end">Balance</th>
-          <th class="dtheader text-end">Invoice Ex. of VAT</th>
+          <th class="dtheader text-end">Invoice Amount</th>
+          <th class="dtheader text-end">Debit Note</th>
           <th class="dtheader text-end">Paid</th>
           <th id="grand-total" class="dtheader text-end">
             Total
@@ -116,17 +117,30 @@
           <td class="report-mono-col">{{ date('M d, Y', strtotime($item->due_date)) }}</td>
           <!-- CWT Receivable(2307) -->
           <td class="text-end report-mono-col">{{ numReport($item->ewt) }}</td>
-          <!-- Paid -->
-          <td class="text-end report-mono-col">{{ numReport($item->ptd) }}</td>
-          <!-- Outstanding Amount -->
-          <td class="text-end report-mono-col">{{ numReport($item->balance) }}</td>
-          <!-- Invoice Ex. of VAT -->
-          <td class="text-center" style="max-width: 300px;" class="text-end">{{ numReport($item->subtotal_sales) }}</td>
           <!-- Invoice VAT -->
           <td class="text-end report-mono-col">{{ numReport($item->vat) }}</td>
+          <!-- Outstanding Amount -->
+          <td class="text-end report-mono-col">{{ numReport($item->balance) }}</td>
+          <!-- Invoice Amount -->
+          <td class="text-center" style="max-width: 300px;" class="text-end">{{ numReport(max(0, ($item->adjusted_total - $item->vat))) }}</td>
+          <!-- Debit Note -->
+          <td class="text-end">
+            <div class="ar-total-amt text-{{ repColor($item->debit_compute) }}">
+              @if($item->debit_compute > 0)
+                {{ numReport($item->debit_compute) }}
+              @else
+                @if($item->debit_compute == 0)
+                @else
+                  ({{ numReport(abs($item->debit_compute)) }})
+                @endif
+              @endif
+            </div>
+          </td>
+          <!-- Paid -->
+          <td class="text-end report-mono-col">{{ numReport($item->ptd) }}</td>
           <!-- Total -->
           <td id="grand-total" class="text-end report-mono-col">
-            <div class="ar-total-amt">{{ numReport($item->total) }}</div>
+            <div class="ar-total-amt">{{ numReport($item->adjusted_total) }}</div>
             {{-- <div class="text-primary fs-6">{{ $amount > 0 ? number_format(($amount / $unpaid_amount) * 100, 2) : 0 }}%</div> --}}
           </td>
         </tr>
@@ -148,21 +162,31 @@
           <td class="ar-total">
             <div class="ar-total-amt mb-3">{{ numReport($totalCwt) }}</div>
           </td>
-          <!-- Paid -->
+          <!-- Invoice VAT -->
           <td class="ar-total">
-            <div class="ar-total-amt mb-3">{{ numReport($totalPaid) }}</div>
+            <div class="ar-total-amt mb-3">{{ numReport($totalVat) }}</div>
           </td>
           <!-- Outstanding Amount -->
           <td class="ar-total">
             <div class="ar-total-amt mb-3">{{ numReport($totalBalance) }}</div>
           </td>
-          <!-- Invoice Ex. of VAT -->
+          <!-- Invoice Amount -->
           <td class="ar-total">
             <div class="ar-total-amt mb-3">{{ numReport($totalInvoiceExVat) }}</div>
           </td>
-          <!-- Invoice VAT -->
+          <!-- Debit Note -->
           <td class="ar-total">
-            <div class="ar-total-amt mb-3">{{ numReport($totalVat) }}</div>
+            <div class="ar-total-amt text-{{ repColor($totalDebitNote) }} mb-3">
+              @if($totalDebitNote > 0)
+                {{ numReport($totalDebitNote) }}
+              @else
+                {{ $totalDebitNote == 0? '0': '('. numReport(abs($totalDebitNote)) .')' }}
+              @endif
+            </div>
+          </td>
+          <!-- Paid -->
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ numReport($totalPaid) }}</div>
           </td>
           <!-- Total -->
           <td class="ar-total">

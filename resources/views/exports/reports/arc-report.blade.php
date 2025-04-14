@@ -48,7 +48,7 @@
       <td>{{ $project?->amount }}</td>
       <td>{{ $project?->invoices?->sum('subtotal_sales') }}</td>
       <td>{{ $project?->invoices?->sum('vat') }}</td>
-      <td>{{ $project?->invoices?->sum('total') }}</td>
+      <td>{{ numReport($project?->adjusted_invoice_total) }}</td>
       <td>
         {{ $projectCollection[$project->id] }}
       </td>
@@ -69,7 +69,7 @@
           $totalCollected = $projectCollection[$project->id];
         @endphp
         {{-- {{ numReport(floatval($project?->invoices?->sum('total')) - (floatval($project?->invoices?->sum('ptd') + $projectCwt[$project->id]))) }} --}}
-        {{ floatval($project?->invoices?->sum('total')) - ($totalCollected + $cwt) }}
+        {{ floatval($project?->adjusted_invoice_total) - ($totalCollected + $cwt) }}
       </td>
       <td>
         {{ max(0, $project->amount - $project?->invoices?->sum('total')) }}
@@ -88,7 +88,7 @@
     @endforelse
   </tbody>
   @php
-    $totalSum = $projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('total'); })->sum();
+    $totalSum = $projectQuery->sum('adjusted_invoice_total');
     $totalPtd = $projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('ptd'); })->sum();
     $totalUnbilled = floatval($projectQuery->sum('amount')) - floatval($projectQuery->flatMap(function ($project) { return $project->invoices->pluck('total'); })->sum());
     $totalBilled = floatval($totalSum) - (array_sum($projectCollected));

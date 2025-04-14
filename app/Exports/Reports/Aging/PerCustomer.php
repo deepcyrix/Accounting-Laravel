@@ -50,6 +50,20 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
                     $query->withSum(['histories as paid_amount' => function ($query) use ($reportDate) {
                         $query->where('date', '<=', $reportDate);
                     }], 'collection_history_invoice.amount');
+                    $query->withSum(['debitNotes as total_decrease' => function($query) use($reportDate){
+                        $query->where('amount_type', 'decrease');
+                        $query->where('date', '<=', $reportDate);
+                        $query->whereHas('latestStatus', function ($query_status) {
+                            $query_status->where('name', 'Approve');
+                        });
+                    }], 'debit_notes.total_amount');
+                    $query->withSum(['debitNotes as total_increase' => function($query) use($reportDate){
+                        $query->where('amount_type', 'increase');
+                        $query->where('date', '<=', $reportDate);
+                        $query->whereHas('latestStatus', function ($query_status) {
+                            $query_status->where('name', 'Approve');
+                        });
+                    }], 'debit_notes.total_amount');
                 },
             ])
             ->whereHas('invoices', function ($query) use ($reportDate) {
@@ -116,11 +130,29 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
                 $query->where('name', 'Tax certificate on-hand')
                     ->where('created_at', '<=', $reportDate);
             }], 'invoices.ewt')
+            ->withSum(['debitNotes as total_decrease' => function($query) use($reportDate){
+                $query->where('amount_type', 'decrease');
+                $query->where('date', '<=', $reportDate);
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
+            ->withSum(['debitNotes as total_increase' => function($query) use($reportDate){
+                $query->where('amount_type', 'increase');
+                $query->where('date', '<=', $reportDate);
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
             ->withValidStatus($reportDate)
             ->groupBy('invoices.id', 'invoices.code')
             ->get()
+            ->map(function($invoice){
+                $invoice->adjusted_total = $invoice->total + $invoice->total_increase - $invoice->total_decrease;
+                return $invoice;
+            })
             ->filter(function($invoice) use($reportDate) {
-                $unpaidAmount = $invoice->total - $invoice->paid_amount - $invoice->tax_on_hand;
+                $unpaidAmount = $invoice->adjusted_total - $invoice->paid_amount - $invoice->tax_on_hand;
                 return $unpaidAmount > 0;
             });
         $taxCred = $invoiceRep->sum('ewt');
@@ -138,7 +170,7 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
             ->where('inv_date', '<=', $reportDate->copy())
             ->where('due_date', '>=', $reportDate->copy())
             ->map(function ($item) use($reportDate) {
-                return $item->total - $item->paid_amount;
+                return $item->adjusted_total - $item->paid_amount;
             })
             ->sum();
         $less_thirty = $invoiceRep
@@ -148,7 +180,7 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
             ->map(function ($item) use($reportDate) {
                 $allocatedAmount = $item->paid_amount;
     
-                $remainingAmount = $item->total - $allocatedAmount;
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->tax_on_hand;
         
                 return $remainingAmount - $taxOnHand;
@@ -161,7 +193,7 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
             ->map(function ($item) use($reportDate) {
                 $allocatedAmount = $item->paid_amount;
     
-                $remainingAmount = $item->total - $allocatedAmount;
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->tax_on_hand;
         
                 return $remainingAmount - $taxOnHand;
@@ -174,7 +206,7 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
             ->map(function ($item) use($reportDate) {
                 $allocatedAmount = $item->paid_amount;
     
-                $remainingAmount = $item->total - $allocatedAmount;
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->tax_on_hand;
         
                 return $remainingAmount - $taxOnHand;
@@ -186,7 +218,7 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
             ->map(function ($item) use($reportDate) {
                 $allocatedAmount = $item->paid_amount;
     
-                $remainingAmount = $item->total - $allocatedAmount;
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->tax_on_hand;
         
                 return $remainingAmount - $taxOnHand;
@@ -198,7 +230,7 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
             ->map(function ($item) use($reportDate) {
                 $allocatedAmount = $item->paid_amount;
     
-                $remainingAmount = $item->total - $allocatedAmount;
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->tax_on_hand;
         
                 return $remainingAmount - $taxOnHand;

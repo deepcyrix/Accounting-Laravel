@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Reports;
 
 use App\Exports\Reports\SalesSummary\Index;
+use App\Helpers\CollectionHelper;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
 use App\Models\Inflows\Invoice;
@@ -59,20 +60,44 @@ class SalesSummaryReportController extends Controller
             ->when($category, function ($query, $category) {
                 return $query->where('category', $category);
             })
+            ->withSum(['debitNotes as total_decrease' => function($query) use($timeStampEnd){
+                $query->where('amount_type', 'decrease');
+                $query->where('date', '<=', $timeStampEnd);
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
+            ->withSum(['debitNotes as total_increase' => function($query) use($timeStampEnd){
+                $query->where('amount_type', 'increase');
+                $query->where('date', '<=', $timeStampEnd);
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
             ->sortable();
 
-        $totalVat = $query->sum('vat');
-        $totalInvoiceExVat = $query->sum('subtotal') - $totalVat;
-        $totalCwt = $query->sum('ewt');
-        $totalBalance = $query->sum('balance');
-        $totalPaid = $query->sum('ptd');
-        $grandTotal = $query->sum('total');
+        $queryGet = $query
+            ->get()
+            ->map(function ($invoice) {
+                //Adjusted based on Debit Notes
+                $invoice->adjusted_total = $invoice->subtotal + $invoice->total_increase - $invoice->total_decrease;
+                $invoice->debit_compute = $invoice->total_increase - $invoice->total_decrease;
+                return $invoice;
+            });
+        $totalVat = $queryGet->sum('vat');
+        // $totalInvoiceExVat = $query->sum('subtotal_sales') - $totalVat;
+        $totalInvoiceExVat = $queryGet->sum('subtotal') - floatVal($totalVat);
+        $totalDebitNote = $queryGet->sum('debit_compute');
+        $totalCwt = $queryGet->sum('ewt');
+        $totalBalance = $queryGet->sum('balance');
+        $totalPaid = $queryGet->sum('ptd');
+        $grandTotal = $queryGet->sum('adjusted_total');
 
         if($isPaginated == true) {
-            $invoices = $query->paginate(25);
+            $invoices = CollectionHelper::paginate($queryGet, 25);
         }
         else{
-            $invoices = $query->get();
+            $invoices = $queryGet;
         }
         
 
@@ -84,6 +109,7 @@ class SalesSummaryReportController extends Controller
             'totalCwt',
             'totalVat',
             'totalBalance',
+            'totalDebitNote',
             'totalPaid',
             'grandTotal',
         );

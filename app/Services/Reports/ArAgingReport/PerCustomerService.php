@@ -162,6 +162,40 @@ class PerCustomerService
                     : $valueB <=> $valueA;
             });
 
+        $sorted = $sorted->map(function ($customer) use ($reportDate) {
+            $invoices = $customer->invoices;
+
+            // Define aging buckets with their filter conditions
+            $buckets = [
+                'currentx' => fn($inv) => $inv->inv_date <= $reportDate && $inv->due_date >= $reportDate,
+                'days30' => fn($inv) => $inv->due_date <= $reportDate->copy()->subDays(1) &&
+                                        $inv->due_date >= $reportDate->copy()->subDays(30),
+                'days60' => fn($inv) => $inv->due_date < $reportDate->copy()->subDays(30) &&
+                                        $inv->due_date >= $reportDate->copy()->subDays(60),
+                'days90' => fn($inv) => $inv->due_date < $reportDate->copy()->subDays(60) &&
+                                        $inv->due_date >= $reportDate->copy()->subDays(90),
+                'over90' => fn($inv) => $inv->inv_date <= $reportDate &&
+                                        $inv->due_date < $reportDate->copy()->subDays(90),
+            ];
+
+            // Loop through each bucket and compute adjusted values
+            foreach ($buckets as $bucket => $filterCallback) {
+                $filtered = $invoices->filter($filterCallback);
+
+                $increase = $filtered->sum('total_increase');
+                $decrease = $filtered->sum('total_decrease');
+                $customer->{"adjusted_$bucket"} = $customer->$bucket + $increase - $decrease;
+            }
+
+            // Grand total (no filter needed)
+            $invoice_increase = $invoices->sum('total_increase');
+            $invoice_decrease = $invoices->sum('total_decrease');
+            $customer->adjusted_grandTotal = $customer->grandTotal + $invoice_increase - $invoice_decrease;
+
+            return $customer;
+        });
+        
+
         // Handle pagination if required
         if ($isPaginated) {
 

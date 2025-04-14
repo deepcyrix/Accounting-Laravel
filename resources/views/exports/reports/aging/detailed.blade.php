@@ -6,7 +6,6 @@
       <th>Customer</th>
       <th>Invoice Amount</th>
       <th>Due Date</th>
-      <th>Cash Collected</th>
       <th>Remaining Cash Balance</th>
       <th>CWT Receivable(2307)</th>
       <th>Outstanding Amount</th>
@@ -24,10 +23,6 @@
     @php
       $currentDate = dateParse($reportDate);
       $dueDate = Carbon\Carbon::parse($item->due_date);
-      $cash_collected = $item->paid_amount;
-      $amount = $item->total - $cash_collected;
-      $cash_balance = $amount - $item->ewt;
-      $totalAmount = $item->total - $item->ptd;
       // $daysDifference = $dueDate->diffInDays($currentDate);
       $daysDifference = isPastDue($item->due_date, $reportDate ?? date('Y-m-d')) ? daysPastDue($item->due_date, $reportDate ?? date('Y-m-d')) : 0;
       $before30 = $daysDifference >= 1 && $daysDifference <= 30;
@@ -41,22 +36,21 @@
       </td>
       <td>{{ date('M d, Y', strtotime($item->inv_date)) }}</td>
       <td>{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>
-      <td>{{ $item->total }}</td>
+      <td>{{ $item->adjusted_total }}</td>
       <td>{{ date('M d, Y', strtotime($item->due_date)) }}</td>
-      <td>{{ $cash_collected }}</td>
-      <td>{{ $cash_balance }}</td>
+      <td>{{ $item->cash_balance }}</td>
       <td>{{ $item->ewt }}</td>
-      <td>{{ $amount }}</td>
+      <td>{{ $item->amount }}</td>
       <td>{{ isPastDue($item->due_date, $reportDate ?? date('Y-m-d')) ? numReport(daysPastDue($item->due_date, $reportDate ?? date('Y-m-d'))) : 0 }}</td>
-      <td>{{ $currentDate->lessThanOrEqualTo($dueDate) ? $amount : '' }}</td>
-      <td>{{ $before30 ? $amount : '' }}</td>
-      <td>{{ $overdue30 ? $amount : '' }}</td>
-      <td>{{ $overdue60 ? $amount : '' }}</td>
-      <td>{{ $overdue90 ? $amount : '' }}</td>
+      <td>{{ $currentDate->lessThanOrEqualTo($dueDate) ? $item->amount : '' }}</td>
+      <td>{{ $before30 ? $item->amount : '' }}</td>
+      <td>{{ $overdue30 ? $item->amount : '' }}</td>
+      <td>{{ $overdue60 ? $item->amount : '' }}</td>
+      <td>{{ $overdue90 ? $item->amount : '' }}</td>
       <td>
         {{-- <div>{{ numReport($amount) }}</div> --}}
-        <div>{{ monefy($amount, getCurrencySymbol()) }}</div>
-        <div> &nbsp;({{ $amount > 0 ? number_format(($amount / $unpaid_amount) * 100, 2) : 0 }}%)</div>
+        <div>{{ monefy($item->amount, getCurrencySymbol()) }}</div>
+        <div> &nbsp;({{ $item->amount > 0 ? number_format(($item->amount / $unpaid_amount) * 100, 2) : 0 }}%)</div>
       </td>
     </tr>
     @empty
@@ -75,9 +69,6 @@
         <div>{{ monefy($gross_amount, getCurrencySymbol()) }}</div>
       </td>
       <td></td>
-      <td>
-        {{ monefy($total_collected_receivable, getCurrencySymbol()) }}
-      </td>
       @php
         $percentage = $unpaid_amount > 0 ? number_format(($unpaid_amount / $unpaid_amount) * 100, 2) : 0;
       @endphp

@@ -40,7 +40,7 @@
           @if(isset($statuses))
             @if (in_array("Tax certificate on-hand", $statuses))
               @if($model->hasEwtFile())
-              <form action="{{ route('portal.media-files.replaceewt', $model->ewt_uuid) }}" method="POST" enctype="multipart/form-data" id="replacementewt-form">
+              <form action="{{ route('portal.media-files.replacewt', $model->ewt_uuid) }}" method="POST" enctype="multipart/form-data" id="replacementewt-form">
                 @csrf
                 <input type="file" name="replacementFile" accept=".pdf" id="fileewt-input" style="display: none;" required>
                 <input type="hidden" name="modelFolder" value="{{ $folder }}">

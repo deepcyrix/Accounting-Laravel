@@ -3,6 +3,7 @@
 namespace App\Exports\Reports;
 
 use App\Models\Project;
+use App\Services\Reports\ArcReport\ArcReportService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\Exportable;
@@ -29,36 +30,37 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
     {
         $reportDate = $this->reportDate;
         DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
-        $projects = Project::where('organization_id', $this->organization_id)
+        $query = Project::where('organization_id', $this->organization_id)
             ->with([
                 'invoices' => function ($query) use($reportDate){
                     $query->where('inv_date', '<=', $reportDate);
                     $query->where('category', 'progress-billing');
+                    $query->withSum(['histories as paid_cash'=> function ($query) use ($reportDate) {
+                        $query->where('date', '<=', $reportDate);
+                    }],'collection_history_invoice.amount');
+                    $query->withSum(['statusFlags as total_cwt'=> function ($query) use ($reportDate) {
+                        $query->where('created_at', '<=', $reportDate);
+                        $query->where('name', 'Tax certificate on-hand');
+                    }],'invoices.ewt');
+                    $query->groupBy('code');
+                    $query->withSum(['debitNotes as total_decrease' => function($query) use($reportDate){
+                        $query->where('amount_type', 'decrease');
+                        $query->where('date', '<=', $reportDate);
+                        $query->whereHas('latestStatus', function ($query_status) {
+                            $query_status->where('name', 'Approve');
+                        });
+                    }], 'debit_notes.total_amount');
+                    $query->withSum(['debitNotes as total_increase' => function($query) use($reportDate){
+                        $query->where('amount_type', 'increase');
+                        $query->where('date', '<=', $reportDate);
+                        $query->whereHas('latestStatus', function ($query_status) {
+                            $query_status->where('name', 'Approve');
+                        });
+                    }], 'debit_notes.total_amount');
                 },
                 'customer',
                 'arc',
             ])
-            ->whereHas('invoices', function ($query) use($reportDate) {
-                $query->where('inv_date', '<=', $reportDate);
-                $query->where('category', 'progress-billing');
-            })
-            // ->search($search)
-            ->sortable()
-            ->get();
-
-        $projectQuery = Project::where('organization_id', $this->organization_id)
-            ->with(['invoices' => function ($query) use($reportDate){
-                $query->where('inv_date', '<=', $reportDate);
-                $query->where('category', 'progress-billing');
-                $query->withSum(['histories as paid_cash'=> function ($query) use ($reportDate) {
-                    $query->where('date', '<=', $reportDate);
-                }],'collection_history_invoice.amount');
-                $query->withSum(['statusFlags as total_cwt'=> function ($query) use ($reportDate) {
-                    $query->where('created_at', '<=', $reportDate);
-                    $query->where('name', 'Tax certificate on-hand');
-                }],'invoices.ewt');
-                $query->groupBy('code');
-            }])
             ->withSum(['invoices as total_tcr'=> function ($query) use ($reportDate) {
                 $query->whereNotNull('tax_code_id')
                     ->whereDoesntHave('statusFlags', function ($statusQuery) use ($reportDate) {
@@ -71,8 +73,12 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
                 $query->where('category', 'progress-billing');
             })
             // ->search($search)
-            ->sortable()
-            ->get();
+            ->sortable();
+
+        $arcReportService = new ArcReportService();
+        $projectQuery = $arcReportService->sortAndPaginate($query, false);
+
+        $projects = $arcReportService->sortAndPaginate($query, false);
 
         $projectCollection = [];
         $projectCwt = [];

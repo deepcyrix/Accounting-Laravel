@@ -81,12 +81,21 @@
           <td class="text-end">{{ numReport($project?->exvat) }}</td>
           <td class="text-end">{{ numReport($project?->vat) }}</td>
           <td class="text-end">{{ numReport($project?->amount) }}</td> <!-- Denominator -->
-          <td class="text-end">{{ numReport($project?->invoices?->sum('total')) }}</td> <!-- target -->
+          {{-- <td class="text-end">{{ numReport($project?->invoices?->sum('total')) }}</td> <!-- target --> --}}
+          <td class="text-end">{{ numReport($project?->adjusted_invoice_total) }}</td>
           <td class="text-end">
             {{ numReport($projectCollected[$project->id]) }}
           </td>
           <td class="text-end">
-            {{ numReport(floatval($project?->invoices?->sum('total')) - (floatval($project?->invoices?->sum('ptd') + $projectCwt[$project->id]))) }}
+            @php
+              $totalCollected = 0;
+              $cwt = 0;
+              if ($projectCwt[$project->id] > 0 ){
+                $cwt = $projectCwt[$project->id];
+              }
+              $totalCollected = $projectCollection[$project->id];
+            @endphp
+            {{ numReport(floatval($project?->adjusted_invoice_total) - ($totalCollected + $cwt)) }}
           </td>
           <td class="text-end">
             {{ numReport($project->amount - $project?->invoices?->sum('total')) }}
@@ -102,7 +111,7 @@
         @endforelse
       </tbody>
       @php
-        $totalSum = $projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('total'); })->sum();
+        $totalSum = $projectQuery->sum('adjusted_invoice_total');
         $totalPtd = $projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('ptd'); })->sum();
         $totalUnbilled = floatval($projectQuery->sum('amount')) - floatval($projectQuery->flatMap(function ($project) { return $project->invoices->pluck('total'); })->sum());
 

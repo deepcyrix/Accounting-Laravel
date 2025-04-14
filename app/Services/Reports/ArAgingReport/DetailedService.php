@@ -20,11 +20,6 @@ class DetailedService
         return $customer?->entry;
     }
 
-    public function getCashCollected($invoice)
-    {
-        return $invoice->paid_amount;
-    }
-
     public function getOutstandingAmount($invoice)
     {
         $amount = $invoice->total - $invoice->paid_amount;
@@ -129,26 +124,6 @@ class DetailedService
         $sort = request()->get('sort', 'defaultSort');
         $direction = request()->get('direction', 'asc');
 
-        // $collection = $query->get();
-
-        // $filtered = $collection->filter(function($invoice) use($reportDate) {
-        //     // Calculate tax certificate amount if applicable
-        //     $taxOnHand = $invoice->statusFlags->where('created_at', '<=', $reportDate)
-        //         ->contains('name', 'Tax certificate on-hand') ? $invoice->ewt : 0;
-            
-        //     // Calculate total payments up to report date
-        //     $paidAmount = $invoice->histories
-        //         ->where('date', '<=', $reportDate)
-        //         ->sum(function($history) {
-        //             return $history->pivot->amount;
-        //         });
-            
-        //     // Calculate unpaid amount
-        //     $unpaidAmount = $invoice->total - $paidAmount - $taxOnHand;
-            
-        //     // Keep only if unpaid amount is greater than zero
-        //     return $unpaidAmount > 0;
-        // });
 
         $filtered = $query;
 
@@ -163,6 +138,20 @@ class DetailedService
                 return $direction === 'asc'
                     ? $valueA <=> $valueB
                     : $valueB <=> $valueA;
+            });
+
+        $sorted = $sorted
+            ->map(function ($invoice) {
+                //Adjusted based on Debit Notes
+                $invoice->adjusted_total = $invoice->total + $invoice->total_increase - $invoice->total_decrease;
+                $invoice->amount = $invoice->adjusted_total - $invoice->paid_amount;
+                $invoice->cash_balance = $invoice->amount - $invoice->ewt;
+
+                return $invoice;
+            })
+            ->filter(function($invoice) use($reportDate) {
+                $unpaidAmount = $invoice->adjusted_total - $invoice->paid_amount - $invoice->tax_on_hand;
+                return $unpaidAmount > 0;
             });
 
         // Handle pagination if required

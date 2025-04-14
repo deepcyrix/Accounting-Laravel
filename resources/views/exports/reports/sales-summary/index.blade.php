@@ -10,7 +10,8 @@
       <th>CWT Receivable(2307)</th>
       <th>VAT</th>
       <th>Balance</th>
-      <th>Invoice Ex. of VAT</th>
+      <th>Invoice Amount</th>
+      <th>Debit Note</th>
       <th>Paid</th>
       <th>
         Total
@@ -58,17 +59,19 @@
       <td>{{ date('M d, Y', strtotime($item->due_date)) }}</td>
       <!-- CWT Receivable(2307) -->
       <td>{{ $item->ewt }}</td>
-      <!-- Paid -->
-      <td>{{ $item->ptd }}</td>
-      <!-- Outstanding Amount -->
-      <td>{{ $item->balance }}</td>
-      <!-- Invoice Ex. of VAT -->
-      <td>{{ $item->subtotal_sales }}</td>
       <!-- Invoice VAT -->
       <td>{{ $item->vat }}</td>
+      <!-- Outstanding Amount -->
+      <td>{{ $item->balance }}</td>
+      <!-- Invoice Amount -->
+      <td>{{ max(0, ($item->subtotal - $item->vat)) }}</td>
+      <!-- Debit Note -->
+      <td>{{ $item->debit_compute }}</td>
+      <!-- Paid -->
+      <td>{{ $item->ptd }}</td>
       <!-- Total -->
       <td>
-        <div>{{ $item->total }}</div>
+        <div>{{ $item->adjusted_total }}</div>
         {{-- <div class="text-primary fs-6">{{ $amount > 0 ? number_format(($amount / $unpaid_amount) * 100, 2) : 0 }}%</div> --}}
       </td>
     </tr>
@@ -98,9 +101,13 @@
       <td>
         <div>{{ $totalBalance }}</div>
       </td>
-      <!-- Invoice Ex. of VAT -->
+      <!-- Invoice Amount -->
       <td>
         <div>{{ $totalInvoiceExVat }}</div>
+      </td>
+      <!-- Debit Note -->
+      <td>
+        <div>{{ $totalDebitNote }}</div>
       </td>
       <!-- Invoice VAT -->
       <td>

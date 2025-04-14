@@ -56,16 +56,40 @@ class Index implements FromView, ShouldAutoSize, WithColumnFormatting,WithTitle
             ->when($category, function ($query, $category) {
                 return $query->where('category', $category);
             })
+            ->withSum(['debitNotes as total_decrease' => function($query) use($timeStampEnd){
+                $query->where('amount_type', 'decrease');
+                $query->where('date', '<=', $timeStampEnd);
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
+            ->withSum(['debitNotes as total_increase' => function($query) use($timeStampEnd){
+                $query->where('amount_type', 'increase');
+                $query->where('date', '<=', $timeStampEnd);
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
             ->sortable();
 
-        $totalVat = $query->sum('vat');
-        $totalInvoiceExVat = $query->sum('subtotal') - $totalVat;
-        $totalCwt = $query->sum('ewt');
-        $totalBalance = $query->sum('balance');
-        $totalPaid = $query->sum('ptd');
-        $grandTotal = $query->sum('total');
+        $queryGet = $query
+            ->get()
+            ->map(function ($invoice) {
+                //Adjusted based on Debit Notes
+                $invoice->adjusted_total = $invoice->subtotal + $invoice->total_increase - $invoice->total_decrease;
+                $invoice->debit_compute = $invoice->total_increase - $invoice->total_decrease;
+                return $invoice;
+            });
 
-        $invoices = $query->get();
+        $totalVat = $queryGet->sum('vat');
+        $totalInvoiceExVat = $queryGet->sum('subtotal') - floatVal($totalVat);
+        $totalDebitNote = $queryGet->sum('debit_compute');
+        $totalCwt = $queryGet->sum('ewt');
+        $totalBalance = $queryGet->sum('balance');
+        $totalPaid = $queryGet->sum('ptd');
+        $grandTotal = $queryGet->sum('adjusted_total');
+
+        $invoices = $queryGet;
 
         return view('exports.reports.sales-summary.index', [
             'invoices' => $invoices,
@@ -73,6 +97,7 @@ class Index implements FromView, ShouldAutoSize, WithColumnFormatting,WithTitle
             'totalInvoiceExVat' => $totalInvoiceExVat,
             'totalCwt' => $totalCwt,
             'totalBalance' => $totalBalance,
+            'totalDebitNote' => $totalDebitNote,
             'totalPaid' => $totalPaid,
             'grandTotal' => $grandTotal
         ]);
@@ -87,6 +112,7 @@ class Index implements FromView, ShouldAutoSize, WithColumnFormatting,WithTitle
             'I' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
             'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
             'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
         ];
     }
 

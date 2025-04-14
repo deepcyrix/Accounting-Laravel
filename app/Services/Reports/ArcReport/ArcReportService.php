@@ -114,6 +114,18 @@ class ArcReportService
                     : $valueB <=> $valueA;
             });
 
+        $sorted = $sorted
+            ->map(function ($project) {
+                $invoices = $project->invoices;
+
+                $invoice_increase = $invoices->sum('total_increase');
+                $invoice_decrease = $invoices->sum('total_decrease');
+
+                //Adjusted based on Debit Notes
+                $project->adjusted_invoice_total = $invoices->sum('total') + $invoice_increase - $invoice_decrease;
+                return $project;
+            });
+
         // Handle pagination if required
         if ($isPaginated) {
 

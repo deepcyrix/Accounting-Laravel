@@ -10,9 +10,6 @@
           </th>
           <th class="dtheader text-end">@sortablelink('total', 'Invoice Amount')</th>
           <th class="dtheader text-end">@sortablelink('due_date', 'Due Date')</th>
-          <th class="dtheader text-end">
-            <x-sortable-custom column="getCashCollected" label="Cash Collected" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
           <th class="dtheader text-end">Remaining Cash Balance</th>
           <th class="dtheader text-end">@sortablelink('ewt', "CWT Receivable(2307)")</th>
           <th class="dtheader text-end">
@@ -44,10 +41,6 @@
         @php
           $currentDate = dateParse(request()->reportDate);
           $dueDate = Carbon\Carbon::parse($item->due_date);
-          $cash_collected = $item->paid_amount;
-          $amount = $item->total - $cash_collected;
-          $cash_balance = $amount - $item->ewt;
-          $totalAmount = $item->total - $item->ptd;
           // $daysDifference = $dueDate->diffInDays($currentDate);
           $daysDifference = isPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) ? daysPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) : 0;
           $before30 = $daysDifference >= 1 && $daysDifference <= 30;
@@ -56,26 +49,42 @@
             $overdue90 = $daysDifference > 90;
         @endphp
         <tr>
+          <!-- INVID -->
           <td class="text-primary">
             <a class="show-record" href="{{ route(userside().".{$item->category}-invoices.show", encrypt($item->code)) }}">{{ $item->code }}</a>
           </td>
+          <!-- Invoice Date -->
           <td class="text-start">{{ date('M d, Y', strtotime($item->inv_date)) }}</td>
+          <!-- Customer -->
           <td>{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>
-          <td style="max-width: 300px;" class="text-end">{{ numReport($item->total) }}</td>
+          <!-- Invoice Amount -->
+          <td style="max-width: 300px;" class="text-end">
+            {{ numReport($item->adjusted_total) }}
+          </td>
+          <!-- Due Date -->
           <td class="report-mono-col">{{ date('M d, Y', strtotime($item->due_date)) }}</td>
-          <td class="text-end report-mono-col">{{ numReport($cash_collected) }}</td>
-          <td class="text-end report-mono-col">{{ numReport($cash_balance) }}</td>
+          <!-- Remaining Balance --> 
+          <td class="text-end report-mono-col">{{ numReport($item->cash_balance) }}</td>
+          <!-- CWT Receivable -->
           <td class="text-end report-mono-col">{{ numReport($item->ewt) }}</td>
-          <td class="text-end report-mono-col">{{ numReport($amount) }}</td>
+          <!-- Outstanding Balance -->
+          <td class="text-end report-mono-col">{{ numReport($item->amount) }}</td>
+          <!-- Days Outstanding -->
           <td class="text-center">{{ isPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) ? numReport(daysPastDue($item->due_date, request()->reportDate ?? date('Y-m-d'))) : 0 }}</td>
-          <td class="ar-item text-end report-mono-col">{{ $currentDate->lessThanOrEqualTo($dueDate) ? numReport($amount) : '' }}</td>
-          <td class="text-end report-mono-col">{{ $before30 ? numReport($amount) : '' }}</td>
-          <td class="text-end report-mono-col">{{ $overdue30 ? numReport($amount) : '' }}</td>
-          <td class="text-end report-mono-col">{{ $overdue60 ? numReport($amount) : '' }}</td>
-          <td class="text-end report-mono-col">{{ $overdue90 ? numReport($amount) : '' }}</td>
+          <!-- Current -->
+          <td class="ar-item text-end report-mono-col">{{ $currentDate->lessThanOrEqualTo($dueDate) ? numReport($item->amount) : '' }}</td>
+          <!-- 1-30 Days -->
+          <td class="text-end report-mono-col">{{ $before30 ? numReport($item->amount) : '' }}</td>
+          <!-- 31-60 Days  -->
+          <td class="text-end report-mono-col">{{ $overdue30 ? numReport($item->amount) : '' }}</td>
+          <!-- 61-90 Days -->
+          <td class="text-end report-mono-col">{{ $overdue60 ? numReport($item->amount) : '' }}</td>
+          <!-- Over 90 Days -->
+          <td class="text-end report-mono-col">{{ $overdue90 ? numReport($item->amount) : '' }}</td>
+          <!-- Total -->
           <td id="grand-total" class="text-end report-mono-col">
-            <div class="ar-total-amt">{{ monefy($amount, getCurrencySymbol()) }}</div>
-            <div class="text-primary fs-6">{{ $amount > 0 ? number_format(($amount / $unpaid_amount) * 100, 2) : 0 }}%</div>
+            <div class="ar-total-amt">{{ monefy($item->amount, getCurrencySymbol()) }}</div>
+            <div class="text-primary fs-6">{{ $item->amount > 0 ? number_format(($item->amount / $unpaid_amount) * 100, 2) : 0 }}%</div>
           </td>
         </tr>
         @empty
@@ -91,22 +100,23 @@
           <td colspan="3" class="subheader fs-5 text-end">
               <span class="pe-4">Total</span>
           </td>
+          <!-- Invoice Amount -->
           <td class="ar-total">
             <div class="ar-total-amt mb-3">{{ monefy($gross_amount, getCurrencySymbol()) }}</div>
           </td>
           <td></td>
-          <td>
-            <div class="ar-total-amt mb-3">{{ monefy($total_collected_receivable, getCurrencySymbol()) }}</div>
-          </td>
           @php
             $percentage = $unpaid_amount > 0 ? number_format(($unpaid_amount / $unpaid_amount) * 100, 2) : 0;
           @endphp
+          <!-- Remaining Cash Balance -->
           <td class="ar-total">
             <div class="ar-total-amt mb-3">{{ monefy($total_cash_balance, getCurrencySymbol()) }}</div>
           </td>
+          <!-- CWT Receivable -->
           <td class="ar-total">
             <div class="ar-total-amt mb-3">{{ monefy($taxCredReceivalble, getCurrencySymbol()) }}</div>
           </td>
+          <!-- Outstanding Amount --> 
           <td class="ar-total">
             <div class="ar-total-amt">{{ monefy($unpaid_amount, getCurrencySymbol()) }}</div>
             <div class="text-primary fs-6">
@@ -122,6 +132,7 @@
               </div>
             </td>
           @endforeach
+          <!-- Total -->
           <td id="grand-total" class="ar-total">
             <div class="ar-total-amt last">
               {{ monefy($unpaid_amount, getCurrencySymbol()) }}
