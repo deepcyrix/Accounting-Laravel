@@ -23,7 +23,14 @@
                 @if($invoice->project)
                 <div class="mb-2">
                   <span class="me-1">Project:</span>
-                  <span class="fw-semibold">{{ $invoice->project?->name }}</span>
+                  <span class="fw-semibold">
+                    <a href="{{ route('portal.projects.show', encrypt($invoice->project->code)) }}"
+                    target="_blank"
+                    >
+                      <i class="ti ti-external-link"></i>
+                      {{ $invoice->project?->name }}
+                    </a>
+                  </span>
                 </div>
                 @endif
 

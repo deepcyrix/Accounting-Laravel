@@ -14,13 +14,23 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Project:</td>
                         <td class="col-8 p-1">
-                          {{ $ot->project?->name }}
+                          @if ($ot->project)
+                            <a href="{{ route('portal.projects.show', encrypt($ot->project?->code)) }}" target="_blank">
+                              <i class="ti ti-external-link"></i>
+                              {{ $ot->project?->name }}
+                            </a>
+                          @endif
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Customer:</td>
                         <td class="col-8 p-1">
-                          {{ $ot->customer?->entry ?? '-' }}
+                          @if ($ot->customer)
+                            <a href="{{ route('portal.customers.show', encrypt($ot->customer?->code)) }}" target="_blank">
+                              <i class="ti ti-external-link"></i>
+                              {{ $ot->customer?->entry ?? '-' }}
+                            </a>
+                          @endif
                         </td>
                       </tr>
                       <tr>

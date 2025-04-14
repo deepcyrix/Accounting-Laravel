@@ -1,5 +1,15 @@
 <div class="col-5 invoice-to px-4">
-  <p id="customer-name" class="fw-bold mb-1">{{ $customer?->entry }}</p>
+  <p id="customer-name" class="fw-bold mb-1">
+    @auth
+      <a href="{{ route('portal.customers.show', encrypt($customer->code)) }}" target="_blank">
+        <i class="ti ti-external-link"></i>
+        {{ $customer?->entry }}
+      </a>
+    @endauth
+    @guest
+      {{ $customer?->entry }}
+    @endguest
+  </p>
   <div class="mb-1">
     @if($customer?->billingAddress())
       <span class="me-1">Address:</span>
