@@ -19,7 +19,7 @@
   var preloadedData;
   function loadInitialData() {
     $.ajax({
-      url: route('customers.fetch'),
+      url: route('portal.customers.fetch-list'),
       dataType: 'json',
       success: function (data) {
         preloadedData = data;
@@ -102,7 +102,7 @@
     const customer_id = $id;
     $.ajax({
       type: 'GET',
-      url: route('customer.fetch', customer_id),
+      url: route('portal.customers.fetch', customer_id),
       success: function(response) {
         var number_in_days = response.term ? response.term.number_in_days : null;
         var termDays = number_in_days || 7;
@@ -201,7 +201,7 @@
       editLink.toggle(true);
     }
     $.ajax({
-      url: route('customer.fetch', customer_id),
+      url: route('portal.customers.fetch', customer_id),
       type: 'GET',
       success: function(response) {
         var termDays = response.term ? response.term.number_in_days : null;
@@ -368,7 +368,7 @@
     modal.find('.modal-title').text('Update Customer Details');
     modal.find('#form-submit-btn').text('Update Customer');
 
-    $.get(route('customer.fetch', customer_id), function(data) {
+    $.get(route('portal.customers.fetch', customer_id), function(data) {
       var customerType = (data.customer.company_name && data.customer.first_name == null) ? 'corp' : 'ind';
       modal.find('#customer-type').val(customerType).trigger('change');
 

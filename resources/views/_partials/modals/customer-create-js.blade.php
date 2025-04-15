@@ -275,7 +275,7 @@
     modal.find('.modal-title').text('Update Customer Details');
     modal.find('#form-submit-btn').text('Update Customer');
 
-    $.get(route('customer.fetch', cust_id), function(data) {
+    $.get(route('portal.customers.fetch', cust_id), function(data) {
       var customerType = (data.customer.company_name && data.customer.first_name == null) ? 'corp' : 'ind';
       modal.find('#customer-type').val(customerType).trigger('change');
 

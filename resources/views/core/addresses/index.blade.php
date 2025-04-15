@@ -295,7 +295,7 @@
   $(document).on('click', '.update-record', function () {
     var mod_id = $(this).data('id');
     var offcanvas = $('#offcanvas-form');
-    var url = route('customer.fetch', mod_id);
+    var url = route('portal.customers.fetch', mod_id);
 
     $('#form-title').text('Edit Address');
     offcanvas.attr('action', url);

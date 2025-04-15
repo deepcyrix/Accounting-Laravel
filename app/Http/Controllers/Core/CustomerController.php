@@ -12,6 +12,7 @@ use App\Jobs\ProcessImport;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\PaymentTerm;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class CustomerController extends MasterlistController
@@ -152,5 +153,33 @@ class CustomerController extends MasterlistController
             ->route('portal.customers.index')
             // ->withSuccess('Customer data has been imported! Existing entries were updated!');
             ->withInfo('Your Import has begun and will processed in background.');
+    }
+
+    public function getCustomers(): JsonResponse
+    {
+        $options = Customer::organizationWide()
+            ->where('is_active', true)
+            ->get();
+        $formattedOptions = [];
+        foreach ($options as $option) {
+            $formattedOptions[] = [
+                'id' => $option->id,
+                'text' => $option->entry,
+            ];
+        }
+
+        return response()->json($formattedOptions);
+    }
+
+    public function getCustomer($id): JsonResponse
+    {
+        $customer = Customer::find($id);
+        $address = $customer?->primaryAddress()?->entry_display;
+        $term = $customer?->paymentTerm;
+
+        return response()->json([
+            'customer' => $customer, 'address' => $address,
+            'term' => $term
+        ]);
     }
 }

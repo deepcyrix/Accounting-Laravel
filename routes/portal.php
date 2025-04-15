@@ -189,12 +189,19 @@ Route::group([
         ->prefix('customers')
         ->name('customers.')
         ->group(function () {
+            //Delete
             Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
             Route::get('/fetch', 'fetch')->name('fetch');
+            //AJAX Route
             Route::post('/ajaxStore', 'ajaxStore')->name('ajaxStore');
             Route::post('/ajaxUpdate', 'ajaxUpdate')->name('ajaxUpdate');
+            //JSON Route
+            Route::get('/get-customers-list-json', 'getCustomers')->name('fetch-list');// Used
+            Route::get('/get-customer-details-json/{id}',  'getCustomer')->name('fetch'); // Used
+            //Queue Route
             Route::post('/import', 'import')->name('import');
             Route::post('/export', 'export')->name('export');
+            //Misc Route
             Route::post('/deactivate/{cipher}', 'deactivate')->name('deactivate');
             Route::post('/activate/{cipher}', 'activate')->name('activate');
         });

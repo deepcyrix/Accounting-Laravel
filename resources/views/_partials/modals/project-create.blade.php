@@ -95,7 +95,7 @@
       var preloadedData;
       function loadInitialDataCustomer() {
         $.ajax({
-          url: route('customers.fetch'),
+          url: route('portal.customers.fetch-list'),
           dataType: 'json',
           success: function (data) {
             preloadedData = data; // Store the data in the variable

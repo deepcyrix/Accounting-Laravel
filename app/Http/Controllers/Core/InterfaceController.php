@@ -42,97 +42,7 @@ use Illuminate\Validation\ValidationException;
 
 class InterfaceController extends Controller
 {
-    public function pluckInvoices()
-    {
-        $invoices = Invoice::organizationWide()
-            ->with('customer')->get();
 
-        $formattedOptions = [];
-        foreach ($invoices as $invoice) {
-            $formattedOptions[] = [
-                'id' => $invoice->code,
-                'text' => $invoice->code . ' - ' . $invoice->customer?->entry . ': '. format2dec($invoice->total),
-            ];
-        }
-
-        return response()->json($formattedOptions);
-    }
-
-    public function pluckOtherInflows()
-    {
-        $otherInflows = OtherInflow::organizationWide()
-            ->with('customer')->get();
-
-        $formattedOptions = [];
-        foreach ($otherInflows as $inflow) {
-            $formattedOptions[] = [
-                'id' => $inflow->code,
-                'text' => $inflow->code . ' - ' . $inflow->customer?->entry . ': '. format2dec($inflow->total_expected_amt),
-            ];
-        }
-
-        return response()->json($formattedOptions);
-    }
-
-    public function pluckPaymentRequests()
-    {
-        $paymentRequests = PaymentRequest::organizationWide()
-            ->with('payee')->get();
-
-        $formattedOptions = [];
-        foreach ($paymentRequests as $prf) {
-            $formattedOptions[] = [
-                'id' => $prf->code,
-                'text' => $prf->code . ' - ' . $prf->payee?->entry . ': '. format2dec($prf->total_amt),
-            ];
-        }
-
-        return response()->json($formattedOptions);
-    }
-
-    public function pluckbudgetAllocations()
-    {
-        $allocations = BudgetAllocation::organizationWide()
-            ->with('payee')->get();
-
-        $formattedOptions = [];
-        foreach ($allocations as $alloc) {
-            $formattedOptions[] = [
-                'id' => $alloc->code,
-                'text' => $alloc->code . ' - ' . $alloc->payee?->entry . ': '. format2dec($alloc->total_amt),
-            ];
-        }
-
-        return response()->json($formattedOptions);
-    }
-
-    public function getCustomers()
-    {
-        $options = Customer::organizationWide()
-            ->where('is_active', true)
-            ->get();
-        $formattedOptions = [];
-        foreach ($options as $option) {
-            $formattedOptions[] = [
-                'id' => $option->id,
-                'text' => $option->entry,
-            ];
-        }
-
-        return response()->json($formattedOptions);
-    }
-
-    public function getCustomer($id)
-    {
-        $customer = Customer::find($id);
-        $address = $customer?->primaryAddress()?->entry_display;
-        $term = $customer?->paymentTerm;
-
-        return response()->json([
-            'customer' => $customer, 'address' => $address,
-            'term' => $term
-        ]);
-    }
 
     public function getVendors()
     {
@@ -275,26 +185,6 @@ class InterfaceController extends Controller
         return response()->json($formattedOptions);
     }
 
-    public function getProjectServiceItems($projectId = null)
-    {
-        if ($projectId != 'undefined') {
-            $options = ServiceItem::organizationWide()
-                ->projectWide($projectId)->get();
-        } else {
-            $options = ServiceItem::organizationWide()->get();
-        }
-
-        $formattedOptions = [];
-        foreach ($options as $option) {
-            $formattedOptions[] = [
-                'id' => $option->id,
-                'text' => $option->name,
-                'project_id' => $option->project_id,
-            ];
-        }
-
-        return response()->json($formattedOptions);
-    }
 
     public function getProductDetails($id)
     {
@@ -398,17 +288,6 @@ class InterfaceController extends Controller
         ]);
     }
 
-    public function getContractTerms($id)
-    {
-        $project = Project::find($id);
-        $terms = $project->terms;
-
-        return response()->json([
-            'project' => $project,
-            'terms' => $terms,
-        ]);
-    }
-
     public function getSignatories($type)
     {
         $signatories = DefaultSignatory::organizationWide()
@@ -473,41 +352,6 @@ class InterfaceController extends Controller
         ]);
     }
 
-    public function getPreviousBalance($bank_account_id, $date, $code = null)
-    {
-        $decipher = null;
-        if ($code) {
-            $decipher = decrypt($code);
-        }
-        $transaction = BankTransaction::accountWide($bank_account_id)
-            ->organizationWide()
-            ->where('code', $decipher)
-            ->where('date', '<=', $date)
-            ->orderBy('date', 'desc')
-            ->orderBy('level', 'desc')
-            ->first();
-        $type = true;
-        if (! $transaction) {
-            $transaction = BankTransaction::accountWide($bank_account_id)
-                ->organizationWide()
-                ->where('date', '<=', $date)
-                ->orderBy('date', 'desc')
-                ->orderBy('level', 'desc')
-                ->first();
-            $type = false;
-        }
-        if (! $transaction) {
-            // $transaction = BankBalance::accountWide($bank_account_id)
-            //     ->whereStatus('beginning')
-            //     ->first();
-        }
-
-        return response()->json([
-            'transaction' => $transaction,
-            'type' => $type,
-        ]);
-    }
-
     public function getFundingPreviousBalance($fund_account_id, $date, $code = null)
     {
         $decipher = null;
@@ -541,27 +385,6 @@ class InterfaceController extends Controller
         ]);
     }
 
-    public function getConvertionRate($date)
-    {
-        $rate = ConversionRate::query()->where('date', '=', Carbon::parse($date)->format('Y-m-d'))->first();
-
-        return response()->json(['rate' => $rate?->amount ?? '']);
-    }
-
-    public function getFeedback($id)
-    {
-        $feedback = Feedback::query()
-            ->where('platform_id', $id)
-            ->where('user_id', auser()->id)
-            ->where('organization_id', auser()->active_organization_id)
-            ->first();
-
-        abort_if(! $feedback, 404);
-
-        $this->authorize('view', $feedback);
-
-        return response()->json($feedback);
-    }
 
     public function checkCustomerDuplicate(Request $request)
     {

@@ -24,79 +24,55 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/get-cities/{id}', [CityController::class, 'cities'])
         ->name('cities.fetch');
 
-    Route::get('/pluck-invoices', [InterfaceController::class, 'pluckInvoices'])
-        ->name('invoices.pluck');
-    Route::get('/pluck-other-inflows', [InterfaceController::class, 'pluckOtherInflows'])
-        ->name('other-inflows.pluck');
-    Route::get('/pluck-payment-requests', [InterfaceController::class, 'pluckPaymentRequests'])
-        ->name('payment-requests.pluck');
-    Route::get('/pluck-budget-allocations', [InterfaceController::class, 'pluckBudgetAllocations'])
-        ->name('budget-allocations.pluck');
-
-    Route::get('/get-customers', [InterfaceController::class, 'getCustomers'])
-        ->name('customers.fetch');
-    Route::get('/get-customer-details/{id}', [InterfaceController::class, 'getCustomer'])
-        ->name('customer.fetch');
-
+    // USING URL INSTEAD OF ROUTE NAME BE CAREFUL!!
     Route::get('/get-vendors', [InterfaceController::class, 'getVendors'])
-        ->name('vendors.fetch');
+        ->name('vendors.fetch'); // Used
     Route::get('/get-vendor-details/{id}', [InterfaceController::class, 'getVendor'])
-        ->name('vendor.fetch');
+        ->name('vendor.fetch'); // Used
+    // USING URL INSTEAD OF ROUTE NAME BE CAREFUL!!
     Route::get('/vendor/get-projects/{vendorId?}', [InterfaceController::class, 'getVendorProjects'])
-        ->name('vendors.projects');
+        ->name('vendors.projects'); // Used
 
     Route::get('/get-signatories/{type}', [InterfaceController::class, 'getSignatories'])
-        ->name('signatories.fetch');
+        ->name('signatories.fetch'); // Used
     Route::get('/get-module-signatories/{type}/{entry}', [InterfaceController::class, 'getEntrySignatories'])
-        ->name('modules.signatories');
+        ->name('modules.signatories'); // Used
     Route::get('/save-signatories/{type}', [InterfaceController::class, 'saveSignatories'])
-        ->name('signatories.store');
+        ->name('signatories.store'); // Used
 
     Route::get('/get-approvers', [InterfaceController::class, 'getApprovers'])
-        ->name('approvers.fetch');
+        ->name('approvers.fetch'); // Used
 
 
+    // USING URL INSTEAD OF ROUTE NAME BE CAREFUL!!
     Route::get('/get-projects/{customerId?}', [InterfaceController::class, 'getProjects'])
         ->name('customers.projects');
 
     Route::get('/get-productItems', [InterfaceController::class, 'getProductItems'])
-        ->name('productItems.fetch');
+        ->name('productItems.fetch'); // Refactor this along Livewire
     Route::get('/get-product-details/{id}', [InterfaceController::class, 'getProductDetails'])
-        ->name('product.fetch');
+        ->name('product.fetch'); // Refactor this along Livewire
 
     Route::get('/get-serviceItems', [InterfaceController::class, 'getServiceItems'])
-        ->name('serviceItems.fetch');
+        ->name('serviceItems.fetch'); // Refactor this along Livewire
     Route::get('/get-service-details/{id}', [InterfaceController::class, 'getServiceDetails'])
-        ->name('service.fetch');
+        ->name('service.fetch'); // Refactor this along Livewire
 
-    Route::get('/get-projectServiceItems/{projectId?}', [InterfaceController::class, 'getProjectServiceItems'])
-        ->name('projects.serviceItems');
     Route::get('/get-project-details/{id}', [InterfaceController::class, 'getProject'])
-        ->name('project.fetch');
+        ->name('project.fetch'); // Used
     Route::get('/get-project-terms/{id}', [InterfaceController::class, 'getProjectTerms'])
-        ->name('project.terms');
+        ->name('project.terms'); // Refactor this along Livewire
 
-    Route::get('/get-contract-terms/{id}', [InterfaceController::class, 'getContractTerms'])
-        ->name('contract.terms');
     Route::get('/get-term-amount/{id}', [InterfaceController::class, 'getTermAmount'])
-        ->name('term.amount');
-
-    Route::get('/get-previous-balance/{id}/{date}/{code?}', [InterfaceController::class, 'getPreviousBalance'])
-        ->name('previousBalance.fetch');
+        ->name('term.amount'); // Refactor this along Livewire
 
     Route::get('/funding/get-previous-balance/{id}/{date}/{code?}', [InterfaceController::class, 'getFundingPreviousBalance'])
-        ->name('funding.previousBalance.fetch');
-
-    Route::get('/get-conversion-rate/{date}', [InterfaceController::class, 'getConvertionRate'])
-        ->name('conversion.fetch');
-
-    Route::get('/get-feedback/{id}', [InterfaceController::class, 'getFeedback'])
-        ->name('feedback.fetch');
+        ->name('funding.previousBalance.fetch'); // Used
 
     Route::get('/check-customer-duplicate', [InterfaceController::class, 'checkCustomerDuplicate'])
-        ->name('customer.duplicate-check');
+        ->name('customer.duplicate-check'); // Used
     Route::get('/check-vendor-duplicate', [InterfaceController::class, 'checkVendorDuplicate'])
-        ->name('vendor.duplicate-check');
+        ->name('vendor.duplicate-check'); // Used
 });
 
 Route::group([
