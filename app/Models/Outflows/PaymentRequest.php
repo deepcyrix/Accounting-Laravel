@@ -55,6 +55,11 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         'status',
         'creator_id',
         'request_date',
+        'ewt',
+        'ewt_year',
+        'ewt_quarter',
+        'ewt_period_start',
+        'ewt_period_end'
     ];
 
     public $sortable = [
@@ -95,6 +100,8 @@ class PaymentRequest extends Model implements ReconTransactionDetails
 
     protected $casts = [
         'request_date' => 'datetime',
+        'ewt_period_start' => 'date',
+        'ewt_period_end' => 'date'
     ];
 
     protected $observables = ['approved'];

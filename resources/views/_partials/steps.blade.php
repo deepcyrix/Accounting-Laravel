@@ -8,7 +8,7 @@
             $currentStatus = $model->currentStatus()->name;
           @endphp
           @if($mstat->count())
-            <span href="#" class="step-item {{ $currentStatus == $status? 'active':'' }}" data-bs-toggle="tooltip" title="{{ $mstat->first()->created_at->format('M d, Y h:i A') }}">
+            <span href="#" class="step-item {{ $currentStatus == $status? 'active':'' }}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{ $mstat->first()->created_at->format('M d, Y h:i A') }}">
               {{-- @if($currentStatus == $status)
                 <i class="ti ti-confetti icon"></i>
               @endif --}}
@@ -16,11 +16,11 @@
             </span>
           @else
             @if($currentStatus == 'Fully collected')
-              <span class="step-item {{ $status == 'Tax certificate receivable' ? 'active' : '' }}" data-bs-toggle="tooltip" title="">
+              <span class="step-item {{ $status == 'Tax certificate receivable' ? 'active' : '' }}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">
                 {{ ucwords($status) }}
               </span>
             @else
-              <span href="#" class="step-item" data-bs-toggle="tooltip" title="">{{ ucwords($status) }}</span>
+              <span href="#" class="step-item" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">{{ ucwords($status) }}</span>
             @endif
           @endif
         @endforeach

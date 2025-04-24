@@ -1,13 +1,13 @@
-@if(auser()->type == 'deepend')
+{{-- @if(auser()->type == 'deepend') --}}
   @switch($pr->type)
-    @case('ca')
-      @include('deep.outflows.payment-requests.reviews.ca')
+    @case('ca') <!-- Cash Advance -->
+      @include('portal.outflows.payment-requests.reviews.ca')
     @break
-    @case('pca')
-      @include('deep.outflows.payment-requests.reviews.pca')
+    @case('pca') <!-- Project Cash Advance -->
+      @include('portal.outflows.payment-requests.reviews.pca')
     @break
     @default
-      @include('deep.outflows.payment-requests.reviews.default')
+      @include('portal.outflows.payment-requests.reviews.default')
     @break
   @endswitch
-@endif
+{{-- @endif --}}

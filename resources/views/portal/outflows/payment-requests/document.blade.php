@@ -279,6 +279,58 @@
                       </div>
                     </td>
                   </tr>
+                  @if ($pr->tax_code_id)
+                    <tr class="row">
+                      <td class="col-3"><label class="form-label mb-0">CWT Information </label></td>
+                      <td class="col">
+                        <div class="row mt-2">
+                          <div class="col-4 mt-2">
+                            <label for="" class="form-label">Total Withheld</label>
+                          </div>
+                          <div class="col-8 mx-0">
+                            <strong>{{ monefy($pr->ewt, getDocSymbol($pr)) }}</strong>
+                          </div>
+                        </div>
+                        <div class="row">
+                          <div class="col-4 mt-2">
+                            <label for="" class="form-label">Year</label>
+                          </div>
+                          <div class="col-8 mt-2">
+                            <strong>{{ $pr->ewt_year }}</strong>
+                          </div>
+                        </div>
+                        @php
+                          $quarters = [
+                              'Q1' => 'First Quarter',
+                              'Q2' => 'Second Quarter',
+                              'Q3' => 'Third Quarter',
+                              'Q4' => 'Fourth Quarter',
+                          ];
+                        @endphp
+
+                        <div class="row">
+                          <div class="col-4 mt-2">
+                            <label for="" class="form-label">Quarter</label>
+                          </div>
+                          <div class="col-8 mt-2">
+                            <strong>{{ $quarters[$pr->ewt_quarter] ?? $pr->ewt_quarter }}</strong>
+                          </div>
+                        </div>
+                        <div class="row">
+                          <div class="col-4 mt-2">
+                            <label for="" class="form-label">Period</label>
+                          </div>
+                          <div class="col-8 mt-2">
+                            <strong>
+                              {{ date('M d Y', strtotime($pr->ewt_period_start)) }}
+                              - 
+                              {{ date('M d Y', strtotime($pr->ewt_period_end)) }}
+                            </strong>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  @endif
                   <tr class="row">
                     <td class="col-3"><label class="form-label mb-0">Special Instructions:</label></td>
                     <td class="col">{{ $pr->instructions }}</td>

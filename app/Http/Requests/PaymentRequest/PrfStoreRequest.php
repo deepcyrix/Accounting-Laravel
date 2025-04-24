@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\PaymentRequest;
 
 use App\Rules\PrfItemRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
 
 class PrfStoreRequest extends FormRequest
 {
@@ -17,6 +18,25 @@ class PrfStoreRequest extends FormRequest
         return true;
     }
 
+    public function prepareForValidation()
+    {
+        $prItemGroup = $this->input('pr_item_group', []);
+        foreach ($prItemGroup as $index => $item) {
+            if (isset($item["expense_item_amt"])) {
+                $prItemGroup[$index]["expense_item_amt"] = $this->parseMoney($item["expense_item_amt"]);
+            }
+        }
+        $this->merge([
+            'pr_item_group' => $prItemGroup,
+        ]);
+    }
+
+    private function parseMoney($value)
+    {
+        // Remove commas and convert to float
+        return $value ? floatval(str_replace(',', '', $value)) : null;
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -25,7 +45,7 @@ class PrfStoreRequest extends FormRequest
     public function rules()
     {
         $rules = [
-            'tax_code_id' => 'nullable|exists:mysql2.tax_codes,id',
+            'tax_code_id' => 'required_if:with_form,0|exists:mysql2.tax_codes,id',
             'cash_advance_id' => 'required_if:request_type,ca|exists:cash_advances,id',
             'project_cash_advance_id' => 'required_if:request_type,pca|exists:project_cash_advances,id',
 
@@ -35,7 +55,7 @@ class PrfStoreRequest extends FormRequest
 
             'purpose' => 'required_if:request_type,re,ip',
             'requestor' => 'required_if:request_type,re,ip',
-            'project_id' => 'nullable|exists:projects,id',
+            'project_id' => 'required|exists:projects,id',
             'total_amt_breakdown_inp' => 'required_if:request_type,re,ip|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
 
             'request_date' => 'required|date',
@@ -45,10 +65,13 @@ class PrfStoreRequest extends FormRequest
                 'required_if:request_type,re,ip',
                 'array',
                 'min:1', 
-                new PrfItemRule($this->request_type)
+                new PrfItemRule($this->request_type, $this->status)
             ],
 
             'instructions' => 'nullable|string',
+            'ewt' => 'nullable|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
+            'ewt_year' => ['nullable', 'digits:4', 'integer', 'min:1900', 'max:' . date('Y')],
+            'ewt_quarter' => ['nullable', 'in:Q1,Q2,Q3,Q4'],
         ];
         $rules = array_merge($rules, getSignatoryRules());
 
@@ -58,7 +81,8 @@ class PrfStoreRequest extends FormRequest
     public function messages()
     {
         $messages = [
-            'tax_code_id' => 'Tax Code does not exists.',
+            'tax_code_id.required_if' => 'ATC is required if with BIR form 2307.',
+            'tax_code_id.exists' => 'Tax Code does not exists.',
             'vendor_id.required' => 'Payee is required',
             'vendor_id.exists' => 'Payee does not exists',
             'req_payment_date.required' => 'Request Payment Date is required',
@@ -79,6 +103,13 @@ class PrfStoreRequest extends FormRequest
             'purpose.required_if' => 'Purpose is required.',
             'pr_item_group.min' => 'At least 1 Expense item is required',
             'pr_item_group.required_if' => 'At least 1 Expense item is required',
+            'ewt.regex' => 'Total Withheld invalid format. (use XX.XX format)',
+            'ewt.max' => 'Total Withheld must not exceed hundred trillion digits.',
+            'ewt_year.digits' => 'The year must be a 4-digit number.',
+            'ewt_year.integer' => 'The year must be an integer.',
+            'ewt_year.min' => 'The year must not be earlier than 1900.',
+            'ewt_year.max' => 'The year cannot be in the future.',
+            'ewt_quarter.in' => 'The quarter must be one of Q1, Q2, Q3, or Q4.',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
 

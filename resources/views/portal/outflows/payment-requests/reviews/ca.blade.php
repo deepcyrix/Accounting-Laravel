@@ -5,7 +5,7 @@
   <div class="col-8">
     <div class="card card-lg">
       <div class="card-body p-3">
-        <form id="exp-form" action="{{ route('deep.payment-requests.review', $cipher) }}" method="POST" enctype="multipart/form-data">
+        <form id="exp-form" action="{{ route('portal.payment-requests.review', $cipher) }}" method="POST" enctype="multipart/form-data">
           @csrf
           <input type="hidden" name="cipher" value="{{ $cipher }}">
           <input type="hidden" name="has_tax_code" value="{{ $pr->tax_code_id? 1:0 }}">

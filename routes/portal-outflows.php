@@ -117,23 +117,25 @@ Route::group([
         ->prefix('payment-requests')
         ->name('payment-requests.')
         ->group(function () {
-            Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+            //Action Route
             Route::post('{cipher}/submit', 'submit')->name('submit');
-            // Route::post('{cipher}/upload', 'upload')->name('upload');
-            Route::post('/{cipher}/uploadwt', 'uploadwt')->name('uploadwt');
             Route::post('{cipher}/approve', 'approve')->name('approve');
             Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/review', 'review')->name('review');
             Route::post('{cipher}/release', 'release')->name('release');
-            Route::patch('/{cipher}/updatex', 'updatex')->name('updatex');
-            Route::get('/{cipher}/editx', 'editx')->name('editx');
 
-            Route::get('fetch', 'fetch')->name('fetch');
+            //Delete & Restore Route
             Route::get('archives', 'archives')->name('archives');
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
-            Route::get('restore/{id}', 'restore')->name('restore');
+            Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+            Route::get('restore/{id}', 'restore')->name('restore');
+
+            //JSON Route
+            Route::get('fetch', 'fetch')->name('fetch');
+            
+            //Export Route
             Route::post('export', 'export')->name('export');
             Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
             Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');

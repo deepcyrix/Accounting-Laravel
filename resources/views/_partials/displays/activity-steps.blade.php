@@ -9,15 +9,15 @@
           {{-- If the model is not using status flags model --}}
           @foreach($steps as $step)
             @if($loop->first)
-              <a href="#" class="step-item {{ $model->status == $step['status']? 'active':'' }}" data-bs-toggle="tooltip" title="{{$step['date'] }}">
+              <a href="#" class="step-item {{ $model->status == $step['status']? 'active':'' }}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{$step['date'] }}">
                 {{ $step['display'] }}
               </a>
             @elseif($loop->last)
-              <span href="#" class="step-item {{ $model->status == $step['status']? 'active':'' }}" data-bs-toggle="tooltip" title="{{$step['date'] }}">
+              <span href="#" class="step-item {{ $model->status == $step['status']? 'active':'' }}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{$step['date'] }}">
                 {{ $step['display'] }}
               </span>
             @else
-              <a href="#" class="step-item {{ $model->status == $step['status']? 'active':'' }}" data-bs-html="true" data-bs-toggle="tooltip" title="{{$step['date'] }}">
+              <a href="#" class="step-item {{ $model->status == $step['status']? 'active':'' }}" data-bs-html="true" data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{$step['date'] }}">
                 {{-- @if($model->status == $step['status'])
                   <i class="ti ti-confetti icon"></i>
                 @endif --}}
@@ -31,15 +31,15 @@
           {{-- If the model is not using status flags model --}}
           @foreach($steps as $step)
             @if($loop->first)
-              <a href="#" class="step-item {{ $model->currentStatus()->name == $step['status']? 'active':'' }}" data-bs-toggle="tooltip" title="{{$step['date'] }}">
+              <a href="#" class="step-item {{ $model->currentStatus()->name == $step['status']? 'active':'' }}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{$step['date'] }}">
                 {{ $step['display'] }}
               </a>
             @elseif($loop->last)
-              <span href="#" class="step-item {{ $model->currentStatus()->name == $step['status']? 'active':'' }}" data-bs-toggle="tooltip" title="{{$step['date'] }}">
+              <span href="#" class="step-item {{ $model->currentStatus()->name == $step['status']? 'active':'' }}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{$step['date'] }}">
                 {{ $step['display'] }}
               </span>
             @else
-              <a href="#" class="step-item {{ $model->currentStatus()->name == $step['status']? 'active':'' }}" data-bs-html="true" data-bs-toggle="tooltip" title="{{$step['date'] }}">
+              <a href="#" class="step-item {{ $model->currentStatus()->name == $step['status']? 'active':'' }}" data-bs-html="true" data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{$step['date'] }}">
                 {{-- @if($model->status == $step['status'])
                   <i class="ti ti-confetti icon"></i>
                 @endif --}}

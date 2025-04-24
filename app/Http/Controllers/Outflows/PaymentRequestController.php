@@ -7,8 +7,8 @@ use App\Exports\Outflows\PaymentRequestReconExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\ExportRequest;
-use App\Http\Requests\PrfReviewRequest;
-use App\Http\Requests\PrfStoreRequest;
+use App\Http\Requests\PaymentRequest\PrfReviewRequest;
+use App\Http\Requests\PaymentRequest\PrfStoreRequest;
 use App\Jobs\ProcessExport;
 use App\Models\Activity;
 use App\Models\DefaultSignatory;
@@ -128,11 +128,6 @@ class PaymentRequestController extends Controller
             $modelTypeMapping = [
                 'CashAdvance' => CashAdvance::class,
                 'ProjectCashAdvance' => ProjectCashAdvance::class,
-                'CashVoucher' => CashVoucher::class,
-                'CheckVoucher' => CheckVoucher::class,
-                'PettyCashVoucher' => PettyCashVoucher::class,
-                'TelexVoucher' => TelexVoucher::class,
-                'Voucher' => Voucher::class,
             ];
 
             if (array_key_exists($modelType, $modelTypeMapping)) {
@@ -177,6 +172,16 @@ class PaymentRequestController extends Controller
             $pr->payee_id = $request->vendor_id;
             $pr->tax_code_id = $request->tax_code_id;
             $pr->project_id = $request->project_id;
+            if ($request->tax_code_id) {
+                $pr->ewt = $request->ewt;
+                $pr->ewt_year = $request->ewt_year;
+                $pr->ewt_quarter = $request->ewt_quarter;
+                if ($request->ewt_period) {
+                    $dateRange = explode(' - ', $request->ewt_period);
+                    $pr->ewt_period_start = Carbon::parse($dateRange[0]);
+                    $pr->ewt_period_end = Carbon::parse($dateRange[1]);
+                }
+            }
             $pr->save();
             createSignatories($pr, $request);
 
@@ -267,19 +272,20 @@ class PaymentRequestController extends Controller
                     }
 
                     $count = count($request->pr_item_group);
-                    for ($i = 0; $i < $count; $i++) {
+                    foreach ($request->pr_item_group as $index => $item) {
                         $pri = new PaymentRequestItem();
                         $pri->organization_id = $organization->id;
                         $pri->payment_request_id = $pr->id;
-                        $pri->name = $request->pr_item_group[$i]['expense_item'];
-                        $pri->amt = $request->pr_item_group[$i]['expense_item_amt'];
-                        $pri->purpose = $request->pr_item_group[$i]['expense_item_purpose'];
+                        $pri->name = $item['expense_item'];
+                        $pri->amt = $item['expense_item_amt'];
+                        $pri->purpose = $item['expense_item_purpose'];
                         $pri->save();
 
+                        $strFile = 'pr_item_group.'.$index.'.expense_item_file';
                         $uuid = Str::uuid();
                         $obfusedEntryCode = obfuscate($pr->code);
-                        $strFile = 'pr_item_group.'.$i.'.expense_item_file';
-                        if (request()->hasFile($strFile)) {
+                        $pri->save();
+                        if ($request->has($strFile)) {
                             $file = request()->file($strFile);
                             $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
                             $filename = obfuscate($pr->organization->code)."/payment-request-items/$obfusedEntryCode/sf/".$basicName;
@@ -363,26 +369,17 @@ class PaymentRequestController extends Controller
                 'For Printing' => 'For Approval',
                 'Approved' => 'Approved',
                 'Closed' => 'Closed',
+                // 'Document Reviewed' => 'Doc reviewed',
+                // 'EWT File Uploaded' => 'With EWT File',
             ];
 
             foreach ($statuses as $status => $display) {
+                $prCreated_date = $pr->getStatus($status)?->created_at;
                 $steps[] = [
                     'status' => $status,
-                    'date' => humanify($pr->getStatus($status)?->created_at),
+                    'date' => $prCreated_date ? $prCreated_date->format('M d, Y h:i A') : 'no time details..',
                     'display' => $display,
                 ];
-            }
-
-            if (auser()->type == 'deepend') {
-                $additionalSteps = [
-                    ['status' => 'Document Reviewed', 'display' => 'Doc reviewed'],
-                    ['status' => 'EWT File Uploaded', 'display' => 'With EWT File'],
-                ];
-
-                foreach ($additionalSteps as $step) {
-                    $step['date'] = humanify($pr->getStatus($step['status'])?->created_at);
-                    $steps[] = $step;
-                }
             }
 
             $activities = Activity::where('subject_type', $this->moduleClass)
@@ -470,6 +467,16 @@ class PaymentRequestController extends Controller
             $pr->payee_id = $request->vendor_id;
             $pr->tax_code_id = $request->tax_code_id;
             $pr->project_id = $request->project_id;
+            if ($request->tax_code_id) {
+                $pr->ewt = $request->ewt;
+                $pr->ewt_year = $request->ewt_year;
+                $pr->ewt_quarter = $request->ewt_quarter;
+                if ($request->ewt_period) {
+                    $dateRange = explode(' - ', $request->ewt_period);
+                    $pr->ewt_period_start = Carbon::parse($dateRange[0]);
+                    $pr->ewt_period_end = Carbon::parse($dateRange[1]);
+                }
+            }
             $pr->save();
             createSignatories($pr, $request);
 
@@ -513,7 +520,7 @@ class PaymentRequestController extends Controller
                     if ($request->mop == 'wt') {
                         tracelog($pr, 'created from wire transfer');
                     }
-
+                    
                     // Get the IDs of the PaymentRequestItem that are included in the request
                     $particularIds = collect($request->pr_item_group)
                         ->pluck('particular_id')
@@ -524,19 +531,19 @@ class PaymentRequestController extends Controller
                         ->whereNotIn('id', $particularIds)
                         ->delete();
                     $count = count($request->pr_item_group);
-                    for ($i = 0; $i < $count; $i++) {
+                    foreach ($request->pr_item_group as $index => $item) {
                         $pri = PaymentRequestItem::updateOrCreate(
-                            ['id' => $request->pr_item_group[$i]['particular_id'] ?? ''],
+                            ['id' => $item['particular_id'] ?? ''],
                             [
                                 'organization_id' => $organization->id,
                                 'payment_request_id' => $pr->id,
-                                'name' => $request->pr_item_group[$i]['expense_item'],
-                                'amt' => $request->pr_item_group[$i]['expense_item_amt'],
-                                'purpose' => $request->pr_item_group[$i]['expense_item_purpose'],
+                                'name' => $item['expense_item'],
+                                'amt' => $item['expense_item_amt'],
+                                'purpose' => $item['expense_item_purpose'],
                             ]
                         );
 
-                        $strFile = 'pr_item_group.'.$i.'.expense_item_file';
+                        $strFile = 'pr_item_group.'.$index.'.expense_item_file';
                         $uuid = Str::uuid();
                         $obfusedEntryCode = obfuscate($pr->code);
                         $pri->save();
@@ -596,7 +603,18 @@ class PaymentRequestController extends Controller
 
     public function submit($cipher)
     {
-        $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+        $pr = $this->moduleClass::whereCode(decrypt($cipher))
+            ->with('paymentRequestItems')
+            ->firstOrFail();
+        $missingAttachments = $pr->paymentRequestItems->filter(function ($item) {
+            return $item->attachments->count() == 0; // Adjust based on how you store them
+        });
+        if ($missingAttachments->isNotEmpty()) {
+            return redirect()
+                ->route($this->getReturnPath('show'), encrypt($pr->code))
+                ->withDanger('Each item must have an uploaded attachment.');
+        }
+        
         if ($pr) {
             $status = new StatusFlag([
                 'name' => 'For Printing',

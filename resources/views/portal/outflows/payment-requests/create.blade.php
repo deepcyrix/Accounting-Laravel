@@ -4,6 +4,7 @@
 
 @section('vendor-styles')
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 @endsection
 
 @section('page-styles')
@@ -39,7 +40,7 @@
                 </section>
                 <div class="row mb-3">
                   <div class="col-1"></div>
-                  <div class="col-10">
+                  <div class="col-lg-10">
                     <div class="card-table">
                       <table class="table table-bordered table-vcenter" style="border-color:black;">
                         <tbody>
@@ -66,7 +67,9 @@
                             </td>
                           </tr>
                           <tr>
-                            <td class="col-3 trlabel ps-2">Requested By:</td>
+                            <td class="col-3 trlabel ps-2">
+                              <label class="form-label requried">Requested By:</label>
+                            </td>
                             <td class="col-9 ps-2" id="ca_requestor_readonly" style="display:none;">
                               <span id="requestor_readonly_span"></span>
                             </td>
@@ -174,7 +177,11 @@
                             </td>
                           </tr>
                           <tr>
-                            <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
+                            <td class="col-4 trlabel ps-2">
+                              <label class="form-label required">Payee Name:<br>
+                                <i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i>
+                              </label>
+                            </td>
                             <td class="col-8 p-1">
                               @include('_partials.forms.fields.vendors-dropdown')
                             </td>
@@ -200,63 +207,8 @@
 
                           <tr style="display: none;" id="expense-portion">
                             <td class="col-4 trlabel ps-2">Expense Description and Breakdown:<br><i class="trnorm">(as applicable)</i></td>
-                            <td class="col-8 pritem-repeater m-0 pb-0 pt-1">
-                              <div data-repeater-list="pr_item_group" id="repeated-form">
-                                <div class="row">
-                                  <div class="col-12 mb-1">
-                                    <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus"></i>Add Expense Item</button>
-                                  </div>
-                                </div>
-                                <div class="row mb-1" data-repeater-item>
-                                  <div class="col-md-11 col-11">
-                                    <div class="d-flex flex-column">
-                                      <div class="d-flex flex-row">
-                                        <div class="d-flex flex-column me-1">
-                                          <input type="text" aria-label="Expense Item" name="expense_item" class="expense_item form-control @error('expense_item') is-invalid @enderror me-1" placeholder="Expense Item" required>
-                                          @include('_partials.validation', [
-                                            'invalid' => 'enter expense item',
-                                          ])
-                                        </div>
-                                        <div class="input-group">
-                                          <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                                            {{ getCurrencySymbol() }}
-                                          </span>
-                                          <input class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-right-radius" data-hidden-input="expenseItemAmt" placeholder="Amount" step="0.01" required oninput="checkZero(this)" />
-                                          <input type="hidden"  class="expenseItemAmt" id="expenseItemAmt" name="expense_item_amt" required/>
-                                          @include('_partials.validation', [
-                                            'invalid' => 'enter expense item amount',
-                                          ])
-                                        </div>
-                                      </div>
-                                      <div class="d-flex flex-row">
-                                        <div class="d-flex flex-column me-1">
-                                          <input type="file" name="expense_item_file" aria-label="Attachment" class="expense_item_file form-control mt-1 me-1 @error('expense_item_file') is-invalid @enderror" placeholder="Attachment" accept=".pdf, .jpeg, .jpg, .png" required>
-                                          @include('_partials.validation', [
-                                            'invalid' => 'upload expense file',
-                                          ])
-                                        </div>
-                                        <div class="d-flex flex-column">
-                                          <input type="text" name="expense_item_purpose" value="{{ old('expense_item_purpose') }}" aria-label="Purpose" class="expense_item_purpose form-control mt-1" placeholder="Purpose">
-                                          @include('_partials.validation', [
-                                            'invalid' => 'write the purpose of you request',
-                                          ])
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <div class="col-md-1 col-1">
-                                    <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" data-repeater-delete>
-                                      <i class="ti ti-trash icon"></i>
-                                    </button>
-                                  </div>
-                                </div>
-                              </div>
-                              <div class="mb-2">
-                                <input type="hidden" name="total_amt_breakdown_inp" id="total_amt_breakdown_inp" value="0.00">
-                                  <strong>Total:</strong>
-                                  <strong id="total_amt_breakdown" style="border-bottom-style: double;">0.00</strong>
-                                  <strong id="breakdown_cta"></strong>
-                              </div>
+                            <td colspan="100">
+                              @livewire('outflows.payment-request.payment-request-item', ['form_type' => 'create'])
                             </td>
                           </tr>
                           <tr>
@@ -283,6 +235,57 @@
                               </div>
                             </td>
                           </tr>
+                          <tr id="cwt-information" class="d-none">
+                            <td class="col-4 trlabel ps-2">Fill up CWT Information</td>
+                            <td class="col-2 trstrong p-1">
+                              <div class="row mt-2">
+                                <div class="col-2 mt-2">
+                                  <label for="" class="form-label required">Total Withheld</label>
+                                </div>
+                                <div class="col-10 mx-0">
+                                  <input class="maskedInput form-control expense_item_amt input-right-radius" data-hidden-input="totalEwt" placeholder="Amount" step="0.01" required oninput="checkZero(this)" />
+                                  <input type="hidden"  class="totalEwt" id="totalEwt" name="ewt" required/>
+                                </div>
+                              </div>
+                              <div class="row">
+                                <div class="col-2 mt-2">
+                                  <label for="" class="form-label required">Year</label>
+                                </div>
+                                <div class="col-10 mt-2">
+                                  <select id="select-period" name="ewt_year" class="form-select">
+                                    @php
+                                      $currentYear = now()->year;
+                                      $startYear = $currentYear - 10;
+                                    @endphp
+                                    @for ($year = $currentYear; $year >= $startYear; $year--)
+                                      <option value="{{ $year }}">{{ $year }}</option>
+                                    @endfor
+                                  </select>
+                                </div>
+                              </div>
+                              <div class="row">
+                                <div class="col-2 mt-2">
+                                  <label for="" class="form-label required">Quarter</label>
+                                </div>
+                                <div class="col-10 mt-2">
+                                  <select id="quarter" name="ewt_quarter" class="form-control">
+                                    <option value="Q1">1st Quarter (Jan - Mar)</option>
+                                    <option value="Q2">2nd Quarter (Apr - Jun)</option>
+                                    <option value="Q3">3rd Quarter (Jul - Sep)</option>
+                                    <option value="Q4">4th Quarter (Oct - Dec)</option>
+                                  </select>
+                                </div>
+                              </div>
+                              <div class="row mt-2">
+                                <div class="col-2 mt-2">
+                                  <label for="" class="form-label required">Period</label>
+                                </div>
+                                <div class="col-10 mx-0">
+                                  <input type="text" name="ewt_period" class="form-control floating-daterange" id="daterange" autocomplete="off">
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
                           <tr>
                             <td class="col-4 trlabel ps-2">Special Instructions:<br><i class="trnorm">(add bank details, etc.)</i></td>
                             <td class="col-8 p-1">
@@ -293,7 +296,7 @@
                             </td>
                           </tr>
                           <tr>
-                            <td class="col-4 trlabel ps-2">Project/Client Name:</td>
+                            <td class="col-4 trlabel ps-2"><label class="form-label required">Project/Client Name:</label></td>
                             <td class="col-8 ps-2" id="ca_project_readonly" style="display:none;">
                               <span id="project_readonly_span"></span>
                             </td>
@@ -301,7 +304,6 @@
                               @include('_partials.forms.fields.projects-dropdown')
                             </td>
                           </tr>
-                          <input type="hidden" name="status" value="draft" id="prf_status">
                           <input type="hidden" value="1" id="ca_selected">
                         </tbody>
                       </table>
@@ -363,6 +365,8 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 @include('_partials.modals.vendor-project-js')
 @endsection
 
@@ -373,6 +377,7 @@
   'module' => 'payment-requests'
 ])
 @include('_partials.amount-masking-repeater-js')
+@include('_partials.amount-masking-js')
 @include('_partials.jshelpers.currency-format-js')
 
 <script type="text/javascript">
@@ -438,16 +443,31 @@
   });
 </script>
 <script type="text/javascript">
-  $("#atc_conf input:radio").click(() => {
-    if(document.getElementById('birform_yes').checked) {
-      document.getElementById('taxcode-selector').disabled = false;
-    }else if(document.getElementById('birform_no').checked) {
-      document.getElementById('taxcode-selector').disabled = true;
-      $('#taxcode-selector').val(null);
-      $('#taxcode-selector').trigger('change');
+  $(document).ready(function () {
+    function toggleCWTInformation() {
+      if ($('#birform_yes').is(':checked')) {
+        document.getElementById('taxcode-selector').disabled = false;
+        $('#taxcode-selector').attr('required', true);
+        $('#cwt-information').removeClass('d-none');
+        $('#cwt-information input, #cwt-information select').attr('required', true);
+      } else {
+        document.getElementById('taxcode-selector').disabled = true;
+        $('#taxcode-selector').removeAttr('required').val('');
+        $('#taxcode-selector').val(null);
+        $('#taxcode-selector').trigger('change');
+        $('#cwt-information').addClass('d-none');
+        $('#cwt-information input, #cwt-information select').removeAttr('required').val('');
+      }
     }
+
+    // Run on page load to apply correct state
+    toggleCWTInformation();
+
+    // Add event listener to radio buttons
+    $('input[name="with_form"]').change(function () {
+        toggleCWTInformation();
+    });
   });
-  $("#atc_conf input:radio:last").prop("checked", true).trigger("click");
 
 </script>
 <script type="text/javascript">
@@ -522,86 +542,36 @@
   });
   $("#rtype_conf input:radio:eq(1)").prop("checked", true).trigger("click")
 </script>
-  <script type="text/javascript">
-    if ($(".pritem-repeater").length) {
-      $(".pritem-repeater").repeater({
-        isFirstItemUndeletable: false,
-        show: function () {
-          $(this).slideDown();
-          $('#expense-portion').show();
-          $("#expense-portion").find("input, button, submit, textarea, select").removeAttr("disabled");
-          // $('#expense-portion').find('input, textarea, select').attr('required', 'required');
-          $('#expense-portion').find('input[required], textarea[required], select[required]').removeAttr('required');
-          $('#expense-portion').find('input[name="expense_item"]').attr('required', 'required');
-          $('#expense-portion').find('input[name="expense_item_amt"]').attr('required', 'required');
-          $('#expense-portion').find('input[name="expense_item_file"]').attr('required', 'required');
-        },
-        hide: function(deleteElement) {
-          document.getElementById('repeater-delete').addEventListener('click', function(){
-            deleteElement();
-            $( ".expense_item_amt" ).trigger( "change" );
-          })
-        }
-      });
-    }
-  </script>
-  <script type="text/javascript">
-    var totalText = $('#total_amt_breakdown');
-    var totalinp = $('#total_amt_breakdown_inp');
-    var repeater = $(".pritem-repeater");
-    repeater.on("change", ".expense_item_amt", function () {
-      var total = 0;
-
-      repeater.find(".expenseItemAmt").each(function () {
-          if (!isNaN(this.value) && this.value.length != 0) {
-            total += parseFloat(this.value);
-          }
-       });
-      totalinp.val(parseFloat(total));
-      totalText.text(formatCurrency(total));
-    });
-  </script>
-  <script type="text/javascript" defer>
-    $('#reset-btn').click(function(event) {
-      event.preventDefault();
-      let alert = document.getElementById("alert-success")
-      alert.classList.remove("d-none");
-      document.getElementById("success-msg").innerHTML = response.message;
-      setTimeout(function() {
-        alert.classList.add('fade-out');
-      }, 1100);
-      document.getElementById('prf-form').reset()
-    });
+  <script>
     $('#draft-btn').click(function() {
-      caFlag = $('#ca_selected').val();
-      if(caFlag){
-        $('#prf_status').val('draft');
+      addHiddenInput('status', 'draft');
+      var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
+      if(total_amt > 0){
         document.getElementById('prf-form').dispatchEvent(new Event('submit'));
-      } else {
-        var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
-        if(total_amt > 0){
-          $('#prf_status').val('draft');
-          document.getElementById('prf-form').dispatchEvent(new Event('submit'));
-        } else {
-          flashAlert('Total expense amount must be greater than zero.');
-        }
+      }
+      else {
+        flashAlert('Total expense amount must be greater than zero.');
       }
     });
     $('#submit-btn').click(function() {
-      caFlag = $('#ca_selected').val();
-      if(caFlag){
-        $('#prf_status').val('submitted');
+      addHiddenInput('status', 'submitted');
+      var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
+      if(total_amt > 0){
         document.getElementById('prf-form').dispatchEvent(new Event('submit'));
-      } else {
-        var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
-        if(total_amt > 0){
-          $('#prf_status').val('submitted');
-          document.getElementById('prf-form').dispatchEvent(new Event('submit'));
-        } else {
-          flashAlert('Total expense amount must be greater than zero.');
-        }
+      }
+      else {
+        flashAlert('Total expense amount must be greater than zero.');
       }
     });
+    function addHiddenInput(name, value) {
+      let input = $('#prf-form').find('input[name="' + name + '"]');
+      
+      if (input.length === 0) {
+        $('#prf-form').append('<input type="hidden" name="' + name + '" value="' + value + '">');
+      } else {
+        input.val(value);
+      }
+    }
   </script>
 <script type="text/javascript">
   function compareMsg(){
@@ -623,65 +593,42 @@
   }
 </script>
 
-@if(old('pr_item_group'))
-  <script>
-    var form = $('#prf-form').find('[data-repeater-list="pr_item_group"]');
-    form.find('[data-repeater-item]').remove();
-    function formatNumber(value) {
-      var parts = value.toString().split('.');
-      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-      return parts.join('.');
+<script>
+  $(document).ready(function () {
+    function getQuarterRange(year, quarter) {
+        switch (quarter) {
+            case 'Q1': return [moment(`${year}-01-01`), moment(`${year}-03-31`)];
+            case 'Q2': return [moment(`${year}-04-01`), moment(`${year}-06-30`)];
+            case 'Q3': return [moment(`${year}-07-01`), moment(`${year}-09-30`)];
+            case 'Q4': return [moment(`${year}-10-01`), moment(`${year}-12-31`)];
+            default: return [moment(`${year}-01-01`), moment(`${year}-12-31`)];
+        }
     }
-    @foreach (old('pr_item_group') as $index => $group)
-    var formattedAmount = formatNumber({{ $group['expense_item_amt'] }})
-    var fields = `
-    <div class="row mb-1" data-repeater-item>
-      <div class="col-md-11 col-11">
-        <div class="d-flex flex-column">
-          <div class="d-flex flex-row">
-            <div class="d-flex flex-column me-1">
-              <input type="text" aria-label="Expense Item" name="pr_item_group[{{ $index }}][expense_item]" value="{{ $group['expense_item'] }}" class="expense_item form-control @error('expense_item') is-invalid @enderror me-1" placeholder="Expense Item" required>
-              @include('_partials.validation', [
-                'invalid' => 'enter expense item',
-              ])
-            </div>
-            <div class="input-group">
-              <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                {{ getCurrencySymbol() }}
-              </span>
-              <input class="maskedInput form-control expense_item_amt @error('pr_item_group.*.expense_item_amt') is-invalid @enderror input-right-radius" data-hidden-input="expenseItemAmt" value="${formattedAmount}" placeholder="Amount" step="0.01" required oninput="checkZero(this)" />
-              <input type="hidden"  class="expenseItemAmt" id="expenseItemAmt" value="{{ $group['expense_item_amt'] }}" name="pr_item_group[{{ $index }}][expense_item_amt]" required/>
-              @include('_partials.validation', [
-                'invalid' => 'enter expense item amount',
-              ])
-            </div>
-          </div>
-          <div class="d-flex flex-row">
-            <div class="d-flex flex-column me-1">
-              <input type="file" name="pr_item_group[{{ $index }}][expense_item_file]" aria-label="Attachment" class="expense_item_file form-control mt-1 me-1 @error('pr_item_group.*.expense_item_file') is-invalid @enderror" placeholder="Attachment" accept=".pdf, .jpeg, .jpg, .png" required>
-              @include('_partials.validation', [
-                'invalid' => 'upload expense file',
-              ])
-            </div>
-            <div class="d-flex flex-column">
-              <input type="text" name="pr_item_group[{{ $index }}][expense_item_purpose]" value="{{ $group['expense_item_purpose'] }}" aria-label="Purpose" class="expense_item_purpose form-control mt-1" placeholder="Purpose">
-              @include('_partials.validation', [
-                'invalid' => 'write the purpose of you request',
-              ])
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-1 col-1">
-        <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" data-repeater-delete>
-          <i class="ti ti-trash icon"></i>
-        </button>
-      </div>
-    </div>
-    `
-    form.append(fields);
-    @endforeach
-    $(".expense_item_amt").trigger('change');
-  </script>
-@endif
+
+    function updateDateRangePicker() {
+        let selectedYear = $('#select-period').val(); // Get the selected year
+        let selectedQuarter = $('#quarter').val(); // Get the selected quarter
+
+        const [startDate, endDate] = getQuarterRange(selectedYear, selectedQuarter);
+
+        $('#daterange').daterangepicker({
+            startDate: startDate,
+            endDate: endDate,
+            minDate: startDate,
+            maxDate: endDate,
+            locale: {
+                format: 'MM/DD/YYYY'
+            }
+        });
+    }
+
+    // Initialize with the default selected year and Q1
+    updateDateRangePicker();
+
+    // Update date range when quarter or year changes
+    $('#quarter, #select-period').change(function () {
+        updateDateRangePicker();
+    });
+  });
+</script>
 @endsection
