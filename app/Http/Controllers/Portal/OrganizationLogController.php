@@ -24,4 +24,21 @@ class OrganizationLogController extends Controller
 
         return view('portal.organization.activities', compact('breadcrumbs', 'organization', 'activities'));
     }
+
+    public function approvedEntries()
+    {
+        $this->authorize('view-any', Organization::class);
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Organization'],
+            ['name' => $organization->name],
+            ['name' => 'Approved Entries']
+        ];
+
+        return view('portal.organization.approved-entries.index', compact(
+            'breadcrumbs',
+            'organization'
+        ));
+    }
 }

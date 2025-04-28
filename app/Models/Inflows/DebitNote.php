@@ -6,6 +6,7 @@ use App\Models\Approvable;
 use App\Models\Organization;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
+use App\Models\Scopes\StatusSortable;
 use App\Models\StatusFlag;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -17,6 +18,7 @@ class DebitNote extends Model
 {
     use HasFactory, OrganizationTrait, Searchable;
     use SoftDeletes;
+    use StatusSortable;
 
     protected $fillable = [
         'code',

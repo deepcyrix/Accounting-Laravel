@@ -42,6 +42,7 @@
         'icon' => 'signature'
       ])
     @endcan
+  </div>
 
     {{-- @include('_partials.sidemenu-item', [
       'route' => 'portal.organization.data-management.index',
@@ -56,15 +57,27 @@
       'description' => 'View data-related options',
       'icon' => 'database'
     ]) --}}
-
+  <hr>
+  <h4 class="subheader d-none d-md-block mt-4">Logs</h4>
+  <div class="list-group list-group-transparent">
     @can('list organizations')
     @include('_partials.sidemenu-item', [
-      'route' => 'portal.organization.logs',
+      'route' => 'portal.organization.activity-logs',
       'label' => 'Activity Log',
       'description' => 'View all activities and audit trail',
       'icon' => 'activity'
     ])
     @endcan
+    @include('_partials.sidemenu-item', [
+      'route' => 'portal.organization.approved-entries',
+      'label' => 'Approved Entries',
+      'description' => 'List of all approved entries',
+      'icon' => 'circle-dashed-check'
+    ])
+  </div>
+  <hr>
+  <h4 class="subheader d-none d-md-block mt-4">User Management</h4>
+  <div class="list-group list-group-transparent">
     @can('list users')
     @include('_partials.sidemenu-item', [
       'route' => 'portal.organization.users',

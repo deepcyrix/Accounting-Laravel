@@ -51,6 +51,7 @@ Route::group(['prefix' => 'account', 'as' => 'account.', 'middleware' => ['auth'
 
     //Activity Log
     Route::get('/settings/activity-logs', [ProfileController::class, 'activityLogs'])->name('activityLogs');
+    Route::get('/logs/approved-entries', [ProfileController::class, 'approvedEntries'])->name('approvedEntries');
 
     Route::get('devices/logged-in-devices', [DeviceController::class, 'index'])
         ->name('devices.index');

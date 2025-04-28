@@ -38,7 +38,12 @@ Route::group([
     Route::group(['prefix' => 'organization', 'as' => 'organization.'], function () {
         Route::get('/', [OrganizationController::class, 'index'])->name('index');
         Route::put('{organization}', [OrganizationController::class, 'update'])->name('update');
-        Route::get('activity-log', [OrganizationLogController::class, 'index'])->name('logs');
+        Route::controller(OrganizationLogController::class)
+            ->prefix('logs')
+            ->group(function(){
+                Route::get('activity-log', 'index')->name('activity-logs');
+                Route::get('approved-entries','approvedEntries')->name('approved-entries');
+            });
         Route::resource('document-settings', SettingsController::class);
 
         Route::patch('bank-settings/update', [BankSettingsController::class, 'update'])->name('bank-settings.update');
@@ -95,13 +100,6 @@ Route::group([
     });
 
     Route::get('/company/{cipher}/activate', [OrganizationController::class, 'activate'])->name('company.activate');
-
-    Route::prefix('organization-settings')->group(function () {
-        Route::view('activity-log', 'portal.settings.org-settings.activity-log')->name('org-settings.activity-log');
-        Route::view('billing-setting', 'portal.settings.org-settings.billing-setting')->name('org-settings.billing-setting');
-        Route::view('users', 'portal.settings.org-settings.users')->name('org-settings.users');
-        Route::view('feedback', 'portal.settings.org-settings.feedback')->name('org-settings.feedback');
-    });
 
     //Multiple Upload
     Route::controller(MediaController::class)

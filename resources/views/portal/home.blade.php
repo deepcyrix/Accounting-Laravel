@@ -72,10 +72,35 @@
               <span class="verse">{!! quote()  !!}</span>
             </div>
           </div>
+          <!-- Your Recent Approvals Section Start -->
+          <div class="col-lg-12 mb-3">
+            @widget('dashboard.last_approved_entries_widget')
+          </div>
+          <!-- Your Recent Approvals Section End -->
+
         </div>
         <div class="col-lg-9">
           <div id="overview-widgets" class="row mb-1">
             @widget('home_invoice_insights')
+            <div class="col-lg-12 mb-3">
+              <div class="row">
+                <div class="col-lg-3">
+                  <!-- Modules Summary Carousel Start -->
+                  <div class="col-lg-12 mb-3">
+                    @widget('dashboard.approval_carousel_counter_widget')
+                  </div>
+                  <!-- Modules Summary Carousel End -->
+                </div>
+  
+                <div class="col-lg-9">
+                  <!-- Pending Approval Section -->
+                  <div class="col-lg-12 mb-3">
+                    @livewire('dashboard.pending-approval-table')
+                  </div>
+                </div>
+              </div>
+              
+            </div>
             <div class="col-lg-12 mb-3">
               <div class="card">
                 <div class="card-body">
@@ -93,7 +118,22 @@
             </div>
           </div>
         </div>
+        <div class="col-lg-3">
+
+        </div>
+        <div class="col-lg-9">
+          <div class="row mb-3">
+            
+            
+          </div>
+        </div>
       </div>
+
+      <div class="row mb-3">
+        
+      
+        
+      </div>      
     </div>
   </div>
 @endsection

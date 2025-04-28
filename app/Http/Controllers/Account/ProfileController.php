@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Account;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\FeedbackRequest;
 use App\Jobs\SendEmailVerify;
+use App\Models\Approvable;
 use App\Models\Feedback;
 use App\Models\Platform;
+use App\Models\User;
 use App\Models\UserPosition;
 use App\Notifications\ChangeEmailNotification;
 use Carbon\Carbon;
@@ -63,11 +65,28 @@ class ProfileController extends Controller
     {
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Account Settings'],
+            ['name' => 'Account Logs'],
             ['name' => 'Account Activities'],
         ];
 
         return view('account.activities', compact('breadcrumbs'));
+    }
+
+    public function approvedEntries()
+    {
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Account Logs'],
+            ['name' => 'Approved Entries'],
+        ];
+
+        $user = User::with('approvables')
+            ->findOrFail(auser()->id);
+
+        return view('account.approved_entries', compact(
+            'breadcrumbs',
+        ));
     }
 
     public function recovery()

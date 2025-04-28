@@ -17,6 +17,8 @@ class Approvable extends Model
 
     protected $searchableFields = ['*'];
 
+    protected $connection = 'mysql';
+
     protected $fillable = [
         'organization_id',
         'code',
