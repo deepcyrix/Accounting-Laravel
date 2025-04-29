@@ -28,7 +28,6 @@
       <th class="dtheader text-start">INVID</th>
       <th class="dtheader">Invoice Date</th>
       <th class="dtheader text-center">Customer</th>
-      <th class="dtheader">Due Date</th>
       <th class="dtheader ar-item"></th>
       @php
         $headerFormats = [
@@ -62,8 +61,6 @@
           <td>{{ date('M d, Y', strtotime($invoice->inv_date)) }}</td>
           {{-- Customer --}}
           <td class="text-center">{{ $invoice->customer?->entry }}</td>
-          {{-- Due Date --}}
-          <td>{{ date('M d, Y', strtotime($invoice->due_date)) }}</td>
           {{-- Blank --}}
           <td></td>
           {{-- Date Range --}}
@@ -88,7 +85,7 @@
   </tbody>
   <tfoot class="ar-totals-footer text-end">
     <tr>
-      <th colspan="5" class="subheader fs-5 text-end">
+      <th colspan="4" class="subheader fs-5 text-end">
         Total Collected
       </th>
       @foreach($dateRanges as $index => $date)

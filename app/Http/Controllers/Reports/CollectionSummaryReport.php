@@ -200,6 +200,7 @@ class CollectionSummaryReport extends Controller
                     }
                 ], 'collection_history_invoice.amount')
                 // ->paginate(25)
+                ->orderBy('grand_total','desc')
                 ;
         $totalCollections = [];
 
@@ -315,7 +316,7 @@ class CollectionSummaryReport extends Controller
         $query = Customer::organizationWide()
             ->with(['invoices.histories' => function ($query) {
                 $query->withPivot('amount'); // Ensure the pivot data is available
-            }, 'invoices' => function ($query) use($category) {
+            }, 'invoices' => function ($query) use($category, $rangeConditions) {
                 $query->when($category, function ($query, $category) {
                     return $query->where('category', $category);
                 });
@@ -363,6 +364,16 @@ class CollectionSummaryReport extends Controller
                 }
             }
         }
+        $invoices = $invoices->sortByDesc('collection_amount')->values();
+        $customerTotals = [];
+        foreach ($customers as $customer) {
+            $customerTotals[$customer->id] = $invoices
+                ->where('customer_code', $customer->code)
+                ->sum('collection_amount');
+        }
+        $customers = $customers->sortByDesc(function($customer) use ($customerTotals) {
+            return $customerTotals[$customer->id] ?? 0;
+        })->values();
 
         // Extract date ranges for the Blade view
         $dateRanges = array_map(fn($range) => $range['end_date'], $validRanges);

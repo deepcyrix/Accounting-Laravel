@@ -76,6 +76,7 @@ class DetailedReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
                         $query->where($rangeConditions);
                     }
                 ], 'collection_history_invoice.amount')
+                ->orderBy('grand_total','desc')
                 ->get();
 
         $totalCollections = [];

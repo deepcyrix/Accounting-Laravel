@@ -4,7 +4,6 @@
       <th>INVID</th>
       <th>Invoice Date</th>
       <th>Customer</th>
-      <th>Due Date</th>
       <th></th>
       @php
         $headerFormats = [
@@ -36,8 +35,6 @@
           <td>{{ date('M d, Y', strtotime($invoice->inv_date)) }}</td>
           {{-- Customer --}}
           <td class="text-center">{{ $invoice->customer?->entry }}</td>
-          {{-- Due Date --}}
-          <td>{{ date('M d, Y', strtotime($invoice->due_date)) }}</td>
           {{-- Blank --}}
           <td></td>
           {{-- Date Range --}}
@@ -56,7 +53,7 @@
   </tbody>
   <tfoot>
     <tr>
-      <th colspan="5" style="text-align: end">
+      <th colspan="4" style="text-align: end">
         Total Collected
       </th>
       @foreach($dateRanges as $index => $date)

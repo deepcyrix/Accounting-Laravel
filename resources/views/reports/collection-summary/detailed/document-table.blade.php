@@ -60,20 +60,24 @@
             <th>INVID</th>
             <th>Invoice Date</th>
             <th>Customer</th>
-            <th>Due Date</th>
             <th></th>
             <th>Collected Amount</th>
             <th>Date Range</th>
           </tr>
         </thead>
         <tbody>
+          @php
+            $customerTotal = 0;
+          @endphp
           @foreach ($invoices as $invoice)
             @if ($invoice['customer_code'] == $customer->code)
+              @php
+                $customerTotal += $invoice['collection_amount'] ?? 0;
+              @endphp
               <tr>
                 <td>{{ $invoice['code'] }}</td>
                 <td>{{ date('M d, Y', strtotime($invoice['inv_date'])) }}</td>
                 <td>{{ $invoice['customer'] }}</td>
-                <td>{{ date('M d, Y', strtotime($invoice['due_date'])) }}</td>
                 <td></td>
                 <td style="text-align: center">{{ numReport($invoice['collection_amount'] ?? 0) }}</td>
                 @php
@@ -93,6 +97,12 @@
             @endif
           @endforeach
         </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4" style="text-align: right">Grand Total</td>
+            <td colspan="2" style="text-align: center">{{ numReport($customerTotal) }}</td>
+          </tr>
+        </tfoot>
       </table>
     
   </div>
