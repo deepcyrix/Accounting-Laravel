@@ -51,7 +51,7 @@ class LastApprovedEntriesWidget extends AbstractWidget
                     'code' => $record->approvable->code ?? 'N/A',
                     'amount' => format2Dec($record->approvable->$amountField),
                     'approved_date' => date('M d Y', strtotime($record->date_approved)),
-                    'url' => $this->getReturnPath(redirect: 'show', parameters: [encrypt($record->approvable->code)]) ?? '#',
+                    'url' => $this->getShowUrl($record) ?? '#',
                 ];
             });
 
@@ -60,6 +60,32 @@ class LastApprovedEntriesWidget extends AbstractWidget
             'approvables' => $approvables
         ]);
     }
+
+
+    private function getShowUrl($record)
+    {
+        $approvable = $record->approvable;
+
+        $this->setModuleName(class_basename($record->approvable_type));
+
+        // Default parameter is just the code
+        $parameters = [encrypt($approvable->code)];
+
+        // Special case for DebitNote
+        if ($approvable instanceof \App\Models\Inflows\DebitNote) {
+            // Assuming DebitNote has a relation to Invoice
+            $invoice = $approvable->invoice;
+            if ($invoice) {
+                $parameters = [
+                    encrypt($invoice->code),
+                    encrypt($approvable->code),
+                ];
+            }
+        }
+
+        return $this->getReturnPath('show', parameters: $parameters);
+    }
+
 
     private function getReturnPath($redirect, $isView = false, array $parameters = [], array $query = [])
     {

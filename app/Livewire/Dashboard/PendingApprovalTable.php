@@ -65,7 +65,7 @@ class PendingApprovalTable extends Component
                         'code' => $record->code ?? 'N/A',
                         'amount' => $record->$amount_column,
                         'created_at' => $record->created_at->format('M d Y'),
-                        'url' => $this->getReturnPath(redirect: 'show', parameters: [encrypt($record->code)]) ?? '#'
+                        'url' => $this->getShowUrl($record) ?? '#',
                     ];
                 });
     
@@ -84,6 +84,30 @@ class PendingApprovalTable extends Component
         return view('livewire.dashboard.pending-approval-table', [
             'entries' => $entries,
         ]);
+    }
+
+    private function getShowUrl($record)
+    {
+        $approvable = $record;
+
+        $this->setModuleName(class_basename($record->approvable_type));
+
+        // Default parameter is just the code
+        $parameters = [encrypt($approvable->code)];
+
+        // Special case for DebitNote
+        if ($approvable instanceof \App\Models\Inflows\DebitNote) {
+            // Assuming DebitNote has a relation to Invoice
+            $invoice = $approvable->invoice;
+            if ($invoice) {
+                $parameters = [
+                    encrypt($invoice->code),
+                    encrypt($approvable->code),
+                ];
+            }
+        }
+
+        return $this->getReturnPath('show', parameters: $parameters);
     }
 
     private function getReturnPath($redirect, $isView = false, array $parameters = [], array $query = [])

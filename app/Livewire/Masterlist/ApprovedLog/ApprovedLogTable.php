@@ -133,7 +133,7 @@ class ApprovedLogTable extends Component
                     'approved_date' => date('M d Y', strtotime($record->date_approved)),
                     'approved_by' => $record->creator?->full_name ?? "Missing User",
                     'remarks' => $record->remarks,
-                    'url' => $this->getReturnPath(redirect: 'show', parameters: [encrypt($record->approvable->code)]) ?? '#',
+                    'url' => $this->getShowUrl($record) ?? '#',
                 ];
             });
         
@@ -148,6 +148,30 @@ class ApprovedLogTable extends Component
         else {
             $this->entries = collect();
         }
+    }
+
+    private function getShowUrl($record)
+    {
+        $approvable = $record->approvable;
+
+        $this->setModuleName(class_basename($record->approvable_type));
+
+        // Default parameter is just the code
+        $parameters = [encrypt($approvable->code)];
+
+        // Special case for DebitNote
+        if ($approvable instanceof \App\Models\Inflows\DebitNote) {
+            // Assuming DebitNote has a relation to Invoice
+            $invoice = $approvable->invoice;
+            if ($invoice) {
+                $parameters = [
+                    encrypt($invoice->code),
+                    encrypt($approvable->code),
+                ];
+            }
+        }
+
+        return $this->getReturnPath('show', parameters: $parameters);
     }
 
     private function getReturnPath($redirect, $isView = false, array $parameters = [], array $query = [])
