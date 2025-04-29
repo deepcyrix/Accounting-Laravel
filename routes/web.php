@@ -40,9 +40,17 @@ Route::group(['prefix' => 'policies', 'as' => 'policies.'], function () {
 
 //account settings for both deepend and clientend
 Route::group(['prefix' => 'account', 'as' => 'account.', 'middleware' => ['auth', 'verified']], function () {
-    Route::get('/settings/profile', [ProfileController::class, 'profile'])->name('profile');
-    Route::get('/settings/password-change', [ProfileController::class, 'passwordChange'])->name('password-change');
-    Route::get('/settings/2fa', [ProfileController::class, 'twoFactorAuth'])->name('2fa');
+    Route::get('/settings/profile', [ProfileController::class, 'profile'])
+        ->middleware('guide:acc-settings/account-profile')
+        ->name('profile');
+    Route::prefix('security')
+        ->middleware('guide:acc-settings/security')
+        ->group(function(){
+            Route::get('/settings/password-change', [ProfileController::class, 'passwordChange'])->name('password-change');
+            Route::get('/settings/2fa', [ProfileController::class, 'twoFactorAuth'])->name('2fa');
+            Route::get('devices/logged-in-devices', [DeviceController::class, 'index'])
+                ->name('devices.index');
+        });
     Route::get('/settings/smtp', [ProfileController::class, 'smtp'])->name('smtp');
     Route::post('/settings/avatar-upload', [ProfileController::class, 'uploadAvatar'])->name('uploadAvatar');
     Route::get('feedback', [ProfileController::class, 'feedback'])->name('feedback');
@@ -53,8 +61,6 @@ Route::group(['prefix' => 'account', 'as' => 'account.', 'middleware' => ['auth'
     Route::get('/settings/activity-logs', [ProfileController::class, 'activityLogs'])->name('activityLogs');
     Route::get('/logs/approved-entries', [ProfileController::class, 'approvedEntries'])->name('approvedEntries');
 
-    Route::get('devices/logged-in-devices', [DeviceController::class, 'index'])
-        ->name('devices.index');
     Route::post('devices/logout/all', [DeviceController::class, 'logoutAllDevices'])
         ->name('devices.logoutAll');
     Route::get('devices/logout/{device_id}', [DeviceController::class, 'logoutDevice'])

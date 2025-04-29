@@ -7,6 +7,7 @@
 - [Approval](#sec-4)
 - [Collection History](#sec-5)
 - [Completion](#sec-6)
+- [Adding Debit Note](#debit-note)
 - [Notes](#notes)
 
 <a name="sec-1"></a>
@@ -295,6 +296,28 @@ This process is critical as it affects your tax liabilities and ensures complian
 -   Status Update:
     1.  After uploading, the invoice status should be updated to "Tax Cert On-Hand." This indicates that you now have the necessary tax certificate in your possession.
     2.  This status serves as a confirmation that the tax-related documentation for the invoice is complete.
+
+
+&nbsp;
+<a name="debit-note"></a>
+## Adding Debit Note on the Invoice
+
+To ensure proper accounting and tracking, Debit Notes can only be added under specific conditions and follow a defined workflow.
+
+#### ⚙️ Workflow & Conditions:
+
+- **Allowed Invoice Statuses**:  
+  Debit Notes can only be added if the invoice status is:  
+  - **Sent to Client**  
+  - **Partially Collected**
+
+- **If the status is _Fully Collected_**:  
+  You must first **delete or remove an existing Collection History** linked to the invoice to enable Debit Note creation (This will also revert the status to **Partially Collected**).
+
+- **Manual Entry Process**:  
+  Once conditions are met, proceed to create the Debit Note by filling in the required details.
+
+🔗 **[Click Here](/{{route}}/{{version}}/inflows/debit-notes)** to view the full manual for Debit Note creation.
 
 
 <a name="notes"></a>

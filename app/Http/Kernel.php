@@ -108,5 +108,6 @@ class Kernel extends HttpKernel
         'testing' => \App\Http\Middleware\TestingRoutes::class,
         'check.status' => \App\Http\Middleware\CheckStatusMiddleware::class,
         'comingsoon' => \App\Http\Middleware\ComingSoonMiddleware::class,
+        'guide' => \App\Http\Middleware\SetGuideLink::class,
     ];
 }

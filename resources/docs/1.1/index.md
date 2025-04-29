@@ -13,6 +13,7 @@
     - [Progress Billing Invoices](/{{route}}/{{version}}/inflows/progress-billing-invoices)
     - [Acknowledgement Receipts](/{{route}}/{{version}}/inflows/acknowledgement-receipts)
     - [Other Inflows](/{{route}}/{{version}}/inflows/other-inflows)
+    - [Debit Notes](/{{route}}/{{version}}/inflows/debit-notes)
 
 
 - ## Outflows

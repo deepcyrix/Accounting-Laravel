@@ -56,6 +56,27 @@ of these types will only appear if the status is **Pending Liquidation**.
 
 ![Payment Request Filled Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709529681/Maxima/Outflows/Payment%20Request/FireShot_Capture_021_-_New_Payment_Request_-_Maxima_-_maxima.deepofficehub.com_c7bwci.png)
 
+&nbsp;
+
+## ATC Code Requirement for Payment Requests
+
+When creating a **Payment Request**, you will encounter an option labeled **"With BIR Form 2307"**.
+
+### ✅ What happens when you click "Yes":
+
+- A **popup window** will appear.
+- You are **required** to select an **ATC Code** from the list.
+- You must **fill in all required fields** in the popup before you can proceed.
+
+This ensures proper tax classification and compliance for Expanded Withholding Tax (EWT).
+
+### 📸 Example:
+
+![Payment Request EWT Popup](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1745901814/Maxima/Outflows/Payment%20Request/Version%201.1/gdgxahuc3hyrrpzwo7xu.png)
+
+> **Note:** If you attempt to proceed without selecting or completing the ATC Code popup, the system will prevent submission and prompt you to complete the required fields.
+
+
 &nbsp; 
 #### Optional Step: Edit Signatories (If Necessary)
 

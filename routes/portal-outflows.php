@@ -23,6 +23,7 @@ Route::group([
     Route::controller(BudgetAllocationController::class)
         ->prefix('budget-allocations')
         ->name('budget-allocations.')
+        ->middleware('guide:outflows/budget-allocations')
         ->group(function () {
             Route::post('{cipher}/submit', 'submit')->name('submit');
             // Route::post('{cipher}/upload', 'upload')->name('upload');
@@ -49,11 +50,14 @@ Route::group([
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
-    Route::resource('budget-allocations', BudgetAllocationController::class)->except(['create', 'edit']);
+    Route::resource('budget-allocations', BudgetAllocationController::class)
+        ->middleware('guide:outflows/budget-allocations')
+        ->except(['create', 'edit']);
 
     Route::controller(CashAdvanceController::class)
         ->prefix('cash-advances')
         ->name('cash-advances.')
+        ->middleware('guide:outflows/cash-advances')
         ->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/submit', 'submit')->name('submit');
@@ -74,8 +78,10 @@ Route::group([
         });
 
     Route::post('cash-advances/quickstore', [CashAdvanceController::class, 'quickStore'])->name('cash-advances.quickstore');
-    Route::get('cash-advances/quick-create', [CashAdvanceController::class, 'quickCreate'])->name('cash-advances.quickcreate');
-    Route::resource('cash-advances', CashAdvanceController::class);
+    Route::get('cash-advances/quick-create', [CashAdvanceController::class, 'quickCreate'])
+        ->middleware('guide:outflows/cash-advances')
+        ->name('cash-advances.quickcreate');
+    Route::resource('cash-advances', CashAdvanceController::class)->middleware('guide:outflows/cash-advances');
 
     Route::get('/liquidations/{uuid}/attachment', [LiquidationController::class, 'retrieve'])->name('liquidations.retrieve');
     Route::resource('liquidations', LiquidationController::class)->only(['index', 'store', 'edit','update', 'retrieve']);
@@ -86,6 +92,7 @@ Route::group([
     Route::controller(ProjectCashAdvanceController::class)
         ->prefix('project-cash-advances')
         ->name('project-cash-advances.')
+        ->middleware('guide:outflows/project-cash-advances')
         ->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/link', 'link')->name('link');
@@ -107,8 +114,10 @@ Route::group([
         });
 
     Route::post('project-cash-advances/quickstore', [ProjectCashAdvanceController::class, 'quickStore'])->name('project-cash-advances.quickstore');
-    Route::get('project-cash-advances/quick-create', [ProjectCashAdvanceController::class, 'quickCreate'])->name('project-cash-advances.quickcreate');
-    Route::resource('project-cash-advances', ProjectCashAdvanceController::class);
+    Route::get('project-cash-advances/quick-create', [ProjectCashAdvanceController::class, 'quickCreate'])
+        ->middleware('guide:outflows/project-cash-advances')
+        ->name('project-cash-advances.quickcreate');
+    Route::resource('project-cash-advances', ProjectCashAdvanceController::class)->middleware('guide:outflows/project-cash-advances');
 
     Route::get('/project-liquidations/{uuid}/attachment', [ProjectLiquidationController::class, 'retrieve'])->name('project-liquidations.retrieve');
     Route::resource('project-liquidations', ProjectLiquidationController::class)->only(['index', 'store', 'edit','update', 'retrieve']);
@@ -116,6 +125,7 @@ Route::group([
     Route::controller(PaymentRequestController::class)
         ->prefix('payment-requests')
         ->name('payment-requests.')
+        ->middleware('guide:outflows/payment-requests')
         ->group(function () {
             //Action Route
             Route::post('{cipher}/submit', 'submit')->name('submit');
@@ -142,11 +152,12 @@ Route::group([
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
-    Route::resource('payment-requests', PaymentRequestController::class);
+    Route::resource('payment-requests', PaymentRequestController::class)->middleware('guide:outflows/payment-requests');
 
     Route::controller(CashVoucherController::class)
         ->prefix('cash-vouchers')
         ->name('cash-vouchers.')
+        ->middleware('guide:outflows/cash-vouchers')
         ->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/attach-payment-request', 'attachPrf')->name('attachPrf');
@@ -165,11 +176,12 @@ Route::group([
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
-    Route::resource('cash-vouchers', CashVoucherController::class);
+    Route::resource('cash-vouchers', CashVoucherController::class)->middleware('guide:outflows/cash-vouchers');
 
     Route::controller(VoucherController::class)
         ->prefix('vouchers')
         ->name('vouchers.')
+        ->middleware('guide:outflows/vouchers')
         ->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/attach-payment-request', 'attachPrf')->name('attachPrf');
@@ -188,11 +200,12 @@ Route::group([
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
-    Route::resource('vouchers', VoucherController::class);
+    Route::resource('vouchers', VoucherController::class)->middleware('guide:outflows/vouchers');
 
     Route::controller(TelexVoucherController::class)
         ->prefix('telex-vouchers')
         ->name('telex-vouchers.')
+        ->middleware('guide:outflows/telex-vouchers')
         ->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/attach-payment-request', 'attachPrf')->name('attachPrf');
@@ -211,11 +224,12 @@ Route::group([
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
-    Route::resource('telex-vouchers', TelexVoucherController::class);
+    Route::resource('telex-vouchers', TelexVoucherController::class)->middleware('guide:outflows/telex-vouchers');
 
     Route::controller(CheckVoucherController::class)
         ->prefix('check-vouchers')
         ->name('check-vouchers.')
+        ->middleware('guide:outflows/check-vouchers')
         ->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/attach-payment-request', 'attachPrf')->name('attachPrf');
@@ -234,11 +248,12 @@ Route::group([
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
-    Route::resource('check-vouchers', CheckVoucherController::class);
+    Route::resource('check-vouchers', CheckVoucherController::class)->middleware('guide:outflows/check-vouchers');
 
     Route::controller(PettyCashVoucherController::class)
         ->prefix('petty-cash-vouchers')
         ->name('petty-cash-vouchers.')
+        ->middleware('guide:outflows/petty-cash-vouchers')
         ->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/attach-payment-request', 'attachPrf')->name('attachPrf');
@@ -256,5 +271,5 @@ Route::group([
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
-    Route::resource('petty-cash-vouchers', PettyCashVoucherController::class);
+    Route::resource('petty-cash-vouchers', PettyCashVoucherController::class)->middleware('guide:outflows/petty-cash-vouchers');
 });

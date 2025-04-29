@@ -149,10 +149,18 @@
                       <td>{{ monefy($invoice->ptd ?? 0, getDocSymbol($invoice)) }}</td>
                     </tr>
                     @if ($invoice->debitNotes->count() > 0)
-                      <tr>
-                        <td>Debit</td>
-                        <td>{{ monefy($invoice->total_debit ?? 0, getDocSymbol($invoice)) }}</td>
-                      </tr>
+                      @if ($invoice->total_decrease > 0)
+                        <tr>
+                          <td>Debit Deducted:</td>
+                          <td>{{ monefy($invoice->total_decrease ?? 0, getDocSymbol($invoice)) }}</td>
+                        </tr>
+                      @endif
+                      @if ($invoice->total_increase > 0)
+                        <tr>
+                          <td>Debit Increase:</td>
+                          <td>{{ monefy($invoice->total_increase ?? 0, getDocSymbol($invoice)) }}</td>
+                        </tr>
+                      @endif
                     @endif
                     <tr>
                       <td>Balance:</td>

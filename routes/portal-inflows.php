@@ -33,6 +33,7 @@ Route::group([
     Route::controller(SalesOrderController::class)
         ->prefix('sales-orders')
         ->name('sales-orders.')
+        ->middleware('guide:inflows/sales-orders')
         ->group(function () {
             Route::post('{cipher}/submit', 'submit')->name('submit');
             Route::post('{cipher}/upload', 'upload')->name('upload');
@@ -50,11 +51,12 @@ Route::group([
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
-    Route::resource('sales-orders', SalesOrderController::class);
+    Route::resource('sales-orders', SalesOrderController::class)->middleware('guide:inflows/sales-orders');
 
     Route::controller(JobOrderController::class)
         ->prefix('job-orders')
         ->name('job-orders.')
+        ->middleware('guide:inflows/job-orders')
         ->group(function () {
             Route::post('{cipher}/submit', 'submit')->name('submit');
             Route::post('{cipher}/upload', 'upload')->name('upload');
@@ -72,13 +74,14 @@ Route::group([
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
-    Route::resource('job-orders', JobOrderController::class);
+    Route::resource('job-orders', JobOrderController::class)->middleware('guide:inflows/job-orders');
 
     Route::resource('collection-histories', CollectionHistoryController::class)->only(['store', 'destroy']);
 
     Route::controller(SalesInvoiceController::class)
         ->prefix('sales-invoices')
         ->name('sales-invoices.')
+        ->middleware('guide:inflows/sales-invoices')
         ->group(function () {
             Route::get('archives', 'archives')->name('archives');
             Route::get('restore/{id}', 'restore')->name('restore');
@@ -121,11 +124,14 @@ Route::group([
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
-    Route::resource('sales-invoices', SalesInvoiceController::class)->except('edit');
+    Route::resource('sales-invoices', SalesInvoiceController::class)
+        ->middleware('guide:inflows/sales-invoices')
+        ->except('edit');
 
     Route::controller(ServiceInvoiceController::class)
         ->prefix('service-invoices')
         ->name('service-invoices.')
+        ->middleware('guide:inflows/service-invoices')
         ->group(function () {
             Route::get('archives', 'archives')->name('archives');
             Route::get('restore/{id}', 'restore')->name('restore');
@@ -168,11 +174,14 @@ Route::group([
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
-    Route::resource('service-invoices', ServiceInvoiceController::class)->except('edit');
+    Route::resource('service-invoices', ServiceInvoiceController::class)
+        ->middleware('guide:inflows/service-invoices')
+        ->except('edit');
 
     Route::controller(ProgressInvoiceController::class)
         ->prefix('progress-billing-invoices')
         ->name('progress-billing-invoices.')
+        ->middleware('guide:inflows/progress-billing-invoices')
         ->group(function () {
             Route::get('archives', 'archives')->name('archives');
             Route::get('restore/{id}', 'restore')->name('restore');
@@ -217,11 +226,14 @@ Route::group([
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
-    Route::resource('progress-billing-invoices', ProgressInvoiceController::class)->except('edit');
+    Route::resource('progress-billing-invoices', ProgressInvoiceController::class)
+        ->middleware('guide:inflows/progress-billing-invoices')
+        ->except('edit');
 
     Route::controller(AcknowledgementReceiptController::class)
         ->prefix('acknowledgement-receipts')
         ->name('acknowledgement-receipts.')
+        ->middleware('guide:inflows/acknowledgement-receipts')
         ->group(function () {
             Route::get('archives', 'archives')->name('archives');
             Route::get('restore/{id}', 'restore')->name('restore');
@@ -238,11 +250,14 @@ Route::group([
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
-    Route::resource('acknowledgement-receipts', AcknowledgementReceiptController::class)->except('edit');
+    Route::resource('acknowledgement-receipts', AcknowledgementReceiptController::class)
+        ->middleware('guide:inflows/acknowledgement-receipts')
+        ->except('edit');
 
     Route::controller(OtherInflowController::class)
         ->prefix('other-inflows')
         ->name('other-inflows.')
+        ->middleware('guide:inflows/other-inflows')
         ->group(function () {
             Route::get('/create/{type}', 'create')
                 ->where('type', 'onetime|daily|weekly|monthly|quarterly|yearly')
@@ -269,11 +284,14 @@ Route::group([
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
             // Route::get('/{cipher}/edit', 'edit')->name('edit');
         });
-    Route::resource('other-inflows', OtherInflowController::class)->except(['edit', 'create']);
+    Route::resource('other-inflows', OtherInflowController::class)
+        ->middleware('guide:inflows/other-inflows')
+        ->except(['edit', 'create']);
 
     Route::controller(DebitNoteController::class)
         ->prefix('debit-notes')
         ->name('debit-notes.')
+        ->middleware('guide:inflows/debit-notes')
         ->group(function(){
             // Create & Edit
             Route::get('/create/{invoice}', 'create')->name('create');

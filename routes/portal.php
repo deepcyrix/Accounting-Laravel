@@ -36,7 +36,7 @@ Route::group([
     Route::post('/upload-icon', [ProfileController::class, 'uploadIcon'])->name('uploadIcon');
 
     Route::group(['prefix' => 'organization', 'as' => 'organization.'], function () {
-        Route::get('/', [OrganizationController::class, 'index'])->name('index');
+        Route::get('/', [OrganizationController::class, 'index'])->middleware('guide:manage-org/billing-invoice')->name('index');
         Route::put('{organization}', [OrganizationController::class, 'update'])->name('update');
         Route::controller(OrganizationLogController::class)
             ->prefix('logs')
@@ -44,10 +44,12 @@ Route::group([
                 Route::get('activity-log', 'index')->name('activity-logs');
                 Route::get('approved-entries','approvedEntries')->name('approved-entries');
             });
-        Route::resource('document-settings', SettingsController::class);
+        Route::resource('document-settings', SettingsController::class)->middleware('guide:manage-org/signatories-settings');
 
         Route::patch('bank-settings/update', [BankSettingsController::class, 'update'])->name('bank-settings.update');
-        Route::resource('bank-settings', BankSettingsController::class)->only(['index']);
+        Route::resource('bank-settings', BankSettingsController::class)
+            // ->middleware('guide:manage-org/currency-settings') // Blank
+            ->only(['index']);
 
         Route::patch('disbursement-settings/update', [DisbursementSettingsController::class, 'update'])->name('disbursement-settings.update');
         Route::resource('disbursement-settings', DisbursementSettingsController::class)->only(['index']);
@@ -82,6 +84,7 @@ Route::group([
         Route::controller(OrganizationUserController::class)
             ->prefix('users')
             ->name('users.')
+            ->middleware('guide:manage-org/users')
             ->group(function () {
                 Route::post('/invitation', 'process')->name('process');
                 Route::get('{user}/edit', 'edit')->name('edit');
@@ -96,7 +99,9 @@ Route::group([
                 Route::post('{user}/send-reset/password', 'sendReset')->name('send-reset');
             });
 
-        Route::get('/users', [OrganizationUserController::class, 'index'])->name('users');
+        Route::get('/users', [OrganizationUserController::class, 'index'])
+            ->middleware('guide:manage-org/users')
+            ->name('users');
     });
 
     Route::get('/company/{cipher}/activate', [OrganizationController::class, 'activate'])->name('company.activate');
@@ -126,13 +131,18 @@ Route::group([
     Route::view('prf-print', 'portal.outflows.payment-requests.print')->name('prf.print');
 
     Route::resource('approvers', ApproverController::class)
+        ->middleware('guide:masterlists/approvers')
         ->only(['index', 'store', 'edit', 'update', 'destroy']);
     Route::controller(ApproverController::class)->prefix('approvers')
-        ->name('approvers.')->group(function () {
+        ->name('approvers.')
+        ->middleware('guide:masterlists/approvers')
+        ->group(function () {
             Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
         });
     Route::controller(VendorController::class)->prefix('vendors')
-        ->name('vendors.')->group(function () {
+        ->name('vendors.')
+        ->middleware('guide:masterlists/vendors')
+        ->group(function () {
             Route::delete('/vendors/delete/{id}', 'destroy')->name('destroy-vendor');
             Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
             Route::get('/vendors/{id}', 'show')->name('show');
@@ -145,8 +155,13 @@ Route::group([
             Route::post('/import', 'import')->name('import');
         });
 
-    Route::resource('/vendors', VendorController::class)->except(['create', 'show']);
+    Route::resource('/vendors', VendorController::class)
+        ->middleware('guide:masterlists/vendors')
+        ->except(['create', 'show']);
 
+    /**
+     * Missing Documentation
+     */
     Route::controller(ProductItemController::class)->prefix('product-items')
         ->name('product-items.')->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
@@ -155,37 +170,20 @@ Route::group([
         ->only(['index', 'store', 'edit', 'update', 'destroy']);
 
     Route::controller(ServiceItemController::class)->prefix('service-items')
-        ->name('service-items.')->group(function () {
+        ->name('service-items.')
+        ->middleware('guide:masterlists/service-items')
+        ->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         });
     Route::resource('service-items', ServiceItemController::class)
+        ->middleware('guide:masterlists/service-items')
         ->only(['index', 'store', 'edit', 'update', 'destroy']);
-        //Multiple Upload
-        Route::get('/media-files/{folder}/{model}/{id}', [MediaController::class, 'index'])->name('media-files.index');
-        Route::post('/media-files/multiple/store/{folder}/{model}/{id}', [MediaController::class, 'multipleStore'])->name('media-files.multipleStore');
-        Route::get('/media-files/{uuid}/attachment', [MediaController::class, 'retrieve'])->name('media-files.retrieve');
-        Route::get('/media-files/{uuid}/attachment-img', [MediaController::class, 'retrieveImg'])->name('media-files.retrieveImg');
 
-
-        Route::group(['prefix' => 'company', 'middleware' => ['type:clientend', 'auth', 'verified'], 'as' => '.'], function () {});
-
-        // Categories Tagging
-        Route::view('category-tagging', 'deep.categories-tagging.category-tagging')->name('categ-tagging');
-        Route::view('index/tagging', 'deep.categories-tagging.tagging')->name('index.tagging');
-        Route::view('tags-playground', 'deep.categories-tagging.tag-playground')->name('tag.playground');
-        Route::view('prf-print', 'portal.outflows.payment-requests.print')->name('prf.print');
-
-
-        Route::resource('approvers', ApproverController::class)
-            ->only(['store', 'edit', 'update', 'destroy']);
-        Route::controller(ApproverController::class)->prefix('approvers')
-            ->name('approvers.')->group(function () {
-                Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
-            });
 
     Route::controller(CustomerController::class)
         ->prefix('customers')
         ->name('customers.')
+        ->middleware('guide:masterlists/customers')
         ->group(function () {
             //Delete
             Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
@@ -203,11 +201,14 @@ Route::group([
             Route::post('/deactivate/{cipher}', 'deactivate')->name('deactivate');
             Route::post('/activate/{cipher}', 'activate')->name('activate');
         });
-    Route::resource('customers', CustomerController::class)->only(['index', 'store', 'show', 'destroy', 'create', 'update']);
+    Route::resource('customers', CustomerController::class)
+        ->middleware('guide:masterlists/customers')
+        ->only(['index', 'store', 'show', 'destroy', 'create', 'update']);
 
     Route::controller(ProjectController::class)
         ->prefix('projects')
         ->name('projects.')
+        ->middleware('guide:masterlists/projects')
         ->group(function () {
             Route::post('quick-create', 'quickCreate')->name('quickCreate');
             Route::post('quick-update/{cipher}', 'quickUpdate')->name('quickUpdate');
@@ -218,7 +219,7 @@ Route::group([
             Route::post('ajaxUpdate', 'ajaxUpdate')->name('ajaxUpdate');
             Route::post('create-default/project', 'createDefaultProject')->name('createDefaultProject');
         });
-    Route::resource('projects', ProjectController::class);
+    Route::resource('projects', ProjectController::class)->middleware('guide:masterlists/projects');
 
     Route::resource('contract-files', ContractFileController::class)
         ->except(['create', 'show']);

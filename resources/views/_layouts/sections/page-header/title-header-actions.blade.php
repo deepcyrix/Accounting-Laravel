@@ -5,7 +5,13 @@
         <div class="{{-- col-sm --}} col-auto">
           <h2 class="page-title mb-0" data-cy="page-title">
             @yield('title')
-            <a href="{{ docRoute() }}" target="_blank" class="form-help-title" data-bs-toggle="tooltip" data-bs-placement="bottom" title="View Guide">?</a>
+            {{-- @if (empty($noGuideLine))
+              <a href="{{ docRoute() }}" target="_blank" class="form-help-title" data-bs-toggle="tooltip" data-bs-placement="bottom" title="View Guide">?</a>
+            @else
+            @endif --}}
+            @if (!empty($guideLink))
+              <a href="{{ $guideLink }}" target="_blank" class="form-help-title" data-bs-toggle="tooltip" data-bs-placement="bottom" title="View Guide">?</a>
+            @endif
           </h2>
           @if(!empty($breadcrumbs))
             @include('_layouts.sections.breadcrumb.arrow')
