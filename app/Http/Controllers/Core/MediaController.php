@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
 use App\Models\MediaFile;
+use App\Models\Inflows\Invoice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -350,6 +351,26 @@ class MediaController extends Controller
     public function destroy(Request $request, $id)
     {
         $media = MediaFile::findOrFail(decrypt($id));
+        deleteSftpFile($media->attachment);
+        $media->delete();
+
+        return redirect()->back()
+            ->withSuccess('Media file deleted successfully!');
+    }
+
+    public function destroyCwt(Request $request, $invoice, $id)
+    {
+        // $media = MediaFile::findOrFail(decrypt($id));
+        $media = MediaFile::where('uuid', decrypt($id))
+            ->lockForUpdate()->firstOrFail();
+        $invoice = Invoice::findOrFail(decrypt($invoice));
+        $current_status = $invoice->currentStatus()->name;
+        if($current_status == 'Tax certificate on-hand') {
+            $status = $invoice->currentStatus();
+            $status->delete();
+            tracelog($invoice, 'reverse to tax certificate receivable');
+        }
+        
         deleteSftpFile($media->attachment);
         $media->delete();
 

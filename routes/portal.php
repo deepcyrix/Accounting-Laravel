@@ -121,6 +121,8 @@ Route::group([
             Route::post('replace/{uuid}', 'replace')->name('replace');
             Route::post('replace-pd/{uuid}', 'replacepd')->name('replacepd');
             Route::post('replace-wt/{uuid}', 'replacewt')->name('replacewt');
+
+            Route::delete('remove-cwt/{invoice}/{uuid}', 'destroyCwt')->name('destroyCwt');
         });
     Route::resource('media-files', MediaController::class)->only(['destroy']);
 

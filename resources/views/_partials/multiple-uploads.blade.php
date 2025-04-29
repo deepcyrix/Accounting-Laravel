@@ -51,6 +51,10 @@
                 <a href="{{ route(userside(). '.media-files.retrieve', $model->ewt_uuid) }}" target="_blank"><i class="ti ti-file-symlink me-1"></i>View uploaded CWT File</a>
                 <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replaceewt"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
                 </a>
+                <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" 
+                  data-url="{{ route('portal.media-files.destroyCwt', ['invoice' => encrypt($model->id) ,'uuid' => encrypt($model->ewt_uuid)]) }}">
+                  <i class="ti ti-x text-danger" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Delete"></i>
+                </a>
               @endif
             @endif
           @endif
