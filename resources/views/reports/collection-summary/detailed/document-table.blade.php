@@ -49,6 +49,9 @@
     }
 </style>
 
+@php
+  $overallTotal = 0;
+@endphp
 @foreach ($customers as $rangeIndex => $customer)
   <div class="page-break">
     <h2>{{ $customer->entry }}</h2>
@@ -106,7 +109,13 @@
       </table>
     
   </div>
+  @php
+    $overallTotal += $customerTotal;
+  @endphp
 @endforeach
+<h1 style="text-align: right">
+  Total: {{ numReport($overallTotal) }}
+</h1>
 
 
 
