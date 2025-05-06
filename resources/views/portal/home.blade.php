@@ -86,7 +86,7 @@
         </div>
         <div class="col-lg-9">
           <div id="overview-widgets" class="row mb-1">
-            @widget('home_invoice_insights')
+            @widget('dashboard.home_invoice_insights')
             <div class="col-lg-12 mb-3">
               <div class="row">
                 <div class="col-lg-12">

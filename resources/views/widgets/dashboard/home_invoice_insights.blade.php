@@ -10,8 +10,8 @@
         </div>
         <div class="col">
           <div class="subheader">Total Invoiced Amount</div>
-          <div class="fw-bold fs-3">{!! monefy($grossAmount, $symbol) !!}</div>
-          <div class="text-muted fs-5">{{ $invoiceCount }} entries</div>
+          <div class="fw-bold fs-3">{!! monefy($gross_amount, $symbol) !!}</div>
+          <div class="text-muted fs-5">{{ $countAllInvoices }} entries</div>
         </div>
       </div>
     </div>
@@ -26,8 +26,8 @@
         </div>
         <div class="col">
           <div class="subheader">Total Collected Amount</div>
-          <div class="fw-bold fs-3">{!! monefy($paidAmount, $symbol) !!}</div>
-          <div class="text-muted fs-5">{{ $invoiceCount }} entries</div>
+          <div class="fw-bold fs-3">{!! monefy($total_collected_receivable, $symbol) !!}</div>
+          <div class="text-muted fs-5">{{ $countPaidInvoices }} entries</div>
         </div>
       </div>
     </div>
@@ -42,8 +42,8 @@
         </div>
         <div class="col">
           <div class="subheader">Total Outstanding Balance</div>
-          <div class="fw-bold fs-3">{!! monefy($unpaidAmount, $symbol) !!}</div>
-          <div class="text-muted fs-5">{{ $invoiceCount }} entries</div>
+          <div class="fw-bold fs-3">{!! monefy($unpaid_amount, $symbol) !!}</div>
+          <div class="text-muted fs-5">{{ $countInvoices }} entries</div>
         </div>
       </div>
     </div>
@@ -74,40 +74,46 @@
         </thead>
         <tbody>
           <tr>
+            <!-- Total Outstanding Balance -->
             <td>
-              <div class="amount">{!! monefy($unpaidAmount, $symbol) !!}</div>
+              <div class="amount">{!! monefy($unpaid_amount, $symbol) !!}</div>
               <div class="fs-5">
-                {{ $unpaidAmount > 0 ? number_format(($unpaidAmount / $unpaidAmount) * 100) : 0 }}%
+                {{ $unpaid_amount > 0 ? number_format(($unpaid_amount / $unpaid_amount) * 100) : 0 }}%
               </div>
             </td>
+            <!-- Current -->
             <td>
               <div class="amount">{!! monefy($current, $symbol) !!}</div>
               <div class="entries text-muted fs-5">
-                {{ $unpaidAmount > 0 ? number_format(($current / $unpaidAmount) * 100,2) : 0 }}%
+                {{ $unpaid_amount > 0 ? number_format(($current / $unpaid_amount) * 100,2) : 0 }}%
               </div>
             </td>
+            <!-- 1-30 DAYS -->
             <td>
               <div class="amount">{!! monefy($less_thirty, $symbol) !!}</div>
               <div class="entries text-muted fs-5">
-                {{ $unpaidAmount > 0 ? number_format(($less_thirty / $unpaidAmount) * 100,2) : 0 }}%
+                {{ $unpaid_amount > 0 ? number_format(($less_thirty / $unpaid_amount) * 100,2) : 0 }}%
               </div>
             </td>
+            <!-- 31-60 DAYS -->
             <td>
               <div class="amount">{!! monefy($thirty_sixty, $symbol) !!}</div>
               <div class="entries text-muted fs-5">
-                {{ $unpaidAmount > 0 ? number_format(($thirty_sixty / $unpaidAmount) * 100,2) : 0 }}%
+                {{ $unpaid_amount > 0 ? number_format(($thirty_sixty / $unpaid_amount) * 100,2) : 0 }}%
               </div>
             </td>
+            <!-- 61-90 DAYS -->
             <td>
               <div class="amount">{!! monefy($sixty_ninety, $symbol) !!}</div>
               <div class="entries text-muted fs-5">
-                {{ $unpaidAmount > 0 ? number_format(($sixty_ninety / $unpaidAmount) * 100,2) : 0 }}%
+                {{ $unpaid_amount > 0 ? number_format(($sixty_ninety / $unpaid_amount) * 100,2) : 0 }}%
               </div>
             </td>
+            <!-- OVER 90 DAYS -->
             <td>
               <div class="amount">{!! monefy($more_ninety, $symbol) !!}</div>
               <div class="entries text-muted fs-5">
-                {{ $unpaidAmount > 0 ? number_format(($more_ninety / $unpaidAmount) * 100,2) : 0 }}%
+                {{ $unpaid_amount > 0 ? number_format(($more_ninety / $unpaid_amount) * 100,2) : 0 }}%
               </div>
             </td>
           </tr>
