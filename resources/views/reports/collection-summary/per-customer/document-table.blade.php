@@ -75,11 +75,18 @@
               'quarterly' => 'M Y',
               'annually' => 'Y'
           ];
+          $customerPercentage = 0;
+          $customerTotal = 0;
+          $totalCollection = $invoices->sum('collection_amount');
           @endphp
           
           @foreach ($invoices as $invoice)
               @php
-                  $date = $invoice['date_range'];
+                $date = $invoice['date_range'];
+                $customerTotal += $invoice_collections[$invoice['code']][$date] ?? 0;
+                $customerPercentage += $invoice_collections[$invoice['code']][$date] > 0 && $totalCollection > 0
+                  ? round(($invoice_collections[$invoice['code']][$date] / $totalCollection) * 100, 2)
+                  : 0;
               @endphp
               <tr>
                   <td class="text-primary text-start fw-normal" style="text-align: left; font-weight: bold;">
@@ -92,10 +99,28 @@
                   <td></td>
                   <td style="text-align: center">
                     <b>{{ numReport($invoice_collections[$invoice['code']][$date] ?? 0) }}</b>
+                    <div class="fs-6">
+                      {{ $invoice_collections[$invoice['code']][$date] > 0 && $totalCollection > 0
+                      ? round(($invoice_collections[$invoice['code']][$date] / $totalCollection) * 100, 2)
+                      : 0 }}%
+                    </div>
                   </td>
               </tr>
           @endforeach
         </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="5" style="text-align: right">Grand Total</td>
+            <td colspan="2" style="text-align: center">
+              <div>
+                {{ numReport($customerTotal) }}
+              </div>
+              <div class="fs-6">
+                {{ $customerPercentage }}%
+              </div>
+            </td>
+          </tr>
+        </tfoot>
       </table>
     
   </div>

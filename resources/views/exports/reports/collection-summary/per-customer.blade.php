@@ -23,10 +23,20 @@
       <th>
         Grand Total
       </th>
+      <th>
+        Percentage
+      </th>
     </tr>
   </thead>
   <tbody>
+    @php
+      $customerTotal = 0;
+      $totalCollection = $invoices->sum('grand_total') ?? 0;
+    @endphp
     @foreach ($invoices as $invoice)
+      @php
+        $customerTotal += $invoice_collections[$invoice['code']][$date] ?? 0;
+      @endphp
       <tr>
           {{-- INVID --}}
           <td>
@@ -48,6 +58,12 @@
           <td>
             {{ $invoice->grand_total }}
           </td>
+          <!-- Percentage -->
+          <td>
+            {{ $invoice_collections[$invoice['code']][$date] > 0 && $totalCollection > 0
+                      ? round(($invoice_collections[$invoice['code']][$date] / $totalCollection) * 100, 2)
+                      : 0 }}%
+          </td>
       </tr>
     @endforeach
 
@@ -64,6 +80,9 @@
       @endforeach
       <td>
         {{ array_sum($totalCollections) }}
+      </td>
+      <td>
+        {{ round(($customerTotal / $invoices->pluck('grand_total')->sum()) * 100, 2) }}%
       </td>
     </tr>
   </tfoot>

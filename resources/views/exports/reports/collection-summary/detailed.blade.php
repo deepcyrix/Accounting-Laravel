@@ -22,6 +22,9 @@
       <th>
         Grand Total
       </th>
+      <th>
+        Percentage
+      </th>
     </tr>
   </thead>
   <tbody>
@@ -46,6 +49,10 @@
             <div>
               {{ $invoice->grand_total }}
             </div>
+          </td>
+          <!-- Percentage -->
+          <td>
+            {{ round(($invoice->grand_total / $invoices->pluck('grand_total')->sum()) * 100, 2) }}%
           </td>
       </tr>
     @endforeach

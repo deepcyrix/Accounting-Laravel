@@ -71,11 +71,13 @@
         <tbody>
           @php
             $customerTotal = 0;
+            $customerPercentage = 0;
           @endphp
           @foreach ($invoices as $invoice)
             @if ($invoice['customer_code'] == $customer->code)
               @php
                 $customerTotal += $invoice['collection_amount'] ?? 0;
+                $customerPercentage += $invoice['collection_amount'] > 0 ? round(($invoice['collection_amount'] / array_sum($customerTotals)) * 100, 2) : 0;
               @endphp
               <tr>
                 <td>{{ $invoice['code'] }}</td>
@@ -103,7 +105,14 @@
         <tfoot>
           <tr>
             <td colspan="4" style="text-align: right">Grand Total</td>
-            <td colspan="2" style="text-align: center">{{ numReport($customerTotal) }}</td>
+            <td colspan="2" style="text-align: center">
+              <div>
+                {{ numReport($customerTotal) }}
+              </div>
+              <div class="fs-6">
+                {{ $customerPercentage }}%
+              </div>
+            </td>
           </tr>
         </tfoot>
       </table>

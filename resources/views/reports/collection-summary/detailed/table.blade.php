@@ -20,6 +20,12 @@
       border-left: 2px solid #ededed/*#f3f2f5*//*#8cb3cc*/;
       background: #fbfdff/*#f7fdff*//*#fafafa*//*#fcfcfc*//*#f9fcff*/;
     }
+    .grand-total-line {
+      border-top: 2px solid #8cb3cc;
+      border-bottom: 4px double var(--tblr-primary) !important;
+      margin: 20px;
+      padding: 20px;
+    }
   </style>
 @endpush
 <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
@@ -68,9 +74,12 @@
               <td>{{ numReport($invoice_collections[$invoice->code][$date] ?? 0) }}</td>
           @endforeach
           {{-- Grand Total --}}
-          <td class="text-end report-mono-col">
+          <td id="grand-total" class="text-end report-mono-col">
             <div class="ar-total-amt">
               {{ numReport($invoice->grand_total) }}
+            </div>
+            <div class="text-primary fs-6">
+              {{ $invoice->grand_total > 0 ? round(($invoice->grand_total / $allInvoices->pluck('grand_total')->sum()) * 100, 2) : 0 }}%
             </div>
           </td>
       </tr>
@@ -83,7 +92,7 @@
     @endforelse
 
   </tbody>
-  <tfoot class="ar-totals-footer text-end">
+  <tfoot id="ar-detailed" class="ar-totals-footer text-end">
     <tr>
       <th colspan="4" class="subheader fs-5 text-end">
         Total Collected
@@ -96,6 +105,9 @@
       <td id="grand-total" class="ar-total">
         <div class="ar-total-amt last fw-bold">
           {{ numReport($allInvoices->pluck('grand_total')->sum()) }}
+        </div>
+        <div class="text-primary last fs-6">
+          {{ round(($invoices->pluck('grand_total')->sum() / $allInvoices->pluck('grand_total')->sum()) * 100, 2) }}%
         </div>
       </td>
     </tr>

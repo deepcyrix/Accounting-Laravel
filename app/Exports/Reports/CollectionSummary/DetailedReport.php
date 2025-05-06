@@ -126,7 +126,7 @@ class DetailedReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
     public function columnFormats(): array
     {
         $columns = [];
-        $startColumn = 'F'; // Define the starting column
+        $startColumn = 'E'; // Define the starting column
         $dateRangesCount = count($this->dateRanges); // Ensure $dateRanges is available
 
         // Convert startColumn letter to index

@@ -387,7 +387,8 @@ class CollectionSummaryReport extends Controller
             'validRanges',
             // 'invoice_collections',
             'customers',
-            'invoices'
+            'invoices',
+            'customerTotals'
         );
     }
 
