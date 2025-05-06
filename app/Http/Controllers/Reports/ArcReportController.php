@@ -31,6 +31,7 @@ class ArcReportController extends Controller
         $reportDate = Carbon::parse($reportDate);
 
         $search = $request->get('search', '');
+        $project_status = $request->get('project_status', '');
         DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
         $query = Project::organizationWide()
             ->with([
@@ -78,9 +79,9 @@ class ArcReportController extends Controller
             ->sortable();
 
         $arcReportService = new ArcReportService();
-        $projectQuery = $arcReportService->sortAndPaginate($query, false);
+        $projectQuery = $arcReportService->sortAndPaginate($query, false, $project_status);
 
-        $projects = $arcReportService->sortAndPaginate($query, $isPaginated);
+        $projects = $arcReportService->sortAndPaginate($query, $isPaginated, $project_status);
 
         $projectCollection = [];
         $projectCwt = [];
@@ -149,10 +150,9 @@ class ArcReportController extends Controller
         ]);
 
         $organization = auser()->organization;
-        $bank_account_id = session('bank_account_id');
-        $xyear = session('xyear');
+        $project_status = request()->get('project_status', '');
         $reportDate = session('reportDate');
-        ProcessExport::dispatch(new ArcExport($organization->id, $reportDate), $request->file_name, auser(), 'local_public')
+        ProcessExport::dispatch(new ArcExport($organization->id, $reportDate, $project_status), $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 

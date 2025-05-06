@@ -96,7 +96,7 @@ class ArcReportService
     /**
      * Handle sorting and pagination.
      */
-    public function sortAndPaginate($query, bool $isPaginated)
+    public function sortAndPaginate($query, bool $isPaginated, $project_status = null)
     {
         $sort = request()->get('sort', 'defaultSort');
         $direction = request()->get('direction', 'desc');
@@ -125,6 +125,25 @@ class ArcReportService
                 $project->adjusted_invoice_total = $invoices->sum('total') + $invoice_increase - $invoice_decrease;
                 return $project;
             });
+
+        if ($project_status) {
+            $sorted = $sorted->filter(function($project) use ($project_status) {
+                $percentOfValue = 0;
+                $denominator = $project->amount ?? 1;
+
+                if ($project->invoices->isNotEmpty() && $denominator != 0) {
+                    $percentOfValue = round(($project->invoices->sum('total') / $denominator) * 100);
+                }
+                
+                if ($project_status == 'ongoing') {
+                    return $percentOfValue < 100;
+                } else if ($project_status == 'completed') {
+                    return $percentOfValue >= 99.99 && $percentOfValue <= 100.01; // Allow for floating point imprecision
+                }
+                
+                return true; // If status isn't recognized, include the project
+            });
+        }
 
         // Handle pagination if required
         if ($isPaginated) {

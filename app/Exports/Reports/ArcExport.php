@@ -20,10 +20,13 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public $reportDate;
 
-    public function __construct($organization_id, $reportDate)
+    public $project_status;
+
+    public function __construct($organization_id, $reportDate, $project_status)
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
+        $this->project_status = $project_status;
     }
 
     public function view(): View
@@ -76,9 +79,9 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
             ->sortable();
 
         $arcReportService = new ArcReportService();
-        $projectQuery = $arcReportService->sortAndPaginate($query, false);
+        $projectQuery = $arcReportService->sortAndPaginate($query, false, $this->project_status);
 
-        $projects = $arcReportService->sortAndPaginate($query, false);
+        $projects = $arcReportService->sortAndPaginate($query, false, $this->project_status);
 
         $projectCollection = [];
         $projectCwt = [];

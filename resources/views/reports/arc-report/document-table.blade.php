@@ -98,7 +98,7 @@
             {{ numReport(floatval($project?->adjusted_invoice_total) - ($totalCollected + $cwt)) }}
           </td>
           <td class="text-end">
-            {{ numReport($project->amount - $project?->invoices?->sum('total')) }}
+            {{ numReport(max(0,$project->amount - $project?->invoices?->sum('total'))) }}
           </td>
           <td class="text-center" style="text-align: center">{{ numReport($projectPercent[$project->id]) }}%</td>
         </tr>
