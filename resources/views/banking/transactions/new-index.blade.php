@@ -212,7 +212,7 @@
 		      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 		      <div class="modal-status bg-primary"></div>
 		      <div class="modal-body text-center py-3">
-		      <h3 class="text-start mt-1">Import to Bank : <span class="text-blue">BPI *****3849 Savings Account</span></h4>
+		      <h3 class="text-start mt-1">Import to Bank : <span class="text-blue">{{ $bankAcct->bank_filter }}</span></h4>
 		        <div class="modal-body py-0 mt-3">
 		          <!-- import guides -->
 		          <h4 class="text-start">Import Guidelines:</h4>
@@ -244,7 +244,7 @@
 		          <div class="input-group custom-file-button  py-3 px-5">
 		            <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
 		            <input type="file" name="importFile" class="form-control rounded-end" accept=".xls, .xlsx">
-		            <input type="hidden" name="bank_account_id" value="">
+		            <input type="hidden" name="bank_account_id" value="{{ encrypt($bankAcct->id) }}">
 		            <small class="text-muted form-text text-center w-100">Please upload a file less than 30 MB. Supported File Formats: XLS, XLSX</small>
 		          </div>
 

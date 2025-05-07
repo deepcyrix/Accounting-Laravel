@@ -46,7 +46,7 @@ class BankTransactionStoreRequest extends FormRequest
             'transaction_date' => [
                 'required', 
                 'date',
-                new ValidTransactionDateRule('bank_transactions','date', 'Invalid date entered.')
+                new ValidTransactionDateRule('bank_transactions','date', 'Invalid date entered.', request()->bank_account_id, request()->transaction_date)
             ],
             'description' => ['required', 'max:255', 'string'],
             'withdrawal' => ['nullable', 'required_if:txntype,withdrawal', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],

@@ -61,15 +61,15 @@
                 </td>
                 {{-- Withdrawal --}}
                 <td class="show-default text-end">
-                  {{ $item->withdrawal !== null ? format2Dec($item->withdrawal) : '' }}
+                  {{ $item->withdrawal > 0 ? format2Dec($item->withdrawal) : '' }}
                 </td>
                 {{-- Deposit --}}
                 <td class="show-default text-end">
-                  {{ $item->deposit !== null ? format2Dec($item->deposit) : '' }}
+                  {{ $item->deposit > 0 ? format2Dec($item->deposit) : '' }}
                 </td>
                 {{-- Running Balance --}}
                 <td class="show-default text-end">
-                  {{ $item->balance !== null ? format2Dec($item->balance) : '0.00' }}
+                  {{ $item->balance > 0 ? format2Dec($item->balance) : '0.00' }}
                 </td>
                 {{-- Remarks --}}
                 <td class="show-default">

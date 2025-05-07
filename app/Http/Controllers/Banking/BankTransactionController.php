@@ -395,13 +395,10 @@ class BankTransactionController extends Controller
         $this->authorize('delete', BankTransaction::class);
 
         $bt = BankTransaction::findOrFail($id);
-        $confirmedEntry = BankBalance::accountWide($bt->bankAccount->id)
-            ->dateWide($bt->date) //get runing entry by date
-            ->whereStatus('confirmed')->latest()->first();
-        if ($confirmedEntry) {
+        if ($bt->recon_status == 'reconciled') {
             return redirect()
                 ->route(userside().'.bank-transactions.index')
-                ->withWarning('Cannot Delete Transaction when confirmed');
+                ->withWarning('Cannot Delete Transaction when reconciled');
         }
         $bt->delete();
 
@@ -894,7 +891,7 @@ class BankTransactionController extends Controller
             ->onConnection('redis')
             ->onQueue('import');
 
-        return redirect()->back()->withInfo('Your Import has begun and will processed in background.');
+        return redirect()->back()->withInfo('Your Import has begun and will be processed in background.');
     }
 
     public function export(Request $request)

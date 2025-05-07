@@ -10,6 +10,7 @@ use App\Models\Banking\BankTransaction;
 use App\Models\User;
 use App\Notifications\FailedImportNotification;
 use App\Notifications\ImportNotification;
+use App\Rules\Banking\ValidTransactionDateRule;
 use Carbon\Carbon;
 use DateTime;
 use Illuminate\Support\Facades\Storage;
@@ -38,7 +39,7 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
 
     public $bank_account_id;
 
-    public BankAccount $bankAccount;
+    public $bankAccount;
 
     public $organization_id;
 
@@ -143,23 +144,19 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
                     $fail('The Bank Account does not match the expected bank account.');
                 }
             }],
-            'Transaction Date' => ['required', 'date', function ($attribute, $value, $fail) {
-                $date = DateTime::createFromFormat('Y-m-d', $value);
-                if (! $date || $date->format('Y-m-d') !== $value) {
-                    $fail('The Transaction Date must be in the format YYYY-MM-DD.');
+            'Transaction Date' => [
+                'required',
+                'date',
+                function ($attribute, $value, $fail) {
+                    // Validate the date by creating an instance of your custom rule
+                    $rule = new ValidTransactionDateRule('bank_transactions', 'date', 'Invalid date entered.', $this->bank_account_id, $value);
 
-                    return;
+                    // Run the validation
+                    if (!$rule->passes($attribute, $value)) {
+                        $fail($rule->message());
+                    }
                 }
-                $confirmedEntry = BankBalance::accountWide($this->bank_account_id)
-                    ->dateWide($date)
-                    ->whereStatus('confirmed')
-                    ->latest()
-                    ->first();
-
-                if ($confirmedEntry) {
-                    $fail('The Transaction Date, date has a confirmed balance.');
-                }
-            }],
+            ],
             'Description' => ['required', 'max:255', 'string'],
             'Withdrawal' => ['nullable', 'numeric'],
             'Deposit' => ['nullable', 'numeric'],
@@ -213,42 +210,20 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
 
         // Assuming it's a string date representation
         $requestDate = Carbon::parse($row['Transaction Date']);
+        
 
-        $confirmedEntry = BankBalance::accountWide($this->bank_account_id)
-            ->dateWide($requestDate) //get runing entry by date
-            ->whereStatus('confirmed')
+        $reconciledEntry = BankTransaction::accountWide($this->bank_account_id)
+            ->dateWide($requestDate)
+            ->where('recon_status', 'reconciled')
             ->latest()
             ->first();
-
-        if ($confirmedEntry) {
+        
+        if ($reconciledEntry) {
             //case: balance for date has been confirmed, abort new transaction entry for this date
+            $this->skipped_rows++;
             return null; // Skip this row (ignore it)
         }
 
-        $runningEntry = BankBalance::accountWide($this->bank_account_id)
-            ->dateWide($requestDate) //get runing entry by date
-            ->whereStatus('running')->latest()->first();
-
-        if (! $runningEntry) {
-            BankBalance::updateOrCreate(
-                [
-                    'date' => $requestDate ?? '',
-                    'status' => 'running' ?? '',
-                ],
-                [
-                    'organization_id' => $this->organization_id,
-                    'bank_account_id' => $this->bankAccount->id,
-                    'date' => $requestDate,
-                    'balance' => $row['Balance'],
-                    'status' => 'running',
-                    'remarks' => 'Running Balance',
-                ]
-            );
-        }
-        if ($runningEntry) {
-            $runningEntry->balance = $row['Balance'];
-            $runningEntry->save();
-        }
 
         if (! $bankTransaction) {
             $bankTransaction = new BankTransaction();
@@ -258,6 +233,7 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
             $lastTransaction = BankTransaction::whereDate('date', $requestDate)
                 ->where('bank_account_id', $this->bankAccount->id)
                 ->orderByDesc('level')
+                ->withTrashed()
                 ->first();
             // If there's a transaction on the same date, increment the level; otherwise, set level to 1
             if ($lastTransaction) {
@@ -265,7 +241,16 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
             } else {
                 $bankTransaction->level = 1;
             }
-            $num = BankTransaction::where('bank_account_id', $this->bankAccount->id)->max('id') + 1;
+
+            $baseCode = $this->bankAccount->bank?->alias.substr(decrypt($this->bankAccount->account_number), -4).$this->bankAccount?->currency_code;
+            $num = BankTransaction::where('bank_account_id', $this->bank_account_id)->withTrashed()->max('id') + 1;
+            $code = $baseCode.str_pad($num, 7, '0', STR_PAD_LEFT);
+
+            while (BankTransaction::where('code', $code)->withTrashed()->exists()) {
+                $num++;
+                $code = $baseCode.str_pad($num, 7, '0', STR_PAD_LEFT);
+            }
+            
             $bankTransaction->code = $this->bankAccount?->bank?->alias.substr($this->decrypted_account_number, -4).$this->bankAccount?->currency_code.str_pad($num, 7, '0', STR_PAD_LEFT);
         }
         $bankTransaction->date = $requestDate;

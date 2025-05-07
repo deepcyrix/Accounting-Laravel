@@ -15,12 +15,17 @@ class ValidTransactionDateRule implements Rule
     protected $table;
     protected $column;
     protected $customMessage;
+    protected $bank_account_id;
+    protected $transaction_date;
 
-    public function __construct($table,$column,$customMessage)
+
+    public function __construct($table,$column,$customMessage, $bank_account_id, $transaction_date)
     {
         $this->table = $table;
         $this->column = $column;
         $this->customMessage = $customMessage;
+        $this->bank_account_id = $bank_account_id;
+        $this->transaction_date = $transaction_date;
     }
 
     /**
@@ -32,24 +37,28 @@ class ValidTransactionDateRule implements Rule
      */
     public function passes($attribute, $value)
     {
-        $bank_account = BankAccount::findOrFail(request()->bank_account_id);
+        $bank_account = BankAccount::findOrFail($this->bank_account_id);
         $transaction = BankTransaction::
-                accountWide(request()->bank_account_id)
-                ->organizationWide()
-                ->where('date', '<=', request()->transaction_date)
+                accountWide($this->bank_account_id)
+                ->where('organization_id', $bank_account->organization->id)
+                ->where('date', '<=', $this->transaction_date)
                 ->orderBy('date', 'desc')
                 ->orderBy('level', 'desc')
                 ->first();
 
+        if ($transaction == null) {
+            return false;
+        }
+
         $future_transaction = BankTransaction::
                 accountWide($bank_account->id)
-                ->organizationWide()
+                ->where('organization_id', $bank_account->organization->id)
                 ->where('date', '>=', $transaction->date)
                 ->orderBy('date', 'desc')
                 ->orderBy('level', 'desc')
                 ->first();
 
-        if (request()->transaction_date < $bank_account->opening_date || empty($transaction)) {
+        if ($this->transaction_date < $bank_account->opening_date || empty($transaction)) {
             return false;
         }
         else if ($transaction->recon_status == "reconciled" && $transaction->date != $future_transaction->date) {
