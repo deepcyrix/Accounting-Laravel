@@ -90,6 +90,7 @@ class ArcReportController extends Controller
         $projectPercent = [];
         $projectAR = [];
         $projectTcr = [];
+
         foreach ($projectQuery as $project) {
 
             $totalCash = $project->invoices->sum('paid_cash');
@@ -110,20 +111,53 @@ class ArcReportController extends Controller
             $projectPercent[$project->id] = $percentOfValue;
 
         }
+
+        //Footer Totals
+        $totalSum = $projectQuery->sum('adjusted_invoice_total');
+        $totalUnbilled = floatval($projectQuery->sum('amount')) - floatval($projectQuery->flatMap(function ($project) { return $project->invoices->pluck('total'); })->sum());
+        $totalBilled = floatval($totalSum) - (array_sum($projectCollected));
+        $totalExVat = $projectQuery->sum('exvat');
+        $totalVat = $projectQuery->sum('vat');
+        $totalAmount = $projectQuery->sum('amount');
+        $totalInvoiceExOfVat = $projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('subtotal_sales'); })->sum();
+        $totalInvoiceVat = $projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('vat'); })->sum();
+        $totalInvoiceAmount = $totalSum;
+        $totalCollection = array_sum($projectCollection);
+        $totalCwtOnHand = array_sum($projectCwt);
+        $totalAmountCollected = array_sum($projectCollected);
+        $totalCwtReceivable = array_sum($projectTcr);
+        $totalArPerInvoice = $totalBilled;
+        $totalUnbilledInvoice = max(0, $totalUnbilled);
+
         DB::statement("SET sql_mode=(SELECT CONCAT(@@sql_mode, ',ONLY_FULL_GROUP_BY'));");
 
         return compact(
             'organization',
             'breadcrumbs',
             'projects',
-            'projectQuery',
+            // 'projectQuery',
             'projectCollection',
             'projectCwt',
             'projectCollected',
             'projectPercent',
             'projectTcr',
             'projectAR',
-            'reportDate'
+            'reportDate',
+            'totalSum',
+            'totalUnbilled',
+            'totalBilled',
+            'totalExVat',
+            'totalVat',
+            'totalAmount',
+            'totalInvoiceExOfVat',
+            'totalInvoiceVat',
+            'totalInvoiceAmount',
+            'totalCollection',
+            'totalCwtOnHand',
+            'totalAmountCollected',
+            'totalCwtReceivable',
+            'totalArPerInvoice',
+            'totalUnbilledInvoice',
         );
     }
 

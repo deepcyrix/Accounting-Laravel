@@ -236,72 +236,65 @@
         </tr>
         @endforelse
       </tbody>
-      @php
-        $totalSum = $projectQuery->sum('adjusted_invoice_total');
-        $totalPtd = $projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('ptd'); })->sum();
-        $totalUnbilled = floatval($projectQuery->sum('amount')) - floatval($projectQuery->flatMap(function ($project) { return $project->invoices->pluck('total'); })->sum());
-
-        $totalBilled = floatval($totalSum) - (array_sum($projectCollected));
-      @endphp
       <tfoot id="ar-detailed" class="ar-totals-footer text-end">
         <tr>
           <td colspan="6" class="subheader fs-5 text-end"><span class="pe-4">T o t a l </span></td>
           <!-- Unit Price Ex. of VAT -->
           <td class="ar-total">
-            <div class="ar-total-amt">{{ monefy($projectQuery->sum('exvat'), $symbol) }}</div>
+            <div class="ar-total-amt">{{ monefy($totalExVat, $symbol) }}</div>
           </td>
           <!-- Unit Price VAT -->
-          <td class="ar-total"><div class="ar-total-amt">{{ monefy($projectQuery->sum('vat'), $symbol) }}</div></td>
+          <td class="ar-total"><div class="ar-total-amt">{{ monefy($totalVat, $symbol) }}</div></td>
           <!-- Contract Price -->
           <td class="ar-total">
-            <div class="ar-total-amt">{{ monefy($projectQuery->sum('amount'), $symbol) }}</div>
+            <div class="ar-total-amt">{{ monefy($totalAmount, $symbol) }}</div>
           </td>
           <!-- Invoice Ex of VAT -->
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ monefy($projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('subtotal_sales'); })->sum(), $symbol) }}
+              {{ monefy($totalInvoiceExOfVat, $symbol) }}
             </div>
           </td>
           <!-- Invoice VAT -->
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ monefy($projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('vat'); })->sum(), $symbol) }}
+              {{ monefy($totalInvoiceVat, $symbol) }}
             </div>
           </td>
           <!-- Invoice Amount -->
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ monefy($totalSum, $symbol) }}
+              {{ monefy($totalInvoiceAmount, $symbol) }}
             </div>
           </td>
           <!-- Collection -->
           <td class="ar-total">
-            <div class="ar-total-amt">{{ monefy(array_sum($projectCollection), $symbol) }}</div>
+            <div class="ar-total-amt">{{ monefy($totalCollection, $symbol) }}</div>
           </td>
           <!-- CWT On Hand -->
           <td class="ar-total">
-            <div class="ar-total-amt">{{ monefy(array_sum($projectCwt), $symbol) }}</div>
+            <div class="ar-total-amt">{{ monefy($totalCwtOnHand, $symbol) }}</div>
           </td>
           <!-- Amount Collected -->
           <td class="ar-total">
-            <div class="ar-total-amt">{{ monefy(array_sum($projectCollected), $symbol) }}</div>
+            <div class="ar-total-amt">{{ monefy($totalAmountCollected, $symbol) }}</div>
           </td>
           <!-- CWT Receivable -->
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ monefy(array_sum($projectTcr), $symbol) }}
+              {{ monefy($totalCwtReceivable, $symbol) }}
             </div>
           </td>
           <!-- AR Per Invoice -->
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ monefy($totalBilled, $symbol) }}
+              {{ monefy($totalArPerInvoice, $symbol) }}
             </div>
           </td>
           <!-- Unbilled Invoice Per Contract -->
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ monefy(max(0,$totalUnbilled), $symbol) }}
+              {{ monefy(max(0,$totalUnbilledInvoice), $symbol) }}
             </div>
           </td>
           <td></td>
