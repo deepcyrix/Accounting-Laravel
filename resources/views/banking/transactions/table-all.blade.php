@@ -14,6 +14,7 @@
               <th class="show-default text-end bg-white text-primary ">Withdrawal</th>
               <th class="show-default text-end bg-white text-primary ">Deposit</th>
               <th class="show-default text-end bg-white text-primary ">Running Balance</th>
+              <th class="show-all d-none text-end bg-white text-primary">Variance</th>
               <th class="show-default bg-white text-primary">Remarks</th>
               <th class="show-default bg-white text-primary">Data Source</th>
               <th class="show-default bg-white text-primary">Recon Status</th>
@@ -29,6 +30,10 @@
         <tbody id="entitybody">
           @forelse ($transactions as $date => $items)
             @foreach ($items as $item)
+              @php
+                $cbalance = $item->previousBalance - $item->withdrawal + $item->deposit;
+                $variance = $item->balance - $cbalance;
+              @endphp
               <tr>
                 {{-- Checkbox --}}
                 <td class="show-default">
@@ -47,6 +52,10 @@
                 </td>
                 {{-- Description --}}
                 <td class="show-default">
+                  @if ($variance > 0)
+                    <i class="ti ti-alert-triangle text-danger" 
+                    title="Balance variance detected" data-bs-toggle="tooltip" data-bs-placement="bottom"></i>
+                  @endif
                   <a class="cursor-pointer" 
                     data-bs-toggle="modal" 
                     data-bs-target="#mdl-banktrans-info"
@@ -70,6 +79,10 @@
                 {{-- Running Balance --}}
                 <td class="show-default text-end">
                   {{ $item->balance > 0 ? format2Dec($item->balance) : '0.00' }}
+                </td>
+                <!-- Variance -->
+                <td class="show-all d-none text-end text-danger">
+                  {{ format2Dec($variance) }}
                 </td>
                 {{-- Remarks --}}
                 <td class="show-default">

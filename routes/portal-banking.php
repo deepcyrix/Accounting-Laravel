@@ -36,9 +36,15 @@ Route::group([
         ->group(function () {
             Route::get('/{cipher?}', 'index')->name('index');
             //Deletion
-            Route::get('/{cipher?}/archives', [BankTransactionController::class, 'archives'])->name('archives');
-            Route::get('restore/{id}/{cipher?}', 'restore')->name('restore');
-            Route::delete('force-delete/{id}/{cipher?}', 'forceDelete')->name('forceDelete');
+            Route::get('/{cipher?}/archives', [BankTransactionController::class, 'archives'])
+                ->middleware('comingsoon')
+                ->name('archives');
+            Route::get('restore/{id}/{cipher?}', 'restore')
+                ->middleware('comingsoon')
+                ->name('restore');
+            Route::delete('force-delete/{id}/{cipher?}', 'forceDelete')
+                ->middleware('comingsoon')
+                ->name('forceDelete');
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
 
             //Import/Export
