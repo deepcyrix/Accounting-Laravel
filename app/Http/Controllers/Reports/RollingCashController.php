@@ -45,7 +45,7 @@ class RollingCashController extends Controller
             date('Y-m-d', strtotime(request()->report_date)) : date('Y-m-d');
         session()->put('reportDate', $reportDate);
 
-        $titleRange = $this->getTitleRange($reportDate, $period);
+        $titleRange = getTitleRangeRolling($reportDate, $period);
         $rangeBefore = $titleRange['rangeBefore'];
         $rangeFromNow = $titleRange['rangeFromNow'];
         $title = $titleRange['title'];
@@ -69,9 +69,9 @@ class RollingCashController extends Controller
         $queryInvoices = Invoice::organizationWide()
             ->with([
                 'customer',
-                'project',
-                'invoiceItems' => function ($query) {
-                    $query->limit(1);
+                'histories',
+                'statusFlags' => function ($query) use ($reportDate) {
+                    $query->where('created_at', '<=', $reportDate);
                 }
             ])
             ->where('due_date', '<=', end($rangeFromNow))
@@ -363,43 +363,6 @@ class RollingCashController extends Controller
         $data = $this->prepareConsolidatedData($request);
 
         return view('reports.rolling-cash.index', $data);
-    }
-
-    public function getTitleRange($date, $type)
-    {
-        switch ($type) {
-            case 'weekly':
-                $rangeBefore = weeksBefore(5, $date);
-                $rangeFromNow = weeksFromNow(5, $date);
-                $title = 'Weekly Rolling Cash Flow Forecast';
-                break;
-            case 'monthly':
-                $rangeBefore = monthsBefore(5, $date);
-                $rangeFromNow = monthsFromNow(5, $date);
-                $title = 'Monthly Rolling Cash Flow Forecast';
-                break;
-            case 'quarterly':
-                $rangeBefore = quartersBefore(4, $date);
-                $rangeFromNow = quartersFromNow(5, $date);
-                $title = 'Quarterly Rolling Cash Flow Forecast';
-                break;
-            case 'annually':
-                $rangeBefore = yearsBefore(4, $date);
-                $rangeFromNow = yearsFromNow(5, $date);
-                $title = 'Yearly Rolling Cash Flow Forecast';
-                break;
-            default:
-                $rangeBefore = daysBefore(5, $date);
-                $rangeFromNow = daysFromNow(5, $date);
-                $title = 'Daily Rolling Cash Flow Forecast';
-                break;
-        }
-
-        return $titleRange = [
-            'rangeBefore' => $rangeBefore,
-            'rangeFromNow' => $rangeFromNow,
-            'title' => $title,
-        ];
     }
 
     public function calculateTotalsByDueDate($items, array $rangeFromNow, string $dateField, string $totalField): array
@@ -741,7 +704,7 @@ class RollingCashController extends Controller
         session()->put('reportDate', $reportDate);
         $bankStatus = $request->bank_options ? ($request->bank_options == 'onlyConfirmed' ? 'confirmed' : 'unconfirmed') : 'unconfirmed';
 
-        $titleRange = $this->getTitleRange($reportDate, $period);
+        $titleRange = getTitleRangeRolling($reportDate, $period);
         $rangeBefore = $titleRange['rangeBefore'];
         $rangeFromNow = $titleRange['rangeFromNow'];
         $title = $titleRange['title'];

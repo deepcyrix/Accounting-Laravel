@@ -47,13 +47,12 @@
       </div>
     </div> --}}
     <div class="col-auto ps-2">
-      <div class="input-icon range-date">
-        <span class="input-icon-addon">
-         <i class="ti ti-calendar"></i>
-        </span>
-        <input type="text" name="report_date" class="form-control" value="{{ request()->report_date ?? date('m/d/Y') }}"/>
+      <div class="input-group mb-2">
+        <span class="input-group-text">As of:</span>
+        <input type="text" name="report_date" class="form-control" 
+              value="{{ request()->report_date ?? date('m/d/Y') }}" />
       </div>
-    </div>
+    </div>    
     <div class="col-auto ps-2">
       <button type="submit" id="generate-btn" class="btn btn-outline-info mb-2">
         <i class="ti ti-report icon"></i> Generate
@@ -70,106 +69,8 @@
     @include('_partials.info-alert')
   </div>
 
+  <!-- Cash Position Start -->
   <div section="rolling-cf">
-
-    @if(request()->perspective == 'inflows_and_outflows_perspective')
-      <div section="rolling-cf">
-        <!--  Rolling Cash Flow Forecast Surplus/(Deficit) -->
-        <h3 class="fw-normal">Rolling Cash Flow Forecast Surplus/(Deficit)</h3>
-        <div class="card mb-3">
-          <div class="table-responsive">
-            <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
-              <thead style="background-color: white">
-                <tr>
-                  <th class="dtheader"></th>
-                  @php sort($rangeFromNow) @endphp
-                  @foreach($rangeFromNow as $date)
-                    <th class="dtheader text-end">{{ aesDate($date, request()->period) }}</th>
-                  @endforeach
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th class="text-primary"><a href="#sched-1">Invoice Collections (Schedule 1)</a></th>
-                  @foreach($invoiceTotals as $invoiceTotal)
-                  <td class="text-end">{{ decimy($invoiceTotal) }}</td>
-                  @endforeach
-                </tr>
-                <tr>
-                  <th class="text-primary"><a href="#sched-2">Other Inflows (Schedule 2)</a></th>
-                  @foreach($otherInflowTotals as $otherInflowTotal)
-                  <td class="text-end">{{ decimy($otherInflowTotal) }}</td>
-                  @endforeach
-                </tr>
-                <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
-                  <th class="text-primary">Expected Income Cash</th>
-                  <td class="text-end ar-total">{{ decimy($rollingCash1[1]) }}</td>
-                  <td class="text-end ar-total">{{ decimy($rollingCash2[1]) }}</td>
-                  <td class="text-end ar-total">{{ decimy($rollingCash3[1]) }}</td>
-                  <td class="text-end ar-total">{{ decimy($rollingCash4[1]) }}</td>
-                  <td class="text-end ar-total">{{ decimy($rollingCash5[1]) }}</td>
-                </tr>
-                <tr class="sublabel">
-                  <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Anticipated Subtractions from Cash</i></span></th>
-                </tr>
-                <tr>
-                  <th class="text-primary"><a href="#sched-3">Disbursements (Schedule 3)</a></th>
-                  @foreach($paymentRequestTotals as $paymentRequestTotal)
-                  <td class="text-end">({{ decimy($paymentRequestTotal) }})</td>
-                  @endforeach
-                </tr>
-                <tr>
-                  <th class="text-primary"><a href="#sched-4">Budget Allocations (Schedule 4)</a></th>
-                  @foreach($budgetAllocationTotals as $budgetAllocationTotal)
-                  <td class="text-end">({{ decimy($budgetAllocationTotal) }})</td>
-                  @endforeach
-                </tr>
-                <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc/*#5db5f1*/;">
-                  <th class="text-primary">Expected Disbursements</th>
-                  <td class="text-end">({{ decimy($rollingCash1[3]) }})</td>
-                  <td class="text-end">({{ decimy($rollingCash2[3]) }})</td>
-                  <td class="text-end">({{ decimy($rollingCash3[3]) }})</td>
-                  <td class="text-end">({{ decimy($rollingCash4[3]) }})</td>
-                  <td class="text-end">({{ decimy($rollingCash5[3]) }})</td>
-                </tr>
-              </tbody>
-              <tfoot class="ar-totals-footer text-end">
-                <tr>
-                  <th class="subheader fs-5 text-start">
-                    Rolling Cash Flow Forecast <span class="text-green">Surplus </span>/<span class="text-pink"> (Deficit)</span>
-                  </th>
-                  <td class="ar-total">
-                    <span class="text-{{ $rollingCash1[2] > 0? 'green':'pink' }}">
-                      {{ decimy($rollingCash1[2]) }}
-                    </span>
-                  </td>
-                  <td class="ar-total">
-                    <span class="text-{{ $rollingCash2[2] > 0? 'green':'pink' }}">
-                      {{ decimy($rollingCash2[2]) }}
-                    </span>
-                  </td>
-                  <td class="ar-total">
-                    <span class="text-{{ $rollingCash3[2] > 0? 'green':'pink' }}">
-                      {{ decimy($rollingCash3[2]) }}
-                    </span>
-                  </td>
-                  <td class="ar-total">
-                    <span class="text-{{ $rollingCash4[2] > 0? 'green':'pink' }}">
-                      {{ decimy($rollingCash4[2]) }}
-                    </span>
-                  </td>
-                  <td class="ar-total">
-                    <span class="text-{{ $rollingCash5[2] > 0? 'green':'pink' }}">
-                      {{ decimy($rollingCash5[2]) }}
-                    </span>
-                  </td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        </div>
-      </div>
-    @endif
 
     <!-- Cash Position Report -->
     @if(request()->perspective == 'excluding_vat_perspective' || request()->perspective == 'rolling_cashflow_forecast_perspective' || !request()->perspective)
@@ -239,10 +140,23 @@
     @endif
 
     <!-- Rolling Cashflow Forecast -->
-    @if(request()->perspective == 'excluding_vat_perspective' || request()->perspective == 'rolling_cashflow_forecast_perspective' || !request()->perspective)
+    @if(
+      request()->perspective == 'excluding_vat_perspective' || 
+      request()->perspective == 'rolling_cashflow_forecast_perspective' || 
+      request()->perspective == 'inflows_and_outflows_perspective' ||
+      !request()->perspective
+    )
       <div section="rolling-cf">
         <!--  Rolling Cash Flow Forecast Surplus/(Deficit) -->
-        <h3 class="fw-normal">2. Rolling Cash Flow Forecast Surplus/(Deficit)</h3>
+        <h3 class="fw-normal">
+          @if(
+            request()->perspective == 'excluding_vat_perspective' || 
+            request()->perspective == 'rolling_cashflow_forecast_perspective'
+          )
+          2. 
+          @endif
+          Rolling Cash Flow Forecast Surplus/(Deficit)
+        </h3>
         <div class="card mb-3">
           <div class="table-responsive">
             <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
@@ -397,10 +311,11 @@
     @endif
 
   </div>
+  <!-- Cash Position End -->
 
   {{-- Expected Inflows/Outflows Start --}}
   <div section="scheds">
-    <!-- Schedule 1: Expected Invoice Collections -->
+    <!-- Schedule 1: Expected Invoice Collections Start-->
     <h3 class="fw-normal" id="sched-1">Schedule 1: Expected Invoice Collections</h3>
     <div class="card mb-3">
       <div class="border-bottom p-2 px-3">
@@ -443,13 +358,25 @@
             <tr>
               <td >{{ $invoice->project?->name }}</td>
               <td>{{ $invoice->customer?->entry }}</td>
-              <td>{{ $invoice->code }}</td>
+              <td>
+                @php
+                  $category = "$invoice->category-invoices";
+                @endphp
+                <a href="{{ route("portal.$category.show", encrypt($invoice->code)) }}"
+                  target="_blank">
+                  {{ $invoice->code }}
+                </a>
+              </td>
               <td>{{ $invoice->invoiceItems->first()?->description }}</td>
               <td>{{ kebabToWords($invoice->category) }}</td>
               <td class="py-0">
                 <span class="date">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span>
-                @if(isPastDue($invoice->due_date, request()->reportDate ?? date('Y-m-d')))
-                <div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($invoice->due_date, request()->reportDate ?? date('Y-m-d')) }} Days Past Due</a></div>
+                @if(isPastDue($invoice->due_date, $rangeFromNow[4] ?? date('Y-m-d')))
+                  <div class="d-flex">
+                    <a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">
+                      {{ daysPastDue($invoice->due_date, $rangeFromNow[4] ?? date('Y-m-d')) }} Days Past Due
+                    </a>
+                  </div>
                 @endif
               </td>
               @php
@@ -487,6 +414,8 @@
         </table>
       </div>
     </div>
+    <!-- Schedule 1: Expected Invoice Collections End -->
+
     <!-- Schedule 2: Expected Other Inflows -->
     <h3 class="fw-normal" id="sched-2">Schedule 2: Expected Other Inflows</h3>
     <div class="card mb-3">

@@ -76,7 +76,8 @@
         "app/Helpers/utilities.php",
         "app/Helpers/sessionHelper.php",
         "app/Helpers/CollectionHelper.php",
-        "app/Helpers/StringHelpers.php"
+        "app/Helpers/StringHelpers.php",
+        "app/Helpers/DateHelper.php"
     ]
   },
   "autoload-dev": {
