@@ -247,6 +247,11 @@
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(vaTable())'></span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
+                      <input type="hidden" name="nvs" data-bind='value: NVS()'>
+                      <span class="w-px-100">Non VAT</span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(NVS())'></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="vatz" data-bind='value: zeroRated()'>
                       <span class="w-px-100">VAT Zero Rated</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(zeroRated())'></span>
@@ -802,7 +807,7 @@ var ItemTotal = function(items) {
   //subtotal sales
   self.subtotalSales = ko.pureComputed(function() {
     var rtn = parseFloat(self.vaTable()) + parseFloat(self.zeroRated())
-      + parseFloat(self.vatExempt());
+      + parseFloat(self.vatExempt()) + parseFloat(self.NVS());
     return rtn.toFixed(2);
   });
 
@@ -816,7 +821,7 @@ var ItemTotal = function(items) {
     }
   }
   self.lessEwt = ko.pureComputed(function (){
-    var rtn = parseFloat(self.subtotalSales()) + parseFloat(self.NVS());
+    var rtn = parseFloat(self.subtotalSales());
     num = self.atcPercent();
     var atc = $('.atcselect option:selected').data('rate');
     // const numx = parseInt(atc.split(": ")[1]);

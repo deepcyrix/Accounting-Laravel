@@ -53,7 +53,10 @@
                 <tbody>
                   @foreach($invoice->invoiceItems as $invi)
                     <tr>
-                      <td>{{ $invi->item }}</td>
+                      <td>
+                        {{ $invi->item }} <br>
+                        {{ $invi->vat_type }}
+                      </td>
                       @if($invi->itemBreakdowns()->count() > 0)
                         <td>
                           <div class="main-item fw-bold">{{ $invi->description }}</div>
@@ -113,6 +116,10 @@
                       <td>{{ monefy($invoice->vatable, getDocSymbol($invoice)) }}</td>
                     </tr>
                     <tr>
+                      <td>Non VAT:</td>
+                      <td>{{ monefy($invoice->total_non_vat) }}</td>
+                    </tr>
+                    <tr>
                       <td>VAT Zero-Rated:</td>
                       <td>{{ monefy($invoice->vatz, getDocSymbol($invoice)) }}</td>
                     </tr>
@@ -122,7 +129,9 @@
                     </tr>
                     <tr>
                       <td>Subtotal Sales:</td>
-                      <td>{{ monefy($invoice->subtotal_sales, getDocSymbol($invoice)) }}</td>
+                      <td>
+                        {{ monefy($invoice->subtotal_sales, getDocSymbol($invoice)) }}
+                      </td>
                     </tr>
                     <tr>
                       <td>VAT:</td>

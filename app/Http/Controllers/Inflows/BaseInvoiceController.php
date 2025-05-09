@@ -365,6 +365,9 @@ class BaseInvoiceController extends Controller
         $invoice = $this->moduleClass::where('code', $decipher)
             ->with('histories')
             ->withSum('histories as total_paid', 'collection_history_invoice.amount')
+            ->withSum(['invoiceItems as total_non_vat' => function($query){
+                $query->where('vat_type', 'NVS');
+            }], 'invoice_items.subtotal')
             ->withSum(['debitNotes as total_decrease' => function($query){
                 $query->where('amount_type', 'decrease');
                 $query->whereHas('latestStatus', function ($query_status) {
@@ -1219,6 +1222,9 @@ class BaseInvoiceController extends Controller
         $invoice = $this->moduleClass::where('code', $decipher)
             ->with('histories')
             ->withSum('histories as total_paid', 'collection_history_invoice.amount')
+            ->withSum(['invoiceItems as total_non_vat' => function($query){
+                $query->where('vat_type', 'NVS');
+            }], 'invoice_items.subtotal')
             ->withSum(['debitNotes as total_decrease' => function($query){
                 $query->where('amount_type', 'decrease');
                 $query->whereHas('latestStatus', function ($query_status) {

@@ -121,6 +121,10 @@
                       <td>{{ monefy($invoice->vatable, getDocSymbol($invoice)) }}</td>
                     </tr>
                     <tr>
+                      <td>Non VAT:</td>
+                      <td>{{ monefy($invoice->total_non_vat) }}</td>
+                    </tr>
+                    <tr>
                       <td>VAT Zero-Rated:</td>
                       <td>{{ monefy($invoice->vatz, getDocSymbol($invoice)) }}</td>
                     </tr>
@@ -131,11 +135,7 @@
                     <tr>
                       <td>Subtotal Sales:</td>
                       <td>
-                        @if($invi->vat_type == 'NVS')
-                        {{ monefy($invoice->total, getDocSymbol($invoice)) }}
-                        @else
                         {{ monefy($invoice->subtotal_sales, getDocSymbol($invoice)) }}
-                        @endif
                       </td>
                     </tr>
                     <tr>
