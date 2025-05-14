@@ -143,70 +143,35 @@ class RollingCashFlowForecast implements FromView, ShouldAutoSize, WithColumnFor
         $vatReservesByDueDate = $vatReserves;
         $vatReserveTotals = $this->calculateTotalsByDueDate($vatReservesByDueDate, $rangeFromNow, 'date', 'vat_output');
 
-        $b2 = $lastBankBalanceTotal;
-        $b3 = $invoiceTotals[$rangeFromNow[0]];
-        $b4 = $otherInflowTotals[$rangeFromNow[0]];
-        $b5 = $b2 + $b3 + $b4;
-        $b6 = $paymentRequestTotals[$rangeFromNow[0]];
-        $b7 = $budgetAllocationTotals[$rangeFromNow[0]];
-        $b67 = $b6 + $b7;
-        $b8 = $b5 - $b67;
-        $b9 = $vatReserveTotals[$rangeFromNow[0]];
-        $b10 = $b8 - $b9;
+        $rollingCashData = collect();
+        foreach ($rangeFromNow as $index => $date) {
+            $previousBalance = $index === 0 ? $lastBankBalanceTotal : $rollingCashData[$index - 1]['working_capital'];
 
-        $rollingCash1 = [$b2, $b5, $b8, $b67, $b9, $b10];
+            $invoicesTotal = $invoiceTotals[$date] ?? 0;
+            $otherInflowsTotal = $otherInflowTotals[$date] ?? 0;
+            $paymentRequestsTotal = $paymentRequestTotals[$date] ?? 0;
+            $budgetAllocationsTotal = $budgetAllocationTotals[$date] ?? 0;
+            $vatReservesTotal = $vatReserveTotals[$date] ?? 0;
 
-        $c2 = $b10;
-        $c3 = $invoiceTotals[$rangeFromNow[1]];
-        $c4 = $otherInflowTotals[$rangeFromNow[1]];
-        $c5 = $c2 + $c3 + $c4;
-        $c6 = $paymentRequestTotals[$rangeFromNow[1]];
-        $c7 = $budgetAllocationTotals[$rangeFromNow[1]];
-        $c67 = $c6 + $c7;
-        $c8 = $c5 - $c67;
-        $c9 = $vatReserveTotals[$rangeFromNow[1]];
-        $c10 = $c8 - $c9;
+            $expectedAvailableCash = $previousBalance + $invoicesTotal + $otherInflowsTotal;
+            $expectedDisbursements = $paymentRequestsTotal + $budgetAllocationsTotal;
+            $netCashAfterDisbursements = $expectedAvailableCash - $expectedDisbursements;
+            $workingCapital = $netCashAfterDisbursements - $vatReservesTotal;
 
-        $rollingCash2 = [$c2, $c5, $c8, $c67, $c9, $c10];
-
-        $d2 = $c10;
-        $d3 = $invoiceTotals[$rangeFromNow[2]];
-        $d4 = $otherInflowTotals[$rangeFromNow[2]];
-        $d5 = $d2 + $d3 + $d4;
-        $d6 = $paymentRequestTotals[$rangeFromNow[2]];
-        $d7 = $budgetAllocationTotals[$rangeFromNow[2]];
-        $d67 = $d6 + $d7;
-        $d8 = $d5 - $d67;
-        $d9 = $vatReserveTotals[$rangeFromNow[2]];
-        $d10 = $d8 - $d9;
-
-        $rollingCash3 = [$d2, $d5, $d8, $d67, $d9, $d10];
-
-        $e2 = $d10;
-        $e3 = $invoiceTotals[$rangeFromNow[3]];
-        $e4 = $otherInflowTotals[$rangeFromNow[3]];
-        $e5 = $e2 + $e3 + $e4;
-        $e6 = $paymentRequestTotals[$rangeFromNow[3]];
-        $e7 = $budgetAllocationTotals[$rangeFromNow[3]];
-        $e67 = $e6 + $e7;
-        $e8 = $e5 - $e67;
-        $e9 = $vatReserveTotals[$rangeFromNow[3]];
-        $e10 = $e8 - $e9;
-
-        $rollingCash4 = [$e2, $e5, $e8, $e67, $e9, $e10];
-
-        $f2 = $e10;
-        $f3 = $invoiceTotals[$rangeFromNow[4]];
-        $f4 = $otherInflowTotals[$rangeFromNow[4]];
-        $f5 = $f2 + $f3 + $f4;
-        $f6 = $paymentRequestTotals[$rangeFromNow[4]];
-        $f7 = $budgetAllocationTotals[$rangeFromNow[4]];
-        $f67 = $f6 + $f7;
-        $f8 = $f5 - $f67;
-        $f9 = $vatReserveTotals[$rangeFromNow[4]];
-        $f10 = $f8 - $f9;
-
-        $rollingCash5 = [$f2, $f5, $f8, $f67, $f9, $f10];
+            $rollingCashData->push([
+                'date' => $date,
+                'previous_balance' => $previousBalance,
+                'invoices' => $invoicesTotal,
+                'other_inflows' => $otherInflowsTotal,
+                'expected_available_cash' => $expectedAvailableCash,
+                'payment_requests' => $paymentRequestsTotal,
+                'budget_allocations' => $budgetAllocationsTotal,
+                'expected_disbursements' => $expectedDisbursements,
+                'net_cash_after_disbursements' => $netCashAfterDisbursements,
+                'vat_reserves' => $vatReservesTotal,
+                'working_capital' => $workingCapital,
+            ]);
+        }
 
 
         return view('exports.reports.rolling-cash.consolidated.rolling-cash-flow-forecast',[
@@ -218,11 +183,7 @@ class RollingCashFlowForecast implements FromView, ShouldAutoSize, WithColumnFor
             'otherInflowTotals' => $otherInflowTotals,
             'paymentRequestTotals' => $paymentRequestTotals,
             'budgetAllocationTotals' => $budgetAllocationTotals,
-            'rollingCash1' => $rollingCash1,
-            'rollingCash2' => $rollingCash2,
-            'rollingCash3' => $rollingCash3,
-            'rollingCash4' => $rollingCash4,
-            'rollingCash5' => $rollingCash5,
+            'rollingCashData' => $rollingCashData,
         ]);
     }
 

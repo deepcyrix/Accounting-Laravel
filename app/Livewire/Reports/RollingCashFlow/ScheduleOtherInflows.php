@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Livewire\Reports\RollingCashFlow;
+
+use App\Helpers\CollectionHelper;
+use App\Models\Inflows\OtherInflow;
+use Livewire\Component;
+use Livewire\WithoutUrlPagination;
+use Livewire\WithPagination;
+
+class ScheduleOtherInflows extends Component
+{
+    use WithPagination;
+    use WithoutUrlPagination;
+
+    public $date;
+    public $endRangeFromNow;
+    public $project_id;
+    public $isPaginated;
+
+    public function mount($date, $endRangeFromNow, $project_id = null, $isPaginated = true)
+    {
+        $this->date = $date;
+        $this->endRangeFromNow = $endRangeFromNow;
+        $this->project_id = $project_id;
+        $this->isPaginated = $isPaginated;
+    }
+
+    public function render()
+    {
+        $reportDate = $this->date ?
+            date('Y-m-d', strtotime($this->date)) : date('Y-m-d');
+        $project_id = $this->project_id;
+
+        $queryOtherInflows = OtherInflow::organizationWide()
+            ->with([
+                'customer',
+                'project',
+                'items'
+            ])
+            ->when($project_id, function($query) use($project_id) {
+                $query->where('project_id', $project_id);
+            })
+            ->where('status', 'active')
+            ->where('expected_date', '<=', $this->endRangeFromNow)
+            ->orderBy('expected_date')
+            ->get()
+            ;
+
+        $total_expected_amount = $queryOtherInflows->sum('total_expected_amt');
+        if ($this->isPaginated) {
+            $otherInflows = CollectionHelper::paginate($queryOtherInflows, 50);
+        }
+        else {
+            $otherInflows = $queryOtherInflows;
+        }
+        
+        return view('livewire.reports.rolling-cash-flow.schedule-other-inflows', [
+            'otherInflows' => $otherInflows,
+            'total_expected_amount' => $total_expected_amount,
+            'isPaginated' => $this->isPaginated
+        ]);
+    }
+}

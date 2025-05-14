@@ -133,11 +133,9 @@
           <tbody>
             <tr>
               <th class="text-primary">Cash Position/Running Balance</th>
-              <td class="text-end ar-total">{{ decimy($rollingCash1[0]) }}</td>
-              <td class="text-end ar-total">{{ decimy($rollingCash2[0]) }}</td>
-              <td class="text-end ar-total">{{ decimy($rollingCash3[0]) }}</td>
-              <td class="text-end ar-total">{{ decimy($rollingCash4[0]) }}</td>
-              <td class="text-end ar-total">{{ decimy($rollingCash5[0]) }}</td>
+              @foreach($rollingCashData as $data)
+                <td class="text-end">{{ decimy($data['previous_balance']) }}</td>
+              @endforeach
             </tr>
             <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
             </tr>
@@ -146,46 +144,42 @@
             </tr>
             <tr>
               <th class="text-primary">Invoice Collections (Schedule 1)</th>
-              @foreach($invoiceTotals as $invoiceTotal)
-              <td class="text-end">{{ decimy($invoiceTotal) }}</td>
+              @foreach($rollingCashData as $data)
+                <td class="text-end">{{ decimy($data['invoices']) }}</td>
               @endforeach
             </tr>
             <tr>
               <th class="text-primary">Other Inflows (Schedule 2)</th>
-              @foreach($otherInflowTotals as $otherInflowTotal)
-              <td class="text-end">{{ decimy($otherInflowTotal) }}</td>
+              @foreach($rollingCashData as $data)
+                <td class="text-end">{{ decimy($data['other_inflows']) }}</td>
               @endforeach
             </tr>
             <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
               <th class="text-primary">Expected Available Cash</th>
-              <td class="text-end ar-total">{{ decimy($rollingCash1[1]) }}</td>
-              <td class="text-end ar-total">{{ decimy($rollingCash2[1]) }}</td>
-              <td class="text-end ar-total">{{ decimy($rollingCash3[1]) }}</td>
-              <td class="text-end ar-total">{{ decimy($rollingCash4[1]) }}</td>
-              <td class="text-end ar-total">{{ decimy($rollingCash5[1]) }}</td>
+              @foreach($rollingCashData as $data)
+                <td class="text-end">{{ decimy($data['expected_available_cash']) }}</td>
+              @endforeach
             </tr>
             <tr class="sublabel">
               <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Anticipated Subtractions from Cash</i></span></th>
             </tr>
             <tr>
               <th class="text-primary">Disbursements (Schedule 3)</th>
-              @foreach($paymentRequestTotals as $paymentRequestTotal)
-              <td class="text-end">({{ decimy($paymentRequestTotal) }})</td>
+              @foreach($rollingCashData as $data)
+                <td class="text-end">({{ decimy($data['payment_requests']) }})</td>
               @endforeach
             </tr>
             <tr>
               <th class="text-primary">Budget Allocations (Schedule 4)</th>
-              @foreach($budgetAllocationTotals as $budgetAllocationTotal)
-              <td class="text-end">({{ decimy($budgetAllocationTotal) }})</td>
+              @foreach($rollingCashData as $data)
+                <td class="text-end">({{ decimy($data['budget_allocations']) }})</td>
               @endforeach
             </tr>
             <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc/*#5db5f1*/;">
               <th class="text-primary">Expected Disbursements</th>
-              <td class="text-end">({{ decimy($rollingCash1[3]) }})</td>
-              <td class="text-end">({{ decimy($rollingCash2[3]) }})</td>
-              <td class="text-end">({{ decimy($rollingCash3[3]) }})</td>
-              <td class="text-end">({{ decimy($rollingCash4[3]) }})</td>
-              <td class="text-end">({{ decimy($rollingCash5[3]) }})</td>
+              @foreach($rollingCashData as $data)
+                <td class="text-end">({{ decimy($data['expected_disbursements']) }})</td>
+              @endforeach
             </tr>
           </tbody>
           <tfoot class="ar-totals-footer text-end">
@@ -193,31 +187,13 @@
               <th class="subheader fs-5 text-start">
                 Rolling Cash Flow Forecast <span class="text-green">Surplus </span>/<span class="text-pink"> (Deficit)</span>
               </th>
-              <td class="ar-total">
-                <span class="text-{{ $rollingCash1[2] > 0? 'green':'pink' }}">
-                  {{ decimy($rollingCash1[2]) }}
-                </span>
-              </td>
-              <td class="ar-total">
-                <span class="text-{{ $rollingCash2[2] > 0? 'green':'pink' }}">
-                  {{ decimy($rollingCash2[2]) }}
-                </span>
-              </td>
-              <td class="ar-total">
-                <span class="text-{{ $rollingCash3[2] > 0? 'green':'pink' }}">
-                  {{ decimy($rollingCash3[2]) }}
-                </span>
-              </td>
-              <td class="ar-total">
-                <span class="text-{{ $rollingCash4[2] > 0? 'green':'pink' }}">
-                  {{ decimy($rollingCash4[2]) }}
-                </span>
-              </td>
-              <td class="ar-total">
-                <span class="text-{{ $rollingCash5[2] > 0? 'green':'pink' }}">
-                  {{ decimy($rollingCash5[2]) }}
-                </span>
-              </td>
+              @foreach($rollingCashData as $data)
+                <td class="text-end">
+                  <span class="text-{{ $data['working_capital'] > 0 ? 'green' : 'pink' }}">
+                    {{ decimy($data['working_capital']) }}
+                  </span>
+                </td>
+              @endforeach
             </tr>
             {{-- <tr><td colspan="6" class=" bg-white"></td></tr> --}}
 
@@ -228,40 +204,20 @@
               </tr>
               <tr>
                 <th class="text-primary text-start">VAT Collection Reserves</th>
-                <td>({{ decimy($rollingCash1[4]) }})</td>
-                <td>({{ decimy($rollingCash2[4]) }})</td>
-                <td>({{ decimy($rollingCash3[4]) }})</td>
-                <td>({{ decimy($rollingCash4[4]) }})</td>
-                <td>({{ decimy($rollingCash5[4]) }})</td>
+                @foreach($rollingCashData as $data)
+                  <td class="text-end">({{ decimy($data['vat_reserves']) }})</td>
+                @endforeach
               </tr>
 
               <tr>
                 <th class="subheader fs-5 text-start">Funds Available for Working Capital</th>
-                <td class="ar-total">
-                  <span class="text-{{ $rollingCash1[5] > 0? 'green':'pink' }}">
-                    {{ decimy($rollingCash1[5]) }}
-                  </span>
-                </td>
-                <td class="ar-total">
-                  <span class="text-{{ $rollingCash2[5] > 0? 'green':'pink' }}">
-                    {{ decimy($rollingCash2[5]) }}
-                  </span>
-                </td>
-                <td class="ar-total">
-                  <span class="text-{{ $rollingCash3[5] > 0? 'green':'pink' }}">
-                    {{ decimy($rollingCash3[5]) }}
-                  </span>
-                </td>
-                <td class="ar-total">
-                  <span class="text-{{ $rollingCash4[5] > 0? 'green':'pink' }}">
-                    {{ decimy($rollingCash4[5]) }}
-                  </span>
-                </td>
-                <td class="ar-total">
-                  <span class="text-{{ $rollingCash5[5] > 0? 'green':'pink' }}">
-                    {{ decimy($rollingCash5[5]) }}
-                  </span>
-                </td>
+                @foreach($rollingCashData as $data)
+                  <td class="ar-total">
+                    <span class="text-{{ $data['working_capital'] > 0 ? 'green' : 'pink' }}">
+                      {{ decimy($data['working_capital']) }}
+                    </span>
+                  </td>
+                @endforeach
               </tr>
             @endif
           </tfoot>
@@ -275,219 +231,38 @@
   <div class="page-break">
     <!-- Schedule 1: Expected Invoice Collections -->
     <h3 class="fw-normal" id="sched-1">Schedule 1: Expected Invoice Collections</h3>
-    <div class="card mb-3">
-      <div class="border-bottom p-2 px-3">
-      </div>
-      <div class="table-responsive">
-        <table id="tbl-expInf" class="table card-table table-vcenter">
-          <thead>
-            <tr>
-              <th class="dtheader">Project/Client Name</th>
-              <th class="dtheader">Customer</th>
-              <th class="dtheader">INV#</th>
-              <th class="dtheader">Desc/Purpose</th>
-              <th class="dtheader">Category</th>
-              <th class="dtheader">Collection Due Date</th>
-              <th class="dtheader text-center">Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-          @forelse($invoices as $invoice)
-            <tr>
-              <td >{{ $invoice->project?->name }}</td>
-              <td>{{ $invoice->customer?->entry }}</td>
-              <td>{{ $invoice->code }}</td>
-              <td>{{ $invoice->invoiceItems->first()?->description }}</td>
-              <td>{{ kebabToWords($invoice->category) }}</td>
-              <td class="py-0">
-                <span class="date">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span>
-                @if(isPastDue($invoice->due_date, request()->reportDate ?? date('Y-m-d')))
-                <div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2 past-due">{{ daysPastDue($invoice->due_date, request()->reportDate ?? date('Y-m-d')) }} Days Past Due</a></div>
-                @endif
-              </td>
-              @php
-                // dump($invoice->ewt);
-              @endphp
-              <td class="text-end">{{ decimy($invoice->total - ($invoice->histories->sum('amount')) - $invoice->ewt) }}</td>
-            </tr>
-            @empty
-            <tr>
-              <td colspan="7" class="no-entries-print text-muted text-center">No entries to show</td>
-            </tr>
-          @endforelse
-          </tbody>
-          <tfoot class="ar-totals-footer text-end">
-            <tr>
-              <td colspan="5" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-              @php
-                $actual_collected = $invoicesQuery->get()->flatMap(function ($invoice){
-                  return $invoice->histories->pluck('amount');
-                })->sum();
-                $ewt = $invoicesQuery->sum('ewt');
-                $totalInvoice = $invoicesQuery->sum('total') - ($actual_collected + $ewt)
-              @endphp
-              {{-- <td colspan="2" class="ar-total">{{ decimy($invoicesQuery->sum('total') - $invoicesQuery->sum('ptd')) }}</td> --}}
-              <td colspan="2" class="ar-total">{{ decimy($totalInvoice) }}</td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-    </div>
+    @livewire('reports.rolling-cash-flow.schedule-invoice-collections', [
+      'date' => request()->report_date,
+      'endRangeFromNow' => end($rangeFromNow),
+      'isPaginated' => false,
+    ])
   </div>
 
   <div class="page-break">
     <!-- Schedule 2: Expected Other Inflows -->
     <h3 class="fw-normal" id="sched-2">Schedule 2: Expected Other Inflows</h3>
-    <div class="card mb-3">
-      <div class="table-responsive">
-        <table id="tbl-exp-otherInf" class="table card-table vcenter">
-          <thead>
-            <tr>
-              <th class="dtheader">Project/Client Name</th>
-              <th class="dtheader">Customer</th>
-              <th class="dtheader">Particulars</th>
-              <th class="dtheader">Desc/Purpose</th>
-              <th class="dtheader">Approximate Due Date</th>
-              <th class="dtheader text-center">Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-          @forelse($otherInflows as $othInflow)
-            <tr>
-              <td>{{ $othInflow->project?->name }}</td>
-              <td>{{ $othInflow->customer?->entry }}</td>
-              <td>
-                <ul style="list-style-type: circle;">
-                  @foreach($othInflow->items as $ai)
-                    <li>{{ $ai->inflow_item }}</li>
-                  @endforeach
-                </ul>
-              </td>
-              <td>{{ $othInflow->description }}</td>
-              <td>
-                <span class="date">{{ date('M d, Y', strtotime($othInflow->expected_date)) }}</span>
-                @if(isPastDue($othInflow->expected_date, request()->reportDate ?? date('Y-m-d')))
-                  <div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($othInflow->expected_date, request()->reportDate ?? date('Y-m-d')) }} Days Past Due</a></div>
-                @endif
-              </td>
-              <td class="text-end">{{ decimy($othInflow->total_expected_amt) }}</td>
-            </tr>
-            @empty
-            <tr>
-              <td colspan="6" class="no-entries-print text-muted text-center">No entries to show</td>
-            </tr>
-          @endforelse
-          </tbody>
-          <tfoot class="ar-totals-footer text-end">
-            <tr>
-              <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-              <td colspan="2" class="ar-total ms-auto">{{ decimy($otherInflowsQuery->sum('total_expected_amt')) }}</td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-    </div>
+    @livewire('reports.rolling-cash-flow.schedule-other-inflows', [
+      'date' => request()->report_date,
+      'endRangeFromNow' => end($rangeFromNow),
+      'isPaginated' => false,
+    ])
   </div>
 
   <div class="page-break">
     <!-- Schedule 3: Anticipated Disbursements -->
     <h3 class="fw-normal" id="sched-3">Schedule 3: Anticipated Disbursements</h3>
-    <div class="card mb-3">
-      <div class="border-bottom p-2 px-3">
-      </div>
-      <div class="table-responsive">
-        <table class="table card-table vcenter">
-          <thead>
-            <tr>
-              <th class="dtheader">Project/Client Name</th>
-              <th class="dtheader">Payee</th>
-              <th class="dtheader">PRF#</th>
-              <th class="dtheader">Desc/Purpose</th>
-              <th class="dtheader">Required Payment Date</th>
-              <th class="dtheader text-center">Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-          @forelse($paymentRequests as $pr)
-          <tr>
-            <td>{{ $pr->project?->name }}</td>
-            <td>{{ $pr->payee?->entry }}</td>
-            <td>{{ $pr->code }}</td>
-            <td>{{ $pr->purpose }}</td>
-            <td class="py-0">
-              <span class="date">{{ date('M d, Y', strtotime($pr->req_payment_date)) }}</span>
-              @if(isPastDue($pr->req_payment_date, request()->reportDate ?? date('Y-m-d')))
-              <div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($pr->req_payment_date, request()->reportDate ?? date('Y-m-d')) }} Days Past Due</a></div>
-              @endif
-            </td>
-            <td class="text-end">{{ decimy($pr->total_amt) }}</td>
-          </tr>
-          @empty
-          <tr>
-            <td colspan="6" class="no-entries-print text-muted text-center">No entries to show</td>
-          </tr>
-          @endforelse
-          </tbody>
-          <tfoot class="ar-totals-footer text-end">
-            <tr>
-              <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-              <td colspan="2"class="ar-total ms-auto">{{ decimy($eloPaymentRequests->sum('total_amt')) }}</td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-    </div>
+    @livewire('reports.rolling-cash-flow.schedule-payment-request', [
+      'date' => request()->report_date,
+      'endRangeFromNow' => end($rangeFromNow),
+      'isPaginated' => false,
+    ])
   </div>
 
   <!-- Schedule 4: Anticipated Budget Allocations -->
   <h3 class="fw-normal" id="sched-4">Schedule 4: Anticipated Budget Allocations</h3>
-  <div class="card mb-3">
-    <div class="table-responsive">
-      <table class="table card-table vcenter">
-        <thead>
-          <tr>
-            <th class="dtheader">Project/Client Name</th>
-            <th class="dtheader">Payee</th>
-            <th class="dtheader">Particulars</th>
-            <th class="dtheader">Desc/Purpose</th>
-            <th class="dtheader">Approximate Date</th>
-            <th class="dtheader text-center">Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-        @forelse($budgetAllocations as $ba)
-        <tr>
-          <td>{{ $ba->project?->name }}</td>
-          <td>{{ $ba->payee?->entry }}</td>
-          <td>
-            <ul style="list-style-type: circle;">
-            @foreach($ba->allocationItems as $ai)
-              <li>{{ $ai->allocation_item }}</li>
-            @endforeach
-            </ul>
-          </td>
-          <td>{{ $ba->purpose }}</td>
-          <td>
-            <span class="date">{{ date('M d, Y', strtotime($ba->approx_date)) }}</span>
-            @if(isPastDue($ba->approx_date, request()->reportDate ?? date('Y-m-d')))
-              <div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($ba->approx_date, request()->reportDate ?? date('Y-m-d')) }} Days Past Due</a></div>
-            @endif
-          </td>
-          <td class="text-end">{{ decimy($ba->total_amt) }}</td>
-        </tr>
-        @empty
-        <tr>
-          <td colspan="6" class="no-entries-print text-muted text-center">No entries to show</td>
-        </tr>
-        @endforelse
-        </tbody>
-        <tfoot class="ar-totals-footer text-end">
-          <tr>
-            <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total</span></td>
-            <td colspan="2" class="ar-total ms-auto">{{ decimy($budgetQuery->sum('total_amt')) }}</td>
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-  </div>
+  @livewire('reports.rolling-cash-flow.schedule-budget-allocations', [
+    'date' => request()->report_date,
+    'endRangeFromNow' => end($rangeFromNow),
+    'isPaginated' => false,
+  ])
 </div>

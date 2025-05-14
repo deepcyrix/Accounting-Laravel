@@ -11,11 +11,9 @@
   <tbody>
     <tr>
       <th>Cash Position/Running Balance</th>
-      <td>{{ $rollingCash1[0] }}</td>
-      <td>{{ $rollingCash2[0] }}</td>
-      <td>{{ $rollingCash3[0] }}</td>
-      <td>{{ $rollingCash4[0] }}</td>
-      <td>{{ $rollingCash5[0] }}</td>
+      @foreach($rollingCashData as $data)
+        <td>{{ $data['previous_balance'] }}</td>
+      @endforeach
     </tr>
     <tr>
     </tr>
@@ -24,46 +22,42 @@
     </tr>
     <tr>
       <th>Invoice Collections (Schedule 1)</th>
-      @foreach($invoiceTotals as $invoiceTotal)
-        <td>{{ $invoiceTotal }}</td>
+      @foreach($rollingCashData as $data)
+        <td>{{ $data['invoices'] }}</td>
       @endforeach
     </tr>
     <tr>
       <th>Other Inflows (Schedule 2)</th>
-      @foreach($otherInflowTotals as $otherInflowTotal)
-      <td>{{ $otherInflowTotal }}</td>
+      @foreach($rollingCashData as $data)
+        <td>{{ $data['other_inflows'] }}</td>
       @endforeach
     </tr>
     <tr>
       <th>Expected Available Cash</th>
-      <td>{{ $rollingCash1[1] }}</td>
-      <td>{{ $rollingCash2[1] }}</td>
-      <td>{{ $rollingCash3[1] }}</td>
-      <td>{{ $rollingCash4[1] }}</td>
-      <td>{{ $rollingCash5[1] }}</td>
+      @foreach($rollingCashData as $data)
+        <td>{{ $data['expected_available_cash'] }}</td>
+      @endforeach
     </tr>
     <tr>
       <th colspan="12"><span><i>Anticipated Subtractions from Cash</i></span></th>
     </tr>
     <tr>
       <th><a>Disbursements (Schedule 3)</a></th>
-      @foreach($paymentRequestTotals as $paymentRequestTotal)
-        <td>{{ -abs($paymentRequestTotal) }}</td>
+      @foreach($rollingCashData as $data)
+        <td>{{ -abs($data['payment_requests']) }}</td>
       @endforeach
     </tr>
     <tr>
       <th>Budget Allocations (Schedule 4)</th>
-      @foreach($budgetAllocationTotals as $budgetAllocationTotal)
-        <td>{{ -abs($budgetAllocationTotal) }}</td>
+      @foreach($rollingCashData as $data)
+        <td>{{ -abs($data['budget_allocations']) }}</td>
       @endforeach
     </tr>
     <tr>
       <th>Expected Disbursements</th>
-      <td>{{ -abs($rollingCash1[3]) }}</td>
-      <td>{{ -abs($rollingCash2[3]) }}</td>
-      <td>{{ -abs($rollingCash3[3]) }}</td>
-      <td>{{ -abs($rollingCash4[3]) }}</td>
-      <td>{{ -abs($rollingCash5[3]) }}</td>
+      @foreach($rollingCashData as $data)
+        <td>{{ -abs($data['expected_disbursements']) }}</td>
+      @endforeach
     </tr>
   </tbody>
   <tfoot>
@@ -71,31 +65,13 @@
       <th>
         Rolling Cash Flow Forecast <span>Surplus </span>/<span> (Deficit)</span>
       </th>
-      <td>
-        <span>
-          {{ $rollingCash1[2] }}
-        </span>
-      </td>
-      <td>
-        <span>
-          {{ $rollingCash2[2] }}
-        </span>
-      </td>
-      <td>
-        <span>
-          {{ $rollingCash3[2] }}
-        </span>
-      </td>
-      <td>
-        <span>
-          {{ $rollingCash4[2] }}
-        </span>
-      </td>
-      <td>
-        <span>
-          {{ $rollingCash5[2] }}
-        </span>
-      </td>
+      @foreach($rollingCashData as $data)
+        <td>
+          <span>
+            {{ $data['working_capital'] }}
+          </span>
+        </td>
+      @endforeach
     </tr>
   </tfoot>
 </table>

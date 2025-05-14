@@ -21,6 +21,7 @@ use Carbon\Carbon;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\View;
 
 class RollingCashController extends Controller
 {
@@ -50,8 +51,6 @@ class RollingCashController extends Controller
         $rangeFromNow = $titleRange['rangeFromNow'];
         $title = $titleRange['title'];
 
-        $pivotDate = $reportDate;
-
         $bankAccounts = BankAccount::organizationWide()
             ->with('transactions')
             ->whereHas('transactions', function($query) {
@@ -66,49 +65,17 @@ class RollingCashController extends Controller
         }
 
         $lastBankBalanceTotal = $balanceSum;
-        $queryInvoices = Invoice::organizationWide()
+
+        $invoicesQuery = Invoice::organizationWide()
             ->with([
                 'customer',
                 'histories',
+                'project',
+                'invoiceItems',
                 'statusFlags' => function ($query) use ($reportDate) {
                     $query->where('created_at', '<=', $reportDate);
                 }
             ])
-            ->where('due_date', '<=', end($rangeFromNow))
-            // ->whereIn('collection_status', ['unpaid', 'partial'])
-            ->whereHas('statusFlags', function ($q) {
-                $q->whereIn('name', ['Sent to client', 'Partially collected'])
-                    ->where('id', function ($q) {
-                        $q->selectRaw('MAX(id)')
-                            ->from('status_flags')
-                            ->whereColumn('flaggable_id', 'invoices.id')
-                            ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
-                    });
-            })
-            ->where(function ($query) {
-                $query->whereHas('statusFlags', function ($q) {
-                    $q->where('name', 'Fully collected')
-                        ->whereNotNull('tax_code_id');
-                })
-                ->orWhereDoesntHave('statusFlags', function ($q) {
-                    $q->where('name', 'Fully collected');
-                });
-            })
-            ->orderBy('due_date')
-            // ->paginate(50, ['*'], 'invoices')
-            ;
-
-        $invoices = $isPaginated
-            ? $queryInvoices->paginate(50)->appends([
-                'period_range' => $request->period_range,
-                'period' => $request->period,
-                'start_date' => $request->start_date,
-                'end_date' => $request->end_date,
-                'bank_options' => $request->bank_options
-            ])
-            : $queryInvoices->get();
-
-        $invoicesQuery = Invoice::organizationWide()
             ->where('due_date', '<=', end($rangeFromNow))
             // ->whereIn('collection_status', ['unpaid', 'partial'])
             ->whereHas('statusFlags', function ($q) {
@@ -134,27 +101,6 @@ class RollingCashController extends Controller
         $invoicesByDueDate = $invoicesQuery;
         $invoiceTotals = $this->calculateTotalsByDueDateInvoice($invoicesByDueDate, $rangeFromNow);
 
-        $queryOtherInflows = OtherInflow::organizationWide()
-            ->with([
-                'customer',
-                'project',
-                'items'
-            ])
-            ->where('status', 'active')
-            ->where('expected_date', '<=', end($rangeFromNow))
-            ->orderBy('expected_date')
-            ;
-
-        $otherInflows = $isPaginated
-            ? $queryOtherInflows->paginate(50, ['*'], 'otherInflows')->appends([
-                'period_range' => $request->period_range,
-                'period' => $request->period,
-                'start_date' => $request->start_date,
-                'end_date' => $request->end_date,
-                'bank_options' => $request->bank_options
-            ])
-            : $queryOtherInflows->get();
-
         $otherInflowsQuery = OtherInflow::organizationWide()
             ->with([
                 'customer',
@@ -168,35 +114,6 @@ class RollingCashController extends Controller
 
         $otherInflowsByDueDate = $otherInflowsQuery;
         $otherInflowTotals = $this->calculateTotalsByDueDate($otherInflowsByDueDate, $rangeFromNow, 'expected_date', 'total_expected_amt');
-
-        // $paymentRequests = collect();
-        $queryPaymentRequests = PaymentRequest::organizationWide()
-            ->with([
-                'project',
-                'payee'
-            ])
-            ->where('req_payment_date', '<=', end($rangeFromNow))
-            ->whereHas('statusFlags', function ($q) {
-                $q->whereIn('name', ['Approved','Uploaded PDF'])
-                    ->where('id', function ($q) {
-                        $q->selectRaw('MAX(id)')
-                            ->from('status_flags')
-                            ->whereColumn('flaggable_id', 'payment_requests.id')
-                            ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
-                    });
-            })
-            ->orderBy('req_payment_date')
-            ;
-
-        $paymentRequests = $isPaginated
-            ? $queryPaymentRequests->paginate(50, ['*'], 'paymentRequests')->appends([
-                'period_range' => $request->period_range,
-                'period' => $request->period,
-                'start_date' => $request->start_date,
-                'end_date' => $request->end_date,
-                'bank_options' => $request->bank_options
-            ])
-            : $queryPaymentRequests->get();
 
         $eloPaymentRequests = PaymentRequest::organizationWide()
             ->where('req_payment_date', '<=', end($rangeFromNow))
@@ -213,29 +130,6 @@ class RollingCashController extends Controller
 
         $paymentRequestsByDueDate = $eloPaymentRequests;
         $paymentRequestTotals = $this->calculateTotalsByDueDate($eloPaymentRequests, $rangeFromNow, 'req_payment_date', 'total_amt');
-
-        $queryBudgetAllocations = BudgetAllocation::organizationWide()
-            ->with([
-                'project',
-                'payee',
-                'allocationItems'
-            ])
-            ->whereIn('status', ['active'])
-            ->where(function ($query) use ($rangeFromNow) {
-                $query->where('approx_date', '<=', end($rangeFromNow));
-            })
-            ->orderBy('approx_date')
-            ;
-
-        $budgetAllocations = $isPaginated
-            ? $queryBudgetAllocations->paginate(50, ['*'], 'budgetAllocations')->appends([
-                'period_range' => $request->period_range,
-                'period' => $request->period,
-                'start_date' => $request->start_date,
-                'end_date' => $request->end_date,
-                'bank_options' => $request->bank_options
-            ])
-            : $queryBudgetAllocations->get();
 
         $budgetQuery = BudgetAllocation::organizationWide()
             ->with([
@@ -261,70 +155,35 @@ class RollingCashController extends Controller
         $vatReservesByDueDate = $vatReserves;
         $vatReserveTotals = $this->calculateTotalsByDueDate($vatReservesByDueDate, $rangeFromNow, 'date', 'vat_output');
 
-        $b2 = $lastBankBalanceTotal;
-        $b3 = $invoiceTotals[$rangeFromNow[0]];
-        $b4 = $otherInflowTotals[$rangeFromNow[0]];
-        $b5 = $b2 + $b3 + $b4;
-        $b6 = $paymentRequestTotals[$rangeFromNow[0]];
-        $b7 = $budgetAllocationTotals[$rangeFromNow[0]];
-        $b67 = $b6 + $b7;
-        $b8 = $b5 - $b67;
-        $b9 = $vatReserveTotals[$rangeFromNow[0]];
-        $b10 = $b8 - $b9;
+        $rollingCashData = collect();
+        foreach ($rangeFromNow as $index => $date) {
+            $previousBalance = $index === 0 ? $lastBankBalanceTotal : $rollingCashData[$index - 1]['working_capital'];
 
-        $rollingCash1 = [$b2, $b5, $b8, $b67, $b9, $b10];
+            $invoicesTotal = $invoiceTotals[$date] ?? 0;
+            $otherInflowsTotal = $otherInflowTotals[$date] ?? 0;
+            $paymentRequestsTotal = $paymentRequestTotals[$date] ?? 0;
+            $budgetAllocationsTotal = $budgetAllocationTotals[$date] ?? 0;
+            $vatReservesTotal = $vatReserveTotals[$date] ?? 0;
 
-        $c2 = $b10;
-        $c3 = $invoiceTotals[$rangeFromNow[1]];
-        $c4 = $otherInflowTotals[$rangeFromNow[1]];
-        $c5 = $c2 + $c3 + $c4;
-        $c6 = $paymentRequestTotals[$rangeFromNow[1]];
-        $c7 = $budgetAllocationTotals[$rangeFromNow[1]];
-        $c67 = $c6 + $c7;
-        $c8 = $c5 - $c67;
-        $c9 = $vatReserveTotals[$rangeFromNow[1]];
-        $c10 = $c8 - $c9;
+            $expectedAvailableCash = $previousBalance + $invoicesTotal + $otherInflowsTotal;
+            $expectedDisbursements = $paymentRequestsTotal + $budgetAllocationsTotal;
+            $netCashAfterDisbursements = $expectedAvailableCash - $expectedDisbursements;
+            $workingCapital = $netCashAfterDisbursements - $vatReservesTotal;
 
-        $rollingCash2 = [$c2, $c5, $c8, $c67, $c9, $c10];
-
-        $d2 = $c10;
-        $d3 = $invoiceTotals[$rangeFromNow[2]];
-        $d4 = $otherInflowTotals[$rangeFromNow[2]];
-        $d5 = $d2 + $d3 + $d4;
-        $d6 = $paymentRequestTotals[$rangeFromNow[2]];
-        $d7 = $budgetAllocationTotals[$rangeFromNow[2]];
-        $d67 = $d6 + $d7;
-        $d8 = $d5 - $d67;
-        $d9 = $vatReserveTotals[$rangeFromNow[2]];
-        $d10 = $d8 - $d9;
-
-        $rollingCash3 = [$d2, $d5, $d8, $d67, $d9, $d10];
-
-        $e2 = $d10;
-        $e3 = $invoiceTotals[$rangeFromNow[3]];
-        $e4 = $otherInflowTotals[$rangeFromNow[3]];
-        $e5 = $e2 + $e3 + $e4;
-        $e6 = $paymentRequestTotals[$rangeFromNow[3]];
-        $e7 = $budgetAllocationTotals[$rangeFromNow[3]];
-        $e67 = $e6 + $e7;
-        $e8 = $e5 - $e67;
-        $e9 = $vatReserveTotals[$rangeFromNow[3]];
-        $e10 = $e8 - $e9;
-
-        $rollingCash4 = [$e2, $e5, $e8, $e67, $e9, $e10];
-
-        $f2 = $e10;
-        $f3 = $invoiceTotals[$rangeFromNow[4]];
-        $f4 = $otherInflowTotals[$rangeFromNow[4]];
-        $f5 = $f2 + $f3 + $f4;
-        $f6 = $paymentRequestTotals[$rangeFromNow[4]];
-        $f7 = $budgetAllocationTotals[$rangeFromNow[4]];
-        $f67 = $f6 + $f7;
-        $f8 = $f5 - $f67;
-        $f9 = $vatReserveTotals[$rangeFromNow[4]];
-        $f10 = $f8 - $f9;
-
-        $rollingCash5 = [$f2, $f5, $f8, $f67, $f9, $f10];
+            $rollingCashData->push([
+                'date' => $date,
+                'previous_balance' => $previousBalance,
+                'invoices' => $invoicesTotal,
+                'other_inflows' => $otherInflowsTotal,
+                'expected_available_cash' => $expectedAvailableCash,
+                'payment_requests' => $paymentRequestsTotal,
+                'budget_allocations' => $budgetAllocationsTotal,
+                'expected_disbursements' => $expectedDisbursements,
+                'net_cash_after_disbursements' => $netCashAfterDisbursements,
+                'vat_reserves' => $vatReservesTotal,
+                'working_capital' => $workingCapital,
+            ]);
+        }
 
         return compact(
             'breadcrumbs',
@@ -335,23 +194,11 @@ class RollingCashController extends Controller
             'title',
             'organization',
             // 'bankBalances',
-            'invoices',
             'invoiceTotals',
-            'invoicesQuery',
-            'otherInflows',
-            'otherInflowsQuery',
             'otherInflowTotals',
-            'paymentRequests',
             'paymentRequestTotals',
-            'eloPaymentRequests',
-            'budgetAllocations',
-            'budgetQuery',
             'budgetAllocationTotals',
-            'rollingCash1',
-            'rollingCash2',
-            'rollingCash3',
-            'rollingCash4',
-            'rollingCash5',
+            'rollingCashData',
             'bankAccounts'
         );
     }
@@ -478,81 +325,38 @@ class RollingCashController extends Controller
                 'paymentRequests',
                 'budgetAllocations',
                 'invoices.bankTransactions',
+                'invoices.histories',
                 'otherInflows.bankTransactions',
                 'paymentRequests.bankTransactions',
             ])
-            // ->get()
-            ;
-
-        $allProjectsService = new AllProjectsService();
-        $projects = $allProjectsService->sortAndPaginate($projects, false);
-
-        $actual_invoice_collection = [];
-        $actual_other_inflow = [];
-        $expectedInflows = [];
-        $expectedOutflows = [];
-        $totalCash = [];
-
-        foreach ($projects as $project) {
-            $invoices = $project->invoices()
-                ->with(['histories', 'bankTransactions'])
-                ->whereHas('bankTransactions', function ($query) use($dateRanges) {
+            //ACTUAL SUM
+            ->withSum(['invoices as total_invoice_actuals' => function ($query) {
+                $query->join('transactables', function ($join) {
+                    $join->on('invoices.id', '=', 'transactables.transactable_id')
+                        ->where('transactables.transactable_type', '=', Invoice::class);
+                });
+                $query->whereHas('bankTransactions', function ($query) {
                     $query->where('recon_status', 'reconciled');
-                })
-                ->get();
-
-            $otherInflows = $project->otherInflows()
-                ->with('bankTransactions')
-                ->whereHas('bankTransactions', function ($query) {
+                });
+            }], 'transactables.allocated_amount')
+            ->withSum(['otherInflows as total_other_inflow_actuals' => function ($query) {
+                $query->join('transactables', function ($join) {
+                    $join->on('other_inflows.id', '=', 'transactables.transactable_id')
+                        ->where('transactables.transactable_type', '=', OtherInflow::class);
+                });
+                $query->whereHas('bankTransactions', function ($query) {
                     $query->where('recon_status', 'reconciled');
-                })
-                ->whereNotNull('received_date')
-                ->whereIn('received_date', $dateRanges)
-                ->get();
-
-            $forecastInvoices = $project->invoices()
-                ->doesntHave('bankTransactions')
-                ->whereHas('statusFlags', function ($q) {
-                    $q->whereIn('name', ['Sent to client', 'Partially collected'])
-                        ->where('id', function ($q) {
-                            $q->selectRaw('MAX(id)')
-                                ->from('status_flags')
-                                ->whereColumn('flaggable_id', 'invoices.id')
-                                ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
-                        });
-                })
-                ->where(function ($query) {
-                    $query->whereHas('statusFlags', function ($q) {
-                        $q->where('name', 'Fully collected')
-                            ->whereNotNull('tax_code_id');
-                    })
-                    ->orWhereDoesntHave('statusFlags', function ($q) {
-                        $q->where('name', 'Fully collected');
-                    });
-                })
-                ->where('due_date', '<=', end($dateRanges))
-                ->get();
-
-            $forecastOtherInflows = $project->otherInflows()
-                ->where('status', 'active') // Scenario 2 based on document
-                // ->doesntHave('bankTransactions') // Scenario 1 based on Bank Recon (all status)
-                ->where('expected_date', '<=', $endDate)
-                ->get();
-
-            $forecastBudgetAllocations = $project->budgetAllocations()
-                ->doesntHave('bankTransactions')
-                ->where('approx_date', '<=', $endDate)
-                ->whereIn('status', ['active'])
-                ->get();
-
-            //use voucher date
-            $paymentRequests = $project->paymentRequests()
-                // ->whereIn('req_payment_date', $dateRanges)
-                ->with('bankTransactions')
-                ->whereHas('bankTransactions', function($query){
+                });
+            }], 'transactables.allocated_amount')
+            ->withSum(['paymentRequests as total_payment_request_actuals' => function ($query) use($startDate, $endDate) {
+                $query->join('transactables', function ($join) {
+                    $join->on('payment_requests.id', '=', 'transactables.transactable_id')
+                        ->where('transactables.transactable_type', '=', PaymentRequest::class);
+                });
+                $query->whereHas('bankTransactions', function ($query) {
                     $query->where('recon_status', 'reconciled');
-                })
-                ->whereHas('statusFlags', function ($q) {
+                });
+                $query->whereHas('statusFlags', function ($q) {
                     $q->whereIn('name', ['Closed'])
                         ->where('id', function ($q) {
                             $q->selectRaw('MAX(id)')
@@ -560,16 +364,31 @@ class RollingCashController extends Controller
                                 ->whereColumn('flaggable_id', 'payment_requests.id')
                                 ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
                         });
-                })
-                ->whereBetween('request_date', [$startDate, $endDate])
-                ->get();
-
-
-            $forecastPaymentRequests = $project->paymentRequests()
-                // ->where('req_payment_date', '<=', $endDate)
-                // ->whereIn('req_payment_date', $dateRanges)
-                ->doesntHave('bankTransactions')
-                ->whereHas('statusFlags', function ($q) {
+                });
+                $query->whereBetween('request_date', [$startDate, $endDate]);
+            }], 'transactables.allocated_amount')
+            ->withSum(['budgetAllocations as total_budget_allocation_actuals' => function ($query) {
+                $query->join('transactables', function ($join) {
+                    $join->on('budget_allocations.id', '=', 'transactables.transactable_id')
+                        ->where('transactables.transactable_type', '=', BudgetAllocation::class);
+                });
+                $query->whereHas('bankTransactions', function ($query) {
+                    $query->where('recon_status', 'reconciled');
+                });
+            }], 'transactables.allocated_amount')
+            //FORECAST SUM
+            //Invoice Start
+            ->withSum(['invoices as total_amount_invoice_forecast' => fn($q) => $this->invoiceForecastQuery($q, 'total', $dateRanges)], 'invoices.total')
+            ->withSum(['invoices as total_ewt_invoice_forecast' => fn($q) => $this->invoiceForecastQuery($q, 'ewt', $dateRanges)], 'invoices.ewt')
+            ->withSum(['invoices as total_paid_invoice_forecast' => fn($q) => $this->invoiceForecastQuery($q, 'amount', $dateRanges)], 'collection_history_invoice.amount')
+            // Invoice End
+            ->withSum(['otherInflows as total_other_inflow_forecast' => function ($query) use($endDate) {
+                $query->where('status', 'active');
+                $query->where('expected_date', '<=', $endDate);
+            }], 'other_inflows.total_expected_amt')
+            ->withSum(['paymentRequests as total_payment_request_forecast' => function ($query) use($startDate,$endDate) {
+                $query->doesntHave('bankTransactions');
+                $query->whereHas('statusFlags', function ($q) {
                     $q->whereIn('name', ['Uploaded PDF', 'Approved']) // include Closed status for Scenario 1
                         ->where('id', function ($q) {
                             $q->selectRaw('MAX(id)')
@@ -577,71 +396,42 @@ class RollingCashController extends Controller
                                 ->whereColumn('flaggable_id', 'payment_requests.id')
                                 ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
                         });
-                })
-                ->whereBetween('request_date', [$startDate, $endDate])
-                ->get();
+                });
+                $query->whereBetween('request_date', [$startDate, $endDate]);
+            }], 'payment_requests.total_amt')
+            ->withSum(['budgetAllocations as total_budget_allocation_forecast' => function ($query) use($endDate) {
+                $query->doesntHave('bankTransactions');
+                $query->where('approx_date', '<=', $endDate);
+                $query->whereIn('status', ['active']);
+            }], 'budget_allocations.total_amt')
+            ->get()
+            //Invoice Mapping Outstanding Balance
+            ->map(function($project){
+                $outstanding_balance = $project->total_amount_invoice_forecast - ($project->total_paid_invoice_forecast + $project->total_ewt_invoice_forecast);
+                $project->total_invoice_forecast = $outstanding_balance;
+                $project->actual_cash_inflows = $project->total_invoice_actuals + $project->total_other_inflow_actuals;
+                $project->net_flow = $project->actual_cash_inflows - $project->total_payment_request_actuals;
+                $project->expected_inflows = $project->total_invoice_forecast + $project->total_other_inflow_forecast;
+                $project->expected_outflows = $project->total_budget_allocation_forecast + $project->total_payment_request_forecast;
+                $project->cash_flow_forecast = ($project->net_flow + $project->expected_inflows) - $project->expected_outflows;
 
+                return $project;
+            })
+            ;
 
-            // Actuals
-            $actual_invoice_collection[$project->id] = $project->invoices->flatMap(function ($invoice){
-                return $invoice
-                    ->bankTransactions
-                    // ->whereBetween('date', [$startDate, $endDate])
-                    ->pluck('pivot.allocated_amount');
-            })->sum();
-            // Scenario 1 based on bank recon
-            $actual_collected = $invoices->flatMap(function ($invoice){
-                return $invoice
-                    ->bankTransactions
-                    ->pluck('pivot.allocated_amount');
-            })->sum();
-            // Scenario 2 based on document
-            $actual_collected_histories = $forecastInvoices->flatMap(function ($invoice){
-                return $invoice
-                    ->histories
-                    ->pluck('pivot.amount');
-            })->sum();
-            $cwt = $forecastInvoices->sum('ewt');
+        $allProjectsService = new AllProjectsService();
+        $allProjects = $allProjectsService->sortAndPaginate($projects, false);
+        $projects = $allProjectsService->sortAndPaginate($projects, $isPaginated);
 
-            $outstanding_balance = $forecastInvoices->sum('total') - ($actual_collected_histories + $cwt);
-
-            $actual_other_inflow[$project->id] = $otherInflows->flatMap(function ($inflow) {
-                    return $inflow
-                        ->bankTransactions
-                        ->pluck('pivot.allocated_amount');
-                })
-                ->sum();
-            $actual_cash_inflow[$project->id] = $actual_invoice_collection[$project->id] + $actual_other_inflow[$project->id];
-            $disbursements[$project->id] = $paymentRequests->flatMap(function ($paymentRequest){
-                    return $paymentRequest
-                        ->bankTransactions
-                        ->pluck('pivot.allocated_amount');
-                })
-                ->sum();
-
-            // Net
-            $net[$project->id] = $actual_cash_inflow[$project->id] - $disbursements[$project->id];
-
-            // Expected computations
-            $expectedInflows[$project->id] =
-                // ($forecastOtherInflows->sum('total_expected_amt') - $actual_other_inflow[$project->id]) // Scenario 1 based on Bank recon
-                $forecastOtherInflows->sum('total_expected_amt') // Scenario 2 based on document
-                + $outstanding_balance
-                ;
-            $expectedOutflows[$project->id] = $forecastBudgetAllocations->sum('total_amt')
-                + $forecastPaymentRequests->sum('total_amt')
-                ;
-            $cash_flow_forecast[$project->id] = ($net[$project->id] + $expectedInflows[$project->id]) - $expectedOutflows[$project->id];
-        }
-
-        $sumActualInvoiceCollection = array_sum($actual_invoice_collection);
-        $sumOtherInflow = array_sum($actual_other_inflow);
-        $sumExpectedInflows = array_sum($expectedInflows);
-        $sumExpectedOutflows = array_sum($expectedOutflows);
-        $sumCash = array_sum($actual_cash_inflow);
-        $sumDisbursement = array_sum($disbursements);
-        $sumNet = array_sum($net);
-        $sum_cash_flow_forecast = array_sum($cash_flow_forecast);
+        // Footer Totals Here
+        $grand_total_invoice_actuals = $allProjects->sum('total_invoice_actuals');
+        $grand_total_other_inflow_actuals = $allProjects->sum('total_other_inflow_actuals');
+        $grand_actual_cash_inflows = $allProjects->sum('actual_cash_inflows');
+        $grand_total_payment_request_actuals = $allProjects->sum('total_payment_request_actuals');
+        $grand_net_flow = $allProjects->sum('net_flow');
+        $grand_expected_inflows = $allProjects->sum('expected_inflows');
+        $grand_expected_outflows = $allProjects->sum('expected_outflows');
+        $grand_cash_flow_forecast = $allProjects->sum('cash_flow_forecast');
 
         return compact(
             'organization',
@@ -649,29 +439,59 @@ class RollingCashController extends Controller
             'type',
             'endDate',
             'projects',
-            'actual_invoice_collection',
-            'actual_other_inflow',
-            'expectedInflows',
-            'expectedOutflows',
-            'cash_flow_forecast',
-            'actual_cash_inflow',
-            'disbursements',
-            'net',
-            'sumActualInvoiceCollection',
-            'sumOtherInflow',
-            'sumExpectedInflows',
-            'sumExpectedOutflows',
-            'sumCash',
-            'sumDisbursement',
-            'sumNet',
-            'sum_cash_flow_forecast'
+            'grand_total_invoice_actuals',
+            'grand_total_other_inflow_actuals',
+            'grand_actual_cash_inflows',
+            'grand_total_payment_request_actuals',
+            'grand_net_flow',
+            'grand_expected_inflows',
+            'grand_expected_outflows',
+            'grand_cash_flow_forecast',
         );
+    }
+
+    /**
+     * Reusable query for invoice forecast calculations.
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param string $column
+     * @return void
+     */
+    protected function invoiceForecastQuery($query, $column, $dateRanges)
+    {
+        // $dateRanges = $this->dateRanges; // Assuming you have $dateRanges available
+
+        $query->doesntHave('bankTransactions')
+            ->whereHas('statusFlags', function ($q) {
+                $q->whereIn('name', ['Sent to client', 'Partially collected'])
+                    ->where('id', function ($q) {
+                        $q->selectRaw('MAX(id)')
+                            ->from('status_flags')
+                            ->whereColumn('flaggable_id', 'invoices.id')
+                            ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                    });
+            })
+            ->where(function ($query) {
+                $query->whereHas('statusFlags', function ($q) {
+                    $q->where('name', 'Fully collected')
+                        ->whereNotNull('tax_code_id');
+                })
+                ->orWhereDoesntHave('statusFlags', function ($q) {
+                    $q->where('name', 'Fully collected');
+                });
+            })
+            ->where('due_date', '<=', end($dateRanges));
+
+        // If summing the `amount`, join the collection history
+        if ($column === 'amount') {
+            $query->join('collection_history_invoice', 'invoices.id', '=', 'collection_history_invoice.invoice_id');
+        }
     }
     public function projects(Request $request)
     {
         $this->authorize('view-any', RollingCashPolicy::class);
 
-        $data = $this->prepareProjectsData($request, false);
+        $data = $this->prepareProjectsData($request, true);
 
         return view('reports.rolling-cash.index', $data);
     }
@@ -709,10 +529,6 @@ class RollingCashController extends Controller
         $rangeFromNow = $titleRange['rangeFromNow'];
         $title = $titleRange['title'];
 
-        $pivotDate = $reportDate;
-        // $latestBankDate = BankBalance::organizationWide()->max('date');
-        // $latestDate = $latestBankDate > $pivotDate ? $latestBankDate : $pivotDate;
-
         $bankAccounts = BankAccount::organizationWide()
             ->with('transactions')
             ->whereHas('transactions', function($query) {
@@ -726,28 +542,6 @@ class RollingCashController extends Controller
         }
 
         $lastBankBalanceTotal = $balanceSum;
-        $queryInvoices = $project->invoices()
-            ->with([
-                'customer',
-                'project',
-                'invoiceItems' => function ($query) {
-                    $query->limit(1);
-                }
-            ])
-            ->where('due_date', '<=', end($rangeFromNow))
-            ->whereIn('collection_status', ['unpaid', 'partial'])
-            ->orderBy('due_date')
-            ;
-
-        $invoices = $isPaginated
-            ? $queryInvoices->paginate(50, ['*'], 'invoices')->appends([
-                'period_range' => $request->period_range,
-                'period' => $request->period,
-                'start_date' => $request->start_date,
-                'end_date' => $request->end_date,
-                'bank_options' => $request->bank_options
-            ])
-            : $queryInvoices->get();
 
         $invoicesQuery = $project->invoices()
             ->where('due_date', '<=', end($rangeFromNow))
@@ -756,26 +550,6 @@ class RollingCashController extends Controller
 
         $invoicesByDueDate = $invoicesQuery;
         $invoiceTotals = $this->calculateTotalsByDueDateInvoice($invoicesByDueDate, $rangeFromNow);
-
-        $queryOtherInflows = $project->otherInflows()
-            ->with([
-                'customer',
-                'project',
-                'items'
-            ])
-            ->where('status', 'active')
-            ->where('expected_date', '<=', end($rangeFromNow))
-            ->orderBy('expected_date');
-
-        $otherInflows = $isPaginated
-            ? $queryOtherInflows->paginate(50, ['*'], 'otherInflows')->appends([
-                'period_range' => $request->period_range,
-                'period' => $request->period,
-                'start_date' => $request->start_date,
-                'end_date' => $request->end_date,
-                'bank_options' => $request->bank_options
-            ])
-            : $queryOtherInflows->get();
 
         $otherInflowsQuery = $project->otherInflows()
             ->with([
@@ -790,36 +564,6 @@ class RollingCashController extends Controller
 
         $otherInflowsByDueDate = $otherInflowsQuery;
         $otherInflowTotals = $this->calculateTotalsByDueDate($otherInflowsByDueDate, $rangeFromNow, 'expected_date', 'total_expected_amt');
-
-        $queryPaymentRequests = $project->paymentRequests()
-            ->with([
-                'project',
-                'payee'
-            ])
-            ->where('req_payment_date', '<=', end($rangeFromNow))
-            // ->whereHas('statusFlags', function ($query) {
-            //     $query->whereIn('name', ['Approved','Uploaded PDF']);
-            // })
-            ->whereHas('statusFlags', function ($q) {
-                $q->whereIn('name', ['Approved','Uploaded PDF'])
-                    ->where('id', function ($q) {
-                        $q->selectRaw('MAX(id)')
-                            ->from('status_flags')
-                            ->whereColumn('flaggable_id', 'payment_requests.id')
-                            ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
-                    });
-            })
-            ->orderBy('req_payment_date');
-
-        $paymentRequests = $isPaginated
-            ? $queryPaymentRequests->paginate(50, ['*'], 'paymentRequests')->appends([
-                'period_range' => $request->period_range,
-                'period' => $request->period,
-                'start_date' => $request->start_date,
-                'end_date' => $request->end_date,
-                'bank_options' => $request->bank_options
-            ])
-            : $queryPaymentRequests->get();
 
         $eloPaymentRequests = $project->paymentRequests()
             ->where('req_payment_date', '<=', end($rangeFromNow))
@@ -840,27 +584,6 @@ class RollingCashController extends Controller
         $paymentRequestsByDueDate = $eloPaymentRequests;
         $paymentRequestTotals = $this->calculateTotalsByDueDate($paymentRequestsByDueDate, $rangeFromNow, 'req_payment_date', 'total_amt');
 
-        $queryBudgetAllocations = $project->budgetAllocations()
-            ->with([
-                'project',
-                'payee',
-                'allocationItems'
-            ])
-            ->whereIn('status', ['active'])
-            ->where(function ($query) use ($rangeFromNow) {
-                $query->where('approx_date', '<=', end($rangeFromNow));
-            })
-            ->orderBy('approx_date');
-
-        $budgetAllocations = $isPaginated
-            ? $queryBudgetAllocations->paginate(50, ['*'], 'otherInflows')->appends([
-                'period_range' => $request->period_range,
-                'period' => $request->period,
-                'start_date' => $request->start_date,
-                'end_date' => $request->end_date,
-                'bank_options' => $request->bank_options
-            ])
-            : $queryBudgetAllocations->get();
 
         $budgetQuery = $project->budgetAllocations()
             ->with([
@@ -886,70 +609,35 @@ class RollingCashController extends Controller
         $vatReservesByDueDate = $vatReserves;
         $vatReserveTotals = $this->calculateTotalsByDueDate($vatReservesByDueDate, $rangeFromNow, 'date', 'vat_output');
 
-        $b2 = $lastBankBalanceTotal;
-        $b3 = $invoiceTotals[$rangeFromNow[0]];
-        $b4 = $otherInflowTotals[$rangeFromNow[0]];
-        $b5 = $b2 + $b3 + $b4;
-        $b6 = $paymentRequestTotals[$rangeFromNow[0]];
-        $b7 = $budgetAllocationTotals[$rangeFromNow[0]];
-        $b67 = $b6 + $b7;
-        $b8 = $b5 - $b67;
-        $b9 = $vatReserveTotals[$rangeFromNow[0]];
-        $b10 = $b8 - $b9;
+        $rollingCashData = collect();
+        foreach ($rangeFromNow as $index => $date) {
+            $previousBalance = $index === 0 ? $lastBankBalanceTotal : $rollingCashData[$index - 1]['working_capital'];
 
-        $rollingCash1 = [$b2, $b5, $b8, $b67, $b9, $b10];
+            $invoicesTotal = $invoiceTotals[$date] ?? 0;
+            $otherInflowsTotal = $otherInflowTotals[$date] ?? 0;
+            $paymentRequestsTotal = $paymentRequestTotals[$date] ?? 0;
+            $budgetAllocationsTotal = $budgetAllocationTotals[$date] ?? 0;
+            $vatReservesTotal = $vatReserveTotals[$date] ?? 0;
 
-        $c2 = $b10;
-        $c3 = $invoiceTotals[$rangeFromNow[1]];
-        $c4 = $otherInflowTotals[$rangeFromNow[1]];
-        $c5 = $c2 + $c3 + $c4;
-        $c6 = $paymentRequestTotals[$rangeFromNow[1]];
-        $c7 = $budgetAllocationTotals[$rangeFromNow[1]];
-        $c67 = $c6 + $c7;
-        $c8 = $c5 - $c67;
-        $c9 = $vatReserveTotals[$rangeFromNow[1]];
-        $c10 = $c8 - $c9;
+            $expectedAvailableCash = $previousBalance + $invoicesTotal + $otherInflowsTotal;
+            $expectedDisbursements = $paymentRequestsTotal + $budgetAllocationsTotal;
+            $netCashAfterDisbursements = $expectedAvailableCash - $expectedDisbursements;
+            $workingCapital = $netCashAfterDisbursements - $vatReservesTotal;
 
-        $rollingCash2 = [$c2, $c5, $c8, $c67, $c9, $c10];
-
-        $d2 = $c10;
-        $d3 = $invoiceTotals[$rangeFromNow[2]];
-        $d4 = $otherInflowTotals[$rangeFromNow[2]];
-        $d5 = $d2 + $d3 + $d4;
-        $d6 = $paymentRequestTotals[$rangeFromNow[2]];
-        $d7 = $budgetAllocationTotals[$rangeFromNow[2]];
-        $d67 = $d6 + $d7;
-        $d8 = $d5 - $d67;
-        $d9 = $vatReserveTotals[$rangeFromNow[2]];
-        $d10 = $d8 - $d9;
-
-        $rollingCash3 = [$d2, $d5, $d8, $d67, $d9, $d10];
-
-        $e2 = $d10;
-        $e3 = $invoiceTotals[$rangeFromNow[3]];
-        $e4 = $otherInflowTotals[$rangeFromNow[3]];
-        $e5 = $e2 + $e3 + $e4;
-        $e6 = $paymentRequestTotals[$rangeFromNow[3]];
-        $e7 = $budgetAllocationTotals[$rangeFromNow[3]];
-        $e67 = $e6 + $e7;
-        $e8 = $e5 - $e67;
-        $e9 = $vatReserveTotals[$rangeFromNow[3]];
-        $e10 = $e8 - $e9;
-
-        $rollingCash4 = [$e2, $e5, $e8, $e67, $e9, $e10];
-
-        $f2 = $e10;
-        $f3 = $invoiceTotals[$rangeFromNow[4]];
-        $f4 = $otherInflowTotals[$rangeFromNow[4]];
-        $f5 = $f2 + $f3 + $f4;
-        $f6 = $paymentRequestTotals[$rangeFromNow[4]];
-        $f7 = $budgetAllocationTotals[$rangeFromNow[4]];
-        $f67 = $f6 + $f7;
-        $f8 = $f5 - $f67;
-        $f9 = $vatReserveTotals[$rangeFromNow[4]];
-        $f10 = $f8 - $f9;
-
-        $rollingCash5 = [$f2, $f5, $f8, $f67, $f9, $f10];
+            $rollingCashData->push([
+                'date' => $date,
+                'previous_balance' => $previousBalance,
+                'invoices' => $invoicesTotal,
+                'other_inflows' => $otherInflowsTotal,
+                'expected_available_cash' => $expectedAvailableCash,
+                'payment_requests' => $paymentRequestsTotal,
+                'budget_allocations' => $budgetAllocationsTotal,
+                'expected_disbursements' => $expectedDisbursements,
+                'net_cash_after_disbursements' => $netCashAfterDisbursements,
+                'vat_reserves' => $vatReservesTotal,
+                'working_capital' => $workingCapital,
+            ]);
+        }
 
         return compact(
             'breadcrumbs',
@@ -960,23 +648,11 @@ class RollingCashController extends Controller
             'title',
             'organization',
             // 'bankBalances',
-            'invoices',
-            'invoicesQuery',
             'invoiceTotals',
-            'otherInflows',
-            'otherInflowsQuery',
             'otherInflowTotals',
-            'paymentRequests',
-            'eloPaymentRequests',
             'paymentRequestTotals',
-            'budgetAllocations',
-            'budgetQuery',
             'budgetAllocationTotals',
-            'rollingCash1',
-            'rollingCash2',
-            'rollingCash3',
-            'rollingCash4',
-            'rollingCash5',
+            'rollingCashData',
             'bankAccounts',
             'projects',
             'project'
