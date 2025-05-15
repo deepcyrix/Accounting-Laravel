@@ -46,22 +46,26 @@ class ValidTransactionDateRule implements Rule
                 ->orderBy('level', 'desc')
                 ->first();
 
-        if ($transaction == null) {
-            return false;
+        if (empty($transaction)) {
+            if ($this->transaction_date < $bank_account->opening_date) {
+                return false;
+            }
+            else {
+                return true;
+            }
         }
 
         $future_transaction = BankTransaction::
                 accountWide($bank_account->id)
                 ->where('organization_id', $bank_account->organization->id)
-                ->where('date', '>=', $transaction->date)
+                ->when($transaction, function($query) use($transaction){
+                    $query->where('date', '>=', $transaction->date);
+                })
                 ->orderBy('date', 'desc')
                 ->orderBy('level', 'desc')
                 ->first();
 
-        if ($this->transaction_date < $bank_account->opening_date || empty($transaction)) {
-            return false;
-        }
-        else if ($transaction->recon_status == "reconciled" && $transaction->date != $future_transaction->date) {
+        if ($transaction->recon_status == "reconciled" && $transaction->date != $future_transaction->date) {
             return false;
         }
 
