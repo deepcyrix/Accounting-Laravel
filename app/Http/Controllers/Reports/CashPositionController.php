@@ -2,20 +2,21 @@
 
 namespace App\Http\Controllers\Reports;
 
+use App\Exports\Reports\CashPosition\SummaryReportExport;
 use App\Http\Controllers\Controller;
+use App\Jobs\ProcessExport;
 use App\Models\Bank;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
 use App\Policies\CashPositionPolicy;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class CashPositionController extends Controller
 {
-    public function index(Request $request)
+    public function prepareSummaryData($request, $isPaginated = false)
     {
-        $this->authorize('view-any', CashPositionPolicy::class);
-
         $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
         if (! $latestAcct) {
             return redirect()->route(userside().'.bank-accounts.index')
@@ -23,8 +24,6 @@ class CashPositionController extends Controller
         }
 
         $organization = auser()->organization;
-        $bankAccounts = BankAccount::organizationWide()->get();
-        $banks = Bank::all();
 
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -51,50 +50,120 @@ class CashPositionController extends Controller
         }
 
         $type = 'summary';
+        $request->merge(['type'=>$type]);
         $period = $request->period ? strtolower($request->period) : 'daily';
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
-        $balanceStatus = $request->bank_options == 'onlyConfirmed' ? 'confirmed' : '';
-        $dateRanges = $this->getDateRange($period, $startDate, $endDate);
+        $balanceStatus = $request->bank_options == 'onlyReconciled' ? 'reconciled' : null;
+        $request->merge(['balanceStatus'=>$balanceStatus]);
+        $dateRanges = getDateRange($period, $startDate, $endDate);
+        $endOfRanges = $dateRanges['end'];
 
-        $filter = function ($query) {
-            return $query->where('status', 'confirmed');
-        };
+        $bankAccounts = BankAccount::organizationWide()
+            ->with('transactions')
+            ->get();
 
-        $totalBalances = [];
-        $dayBalances = [];
-        foreach ($dateRanges as $date) {
-            $totalBalances[$date] = 0;
-            // $totalBalances[$date] = $bankAccounts->sum(function ($ba) use ($date, $balanceStatus, $filter) {
-            //     $balance = $ba->balances
-            //         ->when($balanceStatus == 'confirmed', $filter)
-            //         ->where('date', $date)->sortBy(function ($balance) {
-            //             //'confirmed' status to make it come first
-            //             return $balance->status === 'confirmed' ? 0 : 1;
-            //         })->first();
-
-            //     return rateCheck($ba->currency_code, $balance->balance ?? 0, $date);
-            // });
-
+        foreach ($dateRanges['start'] as $index => $startDate) {
+            $endDate = $dateRanges['end'][$index];
+            $previous_start_date =  $index === 0 ? $startDate : $dateRanges['start'][$index - 1];
+            $previous_end_date =  $index === 0 ? $endDate : $dateRanges['end'][$index - 1];
+            $totalBalances["$endDate"] = [
+                'total' => 0,
+                'status' => 'reconciled'
+            ];
+            $statuses = collect();
             foreach ($bankAccounts as $ba) {
-                // $balance = $ba->balances->where('date', $date)
-                //     ->when($balanceStatus == 'confirmed', $filter)
-                //     ->sortBy(function ($balance) {
-                //         //'confirmed' status to make it come first
-                //         return $balance->status === 'confirmed' ? 0 : 1;
-                //     })->first();
-                $dayBalances[$date][$ba->id] = [
-                    // 'balance' => $balance ?
-                    //     rateCheck($ba->currency_code, $balance->balance ?? 0, $date) : null,
-                    'balance' => 0,
-                    // 'status' => $balance ? $balance->status : null,
-                    'status' => null,
-                    // 'tooltip' => $ba->currency_code == 'USD' ? $balance->balance ?? 0 : null,
+                $opening_date = Carbon::parse($ba->opening_date);
+                // Initialize the account status as reconciled
+                $accountReconciled = true;
+                $transaction = $ba->transactions()
+                    ->whereBetween('date', [$startDate, $endDate])
+                    ->orderByDesc('date')
+                    ->when($balanceStatus, function($query) use($balanceStatus){
+                        $query->where('recon_status', 'reconciled');
+                    })
+                    ->orderByDesc('level')
+                    ->first();
+
+                if ($transaction) {
+                    $previous_balance = 0;
+                    $balance = $transaction->balance;
+                    $status = $transaction->recon_status;
+                    if ($status === 'unreconciled') {
+                        $accountReconciled = false;
+                    }
+                    
+                } elseif ($opening_date->between(Carbon::parse($startDate), Carbon::parse($endDate))) {
+                    $previous_balance = 0;
+                    $balance = $ba->opening_balance;
+                    $status = 'beginning';
+                } 
+                else {
+                    $balance = 0;
+                    $previous_transaction = $ba->transactions()
+                        ->where('date','<=' ,$previous_end_date)
+                        ->orderByDesc('date')
+                        ->when($balanceStatus, function($query) use($balanceStatus){
+                            $query->where('recon_status', 'reconciled');
+                        })
+                        ->orderByDesc('level')
+                        ->first();
+                    
+                    if ($previous_transaction) {
+                        $previous_balance = $previous_transaction->balance;
+                        $status = $previous_transaction->recon_status;
+                        if ($status === 'unreconciled') {
+                            $accountReconciled = false;
+                        }
+                    } elseif($opening_date->lessThanOrEqualTo(Carbon::parse($previous_end_date))) {
+                        
+                        $previous_balance = $ba->opening_balance;
+                        $status = 'beginning';
+                    }
+                    else {
+                        $previous_balance = 0;
+                        $status = null;
+                    }
+                }
+        
+                // Store the balance in the format "start - end" as the key
+                $dayBalances["$endDate"][$ba->id] = [
+                    'balance' => $balance,
+                    'status' => $status,
+                    'account_status' => $accountReconciled ? 'reconciled' : 'unreconciled'
                 ];
+                
+                $statuses->push($status);
+                $effectiveBalance = $balance !== 0 ? $balance : ($previous_balance ?? 0);
+                $totalBalances["$endDate"]['total'] += $effectiveBalance;
             }
+            $containsUnrecon = $statuses->contains(fn($status) => in_array($status, ['unreconciled']));
+            $totalBalances["$endDate"]['status'] = $containsUnrecon ? 'unreconciled' : 'reconciled';
         }
 
-        return view('reports.cash-position.index', compact('organization', 'breadcrumbs', 'type', 'dateRanges', 'bankAccounts', 'period', 'dayBalances', 'totalBalances'));
+        return compact(
+            'organization', 
+            'breadcrumbs', 
+            'type', 
+            'dateRanges',
+            'endOfRanges', 
+            'bankAccounts', 
+            'period', 
+            'dayBalances', 
+            'totalBalances'
+        );
+    }
+
+
+    public function index(Request $request)
+    {
+        $this->authorize('view-any', CashPositionPolicy::class);
+
+        $data = $this->prepareSummaryData($request);
+
+        return view('reports.cash-position.index',
+            $data
+        );
     }
 
     public function allbanks(Request $request)
@@ -294,72 +363,130 @@ class CashPositionController extends Controller
         return view('reports.cash-position.index', compact('organization', 'breadcrumbs', 'type', 'bankAccounts', 'ba', 'dayBalances', 'beginBalances', 'withdrawalBalances', 'depositBalances', 'dateRanges', 'period'));
     }
 
-    public function getDateRange($period, $startDate, $endDate)
+    public function preparePdf($type = 'summary')
     {
-        if ($period == 'daily') {
-            $dateRanges = generateDateRange($startDate, $endDate);
-        } else {
-            $rangeValidators = [
-                'weekly' => getValidWeeksFromRange($startDate, $endDate),
-                'monthly' => getValidMonthsFromRange($startDate, $endDate),
-                'quarterly' => getValidQuartersFromRange($startDate, $endDate),
-                'annually' => getValidYearsFromRange($startDate, $endDate),
-            ];
+        $start_date = date('M d Y',strtotime(request()->start_date));
+        $end_date = date('M d Y',strtotime(request()->end_date));
 
-            $validRanges = $rangeValidators[$period];
-            $endOfRanges = [];
+        switch ($type) {
+            case 'summary':
+                $data = $this->prepareSummaryData(request());
+                $documentView = "reports.cash-position.summary.document-index";
+                $filename = "{$data['organization']->name} Cash Position Summary";
+                $reportTitle = "Cash Position (Summary)";
+                break;
+            // case 'projects':
+            //     $data = $this->prepareProjectsData(request());
+            //     $documentView = "reports.cashflow-summary.document-all-projects";
+            //     $filename = "{$data['organization']->name} All Projects Cashflow Summary";
 
-            foreach ($validRanges as $rng) {
-                array_push($endOfRanges, $rng['end_date']);
-            }
-            $dateRanges = $endOfRanges;
+            //     $reportTitle = "Cashflow Summary Report (All Projects)";
+            //     break;
+            // case 'detailed':
+            //     $data = $this->prepareDetailedData(request());
+            //     $documentView = "reports.cashflow-summary.document-per-project";
+            //     $filename = "{$data['project']->name} Project Cashflow Summary";
+
+            //     $reportTitle = "Cashflow Summary Report ({$data['project']->name})";
+            //     break;
+            default:
+                $data = $this->prepareSummaryData(request());
+                $documentView = "reports.cash-position.summary.document-index";
+                $filename = "{$data['organization']->name} Cash Position Summary";
+                $reportTitle = "Cash Position (Summary)";
+                break;
         }
+        
+        request()->merge([
+            'reportDate' => "$start_date - $end_date"
+        ]);
+        $html = view('reports._partials.report-layout', $data + [
+            'documentView' => $documentView,
+            'reportTitle' => $reportTitle,
+        ])->render();
 
-        return $dateRanges;
+        $fullHtml = $html;
+
+        $pdf = Pdf::loadHTML($fullHtml);
+
+        $pdf->setPaper('A2', 'portrait');
+
+
+        $pdf->setOptions([
+            'margin-top' => 8,
+            'margin-right' => 8,
+            'margin-bottom' => 10,
+            'margin-left' => 8,
+            'isHtml5ParserEnabled' => true,
+            'isRemoteEnabled' => true,
+        ]);
+
+        // Render the PDF
+        $pdfContent = $pdf->output();
+
+        return [
+            'pdfContent' => $pdfContent,
+            'filename' => $filename
+        ];
     }
 
-    public function sync()
+    public function generatePdf(Request $request)
     {
-        $accounts = BankAccount::organizationWide()->get();
-        foreach ($accounts as $account) {
-            $startTransaction = $account->beginning_entry;
-            $latestDate = Carbon::parse($startTransaction->date);
-            $currentDate = Carbon::now();
+        $data = $this->preparePdf($request->type);
 
-            while ($latestDate->lessThanOrEqualTo($currentDate)) {
-                $latestDateFormatted = $latestDate->format('Y-m-d');
-                $latestTransaction = $account->transactions()->where('date', '<=', $latestDateFormatted)
-                    ->latest('date')
-                    ->orderBy('level', 'desc')
-                    ->first();
-                if (! $latestTransaction) {
-                    $latestTransaction = $account->balances()->where('date', '<=', $latestDateFormatted)
-                        ->latest('date')->first();
-                }
-                $latestDatebalanceEntry = BankBalance::accountWide($account->id)
-                    ->dateWide($latestDateFormatted)->get();
-                $countEntries = $latestDatebalanceEntry->where('status', 'running')->count();
-                if ($countEntries >= 1) {
-                    foreach ($latestDatebalanceEntry->where('status', 'running') as $entry) {
-                        $entry->delete();
-                        $countEntries -= 1;
-                    }
-                }
-                if ($countEntries == 0) {
-                    $bb = BankBalance::create([
-                        'organization_id' => $account->organization_id,
-                        'bank_account_id' => $account->id,
-                        'date' => $latestDateFormatted,
-                        'balance' => $latestTransaction->balance,
-                        'status' => 'running',
-                    ]);
-                }
-                $latestDate->addDays(1);
-            }
+        return response($data['pdfContent'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="' . $data['filename'] . '.pdf"',
+        ]);
+    }
+
+    public function export(Request $request)
+    {
+        $request->validate([
+            'file_name' => 'required|string|max:255', // Define the validation rule
+        ]);
+        $organization = auser()->organization;
+        $user = auser();
+
+        $type = $request->type ?? 'summary';
+        $period = $request->period;
+
+        $startDate = $request->start_date;
+        $endDate = $request->end_date;
+
+        $balanceStatus = $request->balanceStatus;
+
+
+        switch($type) {
+            case 'summary':
+                $exportClass = new SummaryReportExport($organization->id, $startDate, $endDate, $period, $balanceStatus);
+                $returnRoute = 'portal.cash-positions.index';
+                break;
+            // case 'detailed':
+            //     $exportClass = new DetailedReport($organization->id,$startDate,$endDate, $period);
+            //     $returnRoute = 'portal.collection-summaries.detailed';
+            //     break;
+            // case 'per-customer':
+            //     $exportClass = new PerCustomerReport($organization->id, $startDate, $endDate, $period, $customer);
+            //     $returnRoute = 'portal.collection-summaries.perCustomer';
+            //     break;
+            default:
+                $exportClass = new SummaryReportExport($organization->id, $startDate, $endDate, $period, $balanceStatus);
+                $returnRoute = 'portal.cash-positions.index';
+                break;
         }
 
+        ProcessExport::dispatch(
+            $exportClass, 
+            $request->file_name, 
+            $user, 
+            'local_public'
+        )
+        ->onConnection('redis')
+        ->onQueue('export');
+
         return redirect()
-            ->route('portal.cash-positions.index')
-            ->withSuccess('Bank balances history synced to date..');
+            ->route($returnRoute, array_merge(request()->all()))
+            ->withInfo('Your Export has begun and will processed in background.');
     }
 }

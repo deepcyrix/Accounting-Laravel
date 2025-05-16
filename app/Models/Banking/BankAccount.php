@@ -82,22 +82,22 @@ class BankAccount extends Model
             $date = Carbon::parse($date);
         }
         
-    // Try to find a transaction for the exact date
-    $transaction = $this->transactions()
-        ->where('date', '<=', $date)
-        ->orderBy('date', 'desc')
-        ->orderBy('level', 'desc')  // Assuming level indicates transaction priority
-        ->first();
+        // Try to find a transaction for the exact date
+        $transaction = $this->transactions()
+            ->where('date', '<=', $date)
+            ->orderBy('date', 'desc')
+            ->orderBy('level', 'desc')  // Assuming level indicates transaction priority
+            ->first();
 
-    // Use balance from the found transaction, or fallback to the latest balance before that date
-    if ($transaction) {
-        $running_balance = $transaction->balance;
-    } elseif ($this->opening_date <= $date) {
-        // Use the opening balance if no transactions exist for or before this date
-        $running_balance = $this->opening_balance;
-    }
+        // Use balance from the found transaction, or fallback to the latest balance before that date
+        if ($transaction) {
+            $running_balance = $transaction->balance;
+        } elseif ($this->opening_date <= $date) {
+            // Use the opening balance if no transactions exist for or before this date
+            $running_balance = $this->opening_balance;
+        }
 
-    return $running_balance;
+        return $running_balance;
     }
 
     public function isForeign()

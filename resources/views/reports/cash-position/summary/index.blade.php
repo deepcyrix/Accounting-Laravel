@@ -9,8 +9,8 @@
         <select class="sel-view tblr-input-round w-sel-bank" name="bank_options">
           @php
             $perspectives = [
-              'includeUnconfirmed' => 'Include Unconfirmed Balance',
-              'onlyConfirmed' => 'Confirmed Balance Only'
+              'includeUnreconciled' => 'Include Unreconciled Balance',
+              'onlyReconciled' => 'Reconciled Balance Only'
             ];
             $selected = request()->bank_options;
           @endphp
@@ -69,27 +69,41 @@
             ];
             @endphp
             <th class="dtheader vheader-label text-center">*Amounts in {{ getCurrencyCode() }}</th>
-            @foreach($dateRanges as $date)
+            @foreach($endOfRanges as $date)
               <th class="dtheader text-end" data-column="bank-date">{{ date($headerFormats[$period] ?? 'M d', strtotime($date)) }}</th>
             @endforeach
           </tr>
         </thead>
         <tbody>
-          @foreach ($bankAccounts as $ba)
+          @foreach ($bankAccounts as $bankAccount)
               <tr>
                 <th data-column="bank-account">
-                  <a href="{{ route(userside().'.bank-transactions.index', encrypt($ba->id)) }}">{{ $ba->bank_filter }}</a>
-                  @if($ba->latestEntry?->status != 'confirmed')
+                  <a href="{{ route(userside().'.bank-transactions.index', encrypt($bankAccount->id)) }}"
+                    target="_blank">
+                    {{ $bankAccount->bank_filter }}
+                  </a>
+                  @php
+                    $statuses = collect();
+                    foreach($endOfRanges as $date){
+                      $statuses->push($dayBalances[$date][$bankAccount->id]['account_status']);
+                    }
+                    $containsUnrecon = $statuses->contains(fn($status) => in_array($status, ['unreconciled']));
+                  @endphp
+                  @if($containsUnrecon)
                     <span class="text-yellow">*</span>
                   @endif
                 </th>
-                @foreach($dateRanges as $date)
+                @foreach($endOfRanges as $date)
                   @php
-                    $status = $dayBalances[$date][$ba->id]['status'];
+                    $status = $dayBalances[$date][$bankAccount->id]['status'];
                   @endphp
                 <td data-column="bank-ending" class="text-end">
-                  <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
-                    {{ numReport($dayBalances[$date][$ba->id]['balance']) }}
+                  <span class="{{ ($status === 'reconciled' || $status === 'beginning') ? '' : 'text-yellow'}}">
+                    {{-- {{ format2Dec($bankAccount->getPreviousBalanceAttribute($date)) }} --}}
+                    @if ($dayBalances[$date][$bankAccount->id]['balance'] > 0)
+                      {{ format2Dec($dayBalances[$date][$bankAccount->id]['balance']) }}
+                    @else
+                    @endif
                   </span>
                 </td>
                 @endforeach
@@ -99,13 +113,13 @@
         <tfoot>
           <tr class="">
             <th class="vheader-label text-muted me-3">Total</th>
-            @foreach ($dateRanges as $date)
+            @foreach ($endOfRanges as $date)
                 @php
-                  $status = $dayBalances[$date][$ba->id]['status'];
+                  $status = $totalBalances[$date]['status'];
                 @endphp
                 <td class="total fw-normal text-end" data-column="bank-ending">
-                    <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
-                      {{ numReport($totalBalances[$date]) }}
+                    <span class="{{ ($status === 'reconciled' || $status === 'beginning') ? '' : 'text-yellow'}}">
+                      {{ format2Dec($totalBalances[$date]['total']) }}
                     </span>
                 </td>
             @endforeach
@@ -113,6 +127,6 @@
         </tfoot>
       </table>
     </div>
-    <div class="cash-pos-legend text-end my-2"><span class="text-yellow">*Pending Bank Update</span></div>
+    <div class="cash-pos-legend text-end my-2"><span class="text-yellow">*Pending Bank Recon</span></div>
   </div>
 </div>

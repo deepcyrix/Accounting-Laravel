@@ -56,10 +56,14 @@ Route::group([
         ->name('cash-positions.')
         ->middleware('guide:reports/cash-positions')
         ->group(function () {
+            //Tabs
             Route::get('/', 'index')->name('index');
             Route::get('allbanks', 'allbanks')->name('allbanks');
             Route::get('perbank', 'perbank')->name('perbank');
-            Route::post('sync', 'sync')->name('sync');
+
+            //Export
+            Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
+            Route::post('/export', 'export')->name('export');
         });
 
     Route::controller(ArcReportController::class)
