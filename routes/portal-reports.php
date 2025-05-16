@@ -51,15 +51,15 @@ Route::group([
         });
 
     Route::controller(CashPositionController::class)
-        ->middleware('comingsoon')
+        // ->middleware('comingsoon')
         ->prefix('cash-positions')
         ->name('cash-positions.')
         ->middleware('guide:reports/cash-positions')
         ->group(function () {
             //Tabs
             Route::get('/', 'index')->name('index');
-            Route::get('allbanks', 'allbanks')->name('allbanks');
-            Route::get('perbank', 'perbank')->name('perbank');
+            Route::get('allbanks', 'allbanks')->middleware('comingsoon')->name('allbanks');
+            Route::get('perbank', 'perbank')->middleware('comingsoon')->name('perbank');
 
             //Export
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
