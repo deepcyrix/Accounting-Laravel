@@ -17,11 +17,6 @@ class CashPositionController extends Controller
 {
     public function prepareSummaryData($request, $isPaginated = false)
     {
-        $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
-        if (! $latestAcct) {
-            return redirect()->route(userside().'.bank-accounts.index')
-                ->with('info', 'Please create Bank Account first..');
-        }
 
         $organization = auser()->organization;
 
@@ -158,6 +153,12 @@ class CashPositionController extends Controller
     public function index(Request $request)
     {
         $this->authorize('view-any', CashPositionPolicy::class);
+
+        $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
+        if (! $latestAcct) {
+            return redirect()->route(userside().'.bank-accounts.index')
+                ->with('info', 'Please create Bank Account first..');
+        }
 
         $data = $this->prepareSummaryData($request);
 
