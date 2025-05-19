@@ -53,7 +53,7 @@ class BankTransactionStoreRequest extends FormRequest
             'deposit' => ['nullable', 'required_if:txntype,deposit', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
             'vat_output' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
             'vat_input' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
-            'remarks' => ['nullable', 'max:255', 'string'],
+            'remarks' => ['nullable', 'string', 'max:65535'],
             'reference' => ['nullable', 'max:255', 'string'],
             // 'source_doc' => ['array', 'max:5'],
             // 'source_doc.*' => ['nullable', 'file', 'mimes:jpeg,png,gif,pdf,doc,docx'],

@@ -158,13 +158,13 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
                 }
             ],
             'Description' => ['required', 'max:255', 'string'],
-            'Withdrawal' => ['nullable', 'numeric'],
-            'Deposit' => ['nullable', 'numeric'],
+            'Withdrawal' => ['nullable', 'numeric', 'max:999999999999999.99'],
+            'Deposit' => ['nullable', 'numeric', 'max:999999999999999.99'],
             'VAT Output' => ['nullable', 'numeric'],
             'VAT Input' => ['nullable', 'numeric'],
-            'Remarks' => ['nullable', 'string', 'max:255'],
+            'Remarks' => ['nullable', 'string', 'max:65535'],
             'Reference' => ['nullable', 'string', 'max:255'],
-            'Balance' => ['required', 'numeric'],
+            'Balance' => ['required', 'decimal:0,2', 'max:999999999999999.99'],
         ];
     }
 
@@ -191,6 +191,7 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
             'Reference.max' => 'Reference Column has reach maximum characters',
             'Balance.required' => 'Balance Column is required.',
             'Balance.numeric' => 'Balance Column must be a number.',
+            'balance.regex' => 'Balance invalid format. (use XX.XX format)',
         ];
     }
 
@@ -255,8 +256,8 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
         }
         $bankTransaction->date = $requestDate;
         $bankTransaction->desc = $row['Description'];
-        $bankTransaction->withdrawal = intval($row['Withdrawal']) ?? null;
-        $bankTransaction->deposit = intval($row['Deposit']) ?? null;
+        $bankTransaction->withdrawal = floatval($row['Withdrawal']) ?? null;
+        $bankTransaction->deposit = floatval($row['Deposit']) ?? null;
         $bankTransaction->balance = $row['Balance'];
         $bankTransaction->vat_input = $row['VAT Input'] != null ? $row['VAT Input'] : null;
         $bankTransaction->vat_output = $row['VAT Output'] != null ? $row['VAT Output'] : null;
@@ -268,18 +269,22 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
         $bankTransaction->organization_id = $this->organization_id;
 
         $this->success_rows++;
+        dump($this->success_rows);
+        if ($row['Reference'] == '311614') {
+            dump($row['Balance'], $row['Withdrawal']);
+        }
 
         return $bankTransaction;
     }
 
     public function chunkSize(): int
     {
-        return 1000;
+        return 250;
     }
 
     public function batchSize(): int
     {
-        return 1000;
+        return 250;
     }
 
     public function uniqueBy()

@@ -84,7 +84,7 @@
             @foreach ($items as $item)
               @php
                 $cbalance = $item->previousBalance - $item->withdrawal + $item->deposit;
-                $variance = $item->balance - $cbalance;
+                $variance = round($item->balance - $cbalance);
               @endphp
               <tr>
                 {{-- Checkbox --}}
@@ -104,7 +104,7 @@
                 </td>
                 {{-- Description --}}
                 <td class="show-default">
-                  @if ($variance > 0)
+                  @if ($variance != 0)
                     <i class="ti ti-alert-triangle text-danger" 
                     title="Balance variance detected" data-bs-toggle="tooltip" data-bs-placement="bottom"></i>
                   @endif
@@ -138,7 +138,7 @@
                 </td>
                 {{-- Remarks --}}
                 <td class="show-default">
-                  {{ $item->remarks }}
+                  {!! nl2br($item->remarks) !!}
                 </td>
                 {{-- Data Source --}}
                 <td class="show-default">
