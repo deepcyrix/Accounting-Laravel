@@ -39,7 +39,7 @@
     <tr>
       <td colspan="6" style="text-align: right"><span>Total </span></td>
       <td colspan="2">
-        {{ $paymentRequests->sum('total_amt') }}
+        <b>{{ $paymentRequests->sum('total_amt') }}</b>
       </td>
     </tr>
   </tfoot>

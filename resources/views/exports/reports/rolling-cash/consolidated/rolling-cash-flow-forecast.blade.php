@@ -16,10 +16,10 @@
       @endforeach
     </tr>
     <tr>
-      <th colspan="2"><span><i>Expected Additions to Cash</i></span></th>
+      <th colspan="2"><span><i>Anticipated Addition to Cash</i></span></th>
     </tr>
     <tr>
-      <th>Collections (Schedule 1)</th>
+      <th>Projected Invoice Collections (Schedule 1)</th>
       @foreach($rollingCashData as $data)
         <td>{{ $data['invoices'] }}</td>
       @endforeach
@@ -31,7 +31,7 @@
       @endforeach
     </tr>
     <tr>
-      <th>Expected Available Cash</th>
+      <th>Subtotal Expected Available Cash</th>
       @foreach($rollingCashData as $data)
         <td>{{ $data['expected_available_cash'] }}</td>
       @endforeach
@@ -40,7 +40,7 @@
       <th colspan="2"><span><i>Anticipated Subtractions from Cash</i></span></th>
     </tr>
     <tr>
-    <th>Disbursements (Schedule 3)</th>
+    <th>Forecasted Disbursements (Schedule 3)</th>
       @foreach($rollingCashData as $data)
         <td>{{ -abs($data['payment_requests']) }}</td>
       @endforeach
@@ -51,7 +51,7 @@
       @endforeach
     </tr>
     <tr>
-      <th>Expected Disbursements</th>
+      <th>Subtotal Expected Disbursements</th>
       @foreach($rollingCashData as $data)
         <td>{{ -abs($data['expected_disbursements']) }}</td>
       @endforeach
@@ -65,13 +65,13 @@
       @foreach($rollingCashData as $data)
         <td>
           <span>
-            {{ $data['working_capital'] }}
+            <b>{{ $data['working_capital'] }}</b>
           </span>
         </td>
       @endforeach
     </tr>
   </tbody>
-  <tbody>
+  {{-- <tbody>
     <tr>
       <th colspan="2"><span><i>Less</i></span></th>
     </tr>
@@ -86,10 +86,10 @@
       @foreach($rollingCashData as $data)
         <td>
           <span>
-            {{ $data['working_capital'] }}
+            <b>{{ $data['working_capital'] }}</b>
           </span>
         </td>
       @endforeach
     </tr>
-  </tbody>
+  </tbody> --}}
 </table>

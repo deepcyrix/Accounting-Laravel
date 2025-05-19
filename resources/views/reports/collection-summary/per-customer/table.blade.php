@@ -117,7 +117,7 @@
             {{ numReport(array_sum($totalCollections)) }}
           </div>
           <div class="text-primary last fs-6">
-            {{ round(($invoices->pluck('grand_total')->sum() / $invoices->pluck('grand_total')->sum()) * 100, 2) }}%
+            {{ $invoices->pluck('grand_total')->sum() > 0 ? round(($invoices->pluck('grand_total')->sum() / $invoices->pluck('grand_total')->sum()) * 100, 2) : 0 }}%
           </div>
         </td>
       </tr>

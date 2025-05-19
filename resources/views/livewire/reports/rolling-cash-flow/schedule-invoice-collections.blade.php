@@ -89,7 +89,7 @@
           @endphp
           {{-- <td colspan="2" class="ar-total">{{ decimy($invoicesQuery->sum('total') - $invoicesQuery->sum('ptd')) }}</td> --}}
           <td colspan="2" class="ar-total">
-            {{ decimy($total_expected_collections) }}
+            <b>{{ decimy($total_expected_collections) }}</b>
           </td>
         </tr>
       </tfoot>

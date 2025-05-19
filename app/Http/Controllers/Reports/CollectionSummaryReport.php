@@ -462,7 +462,7 @@ class CollectionSummaryReport extends Controller
             ->whereHas('invoices')
             ->get();
 
-        $customer_code = $request->customer_code !== null ? decrypt($request->customer_code) : '';
+        $customer_code = $request->customer_code !== null ? decrypt($request->customer_code) : null;
         $requestCustomer = Customer::organizationWide()
             ->with([
                 'invoices' => function ($query) use ($validRanges) {
@@ -480,6 +480,10 @@ class CollectionSummaryReport extends Controller
                 $query->whereCode($customer_code);
             })
             ->first();
+        if (!$requestCustomer) {
+            return redirect()->route('portal.customers.index')
+                ->withDanger("No Customers Found.");
+        }
 
         $request->merge(['customer'=> $requestCustomer]);
 
@@ -517,6 +521,8 @@ class CollectionSummaryReport extends Controller
                 }
             }
         }
+
+        
 
         $totalCollections = [];
         if ($isPaginated == true) {
@@ -557,6 +563,10 @@ class CollectionSummaryReport extends Controller
         $this->authorize('view-any', CollectionSummaryReportPolicy::class);
 
         $data = $this->preparePerCustomerData($request, true);
+        // Check if $data is an instance of RedirectResponse
+        if ($data instanceof \Illuminate\Http\RedirectResponse) {
+            return $data;  // If it's a redirect, proceed with it
+        }
 
         return view('reports.collection-summary.index', $data);
     }
@@ -627,6 +637,10 @@ class CollectionSummaryReport extends Controller
                 break;
             case 'per-customer':
                 $data = $this->preparePerCustomerData(request(), false);
+                // Check if $data is an instance of RedirectResponse
+                if ($data instanceof \Illuminate\Http\RedirectResponse) {
+                    return $data;  // If it's a redirect, proceed with it
+                }
                 $documentView = "reports.collection-summary.per-customer.document-table";
                 $reportTitle = "{$data['requestCustomer']->entry} Collection Summary Report";
                 $filename = "{$data['requestCustomer']->entry} Collection Summary Report";
@@ -676,6 +690,10 @@ class CollectionSummaryReport extends Controller
     public function generatePdf(Request $request)
     {
         $data = $this->preparePdf($request->category);
+        // Check if $data is an instance of RedirectResponse
+        if ($data instanceof \Illuminate\Http\RedirectResponse) {
+            return $data;  // If it's a redirect, proceed with it
+        }
 
         return response($data['pdfContent'], 200, [
             'Content-Type' => 'application/pdf',

@@ -38,7 +38,11 @@
       <tr>
         <td>{{ $pr->project?->name }}</td>
         <td>{{ $pr->payee?->entry }}</td>
-        <td>{{ $pr->code }}</td>
+        <td>
+          <a href="{{ route('portal.payment-requests.show', encrypt($pr->code)) }}" target="_blank">
+            {{ $pr->code }}
+          </a>
+        </td>
         <td>{{ $pr->purpose }}</td>
         <td class="py-0">
           <span class="date">{{ date('M d, Y', strtotime($pr->req_payment_date)) }}</span>
@@ -67,7 +71,7 @@
         <tr>
           <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
           <td colspan="2"class="ar-total ms-auto">
-            {{ decimy($total_amount) }}
+            <b>{{ decimy($total_amount) }}</b>
           </td>
         </tr>
       </tfoot>

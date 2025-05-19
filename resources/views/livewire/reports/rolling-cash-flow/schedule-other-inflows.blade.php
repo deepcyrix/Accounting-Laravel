@@ -5,6 +5,7 @@
         <tr>
           <th class="dtheader">Project/Client Name</th>
           <th class="dtheader">Customer</th>
+          <th class="dtheader">OT#</th>
           <th class="dtheader">Particulars</th>
           <th class="dtheader">Desc/Purpose</th>
           <th class="dtheader">Approximate Due Date</th>
@@ -16,6 +17,11 @@
         <tr>
           <td>{{ $othInflow->project?->name }}</td>
           <td>{{ $othInflow->customer?->entry }}</td>
+          <td>
+            <a href="{{ route('portal.other-inflows.show', encrypt($othInflow->code)) }}" target="_blank">
+              {{ $othInflow->code }}
+            </a>
+          </td>
           <td>
             <ul style="list-style-type: circle;">
               @foreach($othInflow->items as $ai)
@@ -49,9 +55,9 @@
           </tr>
         @endif
         <tr>
-          <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
+          <td colspan="5" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
           <td colspan="2" class="ar-total ms-auto">
-            {{ decimy($total_expected_amount) }}
+            <b>{{ decimy($total_expected_amount) }}</b>
           </td>
         </tr>
       </tfoot>

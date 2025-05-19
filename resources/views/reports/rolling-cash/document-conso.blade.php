@@ -48,7 +48,7 @@
   }
 
 </style>
-
+@include('reports.aging-report.ar-layout')
 <!-- Cash Position Report -->
 <div class="page-break">
   <h3 class="fw-normal">1. Cash Position Report</h3>
@@ -137,13 +137,13 @@
                 <td class="text-end">{{ decimy($data['previous_balance']) }}</td>
               @endforeach
             </tr>
-            <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
+            <tr class="single-rule-bottom">
             </tr>
             <tr class="sublabel">
               <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Anticipated Addition to Cash</i></span></th>
             </tr>
             <tr>
-              <th class="text-primary">Invoice Collections (Schedule 1)</th>
+              <th class="text-primary">Projected Invoice Collections (Schedule 1)</th>
               @foreach($rollingCashData as $data)
                 <td class="text-end">{{ decimy($data['invoices']) }}</td>
               @endforeach
@@ -154,8 +154,8 @@
                 <td class="text-end">{{ decimy($data['other_inflows']) }}</td>
               @endforeach
             </tr>
-            <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
-              <th class="text-primary">Expected Available Cash</th>
+            <tr class="sub-total-print single-rule">
+              <th class="text-primary">Subtotal Expected Available Cash</th>
               @foreach($rollingCashData as $data)
                 <td class="text-end">{{ decimy($data['expected_available_cash']) }}</td>
               @endforeach
@@ -164,7 +164,7 @@
               <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Anticipated Subtractions from Cash</i></span></th>
             </tr>
             <tr>
-              <th class="text-primary">Disbursements (Schedule 3)</th>
+              <th class="text-primary">Forecasted Disbursements (Schedule 3)</th>
               @foreach($rollingCashData as $data)
                 <td class="text-end">({{ decimy($data['payment_requests']) }})</td>
               @endforeach
@@ -175,8 +175,8 @@
                 <td class="text-end">({{ decimy($data['budget_allocations']) }})</td>
               @endforeach
             </tr>
-            <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc/*#5db5f1*/;">
-              <th class="text-primary">Expected Disbursements</th>
+            <tr class="sub-total-print single-rule">
+              <th class="text-primary">Subtotal Expected Disbursements</th>
               @foreach($rollingCashData as $data)
                 <td class="text-end">({{ decimy($data['expected_disbursements']) }})</td>
               @endforeach
@@ -198,7 +198,7 @@
             {{-- <tr><td colspan="6" class=" bg-white"></td></tr> --}}
 
 
-            @if(request()->perspective == 'excluding_vat_perspective')
+            {{-- @if(request()->perspective == 'excluding_vat_perspective')
               <tr class="sublabel text-start">
                 <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Less</i></span></th>
               </tr>
@@ -219,7 +219,7 @@
                   </td>
                 @endforeach
               </tr>
-            @endif
+            @endif --}}
           </tfoot>
         </table>
       </div>

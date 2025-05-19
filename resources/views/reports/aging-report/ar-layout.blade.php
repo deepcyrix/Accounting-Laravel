@@ -35,4 +35,12 @@
     margin: 20px;
     padding: 20px;
   }
+  .single-rule {
+    border-top: 2px solid #8cb3cc;
+    border-bottom: 2px solid #8cb3cc;
+  }
+
+  .single-rule-bottom {
+    border-bottom: 2px solid #8cb3cc;
+  }
 </style>

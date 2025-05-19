@@ -551,6 +551,10 @@ class PaymentListingReportController extends Controller
                 $query->whereCode($vendor_code);
             })
             ->first();
+        if (!$requestVendor) {
+            return redirect()->route('portal.vendors.index')
+                ->withDanger("No Vendors Found.");
+        }
         $request->merge(['vendor'=>$requestVendor]);
         
         $paymentRequests = collect();
@@ -628,7 +632,10 @@ class PaymentListingReportController extends Controller
         $this->authorize('view-any', PaymentListingReportPolicy::class);
 
         $data = $this->preparePerVendorData($request, true);
-
+        // Check if $data is an instance of RedirectResponse
+        if ($data instanceof \Illuminate\Http\RedirectResponse) {
+            return $data;  // If it's a redirect, proceed with it
+        }
         return view('reports.payment-listing.index', $data);
 
     } 
@@ -700,6 +707,10 @@ class PaymentListingReportController extends Controller
                 break;
             case 'perVendor':
                 $data = $this->preparePerVendorData(request(), false);
+                // Check if $data is an instance of RedirectResponse
+                if ($data instanceof \Illuminate\Http\RedirectResponse) {
+                    return $data;  // If it's a redirect, proceed with it
+                }
                 $documentView = "reports.payment-listing.per-vendor.document-table";
                 $reportTitle = "{$data['requestVendor']->entry} Payment Listing Report";
                 $filename = "{$data['requestVendor']->entry} Payment Listing Report";
@@ -748,6 +759,10 @@ class PaymentListingReportController extends Controller
     public function generatePdf(Request $request)
     {
         $data = $this->preparePdf($request->category);
+        // Check if $data is an instance of RedirectResponse
+        if ($data instanceof \Illuminate\Http\RedirectResponse) {
+            return $data;  // If it's a redirect, proceed with it
+        }
 
         return response($data['pdfContent'], 200, [
             'Content-Type' => 'application/pdf',

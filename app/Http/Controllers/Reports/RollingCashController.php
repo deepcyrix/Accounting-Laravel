@@ -146,14 +146,14 @@ class RollingCashController extends Controller
         $budgetAllocationsByDueDate = $budgetQuery;
         $budgetAllocationTotals = $this->calculateTotalsByDueDate($budgetAllocationsByDueDate, $rangeFromNow, 'approx_date', 'total_amt');
 
-        $vatReserves = BankTransaction::organizationWide()
-            ->where('vat_output', '>', 0)
-            ->where(function ($query) use ($rangeFromNow) {
-                $query->where('date', '<=', end($rangeFromNow));
-            })
-            ->orderBy('date');
-        $vatReservesByDueDate = $vatReserves;
-        $vatReserveTotals = $this->calculateTotalsByDueDate($vatReservesByDueDate, $rangeFromNow, 'date', 'vat_output');
+        // $vatReserves = BankTransaction::organizationWide()
+        //     ->where('vat_output', '>', 0)
+        //     ->where(function ($query) use ($rangeFromNow) {
+        //         $query->where('date', '<=', end($rangeFromNow));
+        //     })
+        //     ->orderBy('date');
+        // $vatReservesByDueDate = $vatReserves;
+        // $vatReserveTotals = $this->calculateTotalsByDueDate($vatReservesByDueDate, $rangeFromNow, 'date', 'vat_output');
 
         $rollingCashData = collect();
         foreach ($rangeFromNow as $index => $date) {
@@ -163,12 +163,12 @@ class RollingCashController extends Controller
             $otherInflowsTotal = $otherInflowTotals[$date] ?? 0;
             $paymentRequestsTotal = $paymentRequestTotals[$date] ?? 0;
             $budgetAllocationsTotal = $budgetAllocationTotals[$date] ?? 0;
-            $vatReservesTotal = $vatReserveTotals[$date] ?? 0;
+            // $vatReservesTotal = $vatReserveTotals[$date] ?? 0;
 
             $expectedAvailableCash = $previousBalance + $invoicesTotal + $otherInflowsTotal;
             $expectedDisbursements = $paymentRequestsTotal + $budgetAllocationsTotal;
             $netCashAfterDisbursements = $expectedAvailableCash - $expectedDisbursements;
-            $workingCapital = $netCashAfterDisbursements - $vatReservesTotal;
+            $workingCapital = $netCashAfterDisbursements - 0; // minus VAT reserves
 
             $rollingCashData->push([
                 'date' => $date,
@@ -180,7 +180,7 @@ class RollingCashController extends Controller
                 'budget_allocations' => $budgetAllocationsTotal,
                 'expected_disbursements' => $expectedDisbursements,
                 'net_cash_after_disbursements' => $netCashAfterDisbursements,
-                'vat_reserves' => $vatReservesTotal,
+                'vat_reserves' => 0,
                 'working_capital' => $workingCapital,
             ]);
         }
@@ -513,7 +513,12 @@ class RollingCashController extends Controller
 
         $projects = Project::organizationWide()->get();
         $requestProject = Project::whereCode($request->project)->first();
-        $project = $requestProject ?? $projects[0];
+        $project = $requestProject ?? ($projects->isNotEmpty() ? $projects->first() : null);
+        if (!$project) {
+            // Handle the case where there are no projects and no request project
+            return redirect()->route("portal.projects.index")
+                ->withDanger('No projects found.');
+        }
         session()->put('projectCode', $project->code);
 
         $type = 'detailed';
@@ -600,14 +605,14 @@ class RollingCashController extends Controller
         $budgetAllocationsByDueDate = $budgetQuery;
         $budgetAllocationTotals = $this->calculateTotalsByDueDate($budgetAllocationsByDueDate, $rangeFromNow, 'approx_date', 'total_amt');
 
-        $vatReserves = BankTransaction::organizationWide()
-            ->where('vat_output', '>', 0)
-            ->where(function ($query) use ($rangeFromNow) {
-                $query->where('date', '<=', end($rangeFromNow));
-            })
-            ->orderBy('date');
-        $vatReservesByDueDate = $vatReserves;
-        $vatReserveTotals = $this->calculateTotalsByDueDate($vatReservesByDueDate, $rangeFromNow, 'date', 'vat_output');
+        // $vatReserves = BankTransaction::organizationWide()
+        //     ->where('vat_output', '>', 0)
+        //     ->where(function ($query) use ($rangeFromNow) {
+        //         $query->where('date', '<=', end($rangeFromNow));
+        //     })
+        //     ->orderBy('date');
+        // $vatReservesByDueDate = $vatReserves;
+        // $vatReserveTotals = $this->calculateTotalsByDueDate($vatReservesByDueDate, $rangeFromNow, 'date', 'vat_output');
 
         $rollingCashData = collect();
         foreach ($rangeFromNow as $index => $date) {
@@ -617,12 +622,12 @@ class RollingCashController extends Controller
             $otherInflowsTotal = $otherInflowTotals[$date] ?? 0;
             $paymentRequestsTotal = $paymentRequestTotals[$date] ?? 0;
             $budgetAllocationsTotal = $budgetAllocationTotals[$date] ?? 0;
-            $vatReservesTotal = $vatReserveTotals[$date] ?? 0;
+            // $vatReservesTotal = $vatReserveTotals[$date] ?? 0;
 
             $expectedAvailableCash = $previousBalance + $invoicesTotal + $otherInflowsTotal;
             $expectedDisbursements = $paymentRequestsTotal + $budgetAllocationsTotal;
             $netCashAfterDisbursements = $expectedAvailableCash - $expectedDisbursements;
-            $workingCapital = $netCashAfterDisbursements - $vatReservesTotal;
+            $workingCapital = $netCashAfterDisbursements - 0;
 
             $rollingCashData->push([
                 'date' => $date,
@@ -634,7 +639,7 @@ class RollingCashController extends Controller
                 'budget_allocations' => $budgetAllocationsTotal,
                 'expected_disbursements' => $expectedDisbursements,
                 'net_cash_after_disbursements' => $netCashAfterDisbursements,
-                'vat_reserves' => $vatReservesTotal,
+                'vat_reserves' => 0,
                 'working_capital' => $workingCapital,
             ]);
         }
@@ -663,6 +668,10 @@ class RollingCashController extends Controller
         $this->authorize('view-any', RollingCashPolicy::class);
 
         $data = $this->prepareDetailedData($request, true);
+        // Check if $data is an instance of RedirectResponse
+        if ($data instanceof \Illuminate\Http\RedirectResponse) {
+            return $data;  // If it's a redirect, proceed with it
+        }
 
         return view('reports.rolling-cash.index', $data);
     }

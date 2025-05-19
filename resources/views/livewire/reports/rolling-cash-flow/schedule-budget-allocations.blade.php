@@ -5,6 +5,7 @@
         <tr>
           <th class="dtheader">Project/Client Name</th>
           <th class="dtheader">Payee</th>
+          <th class="dtheader">BA#</th>
           <th class="dtheader">Particulars</th>
           <th class="dtheader">Desc/Purpose</th>
           <th class="dtheader">Approximate Date</th>
@@ -16,6 +17,11 @@
       <tr>
         <td>{{ $ba->project?->name }}</td>
         <td>{{ $ba->payee?->entry }}</td>
+        <td>
+          <a href="{{ route('portal.budget-allocations.show', encrypt($ba->code)) }}" target="_blank">
+            {{ $ba->code }}
+          </a>
+        </td>
         <td>
           <ul style="list-style-type: circle;">
           @foreach($ba->allocationItems as $ai)
@@ -49,9 +55,9 @@
           </tr>
         @endif
         <tr>
-          <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total</span></td>
+          <td colspan="5" class="subheader fs-5 text-end"><span class="pe-4">Total</span></td>
           <td colspan="2" class="ar-total ms-auto">
-            {{ decimy($total_amount) }}
+            <b>{{ decimy($total_amount) }}</b>
           </td>
         </tr>
       </tfoot>

@@ -44,7 +44,7 @@
   <tfoot>
     <tr>
       <td colspan="7" style="text-align: right">Total</td>
-      <td>{{ $invoices->sum('total') }}</td>
+      <td><b>{{ $invoices->sum('total') }}</b></td>
     </tr>
   </tfoot>
 </table>

@@ -18,21 +18,21 @@
           {{-- </a> --}}
         </th>
         @foreach($rangeBefore as $date)
-          <td class="text-end">
+          <td>
             {{ $bankAccount->getPreviousBalanceAttribute($date) }}
           </td>
         @endforeach
       </tr>
     @empty
       <tr>
-        <td colspan="7" class="no-entries-print text-muted text-center">No entries to show</td>
+        <td colspan="7">No entries to show</td>
       </tr>
     @endforelse
   </tbody>
-  <tfoot class="ar-totals-footer text-end">
-    <tr class="">
-      <td class="subheader fs-5 text-end">
-          <span class="pe-4">Total</span>
+  <tfoot>
+    <tr>
+      <td>
+        <span>Total</span>
       </td>
       @foreach($rangeBefore as $date)
         @php
@@ -41,8 +41,10 @@
             $balanceSum += $account->getPreviousBalanceAttribute($date);
           }
         @endphp
-        <td class="text-end ar-total">
-          {{ $balanceSum }}
+        <td>
+          <b>
+            {{ $balanceSum }}
+          </b>
         </td>
       @endforeach
     </tr>

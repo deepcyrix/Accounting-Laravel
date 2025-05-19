@@ -33,7 +33,7 @@
           </div>
         @endif
       </td>
-      <td>{{ decimy($othInflow->total_expected_amt) }}</td>
+      <td>{{ $othInflow->total_expected_amt }}</td>
     </tr>
   @empty
     <tr>

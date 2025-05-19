@@ -52,7 +52,11 @@
 <div id="rcff-report-table" class="row">
   <div class="col-lg-12">
     <div class="d-flex mb-3">
+    @if($requestCustomer)
       <h3 class="fw-normal">{{ $requestCustomer->entry }}'s Payment Listing Report</h3>
+    @else
+      <h3 class="text-warning">No Customer found</h3>
+    @endif
     </div>
     <div class="card mb-4">
       <div class="table-responsive">

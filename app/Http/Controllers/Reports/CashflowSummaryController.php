@@ -657,7 +657,12 @@ class CashflowSummaryController extends Controller
 
         $requestProject = Project::whereCode($request->project)->first();
 
-        $project = $requestProject ?? $projects[0];
+        $project = $requestProject ?? ($projects->isNotEmpty() ? $projects->first() : null);
+        if (!$project) {
+            // Handle the case where there are no projects and no request project
+            return redirect()->route("portal.projects.index")
+                ->withDanger('No projects found.');
+        }
         session()->put('project',$project->id);
 
         if ($request->period_range) {
@@ -885,6 +890,10 @@ class CashflowSummaryController extends Controller
         $this->authorize('view-any', CashFlowSummaryPolicy::class);
         
         $data = $this->prepareDetailedData(request());
+        // Check if $data is an instance of RedirectResponse
+        if ($data instanceof \Illuminate\Http\RedirectResponse) {
+            return $data;  // If it's a redirect, proceed with it
+        }
 
         return view('reports.cashflow-summary.index', $data);
     }

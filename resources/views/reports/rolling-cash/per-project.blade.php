@@ -90,13 +90,13 @@
               <td class="text-end">{{ decimy($data['previous_balance']) }}</td>
             @endforeach
           </tr>
-          <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
+          <tr class="sub-total-print single-rule-bottom">
           </tr>
           <tr class="sublabel text-start">
             <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Anticipated Addition to Cash</i></span></th>
           </tr>
           <tr>
-            <th class="text-start fw-normal ps-4"><a href="#sched-1">Invoice Collections (Schedule 1)</a></th>
+            <th class="text-start fw-normal ps-4"><a href="#sched-1">Projected Invoice Collections (Schedule 1)</a></th>
             @foreach($rollingCashData as $data)
               <td class="text-end">{{ decimy($data['invoices']) }}</td>
             @endforeach
@@ -107,17 +107,19 @@
               <td class="text-end">{{ decimy($data['other_inflows']) }}</td>
             @endforeach
           </tr>
-          <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
-            <th class="text-primary text-start ps-4">Expected Available Cash</th>
+          <tr class="sub-total-print single-rule">
+            <th class="text-primary text-start ps-4">Subtotal Expected Available Cash</th>
             @foreach($rollingCashData as $data)
-              <td class="text-end">{{ decimy($data['expected_available_cash']) }}</td>
+              <td class="text-end">
+                <b>{{ decimy($data['expected_available_cash']) }}</b>
+              </td>
             @endforeach
           </tr>
           <tr class="sublabel text-start">
             <th colspan="12" class="pb-1 ps-4"><span class="fw-normal text-muted small"><i>Anticipated Subtractions from Cash</i></span></th>
           </tr>
           <tr>
-            <th class="text-primary text-start ps-4"><a href="#sched-3">Disbursements (Schedule 3)</a></th>
+            <th class="text-primary text-start ps-4"><a href="#sched-3">Forecasted Disbursements (Schedule 3)</a></th>
             @foreach($rollingCashData as $data)
               <td class="text-end">({{ decimy($data['payment_requests']) }})</td>
             @endforeach
@@ -128,10 +130,12 @@
               <td class="text-end">({{ decimy($data['budget_allocations']) }})</td>
             @endforeach
           </tr>
-          <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
-            <th class="text-primary text-start ps-4">Expected Disbursements</th>
+          <tr class="sub-total-print single-rule">
+            <th class="text-primary text-start ps-4">Subtotal Expected Disbursements</th>
             @foreach($rollingCashData as $data)
-              <td class="text-end">({{ decimy($data['expected_disbursements']) }})</td>
+              <td class="text-end">
+                <b>({{ decimy($data['expected_disbursements']) }})</b>
+              </td>
             @endforeach
           </tr>
         </tbody>
@@ -141,9 +145,9 @@
               Rolling Cash Flow Forecast <span class="text-green">Surplus </span>/<span class="text-pink"> (Deficit)</span>
             </th>
             @foreach($rollingCashData as $data)
-              <td class="text-end">
+              <td class="ar-total text-end">
                 <span class="text-{{ $data['working_capital'] > 0 ? 'green' : 'pink' }}">
-                  {{ decimy($data['working_capital']) }}
+                  <b>{{ decimy($data['working_capital']) }}</b>
                 </span>
               </td>
             @endforeach

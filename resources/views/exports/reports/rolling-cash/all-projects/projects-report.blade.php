@@ -122,7 +122,7 @@
       </th>
       {{-- Actual Invoice Collections --}}
       <td>
-        <div>{{ numReport($grand_total_invoice_actuals) }}</div>
+        <div><b>{{ numReport($grand_total_invoice_actuals) }}</b></div>
         &nbsp;
         <div>
           ({{ $grand_total_invoice_actuals > 0 ? decimalToPercent($grand_total_invoice_actuals / $grand_total_invoice_actuals) : decimalToPercent(0) }})
@@ -130,7 +130,7 @@
       </td>
       {{-- Actual Other Inflows --}}
       <td>
-        <div>{{ numReport($grand_total_other_inflow_actuals) }}</div>
+        <div><b>{{ numReport($grand_total_other_inflow_actuals) }}</b></div>
         &nbsp;
         <div>
           ({{ $grand_total_other_inflow_actuals > 0 ? decimalToPercent($grand_total_other_inflow_actuals / $grand_total_other_inflow_actuals) : decimalToPercent(0) }})
@@ -138,7 +138,7 @@
       </td>
       {{-- Actual Cash Inflows --}}
       <td>
-        <div>{{ numReport($grand_actual_cash_inflows) }}</div>
+        <div><b>{{ numReport($grand_actual_cash_inflows) }}</b></div>
         &nbsp;
         <div>
           ({{ $grand_actual_cash_inflows > 0 ? decimalToPercent($grand_actual_cash_inflows / $grand_actual_cash_inflows) : decimalToPercent(0) }})
@@ -146,7 +146,7 @@
       </td>
       {{-- Actual Disbursements --}}
       <td>
-        <div>{{ numReport($grand_total_payment_request_actuals) }}</div>
+        <div><b>{{ numReport($grand_total_payment_request_actuals) }}</b></div>
         &nbsp;
         <div>
           ({{ $grand_total_payment_request_actuals > 0 ? decimalToPercent($grand_total_payment_request_actuals / $grand_total_payment_request_actuals) : decimalToPercent(0) }})
@@ -155,11 +155,13 @@
       {{-- Net Cash Flow --}}
       <td>
         <div>
+          <b>
           @if($grand_net_flow > 0)
             {{ numReport($grand_net_flow) }}
           @else
             {{ $grand_net_flow == 0? '0': '('. numReport(abs($grand_net_flow)) .')' }}
           @endif
+          </b>
         </div>
         &nbsp;
         <div>
@@ -169,11 +171,13 @@
       {{-- Expected Inflows --}}
       <td>
         <div>
+          <b>
           @if($grand_expected_inflows > 0)
             {{ numReport($grand_expected_inflows) }}
           @else
             {{ $grand_expected_inflows == 0? '0': '('. abs($grand_expected_inflows) .')' }}
           @endif
+          </b>
         </div>
         &nbsp;
         <div>
@@ -183,11 +187,13 @@
       {{-- Expected Outflows --}}
       <td>
         <div>
+          <b>
           @if($grand_expected_outflows > 0)
             {{ numReport($grand_expected_outflows) }}
           @else
             {{ $grand_expected_outflows == 0? '0': '('. abs($grand_expected_outflows) .')' }}
           @endif
+          </b>
         </div>
         &nbsp;
         <div>
@@ -197,11 +203,13 @@
       {{-- Cash Flow Forecast --}}
       <td>
         <div>
+          <b>
           @if($grand_cash_flow_forecast > 0)
             {{ numReport($grand_cash_flow_forecast) }}
           @else
             {{ $grand_cash_flow_forecast == 0? '0': '('. numReport(abs($grand_cash_flow_forecast)) .')' }}
           @endif
+          </b>
         </div>
         &nbsp;
         <div>

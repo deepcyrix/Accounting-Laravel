@@ -44,7 +44,9 @@
   <tfoot>
     <tr>
       <td colspan="5" style="text-align: right"><span>Total</span></td>
-      <td colspan="2" class="ar-total ms-auto">{{ $budgetAllocations->sum('total_amt') }}</td>
+      <td colspan="2">
+        <b>{{ $budgetAllocations->sum('total_amt') }}</b>
+      </td>
     </tr>
   </tfoot>
 </table>
