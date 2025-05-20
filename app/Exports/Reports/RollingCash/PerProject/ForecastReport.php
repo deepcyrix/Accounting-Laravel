@@ -58,13 +58,13 @@ class ForecastReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
         $bankAccounts = BankAccount::where('organization_id', $this->organization_id)
             ->with('transactions')
             ->whereHas('transactions', function($query) {
-                $query->where('recon_status', 'reconciled');
+                // $query->where('recon_status', 'reconciled');
             })
             ->get();
 
         $balanceSum = 0;
         foreach ($bankAccounts as $account) {
-            $balanceSum += $account->getPreviousBalanceAttribute($this->reportDate);
+            $balanceSum += $account->getPreviousBalanceAttribute(reset($rangeBefore));
         }
 
         $lastBankBalanceTotal = $balanceSum;

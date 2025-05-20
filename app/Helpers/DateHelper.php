@@ -15,41 +15,41 @@ function getTitleRangeRolling($date, $type): array
     switch ($type) {
         case 'weekly':
             $rangeBefore = collect(range(0, 4))
-                ->map(fn($i) => $date->copy()->subWeeks($i)->toDateString())
+                ->map(fn($i) => $date->copy()->subWeeks($i)->endOfWeek()->toDateString())
                 ->toArray();
             $rangeFromNow = collect(range(0, 4))
-                ->map(fn($i) => $date->copy()->addWeeks($i)->toDateString())
+                ->map(fn($i) => $date->copy()->addWeeks($i)->endOfWeek()->toDateString())
                 ->toArray();
             $title = 'Weekly Rolling Cash Flow Forecast';
             break;
 
         case 'monthly':
             $rangeBefore = collect(range(0, 4))
-                ->map(fn($i) => $date->copy()->subMonthsNoOverflow($i)->toDateString())
+                ->map(fn($i) => $date->copy()->subMonthsNoOverflow($i)->endOfMonth()->toDateString())
                 ->toArray();
         
             $rangeFromNow = collect(range(0, 4))
-                ->map(fn($i) => $date->copy()->addMonthsNoOverflow($i)->toDateString())
+                ->map(fn($i) => $date->copy()->addMonthsNoOverflow($i)->endOfMonth()->toDateString())
                 ->toArray();
             $title = 'Monthly Rolling Cash Flow Forecast';
             break;
 
         case 'quarterly':
             $rangeBefore = collect(range(0, 4))
-                ->map(fn($i) => $date->copy()->subQuartersNoOverflow($i)->toDateString())
+                ->map(fn($i) => $date->copy()->subQuartersNoOverflow($i)->endOfQuarter()->toDateString())
                 ->toArray();
             $rangeFromNow = collect(range(0, 4))
-                ->map(fn($i) => $date->copy()->addQuartersNoOverflow($i)->toDateString())
+                ->map(fn($i) => $date->copy()->addQuartersNoOverflow($i)->endOfQuarter()->toDateString())
                 ->toArray();
             $title = 'Quarterly Rolling Cash Flow Forecast';
             break;
 
         case 'annually':
             $rangeBefore = collect(range(0, 4))
-                ->map(fn($i) => $date->copy()->subYearsNoOverflow($i)->toDateString())
+                ->map(fn($i) => $date->copy()->subYearsNoOverflow($i)->endOfYear()->toDateString())
                 ->toArray();
             $rangeFromNow = collect(range(0, 4))
-                ->map(fn($i) => $date->copy()->addYearsNoOverflow($i)->toDateString())
+                ->map(fn($i) => $date->copy()->addYearsNoOverflow($i)->endOfYear()->toDateString())
                 ->toArray();
             $title = 'Yearly Rolling Cash Flow Forecast';
             break;

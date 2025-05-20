@@ -269,10 +269,6 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
         $bankTransaction->organization_id = $this->organization_id;
 
         $this->success_rows++;
-        dump($this->success_rows);
-        if ($row['Reference'] == '311614') {
-            dump($row['Balance'], $row['Withdrawal']);
-        }
 
         return $bankTransaction;
     }

@@ -51,13 +51,13 @@ class RollingCashFlowForecast implements FromView, ShouldAutoSize, WithColumnFor
         $bankAccounts = BankAccount::where('organization_id', $this->organization_id)
             ->with('transactions')
             ->whereHas('transactions', function($query) {
-                $query->where('recon_status', 'reconciled');
+                // $query->where('recon_status', 'reconciled');
             })
             ->get();
         $balanceSum = 0;
         if(request()->perspective !== 'inflows_and_outflows_perspective'){
             foreach ($bankAccounts as $account) {
-                $balanceSum += $account->getPreviousBalanceAttribute($this->reportDate);
+                $balanceSum += $account->getPreviousBalanceAttribute(reset($rangeBefore));
             }
         }
 
