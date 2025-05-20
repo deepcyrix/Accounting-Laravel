@@ -98,7 +98,7 @@
             }
           @endphp
           @if ($balance > 0)
-            <tr class="{{ ($status === 'reconciled' || $status === 'beginning') ? '' : 'text-yellow'}}">
+            <tr class="{{ $status === 'reconciled' ? '' : ($status === 'beginning' ? 'text-primary' : 'text-yellow') }}">
               <td class="text-center">{{ date('M d Y', strtotime($date)) }}</td>
               <td style="text-align: center">{{ ucfirst($status) }}</td>
               <td style="text-align: center">{{ format2Dec($balance) }}</td>
@@ -115,6 +115,7 @@
         </tr>
       </tfoot>
     </table>
+    <div class="cash-pos-legend text-end my-2"><span class="text-primary">*Beginning Balance</span></div>
     <div class="cash-pos-legend text-end my-2"><span class="text-yellow">*Pending Bank Recon</span></div>
   </div>
 @endforeach

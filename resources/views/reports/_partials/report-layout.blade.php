@@ -134,6 +134,10 @@
         color: #f59f00 !important;
       }
 
+      .text-primary {
+        color: rgb(32, 107, 196;) !important;
+      }
+
       .text-pink {
         color: #d6336c !important;
       }

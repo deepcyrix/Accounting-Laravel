@@ -37,7 +37,7 @@ class BankTransactionController extends Controller
         $this->authorize('view-any', BankTransaction::class);
         $organization = auser()->organization;
         if ($cipher != null) {
-            $bankAcct = BankAccount::find(decrypt($cipher));
+            $bankAcct = BankAccount::organizationWide()->find(decrypt($cipher));
         } else {
             $bankAcct = BankAccount::organizationWide()->active()->latest()->first();
         }

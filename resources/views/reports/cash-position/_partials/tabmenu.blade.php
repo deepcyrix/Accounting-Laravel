@@ -4,6 +4,11 @@
       Cash Position Summary
     </a>
   </li>
+  <li class="nav-item">
+    <a href="{{ route('portal.cash-positions.asOfDate') }}" id="tab-as-of-date-id" class="nav-link nav-link-title {{ $type == 'as-of-date'? 'active':'' }}">
+      As of date
+    </a>
+  </li>
   {{-- <li class="nav-item">
     <a href="{{ route('portal.cash-positions.perbank') }}" id="tab-per-bank-id" class="nav-link nav-link-title {{ $type == 'perbank'? 'active':'' }}">
       Per Bank
@@ -17,9 +22,14 @@
 </ul>
 
 <div class="tab-content">
-  <div class="tab-pane {{ $type == 'summary'? 'active show':'' }}" id="tab-conso">
+  <div class="tab-pane {{ $type == 'summary'? 'active show':'' }}" id="tab-summary">
     @if($type == 'summary')
       @include('reports.cash-position.summary.index')
+    @endif
+  </div>
+  <div class="tab-pane {{ $type == 'as-of-date'? 'active show':'' }}" id="tab-as-of-date">
+    @if($type == 'as-of-date')
+      @include('reports.cash-position.as-of-date.index')
     @endif
   </div>
   {{-- <div class="tab-pane {{ $type == 'projects'? 'active show':'' }}" id="tab-all-proj">

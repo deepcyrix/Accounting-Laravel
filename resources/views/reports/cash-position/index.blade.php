@@ -99,6 +99,13 @@
   $('.sel-project').select2();
 </script>
 <script>
+  $('input[name="reportDate"]').daterangepicker({
+    singleDatePicker: true,
+    showDropdowns: true,
+    locale: { format: 'MMM D, YYYY' }
+  });
+</script>
+<script>
   $(document).ready(function () {
     function getMaxSpanDays(period) {
         switch (period) {

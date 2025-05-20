@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Reports;
 
+use App\Exports\Reports\CashPosition\AsOfDateReportExport;
 use App\Exports\Reports\CashPosition\SummaryReportExport;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
@@ -81,7 +82,6 @@ class CashPositionController extends Controller
                     ->first();
 
                 if ($transaction) {
-                    $previous_balance = 0;
                     $balance = $transaction->balance;
                     $status = $transaction->recon_status;
                     if ($status === 'unreconciled') {
@@ -89,7 +89,6 @@ class CashPositionController extends Controller
                     }
                     
                 } elseif ($opening_date->between(Carbon::parse($startDate), Carbon::parse($endDate))) {
-                    $previous_balance = 0;
                     $balance = $ba->opening_balance;
                     $status = 'beginning';
                 } 
@@ -105,18 +104,18 @@ class CashPositionController extends Controller
                         ->first();
                     
                     if ($previous_transaction) {
-                        $previous_balance = $previous_transaction->balance;
+                        $balance = $previous_transaction->balance;
                         $status = $previous_transaction->recon_status;
                         if ($status === 'unreconciled') {
                             $accountReconciled = false;
                         }
                     } elseif($opening_date->lessThanOrEqualTo(Carbon::parse($previous_end_date))) {
                         
-                        $previous_balance = $ba->opening_balance;
+                        $balance = $ba->opening_balance;
                         $status = 'beginning';
                     }
                     else {
-                        $previous_balance = 0;
+                        $balance = 0;
                         $status = null;
                     }
                 }
@@ -129,8 +128,8 @@ class CashPositionController extends Controller
                 ];
                 
                 $statuses->push($status);
-                $effectiveBalance = $balance !== 0 ? $balance : ($previous_balance ?? 0);
-                $totalBalances["$endDate"]['total'] += $effectiveBalance;
+                // $effectiveBalance = $balance !== 0 ? $balance : ($previous_balance ?? 0);
+                $totalBalances["$endDate"]['total'] += $balance;
             }
             $containsUnrecon = $statuses->contains(fn($status) => in_array($status, ['unreconciled']));
             $totalBalances["$endDate"]['status'] = $containsUnrecon ? 'unreconciled' : 'reconciled';
@@ -364,6 +363,97 @@ class CashPositionController extends Controller
         return view('reports.cash-position.index', compact('organization', 'breadcrumbs', 'type', 'bankAccounts', 'ba', 'dayBalances', 'beginBalances', 'withdrawalBalances', 'depositBalances', 'dateRanges', 'period'));
     }
 
+    public function prepareAsOfDateData($request, $isPaginated = false)
+    {
+        $organization = auser()->organization;
+        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Reports'],
+            ['name' => "Cash Position As of ". date('M d Y', strtotime($reportDate))],
+        ];
+        $type = 'as-of-date';
+        $request->merge(['type'=>$type]);
+        $balanceStatus = $request->bank_options == 'onlyReconciled' ? 'reconciled' : null;
+        $bankAccounts = BankAccount::organizationWide()
+            ->with('transactions')
+            ->get();
+        
+        $totalBalances = [
+            'total' => 0,
+            'status' => 'reconciled'
+        ];
+        $statuses = collect();
+        foreach ($bankAccounts as $ba) {
+            $opening_date = Carbon::parse($ba->opening_date);
+            // Initialize the account status as reconciled
+            $accountReconciled = true;
+            $transaction = $ba->transactions()
+                // ->whereBetween('date', [$startDate, $endDate])
+                ->where('date','<=', $reportDate)
+                ->orderByDesc('date')
+                ->when($balanceStatus, function($query) use($balanceStatus){
+                    $query->where('recon_status', 'reconciled');
+                })
+                ->orderByDesc('level')
+                ->first();
+            if ($transaction) {
+                $balance = $transaction->balance;
+                $status = $transaction->recon_status;
+                if ($status === 'unreconciled') {
+                    $accountReconciled = false;
+                }
+                
+            } elseif ($opening_date->lessThanOrEqualTo(Carbon::parse($reportDate))) {
+                $balance = $ba->opening_balance;
+                $status = 'beginning';
+            } 
+            else {
+                $balance = 0;
+                $status = null;
+            }
+
+            $dayBalances[$ba->id] = [
+                'balance' => $balance,
+                'status' => $status,
+                'account_status' => $accountReconciled ? 'reconciled' : 'unreconciled'
+            ];
+            $statuses->push($status);
+            $totalBalances['total'] += $balance;
+
+        }
+        $containsUnrecon = $statuses->contains(fn($status) => in_array($status, ['unreconciled']));
+        $totalBalances['status'] = $containsUnrecon ? 'unreconciled' : 'reconciled';
+        
+
+        return compact(
+            'breadcrumbs',
+            'organization',
+            'type',
+            'bankAccounts',
+            'dayBalances',
+            'totalBalances',
+            'reportDate'
+        );
+    }
+
+    public function asOfDate(Request $request)
+    {
+        $this->authorize('view-any', CashPositionPolicy::class);
+
+        $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
+        if (! $latestAcct) {
+            return redirect()->route(userside().'.bank-accounts.index')
+                ->with('info', 'Please create Bank Account first..');
+        }
+
+        $data = $this->prepareAsOfDateData($request);
+
+        return view('reports.cash-position.index',
+            $data
+        );
+    }
+
     public function preparePdf($type = 'summary')
     {
         $start_date = date('M d Y',strtotime(request()->start_date));
@@ -375,6 +465,13 @@ class CashPositionController extends Controller
                 $documentView = "reports.cash-position.summary.document-index";
                 $filename = "{$data['organization']->name} Cash Position Summary";
                 $reportTitle = "Cash Position (Summary)";
+                break;
+            case 'as-of-date':
+                $data = $this->prepareAsOfDateData(request());
+                $date = date('M d Y', strtotime($data['reportDate']));
+                $documentView = "reports.cash-position.as-of-date.document-index";
+                $filename = "{$data['organization']->name} Cash Position";
+                $reportTitle = "Cash Position as of $date";
                 break;
             // case 'projects':
             //     $data = $this->prepareProjectsData(request());
@@ -455,13 +552,18 @@ class CashPositionController extends Controller
         $startDate = $request->start_date;
         $endDate = $request->end_date;
 
-        $balanceStatus = $request->balanceStatus;
+        $reportDate = $request->reportDate ?? date('Y-m-d');
 
+        $balanceStatus = $request->balanceStatus;
 
         switch($type) {
             case 'summary':
                 $exportClass = new SummaryReportExport($organization->id, $startDate, $endDate, $period, $balanceStatus);
                 $returnRoute = 'portal.cash-positions.index';
+                break;
+            case 'as-of-date':
+                $exportClass = new AsOfDateReportExport($organization->id, $reportDate, $balanceStatus);
+                $returnRoute = 'portal.cash-positions.asOfDate';
                 break;
             // case 'detailed':
             //     $exportClass = new DetailedReport($organization->id,$startDate,$endDate, $period);

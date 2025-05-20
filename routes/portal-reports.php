@@ -58,6 +58,7 @@ Route::group([
         ->group(function () {
             //Tabs
             Route::get('/', 'index')->name('index');
+            Route::get('/as-of-date', 'asOfDate')->name('asOfDate');
             Route::get('allbanks', 'allbanks')->middleware('comingsoon')->name('allbanks');
             Route::get('perbank', 'perbank')->middleware('comingsoon')->name('perbank');
 

@@ -98,7 +98,7 @@
                     $status = $dayBalances[$date][$bankAccount->id]['status'];
                   @endphp
                 <td data-column="bank-ending" class="text-end">
-                  <span class="{{ ($status === 'reconciled' || $status === 'beginning') ? '' : 'text-yellow'}}">
+                  <span class="{{ $status === 'reconciled' ? '' : ($status === 'beginning' ? 'text-primary' : 'text-yellow') }}">
                     {{-- {{ format2Dec($bankAccount->getPreviousBalanceAttribute($date)) }} --}}
                     @if ($dayBalances[$date][$bankAccount->id]['balance'] > 0)
                       {{ format2Dec($dayBalances[$date][$bankAccount->id]['balance']) }}
@@ -127,6 +127,7 @@
         </tfoot>
       </table>
     </div>
+    <div class="cash-pos-legend text-end my-2"><span class="text-primary">*Beginning Balance</span></div>
     <div class="cash-pos-legend text-end my-2"><span class="text-yellow">*Pending Bank Recon</span></div>
   </div>
 </div>

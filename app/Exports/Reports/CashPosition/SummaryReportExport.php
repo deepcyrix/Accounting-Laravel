@@ -77,7 +77,6 @@ class SummaryReportExport implements FromView, ShouldAutoSize, WithColumnFormatt
                     ->first();
 
                 if ($transaction) {
-                    $previous_balance = 0;
                     $balance = $transaction->balance;
                     $status = $transaction->recon_status;
                     if ($status === 'unreconciled') {
@@ -85,7 +84,6 @@ class SummaryReportExport implements FromView, ShouldAutoSize, WithColumnFormatt
                     }
                     
                 } elseif ($opening_date->between(Carbon::parse($startDate), Carbon::parse($endDate))) {
-                    $previous_balance = 0;
                     $balance = $ba->opening_balance;
                     $status = 'beginning';
                 } 
@@ -101,18 +99,18 @@ class SummaryReportExport implements FromView, ShouldAutoSize, WithColumnFormatt
                         ->first();
                     
                     if ($previous_transaction) {
-                        $previous_balance = $previous_transaction->balance;
+                        $balance = $previous_transaction->balance;
                         $status = $previous_transaction->recon_status;
                         if ($status === 'unreconciled') {
                             $accountReconciled = false;
                         }
                     } elseif($opening_date->lessThanOrEqualTo(Carbon::parse($previous_end_date))) {
                         
-                        $previous_balance = $ba->opening_balance;
+                        $balance = $ba->opening_balance;
                         $status = 'beginning';
                     }
                     else {
-                        $previous_balance = 0;
+                        $balance = 0;
                         $status = null;
                     }
                 }
@@ -125,8 +123,8 @@ class SummaryReportExport implements FromView, ShouldAutoSize, WithColumnFormatt
                 ];
                 
                 $statuses->push($status);
-                $effectiveBalance = $balance !== 0 ? $balance : ($previous_balance ?? 0);
-                $totalBalances["$endDate"]['total'] += $effectiveBalance;
+                // $effectiveBalance = $balance !== 0 ? $balance : ($previous_balance ?? 0);
+                $totalBalances["$endDate"]['total'] += $balance;
             }
             $containsUnrecon = $statuses->contains(fn($status) => in_array($status, ['unreconciled']));
             $totalBalances["$endDate"]['status'] = $containsUnrecon ? 'unreconciled' : 'reconciled';

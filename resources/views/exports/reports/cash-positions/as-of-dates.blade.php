@@ -1,0 +1,50 @@
+<table>
+  <thead>
+    <tr>
+      @php
+        $headerFormats = [
+          'daily' => 'M d',
+          'weekly' => 'M d',
+          'monthly' => 'M Y',
+          'quarterly' => 'M Y',
+          'annually' => 'Y'
+      ];
+      @endphp
+      <th>Bank Accounts</th>
+      <th>{{ date('M d Y', strtotime($reportDate)) }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @foreach ($bankAccounts as $bankAccount)
+      <tr>
+        <th>
+          {{ $bankAccount->bank_filter }}
+        </th>
+        @php
+          $status = $dayBalances[$bankAccount->id]['status'];
+        @endphp
+        <td>
+          <span>
+            @if ($dayBalances[$bankAccount->id]['balance'] > 0)
+              {{ $dayBalances[$bankAccount->id]['balance'] }}
+            @else
+            @endif
+          </span>
+        </td>
+      </tr>
+    @endforeach
+  </tbody>
+  <tfoot>
+    <tr>
+      <th>Total</th>
+        @php
+          $status = $totalBalances['status'];
+        @endphp
+        <td>
+          <span>
+            <b>{{ $totalBalances['total'] }}</b>
+          </span>
+        </td>
+    </tr>
+  </tfoot>
+</table>
