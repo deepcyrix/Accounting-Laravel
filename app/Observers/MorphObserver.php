@@ -21,7 +21,7 @@ class MorphObserver
         $position = $user->userPosition?->select('position')->where('organization_id', $model->organization->id)
             ->where('user_id', $user->id)
             ->first()
-            ->position;
+            ?->position ?? null;
         $approver = new Approvable([
             'date_approved' => Carbon::now()->format('Y-m-d H:i:s'),
             'position' => $position ?? null,
