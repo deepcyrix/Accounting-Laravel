@@ -39,6 +39,13 @@ class LastApprovedEntriesWidget extends AbstractWidget
             ->take(5)
             ->get()
             ->filter(function($query){
+                $approvable = $query->approvable;
+                if ($approvable instanceof \App\Models\Inflows\DebitNote) {
+                    $invoice = $approvable->invoice;
+                    if ($invoice == null) {
+                        return false;
+                    }
+                }
                 return $query->approvable && $query->approvable->organization_id == auser()->organization->id;
             })
             ->map(function($record){
@@ -51,7 +58,7 @@ class LastApprovedEntriesWidget extends AbstractWidget
                     'code' => $record->approvable->code ?? 'N/A',
                     'amount' => format2Dec($record->approvable->$amountField),
                     'approved_date' => date('M d Y', strtotime($record->date_approved)),
-                    'url' => '#',
+                    'url' => $this->getShowUrl($record) ?? '#',
                 ];
             });
 
@@ -80,6 +87,9 @@ class LastApprovedEntriesWidget extends AbstractWidget
                     encrypt($invoice->code),
                     encrypt($approvable->code),
                 ];
+            }
+            else {
+                return false;
             }
         }
 
