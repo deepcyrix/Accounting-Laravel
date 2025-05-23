@@ -375,6 +375,10 @@ class Invoice extends Model implements ReconTransactionDetails
             foreach ($model->invoiceItems()->withTrashed()->get() as $entry) {
                 $entry->forceDelete();
             }
+
+            foreach ($model->debitNotes as $entry) {
+                $entry->delete();
+            }
     
             foreach ($model->signatories as $entry) {
                 $entry->forceDelete();

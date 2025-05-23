@@ -58,6 +58,9 @@
   }
 </style>
 
+@php
+  $symbol = getCurrencySymbol();
+@endphp
 <div class="card mb-3" id="form-printable">
   <div class="table-responsive">
     <table class="table card-table table-vcenter text-nowrap datatable" style="font-size: 15px;">
@@ -110,41 +113,36 @@
         </tr>
         @endforelse
       </tbody>
-      @php
-        $totalSum = $projectQuery->sum('adjusted_invoice_total');
-        $totalPtd = $projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('ptd'); })->sum();
-        $totalUnbilled = floatval($projectQuery->sum('amount')) - floatval($projectQuery->flatMap(function ($project) { return $project->invoices->pluck('total'); })->sum());
-
-        $totalBilled = floatval($totalSum) - (array_sum($projectCollected));
-      @endphp
-      <tfoot class="ar-totals-footer text-end">
+      <tfoot id="ar-detailed" class="ar-totals-footer text-end">
         <tr>
           <td colspan="1" class="subheader fs-5 text-end"><span class="pe-4">T o t a l </span></td>
+          <!-- Unit Price Ex. of VAT -->
           <td class="ar-total">
-            <div class="ar-total-amt">{{ format2Dec($projectQuery->sum('exvat')) }}</div>
+            <div class="ar-total-amt">{{ $totalExVat }}</div>
           </td>
-          <td class="ar-total"><div class="ar-total-amt">{{ format2Dec($projectQuery->sum('vat')) }}</div></td>
+          <!-- Unit Price VAT -->
+          <td class="ar-total"><div class="ar-total-amt">{{ $totalVat }}</div></td>
+          <!-- Contract Price -->
           <td class="ar-total">
-            <div class="ar-total-amt">{{ format2Dec($projectQuery->sum('amount')) }}</div>
+            <div class="ar-total-amt">{{ $totalAmount }}</div>
           </td>
+          <!-- Amount Collected -->
           <td class="ar-total">
-            <div class="ar-total-amt">
-              {{ format2Dec($totalSum) }}
-            </div>
+            <div class="ar-total-amt">{{ $totalAmountCollected }}</div>
           </td>
-          <td class="ar-total">
-            <div class="ar-total-amt">{{ format2Dec(array_sum($projectCollected)) }}</div>
-          </td>
-          <td class="ar-total">
-            <div class="ar-total-amt">
-              {{ format2Dec($totalBilled) }}
-            </div>
-          </td>
+          <!-- AR Per Invoice -->
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ format2Dec($totalUnbilled) }}
+              {{ $totalArPerInvoice }}
             </div>
           </td>
+          <!-- Unbilled Invoice Per Contract -->
+          <td class="ar-total">
+            <div class="ar-total-amt">
+              {{ max(0,$totalUnbilledInvoice) }}
+            </div>
+          </td>
+          <td></td>
           <td></td>
         </tr>
       </tfoot>

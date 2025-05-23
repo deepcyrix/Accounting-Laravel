@@ -28,7 +28,7 @@
             @endif
           </td>
           <td class="text-start">
-            @switch($item->currentStatus()->name)
+            @switch($item->currentStatus()?->name)
               @case('Draft')
                 <span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">Draft</span>
                 @break

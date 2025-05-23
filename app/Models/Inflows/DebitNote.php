@@ -109,7 +109,11 @@ class DebitNote extends Model
             });
         });
 
-        static::deleting(function ($model) {});
+        static::deleting(function ($model) {
+            foreach ($model->debitItems as $entry) {
+                $entry->delete();
+            }
+        });
         static::restoring(function ($model) {});
     }
     
