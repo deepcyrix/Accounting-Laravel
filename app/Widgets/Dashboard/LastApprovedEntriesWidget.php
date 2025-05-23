@@ -51,7 +51,7 @@ class LastApprovedEntriesWidget extends AbstractWidget
                     'code' => $record->approvable->code ?? 'N/A',
                     'amount' => format2Dec($record->approvable->$amountField),
                     'approved_date' => date('M d Y', strtotime($record->date_approved)),
-                    'url' => $this->getShowUrl($record) ?? '#',
+                    'url' => '#',
                 ];
             });
 
