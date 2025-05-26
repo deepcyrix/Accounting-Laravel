@@ -4,75 +4,87 @@
 - [Accessing the Report](#sec-2)
 - [Prerequisites](#prereq)
 - [Cash Position Summary](#summary)
-- [Cash Position (Per Bank)](#per-bank)
-- [Cash Position Consolidated](#conso)
 - [Exporting](#export)
 - [Utilizing the Report](#usage)
 - [Notes](#notes)
 
-
 <a name="sec-1"></a>
 ## Overview
---------
+---
+The **Cash Position Report** in **Maxima** offers a real-time summary of your company's available cash across all linked **bank accounts**. It consolidates daily bank balances sourced directly from recorded **Bank Transactions**, providing a clear view of financial liquidity and available cash on hand.
 
-The Cash Position Report within Maxima provides a comprehensive view of your company's cash holdings. It reflects the current state of cash balances across various bank accounts, offering insights into your financial health and liquidity.
+> **Note:** This report only reflects balances based on actual **Bank Transactions** entered under each **Bank Account**.
 
 <a name="sec-2"></a>
 ## Accessing the Report
 ---
-1.  Navigate to the 'Reports' tab in the Maxima interface.
-2.  Select 'Cash Position' from the available options.
+1. Navigate to the **Reports** tab in the Maxima interface.
+2. Click on **Cash Position** from the list of reports.
 
 <a name="prereq"></a>
 ## Prerequisites
 ---
+Before generating this report, ensure the following setup is completed:
 
-1.  Before generating the cash position report, we need check if latest balances are up to date. Otherwise, click '**Sync**' button to fetch latest bank accounts.
-![Check Latest Bank Account balances](https://res.cloudinary.com/dtrlg0rzc/image/upload/c_pad,b_auto:predominant,fl_preserve_transparency/v1709573926/Maxima/Reports/Cash%20Position/Screenshot_2024-03-05_at_1.32.33_AM_ud7me2.jpg?_s=public-apps)
+1. **Create Bank Accounts**  
+   Navigate to the **Banking** module and register your organization’s bank accounts.
 
-2.  Confirm to create latest balances for all bank accounts.
-![Fetch Latest Bank Account balances](https://res.cloudinary.com/dtrlg0rzc/image/upload/c_pad,b_auto:predominant,fl_preserve_transparency/v1709573928/Maxima/Reports/Cash%20Position/Screenshot_2024-03-05_at_1.34.54_AM_kpz2fw.jpg?_s=public-apps)
+2. **Input Bank Transactions**  
+   Each bank account must have related **Bank Transactions** (e.g., deposits, withdrawals) recorded. These transactions serve as the source data for the Cash Position Report.
 
-3.  Check that latest date has balance amounts for each bank account.
-![Fetch Latest Bank Account balances](https://res.cloudinary.com/dtrlg0rzc/image/upload/c_pad,b_auto:predominant,fl_preserve_transparency/v1709574000/Maxima/Reports/Cash%20Position/Screenshot_2024-03-05_at_1.39.11_AM_qvnuja.jpg?_s=public-apps)
+> Without valid transactions under each bank account, balances may not reflect accurate values.
 
 <a name="summary"></a>
 ## Cash Position Summary
 ---
-This tab gives an overview of the cash available in each bank account, summarizing daily balances. It's essential for quickly assessing the total cash on hand.
+This tab presents a **daily summary** of available cash in each bank account. It includes:
 
-![Tab Selections](https://res.cloudinary.com/dtrlg0rzc/image/upload/c_pad,b_auto:predominant,fl_preserve_transparency/v1709574114/Maxima/Reports/Cash%20Position/Screenshot_2024-03-05_at_1.40.15_AM_f2qddt.jpg?_s=public-apps)
+- **Date-wise closing balances** for each bank
+- **Total cash on hand** across all accounts
 
-**Steps to Use:**
-1.  Review the figures under each date to see the closing balance of the day for every account.
-2.  Look for the 'Total' at the bottom of the summary to understand your total cash position for the selected date range.
+![Cash Position Summary](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1747904981/Maxima/Reports/Cash%20Position/Version%201.1/guw0fx9uk8pnwsqy0grg.png)
 
-<a name="per-bank"></a>
-## Cash Position (Per Bank)
----
-Delve into each bank account's details, tracking the opening balance, total deposits, withdrawals, and the ending balance.
+### How to Use:
+1. Review the **columns per date** to analyze cash movement across accounts.
+2. The **Total row** shows the consolidated balance for all banks on a given date.
 
-#### Steps to Use:
+#### Color Highlights and Breakdown
+- **Blue Cells**: Beginning balances  
+- **Yellow Cells**: Unreconciled balances  
+- **Gray Cells**: Reconciled Balances
+&nbsp;  
 
-1.  Select a bank account to see detailed transactions.
-2.  Monitor the flow of funds to understand your liquidity and cash movements for the period.
+![Breakdown Totals](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1747904981/Maxima/Reports/Cash%20Position/Version%201.1/oup6sepsvyelmvqmxze8.png)
 
-<a name="conso"></a>
-## Cash Position (Consolidated)
----
-This consolidated view combines all bank balances and transactions, giving you a holistic view of your financial standing.
+### Reconciled Balances View
+To view only reconciled balances (excluding pending or unverified transactions):
 
-#### Steps to Use:
+1. Use the **Bank Balance Type** dropdown.
+2. Select **Reconciled Only**.
 
-1.  Use the consolidated tab to see an amalgamation of all bank activities.
-2.  Assess your overall financial position with the help of this comprehensive summary.
+This filters out any unreconciled transactions from totals, providing a more accurate financial snapshot.
+
+![Cash Position Reconciled Only](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1747904982/Maxima/Reports/Cash%20Position/Version%201.1/qefokt9eb5fmhxxpko1c.png)
+
+### Report Controls
+Use the top control panel to:
+
+- Filter by **date range**
+- Select specific **bank accounts**
+- Toggle between **consolidated** and **per-bank views**
+
+![Cash Position Controls](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1747904981/Maxima/Reports/Cash%20Position/Version%201.1/j0yw1qveqzr3tcqzto4v.png)
 
 <a name="export"></a>
-## Exporting the Report
---------------------
-Export the report by clicking '**Export**' button. Every visible table will be saved. If there are multiple tables, they will be added as a separate excel sheet.
+## Exporting
+---
+To download the report:
 
-![Export](https://res.cloudinary.com/dtrlg0rzc/image/upload/c_pad,b_auto:predominant,fl_preserve_transparency/v1709574114/Maxima/Reports/Cash%20Position/Screenshot_2024-03-05_at_1.41.18_AM_r1x1ar.jpg?_s=public-apps)
+1. Click the **Export** button on the top-right of the report page.
+2. Choose between available formats (e.g., PDF, Excel).
+3. The exported file will reflect the current filters and view mode.
+
+![Export Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1747904981/Maxima/Reports/Cash%20Position/Version%201.1/sgooji6usuhqcpxvqnbq.png)
 
 <a name="usage"></a>
 ## Utilizing the Report
@@ -85,7 +97,8 @@ Customize the report by selecting the desired time frame -- day, week, month, qu
 
 <a name="notes"></a>
 ## Notes
------
+---
+- All data originates from **Bank Transactions** recorded in Maxima.
+- Make sure that transactions are up to date and properly reconciled for the most accurate output.
+- Reports are **view-only**—to edit balances or transactions, return to the **Banking** module.
 
--   The report may include a 'Pending Bank Update' notation for transactions that have not been cleared or updated by the bank.
--   Regular review of this report is advised to maintain accurate financial oversight and proactive cash management.

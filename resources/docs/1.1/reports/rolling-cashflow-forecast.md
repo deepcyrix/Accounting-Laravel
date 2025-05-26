@@ -1,101 +1,138 @@
 # Rolling Cash Flow Forecast Report
 
-- [Overview](#sec-1)
-- [Accessing the Report](#sec-2)
-- [Report Views](#compo)
+- [Overview](#overview)
+- [Accessing the Report](#accessing_the_report)
+- [Consolidated Tab](#consolidated_tab)
+- [All Projects Tab](#all_projects_tab)
+- [Per Project Tab](#per_project_tab)
 - [Exporting](#export)
 - [Utilizing the Report](#usage)
 - [Notes](#notes)
 
-
-<a name="sec-1"></a>
+<a name="overview"></a>
 ## Overview
---------
+---
+Maxima’s **Rolling Cash Flow Forecast Report** offers a dynamic, forward-looking view of your organization’s liquidity. Unlike static reports, this rolling forecast is continuously updated with actual and expected cash flow data — including **bank balances**, **receivables**, **payables**, and **budget allocations** — helping you assess future cash surplus or deficit with confidence.
 
-Maxima's Rolling Cash Flow Forecast report offers a dynamic method to predict future financial positions. This rolling forecast is updated regularly to reflect actual cash flow, expected receivables, and anticipated disbursements, providing an ongoing view of your financial status.
-
-<a name="sec-2"></a>
+<a name="accessing_the_report"></a>
 ## Accessing the Report
---------------------
+---
+1. Go to the **Reports** section from the main navigation.
+2. Select **Rolling Cash Flow Forecast Report** from the list.
 
-1.  Go to the 'Reports' section in the Maxima interface.
-2.  Choose 'Rolling Cash Flow Forecast Report' from the selection.
+<a name="consolidated_tab"></a>
+## Consolidated Tab
+---
+The report is divided into three main sections:
 
-<a name="compo"></a>
-## Components of the Report
-------------------------
-
-### 1\. Cash Position Report
-
-This section mirrors the Cash Position Report, summarizing the current balances across all bank accounts.
+### 1. Cash Position Report
+This component mirrors the **Cash Position Report**, summarizing the current cash on hand across all active **bank accounts**.
 
 #### Usage:
+- Monitor **daily rolling balances** to evaluate current cash position.
+- Use the **Total row** at the bottom for a consolidated overview.
 
--   Monitor the daily rolling balances to understand the immediate cash position.
--   Track the total figures at the bottom for a quick snapshot of cash on hand.
+### Conditions:
+- Only **Reconciled** bank transactions are included in the cash position totals.
 
-### 2\. Rolling Cash Flow Forecast Surplus/(Deficit)
+- **Unreconciled** or pending transactions are excluded to ensure the accuracy of the reported cash on hand.
 
-#### Cash Position/Running Balance
+### 2. Rolling Cash Flow Forecast Surplus/(Deficit)
+This table forecasts future cash status, factoring in expected inflows and outflows.
 
-Shows the running balance based on the current cash position, expected additions to cash, and anticipated subtractions.
+#### Breakdown:
+- **Cash Position / Running Balance**: 
+  Displays the forecasted balance over time, beginning with today's available cash.
 
-#### Expected Additions to Cash
+- **Anticipated Additions to Cash**:
+  - **Schedule 1**: Projected Invoice Collections  
+  - **Schedule 2**: Other Inflows  
 
-Lists anticipated inflows, including invoice collections (Schedule 1) and other inflows (Schedule 2).
+- **Anticipated Disbursements**:
+  - **Schedule 3**: Forecasted Disbursements  
+  - **Schedule 4**: Budget Allocations  
 
-#### Expected Disbursements
+- **VAT Collection Reserves**:
+  Reflects VAT amounts held back from working capital.
 
-Details expected outflows, such as disbursements (Schedule 3) and budget allocations (Schedule 4).
+- **Funds Available for Working Capital**:
+  Final forecasted cash after all inflows/outflows and VAT considerations.
 
-#### VAT Collection Reserves
+### 3. Schedules
+These supporting schedules provide detailed breakdowns:
 
-Accounts for any VAT that may affect the available working capital.
+#### Schedule 1: Projected Invoice Collections
+Shows anticipated cash inflows from customer payments, categorized by due dates.
 
-#### Funds Available for Working Capital
+#### Schedule 2: Other Inflows
+Captures other projected incoming funds such as grants, deposits, or loan proceeds.
 
-Reflects the net cash available for operational needs after accounting for all expected inflows and outflows.
+#### Schedule 3: Forecasted Disbursements
+Lists expected payments such as vendor bills, salaries, or rent, aiding in cash outflow planning.
 
-### 3\. Schedules
+#### Schedule 4: Budget Allocations
+Displays forecasted budget releases, useful for matching planned expenses with cash availability.
 
-#### Schedule 1: Expected Invoice Collections
+![Full Output Report](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1747911046/Maxima/Reports/Rolling%20Cash/Version%201.1/sij2zmxcril0hoclrrmm.png)
 
-Tracks when customer payments are due to come in, improving accuracy in cash flow forecasting.
+<a name="all_projects_tab"></a>
+## All Projects Tab
+---
 
-#### Schedule 2: Expected Other Inflows
+![All Projects Output Report](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1748246615/Maxima/Reports/Rolling%20Cash/Version%201.1/nlvjhc6tuanpesaijjcr.png)
 
-Outlines any additional expected cash inflows, further refining the cash flow forecast.
+This tab provides a **consolidated overview** of the rolling cash flow forecast across all projects. It includes:
 
-#### Schedule 3: Anticipated Disbursements
+- **Aggregated Cash Position and Forecast**: A unified forecast of all project-related inflows and outflows.
+- **Schedules Summary**: Combines projected collections, disbursements, and budget allocations in total.
+- **Running Balance**: Reflects the forecasted net cash position over time.
 
-Details upcoming payments, helping you plan for significant outflows to avoid cash shortages.
+Ideal for organization-wide liquidity planning, this view helps assess overall cash availability and financial health.
 
-#### Schedule 4: Anticipated Budget Allocations
+<a name="per_project_tab"></a>
+## Per Project Tab
+---
 
-Projects future allocations against the budget, ensuring that planned spending aligns with financial targets.
+![Per Project Tab](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1748246865/Maxima/Reports/Rolling%20Cash/Version%201.1/p3dfk0c1fga5w6gtm1ny.png)
+
+This tab breaks down the rolling cash flow forecast **by individual project**, offering more detailed insights:
+
+- **Project-Specific Forecasts**: Each project displays its own expected inflows, disbursements, and running balances.
+- Enables better **cash management** and **budget tracking** at the project level.
+- Useful for comparing project financial performance and identifying funding gaps or surpluses.
+
+This view supports more accurate planning and financial accountability across multiple initiatives.
+
+<!-- This is similar to Consolidated Report but focus more on per project Cashflow forecast -->
 
 <a name="export"></a>
 ## Exporting the Report
---------------------
-Export the report by clicking '**Export**' button. Every visible table will be saved. If there are multiple tables, they will be added as a separate excel sheet.
+---
+To download the report:
+
+1. Click the **Export** button on the top-right of the report page.
+2. Choose between available formats (e.g., PDF, Excel).
+3. The exported file will reflect the current filters and view mode.
+
+![Export Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1747904981/Maxima/Reports/Cash%20Position/Version%201.1/sgooji6usuhqcpxvqnbq.png)
+
+> ✅ **Tip:** Only visible/loaded data is included in the export. Make sure to **Generate** or filter as needed before exporting.
 
 <a name="usage"></a>
 ## Utilizing the Report
---------------------
+---
+- **Cash Management**: Monitor cash availability in the short- and mid-term.
+- **Decision Making**: Plan purchases, investments, or credit needs with foresight.
+- **Risk Mitigation**: Spot potential deficits early and strategize solutions.
+- **Strategic Planning**: Use cash insights to support budget planning and resource allocation.
 
--   **Cash Management:** Use the report for daily cash management and longer-term liquidity planning.
--   **Decision Making:** Base financial decisions on the forecasted cash flow positions.
--   **Risk Mitigation:** Identify potential shortfalls in advance and take corrective action.
--   **Strategic Planning:** Support strategic planning with insights into future cash availability.
-
-### Customization
-
-Select different periods (daily, weekly, etc.) to view the forecast according to your needs. Use the 'Generate' function to refresh the forecast with the latest data.
+### Customization Options:
+- Switch between **daily**, **weekly**, or **custom periods**.
+- Click **Generate** to refresh the report with the latest transaction data.
 
 <a name="notes"></a>
 ## Notes
------
-
--   Regularly update the forecast to reflect changes in the cash flow pattern.
--   Use the 'Print View' for a hard copy or to create a PDF for distribution or future reference.
-
+---
+- Keep forecasts updated by entering actual transactions and reviewing expected items regularly.
+- Use the **Print View** for creating hard copies or PDF exports.
+- Report accuracy depends on the **completeness of invoice, disbursement, and budget data**.
