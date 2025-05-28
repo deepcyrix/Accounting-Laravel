@@ -465,6 +465,7 @@ class AgingReportController extends Controller
         return compact(
             'organization',
             'breadcrumbs',
+            'reportDate',
             'customers',
             'gross_amount',
             'unpaid_amount',
@@ -675,18 +676,42 @@ class AgingReportController extends Controller
                 $documentView = "reports.aging-report.detailed.document-table";
                 $reportTitle = "Account Receivables Aging Report (Detailed)";
                 $filename = "{$data['organization']->name} Account Receivables Aging Report (Detailed)";
+                $date = date('M d Y', strtotime($data['reportDate']));
+                $view_option = ucfirst(request()->select_invoices) ?? 'All';
+                request()->merge([
+                    'extra_details' => [
+                        "date" => "As of {$date}",
+                        // "period" => "({$period})",
+                        "invoice view" => "View Invoice: {$view_option}",
+                    ]
+                ]);
                 break;
             case 'perCustomer':
                 $data = $this->preparePerCustomerData(request(), false);
                 $documentView = "reports.aging-report.per-customer.document-table";
                 $reportTitle = "Account Receivables Aging Report (Per Customer)";
                 $filename = "{$data['organization']->name} Account Receivables Aging Report (Per Customer)";
+                $date = date('M d Y', strtotime($data['reportDate']));
+                request()->merge([
+                    'extra_details' => [
+                        "date" => "As of {$date}"
+                    ]
+                ]);
                 break;
             default:
                 $data = $this->prepareDetailedReportData(request(), false);
                 $documentView = "reports.aging-report.detailed.document-table";
                 $reportTitle = "Account Receivables Aging Report (Detailed)";
                 $filename = "{$data['organization']->name} Account Receivables Aging Report (Detailed)";
+                $date = date('M d Y', strtotime($data['reportDate']));
+                $view_option = ucfirst(request()->select_invoices) ?? 'All';
+                request()->merge([
+                    'extra_details' => [
+                        "date" => "As of {$date}",
+                        // "period" => "({$period})",
+                        "invoice view" => "View Invoice: {$view_option}",
+                    ]
+                ]);
                 break;
         }
 

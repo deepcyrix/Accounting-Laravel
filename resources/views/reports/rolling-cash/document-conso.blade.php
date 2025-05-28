@@ -140,7 +140,8 @@
             <tr class="single-rule-bottom">
             </tr>
             <tr class="sublabel">
-              <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Anticipated Addition to Cash</i></span></th>
+              <th colspan="1"><span class="fw-normal text-muted small pb-0"><i>Anticipated Addition to Cash</i></span></th>
+              <th colspan="11"></th>
             </tr>
             <tr>
               <th class="text-primary">Projected Invoice Collections (Schedule 1)</th>
@@ -161,7 +162,8 @@
               @endforeach
             </tr>
             <tr class="sublabel">
-              <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Anticipated Subtractions from Cash</i></span></th>
+              <th colspan="1"><span class="fw-normal text-muted small pb-0"><i>Anticipated Subtractions from Cash</i></span></th>
+              <th colspan="11"></th>
             </tr>
             <tr>
               <th class="text-primary">Forecasted Disbursements (Schedule 3)</th>
@@ -229,8 +231,8 @@
 
 <div section="scheds">
   <div class="page-break">
-    <!-- Schedule 1: Expected Invoice Collections -->
-    <h3 class="fw-normal" id="sched-1">Schedule 1: Expected Invoice Collections</h3>
+    <!-- Schedule 1: Projected Invoice Collections -->
+    <h3 class="fw-normal" id="sched-1">Schedule 1: Projected Invoice Collections</h3>
     @livewire('reports.rolling-cash-flow.schedule-invoice-collections', [
       'date' => request()->report_date,
       'endRangeFromNow' => end($rangeFromNow),
@@ -239,8 +241,8 @@
   </div>
 
   <div class="page-break">
-    <!-- Schedule 2: Expected Other Inflows -->
-    <h3 class="fw-normal" id="sched-2">Schedule 2: Expected Other Inflows</h3>
+    <!-- Schedule 2: Other Inflows -->
+    <h3 class="fw-normal" id="sched-2">Schedule 2: Other Inflows</h3>
     @livewire('reports.rolling-cash-flow.schedule-other-inflows', [
       'date' => request()->report_date,
       'endRangeFromNow' => end($rangeFromNow),
@@ -249,8 +251,8 @@
   </div>
 
   <div class="page-break">
-    <!-- Schedule 3: Anticipated Disbursements -->
-    <h3 class="fw-normal" id="sched-3">Schedule 3: Anticipated Disbursements</h3>
+    <!-- Schedule 3: Forecasted Disbursements -->
+    <h3 class="fw-normal" id="sched-3">Schedule 3: Forecasted Disbursements</h3>
     @livewire('reports.rolling-cash-flow.schedule-payment-request', [
       'date' => request()->report_date,
       'endRangeFromNow' => end($rangeFromNow),
@@ -258,8 +260,8 @@
     ])
   </div>
 
-  <!-- Schedule 4: Anticipated Budget Allocations -->
-  <h3 class="fw-normal" id="sched-4">Schedule 4: Anticipated Budget Allocations</h3>
+  <!-- Schedule 4: Budget Allocations -->
+  <h3 class="fw-normal" id="sched-4">Schedule 4: Budget Allocations</h3>
   @livewire('reports.rolling-cash-flow.schedule-budget-allocations', [
     'date' => request()->report_date,
     'endRangeFromNow' => end($rangeFromNow),

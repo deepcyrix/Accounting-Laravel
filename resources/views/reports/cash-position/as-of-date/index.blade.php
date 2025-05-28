@@ -53,7 +53,7 @@
             ];
             @endphp
             <th class="dtheader vheader-label text-center">Bank Accounts</th>
-            <th class="dtheader vheader-label text-center">{{ date('M d Y', strtotime(request()->reportDate)) }}</th>
+            <th class="dtheader vheader-label text-center">{{ date('M d Y', strtotime($reportDate)) }}</th>
           </tr>
         </thead>
         <tbody>

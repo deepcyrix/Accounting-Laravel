@@ -692,18 +692,48 @@ class PaymentListingReportController extends Controller
 
     public function preparePdf($category = 'consolidated')
     {
+        $start_date = date('M d Y', strtotime(request()->start_date ?? '-6 days'));
+        $end_date = date('M d Y', strtotime(request()->end_date ?? 'now'));
+
         switch ($category) {
             case 'consolidated':
                 $data = $this->prepareConsolidatedData(request(), false);
                 $documentView = "reports.payment-listing.consolidated.document-table";
                 $reportTitle = "Payment Listing Report (Consolidated)";
                 $filename = "{$data['organization']->name} Payment Listing Report (Consolidated)";
+                $period = ucfirst($data['period']);
+                request()->merge([
+                    'extra_details' => [
+                        "date_range" => "$start_date - $end_date",
+                        "period" => "({$period})",
+                    ]
+                ]);
                 break;
             case 'detailed':
                 $data = $this->prepareDetailedVendordata(request(), false);
                 $documentView = "reports.payment-listing.detailed.document-table";
                 $reportTitle = "Payment Listing Report (Detailed)";
                 $filename = "{$data['organization']->name} Payment Listing Report (Detailed)";
+                $period = ucfirst($data['period']);
+                $voucherLabels = [
+                    'cashVouchers' => 'Cash Voucher',
+                    'checkVouchers' => 'Check Voucher',
+                    'pettyCashVouchers' => 'Petty Cash Voucher',
+                    'telexVouchers' => 'Telex Voucher',
+                    'disbursementVouchers' => 'Disbursement Voucher',
+                ];
+                $voucher_options = request()->select_vouchers ?? [];
+
+                $formatted = collect($voucher_options)->map(function ($option) use ($voucherLabels) {
+                    return $voucherLabels[$option] ?? $option;
+                })->first() ?? 'All';
+                request()->merge([
+                    'extra_details' => [
+                        "date_range" => "$start_date - $end_date",
+                        "period" => "({$period})",
+                        "voucher option" => "View Voucher: {$formatted}"
+                    ]
+                ]);
                 break;
             case 'perVendor':
                 $data = $this->preparePerVendorData(request(), false);
@@ -714,12 +744,39 @@ class PaymentListingReportController extends Controller
                 $documentView = "reports.payment-listing.per-vendor.document-table";
                 $reportTitle = "{$data['requestVendor']->entry} Payment Listing Report";
                 $filename = "{$data['requestVendor']->entry} Payment Listing Report";
+                $period = ucfirst($data['period']);
+                $voucherLabels = [
+                    'cashVouchers' => 'Cash Voucher',
+                    'checkVouchers' => 'Check Voucher',
+                    'pettyCashVouchers' => 'Petty Cash Voucher',
+                    'telexVouchers' => 'Telex Voucher',
+                    'disbursementVouchers' => 'Disbursement Voucher',
+                ];
+                $voucher_options = request()->select_vouchers ?? [];
+
+                $formatted = collect($voucher_options)->map(function ($option) use ($voucherLabels) {
+                    return $voucherLabels[$option] ?? $option;
+                })->first() ?? 'All';
+                request()->merge([
+                    'extra_details' => [
+                        "date_range" => "$start_date - $end_date",
+                        "period" => "({$period})",
+                        "voucher option" => "View Voucher: {$formatted}"
+                    ]
+                ]);
                 break;
             default:
                 $data = $this->prepareConsolidatedData(request(), false);
                 $documentView = "reports.payment-listing.consolidated.document-table";
                 $reportTitle = "Payment Listing Report (Consolidated)";
                 $filename = "{$data['organization']->name} Payment Listing Report (Consolidated)";
+                $period = ucfirst($data['period']);
+                request()->merge([
+                    'extra_details' => [
+                        "date_range" => "$start_date - $end_date",
+                        "period" => "({$period})",
+                    ]
+                ]);
                 break;
         }
 

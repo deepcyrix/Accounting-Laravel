@@ -456,8 +456,9 @@ class CashPositionController extends Controller
 
     public function preparePdf($type = 'summary')
     {
-        $start_date = date('M d Y',strtotime(request()->start_date));
-        $end_date = date('M d Y',strtotime(request()->end_date));
+
+        $start_date = date('M d Y', strtotime(request()->start_date ?? '-6 days'));
+        $end_date = date('M d Y', strtotime(request()->end_date ?? 'now'));
 
         switch ($type) {
             case 'summary':
@@ -465,6 +466,13 @@ class CashPositionController extends Controller
                 $documentView = "reports.cash-position.summary.document-index";
                 $filename = "{$data['organization']->name} Cash Position Summary";
                 $reportTitle = "Cash Position (Summary)";
+                $period = ucfirst($data['period']);
+                request()->merge([
+                    'extra_details' => [
+                        "date_range" => "$start_date - $end_date",
+                        "period" => "({$period})",
+                    ]
+                ]);
                 break;
             case 'as-of-date':
                 $data = $this->prepareAsOfDateData(request());
@@ -492,12 +500,16 @@ class CashPositionController extends Controller
                 $documentView = "reports.cash-position.summary.document-index";
                 $filename = "{$data['organization']->name} Cash Position Summary";
                 $reportTitle = "Cash Position (Summary)";
+                $period = ucfirst($data['period']);
+                request()->merge([
+                    'extra_details' => [
+                        "date_range" => "$start_date - $end_date",
+                        "period" => "({$period})",
+                    ]
+                ]);
                 break;
         }
         
-        request()->merge([
-            'reportDate' => "$start_date - $end_date"
-        ]);
         $html = view('reports._partials.report-layout', $data + [
             'documentView' => $documentView,
             'reportTitle' => $reportTitle,

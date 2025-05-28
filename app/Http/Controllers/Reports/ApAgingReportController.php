@@ -404,18 +404,36 @@ class ApAgingReportController extends Controller
                 $documentView = "reports.ap-aging-report.detailed.document-table";
                 $reportTitle = "Accounts Payables Aging Report (Detailed)";
                 $filename = "{$data['organization']->name} Accounts Payable Aging Report (Detailed)";
+                $date = date('M d Y', strtotime($data['reportDate']));
+                request()->merge([
+                    'extra_details' => [
+                        "date" => "As of {$date}",
+                    ]
+                ]);
                 break;
             case 'perVendor':
                 $data = $this->preparePerVendorData(request(), false);
                 $documentView = "reports.ap-aging-report.per-vendor.document-table";
                 $reportTitle = "Accounts Payables Aging Report (Per Vendor)";
                 $filename = "{$data['organization']->name} Accounts Payable Aging Report (Per Vendor)";
+                $date = date('M d Y', strtotime($data['reportDate']));
+                request()->merge([
+                    'extra_details' => [
+                        "date" => "As of {$date}",
+                    ]
+                ]);
                 break;
             default:
                 $data = $this->prepareDetailedReportData(request(), false);
                 $documentView = "reports.ap-aging-report.detailed.document-table";
                 $reportTitle = "Accounts Payables Aging Report (Detailed)";
                 $filename = "{$data['organization']->name} Accounts Payable Aging Report (Detailed)";
+                $date = date('M d Y', strtotime($data['reportDate']));
+                request()->merge([
+                    'extra_details' => [
+                        "date" => "As of {$date}",
+                    ]
+                ]);
                 break;
         }
 

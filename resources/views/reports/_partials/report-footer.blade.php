@@ -29,7 +29,7 @@
 
 <div class="footer" id="footer">
   <div class="left">
-      <span class="companyName-footer">{{ $organization->name }}</span> | Powered by {{ env('APP_NAME') }}
+    <span class="companyName-footer">{{ $organization->name }}</span> | Prepared by DeepOffice Inc.
   </div>
   <div class="right">
       Page <span class="pageNumber"></span> 

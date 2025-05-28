@@ -57,40 +57,38 @@
     text-align: right;
   }
   .page-break {
-      page-break-after: always;
+      page-break-after: auto;
       /* page-break-before: always; */
   }
 </style>
-
+@include('reports.aging-report.ar-layout')
 @php
   $endingTotal = 0;
 @endphp
   <div class="page-break">
+    <div class="card mb-3 bg-white">
     <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
       <thead>
         <tr>
           <th class="dtheader">Bank Account</th>
-          <th class="dtheader">Status</th>
-          <th class="dtheader">Balance</th>
+          <th class="dtheader" style="text-align: right">Balance</th>
         </tr>
       </thead>
       <tbody>
         @foreach ($bankAccounts as $bankAccount)
           @php
-            $status = $dayBalances[$bankAccount->id]['status'];
             $balance = $dayBalances[$bankAccount->id]['balance'];
           @endphp
           @if ($balance > 0)
             <tr>
-              <td style="text-align: center">
-                {{ $bankAccount->bank_filter }}
-                @if($status === 'unreconciled')
+              <td style="text-align: center" class="text-primary">
+                <h3>{{ $bankAccount->bank_filter }}</h3>
+                {{-- @if($status === 'unreconciled')
                   <span class="text-yellow">*</span>
-                @endif
+                @endif --}}
               </td>
-              <td style="text-align: center">{{ ucfirst($status) }}</td>
-              <td style="text-align: center" class="{{ $status === 'reconciled' ? '' : ($status === 'beginning' ? 'text-primary' : 'text-yellow') }}">
-                {{ format2Dec($balance) }}
+              <td style="text-align: right;">
+                <h3>{{ numReport($balance) }}</h3>
               </td>
             </tr>
           @endif
@@ -98,17 +96,15 @@
       </tbody>
       <tfoot>
         <tr>
-          <td colspan="2" style="text-align: right">Ending Balance</td>
-          @php
-            $status = $totalBalances['status'];
-          @endphp
-          <td style="text-align: center" class="{{ ($status === 'reconciled' || $status === 'beginning') ? '' : 'text-yellow'}}">
-            <h2>{{ format2Dec($totalBalances['total']) }}</h2>
+          <td colspan="1" style="text-align: right">Total Balance</td>
+          <td style="text-align: right">
+            <h2>{{ numReport($totalBalances['total']) }}</h2>
           </td>
         </tr>
       </tfoot>
     </table>
-    <div class="cash-pos-legend text-end my-2"><span class="text-primary">*Beginning Balance</span></div>
-    <div class="cash-pos-legend text-end my-2"><span class="text-yellow">*Pending Bank Recon</span></div>
+    </div>
+    {{-- <div class="cash-pos-legend text-end my-2"><span class="text-primary">*Beginning Balance</span></div>
+    <div class="cash-pos-legend text-end my-2"><span class="text-yellow">*Pending Bank Recon</span></div> --}}
   </div>
 

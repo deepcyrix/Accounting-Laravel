@@ -622,18 +622,37 @@ class CollectionSummaryReport extends Controller
 
     public function preparePdf($category = 'consolidated')
     {
+        $start_date = date('M d Y', strtotime(request()->start_date ?? '-6 days'));
+        $end_date = date('M d Y', strtotime(request()->end_date ?? 'now'));
+
         switch ($category) {
             case 'consolidated':
                 $data = $this->prepareConsolidatedData(request(), false);
                 $documentView = "reports.collection-summary.consolidated.document-table";
                 $reportTitle = "Collection Summary Report (Consolidated)";
                 $filename = "{$data['organization']->name} Collection Summary Report (Consolidated)";
+                $period = ucfirst($data['period']);
+                request()->merge([
+                    'extra_details' => [
+                        "date_range" => "$start_date - $end_date",
+                        "period" => "({$period})",
+                    ]
+                ]);
                 break;
             case 'detailed':
                 $data = $this->prepareDetailedCustomerData(request(), false);
                 $documentView = "reports.collection-summary.detailed.document-table";
                 $reportTitle = "Collection Summary Report (Detailed)";
                 $filename = "{$data['organization']->name} Collection Summary Report (Detailed)";
+                $period = ucfirst($data['period']);
+                $view_option = !empty(request()->select_invoices) ? ucfirst(request()->select_invoices) : 'All';
+                request()->merge([
+                    'extra_details' => [
+                        "date_range" => "$start_date - $end_date",
+                        "period" => "({$period})",
+                        "invoice view" => "View Invoice: {$view_option}",
+                    ]
+                ]);
                 break;
             case 'per-customer':
                 $data = $this->preparePerCustomerData(request(), false);
@@ -644,12 +663,26 @@ class CollectionSummaryReport extends Controller
                 $documentView = "reports.collection-summary.per-customer.document-table";
                 $reportTitle = "{$data['requestCustomer']->entry} Collection Summary Report";
                 $filename = "{$data['requestCustomer']->entry} Collection Summary Report";
+                $period = ucfirst($data['period']);
+                request()->merge([
+                    'extra_details' => [
+                        "date_range" => "$start_date - $end_date",
+                        "period" => "({$period})",
+                    ]
+                ]);
                 break;
             default:
                 $data = $this->prepareConsolidatedData(request(), false);
                 $documentView = "reports.collection-summary.consolidated.document-table";
                 $reportTitle = "Collection Summary Report (Consolidated)";
                 $filename = "{$data['organization']->name} Collection Summary Report (Consolidated)";
+                $period = ucfirst($data['period']);
+                request()->merge([
+                    'extra_details' => [
+                        "date_range" => "$start_date - $end_date",
+                        "period" => "({$period})",
+                    ]
+                ]);
                 break;
         }
 

@@ -202,6 +202,14 @@ class ArcReportController extends Controller
         $filename = "{$data['organization']->name} ARC Report";
 
         $reportTitle = "ARC Report";
+        $date = date('M d Y', strtotime($data['reportDate']));
+        $project_status = request()->project_status ?? 'All Status';
+        request()->merge([
+            'extra_details' => [
+                "date" => "As of {$date}",
+                "status" => "Project Status: {$project_status}"
+            ]
+        ]);
 
         $html = view('reports._partials.report-layout', $data + [
             'documentView' => $documentView,

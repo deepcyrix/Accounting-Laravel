@@ -189,6 +189,7 @@ class RollingCashController extends Controller
             'breadcrumbs',
             'type',
             'period',
+            'reportDate',
             'rangeBefore',
             'rangeFromNow',
             'title',
@@ -648,6 +649,7 @@ class RollingCashController extends Controller
             'breadcrumbs',
             'type',
             'period',
+            'reportDate',
             'rangeBefore',
             'rangeFromNow',
             'title',
@@ -738,6 +740,14 @@ class RollingCashController extends Controller
                 $filename = "{$data['organization']->name} Consolidated Rolling Cashflow Forecast";
                 $reportTitle = "Rolling Cashflow Forecast (Consolidated)";
                 $orientation = 'portrait';
+                $period = ucfirst($data['period']);
+                $date = date('M d Y', strtotime($data['reportDate']));
+                request()->merge([
+                    'extra_details' => [
+                        "date" => "As of {$date}",
+                        "period" => "({$period})",
+                    ]
+                ]);
                 break;
             case 'projects':
                 $data = $this->prepareProjectsData(request(), false);
@@ -746,6 +756,12 @@ class RollingCashController extends Controller
                 $orientation = 'landscape';
 
                 $reportTitle = "Rolling Cashflow Forecast (All Projects)";
+                $date = date('M d Y', strtotime($data['endDate']));
+                request()->merge([
+                    'extra_details' => [
+                        "date" => "As of {$date}"
+                    ]
+                ]);
                 break;
             case 'detailed':
                 $data = $this->prepareDetailedData(request(), false);
@@ -754,6 +770,14 @@ class RollingCashController extends Controller
                 $orientation = 'portrait';
 
                 $reportTitle = "Rolling Cashflow Forecast ({$data['project']->name})";
+                $period = ucfirst($data['period']);
+                $date = date('M d Y', strtotime($data['reportDate']));
+                request()->merge([
+                    'extra_details' => [
+                        "date" => "As of {$date}",
+                        "period" => "({$period})",
+                    ]
+                ]);
                 break;
             default:
                 $data = $this->prepareConsolidatedData(request());
@@ -761,6 +785,14 @@ class RollingCashController extends Controller
                 $filename = "{$data['organization']->name} Consolidated Rolling Cashflow Forecast";
                 $reportTitle = "Rolling Cashflow Forecast (Consolidated)";
                 $orientation = 'portrait';
+                $period = ucfirst($data['period']);
+                $date = date('M d Y', strtotime($data['reportDate']));
+                request()->merge([
+                    'extra_details' => [
+                        "date" => "As of {$date}",
+                        "period" => "({$period})",
+                    ]
+                ]);
                 break;
         }
 

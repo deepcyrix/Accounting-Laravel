@@ -157,10 +157,19 @@ class SalesSummaryReportController extends Controller
 
     protected function preparePdf($category = 'detailed')
     {
+        $start_date = date('M d Y', strtotime(request()->start_date ?? '-5 years'));
+        $end_date = date('M d Y', strtotime(request()->end_date ?? 'now'));
         $data = $this->prepareIndexData(request(), false);
         $documentView = "reports.sales-summary.document-table";
         $reportTitle = "Sales Summary Report (Detailed)";
         $filename = "{$data['organization']->name} Sales Summary Report";
+        $view_option = !empty(request()->select_invoices) ? ucfirst(request()->select_invoices) : 'All';
+        request()->merge([
+            'extra_details' => [
+                "date_range" => "$start_date - $end_date",
+                "invoice view" => "View Invoice: {$view_option}",
+            ]
+        ]);
 
         // Render the main content
         $html = view('reports._partials.report-layout', $data + [

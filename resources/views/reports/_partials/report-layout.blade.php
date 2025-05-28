@@ -160,7 +160,13 @@
       </div>
       <div class="report-info">
         <h3 class="report-title">{{ $reportTitle }}</h3>
-        <span class="report-date">{{ request()->reportDate ?? date('M d, Y') }}</span>
+        @if (request()->extra_details)
+          @foreach (request()->extra_details as $title => $description)
+            <span class="report-date">{{ $description }}</span>
+            <br>
+          @endforeach
+        @endif
+        {{-- <span class="report-date">{{ request()->reportDate ?? '' }}</span> --}}
       </div>
     </div>
     @include('reports._partials.report-footer')

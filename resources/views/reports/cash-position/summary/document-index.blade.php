@@ -61,7 +61,7 @@
       /* page-break-before: always; */
   }
 </style>
-
+@include('reports.aging-report.ar-layout')
 @php
   $endingTotal = 0;
 @endphp
@@ -80,6 +80,7 @@
         <span class="text-yellow">*</span>
       @endif
     </h2>
+    <div class="card">
     <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
       <thead>
         <tr>
@@ -115,39 +116,42 @@
         </tr>
       </tfoot>
     </table>
+    </div>
     <div class="cash-pos-legend text-end my-2"><span class="text-primary">*Beginning Balance</span></div>
     <div class="cash-pos-legend text-end my-2"><span class="text-yellow">*Pending Bank Recon</span></div>
   </div>
 @endforeach
 <div>
   <h2>Total Ending Balance Per Date Range</h2>
-  <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
-    <thead>
-      <tr>
-        <th>Date</th>
-        <th>Total Balance</th>
-      </tr>
-    </thead>
-    <tbody>
-      @foreach($endOfRanges as $date)
-        @php
-          $status = $totalBalances[$date]['status'];
-        @endphp
-        <tr class="{{ ($status === 'reconciled' || $status === 'beginning') ? '' : 'text-yellow'}}">
-          <td class="text-center">{{ date('M Y', strtotime($date)) }}</td>
-          <td style="text-align: center">
-            {{ format2Dec($totalBalances[$date]['total']) }}
-          </td>
+  <div class="card">
+    <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
+      <thead>
+        <tr>
+          <th class="dtheader">Date</th>
+          <th class="dtheader">Total Balance</th>
         </tr>
-      @endforeach
-    </tbody>
-    <tfoot>
-      <tr>
-        <td></td>
-        <td></td>
-      </tr>
-    </tfoot>
-  </table>
+      </thead>
+      <tbody>
+        @foreach($endOfRanges as $date)
+          @php
+            $status = $totalBalances[$date]['status'];
+          @endphp
+          <tr class="{{ ($status === 'reconciled' || $status === 'beginning') ? '' : 'text-yellow'}}">
+            <td class="text-center">{{ date('M Y', strtotime($date)) }}</td>
+            <td style="text-align: center">
+              {{ format2Dec($totalBalances[$date]['total']) }}
+            </td>
+          </tr>
+        @endforeach
+      </tbody>
+      <tfoot>
+        <tr>
+          <td></td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
   <div class="cash-pos-legend text-end my-2"><span class="text-yellow">*Pending Bank Recon</span></div>
 </div>
 
