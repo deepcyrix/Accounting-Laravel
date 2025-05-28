@@ -245,7 +245,7 @@
           @endif
         </div>
       </div>
-      <div class="form-group mb-3 row">
+      {{-- <div class="form-group mb-3 row">
         <label class="form-label col-3 col-form-label">VAT Input</label>
         <div class="col">
           <div class="input-group input-group-flat">
@@ -256,7 +256,6 @@
               class="maskedInput form-control editable-field" 
               placeholder="VAT Input"
               name="vat_input"
-              {{-- value="{{ $bank_transaction?->vat_input !== null ? format2Dec($bank_transaction?->vat_input) : '' }}"  --}}
               {{ $state == 'readonly' ? 'readonly' : '' }}
               wire:model.blur="vat_input"
               >
@@ -277,7 +276,6 @@
               placeholder="VAT Output" 
               name="vat_output"
               {{ $state == 'readonly' ? 'readonly' : '' }}
-              {{-- value="{{ $bank_transaction?->vat_output !== null ? format2Dec($bank_transaction?->vat_output) : '' }}" --}}
               wire:model.blur="vat_output"
             >
             <span class="input-group-text">
@@ -287,7 +285,7 @@
             </span>
           </div>
         </div>
-      </div>
+      </div> --}}
       <div class="form-group mb-3 row">
         <label class="form-label col-3 col-form-label">Conversion Rate</label>
         <div class="col">

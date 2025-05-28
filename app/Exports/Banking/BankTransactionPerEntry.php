@@ -68,7 +68,7 @@ class BankTransactionPerEntry implements FromView, ShouldAutoSize, WithColumnFor
         return [
             'E' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Withdrawal Column e.g 12,000.00
             'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Deposit Column e.g 12,000.00
-            'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Balance Column e.g 12,000.00
+            'G' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Balance Column e.g 12,000.00
         ];
     }
 }

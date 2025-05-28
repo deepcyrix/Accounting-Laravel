@@ -17,8 +17,8 @@
               <th class="show-default bg-white text-primary">Remarks</th>
               <th class="show-default bg-white text-primary">Data Source</th>
               <th class="show-default bg-white text-primary">Recon Status</th>
-              <th class="show-all text-end bg-white text-primary ">VAT Input</th>
-              <th class="show-all text-end bg-white text-primary ">VAT Output</th>
+              {{-- <th class="show-all text-end bg-white text-primary ">VAT Input</th>
+              <th class="show-all text-end bg-white text-primary ">VAT Output</th> --}}
               <th class="show-all text-end bg-white text-primary ">Conversion Rate</th>
               <th class="show-all bg-white text-primary bg-white text-primary ">Source Doc</th>
               <th class="show-all bg-white text-primary ">Added At</th>
@@ -70,7 +70,7 @@
                 </td>
                 {{-- Remarks --}}
                 <td class="show-default">
-                  {{ $item->remarks }}
+                  {!! nl2br($item->remarks) !!}
                 </td>
                 {{-- Data Source --}}
                 <td class="show-default">
@@ -100,14 +100,14 @@
                     </a>
                   @endif
                 </td>
-                {{-- VAT Input --}}
-                <td class="show-all text-end">
+                <!-- VAT Input -->
+                {{-- <td class="show-all text-end">
                   {{ $item->vat_input !== null ? format2Dec($item->vat_input) : '' }}
                 </td>
-                {{-- VAT Output --}}
+                <!-- VAT Output -->
                 <td class="show-all  text-end">
                   {{ $item->vat_output !== null ? format2Dec($item->vat_output) : '' }}
-                </td>
+                </td> --}}
                 {{-- Conversion Rate --}}
                 <td class="show-all  text-end">
                   {{-- USD 62.09 --}}

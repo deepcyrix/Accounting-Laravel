@@ -8,8 +8,8 @@
       <th>Withdrawal</th>
       <th>Deposit</th>
       <th>Balance</th>
-      <th>VAT Input</th>
-      <th>VAT Output</th>
+      {{-- <th>VAT Input</th>
+      <th>VAT Output</th> --}}
       <th>Reference</th>
       <th>Remarks</th>
       <th>Source Doc</th>
@@ -37,10 +37,10 @@
           <td bgcolor="#00FFFF">
             {{ $row->balance ?? null }}
           </td>
-          {{-- VAT Input --}}
-          <td>{{ $row->vat_input ?? null }}</td>
-          {{-- VAT Output --}}
-          <td>{{ $row->vat_output ?? null }}</td>
+          <!-- VAT Input -->
+          {{-- <td>{{ $row->vat_input ?? null }}</td>
+          <!-- VAT Output -->
+          <td>{{ $row->vat_output ?? null }}</td> --}}
           {{-- Reference --}}
           <td>{{ $row->reference ?? null }}</td>
           {{-- Remarks --}}

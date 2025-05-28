@@ -101,7 +101,7 @@
                 <label class="form-label">Remarks</label>
                 <textarea class="form-control" id="remarks-field" name="remarks" rows="2" placeholder="Remarks"></textarea>
               </div>
-              <div class="mb-3">
+              {{-- <div class="mb-3">
                 <label class="form-label">VAT Input</label>
                 <input x-mask:dynamic="$money($input)"
                         step="0.01"
@@ -122,7 +122,7 @@
                         name="vat_output"
                         maxlength="26"
                       >
-              </div>
+              </div> --}}
               <div class="mb-3">
                 <label class="form-label">Conversion Rate</label>
                 <input x-mask:dynamic="$money($input)"
