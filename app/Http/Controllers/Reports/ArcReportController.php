@@ -28,7 +28,7 @@ class ArcReportController extends Controller
         session()->forget('reportDate');
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         session()->put('reportDate', $reportDate);
-        $reportDate = Carbon::parse($reportDate);
+        $reportDate = Carbon::parse($reportDate)->endOfDay();
 
         $search = $request->get('search', '');
         $project_status = $request->get('project_status', '');
@@ -42,7 +42,7 @@ class ArcReportController extends Controller
                         $query->where('date', '<=', $reportDate->copy());
                     }],'collection_history_invoice.amount');
                     $query->withSum(['statusFlags as total_cwt'=> function ($query) use ($reportDate) {
-                        $query->where('created_at', '<=', $reportDate);
+                        $query->where('date', '<=', $reportDate);
                         $query->where('name', 'Tax certificate on-hand');
                     }],'invoices.ewt');
                     $query->groupBy('code');
@@ -67,7 +67,7 @@ class ArcReportController extends Controller
             ->withSum(['invoices as total_tcr'=> function ($query) use ($reportDate) {
                 $query->whereNotNull('tax_code_id')
                     ->whereDoesntHave('statusFlags', function ($statusQuery) use ($reportDate) {
-                        $statusQuery->where('created_at', '<=', $reportDate)
+                        $statusQuery->where('date', '<=', $reportDate)
                                     ->where('name', 'Tax certificate on-hand');
                     });
             }],'ewt')

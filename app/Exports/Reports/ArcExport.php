@@ -42,7 +42,7 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
                         $query->where('date', '<=', $reportDate);
                     }],'collection_history_invoice.amount');
                     $query->withSum(['statusFlags as total_cwt'=> function ($query) use ($reportDate) {
-                        $query->where('created_at', '<=', $reportDate);
+                        $query->where('date', '<=', $reportDate);
                         $query->where('name', 'Tax certificate on-hand');
                     }],'invoices.ewt');
                     $query->groupBy('code');
@@ -67,7 +67,7 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
             ->withSum(['invoices as total_tcr'=> function ($query) use ($reportDate) {
                 $query->whereNotNull('tax_code_id')
                     ->whereDoesntHave('statusFlags', function ($statusQuery) use ($reportDate) {
-                        $statusQuery->where('created_at', '<=', $reportDate)
+                        $statusQuery->where('date', '<=', $reportDate)
                                     ->where('name', 'Tax certificate on-hand');
                     });
             }],'ewt')

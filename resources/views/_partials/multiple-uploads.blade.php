@@ -48,7 +48,10 @@
                 <input type="hidden" name="modelCode" value="{{ encrypt($model->code) }}">
               </form>
               <div class="form-label mt-1 mb-0">CWT File</div>
-                <a href="{{ route(userside(). '.media-files.retrieve', $model->ewt_uuid) }}" target="_blank"><i class="ti ti-file-symlink me-1"></i>View uploaded CWT File</a>
+                <a href="{{ route(userside(). '.media-files.retrieve', $model->ewt_uuid) }}" target="_blank"
+                  data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-original-title="{{ date('M d Y',strtotime($model->currentStatus()->date)) }}">
+                  <i class="ti ti-file-symlink me-1"></i>View uploaded CWT File
+                </a>
                 <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replaceewt"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
                 </a>
                 <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" 

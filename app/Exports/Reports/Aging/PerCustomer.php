@@ -84,7 +84,7 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
                 $query->withValidStatus($reportDate);
                 $query->whereHas('statusFlags', function ($q) use ($reportDate) {
                     $q->where('name', 'Tax certificate on-hand')
-                        ->where('created_at', '<=', $reportDate);
+                        ->where('date', '<=', $reportDate);
                 });
             }], 'ewt')
             ->withSum(['invoices as currentx' => function ($query) use ($reportDate) {
@@ -128,7 +128,7 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
             }], 'collection_history_invoice.amount')
             ->withSum(['statusFlags as tax_on_hand' => function ($query) use ($reportDate) {
                 $query->where('name', 'Tax certificate on-hand')
-                    ->where('created_at', '<=', $reportDate);
+                    ->where('date', '<=', $reportDate);
             }], 'invoices.ewt')
             ->withSum(['debitNotes as total_decrease' => function($query) use($reportDate){
                 $query->where('amount_type', 'decrease');
@@ -275,7 +275,7 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
 
         // Tax on-hand condition
         $hasTaxCertificate = $invoice->statusFlags
-            ->where('created_at', '<=', $reportDate)
+            ->where('date', '<=', $reportDate)
             ->contains('name', 'Tax certificate on-hand');
 
         $taxOnHand = $hasTaxCertificate ? $invoice->ewt : 0;

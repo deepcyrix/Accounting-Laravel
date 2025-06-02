@@ -44,7 +44,7 @@ class AgingReportController extends Controller
         session()->forget('reportDate');
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         session()->put('reportDate', $reportDate);
-        $reportDate = Carbon::parse($reportDate);
+        $reportDate = Carbon::parse($reportDate)->endOfDay();
 
         $search = $request->get('search', '');
         session()->forget('category');
@@ -60,7 +60,7 @@ class AgingReportController extends Controller
                 'customer',
                 'histories',
                 'statusFlags' => function ($query) use ($reportDate) {
-                    $query->where('created_at', '<=', $reportDate);
+                    $query->where('date', '<=', $reportDate);
                 }
             ])
             ->withSum(['histories as paid_amount' => function ($query) use ($reportDate) {
@@ -68,7 +68,7 @@ class AgingReportController extends Controller
             }], 'collection_history_invoice.amount')
             ->withSum(['statusFlags as tax_on_hand' => function ($query) use ($reportDate) {
                 $query->where('name', 'Tax certificate on-hand')
-                    ->where('created_at', '<=', $reportDate);
+                    ->where('date', '<=', $reportDate);
             }], 'invoices.ewt')
             ->withSum(['debitNotes as total_decrease' => function($query) use($reportDate){
                 $query->where('amount_type', 'decrease');
@@ -107,7 +107,7 @@ class AgingReportController extends Controller
                             $q->selectRaw('MAX(id)')
                                 ->from('status_flags')
                                 ->whereColumn('flaggable_id', 'invoices.id')
-                                ->where('status_flags.created_at', '>=', $reportDate)
+                                ->where('status_flags.date', '>=', $reportDate)
                                 ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
                         });
                 });
@@ -146,7 +146,7 @@ class AgingReportController extends Controller
                     ->sum('pivot.amount');
 
                 $remainingAmount = $item->adjusted_total - $allocatedAmount;
-                $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
+                $taxOnHand = $item->statusFlags->where('date', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
     
             return $remainingAmount - $taxOnHand;
             })
@@ -161,7 +161,7 @@ class AgingReportController extends Controller
                     ->sum('pivot.amount');
     
                 $remainingAmount = $item->adjusted_total - $allocatedAmount;
-                $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
+                $taxOnHand = $item->statusFlags->where('date', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
         
                 return $remainingAmount - $taxOnHand;
             })
@@ -176,7 +176,7 @@ class AgingReportController extends Controller
                     ->sum('pivot.amount');
     
                 $remainingAmount = $item->adjusted_total - $allocatedAmount;
-                $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
+                $taxOnHand = $item->statusFlags->where('date', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
         
                 return $remainingAmount - $taxOnHand;
             })
@@ -191,7 +191,7 @@ class AgingReportController extends Controller
                     ->sum('pivot.amount');
     
                 $remainingAmount = $item->adjusted_total - $allocatedAmount;
-                $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
+                $taxOnHand = $item->statusFlags->where('date', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
         
                 return $remainingAmount - $taxOnHand;
             })
@@ -205,7 +205,7 @@ class AgingReportController extends Controller
                     ->sum('pivot.amount');
     
                 $remainingAmount = $item->adjusted_total - $allocatedAmount;
-                $taxOnHand = $item->statusFlags->where('created_at', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
+                $taxOnHand = $item->statusFlags->where('date', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
         
                 return $remainingAmount - $taxOnHand;
             })
@@ -307,7 +307,7 @@ class AgingReportController extends Controller
                 $query->withValidStatus($reportDate);
                 $query->whereHas('statusFlags', function ($q) use ($reportDate) {
                     $q->where('name', 'Tax certificate on-hand')
-                        ->where('created_at', '<=', $reportDate);
+                        ->where('date', '<=', $reportDate);
                 });
             }], 'ewt')
             ->withSum(['invoices as currentx' => function ($query) use ($reportDate) {
@@ -351,7 +351,7 @@ class AgingReportController extends Controller
             }], 'collection_history_invoice.amount')
             ->withSum(['statusFlags as tax_on_hand' => function ($query) use ($reportDate) {
                 $query->where('name', 'Tax certificate on-hand')
-                    ->where('created_at', '<=', $reportDate);
+                    ->where('date', '<=', $reportDate);
             }], 'invoices.ewt')
             ->withSum(['debitNotes as total_decrease' => function($query) use($reportDate){
                 $query->where('amount_type', 'decrease');

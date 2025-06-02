@@ -518,6 +518,7 @@ class BaseInvoiceController extends Controller
     {
         $request->validate([
             'entity_upload_file' => 'required|file|max:5120|mimes:pdf,jpg,jpeg,png',
+            'transaction_date' => 'required|date',
         ]);
         $this->uploadForm($cipher, 0, 'CWT 2307 Tax certificate file');
 
@@ -525,6 +526,7 @@ class BaseInvoiceController extends Controller
         if ($invoice) {
             $status = new StatusFlag([
                 'name' => 'Tax certificate on-hand',
+                'date' => request()->get('transaction_date'),
                 'remarks' => 'CWT 2307 Tax certificate file has been uploaded to invoice',
             ]);
             $invoice->statusFlags()->save($status);

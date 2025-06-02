@@ -18,6 +18,16 @@
           <span class="text-muted text-center">Please upload file less than 5MB. Supported File Format: PDF</span>
         </div>
       </div>
+      @if (isset($url) && isset($hasDate))
+        @if ($hasDate == true)
+          <div class="d-flex py-1 align-items-center mb-3">
+            <div class="flex-fill">
+              <div class="form-label required">Transaction Date</div>
+              <input type="date" name="transaction_date" id="" class="form-control" value="{{ date('Y-m-d') }}" required>
+            </div>
+          </div>
+        @endif
+      @endif
       <button id="form-submit-btn" class="btn btn-primary float-end" type="button">UPLOAD</button>
     </form>
   </div>

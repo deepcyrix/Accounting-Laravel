@@ -14,11 +14,13 @@ class StatusFlag extends Model
         'flaggable_id',
         'name',
         'remarks',
+        'date'
     ];
 
     protected $casts = [
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'date' => 'date',
     ];
 
     public function flaggable()
