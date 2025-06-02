@@ -15,12 +15,17 @@
               <th class="show-default text-end bg-white text-primary ">Deposit</th>
               <th class="show-default text-end bg-white text-primary ">Running Balance</th>
               <th class="show-all d-none text-end bg-white text-primary">Variance</th>
+              @if ($iso_code !== 'PHP')
+                <th class="show-all d-none text-end bg-white text-primary ">Conversion Rate</th>
+                <th class="show-all d-none text-end bg-white text-primary ">PHP Withdrawal</th>
+                <th class="show-all d-none text-end bg-white text-primary ">PHP Deposit</th>
+                <th class="show-all d-none text-end bg-white text-primary ">PHP Running Balance</th>
+              @endif
               <th class="show-default bg-white text-primary">Remarks</th>
-              <th class="show-default bg-white text-primary">Data Source</th>
+              {{-- <th class="show-default bg-white text-primary">Data Source</th> --}}
               <th class="show-default bg-white text-primary">Recon Status</th>
               {{-- <th class="show-all d-none text-end bg-white text-primary ">VAT Input</th>
               <th class="show-all d-none text-end bg-white text-primary ">VAT Output</th> --}}
-              <th class="show-all d-none text-end bg-white text-primary ">Conversion Rate</th>
               <th class="show-all d-none bg-white text-primary bg-white text-primary ">Source Doc</th>
               <th class="show-all d-none bg-white text-primary ">Added At</th>
               <th class="show-all d-none bg-white text-primary ">Added By</th>
@@ -84,13 +89,31 @@
                 <td class="show-all d-none text-end text-danger">
                   {{ format2Dec($variance) }}
                 </td>
+                @if ($iso_code !== 'PHP')
+                  {{-- Conversion Rate --}}
+                  <td class="show-all d-none  text-end">
+                    {{ $item?->conversion_rate }}
+                  </td>
+
+                  <!-- PHP Withdrawal -->
+                  <td class="show-all d-none  text-end">
+                    {{ format2Dec($item->withdrawal_converted_to_php) }}
+                  </td>
+                  <!-- PHP Deposit -->
+                  <td class="show-all d-none  text-end">
+                    {{ format2Dec($item->deposit_converted_to_php) }}
+                  </td>
+                  <!-- PHP Running Balance -->
+                  <td class="show-all d-none  text-end">
+                    {{ format2Dec($item->balance_converted_to_php) }}
+                  </td>
+                @endif
                 {{-- Remarks --}}
                 <td class="show-default">
                   {!! nl2br($item->remarks) !!}
                 </td>
                 {{-- Data Source --}}
-                <td class="show-default">
-                  {{-- Manual Input --}}
+                {{-- <td class="show-default">
                   @php
                     if ($item->data_source == 'manual') {
                       $data_source = 'Manual Input';
@@ -100,7 +123,7 @@
                     }
                   @endphp
                   {{ $data_source }}
-                </td>
+                </td> --}}
                 {{-- Recon Status --}}
                 <td class="show-default">
                   @if ($item->recon_status == 'unreconciled')
@@ -130,10 +153,6 @@
                 <td class="show-all d-none  text-end">
                   {{ $item->vat_output !== null ? format2Dec($item->vat_output) : '' }}
                 </td> --}}
-                {{-- Conversion Rate --}}
-                <td class="show-all d-none  text-end">
-                  {{-- USD 62.09 --}}
-                </td>
                 {{-- Source Doc --}}
                 <td class="show-all d-none ">
                   @if ($item->bankStatements->count() > 0)

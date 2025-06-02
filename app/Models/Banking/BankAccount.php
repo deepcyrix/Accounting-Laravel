@@ -38,6 +38,8 @@ class BankAccount extends Model
         'status',
         'opening_balance',
         'opening_date',
+        'conversion_rate',
+        'description',
     ];
 
     protected $searchableFields = ['*'];
@@ -60,6 +62,7 @@ class BankAccount extends Model
     protected $appends = [
         'bank_filter', 
         'previous_balance',
+        'opening_balance_converted_to_php',
     ];
 
     public function getAccountCodeAttribute()
@@ -70,6 +73,15 @@ class BankAccount extends Model
     public function getBankFilterAttribute()
     {
         return $this->bank?->alias.' *****'.substr(decrypt($this->account_number), -4).' '.$this->accountType?->name;
+    }
+
+    public function getOpeningBalanceConvertedToPhpAttribute()
+    {
+        $opening_balance = $this->opening_balance;
+        $exchange_rate = $this->conversion_rate;
+        // dump($opening_balance,$exchange_rate);
+        $computed = $opening_balance * $exchange_rate;
+        return $computed;
     }
 
     public function getPreviousBalanceAttribute($date = null) 
@@ -91,10 +103,19 @@ class BankAccount extends Model
 
         // Use balance from the found transaction, or fallback to the latest balance before that date
         if ($transaction) {
-            $running_balance = $transaction->balance;
+            if ($this->currency->iso_code == 'PHP') {
+                $running_balance = $transaction->balance;
+            } else {
+                $running_balance = $transaction->balance_converted_to_php;
+            }
         } elseif ($this->opening_date <= $date) {
             // Use the opening balance if no transactions exist for or before this date
-            $running_balance = $this->opening_balance;
+            if ($this->currency->iso_code == "PHP") {
+                $running_balance = $this->opening_balance;
+            } else {
+                $running_balance = $this->opening_balance_converted_to_php;
+            }
+            
         }
 
         return $running_balance;

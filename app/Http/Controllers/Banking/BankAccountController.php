@@ -103,6 +103,7 @@ class BankAccountController extends Controller
             'currency_code' => $currency?->iso_code,
             'opening_balance' => $request->balance,
             'opening_date' => $request->date ?? date('Y-m-d'),
+            'conversion_rate' => $request->conversion_rate,
             'creator_id' => auser()->id,
         ]);
 
@@ -134,6 +135,7 @@ class BankAccountController extends Controller
         $ba->currency_code = $currency?->iso_code;
         $ba->opening_balance = $request->balance;
         $ba->opening_date = $request->date;
+        $ba->conversion_rate = $request->conversion_rate;
         $ba->save();
 
         return redirect()->route(userside().'.bank-accounts.index')

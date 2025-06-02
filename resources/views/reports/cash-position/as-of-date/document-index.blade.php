@@ -104,7 +104,6 @@
       </tfoot>
     </table>
     </div>
-    {{-- <div class="cash-pos-legend text-end my-2"><span class="text-primary">*Beginning Balance</span></div>
-    <div class="cash-pos-legend text-end my-2"><span class="text-yellow">*Pending Bank Recon</span></div> --}}
+    <div class="cash-pos-legend text-end my-2"><span class="text-muted">Amounts in PHP</span></div>
   </div>
 

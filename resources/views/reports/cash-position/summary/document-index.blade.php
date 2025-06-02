@@ -64,6 +64,7 @@
 @include('reports.aging-report.ar-layout')
 @php
   $endingTotal = 0;
+  $convertedTotal = 0;
 @endphp
 @foreach ($bankAccounts as $bankAccount)
   <div class="page-break">
@@ -77,7 +78,7 @@
         $containsUnrecon = $statuses->contains(fn($status) => in_array($status, ['unreconciled']));
       @endphp
       @if($containsUnrecon)
-        <span class="text-yellow">*</span>
+        <span class="text-primary">*</span>
       @endif
     </h2>
     <div class="card">
@@ -85,7 +86,7 @@
       <thead>
         <tr>
           <th class="dtheader">Date</th>
-          <th class="dtheader">Status</th>
+          {{-- <th class="dtheader">Status</th> --}}
           <th class="dtheader">Balance</th>
         </tr>
       </thead>
@@ -95,30 +96,45 @@
             $status = $dayBalances[$date][$bankAccount->id]['status'];
             $balance = $dayBalances[$date][$bankAccount->id]['balance'];
             if ($balance > 0) {
+              if ($bankAccount->currency->iso_code !== "PHP") {
+                $convertedTotal = $dayBalances[$date][$bankAccount->id]['converted_balance'];
+              }
               $endingTotal = $balance;
             }
           @endphp
           @if ($balance > 0)
-            <tr class="{{ $status === 'reconciled' ? '' : ($status === 'beginning' ? 'text-primary' : 'text-yellow') }}">
+            <tr class="{{ ($status === 'reconciled' || $status === 'beginning') ? '' : 'text-primary' }}">
               <td class="text-center">{{ date('M d Y', strtotime($date)) }}</td>
-              <td style="text-align: center">{{ ucfirst($status) }}</td>
-              <td style="text-align: center">{{ format2Dec($balance) }}</td>
+              {{-- <td style="text-align: center">{{ ucfirst($status) }}</td> --}}
+              <td style="text-align: center">
+                {{ format2Dec($balance) }}
+                @if ($bankAccount->currency->iso_code !== 'PHP')
+                  <br>
+                  <span class="text-muted fs-5">
+                    <b>({{ $bankAccount->currency->iso_code }} {{ format2Dec($dayBalances[$date][$bankAccount->id]['converted_balance']) }})</b>
+                  </span>
+                @endif
+              </td>
             </tr>
           @endif
         @endforeach
       </tbody>
       <tfoot>
         <tr>
-          <td colspan="2" style="text-align: right">Ending Balance</td>
+          <td colspan="1" style="text-align: right">Ending Balance</td>
           <td style="text-align: center">
             <h2>{{ format2Dec($endingTotal) }}</h2>
+            @if ($bankAccount->currency->iso_code !== 'PHP')
+              <span class="text-muted fw-normal fs-5">
+                <b>({{ $bankAccount->currency->iso_code }} {{ format2Dec($convertedTotal) }})</b>
+              </span>
+            @endif
           </td>
         </tr>
       </tfoot>
     </table>
     </div>
-    <div class="cash-pos-legend text-end my-2"><span class="text-primary">*Beginning Balance</span></div>
-    <div class="cash-pos-legend text-end my-2"><span class="text-yellow">*Pending Bank Recon</span></div>
+    <div class="cash-pos-legend text-end my-2"><span class="text-primary">*Pending Bank Recon</span></div>
   </div>
 @endforeach
 <div>
@@ -136,8 +152,8 @@
           @php
             $status = $totalBalances[$date]['status'];
           @endphp
-          <tr class="{{ ($status === 'reconciled' || $status === 'beginning') ? '' : 'text-yellow'}}">
-            <td class="text-center">{{ date('M Y', strtotime($date)) }}</td>
+          <tr class="{{ ($status === 'reconciled' || $status === 'beginning') ? '' : 'text-primary'}}">
+            <td class="text-center">{{ date('M d Y', strtotime($date)) }}</td>
             <td style="text-align: center">
               {{ format2Dec($totalBalances[$date]['total']) }}
             </td>
@@ -152,6 +168,6 @@
       </tfoot>
     </table>
   </div>
-  <div class="cash-pos-legend text-end my-2"><span class="text-yellow">*Pending Bank Recon</span></div>
+  <div class="cash-pos-legend text-end my-2"><span class="text-primary">*Pending Bank Recon</span></div>
 </div>
 

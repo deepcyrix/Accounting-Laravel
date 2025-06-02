@@ -76,7 +76,7 @@
       <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
         <thead style="background-color: white">
           <tr class="text-end py-1">
-            <th class="dtheader"></th>
+            <th class="dtheader text-start"><span class="text-muted">*Amounts in PHP</span></th>
             @php sort($rangeFromNow) @endphp
             @foreach($rangeFromNow as $date)
               <th class="dtheader text-end">{{ aesDate($date, request()->period) }}</th>

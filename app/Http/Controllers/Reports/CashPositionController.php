@@ -82,14 +82,25 @@ class CashPositionController extends Controller
                     ->first();
 
                 if ($transaction) {
-                    $balance = $transaction->balance;
+                    if ($ba->currency->iso_code === "PHP") {
+                        $balance = $transaction->balance;
+                    }
+                    else {
+                        $balance = $transaction->balance_converted_to_php;
+                        $converted_balance = $transaction->balance;
+                    }
                     $status = $transaction->recon_status;
                     if ($status === 'unreconciled') {
                         $accountReconciled = false;
                     }
                     
                 } elseif ($opening_date->between(Carbon::parse($startDate), Carbon::parse($endDate))) {
-                    $balance = $ba->opening_balance;
+                    if ($ba->currency->iso_code === "PHP") {
+                        $balance = $ba->opening_balance;
+                    } else {
+                        $balance = $ba->opening_balance_converted_to_php;
+                        $converted_balance = $ba->opening_balance;
+                    }
                     $status = 'beginning';
                 } 
                 else {
@@ -104,14 +115,24 @@ class CashPositionController extends Controller
                         ->first();
                     
                     if ($previous_transaction) {
-                        $balance = $previous_transaction->balance;
+                        if ($ba->currency->iso_code === "PHP") {
+                            $balance = $previous_transaction->balance;
+                        }
+                        else {
+                            $balance = $previous_transaction->balance_converted_to_php;
+                            $converted_balance = $previous_transaction->balance;
+                        }
                         $status = $previous_transaction->recon_status;
                         if ($status === 'unreconciled') {
                             $accountReconciled = false;
                         }
                     } elseif($opening_date->lessThanOrEqualTo(Carbon::parse($previous_end_date))) {
-                        
-                        $balance = $ba->opening_balance;
+                        if ($ba->currency->iso_code === "PHP") {
+                            $balance = $ba->opening_balance;
+                        } else {
+                            $balance = $ba->opening_balance_converted_to_php;
+                            $converted_balance = $ba->opening_balance;
+                        }
                         $status = 'beginning';
                     }
                     else {
@@ -123,6 +144,7 @@ class CashPositionController extends Controller
                 // Store the balance in the format "start - end" as the key
                 $dayBalances["$endDate"][$ba->id] = [
                     'balance' => $balance,
+                    'converted_balance' => $converted_balance ?? 0,
                     'status' => $status,
                     'account_status' => $accountReconciled ? 'reconciled' : 'unreconciled'
                 ];
@@ -398,14 +420,26 @@ class CashPositionController extends Controller
                 ->orderByDesc('level')
                 ->first();
             if ($transaction) {
-                $balance = $transaction->balance;
+                if ($ba->currency->iso_code == "PHP") {
+                    $balance = $transaction->balance;
+                } else {
+                    $balance = $transaction->balance_converted_to_php;
+                    $converted_balance = $transaction->balance;
+                }
+                
                 $status = $transaction->recon_status;
                 if ($status === 'unreconciled') {
                     $accountReconciled = false;
                 }
                 
             } elseif ($opening_date->lessThanOrEqualTo(Carbon::parse($reportDate))) {
-                $balance = $ba->opening_balance;
+                if ($ba->currency->iso_code == "PHP") {
+                    $balance = $ba->opening_balance;
+                } else {
+                    $balance = $ba->opening_balance_converted_to_php;
+                    $converted_balance = $ba->opening_balance;
+                }
+                
                 $status = 'beginning';
             } 
             else {
@@ -415,6 +449,7 @@ class CashPositionController extends Controller
 
             $dayBalances[$ba->id] = [
                 'balance' => $balance,
+                'converted_balance' => $converted_balance ?? 0,
                 'status' => $status,
                 'account_status' => $accountReconciled ? 'reconciled' : 'unreconciled'
             ];

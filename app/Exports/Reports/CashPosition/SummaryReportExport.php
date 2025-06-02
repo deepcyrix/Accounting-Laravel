@@ -77,14 +77,23 @@ class SummaryReportExport implements FromView, ShouldAutoSize, WithColumnFormatt
                     ->first();
 
                 if ($transaction) {
-                    $balance = $transaction->balance;
+                    if ($ba->currency->iso_code === "PHP") {
+                        $balance = $transaction->balance;
+                    }
+                    else {
+                        $balance = $transaction->balance_converted_to_php;
+                    }
                     $status = $transaction->recon_status;
                     if ($status === 'unreconciled') {
                         $accountReconciled = false;
                     }
                     
                 } elseif ($opening_date->between(Carbon::parse($startDate), Carbon::parse($endDate))) {
-                    $balance = $ba->opening_balance;
+                    if ($ba->currency->iso_code === "PHP") {
+                        $balance = $ba->opening_balance;
+                    } else {
+                        $balance = $ba->opening_balance_converted_to_php;
+                    }
                     $status = 'beginning';
                 } 
                 else {
@@ -99,14 +108,22 @@ class SummaryReportExport implements FromView, ShouldAutoSize, WithColumnFormatt
                         ->first();
                     
                     if ($previous_transaction) {
-                        $balance = $previous_transaction->balance;
+                        if ($ba->currency->iso_code === "PHP") {
+                            $balance = $previous_transaction->balance;
+                        }
+                        else {
+                            $balance = $previous_transaction->balance_converted_to_php;
+                        }
                         $status = $previous_transaction->recon_status;
                         if ($status === 'unreconciled') {
                             $accountReconciled = false;
                         }
                     } elseif($opening_date->lessThanOrEqualTo(Carbon::parse($previous_end_date))) {
-                        
-                        $balance = $ba->opening_balance;
+                        if ($ba->currency->iso_code === "PHP") {
+                            $balance = $ba->opening_balance;
+                        } else {
+                            $balance = $ba->opening_balance_converted_to_php;
+                        }
                         $status = 'beginning';
                     }
                     else {

@@ -170,6 +170,13 @@
                     'invalid' => 'enter beginning balance'
                   ])
                 </div>
+                <div class="mb-3" id="exchange_rate_input" style="display: none;">
+                  <label class="form-label required">Exchange Rate (in PHP)</label>
+                  <input type="text" step="0.01" class="maskedInput form-control" name="conversion_rate" id="conversion_rate" placeholder="Exchange Rate">
+                  @include('_partials.validation', [
+                    'invalid' => 'enter exchange rate'
+                  ])
+                </div>
               </div>
             </div>
           </div>
@@ -280,11 +287,32 @@
       offcanvas.find('#routing_number').val(data[0].routing_number);
       offcanvas.find('#account_label').val(data[0].label);
       offcanvas.find('#account_type_id').val(data[0].account_type_id).trigger('change');
-      offcanvas.find('#currency_id').val(data[0].currency_id).trigger('change');
+      offcanvas.find('#currency_id').val(data[0].currency_id).trigger('select2:select');
       offcanvas.find('#bb_date').val(data[0].opening_date);
       offcanvas.find('#bb_balance').val(data[0].opening_balance).trigger('input');
+      offcanvas.find('#conversion_rate').val(data[0].conversion_rate).trigger('input');
       offcanvas.find('#form-submit-btn').text('Update');
     });
   });
+</script>
+
+<script>
+$(document).ready(function () {
+  $('#currency_id').on('select2:select', function () {
+    const selectedCurrencyId = $(this).val();
+    if (selectedCurrencyId !== '111') {
+      // Show and require the conversion rate input
+      $('[name="conversion_rate"]').closest('.mb-3').show();
+      $('[name="conversion_rate"]').prop('required', true);
+    } else {
+      // Hide and remove requirement
+      $('[name="conversion_rate"]').closest('.mb-3').hide();
+      $('[name="conversion_rate"]').prop('required', false);
+    }
+  });
+
+  // Trigger on page load in case a currency is already selected
+  $('#currency_id').trigger('change');
+});
 </script>
 @endsection

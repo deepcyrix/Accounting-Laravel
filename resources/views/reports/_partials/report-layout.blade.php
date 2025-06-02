@@ -97,6 +97,12 @@
       .text-end {
         text-align: right;
       }
+
+      .fs-5 {
+        font-size: 13px;
+        font-weight: normal;
+      }
+
       .fs-6 {
         font-size: 10px;
         font-weight: normal;
@@ -140,6 +146,10 @@
 
       .text-pink {
         color: #d6336c !important;
+      }
+
+      .text-muted {
+        color: #626976 !important;
       }
 
       @page { margin: 230px 50px; }

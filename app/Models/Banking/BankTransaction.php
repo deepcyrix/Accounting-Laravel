@@ -82,7 +82,10 @@ class BankTransaction extends Model
         // 'formattedDate', 
         'vaultInCode', 
         'viewDate',
-        'module_name'
+        'module_name',
+        'balance_converted_to_php',
+        'withdrawal_converted_to_php',
+        'deposit_converted_to_php',
     ];
 
     protected $observables = ['reconcile'];
@@ -117,6 +120,30 @@ class BankTransaction extends Model
         }
 
         return null;
+    }
+
+    public function getWithdrawalConvertedToPhpAttribute()
+    {
+        $withdrawal = $this->withdrawal;
+        $exchange_rate = $this->conversion_rate;
+        $computed = $withdrawal * $exchange_rate;
+        return $computed;
+    }
+
+    public function getDepositConvertedToPhpAttribute()
+    {
+        $deposit = $this->deposit;
+        $exchange_rate = $this->conversion_rate;
+        $computed = $deposit * $exchange_rate;
+        return $computed;
+    }
+
+    public function getBalanceConvertedToPhpAttribute()
+    {
+        $balance = $this->balance;
+        $exchange_rate = $this->conversion_rate;
+        $computed = $balance * $exchange_rate;
+        return $computed;
     }
 
     public function hasRelatedModel()

@@ -86,7 +86,7 @@
             <table id="tbl-cash-pos" class="table card-table table-vcenter text-nowrap">
               <thead>
                 <tr>
-                  <th class="dtheader"></th>
+                  <th class="dtheader"><span class="text-muted">*Amounts in PHP</span></th>
                   @php sort($rangeBefore) @endphp
                   @foreach($rangeBefore as $date)
                     <th class="dtheader text-end">{{ aesDate($date, request()->period) }}</th>

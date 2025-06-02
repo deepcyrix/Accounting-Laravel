@@ -160,8 +160,9 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
             'Description' => ['required', 'max:255', 'string'],
             'Withdrawal' => ['nullable', 'numeric', 'max:999999999999999.99'],
             'Deposit' => ['nullable', 'numeric', 'max:999999999999999.99'],
-            'VAT Output' => ['nullable', 'numeric'],
-            'VAT Input' => ['nullable', 'numeric'],
+            'Exchange Rate' => ['nullable', 'numeric', 'max:999999999999999.99'],
+            // 'VAT Output' => ['nullable', 'numeric'],
+            // 'VAT Input' => ['nullable', 'numeric'],
             'Remarks' => ['nullable', 'string', 'max:65535'],
             'Reference' => ['nullable', 'string', 'max:255'],
             'Balance' => ['required', 'decimal:0,2', 'max:999999999999999.99'],
@@ -183,8 +184,9 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
             'Description.string' => 'Description Column must be string',
             'Withdrawal.numeric' => 'Withdrawal Column must a number.',
             'Deposit.numeric' => 'Deposit Column must be a number',
-            'VAT Output.numeric' => 'VAT Output Column must be a number',
-            'VAT Input.numeric' => 'VAT Input Column must be a number',
+            'Exchange Rate.numeric' => 'Exchange Rate Column must be a number.',
+            // 'VAT Output.numeric' => 'VAT Output Column must be a number',
+            // 'VAT Input.numeric' => 'VAT Input Column must be a number',
             'Remarks.string' => 'Remarks Column must be string.',
             'Remarks.max' => 'Remarks Column has reach maximum characters',
             'Reference.string' => 'Reference Column must be string.',
@@ -259,8 +261,9 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
         $bankTransaction->withdrawal = floatval($row['Withdrawal']) ?? null;
         $bankTransaction->deposit = floatval($row['Deposit']) ?? null;
         $bankTransaction->balance = $row['Balance'];
-        $bankTransaction->vat_input = $row['VAT Input'] != null ? $row['VAT Input'] : null;
-        $bankTransaction->vat_output = $row['VAT Output'] != null ? $row['VAT Output'] : null;
+        $bankTransaction->conversion_rate = $row['Exchange Rate'];
+        // $bankTransaction->vat_input = $row['VAT Input'] != null ? $row['VAT Input'] : null;
+        // $bankTransaction->vat_output = $row['VAT Output'] != null ? $row['VAT Output'] : null;
         $bankTransaction->remarks = $row['Remarks'];
         $bankTransaction->reference = $row['Reference'];
         $bankTransaction->bank_account_id = $this->bank_account_id;

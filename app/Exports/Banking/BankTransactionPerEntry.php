@@ -2,6 +2,7 @@
 
 namespace App\Exports\Banking;
 
+use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -36,6 +37,7 @@ class BankTransactionPerEntry implements FromView, ShouldAutoSize, WithColumnFor
     public function view(): View
     {
         $rows = collect();
+        $bankAcct = BankAccount::where('organization_id', $this->organization_id)->find($this->bank_account_id);
         $query = BankTransaction::query()
             ->with([
                 'paymentRequests', 
@@ -60,7 +62,12 @@ class BankTransactionPerEntry implements FromView, ShouldAutoSize, WithColumnFor
             }
         });
 
-        return view('exports.banking.transactions', ['rows' => $rows]);
+        $iso_code = $bankAcct->currency->iso_code;
+
+        return view('exports.banking.transactions', [
+            'rows' => $rows,
+            'iso_code' => $iso_code
+        ]);
     }
 
     public function columnFormats(): array
@@ -69,6 +76,11 @@ class BankTransactionPerEntry implements FromView, ShouldAutoSize, WithColumnFor
             'E' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Withdrawal Column e.g 12,000.00
             'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Deposit Column e.g 12,000.00
             'G' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Balance Column e.g 12,000.00
+            'H' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Variance Column e.g 12,000.00
+            'I' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Exchange Rates Column e.g 12,000.00
+            'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // PHP Withdrawal Column e.g 12,000.00
+            'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // PHP Deposit Column e.g 12,000.00
+            'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // PHP Balance Column e.g 12,000.00
         ];
     }
 }

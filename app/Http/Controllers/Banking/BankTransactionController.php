@@ -156,6 +156,8 @@ class BankTransactionController extends Controller
             $transactionsQuery = $transactionsQuery->where('recon_status', 'unreconciled');
         }
 
+        $iso_code = $bankAcct->currency->iso_code;
+
         $conversionRate = ConversionRate::query()->where('date', '=', date('Y-m-d'))->first()?->amount;
 
         $transactions = $transactionsQuery->paginate($perPage);
@@ -180,6 +182,7 @@ class BankTransactionController extends Controller
                 'latestRunningBalance',
                 'bankInflowsTotal',
                 'bankOutflowsTotal',
+                'iso_code',
             )
         );
     }

@@ -90,21 +90,27 @@
                     $containsUnrecon = $statuses->contains(fn($status) => in_array($status, ['unreconciled']));
                   @endphp
                   @if($containsUnrecon)
-                    <span class="text-yellow">*</span>
+                    <span class="text-primary">*</span>
                   @endif
                 </th>
                 @foreach($endOfRanges as $date)
                   @php
                     $status = $dayBalances[$date][$bankAccount->id]['status'];
+                    // dump($bankAccount->id);
                   @endphp
                 <td data-column="bank-ending" class="text-end">
-                  <span class="{{ $status === 'reconciled' ? '' : ($status === 'beginning' ? 'text-primary' : 'text-yellow') }}">
-                    {{-- {{ format2Dec($bankAccount->getPreviousBalanceAttribute($date)) }} --}}
-                    @if ($dayBalances[$date][$bankAccount->id]['balance'] > 0)
+                  @if ($dayBalances[$date][$bankAccount->id]['balance'] > 0)
+                    <span class="{{ ($status === 'reconciled' || $status === 'beginning') ? '' : 'text-primary' }}">
                       {{ format2Dec($dayBalances[$date][$bankAccount->id]['balance']) }}
-                    @else
+                    </span>
+                    @if ($bankAccount->currency->iso_code !== 'PHP')
+                      <br>
+                      <span class="text-muted fw-normal fs-6">
+                        <b>({{ $bankAccount->currency->iso_code }} {{ format2Dec($dayBalances[$date][$bankAccount->id]['converted_balance']) }})</b>
+                      </span>
                     @endif
-                  </span>
+                  @else
+                  @endif
                 </td>
                 @endforeach
               </tr>
@@ -118,8 +124,8 @@
                   $status = $totalBalances[$date]['status'];
                 @endphp
                 <td class="total fw-normal text-end" data-column="bank-ending">
-                    <span class="{{ ($status === 'reconciled' || $status === 'beginning') ? '' : 'text-yellow'}}">
-                      {{ format2Dec($totalBalances[$date]['total']) }}
+                    <span class="{{ ($status === 'reconciled' || $status === 'beginning') ? '' : 'text-primary'}}">
+                      <b>{{ format2Dec($totalBalances[$date]['total']) }}</b>
                     </span>
                 </td>
             @endforeach
@@ -127,7 +133,6 @@
         </tfoot>
       </table>
     </div>
-    <div class="cash-pos-legend text-end my-2"><span class="text-primary">*Beginning Balance</span></div>
-    <div class="cash-pos-legend text-end my-2"><span class="text-yellow">*Pending Bank Recon</span></div>
+    <div class="cash-pos-legend text-end my-2"><span class="text-primary">*Pending Bank Recon</span></div>
   </div>
 </div>

@@ -70,19 +70,25 @@
                   $containsUnrecon = $statuses->contains(fn($status) => in_array($status, ['unreconciled']));
                 @endphp
                 @if($containsUnrecon)
-                  <span class="text-yellow">*</span>
+                  <span class="text-primary">*</span>
                 @endif
               </th>
               @php
                 $status = $dayBalances[$bankAccount->id]['status'];
               @endphp
               <td data-column="bank-ending">
-                <span class="{{ $status === 'reconciled' ? '' : ($status === 'beginning' ? 'text-primary' : 'text-yellow') }}">
+                <span class="{{ ($status === 'reconciled' || $status === 'beginning') ? '' : 'text-primary'}}">
                   @if ($dayBalances[$bankAccount->id]['balance'] > 0)
                     {{ format2Dec($dayBalances[$bankAccount->id]['balance']) }}
                   @else
                   @endif
                 </span>
+                @if ($bankAccount->currency->iso_code !== 'PHP')
+                  <br>
+                  <span class="text-muted fw-normal fs-6">
+                    <b>({{ $bankAccount->currency->iso_code }} {{ format2Dec($dayBalances[$bankAccount->id]['converted_balance']) }})</b>
+                  </span>
+                @endif
               </td>
             </tr>
           @endforeach
@@ -94,7 +100,7 @@
                 $status = $totalBalances['status'];
               @endphp
               <td class="total fw-normal text-center" data-column="bank-ending">
-                  <span class="{{ ($status === 'reconciled' || $status === 'beginning') ? '' : 'text-yellow'}}">
+                  <span class="{{ ($status === 'reconciled' || $status === 'beginning') ? '' : 'text-primary'}}">
                     <b>{{ format2Dec($totalBalances['total']) }}</b>
                   </span>
               </td>
@@ -102,7 +108,7 @@
         </tfoot>
       </table>
     </div>
-    <div class="cash-pos-legend text-end my-2"><span class="text-primary">*Beginning Balance</span></div>
-    <div class="cash-pos-legend text-end my-2"><span class="text-yellow">*Pending Bank Recon</span></div>
+    <div class="cash-pos-legend text-end my-2"><span class="text-primary">*Pending Bank Recon</span></div>
+    <div class="cash-pos-legend text-end my-2"><span class="text-muted">Amounts in PHP</span></div>
   </div>
 </div>
