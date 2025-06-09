@@ -111,18 +111,22 @@ Route::group([
         ->prefix('media-files')
         ->name('media-files.')
         ->group(function () {
+            // Upload
             Route::get('{folder}/{model}/{id}', 'index')->name('index');
             Route::get('{folder}/{model}/{id}/email', 'emailRecord')->name('email-record');
             Route::post('multiple/store/{folder}/{model}/{id}', 'multipleStore')->name('multipleStore');
             Route::get('{uuid}/attachment', 'retrieve')->name('retrieve');
             Route::get('{uuid}/attachment-img', 'retrieveImg')->name('retrieveImg');
 
+            // Reupload
             Route::patch('rename/{uuid}', 'rename')->name('rename');
             Route::post('replace/{uuid}', 'replace')->name('replace');
             Route::post('replace-pd/{uuid}', 'replacepd')->name('replacepd');
             Route::post('replace-wt/{uuid}', 'replacewt')->name('replacewt');
 
+            // Remove
             Route::delete('remove-cwt/{invoice}/{uuid}', 'destroyCwt')->name('destroyCwt');
+            Route::delete('remove-file/{model}/{model_id}/{uuid}', 'destroyFile')->name('destroyFile');
         });
     Route::resource('media-files', MediaController::class)->only(['destroy']);
 

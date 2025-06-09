@@ -13,9 +13,11 @@ use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
 use App\Models\Signatory;
+use App\Models\StatusFlag;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
 use stdClass;
@@ -35,6 +37,7 @@ class OtherInflow extends Model implements ReconTransactionDetails
         'customer_id',
         'project_id',
         'creator_id',
+        'other_inflow_period_id',
         'code',
         'description',
         'expected_date',
@@ -42,7 +45,8 @@ class OtherInflow extends Model implements ReconTransactionDetails
         'end_date',
         'total_expected_amt',
         'frequency',
-        'status',
+        'weekday',
+        // 'status',
         'received_date',
         'notes',
     ];
@@ -52,6 +56,7 @@ class OtherInflow extends Model implements ReconTransactionDetails
         'customer_id',
         'project_id',
         'creator_id',
+        'other_inflow_period_id',
         'code',
         'description',
         'expected_date',
@@ -59,7 +64,7 @@ class OtherInflow extends Model implements ReconTransactionDetails
         'end_date',
         'total_expected_amt',
         'frequency',
-        'status',
+        // 'status',
         'received_date',
         'notes',
     ];
@@ -67,7 +72,7 @@ class OtherInflow extends Model implements ReconTransactionDetails
     protected $searchableFields = [
         'code',
         'project.name',
-        'status',
+        // 'status',
         'description',
         'expected_date',
         'frequency',
@@ -78,7 +83,7 @@ class OtherInflow extends Model implements ReconTransactionDetails
     protected $table = 'other_inflows';
 
     //Custom Event observable
-    protected $observables = ['uploaded', 'submitted', 'received'];
+    protected $observables = ['uploaded', 'submitted', 'received', 'revertStatus'];
 
     protected $appends = ['formattedExpDate', 'formattedRecDate', 'formattedReceivedDate'];
 
@@ -100,31 +105,6 @@ class OtherInflow extends Model implements ReconTransactionDetails
     public function getFormattedReceivedDateAttribute($value)
     {
         return $this->received_date ? date('F, d Y', strtotime($this->received_date)) : null;
-    }
-
-    public function currentStatus()
-    {
-        $value = null;
-        switch ($this->status) {
-            case 'draft':
-                $value = 'Draft';
-                break;
-            case 'active':
-                $value = 'Ongoing';
-                break;
-            case 'received':
-                $value = 'Uploaded';
-                if ($this->received_date) {
-                    $value = 'Completed';
-                }
-                break;
-            default:
-                'None';
-        }
-        $result = new stdClass();
-        $result->name = $value;
-
-        return $result;
     }
 
     public function getTotalAttribute()
@@ -174,6 +154,29 @@ class OtherInflow extends Model implements ReconTransactionDetails
         return $this->belongsTo(User::class, 'creator_id');
     }
 
+    public function otherInflowPeriod()
+    {
+        return $this->belongsTo(OtherInflowPeriod::class);
+    }
+
+    /**
+     * Morph relationships
+     */
+    public function statusFlags(): MorphMany
+    {
+        return $this->morphMany(StatusFlag::class, 'flaggable');
+    }
+
+    public function latestStatus()
+    {
+        return $this->morphOne(StatusFlag::class, 'flaggable')->latestOfMany();
+    }
+
+    public function currentStatus()
+    {
+        return $this->statusFlags()->latest('id')->first();
+    }
+
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');
@@ -213,6 +216,11 @@ class OtherInflow extends Model implements ReconTransactionDetails
     public function submitted()
     {
         $this->fireModelEvent('submitted');
+    }
+
+    public function revertStatus()
+    {
+        $this->fireModelEvent('revertStatus');
     }
     /**End Custom Events here */
 

@@ -49,7 +49,9 @@ class ExpectedOtherInflows implements FromView, ShouldAutoSize, WithColumnFormat
                 'project',
                 'items'
             ])
-            ->where('status', 'active')
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'Active');
+            })
             ->where('expected_date', '<=', end($rangeFromNow))
             ->orderBy('expected_date')
             // ->paginate(50, ['*'], 'otherInflows')

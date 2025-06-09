@@ -77,7 +77,7 @@ class BankTransaction extends AbstractBaseWidget
         $progressBillingInvoiceCount = $progressBillingFiltered->count();
         $progressBillingInvoiceTotal = $progressBillingFiltered->sum('amount') - $progressBillingFiltered->sum('allocated_amount');
 
-        $otherInflowQuery = $this->queryOtherInflow('received');
+        $otherInflowQuery = $this->queryOtherInflow('Received');
         $otherInflowFiltered = $otherInflowQuery
             ->get()
             ->filter(function($query){
@@ -209,7 +209,9 @@ class BankTransaction extends AbstractBaseWidget
     {
         $model = new OtherInflow();
         return OtherInflow::organizationWide()
-            ->whereStatus($statusName);
+            ->whereHas('latestStatus', function ($query_status) use($statusName) {
+                $query_status->where('name', $statusName);
+            });
     }
     
     public function queryPaymentRequest(array $statusName): object

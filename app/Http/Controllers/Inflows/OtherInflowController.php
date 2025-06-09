@@ -15,8 +15,10 @@ use App\Models\Customer;
 use App\Models\DefaultSignatory;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\OtherInflowItem;
+use App\Models\Inflows\OtherInflowPeriod;
 use App\Models\MediaFile;
 use App\Models\Project;
+use App\Models\StatusFlag;
 use App\Notifications\OtherInflowReceivedNotification;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -33,18 +35,25 @@ class OtherInflowController extends Controller
 
     private $ucModulePlural; //upper-case words plural form
 
-    private $ucModuleSingle; //upper-case words singular form
+    private $ucModuleSingle; //upper-case words singular for
+    
+    protected $moduleSlug; // e.g. sales-invoices
+    protected $moduleTitlePlural; // e.g. Sales Invoices
+    protected $moduleTitleSingular; // e.g. Sales Invoice
+    protected $moduleLowercaseSingular; // e.g. sales invoicem
 
     public function __construct()
     {
-        $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
-        $this->ucModuleSingle = singularize($this->ucModulePlural);
+        $this->moduleSlug = 'other-inflows'; // e.g. sales-invoices
+        $this->moduleTitlePlural = ucwords(kebabToWords($this->moduleSlug)); // e.g. Sales Invoices
+        $this->moduleTitleSingular = singularize($this->moduleTitlePlural); // e.g. Sales Invoice
+        $this->moduleLowercaseSingular = strtolower($this->moduleTitleSingular); // e.g. sales invoice
     }
 
     private function getReturnPath($redirect, $isView = false)
     {
         $userside = userside();
-        $moduleGroup = $isView ? "inflows.$this->kbModulePlural" : $this->kbModulePlural;
+        $moduleGroup = $isView ? "inflows.$this->moduleSlug" : $this->moduleSlug;
 
         return "$userside.$moduleGroup.$redirect";
     }
@@ -57,7 +66,7 @@ class OtherInflowController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Contracts\View\View
      */
     public function index(Request $request)
     {
@@ -66,16 +75,17 @@ class OtherInflowController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
-            ['name' => "$this->ucModulePlural for $organization->name"],
+            ['name' => "$this->moduleTitlePlural for $organization->name"],
         ];
-        $listedStatus = listStatuses($this->kbModulePlural, null);
+        $listedStatus = listStatuses($this->moduleSlug, null);
 
         $search = $request->get('search', '');
         $status = $request->get('status', '');
-        $otherinflows = $this->moduleClass::organizationWide()
+        $otherinflows = OtherInflowPeriod::organizationWide()
             ->with([
-                'moneyable.currency',
+                'otherInflows',
                 'project',
+                'customer',
                 'creator',
             ])
             ->search($search)
@@ -84,15 +94,17 @@ class OtherInflowController extends Controller
             ->latest()
             ->paginate(50)
             ->withQueryString();
-        $request->session()->forget('startdate');
-        $request->session()->forget('enddate');
 
         if ($request->has('daterange')) {
             $ranges = explode(' - ', $request->daterange);
             $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
             $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-            $request->session()->put('startdate', $startdate->startOfDay());
-            $request->session()->put('enddate', $enddate->endOfDay());
+            $request->merge([
+                'startdate' => $startdate->startOfDay(),
+                'enddate' => $enddate->endOfDay()
+            ]);
+            // $request->session()->put('startdate', $startdate->startOfDay());
+            // $request->session()->put('enddate', $enddate->endOfDay());
             $otherinflows = $this->moduleClass::organizationWide()
                 ->search($search)
                 ->sortable()
@@ -102,7 +114,7 @@ class OtherInflowController extends Controller
                 ->withQueryString();
         }
 
-        $request->session()->put('otherinflows', $otherinflows);
+        // $request->session()->put('otherinflows', $otherinflows);
 
         if ($request->ajax()) {
             return view($this->getReturnPath('table', 1), compact('otherinflows'));
@@ -117,7 +129,7 @@ class OtherInflowController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Contracts\View\View
      */
     public function create($type)
     {
@@ -147,32 +159,63 @@ class OtherInflowController extends Controller
             ->get()->sortBy('level');
         $projects = Project::organizationWide()->get();
 
-        $viewPath = $frequencies[$type];
+        request()->merge([
+            'type' => $type
+        ]);
 
         return view(
-            $this->getReturnPath($viewPath, 1),
+            $this->getReturnPath('create', 1),
             compact('breadcrumbs', 'organization', 'projects', 'signatories')
         );
     }
 
-    public function storeInflows($request, $expectedDate, $startDate = null, $endDate = null)
+
+    public function storePeriod($request, $startDate = null , $endDate = null)
+    {
+        $period = new OtherInflowPeriod;
+        $period->organization_id = auser()->active_organization_id;
+        $period->project_id = $request->project_id;
+        $period->customer_id = $request->customer_id;
+        $period->creator_id = auser()->id;
+
+        $period->period = $request->type;
+        $period->start_date = $startDate;
+        $period->end_date = $endDate;
+        $period->weekday = $request->weekday;
+        $period->grand_total = 0;
+        $period->description = $request->description;
+        $period->notes = $request->notes;
+        
+        
+        $period->save();
+        tracelog($period, 'created');
+        createSignatories($period, $request);
+        $this->setFlags($period, $request, 'created');
+
+        return $period;
+    }
+
+
+    public function storeInflows($request, $expectedDate, $parent_period, $startDate = null, $endDate = null)
     {
         $ot = new $this->moduleClass();
         $ot->organization_id = auser()->active_organization_id;
         $ot->description = $request->description;
         $ot->total_expected_amt = $request->total_amt_breakdown_inp;
-        $ot->frequency = $request->frequency;
+        $ot->frequency = $request->type;
         $ot->expected_date = $expectedDate;
         $ot->start_date = $startDate;
         $ot->end_date = $endDate;
+        $ot->weekday = $request->weekday;
         $ot->project_id = $request->project_id;
         $ot->customer_id = $request->customer_id;
         $ot->notes = $request->notes;
-        $ot->status = $request->status;
         $ot->creator_id = auser()->id;
+        $ot->other_inflow_period_id = $parent_period->id;
         $ot->save();
         tracelog($ot, 'created');
         createSignatories($ot, $request);
+        $this->setFlags($ot, $request, 'created');
 
         $inflowItems = json_decode($request->brk_lines);
         $count = count($inflowItems);
@@ -187,6 +230,8 @@ class OtherInflowController extends Controller
                 tracelog($oii, 'created');
             }
         }
+        $parent_period->grand_total += $ot->total_expected_amt;
+        $parent_period->saveQuietly();
     }
 
     /**
@@ -220,56 +265,111 @@ class OtherInflowController extends Controller
                 }
             }
 
-            switch ($request->frequency) {
+            switch ($request->type) {
                 case 'onetime':
-                    $this->storeInflows($request, $request->expected_date);
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $expectedDate,
+                        $expectedDate
+                    );
+                    $this->storeInflows(request: $request, expectedDate: $request->expected_date, parent_period: $parent_period);
                     break;
                 case 'daily':
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $startDate,
+                        $endDate
+                    );
                     $interval = $startDate->diffInDays($endDate);
                     $entriesCount = $interval + 1;
 
                     for ($i = 0; $i < $entriesCount; $i++) {
                         $currentDate = $startDate->copy()->addDays($i);
-                        $this->storeInflows($request, $currentDate, $startDate, $endDate);
+                        $this->storeInflows(
+                            request: $request, 
+                            expectedDate: $currentDate, 
+                            parent_period: $parent_period,
+                            startDate: $startDate, 
+                            endDate: $endDate);
                     }
                     break;
                 case 'weekly':
                     $currentDate = $startDate->copy();
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $startDate,
+                        $endDate
+                    );
                     $selectedWeekday = $request->weekday;
 
                     while ($currentDate->lte($endDate)) {
                         if ($currentDate->format('N') == $selectedWeekday) {
-                            $this->storeInflows($request, $currentDate, $startDate, $endDate);
+                            $this->storeInflows(
+                                request: $request, 
+                                expectedDate: $currentDate, 
+                                parent_period: $parent_period,
+                                startDate: $startDate, 
+                                endDate: $endDate);
                         }
                         $currentDate->addDay();
                     }
                     break;
                 case 'monthly':
-                    $currentDate = Carbon::parse($request->expected_date)->copy();
+                    $currentDate = Carbon::parse($startDate->copy())->copy();
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $startDate,
+                        $endDate
+                    );
                     $selectedDay = $currentDate->day;
 
                     while ($currentDate->lte($endDate)) {
                         if ($currentDate->day === $selectedDay) {
-                            $this->storeInflows($request, $currentDate, $startDate, $endDate);
+                            $this->storeInflows(
+                                request: $request,
+                                expectedDate: $currentDate, 
+                                parent_period: $parent_period,
+                                startDate: $startDate, 
+                                endDate: $endDate);
                         }
                         $currentDate->addMonth();
                     }
                     break;
                 case 'quarterly':
-                    $expectedDate = Carbon::parse($request->expected_date);
+                    $expectedDate = Carbon::parse($startDate->copy())->copy();
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $startDate,
+                        $endDate
+                    );
                     $recurrences = getQuarterlyRecurrences($startDate, $endDate, $expectedDate);
                     foreach ($recurrences as $recurrence) {
-                        $this->storeInflows($request, $recurrence, $startDate, $endDate);
+                        $this->storeInflows(
+                            request: $request, 
+                            expectedDate: $recurrence, 
+                            parent_period: $parent_period,
+                            startDate: $startDate, 
+                            endDate: $endDate);
                     }
                     break;
                 case 'yearly':
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $startDate,
+                        $endDate
+                    );
                     $startYear = Carbon::parse($startDate)->year;
                     $endYear = Carbon::parse($endDate)->year;
-                    $expectedDate = Carbon::parse($request->expected_date)->copy();
+                    $expectedDate = Carbon::parse($startDate->copy())->copy();
                     $currentDate = Carbon::parse($expectedDate)->setYear($startYear);
 
                     while ($currentDate->year <= $endYear) {
-                        $this->storeInflows($request, $currentDate, $startDate, $endDate);
+                        $this->storeInflows(
+                            request: $request, 
+                            expectedDate: $currentDate,
+                            parent_period: $parent_period, 
+                            startDate: $startDate, 
+                            endDate: $endDate);
                         $currentDate->addYear();
                     }
                     break;
@@ -291,25 +391,62 @@ class OtherInflowController extends Controller
         }
     }
 
+
+    public function showPeriod(Request $request, $cipher)
+    {
+        $organization = $this->getOrganization();
+        $decipher = decrypt($cipher);
+        $period = OtherInflowPeriod::where('code', $decipher)
+            ->with('otherInflows')
+            ->firstOrFail();
+        // $this->authorize('view', $ot, $this->moduleClass);
+
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->moduleTitlePlural],
+            ['name' => "$this->moduleTitleSingular Entry details"],
+        ];
+
+        $activities = Activity::where('subject_type', OtherInflowPeriod::class)
+                ->where('subject_id', $period->id)
+                ->get();
+
+        return view(
+            $this->getReturnPath('show-period', 1),
+            compact(
+                'breadcrumbs', 
+                'organization', 
+                'period', 
+                'activities', 
+                // 'signatories', 
+                'cipher'
+            )
+        );
+    }
+
+
     /**
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Contracts\View\View
      */
     public function show(Request $request, $cipher)
     {
         $organization = $this->getOrganization();
         $decipher = decrypt($cipher);
-        $ot = $this->moduleClass::where('code', $decipher)->first();
+        $ot = $this->moduleClass::where('code', $decipher)
+            ->with('otherInflowPeriod')
+            ->first();
         $this->authorize('view', $ot, $this->moduleClass);
 
         if ($ot && $ot->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
                 ['link' => '/', 'name' => 'Home'],
                 ['name' => 'Documents'],
-                ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-                ['name' => "$this->ucModuleSingle Entry details"],
+                ['link' => route($this->getReturnPath('index')), 'name' => $this->moduleTitlePlural],
+                ['name' => "$this->moduleTitleSingular Entry details"],
             ];
             if ($ot->signatories->count() > 0) {
                 $signatories = $ot->signatories->sortBy('level');
@@ -323,9 +460,19 @@ class OtherInflowController extends Controller
                 ->where('subject_id', $ot->id)
                 ->get();
 
+            $statuses = listStatuses($this->moduleSlug, $ot);
             return view(
                 $this->getReturnPath('show', 1),
-                compact('breadcrumbs', 'organization', 'ot', 'activities', 'projects', 'signatories', 'cipher')
+                compact(
+                    'breadcrumbs', 
+                    'organization', 
+                    'ot', 
+                    'activities', 
+                    'projects', 
+                    'signatories', 
+                    'cipher',
+                    'statuses'
+                )
             );
         } else {
             return redirect()
@@ -338,7 +485,7 @@ class OtherInflowController extends Controller
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Contracts\View\View
      */
     public function edit($cipher, $type)
     {
@@ -356,25 +503,29 @@ class OtherInflowController extends Controller
         }
         $frequency = ucfirst($type);
         $organization = $this->getOrganization();
-        $ot = $this->moduleClass::with('items')
+        $ot = OtherInflowPeriod::with([
+                'otherInflows',
+                'otherInflows.items'
+            ])
             ->whereCode(decrypt($cipher))
             ->first();
-        $this->authorize('update', $ot, $this->moduleClass);
 
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
-            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-            ['name' => "Edit $this->ucModuleSingle Entry for $organization->name #$ot->code"],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->moduleTitlePlural],
+            ['name' => "Edit $this->moduleTitleSingular Entry for $organization->name #$ot->code"],
         ];
-
-        $viewPath = $frequencies[$type];
 
         $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
 
+        request()->merge([
+            'type' => $type
+        ]);
+
         return view(
-            $this->getReturnPath($viewPath, 1),
+            $this->getReturnPath('edit', 1),
             compact('breadcrumbs', 'organization', 'projects', 'ot', 'customers')
         );
     }
@@ -464,17 +615,21 @@ class OtherInflowController extends Controller
         }
     }
 
-    public function submit($cipher)
+    public function submit(Request $request, $cipher)
     {
-        $ot = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
-        if ($ot) {
-            $ot->status = 'active';
-            $ot->saveQuietly();
-            $ot->submitted();
+        $period = OtherInflowPeriod::whereCode(decrypt($cipher))
+            ->with('otherInflows')
+            ->firstOrFail();
+        if ($period) {
+            $this->setFlags($period, $request, 'updated');
+            $other_inflows = $period->otherInflows;
+            foreach ($other_inflows as $ot) {
+                $this->setFlags($ot, $request, 'updated');
+            }
         }
 
         return redirect()
-            ->route($this->getReturnPath('show'), encrypt($ot->code))
+            ->route($this->getReturnPath('showPeriod'), encrypt($period->code))
             ->withSuccess("$this->ucModuleSingle Entry has been submitted for printing.");
     }
 
@@ -482,13 +637,12 @@ class OtherInflowController extends Controller
     {
         $request->validate([
             'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
+            'transaction_date' => 'required|date',
         ]);
 
         /** @var \App\Models\Inflows\OtherInflow $ot */
         $ot = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($ot) {
-            // $ot->received_date = date('Y-m-d');
-            $ot->status = 'received';
 
             $uuid = Str::uuid();
             $obfusedEntryCode = obfuscate($ot->code);
@@ -508,34 +662,17 @@ class OtherInflowController extends Controller
                 ]);
                 $ot->attachments()->save($media);
             }
+            $ot->received_date = $request->transaction_date;
+            $this->setFlags($ot, $request, 'completed');
             $ot->saveQuietly();
             $ot->uploaded();
-        }
-
-        return redirect()
-            ->route($this->getReturnPath('show'), $cipher)
-            ->withSuccess("$this->ucModuleSingle offline file has been uploaded.");
-    }
-
-    public function received(Request $request, $cipher)
-    {
-        $request->validate([
-            'received_date' => 'required|date',
-        ]);
-
-        $ot = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
-
-        if ($ot) {
-            $ot->received_date = $request->received_date;
-            $ot->saveQuietly();
             $ot->received();
-
             Notification::send($ot->creator, new OtherInflowReceivedNotification($ot));
         }
 
         return redirect()
             ->route($this->getReturnPath('show'), $cipher)
-            ->withSuccess("$this->ucModuleSingle has been mark as received.");
+            ->withSuccess("$this->ucModuleSingle offline file has been uploaded.");
     }
 
     /**
@@ -546,21 +683,21 @@ class OtherInflowController extends Controller
      */
     public function destroy($id)
     {
-        $ot = $this->moduleClass::organizationWide()
+        $ot = OtherInflowPeriod::organizationWide()
             ->where('id', $id)->firstOrFail();
-        $this->authorize('delete', $ot, $this->moduleClass);
+        // $this->authorize('delete', $ot, $this->moduleClass);
         $ot->delete();
 
         return redirect()
             ->route($this->getReturnPath('index'))
-            ->withSuccess("$this->ucModuleSingle entry deleted!");
+            ->withSuccess("$this->moduleTitleSingular entry deleted!");
     }
 
     public function batchDelete(BulkActionsRequest $request)
     {
         $this->authorize('delete-any', $this->moduleClass);
         $bulkids = explode(',', $request->bulkids);
-        $ots = $this->moduleClass::find($bulkids);
+        $ots = OtherInflowPeriod::find($bulkids);
         foreach ($ots as $ot) {
             $ot->delete();
         }
@@ -582,7 +719,7 @@ class OtherInflowController extends Controller
         ];
         $search = $request->get('search', '');
 
-        $otherinflows = $this->moduleClass::organizationWide()
+        $otherinflows = OtherInflowPeriod::organizationWide()
             ->onlyTrashed()
             ->search($search)
             ->sortable()
@@ -602,10 +739,10 @@ class OtherInflowController extends Controller
 
     public function forceDelete($id)
     {
-        $otherinflow = $this->moduleClass::organizationWide()
+        $otherinflow = OtherInflowPeriod::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-        $this->authorize('force-delete', $otherinflow, $this->moduleClass);
+        // $this->authorize('force-delete', $otherinflow, $this->moduleClass);
         $otherinflow->forceDelete();
 
         return redirect()
@@ -617,7 +754,7 @@ class OtherInflowController extends Controller
     {
         $this->authorize('force-delete-any', $this->moduleClass);
         $bulkids = explode(',', $request->bulkids);
-        $otherinflows = $this->moduleClass::withTrashed()->find($bulkids);
+        $otherinflows = OtherInflowPeriod::withTrashed()->find($bulkids);
         foreach ($otherinflows as $order) {
             $order->forceDelete();
         }
@@ -629,8 +766,8 @@ class OtherInflowController extends Controller
 
     public function restore($id)
     {
-        $ot = $this->moduleClass::organizationWide()->withTrashed()->findOrFail($id);
-        $this->authorize('restore', $ot, $this->moduleClass);
+        $ot = OtherInflowPeriod::organizationWide()->withTrashed()->findOrFail($id);
+        // $this->authorize('restore', $ot, $this->moduleClass);
         $ot->restore();
 
         return redirect()
@@ -642,7 +779,7 @@ class OtherInflowController extends Controller
     {
         $this->authorize('restore-any', $this->moduleClass);
         $bulkids = explode(',', $request->bulkids);
-        $otherinflows = $this->moduleClass::withTrashed()->find($bulkids);
+        $otherinflows = OtherInflowPeriod::withTrashed()->find($bulkids);
         foreach ($otherinflows as $order) {
             $order->restore();
         }
@@ -666,7 +803,7 @@ class OtherInflowController extends Controller
         }
         $status = session('status') ?? '';
 
-        ProcessExport::dispatch(new OtherInflowExport($organization->id, $startdate, $enddate, $status), $request->file_name, auth()->user(), 'local_public')
+        ProcessExport::dispatch(new OtherInflowExport($organization->id, $startdate, $enddate, $status), $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 
@@ -757,5 +894,39 @@ class OtherInflowController extends Controller
             'Content-Disposition' => "attachment; filename=Other-Inflow-{$data['ot']->code}.pdf",
         ]);
 
+    }
+
+    private function setFlags($module, $request, $action)
+    {
+        if ($request->status == 'draft') {
+            $status = new StatusFlag([
+                'name' => 'Draft',
+                'remarks' => "$this->moduleTitleSingular draft $action",
+            ]);
+            $module->statusFlags()->save($status);
+            tracelog($module, "draft $action");
+        } else if ($request->status == 'active') {
+            $status = new StatusFlag([
+                'name' => 'Active',
+                'remarks' => "$this->moduleTitleSingular save as active",
+            ]);
+            $module->statusFlags()->save($status);
+            tracelog($module, 'save as active');
+        } else if ($request->status == 'received') {
+            $status = new StatusFlag([
+                'name' => 'Received',
+                'date' => $request->transaction_date,
+                'remarks' => "$this->moduleTitleSingular set as received",
+            ]);
+            $module->statusFlags()->save($status);
+            tracelog($module, 'set as received');
+        } else {
+            $status = new StatusFlag([
+                'name' => 'None',
+                'remarks' => "",
+            ]);
+            $module->statusFlags()->save($status);
+            tracelog($module, '');
+        }
     }
 }

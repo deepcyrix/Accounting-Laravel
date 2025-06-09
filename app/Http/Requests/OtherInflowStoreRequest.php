@@ -18,6 +18,28 @@ class OtherInflowStoreRequest extends FormRequest
         return true;
     }
 
+    public function prepareForValidation()
+    {
+        $brkLines = json_decode($this->input('brk_lines'), true);
+        if (is_array($brkLines)) {
+            foreach ($brkLines as &$line) {
+                if (isset($line['expected_amt'])) {
+                    $line['expected_amt'] = $this->parseMoney($line['expected_amt']);
+                }
+            }
+            // Merge the sanitized JSON back
+            $this->merge([
+                'brk_lines' => json_encode($brkLines),
+            ]);
+        }
+    }
+
+    private function parseMoney($value)
+    {
+        // Remove commas and convert to float
+        return $value ? floatval(str_replace(',', '', $value)) : null;
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -34,20 +56,19 @@ class OtherInflowStoreRequest extends FormRequest
             'brk_lines' => ['required', 'json', new OtherItemJsonRule],
             'total_amt_breakdown_inp' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
 
-            'frequency' => 'required|string|in:onetime,daily,weekly,monthly,quarterly,yearly',
-            'expected_date' => 'nullable|required_if:frequency,!=weekly|date',
-            'weekday' => 'nullable|required_if:frequency,weekly|in:1,2,3,4,5,6,7|numeric',
+            'expected_date' => 'nullable|required_if:type,onetime|date',
+            'weekday' => 'nullable|required_if:type,weekly|in:1,2,3,4,5,6,7|numeric',
             'range_date' => [
-                'nullable',
+                'required_unless:type,onetime',
                 function ($attribute, $value, $fail) {
-                    $frequency = request()->input('frequency');
+                    $type = request()->input('type');
 
-                    if ($frequency === 'onetime') {
-                        return; // Bypass validation for 'onetime' frequency
+                    if ($type === 'onetime') {
+                        return; // Bypass validation for 'onetime' type
                     }
 
                     if (empty($value)) {
-                        $fail('The date range is required for the selected frequency.');
+                        $fail('The date range is required for the selected type.');
 
                         return;
                     }

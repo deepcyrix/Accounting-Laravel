@@ -203,9 +203,9 @@ function listStatuses($model, $entry)
             break;
         case 'other-inflows':
             $statuses = [
-                'draft' => 'Draft',
-                'active' => 'Active',
-                'received' => 'Completed',
+                'Draft' => 'Draft',
+                'Active' => 'Active',
+                'Received' => 'Completed',
             ];
             break;
         case 'cash-advances':

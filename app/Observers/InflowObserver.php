@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Models\StatusFlag;
 use App\Notifications\StatusChangedNotification;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Notification;
@@ -65,12 +66,57 @@ class InflowObserver
      */
     public function received(Model $model)
     {
-        tracelog($model, 'received');
+        // tracelog($model, 'received');
         $creator = $model->creator ?? null;
 
         // Only send the notification if the $creator variable is not null
         if ($creator) {
             Notification::send($creator, new StatusChangedNotification($model));
+        }
+
+        if ($model instanceof(\App\Models\Inflows\OtherInflow::class)) {
+            $period = $model->otherInflowPeriod;
+            $allReceived = $period->otherInflows->every(function ($inflow) {
+                return optional($inflow->latestStatus)->name === 'Received';
+            });
+
+            if ($allReceived) {
+                $latestInflow = $period->otherInflows()->latest('received_date')->first();
+                $status = new StatusFlag([
+                    'name' => 'Received',
+                    'date' => $latestInflow->received_date,
+                    'remarks' => "Other Inflow set as received",
+                ]);
+                $period->statusFlags()->save($status);
+                tracelog($period, 'set as received');
+            }
+        }
+    }
+
+
+    public function revertStatus(Model $model)
+    {
+        $status = $model->latestStatus;
+        $second_status = $model->statusFlags()->latest()->skip(1)->first();
+        $status->delete();
+        tracelog($model, "reverted to $second_status->name");
+        if ($model instanceof(\App\Models\Inflows\OtherInflow::class)) {
+            $this->otherInflowPeriodRevert($model);
+        }
+    }
+
+    private function otherInflowPeriodRevert(Model $model)
+    {
+        $period = $model->otherInflowPeriod;
+        $allReceived = $period->otherInflows->every(function ($inflow) {
+            return optional($inflow->latestStatus)->name === 'Received';
+        });
+
+        if (!$allReceived) {
+            $status = $period->latestStatus;
+            $second_status = $period->statusFlags()->latest()->skip(1)->first();
+            $status->delete();
+            tracelog($period, "reverted to $second_status->name");
         }
     }
 

@@ -46,25 +46,25 @@
 
   $(document).ready(function (){
     loadInitialData();
+
+    @if(isset($order))
+      setDefaultCustomer({{ $order->customer_id }})
+      getProjects({{ $order->customer_id }});
+      setProjectFromModel();
+    @endif
+
+    @if(isset($invoice))
+      setDefaultCustomer({{ $invoice->customer_id }})
+      getProjects({{ $invoice->customer_id }});
+      setProjectFromModel();
+    @endif
+
+    @if(isset($ot))
+      setDefaultCustomer({{ $ot->customer_id }})
+      getProjects({{ $ot->customer_id }});
+      setProjectFromModel();
+    @endif
   });
-  
-  @if(isset($order))
-    setDefaultCustomer({{ $order->customer_id }})
-    getProjects({{ $order->customer_id }});
-    setProjectFromModel();
-  @endif
-
-  @if(isset($invoice))
-    setDefaultCustomer({{ $invoice->customer_id }})
-    getProjects({{ $invoice->customer_id }});
-    setProjectFromModel();
-  @endif
-
-  @if(isset($ot))
-    setDefaultCustomer({{ $ot->customer_id }})
-    getProjects({{ $ot->customer_id }});
-    setProjectFromModel();
-  @endif
 
   // @if(request()->get('customer_id') && request()->get('project_id'))
   //   setDefaultCustomer({{ request()->get('customer_id') }})

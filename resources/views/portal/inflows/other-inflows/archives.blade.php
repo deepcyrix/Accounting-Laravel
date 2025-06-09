@@ -4,7 +4,7 @@
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
-
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/components/table-scroll.css')}}">
 @endsection
 
 @section('page-styles')
@@ -36,7 +36,7 @@
     @include('_partials.info-alert')
   </div>
   <div id="tag_container">
-    @include('portal.inflows.other-inflows.table')
+    @include('portal.inflows.other-inflows.new-table')
   </div>
 </div>
 @endsection

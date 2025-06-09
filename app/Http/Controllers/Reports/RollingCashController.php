@@ -106,7 +106,9 @@ class RollingCashController extends Controller
                 'customer',
                 'project'
             ])
-            ->where('status', 'active')
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'Active');
+            })
             ->where(function ($query) use ($rangeFromNow) {
                 $query->where('expected_date', '<=', end($rangeFromNow));
             })
@@ -384,7 +386,9 @@ class RollingCashController extends Controller
             ->withSum(['invoices as total_paid_invoice_forecast' => fn($q) => $this->invoiceForecastQuery($q, 'amount', $dateRanges)], 'collection_history_invoice.amount')
             // Invoice End
             ->withSum(['otherInflows as total_other_inflow_forecast' => function ($query) use($endDate) {
-                $query->where('status', 'active');
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Active');
+                });
                 $query->where('expected_date', '<=', $endDate);
             }], 'other_inflows.total_expected_amt')
             ->withSum(['paymentRequests as total_payment_request_forecast' => function ($query) use($startDate,$endDate) {
@@ -562,7 +566,9 @@ class RollingCashController extends Controller
                 'customer',
                 'project'
             ])
-            ->where('status', 'active')
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'Active');
+            })
             ->where(function ($query) use ($rangeFromNow) {
                 $query->where('expected_date', '<=', end($rangeFromNow));
             })

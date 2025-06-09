@@ -41,7 +41,9 @@ class ScheduleOtherInflows extends Component
             ->when($project_id, function($query) use($project_id) {
                 $query->where('project_id', $project_id);
             })
-            ->where('status', 'active')
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'Active');
+            })
             ->where('expected_date', '<=', $this->endRangeFromNow)
             ->orderBy('expected_date')
             ->get()

@@ -1,0 +1,162 @@
+<?php
+
+namespace App\Models\Inflows;
+
+use App\Models\Customer;
+use App\Models\Organization;
+use App\Models\Project;
+use App\Models\Scopes\OrganizationTrait;
+use App\Models\Scopes\Searchable;
+use App\Models\Scopes\StatusSortable;
+use App\Models\Signatory;
+use App\Models\StatusFlag;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
+use Kyslik\ColumnSortable\Sortable;
+
+class OtherInflowPeriod extends Model
+{
+    use HasFactory;
+    use OrganizationTrait;
+    use Searchable;
+    use SoftDeletes;
+    use Sortable;
+    use StatusSortable;
+
+    protected $fillable = [
+        'organization_id',
+        'customer_id',
+        'project_id',
+        'creator_id',
+        'code',
+        'period',
+        'start_date',
+        'end_date',
+        'weekday',
+        'grand_total',
+        'description',
+        'notes',
+    ];
+
+    protected $sortable = [
+        'organization_id',
+        'customer_id',
+        'project_id',
+        'creator_id',
+        'code',
+        'description',
+        'start_date',
+        'end_date',
+        'grand_total',
+        'period',
+        'notes',
+    ];
+
+    protected $searchableFields = [
+        'code',
+        'project.name',
+        'status',
+        'description',
+        'expected_date',
+        'frequency',
+        'total_expected_amt',
+        'received_date',
+    ];
+
+    protected $table = 'other_inflow_periods';
+
+    protected $casts = [
+        'start_date' => 'date',
+        'end_date' => 'date',
+    ];
+
+    protected $observables = ['revertStatus'];
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function otherInflows()
+    {
+        return $this->hasMany(OtherInflow::class);
+    }
+
+    /**
+     * Morph relationships
+     */
+    public function statusFlags(): MorphMany
+    {
+        return $this->morphMany(StatusFlag::class, 'flaggable');
+    }
+
+    public function latestStatus()
+    {
+        return $this->morphOne(StatusFlag::class, 'flaggable')->latestOfMany();
+    }
+
+    public function signatories()
+    {
+        return $this->morphMany(Signatory::class, 'signatoryable');
+    }
+
+    /**
+     * Custom Events
+     */
+    public function revertStatus()
+    {
+        $this->fireModelEvent('revertStatus');
+    }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            DB::transaction(function () use ($model) {
+                $model->code = generateModelCode($model, 'OP', true);
+            });
+        });
+
+        static::deleting(function ($model) {
+            foreach ($model->otherInflows as $entry) {
+                $entry->delete();
+            }
+        });
+
+        static::forceDeleted(function ($model) {
+            $model->attachments()->delete();
+            foreach ($model->signatories as $entry) {
+                $entry->forceDelete();
+            }
+
+            foreach ($model->statusFlags as $entry) {
+                $entry->delete();
+            }
+
+            foreach ($model->otherInflows as $entry) {
+                $entry->forceDelete();
+            }
+        });
+    }
+
+}

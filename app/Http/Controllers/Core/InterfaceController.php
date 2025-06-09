@@ -16,6 +16,7 @@ use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\ContractTerm;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
+use App\Models\Inflows\OtherInflowPeriod;
 use App\Models\Inflows\ProductItem;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\ServiceItem;
@@ -319,6 +320,7 @@ class InterfaceController extends Controller
             'sales-orders' => SalesOrder::class,
             'job-orders' => SalesOrder::class,
             'other-inflows' => OtherInflow::class,
+            'other-inflow-periods' => OtherInflowPeriod::class,
             'cash-advances' => CashAdvance::class,
             'project-cash-advances' => ProjectCashAdvance::class,
             'payment-requests' => PaymentRequest::class,

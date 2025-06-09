@@ -259,30 +259,36 @@ Route::group([
         ->name('other-inflows.')
         ->middleware('guide:inflows/other-inflows')
         ->group(function () {
+            
+            // View Route
             Route::get('/create/{type}', 'create')
                 ->where('type', 'onetime|daily|weekly|monthly|quarterly|yearly')
                 ->name('create');
-
             Route::get('/{cipher}/{type}', 'edit')
                 ->where('type', 'onetime|daily|weekly|monthly|quarterly|yearly')
                 ->name('edit');
+            
+            Route::get('/{cipher}/period', 'showPeriod')
+                ->name('showPeriod');
 
+            // Delete and Restore
             Route::get('archives', 'archives')->name('archives');
             Route::get('restore/{id}', 'restore')->name('restore');
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+
+            //Export
             Route::post('export', 'export')->name('export');
             Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
-            //Process
-            Route::post('/{cipher}/submit', 'submit')->name('submit');
-            Route::post('/{cipher}/upload', 'upload')->name('upload');
-            Route::post('/{cipher}/mark-as-received', 'received')->name('received');
             Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
-            // Route::get('/{cipher}/edit', 'edit')->name('edit');
+
+            //Process
+            Route::post('/{cipher}/submit', 'submit')->name('submit');
+            Route::post('/{cipher}/upload', 'upload')->name('upload');
         });
     Route::resource('other-inflows', OtherInflowController::class)
         ->middleware('guide:inflows/other-inflows')

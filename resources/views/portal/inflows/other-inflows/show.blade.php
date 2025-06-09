@@ -29,6 +29,13 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
+        <!-- statuses -->
+        <div class="row">
+          <div class="col-12 text-center px-2">
+            @include('_partials.steps', ['statuses' => $statuses, 'model' => $ot])
+          </div>
+        </div>
+        <!-- /statuses -->
         @include('portal.inflows.other-inflows.document')
       </div>
 
@@ -39,30 +46,32 @@
           @include('_partials.danger-alert')
           @include('_partials.info-alert')
         </div>
-        @if($ot->status == 'active')
+        @if($ot->latestStatus->name == 'Active')
           @include('_partials.forms.file-upload', [
-            'url' => route('portal.other-inflows.upload',encrypt($ot->code)),
-            'entity' => 'Other Inflow'
-          ])
-        @elseif ($ot->status == 'received' && $ot->received_date == null)
-          @include('_partials.forms.mark-as-received', [
-            'url' => route('portal.other-inflows.received',encrypt($ot->code)),
-            'entity' => 'Other Inflow'
-          ])
+              'url' => route('portal.other-inflows.upload', ['status' => 'received', 'cipher' => encrypt($ot->code)]),
+              'entity' => 'Other Inflow',
+              'hasDate' => true
+            ])
         @endif
 
-        @if($ot->status == 'draft')
+        @if($ot->latestStatus->name == 'Draft')
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="fs-3 text-primary">
+                Please set this period as save first.
+              </div>
+            </div>
+          </div>
+        @endif
+        @if ($ot->otherInflowPeriod)
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <div class="col-12">
-                <div class="d-grid gap-2">
-                  <a href="{{ route('portal.other-inflows.edit', ['cipher' => encrypt($ot->code), 'type' => $ot->frequency]) }}"
-                    class="btn btn-outline-primary mb-1 update-record">
-                    <i class="ti ti-edit icon"></i>
-                    <span>
-                        Edit Entry
-                    </span>
-                  </a>
+                <div class="fs-3">Related Period No.:</div>
+                <div class="fs-3">
+                  <a href="{{ route("portal.other-inflows.showPeriod", encrypt($ot->otherInflowPeriod->code)) }}">
+                  <i class="ti ti-external-link me-1"></i>{{ $ot->otherInflowPeriod->code }}</a><br>
+                  < {{ $ot->otherInflowPeriod->creator->full_name }} >: {{ format2Dec($ot->otherInflowPeriod->grand_total) }}
                 </div>
               </div>
             </div>
@@ -71,7 +80,8 @@
 
         @include('_partials.multiple-uploads', [
           'folder' => 'Inflows',
-          'model' => $ot
+          'model' => $ot,
+          'hasDate' => true
         ])
 
         @can('print other-inflows')

@@ -358,6 +358,37 @@ class MediaController extends Controller
             ->withSuccess('Media file deleted successfully!');
     }
 
+    public function destroyFile(Request $request, string $modelType, string $model_id, $uuid) 
+    {
+        $media = MediaFile::where('uuid', decrypt($uuid))
+            ->lockForUpdate()->firstOrFail();
+
+        $modelMap = $this->modelMap();
+
+        abort_unless(array_key_exists($modelType, $modelMap), 404);
+
+        $modelClass = $modelMap[$modelType];
+        $model = $modelClass::findOrFail(decrypt($model_id));
+        $current_status = $model->latestStatus->name;
+        if (
+                in_array(
+                    $current_status, 
+                    [
+                        'Received'
+                        // add more status
+                    ]
+                )
+            ) { 
+            $model->revertStatus();
+        }
+
+        deleteSftpFile($media->attachment);
+        $media->delete();
+
+        return redirect()->back()
+            ->withSuccess('Media file deleted successfully!');
+    }
+
     public function destroyCwt(Request $request, $invoice, $id)
     {
         // $media = MediaFile::findOrFail(decrypt($id));
@@ -423,5 +454,18 @@ class MediaController extends Controller
             $file->attachment = $newPath;
             $file->save();
         }
+    }
+
+    protected function modelMap(): array
+    {
+        $modelMap = [
+            // Inflow
+            'OtherInflow' => \App\Models\Inflows\OtherInflow::class,
+            'user' => \App\Models\User::class,
+            // Outflow
+            'BudgetAllocation' => \App\Models\Outflows\BudgetAllocation::class,
+        ];
+
+        return $modelMap;
     }
 }
