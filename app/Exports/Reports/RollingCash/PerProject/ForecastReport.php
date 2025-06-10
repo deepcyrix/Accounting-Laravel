@@ -117,7 +117,9 @@ class ForecastReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
                 'payee',
                 'allocationItems'
             ])
-            ->whereIn('status', ['active'])
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'Processed');
+            })
             ->where(function ($query) use ($rangeFromNow) {
                 $query->where('approx_date', '<=', end($rangeFromNow));
             })

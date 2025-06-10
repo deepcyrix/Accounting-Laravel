@@ -109,7 +109,7 @@ class BankTransaction extends AbstractBaseWidget
         $paymentRequestCount = $paymentRequestFiltered->count();
         $paymentRequestTotal = $paymentRequestFiltered->sum('amount') - $paymentRequestFiltered->sum('allocated_amount');
 
-        $budgetAllocationQuery = $this->queryBudgetAllocation('processed');
+        $budgetAllocationQuery = $this->queryBudgetAllocation('Processed');
         $budgetAllocationFiltered = $budgetAllocationQuery
             ->get()
             ->filter(function($query){
@@ -233,8 +233,9 @@ class BankTransaction extends AbstractBaseWidget
     public function queryBudgetAllocation(string $statusName): object
     {
         $model = new BudgetAllocation();
-        
         return BudgetAllocation::organizationWide()
-            ->whereStatus($statusName);
+            ->whereHas('latestStatus', function ($query_status) use($statusName) {
+                $query_status->where('name', $statusName);
+            });
     }
 }

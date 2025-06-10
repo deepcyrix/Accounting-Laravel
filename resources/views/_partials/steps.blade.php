@@ -2,13 +2,13 @@
   <div class="card-body">
     <div class="text-center">
       <div class="steps mt-4 mb-3">
-        @foreach($statuses as $status)
+        @foreach($statuses as $index => $status)
           @php
-            $mstat = $model->statusFlags->where('name', $status);
+            $mstat = $model->statusFlags->where('name', $index);
             $currentStatus = $model->currentStatus()->name;
           @endphp
           @if($mstat->count())
-            <span href="#" class="step-item {{ $currentStatus == $status? 'active':'' }}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{ $mstat->first()->created_at->format('M d, Y h:i A') }}">
+            <span href="#" class="step-item {{ $currentStatus == $index? 'active':'' }}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{ $mstat->first()->created_at->format('M d, Y h:i A') }}">
               {{-- @if($currentStatus == $status)
                 <i class="ti ti-confetti icon"></i>
               @endif --}}

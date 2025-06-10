@@ -42,7 +42,9 @@ class ScheduleBudgetAllocations extends Component
             ->when($project_id, function($query) use($project_id) {
                 $query->where('project_id', $project_id);
             })
-            ->whereIn('status', ['active'])
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'Active');
+            })
             ->where(function ($query) use ($rangeFromNow) {
                 $query->where('approx_date', '<=', $rangeFromNow);
             })

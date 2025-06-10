@@ -13,10 +13,12 @@ use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
 use App\Models\Signatory;
+use App\Models\StatusFlag;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
 use stdClass;
@@ -36,17 +38,18 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
         'creator_id',
         'project_id',
         'payee_id',
+        'budget_allocation_period_id',
         'code',
         'requestor',
         'purpose',
         'request_date',
         'frequency',
+        'weekday',
         'approx_date',
         'start_date',
         'end_date',
         'processed_date',
         'total_amt',
-        'status',
         'notes',
     ];
 
@@ -78,11 +81,10 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
         'end_date',
         'processed_date',
         'total_amt',
-        'status',
         'notes',
     ];
 
-    protected $observables = ['approved'];
+    protected $observables = ['approved', 'revertStatus', 'approvedChild'];
 
     public function moneyable()
     {
@@ -106,28 +108,6 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
         return $this->attachments()->whereType('ff')->first()?->uuid;
     }
 
-    public function currentStatus()
-    {
-        $value = null;
-        switch ($this->status) {
-            case 'draft':
-                $value = 'Draft';
-                break;
-            case 'processed':
-                $value = 'Completed';
-                break;
-            case 'active':
-                $value = 'Ongoing';
-                break;
-            default:
-                'None';
-        }
-        $result = new stdClass();
-        $result->name = $value;
-
-        return $result;
-    }
-
     public function creator()
     {
         return $this->belongsTo(User::class, 'creator_id');
@@ -136,6 +116,11 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
     public function organization()
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function budgetAllocationPeriod()
+    {
+        return $this->belongsTo(BudgetAllocationPeriod::class);
     }
 
     public function signatories()
@@ -168,9 +153,37 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
         return $this->morphMany(Approvable::class, 'approvable');
     }
 
+    public function statusFlags(): MorphMany
+    {
+        return $this->morphMany(StatusFlag::class, 'flaggable');
+    }
+
+    public function latestStatus()
+    {
+        return $this->morphOne(StatusFlag::class, 'flaggable')->latestOfMany();
+    }
+    public function currentStatus()
+    {
+        return $this->statusFlags()->latest('id')->first();
+    }
+
+
+    /**
+     * Custom Events
+     */
     public function approved()
     {
         $this->fireModelEvent('approved');
+    }
+
+    public function approvedChild()
+    {
+        $this->fireModelEvent('approvedChild');
+    }
+
+    public function revertStatus()
+    {
+        $this->fireModelEvent('revertStatus');
     }
 
     /**

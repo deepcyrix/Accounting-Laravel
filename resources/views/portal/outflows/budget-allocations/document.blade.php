@@ -80,7 +80,7 @@
                   </tr>
                   <tr class="row">
                     <td class="col-3"><label class="form-label mb-0">Status:</label></td>
-                    <td class="col">{{ ucfirst($allocation->status) }}</td>
+                    <td class="col">{{ ucfirst($allocation->latestStatus->name) }}</td>
                   </tr>
                   <tr class="row">
                     <td class="col-3"><label class="form-label mb-0">Notes:</label></td>

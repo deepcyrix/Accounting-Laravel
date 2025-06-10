@@ -204,7 +204,9 @@ class CashflowSummaryController extends Controller
             ->whereHas('bankTransactions', function($query) {
                 $query->where('recon_status', 'reconciled');
             })
-            ->whereIn('status', ['processed'])
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'Processed');
+            })
             ->get();
 
         // Preload BankTransaction data for the date ranges

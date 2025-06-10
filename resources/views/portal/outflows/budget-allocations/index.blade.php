@@ -58,7 +58,7 @@
     ['display' => 'Date Range',  'paramName' => 'daterange']
   ], 'includesListedStatus' => true])
   <div id="tag_container">
-    @include('portal.outflows.budget-allocations.table')
+    @include('portal.outflows.budget-allocations.new-table')
   </div>
 </div>
 @endsection

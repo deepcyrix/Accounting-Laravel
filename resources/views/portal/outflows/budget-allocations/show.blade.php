@@ -25,27 +25,27 @@
       <!-- statuses -->
       <div class="row">
         <div class="col-12 text-center px-2">
-          {{-- @include('_partials.steps', ['statuses' => $statuses, 'model' => $pr]) --}}
+          @include('_partials.steps', ['statuses' => $statuses, 'model' => $allocation])
         </div>
       </div>
       <!-- /statuses -->
       @include('portal.outflows.budget-allocations.document')
     </div>
     <div class="col-md-12 col-lg-3">
-<div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
-    @include('_partials.error-alert')
-    @include('_partials.warning-alert')
-    @include('_partials.danger-alert')
-    @include('_partials.info-alert')
-  </div>
+      <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
+        @include('_partials.error-alert')
+        @include('_partials.warning-alert')
+        @include('_partials.danger-alert')
+        @include('_partials.info-alert')
+      </div>
       <div class="col-md-6 col-lg-12">
 
-        @if($allocation->status == 'active')
+        @if($allocation->latestStatus->name == 'Active')
           @can('approver budget-allocations')
             @include('_partials.forms.file-upload', [
               // 'url' => route('portal.budget-allocations.upload', $cipher),
               'entity' => 'Budget Allocation',
-              'approveUrl' => route(userSide().'.budget-allocations.approve', $cipher),
+              'approveUrl' => route(userSide().'.budget-allocations.approve', ['status' => 'processed','cipher' =>$cipher]),
             ])
           @endcan
           @cannot('approver budget-allocations')
@@ -58,18 +58,24 @@
             </div>
           @endcannot
         @endif
-        @if($allocation->status == 'draft')
+        @if($allocation->latestStatus->name == 'Draft')
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="fs-3 text-primary">
+                Please set this period as save first.
+              </div>
+            </div>
+          </div>
+        @endif
+        @if ($allocation->budgetAllocationPeriod)
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <div class="col-12">
-                <div class="d-grid gap-2">
-                  <a href="{{ route('portal.budget-allocations.edit', ['id' => $cipher, 'type' => $allocation->frequency]) }}"
-                    class="btn btn-outline-primary mb-1 update-record">
-                    <i class="ti ti-edit icon"></i>
-                    <span>
-                        Edit Entry
-                    </span>
-                  </a>
+                <div class="fs-3">Related Period No.:</div>
+                <div class="fs-3">
+                  <a href="{{ route("portal.budget-allocations.showPeriod", encrypt($allocation->budgetAllocationPeriod->code)) }}">
+                  <i class="ti ti-external-link me-1"></i>{{ $allocation->budgetAllocationPeriod->code }}</a><br>
+                  < {{ $allocation->budgetAllocationPeriod->creator->full_name }} >: {{ format2Dec($allocation->budgetAllocationPeriod->grand_total) }}
                 </div>
               </div>
             </div>

@@ -17,6 +17,28 @@ class AllocationStoreRequest extends FormRequest
         return true;
     }
 
+    public function prepareForValidation()
+    {
+        $soLines = json_decode($this->input('so_lines'), true);
+        if (is_array($soLines)) {
+            foreach ($soLines as &$line) {
+                if (isset($line['budget_amt'])) {
+                    $line['budget_amt'] = $this->parseMoney($line['budget_amt']);
+                }
+            }
+            // Merge the sanitized JSON back
+            $this->merge([
+                'so_lines' => json_encode($soLines),
+            ]);
+        }
+    }
+
+    private function parseMoney($value)
+    {
+        // Remove commas and convert to float
+        return $value ? floatval(str_replace(',', '', $value)) : null;
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -34,11 +56,10 @@ class AllocationStoreRequest extends FormRequest
             'so_lines' => ['required', 'json', new AllocationItemJsonRule],
             'total_amt_breakdown_inp' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
 
-            'frequency' => 'required|string|in:onetime,daily,weekly,monthly,quarterly,yearly',
-            'approx_date' => 'nullable|required_if:frequency,!=weekly|date',
+            'approx_date' => 'nullable|required_if:frequency,onetime|date',
             'weekday' => 'nullable|required_if:frequency,weekly|in:1,2,3,4,5,6,7|numeric',
             'range_date' => [
-                'nullable',
+                'required_unless:type,onetime',
                 function ($attribute, $value, $fail) {
                     $frequency = request()->input('frequency');
 

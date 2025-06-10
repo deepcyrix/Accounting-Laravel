@@ -227,9 +227,9 @@ function listStatuses($model, $entry)
             break;
         case 'budget-allocations':
             $statuses = [
-                'draft' => 'Draft',
-                'active' => 'Ongoing',
-                'processed' => 'Completed',
+                'Draft' => 'Draft',
+                'Active' => 'Ongoing',
+                'Processed' => 'Completed',
             ];
             break;
         case 'bank-accounts':

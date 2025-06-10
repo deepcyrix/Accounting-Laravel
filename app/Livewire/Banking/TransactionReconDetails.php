@@ -651,7 +651,9 @@ class TransactionReconDetails extends Component
                     })
                     // Filtering less than the bank transaction
                     // ->where('total_amt', '<=', $this->bank_transaction->withdrawal)
-                    ->whereIn('status', ['processed'])
+                    ->whereHas('latestStatus', function ($query_status) {
+                        $query_status->where('name', 'Processed');
+                    })
                     ->get();
         }
         else {
@@ -773,7 +775,9 @@ class TransactionReconDetails extends Component
                     })
                     // Filtering less than the bank transaction
                     // ->where('total_amt', '<=', $this->bank_transaction->withdrawal)
-                    ->whereIn('status', ['processed'])
+                    ->whereHas('latestStatus', function ($query_status) {
+                        $query_status->where('name', 'Processed');
+                    })
                     ->get()
                     ->filter(function($query){
                         return $query->bankTransactions->sum('pivot.allocated_amount') !== floatval($query->getAmount());

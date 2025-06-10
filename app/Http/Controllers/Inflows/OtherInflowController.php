@@ -117,7 +117,7 @@ class OtherInflowController extends Controller
         // $request->session()->put('otherinflows', $otherinflows);
 
         if ($request->ajax()) {
-            return view($this->getReturnPath('table', 1), compact('otherinflows'));
+            return view($this->getReturnPath('new-table', 1), compact('otherinflows'));
         }
 
         return view(

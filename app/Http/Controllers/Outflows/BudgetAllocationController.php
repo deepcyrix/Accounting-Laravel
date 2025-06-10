@@ -13,8 +13,10 @@ use App\Jobs\ProcessExport;
 use App\Models\Activity;
 use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
+use App\Models\StatusFlag;
 use App\Models\Outflows\AllocationItem;
 use App\Models\Outflows\BudgetAllocation;
+use App\Models\Outflows\BudgetAllocationPeriod;
 use App\Notifications\BudgetAllocationProcessedNotification;
 use App\Notifications\StatusChangedNotification;
 use Carbon\Carbon;
@@ -67,10 +69,10 @@ class BudgetAllocationController extends Controller
 
         $search = $request->get('search', '');
         $status = $request->get('status', '');
-        $allocations = $this->moduleClass::organizationWide()
+
+        $allocations = BudgetAllocationPeriod::organizationWide()
             ->with([
-                'moneyable.currency',
-                'payee',
+                'vendor',
                 'creator',
                 'project',
             ])
@@ -82,7 +84,7 @@ class BudgetAllocationController extends Controller
         $allocations = setSessionDateRangePaginate($request, 'allocations', $allocations, 'request_date');
 
         if ($request->ajax()) {
-            return view($this->getReturnPath('table', 1), compact('allocations'));
+            return view($this->getReturnPath('new-table', 1), compact('allocations'));
         }
 
         return view(
@@ -119,21 +121,49 @@ class BudgetAllocationController extends Controller
             ->get()->sortBy('level');
         // $projects = Project::organizationWide()->get();
 
-        $viewPath = $frequencies[$type];
+        request()->merge([
+            'type' => $type
+        ]);
 
         return view(
-            $this->getReturnPath($viewPath, 1),
+            $this->getReturnPath('create', 1),
             compact('breadcrumbs', 'organization', 'signatories')
         );
     }
 
-    public function storeAllocation($request, $approxDate, $startDate = null, $endDate = null)
+    public function storePeriod($request, $startDate = null, $endDate = null)
+    {
+        $period = new BudgetAllocationPeriod;
+        $period->organization_id = auser()->active_organization_id;
+        $period->project_id = $request->project_id;
+        $period->vendor_id = $request->vendor_id;
+        $period->creator_id = auser()->id;
+
+        $period->period = $request->frequency;
+        $period->start_date = $startDate;
+        $period->end_date = $endDate;
+        $period->weekday = $request->weekday;
+        $period->grand_total = 0;
+        $period->purpose = $request->purpose;
+        $period->requestor = $request->requestor;
+        $period->notes = $request->notes;
+
+        $period->save();
+        tracelog($period, 'created');
+        createSignatories($period, $request);
+        $this->setFlags($period, $request, 'created');
+
+        return $period;
+    } 
+
+    public function storeAllocation($request, $approxDate, $parent_period, $startDate = null, $endDate = null)
     {
         $ba = new $this->moduleClass();
         $ba->organization_id = auser()->active_organization_id;
         $ba->creator_id = auser()->id;
         $ba->project_id = $request->project_id;
         $ba->payee_id = $request->vendor_id;
+        $ba->budget_allocation_period_id = $parent_period->id;
 
         $ba->requestor = $request->requestor;
         $ba->purpose = $request->purpose;
@@ -146,11 +176,11 @@ class BudgetAllocationController extends Controller
         $ba->end_date = $endDate;
 
         $ba->total_amt = $request->total_amt_breakdown_inp;
-        $ba->status = $request->status;
         $ba->notes = $request->notes;
         $ba->save();
         tracelog($ba, 'created');
         createSignatories($ba, $request);
+        $this->setFlags($ba, $request, 'created');
         $items = json_decode($request->so_lines);
         $count = count($items);
         if ($count > 0) {
@@ -164,6 +194,8 @@ class BudgetAllocationController extends Controller
                 tracelog($soi, 'created');
             }
         }
+        $parent_period->grand_total += $ba->total_amt;
+        $parent_period->saveQuietly();
     }
 
     public function store(AllocationStoreRequest $request)
@@ -198,54 +230,84 @@ class BudgetAllocationController extends Controller
 
             switch ($request->frequency) {
                 case 'onetime':
-                    $this->storeAllocation($request, $request->approx_date);
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $approxDate,
+                        $approxDate
+                    );
+                    $this->storeAllocation($request, $request->approx_date, $parent_period);
                     break;
                 case 'daily':
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $startDate,
+                        $endDate
+                    );
                     $interval = $startDate->diffInDays($endDate);
                     $entriesCount = $interval + 1;
 
                     for ($i = 0; $i < $entriesCount; $i++) {
                         $currentDate = $startDate->copy()->addDays($i);
-                        $this->storeAllocation($request, $currentDate, $startDate, $endDate);
+                        $this->storeAllocation($request, $currentDate, $parent_period ,$startDate, $endDate);
                     }
                     break;
                 case 'weekly':
                     $currentDate = $startDate->copy();
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $startDate,
+                        $endDate
+                    );
                     $selectedWeekday = $request->weekday;
 
                     while ($currentDate->lte($endDate)) {
                         if ($currentDate->format('N') == $selectedWeekday) {
-                            $this->storeAllocation($request, $currentDate, $startDate, $endDate);
+                            $this->storeAllocation($request, $currentDate, $parent_period , $startDate, $endDate);
                         }
                         $currentDate->addDay();
                     }
                     break;
                 case 'monthly':
                     $currentDate = Carbon::parse($request->approx_date)->copy();
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $startDate,
+                        $endDate
+                    );
                     $selectedDay = $currentDate->day;
 
                     while ($currentDate->lte($endDate)) {
                         if ($currentDate->day === $selectedDay) {
-                            $this->storeAllocation($request, $currentDate, $startDate, $endDate);
+                            $this->storeAllocation($request, $currentDate, $parent_period,$startDate, $endDate);
                         }
                         $currentDate->addMonth();
                     }
                     break;
                 case 'quarterly':
                     $approxDate = Carbon::parse($request->approx_date);
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $startDate,
+                        $endDate
+                    );
                     $recurrences = getQuarterlyRecurrences($startDate, $endDate, $approxDate);
                     foreach ($recurrences as $recurrence) {
-                        $this->storeAllocation($request, $recurrence, $startDate, $endDate);
+                        $this->storeAllocation($request, $recurrence, $parent_period,$startDate, $endDate);
                     }
                     break;
                 case 'yearly':
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $startDate,
+                        $endDate
+                    );
                     $startYear = Carbon::parse($startDate)->year;
                     $endYear = Carbon::parse($endDate)->year;
                     $approxDate = Carbon::parse($request->approx_date)->copy();
                     $currentDate = Carbon::parse($approxDate)->setYear($startYear);
 
                     while ($currentDate->year <= $endYear) {
-                        $this->storeAllocation($request, $currentDate, $startDate, $endDate);
+                        $this->storeAllocation($request, $currentDate, $parent_period, $startDate, $endDate);
                         $currentDate->addYear();
                     }
                     break;
@@ -268,9 +330,9 @@ class BudgetAllocationController extends Controller
 
     public function destroy($id)
     {
-        $allocation = $this->moduleClass::organizationWide()
+        $allocation = BudgetAllocationPeriod::organizationWide()
             ->where('id', $id)->firstOrFail();
-        $this->authorize('delete', $allocation, $this->moduleClass);
+        // $this->authorize('delete', $allocation, $this->moduleClass);
         $allocation->delete();
         tracelog($allocation, 'deleted');
 
@@ -283,7 +345,7 @@ class BudgetAllocationController extends Controller
     {
         $this->authorize('delete-any', $this->moduleClass);
         $bulkids = explode(',', $request->bulkids);
-        $allocations = $this->moduleClass::find($bulkids);
+        $allocations = BudgetAllocationPeriod::find($bulkids);
         foreach ($allocations as $ba) {
             $ba->delete();
             tracelog($ba, 'deleted');
@@ -292,6 +354,41 @@ class BudgetAllocationController extends Controller
         return redirect()
             ->route($this->getReturnPath('index'))
             ->withSuccess('Selected entries have been deleted!');
+    }
+
+
+    public function showPeriod(Request $request, $cipher)
+    {
+        $organization = $this->getOrganization();
+        $decipher = decrypt($cipher);
+        $period = BudgetAllocationPeriod::where('code', $decipher)
+            ->with('budgetAllocations')
+            ->firstOrFail();
+
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            [
+                'link' => route($this->getReturnPath('index')),
+                'name' => $this->ucModulePlural,
+            ],
+            ['name' => "$this->ucModuleSingle details"],
+        ];
+
+        $activities = Activity::where('subject_type', BudgetAllocationPeriod::class)
+            ->where('subject_id', $period->id)->get();
+
+        return view(
+            $this->getReturnPath('show-period', 1),
+            compact(
+                'breadcrumbs',
+                'organization',
+                'period',
+                'activities',
+                'cipher'
+            )
+        );
+
     }
 
     public function show(Request $request, $cipher)
@@ -319,6 +416,8 @@ class BudgetAllocationController extends Controller
         $activities = Activity::where('subject_type', $this->moduleClass)
             ->where('subject_id', $allocation->id)->get();
 
+        $statuses = listStatuses($this->kbModulePlural, $allocation);
+
         return view(
             $this->getReturnPath('show', 1),
             compact(
@@ -327,37 +426,45 @@ class BudgetAllocationController extends Controller
                 'signatories',
                 'allocation',
                 'activities',
+                'statuses',
                 'cipher'
             )
         );
     }
 
-    public function submit($cipher)
+    public function submit(Request $request, $cipher)
     {
-        $ba = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+        $ba = BudgetAllocationPeriod::whereCode(decrypt($cipher))->firstOrFail();
         if ($ba) {
-            $ba->status = 'submitted';
-            $ba->submitted_date = date('Y-m-d H:i:s');
-            $ba->save();
+            $this->setFlags($ba, $request, 'updated');
             tracelog($ba, 'submitted');
             Notification::send($ba->creator, new StatusChangedNotification($ba));
+            $budget_allocations = $ba->budgetAllocations;
+            foreach ($budget_allocations as $allocation) {
+                $this->setFlags($allocation, $request, 'updated');
+            }
         }
 
         return redirect()
-            ->route($this->getReturnPath('show'), $cipher)
+            ->route($this->getReturnPath('showPeriod'), $cipher)
             ->withSuccess("$this->ucModuleSingle Entry has been submitted for printing.");
     }
 
-    public function approve($cipher)
+    public function approve(Request $request, $cipher)
     {
         $verb = 'approved';
         $ba = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         $this->authorize('approve', $this->moduleClass);
         if ($ba) {
-            $ba->status = 'processed';
+            // $ba->status = 'processed';
             $ba->processed_date = date('Y-m-d H:i:s');
             $ba->save();
+            $request->merge([
+                'transaction_date' => $ba->processed_date
+            ]);
+            $this->setFlags($ba, $request, 'approved');
             $ba->approved(); // Fire event approved for Observer class
+            $ba->approvedChild();
             Notification::send($ba->creator, new StatusChangedNotification($ba));
         }
 
@@ -381,7 +488,7 @@ class BudgetAllocationController extends Controller
         ];
         $search = $request->get('search', '');
 
-        $allocations = $this->moduleClass::organizationWide()
+        $allocations = BudgetAllocationPeriod::organizationWide()
             ->onlyTrashed()
             ->sortable()
             ->search($search)
@@ -401,7 +508,7 @@ class BudgetAllocationController extends Controller
 
     public function forceDelete($id)
     {
-        $allocation = $this->moduleClass::organizationWide()
+        $allocation = BudgetAllocationPeriod::organizationWide()
             ->withTrashed()
             ->where('id', $id)->firstOrFail();
         $this->authorize('force-delete', $allocation, $this->moduleClass);
@@ -416,7 +523,7 @@ class BudgetAllocationController extends Controller
     {
         $this->authorize('force-delete-any', $this->moduleClass);
         $bulkids = explode(',', $request->bulkids);
-        $allocations = $this->moduleClass::withTrashed()->find($bulkids);
+        $allocations = BudgetAllocationPeriod::withTrashed()->find($bulkids);
         foreach ($allocations as $order) {
             $order->forceDelete();
         }
@@ -428,8 +535,8 @@ class BudgetAllocationController extends Controller
 
     public function restore($id)
     {
-        $ba = $this->moduleClass::organizationWide()->withTrashed()->find($id);
-        $this->authorize('restore', $ba, $this->moduleClass);
+        $ba = BudgetAllocationPeriod::organizationWide()->withTrashed()->find($id);
+        // $this->authorize('restore', $ba, $this->moduleClass);
         $ba->restore();
         tracelog($ba, 'restored');
 
@@ -442,7 +549,7 @@ class BudgetAllocationController extends Controller
     {
         $this->authorize('restore-any', $this->moduleClass);
         $bulkids = explode(',', $request->bulkids);
-        $allocations = $this->moduleClass::withTrashed()->find($bulkids);
+        $allocations = BudgetAllocationPeriod::withTrashed()->find($bulkids);
         foreach ($allocations as $ba) {
             $ba->restore();
             tracelog($ba, 'restored');
@@ -605,7 +712,7 @@ class BudgetAllocationController extends Controller
         }
         $status = session('status') ?? '';
 
-        ProcessExport::dispatch(new BudgetAllocationExport($organization->id, $startdate, $enddate, $status), $request->file_name, auth()->user(), 'local_public')
+        ProcessExport::dispatch(new BudgetAllocationExport($organization->id, $startdate, $enddate, $status), $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 
@@ -694,5 +801,39 @@ class BudgetAllocationController extends Controller
         $pdfUrl = asset("storage/{$data['allocation']->code}.pdf");
 
         return view('_partials.functions.pdf-print', compact('pdfUrl'));
+    }
+
+    private function setFlags($module, $request, $action)
+    {
+        if ($request->status == 'draft') {
+            $status = new StatusFlag([
+                'name' => 'Draft',
+                'remarks' => "$this->ucModuleSingle draft $action",
+            ]);
+            $module->statusFlags()->save($status);
+            tracelog($module, "draft $action");
+        } else if ($request->status == 'active') {
+            $status = new StatusFlag([
+                'name' => 'Active',
+                'remarks' => "$this->ucModuleSingle save as active",
+            ]);
+            $module->statusFlags()->save($status);
+            tracelog($module, 'save as active');
+        } else if ($request->status == 'processed') {
+            $status = new StatusFlag([
+                'name' => 'Processed',
+                'date' => $request->transaction_date,
+                'remarks' => "$this->ucModuleSingle set as processed",
+            ]);
+            $module->statusFlags()->save($status);
+            tracelog($module, 'set as processed');
+        } else {
+            $status = new StatusFlag([
+                'name' => 'None',
+                'remarks' => "",
+            ]);
+            $module->statusFlags()->save($status);
+            tracelog($module, '');
+        }
     }
 }

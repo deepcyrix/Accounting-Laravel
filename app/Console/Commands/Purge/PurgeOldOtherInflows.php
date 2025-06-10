@@ -1,10 +1,11 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\Purge;
 
 use Illuminate\Console\Command;
 use App\Models\Inflows\OtherInflow;
 use Carbon\Carbon;
+use Spatie\Activitylog\Models\Activity;
 
 class PurgeOldOtherInflows extends Command
 {
@@ -29,6 +30,10 @@ class PurgeOldOtherInflows extends Command
 
             // Detach related Bank Transactions
             $inflow->bankTransactions()->detach();
+
+            Activity::where('subject_type', get_class($inflow))
+                ->where('subject_id', $inflow->id)
+                ->delete();
 
             // Delete related morphs
             $inflow->statusFlags()->delete();    // Remove status history

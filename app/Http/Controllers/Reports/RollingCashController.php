@@ -139,7 +139,9 @@ class RollingCashController extends Controller
                 'payee',
                 'allocationItems'
             ])
-            ->whereIn('status', ['active'])
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'Active');
+            })
             ->where(function ($query) use ($rangeFromNow) {
                 $query->where('approx_date', '<=', end($rangeFromNow));
             })
@@ -407,7 +409,9 @@ class RollingCashController extends Controller
             ->withSum(['budgetAllocations as total_budget_allocation_forecast' => function ($query) use($endDate) {
                 $query->doesntHave('bankTransactions');
                 $query->where('approx_date', '<=', $endDate);
-                $query->whereIn('status', ['active']);
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Active');
+                });
             }], 'budget_allocations.total_amt')
             ->get()
             //Invoice Mapping Outstanding Balance
@@ -603,7 +607,9 @@ class RollingCashController extends Controller
                 'payee',
                 'allocationItems'
             ])
-            ->whereIn('status', ['active'])
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'Active');
+            })
             ->where(function ($query) use ($rangeFromNow) {
                 $query->where('approx_date', '<=', end($rangeFromNow));
             })

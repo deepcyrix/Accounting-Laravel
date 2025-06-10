@@ -25,10 +25,13 @@ Route::group([
         ->name('budget-allocations.')
         ->middleware('guide:outflows/budget-allocations')
         ->group(function () {
+
+            // Process
             Route::post('{cipher}/submit', 'submit')->name('submit');
             // Route::post('{cipher}/upload', 'upload')->name('upload');
             Route::post('{cipher}/approve', 'approve')->name('approve');
 
+            // View Route
             Route::get('/create/{type}', 'create')
                 ->where('type', 'onetime|daily|weekly|monthly|quarterly|yearly')
                 ->name('create');
@@ -36,7 +39,11 @@ Route::group([
             Route::get('/{id}/{type}', 'edit')
                 ->where('type', 'onetime|daily|weekly|monthly|quarterly|yearly')
                 ->name('edit');
+            
+            Route::get('/{cipher}/period', 'showPeriod')
+                ->name('showPeriod');
 
+            // Delete And Restore
             Route::get('records/archives', 'archives')->name('archives');
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
@@ -44,6 +51,8 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::delete('removeItem/{id}', 'removeItem')->name('removeItem');
+            
+            // Export
             Route::post('export', 'export')->name('export');
             Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
             Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
