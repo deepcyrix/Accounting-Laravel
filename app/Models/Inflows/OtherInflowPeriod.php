@@ -5,6 +5,7 @@ namespace App\Models\Inflows;
 use App\Models\Customer;
 use App\Models\Organization;
 use App\Models\Project;
+use App\Models\Reports\ScenarioReport;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
@@ -117,6 +118,12 @@ class OtherInflowPeriod extends Model
     public function signatories()
     {
         return $this->morphMany(Signatory::class, 'signatoryable');
+    }
+
+    public function scenarios()
+    {
+        return $this->morphToMany(ScenarioReport::class, 'scenarable')
+                    ->withPivot(['included']);
     }
 
     /**

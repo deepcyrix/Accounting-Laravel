@@ -14,6 +14,7 @@ use App\Http\Controllers\Reports\PaymentListingReportController;
 use App\Http\Controllers\Reports\PerBankCashController;
 use App\Http\Controllers\Reports\RollingCashController;
 use App\Http\Controllers\Reports\SalesSummaryReportController;
+use App\Http\Controllers\Reports\ScenarioAnalysisReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::group([
@@ -190,6 +191,26 @@ Route::group([
         ->group(function(){
             Route::get('/', 'index')->name('index');
             Route::get('/vendors', 'vendor')->name('vendor');
+
+            //Export
+            Route::post('/export', 'export')->name('export');
+            Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
+        });
+    
+    /**
+     * Missing User Manual
+     */
+    Route::controller(ScenarioAnalysisReportController::class)
+        // ->middleware('comingsoon')
+        ->prefix('scenario-analysis')
+        ->name('scenario-analysis.')
+        ->group(function(){
+            Route::get('/', 'index')->name('index');
+            Route::post('/store', 'store')->name('store');
+            
+            Route::get('/edit/{id}', 'edit')->name('edit');
+            Route::patch('/update/{id}', 'update')->name('update');
+            Route::delete('/delete/{id}', 'destroy')->name('destroy');
 
             //Export
             Route::post('/export', 'export')->name('export');

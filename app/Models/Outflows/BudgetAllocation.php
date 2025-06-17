@@ -9,6 +9,7 @@ use App\Models\Money;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Banking\BankTransaction;
+use App\Models\Reports\ScenarioReport;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
@@ -131,6 +132,12 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
     public function allocationItems()
     {
         return $this->hasMany(AllocationItem::class);
+    }
+
+    public function scenarios()
+    {
+        return $this->morphToMany(ScenarioReport::class, 'scenarable')
+                    ->withPivot(['included']);
     }
 
     public function attachments()
