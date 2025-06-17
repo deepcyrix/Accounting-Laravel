@@ -55,7 +55,7 @@ class PrfStoreRequest extends FormRequest
 
             'purpose' => 'required_if:request_type,re,ip',
             'requestor' => 'required_if:request_type,re,ip',
-            'project_id' => 'required|exists:projects,id',
+            'project_id' => 'required_if:request_type,re,ip,pca|exists:projects,id',
             'total_amt_breakdown_inp' => 'required_if:request_type,re,ip|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
 
             'request_date' => 'required|date',
@@ -64,7 +64,7 @@ class PrfStoreRequest extends FormRequest
             'pr_item_group' => [
                 'required_if:request_type,re,ip',
                 'array',
-                'min:1', 
+                // 'min:1', 
                 new PrfItemRule($this->request_type, $this->status)
             ],
 
@@ -101,7 +101,7 @@ class PrfStoreRequest extends FormRequest
             'project_cash_advance_id.exists' => 'Project Cash Advance Entry does not exists.',
             'requestor.required_if' => 'Requested By is required.',
             'purpose.required_if' => 'Purpose is required.',
-            'pr_item_group.min' => 'At least 1 Expense item is required',
+            // 'pr_item_group.min' => 'At least 1 Expense item is required',
             'pr_item_group.required_if' => 'At least 1 Expense item is required',
             'ewt.regex' => 'Total Withheld invalid format. (use XX.XX format)',
             'ewt.max' => 'Total Withheld must not exceed hundred trillion digits.',
