@@ -136,6 +136,15 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
         $this->importedBy = User::find($creator_id);
     }
 
+    public function prepareForValidation($data, $index)
+    {
+        $data['Description'] = (string) $data['Description'];
+        $data['Remarks'] = (string) $data['Remarks'];
+        $data['Reference'] = (string) $data['Reference'];
+
+        return $data;
+    }
+
     public function rules(): array
     {
         return [
@@ -261,7 +270,7 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
         $bankTransaction->withdrawal = floatval($row['Withdrawal']) ?? null;
         $bankTransaction->deposit = floatval($row['Deposit']) ?? null;
         $bankTransaction->balance = $row['Balance'];
-        $bankTransaction->conversion_rate = $row['Exchange Rate'];
+        $bankTransaction->conversion_rate = $row['Exchange Rate'] ?? 0;
         // $bankTransaction->vat_input = $row['VAT Input'] != null ? $row['VAT Input'] : null;
         // $bankTransaction->vat_output = $row['VAT Output'] != null ? $row['VAT Output'] : null;
         $bankTransaction->remarks = $row['Remarks'];

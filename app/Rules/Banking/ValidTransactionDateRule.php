@@ -25,7 +25,7 @@ class ValidTransactionDateRule implements Rule
         $this->column = $column;
         $this->customMessage = $customMessage;
         $this->bank_account_id = $bank_account_id;
-        $this->transaction_date = $transaction_date;
+        $this->transaction_date = date('Y-m-d',strtotime($transaction_date));
     }
 
     /**
