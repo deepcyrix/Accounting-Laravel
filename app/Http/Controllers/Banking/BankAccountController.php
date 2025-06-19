@@ -103,7 +103,7 @@ class BankAccountController extends Controller
             'currency_code' => $currency?->iso_code,
             'opening_balance' => $request->balance,
             'opening_date' => $request->date ?? date('Y-m-d'),
-            'conversion_rate' => $request->conversion_rate,
+            'conversion_rate' => $request->conversion_rate ?? 0,
             'creator_id' => auser()->id,
         ]);
 
