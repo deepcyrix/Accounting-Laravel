@@ -47,7 +47,9 @@
                           <tr>
                             <td class="col-3 trlabel no-bb ps-2">Project Name:<x-req /></td>
                             <td class="col-9 p-1 no-bb">
-                              @include('_partials.forms.fields.projects-dropdown')
+                              @include('_partials.forms.fields.projects-dropdown', [
+                                'notDisabled' => true
+                              ])
                             </td>
                           </tr>
                           <tr>

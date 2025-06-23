@@ -43,30 +43,18 @@
                       <table class="table table-bordered table-vcenter" style="border-color:black;">
                         <tbody>
                           <tr id="ca-widget" style="display:none;">
-                            <td class="col-4 trlabel ps-2">Related Cash Advance:</td>
-                            <td class="col-8 p-1">
-                              <select class="form-control calfselect" name="cash_advance_id" id="ca-select">
-                                <option selected disabled>Select</option>
-                                @foreach($cashAdvances as $ca)
-                                  <option id="{{ $ca->code }}" value="{{ $ca->id }}"
-                                    {{ isset($pr->cashAdvance->id) ? ($ca->id == $pr->cashAdvance->id ? 'selected' : '') : ''}}>{{ $ca->cash_advance_entry }}</option>
-                                @endforeach
-                              </select>
-                            </td>
+                            @livewire('outflows.payment-request.cash-advance-select',[
+                              'caid' => $pr->cashAdvance?->code != null ? encrypt($pr->cashAdvance?->code) : null,
+                              'model_type' => encrypt('CashAdvance'),
+                              'form_type' => 'edit',
+                            ])
                           </tr>
                           <tr id="pca-widget" style="display:none;">
-                            <td class="col-4 trlabel ps-2">Related Project Cash Advance:</td>
-                            <td class="col-8 p-1">
-                              <select class="form-control calfselect" name="project_cash_advance_id" id="pca-select">
-                                <option selected disabled>Select</option>
-                                @foreach($projectCashAdvances as $pca)
-                                  <option id="{{ $pca->code }}" value="{{ $pca->id }}"
-                                    {{ isset($pr->projectCashAdvance->id) ? ($pca->id == $pr->projectCashAdvance->id ? 'selected' : '') : ''}}>
-                                    {{ $pca->cash_advance_entry }}
-                                  </option>
-                                @endforeach
-                              </select>
-                            </td>
+                            @livewire('outflows.payment-request.project-cash-advance-select',[
+                              'caid' => $pr->projectCashAdvance?->code != null ? encrypt($pr->projectCashAdvance?->code) : null,
+                              'model_type' => encrypt('ProjectCashAdvance'),
+                              'form_type' => 'edit',
+                            ])
                           </tr>
                           <tr>
                             <td class="col-3 trlabel ps-2">
@@ -195,20 +183,7 @@
                           <tr style="display: none;" id="budget-portion">
                             <td class="col-4 trlabel ps-2">Budget Description and Breakdown:</td>
                             <td class="col-8 m-0 pb-1 pt-1">
-                              <div class="row">
-                                <div class="col-5 fw-bold">Budget Item</div>
-                                <div class="col-5 fw-bold">Purpose</div>
-                                <div class="col-2 fw-bold text-end">Amount</div>
-                              </div>
-                              <hr class="m-0 mt-0">
-                                <div class="row" id="liquid-breakdown"></div>
-                                <hr class="m-0 mt-0">
-                                <div class="row">
-                                  {{-- <div class="col-6"></div> --}}
-                                  <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
-                                  <div class="col-3 text-end" id="budget-total-amt-double" style="border-bottom-style: double;">
-                                  </div>
-                                </div>
+                              @livewire('outflows.payment-request.budget-breakdown')
                             </td>
                           </tr>
 
@@ -415,52 +390,24 @@
   $(document).on("change", "#ca-select", function (e) {
     clearform();
     var selectOption = this.options[e.target.selectedIndex].value;
-    switch (selectOption) {
-      @foreach($cashAdvances as $ca)
-        case "{{ $ca->id }}":
-          $('#requestor_readonly_span').text("{{ $ca->requestor }}");
-          $('#purpose_readonly_span').text("{{ $ca->purpose }}");
-          $('#budget-total-amt-double').text("{{ monefy($ca->budget_amt) }}");
-
-          var mapLiquidations = {!! $ca->liquidations->toJson() !!};
-          var msx = '';
-          mapLiquidations.forEach(function(lq) {
-            msx = msx + `<div class="col-5">` + lq.budget_item + `</div><div class="col-5">SD` + lq.purpose + `</div><div class="col-2 text-end">` + formatCurrency(lq.budget_amt) + `</div>`;
-          });
-          $('#liquid-breakdown').html(msx);
-          break;
-      @endforeach
-    }
+    Livewire.dispatch('budget_breakdown', {id: selectOption, model_classname: 'CashAdvance'});
+    Livewire.dispatch('fetch_model_details', {id: selectOption, model_classname: 'CashAdvance'});
   });
 </script>
-@if(isset($pr->projectCashAdvance->id))
+{{-- @if(isset($pr->projectCashAdvance->id))
 <script>
   $(document).ready(function() {
     $('#pca-select').val({{ $pr->projectCashAdvance->id }}).trigger('change');
   });
 </script>
-@endif
+@endif --}}
 <script type="text/javascript">
   $(document).on("change", "#pca-select", function (e) {
     clearform(1);
     var selectOption = this.options[e.target.selectedIndex].value;
-    switch (selectOption) {
-      @foreach($projectCashAdvances as $pca)
-        case "{{ $pca->id }}":
-          $('#project_readonly_span').html("{{ $pca->project?->name }}/<strong>{{ $organization->name }}</strong>");
-          $('#requestor_readonly_span').text("{{ $pca->requestor }}");
-          $('#purpose_readonly_span').text("{{ $pca->purpose }}");
-          $('#budget-total-amt-double').text("{{ monefy($pca->budget_amt) }}");
-
-          var mapLiquidations = {!! $pca->liquidations->toJson() !!};
-          var msx = '';
-          mapLiquidations.forEach(function(lq) {
-            msx = msx + `<div class="col-5">` + lq.budget_item + `</div><div class="col-5">SD` + lq.purpose + `</div><div class="col-2 text-end">` + formatCurrency(lq.budget_amt) + `</div>`;
-          });
-          $('#liquid-breakdown').html(msx);
-          break;
-      @endforeach
-    }
+    console.log('sample');
+    Livewire.dispatch('budget_breakdown', {id: selectOption, model_classname: 'ProjectCashAdvance'});
+    Livewire.dispatch('fetch_model_project_details', {id: selectOption, model_classname: 'ProjectCashAdvance'});
   });
 </script>
 <script type="text/javascript">
@@ -535,6 +482,10 @@
       $('#expense-portion').hide();
       $("#expense-portion").find("input, button, submit, textarea, select").attr("disabled", "disabled");
       $('#expense-portion').prop('disabled', true);
+
+      var selectOption = $('#ca-select').val();
+      Livewire.dispatch('budget_breakdown', {id: selectOption, model_classname: 'CashAdvance'});
+      Livewire.dispatch('fetch_model_details', {id: selectOption, model_classname: 'CashAdvance'});
     } else if(document.getElementById('pcaid').checked) {
       clearform(1);
       $('#ca-widget').hide();
@@ -551,6 +502,10 @@
       $('#budget-portion').show();
       $("#expense-portion").find("input, button, submit, textarea, select").attr("disabled", "disabled");
       $('#expense-portion').prop('disabled', true);
+
+      var selectOption = $('#pca-select').val();
+      Livewire.dispatch('budget_breakdown', {id: selectOption, model_classname: 'ProjectCashAdvance'});
+      Livewire.dispatch('fetch_model_project_details', {id: selectOption, model_classname: 'ProjectCashAdvance'});
     } else {
       $('#ca-widget').hide();
       $('#pca-widget').hide();

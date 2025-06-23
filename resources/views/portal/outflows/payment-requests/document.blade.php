@@ -338,9 +338,9 @@
                   <tr class="row">
                     <td class="col-3"><label class="form-label mb-0">Project/Client Name:</label></td>
                     <td class="col">
-                      @if($pr->type == 'pca')
+                      {{-- @if($pr->type == 'pca')
                         {{ $pr->projectCashAdvance?->project?->name }}
-                      @endif
+                      @endif --}}
                       @if($pr->project_id)
                         {{ $pr->project?->name }}
                       @endif

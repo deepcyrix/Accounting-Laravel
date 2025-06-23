@@ -276,10 +276,10 @@
     $('#last_name').prop('required', !hasCompanyName);
   });
 
-  $(document).on('click', '.store-payee', function() {
+  $(document).on('click', '.store-vendor', function() {
     var url = route('{{ userSide() }}' + '.vendors.ajaxStore');
     var modal = $('#modal-create');
-    var form = $('#create-payee-form');
+    var form = $('#create-vendor-form');
     form[0].reset();
     form.attr('action', url);
     modal.find('.modal-title').text('Create Vendor with Address');
@@ -293,10 +293,10 @@
       .prop('selected', false);
   });
 
-  $(document).on('click', '.update-payee', function() {
+  $(document).on('click', '.update-vendor', function() {
     var url = route('{{ userSide() }}' + '.vendors.ajaxUpdate');
     var payee_id = $('#vendor-select').val();
-    var form = $('#create-payee-form');
+    var form = $('#create-vendor-form');
     form[0].reset();
     form.attr('action', url);
 

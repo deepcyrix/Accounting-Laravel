@@ -89,9 +89,34 @@
     });
   </script> --}}
   <script>
+    var vendorId = $('#vendorModal');
+    function initializeSelect2(data) {
+        vendorId.select2({
+          data: data, // Use the preloaded data
+          dropdownAutoWidth: true,
+          width: '100%',
+          placeholder: "Select Vendor",
+          allowClear: true,
+          dropdownParent: $('#project-create-modal')
+        });
+      }
+    function loadInitialDataVendor() {
+      var preloadedDataVendor;
+      $.ajax({
+        url: '/get-vendors',
+        dataType: 'json',
+        success: function (data) {
+          preloadedDataVendor = data; // Store the data in the variable
+          initializeSelect2(preloadedDataVendor); // Initialize Select2 with the data
+        },
+        error: function (error) {
+          console.error(error);
+        }
+      });
+    }
     $(document).ready(function() {
       var custId = $('#customerModal');
-      var vendorId = $('#vendorModal');
+      
       var preloadedData;
       function loadInitialDataCustomer() {
         $.ajax({
@@ -104,31 +129,6 @@
           error: function (error) {
             console.error(error);
           }
-        });
-      }
-      var preloadedDataVendor;
-      function loadInitialDataVendor() {
-        $.ajax({
-          url: '/get-vendors',
-          dataType: 'json',
-          success: function (data) {
-            preloadedDataVendor = data; // Store the data in the variable
-            initializeSelect2(preloadedDataVendor); // Initialize Select2 with the data
-          },
-          error: function (error) {
-            console.error(error);
-          }
-        });
-      }
-
-      function initializeSelect2(data) {
-        vendorId.select2({
-          data: data, // Use the preloaded data
-          dropdownAutoWidth: true,
-          width: '100%',
-          placeholder: "Select Vendor",
-          allowClear: true,
-          dropdownParent: $('#project-create-modal')
         });
       }
 
@@ -169,6 +169,7 @@
         url = link.data('url'),
         modal = $(this);
       $('#project-create-form').attr('action', url);
+      loadInitialDataVendor();
     });
   </script>
 @endpush

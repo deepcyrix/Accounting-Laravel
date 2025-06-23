@@ -121,34 +121,6 @@ class PaymentRequestController extends Controller
             ->whereStatus('uploaded')
             ->whereNull('payment_request_id')->get();
 
-        if ($request->has('caid') && $request->has('model_type')) {
-            $code = decrypt($request->caid);
-            $modelType = $request->model_type ? decrypt($request->model_type) : null;
-
-            $modelTypeMapping = [
-                'CashAdvance' => CashAdvance::class,
-                'ProjectCashAdvance' => ProjectCashAdvance::class,
-            ];
-
-            if (array_key_exists($modelType, $modelTypeMapping)) {
-                $model = $modelTypeMapping[$modelType]::whereCode($code)->first();
-                $kebab = Str::kebab($modelType);
-
-                if ($model && $model->payment_request_id == null) {
-                    if ($model->status == 'submitted' || $model->status == 'uploaded') {
-                        return view(
-                            $this->getReturnPath("with-$kebab", 1),
-                            compact('breadcrumbs', 'model', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'organization')
-                        );
-                    }
-                }
-            } else {
-                return redirect()
-                    ->back()
-                    ->withDanger("Cannot create $this->ucModuleSingle for this entry.");
-            }
-        }
-
         return view(
             $this->getReturnPath('create', 1),
             compact('breadcrumbs', 'organization', 'cashAdvances', 'projectCashAdvances', 'taxCodes')
@@ -482,6 +454,10 @@ class PaymentRequestController extends Controller
 
             switch ($request->request_type) {
                 case 'ca':
+                    $previous_advanceEntry = CashAdvance::find($pr->cashAdvance->id);
+                    $previous_advanceEntry->payment_request_id = null;
+                    $previous_advanceEntry->save();
+
                     $advanceEntry = CashAdvance::find($request->cash_advance_id);
                     $advanceEntry->payment_request_id = $pr->id;
                     $advanceEntry->save();
@@ -495,6 +471,10 @@ class PaymentRequestController extends Controller
                     tracelog($advanceEntry, 'linked with payment request');
                     break;
                 case 'pca':
+                    $previous_advanceEntry = ProjectCashAdvance::find($pr->projectCashAdvance->id);
+                    $previous_advanceEntry->payment_request_id = null;
+                    $previous_advanceEntry->save();
+
                     $advanceEntry = ProjectCashAdvance::find($request->project_cash_advance_id);
                     $advanceEntry->payment_request_id = $pr->id;
                     $advanceEntry->save();

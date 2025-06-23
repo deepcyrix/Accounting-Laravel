@@ -15,7 +15,8 @@
   </div> -->
 </div>
 <p class="text-muted form-text mb-0">
-  Can't find the vendor? <a href="#" class="store-vendor" data-bs-toggle="modal" data-bs-target="#modal-vendor-create">Click Here</a> to create.
+  {{-- Can't find the vendor? <a href="#" class="store-vendor" data-bs-toggle="modal" data-bs-target="#modal-vendor-create">Click Here</a> to create. --}}
+  Can't find the vendor? <a href="{{ route('portal.vendors.index') }}" class="store-vendor" target="_blank">Click Here <i class="ti ti-external-link"></i></a> to create.
 </p>
 
 @if(!isset($isVoucher))

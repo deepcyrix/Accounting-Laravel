@@ -90,7 +90,7 @@ class PrfStoreRequest extends FormRequest
             'total_amt_breakdown_inp.required_if' => 'Total Amount Breakdown Input is requried',
             'total_amt_breakdown_inp.regex' => 'Total Amount Breakdown Input invalid format. (use XX.XX format)',
             'total_amt_breakdown_inp.max' => 'Total Amount Breakdown Input must not exceed hundred trillion digits.',
-            'project_id.required' => 'Project Name is required.',
+            'project_id.required_if' => 'Project Name is required.',
             'project_id.exists' => 'Project does not exists.',
             'mop.required' => 'Mode of Payment is required.',
             'mop.in' => 'Selected Mode of Payment is invalid.',

@@ -13,7 +13,8 @@
   </div>
 </div>
 <p class="text-muted form-text">
-  Can't find the customer? <a href="#" class="store-customer" data-bs-toggle="modal" data-bs-target="#modal-create" data-cy="customer-dropdown-create">Click Here</a> to create.
+  {{-- Can't find the customer? <a href="#" class="store-customer" data-bs-toggle="modal" data-bs-target="#modal-create" data-cy="customer-dropdown-create">Click Here</a> to create. --}}
+  Can't find the customer? <a href="{{ route('portal.customers.index') }}" class="store-customer" target="_blank">Click Here <i class="ti ti-external-link"></i></a> to create.
 </p>
 
 <div id="customer-details" class="fs-5 d-none">
