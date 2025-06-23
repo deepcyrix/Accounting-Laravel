@@ -28,33 +28,35 @@ class ProjectCashAdvanceSelect extends Component
             $code = decrypt($this->caid);
             $this->model_classname = $this->model_type ? decrypt($this->model_type) : null;
 
-            $modelTypeMapping = [
-                // 'CashAdvance' => CashAdvance::class,
-                'ProjectCashAdvance' => ProjectCashAdvance::class,
-            ];
+            if ($this->model_classname == 'ProjectCashAdvance') {
+                $modelTypeMapping = [
+                    // 'CashAdvance' => CashAdvance::class,
+                    'ProjectCashAdvance' => ProjectCashAdvance::class,
+                ];
 
-            if (!array_key_exists($this->model_classname, $modelTypeMapping)) {
-                session()->flash('danger', "Cannot create PaymentRequest for this entry.");
-                return redirect()->route('portal.payment-requests.index');
-            }
-
-            $model = $modelTypeMapping[$this->model_classname]::whereCode($code)
-                ->with([
-                    'projectBudgetItems',
-                    'project'
-                ])
-                ->first();
-
-            if ($this->form_type == 'create') {
-                if (!$model || $model->payment_request_id !== null || !in_array($model->status, ['submitted', 'uploaded'])) {
+                if (!array_key_exists($this->model_classname, $modelTypeMapping)) {
                     session()->flash('danger', "Cannot create PaymentRequest for this entry.");
                     return redirect()->route('portal.payment-requests.index');
                 }
-            }
 
-            $this->model = $model;
-            if ($this->model) {
-                // $this->dispatch('fetch_project_details', $this->model);
+                $model = $modelTypeMapping[$this->model_classname]::whereCode($code)
+                    ->with([
+                        'projectBudgetItems',
+                        'project'
+                    ])
+                    ->first();
+
+                if ($this->form_type == 'create') {
+                    if (!$model || $model->payment_request_id !== null || !in_array($model->status, ['submitted', 'uploaded'])) {
+                        session()->flash('danger', "Cannot create PaymentRequest for this entry.");
+                        return redirect()->route('portal.payment-requests.index');
+                    }
+                }
+
+                $this->model = $model;
+                if ($this->model) {
+                    // $this->dispatch('fetch_project_details', $this->model);
+                }
             }
         }
     }
