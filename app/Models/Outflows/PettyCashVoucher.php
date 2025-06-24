@@ -36,6 +36,7 @@ class PettyCashVoucher extends Model
         'date',
         'organization_id',
         'total_amt',
+        'ewt',
         'status',
         'payee_id',
         'payment_request_id',

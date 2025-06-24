@@ -137,6 +137,24 @@
                     @endforeach
                   </tbody>
                   <tfoot>
+                    <!-- EWT -->
+                    <tr class="align-middle">
+                      <td class="text-end fw-bold">
+                        <span class="me-2">EWT Amount</span>
+                      </td>
+                      <td class="text-end">
+                        <div class="input-group">
+                          <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                            {{ getCurrencySymbol() }}
+                          </span>
+                          <input type="text" name="ewt" id="ewt_amount" class="maskedInput form-control" placeholder="Amount" step="0.01"
+                          value="{{ $voucher->ewt }}">
+                          @include('_partials.validation', [
+                            'invalid' => 'enter amount'
+                          ])
+                        </div>
+                      </td>
+                    </tr>
                     <tr>
                       <td class="text-end fw-bold">
                         <span class="me-2">TOTAL:</span>
@@ -180,12 +198,12 @@
         </div>
       </div>
       <div class="col-lg-3">
-<div class="alert-container d-flex justify-content-end p-0" id="alert-con">
-  @include('_partials.error-alert')
-  @include('_partials.warning-alert')
-  @include('_partials.danger-alert')
-  @include('_partials.info-alert')
-</div>
+        <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+          @include('_partials.error-alert')
+          @include('_partials.warning-alert')
+          @include('_partials.danger-alert')
+          @include('_partials.info-alert')
+        </div>
 
         @if($pr)
           @include('_particles.related-prf', [
@@ -260,20 +278,45 @@
     var totalAmt = $('#total_amt');
     var totalText = $('#total_amt_breakdown');
     var repeater = $(".cvitem-repeater");
+    var ewtInput = $("#ewt_amount");
 
-    repeater.on("change", ".particular_amt", function () {
-      var total = 0;
-      var formatter = new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'PHP',
-      });
+    function formatCurrency(value) {
+      return new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: 'PHP',
+      }).format(value);
+    }
+
+    function sanitizeNumber(input) {
+        return parseFloat(input.replace(/,/g, '')) || 0;
+    }
+
+    // Recalculate total
+    function recalculateTotal() {
+      let total = 0;
+
       repeater.find(".cva").each(function () {
-          if (!isNaN(this.value) && this.value.length != 0) {
-            total += parseFloat(this.value);
-          }
-       });
-      totalAmt.val(total);
-      totalText.html('<strong class="text-success">' + formatter.format(total) + '</strong>');
+        const rawVal = $(this).val();
+        if (!isNaN(rawVal) && rawVal.length !== 0) {
+            total += parseFloat(rawVal);
+        }
+      });
+
+      const ewt = sanitizeNumber(ewtInput.val());
+      const finalTotal = total - ewt;
+
+      totalAmt.val(finalTotal);
+      totalText.html('<strong class="text-success">' + formatCurrency(finalTotal) + '</strong>');
+    }
+
+    // Trigger on change in particular amount fields
+    repeater.on("change", ".particular_amt", function () {
+      recalculateTotal();
+    });
+
+    // Trigger on typing or pasting into EWT Amount field
+    ewtInput.on("input", function () {
+      recalculateTotal();
     });
   </script>
   <script type="text/javascript" defer>

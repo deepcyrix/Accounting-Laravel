@@ -18,6 +18,19 @@ class TelexVoucherStoreRequest extends FormRequest
         return true;
     }
 
+    public function prepareForValidation()
+    {
+        $this->merge([
+            'ewt' => $this->parseMoney($this->input('ewt')),
+        ]);
+    }
+
+    private function parseMoney($value)
+    {
+        // Remove commas and convert to float
+        return $value ? floatval(str_replace(',', '', $value)) : null;
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -52,6 +65,7 @@ class TelexVoucherStoreRequest extends FormRequest
                 'lte:' . $maxDisbursementAmt,
                 new TotalAmountExceedsBalance($request) // Custom rule added here
             ],
+            'ewt' => ['nullable', 'regex:/^\d+(\.\d{1,2})?$/','lte:total_amt'],
             'receiver' => 'required|max:255|string',
             'tax_code_id' => 'nullable|exists:tax_codes,id',
             'cv_item_group' => 'required|array|min:1',
@@ -93,6 +107,9 @@ class TelexVoucherStoreRequest extends FormRequest
             'total_amt.regex' => 'Received payment format is not valid',
             'total_amt.max' => 'Received must not exceed hundred trillion digits.',
             'total_amt.lte' => "Invalid, total amount must be less than or equal to the maximum disbursement amount: $maxDisbursementAmt",
+            'ewt.regex' => 'The EWT format is not valid.',
+            'ewt.lte' => 'The EWT amount must not be greater than the total amount.',
+
             'receiver.max' => 'Receiver has reached the maximum character.',
             'receiver.required' => 'Receiver is required.',
             'tax_code_id.exists' => 'Tax Code does not exists.',

@@ -472,6 +472,10 @@
     } else if (request_type == 'pca') {
       $("#rtype_conf input:radio:eq(2)").prop("checked", true).trigger("click");
     }
+    let selected = $("#rtype_conf input:radio:checked");
+    if (selected.length) {
+      selected.trigger('click');
+    }
   });
 </script>
 <script type="text/javascript">

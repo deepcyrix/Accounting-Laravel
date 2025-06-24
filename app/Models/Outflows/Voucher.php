@@ -40,6 +40,7 @@ class Voucher extends Model implements ReconTransactionDetails
         'organization_id',
         'payee_id',
         'total_amt',
+        'ewt',
         'receiver',
         'tax_code_id',
         'creator_id',

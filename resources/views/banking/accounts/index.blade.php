@@ -181,7 +181,7 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button class="btn flex-grow-1 ms-auto">
+            <button type="button" class="btn flex-grow-1 ms-auto" data-bs-dismiss="modal">
               Cancel
             </button>
             <button id="form-submit-btn" class="btn btn-primary flex-grow-1 me-auto" type="submit">

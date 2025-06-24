@@ -18,6 +18,19 @@ class PettyCashVoucherStoreRequest extends FormRequest
         return true;
     }
 
+    public function prepareForValidation()
+    {
+        $this->merge([
+            'ewt' => $this->parseMoney($this->input('ewt')),
+        ]);
+    }
+
+    private function parseMoney($value)
+    {
+        // Remove commas and convert to float
+        return $value ? floatval(str_replace(',', '', $value)) : null;
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -52,6 +65,7 @@ class PettyCashVoucherStoreRequest extends FormRequest
                 'lte:' . $maxDisbursementAmt,
                 new TotalAmountExceedsBalance($request) // Custom rule added here
             ],
+            'ewt' => ['nullable', 'regex:/^\d+(\.\d{1,2})?$/','lte:total_amt'],
             'cv_item_group' => 'required|array|min:1',
             'cv_item_group.*.particular_item' => 'required|string',
             'cv_item_group.*.particular_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
@@ -91,6 +105,8 @@ class PettyCashVoucherStoreRequest extends FormRequest
             'total_amt.regex' => 'Total Amount invalid format. (use XX.XX format)',
             'total_amt.max' => 'Total Amount must not exceed hundred trillion digits.',
             'total_amt.lte' => "Invalid, total amount must be less than or equal to the maximum disbursement amount: $maxDisbursementAmt",
+            'ewt.regex' => 'The EWT format is not valid.',
+            'ewt.lte' => 'The EWT amount must not be greater than the total amount.',
 
             'cv_item_group.required' => 'At least 1 breakdown item is required.',
             'cv_item_group.min' => 'At least 1 breakdown item is required.',

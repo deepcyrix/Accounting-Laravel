@@ -111,6 +111,24 @@
                       @endforeach
                     </tbody>
                     <tfoot>
+                      <!-- EWT -->
+                      <tr class="align-middle">
+                        <td class="text-end fw-bold">
+                          <span class="me-2">EWT Amount</span>
+                        </td>
+                        <td class="text-end">
+                          <div class="input-group">
+                            <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                              {{ getCurrencySymbol() }}
+                            </span>
+                            <input type="text" name="ewt" id="ewt_amount" class="maskedInput form-control" placeholder="Amount" step="0.01"
+                            value="{{ $voucher->ewt }}">
+                            @include('_partials.validation', [
+                              'invalid' => 'enter amount'
+                            ])
+                          </div>
+                        </td>
+                      </tr>
                       <tr class="text-end">
                         <td class="fw-bold">
                           <span class="me-2">TOTAL:</span>
@@ -120,7 +138,9 @@
                             <input type="hidden" name="prid" value="{{ $prid }}">
                           @endif
                           <input type="hidden" name="total_amt" id="total_amt" value="{{ $voucher->total_amt }}">
-                          <span id="total_amt_breakdown" class="me-2">{{ getCurrencySymbol() }} {{ $voucher->total_amt }} </span>
+                          <span id="total_amt_breakdown" class="me-2">
+                            <strong class="text-success">{{ getCurrencySymbol() }} {{ decimy($voucher->total_amt) }}</strong>
+                          </span>
                           <input type="hidden" name="status" value="draft" id="cv_status">
                         </td>
                         <th class="col"></th>
@@ -277,21 +297,46 @@
    })
     var totalAmt = $('#total_amt');
     var totalText = $('#total_amt_breakdown');
-
     var repeater = $(".cvitem-repeater");
-    repeater.on("change", ".particular_amt", function () {
-      var total = 0;
-      var formatter = new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'PHP',
-      });
+    var ewtInput = $("#ewt_amount");
+
+    function formatCurrency(value) {
+      return new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: 'PHP',
+      }).format(value);
+    }
+
+    function sanitizeNumber(input) {
+        return parseFloat(input.replace(/,/g, '')) || 0;
+    }
+
+    // Recalculate total
+    function recalculateTotal() {
+      let total = 0;
+
       repeater.find(".cva").each(function () {
-          if (!isNaN(this.value) && this.value.length != 0) {
-            total += parseFloat(this.value);
-          }
-       });
-      totalAmt.val(total);
-      totalText.html('<strong class="text-success">' + formatter.format(total) + '</strong>');
+        const rawVal = $(this).val();
+        if (!isNaN(rawVal) && rawVal.length !== 0) {
+            total += parseFloat(rawVal);
+        }
+      });
+
+      const ewt = sanitizeNumber(ewtInput.val());
+      const finalTotal = total - ewt;
+
+      totalAmt.val(finalTotal);
+      totalText.html('<strong class="text-success">' + formatCurrency(finalTotal) + '</strong>');
+    }
+
+    // Trigger on change in particular amount fields
+    repeater.on("change", ".particular_amt", function () {
+      recalculateTotal();
+    });
+
+    // Trigger on typing or pasting into EWT Amount field
+    ewtInput.on("input", function () {
+      recalculateTotal();
     });
   </script>
   <script type="text/javascript" defer>

@@ -110,6 +110,23 @@
                       </tr>
                     </tbody>
                     <tfoot>
+                      <!-- EWT -->
+                      <tr class="align-middle">
+                        <td class="text-end fw-bold">
+                          <span class="me-2">EWT Amount</span>
+                        </td>
+                        <td class="text-end">
+                          <div class="input-group">
+                            <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                              {{ getCurrencySymbol() }}
+                            </span>
+                            <input type="text" name="ewt" id="ewt_amount" class="maskedInput form-control" placeholder="Amount" step="0.01">
+                            @include('_partials.validation', [
+                              'invalid' => 'enter amount'
+                            ])
+                          </div>
+                        </td>
+                      </tr>
                       <tr>
                         <td class="text-end fw-bold">
                           <span class="me-2">TOTAL:</span>
@@ -309,30 +326,78 @@
   <script type="text/javascript">
     var totalAmt = $('#total_amt');
     var totalText = $('#total_amt_breakdown');
-
     var repeater = $(".cvitem-repeater");
+    var ewtInput = $("#ewt_amount");
+
+    function formatCurrency(value) {
+        return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'PHP',
+        }).format(value);
+    }
+
+    function sanitizeNumber(input) {
+        return parseFloat(input.replace(/,/g, '')) || 0;
+    }
+
+    // Recalculate total
+    function recalculateTotal() {
+        let total = 0;
+
+        repeater.find(".cva").each(function () {
+            const rawVal = $(this).val();
+            if (!isNaN(rawVal) && rawVal.length !== 0) {
+                total += parseFloat(rawVal);
+            }
+        });
+
+        const ewt = sanitizeNumber(ewtInput.val());
+        const finalTotal = total - ewt;
+
+        totalAmt.val(finalTotal);
+        totalText.html('<strong class="text-success">' + formatCurrency(finalTotal) + '</strong>');
+    }
+
+    // Trigger on change in particular amount fields
     repeater.on("change", ".particular_amt", function () {
-      var total = 0;
-      var formatter = new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'PHP',
-      });
-      repeater.find(".pcva").each(function () {
-          if (!isNaN(this.value) && this.value.length != 0) {
-            total += parseFloat(this.value);
-          }
-       });
-      totalAmt.val(total);
-      totalText.html('<strong class="text-success">' + formatter.format(total) + '</strong>');
+        recalculateTotal();
+    });
+
+    // Trigger on typing or pasting into EWT Amount field
+    ewtInput.on("input", function () {
+        recalculateTotal();
     });
     @if($pr)
       var form = $('#cv-form').find('[data-repeater-list="cv_item_group"]');
       form.find('[data-repeater-item]').remove();
       var prItems = [];
-      @if($pr->type == 'ca' && $pr->cashAdvance->cashAdvanceBudgetItems->count() > 0)
+      @if($pr->type == 'ca')
+        @if ($pr->cashAdvance->cashAdvanceBudgetItems->count() > 0)
           prItems = @json($pr->cashAdvance->cashAdvanceBudgetItems);
-      @elseif($pr->type == 'pca' && $pr->projectCashAdvance->projectBudgetItems->count() > 0)
-          prItems = @json($pr->projectCashAdvance->projectBudgetItems);
+        @else
+          var budget_item = "{{ $pr->cashAdvance->purpose }}";
+          var budget_amt = {{ $pr->cashAdvance->budget_amt }};
+          prItems = [
+            {
+                budget_item: budget_item,
+                budget_amt: budget_amt
+            }
+          ]
+        @endif
+          
+      @elseif($pr->type == 'pca')
+          @if ($pr->projectCashAdvance->projectBudgetItems->count() > 0)
+            prItems = @json($pr->projectCashAdvance->projectBudgetItems);
+          @else
+            var budget_item = "{{ $pr->projectCashAdvance->purpose }}";
+            var budget_amt = {{ $pr->projectCashAdvance->budget_amt }};
+            prItems = [
+              {
+                  budget_item: budget_item,
+                  budget_amt: budget_amt
+              }
+            ]
+          @endif
       @else
           prItems = @json($pr->paymentRequestItems);
       @endif

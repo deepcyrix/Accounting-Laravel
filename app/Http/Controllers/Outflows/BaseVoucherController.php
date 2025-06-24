@@ -238,6 +238,7 @@ class BaseVoucherController extends Controller
             }
 
             $voucher->total_amt = $request->total_amt;
+            $voucher->ewt = $request->ewt ?? 0;
             $voucher->status = $request->status;
             $voucher->save();
             createSignatories($voucher, $request);
@@ -459,6 +460,7 @@ class BaseVoucherController extends Controller
             }
 
             $voucher->total_amt = $request->total_amt;
+            $voucher->ewt = $request->ewt ?? 0;
             $voucher->status = $request->status;
             $voucher->save();
             createSignatories($voucher, $request);

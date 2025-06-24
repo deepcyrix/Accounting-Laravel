@@ -38,6 +38,7 @@
                   <th class="col-md-4 text-end">Amount:</th>
                 </tr>
               </thead>
+              <tbody>
                 @foreach($voucher->pettyCashItems as $cashItem)
                 <tr>
                   <td class="p-2">{{ $cashItem->code }}</td>
@@ -45,11 +46,22 @@
                   <td class="p-2"><span style="float:right;">{{ monefy($cashItem->amt, getDocSymbol($cashItem)) }}</span></td>
                 </tr>
                 @endforeach
+              </tbody>
+              <tfoot>
+                @if ($voucher->ewt > 0)
+                  <tr class="text-end">
+                    <td class="text-end fw-bold p-2">EWT Amount</td>
+                    <td class="p-2">
+                      <span style="float:right;">{{ monefy($voucher->ewt, getDocSymbol($voucher)) }}</span>
+                    </td>
+                  </tr>
+                @endif
                 <tr>
                   <td class="p-2"></th>
                   <td class="text-end fw-bold p-2">TOTAL:</th>
                   <td class="p-2"><span style="float:right;"><strong>{{ monefy($voucher->total_amt, getDocSymbol($voucher)) }}</strong></span></td>
                 </tr>
+              </tfoot>
             </table>
 
             <table class="table table-borderless">

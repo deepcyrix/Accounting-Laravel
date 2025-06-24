@@ -43,6 +43,7 @@ class CheckVoucher extends Model implements ReconTransactionDetails
         'check_date',
         'receiver',
         'total_amt',
+        'ewt',
         // 'total_debit',
         // 'total_credit',
         'prep',
