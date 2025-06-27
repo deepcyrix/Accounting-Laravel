@@ -33,6 +33,8 @@ class ProjectLiquidation extends Model
         'purpose',
         'input_tax_type',
         'input_tax',
+        'vat_category',
+        'deductibility',
     ];
 
     protected $searchableFields = ['*'];

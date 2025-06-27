@@ -212,12 +212,15 @@ class MediaController extends Controller
                 $last_slash_position = strrpos($media->attachment, '/');
                 if ($last_slash_position !== false) {
                     $result_string = substr($media->attachment, 0, $last_slash_position);
-                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                    $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                    $obfuscateFilename = obfuscate($originalFilename);
+                    $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                    $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
                     $path = $result_string.'/'.$basicName;
                     storeSftpFile($path, $file);
 
                     $media->attachment = $path;
-                    $media->name = $basicName;
+                    $media->name = $originalFilename;
                     $media->save();
 
                     return redirect()->back()
@@ -266,7 +269,7 @@ class MediaController extends Controller
         $decipher = decrypt(request()->modelCode);
         $obfusedEntryCode = obfuscate($decipher);
         $modelClass = 'App\\Models\\'.request()->modelFolder.'\\'.ucfirst(request()->modelClass);
-        $modelName = ucwords(kebabToWords(request()->modelClass));
+        $modelName = Str::kebab(Str::plural(request()->modelClass));
 
         if (! class_exists($modelClass)) {
             abort(404);
@@ -280,13 +283,16 @@ class MediaController extends Controller
             $media->delete();
             if (request()->hasFile('replacementFile')) {
                 $file = request()->file('replacementFile');
-                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                $obfuscateFilename = obfuscate($modelEntry->code);
+                $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
                 $filename = obfuscate($organization->code)."/$modelName/$obfusedEntryCode/sf/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
                 $media = new MediaFile([
-                    'name' => $basicName,
+                    'name' => $originalFilename,
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'sf',
@@ -316,7 +322,7 @@ class MediaController extends Controller
         $decipher = decrypt(request()->modelCode);
         $obfusedEntryCode = obfuscate($decipher);
         $modelClass = 'App\\Models\\'.request()->modelFolder.'\\'.ucfirst(request()->modelClass);
-        $modelName = ucwords(kebabToWords(request()->modelClass));
+        $modelName = Str::kebab(Str::plural(request()->modelClass));
 
         if (! class_exists($modelClass)) {
             abort(404);
@@ -330,13 +336,16 @@ class MediaController extends Controller
             $media->delete();
             if (request()->hasFile('replacementFile')) {
                 $file = request()->file('replacementFile');
-                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                $obfuscateFilename = obfuscate($modelEntry->code);
+                $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
                 $filename = obfuscate($organization->code)."/$modelName/$obfusedEntryCode/ff/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
                 $media = new MediaFile([
-                    'name' => $basicName,
+                    'name' => $originalFilename,
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
@@ -411,7 +420,8 @@ class MediaController extends Controller
 
     public function retrieve($uuid)
     {
-        $file = MediaFile::whereUuid($uuid)->firstOrFail();
+        $file = MediaFile::where('uuid',$uuid)->firstOrFail();
+        
         if ($file->attachment != null && sftpFileExists($file->attachment)) {
             $pathToFile = getSftpFile($file);
 
@@ -446,8 +456,10 @@ class MediaController extends Controller
 
             // Generate the new file name (keeping the same folder structure)
             $newFileName = request()->rename; // Change this as needed
+            $obfuscateFilename = obfuscate($file->id);
+            $combinedName = $newFileName . '_' . $obfuscateFilename;
             $extension = pathinfo($file->attachment, PATHINFO_EXTENSION);
-            $newPath = dirname($currentPath) . '/' . $newFileName . '.' . $extension;
+            $newPath = dirname($currentPath) . '/' . $combinedName . '.' . $extension;
 
             Storage::disk('sftp')->move($currentPath, $newPath);
 

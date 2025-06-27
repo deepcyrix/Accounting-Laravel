@@ -1,0 +1,459 @@
+<?php
+
+namespace App\Livewire\Outflows\CashAdvance;
+
+use App\Models\MediaFile;
+use App\Models\Outflows\CashAdvance;
+use App\Models\Outflows\Liquidation;
+use Livewire\Component;
+use Livewire\Attributes\On;
+use Livewire\WithFileUploads;
+use Illuminate\Support\Str;
+
+class LiquidationBreakdownInput extends Component
+{
+
+    use WithFileUploads;
+
+    public CashAdvance $cashAdvance;
+    public $total_actual = 0;
+    public $total_budget = 0;
+    public $budget_amount_from_entry = 0;
+    public $total_variance = 0;
+    public $itemArray = [];
+
+    protected function stripCommaFormattedAmounts($index)
+    {
+        if (isset($this->itemArray[$index]['lq_budget_amt'])) {
+            $this->itemArray[$index]['lq_budget_amt'] = floatval(
+                str_replace(',', '', $this->itemArray[$index]['lq_budget_amt'])
+            );
+        }
+
+        if (isset($this->itemArray[$index]['lq_actual_amt'])) {
+            $this->itemArray[$index]['lq_actual_amt'] = floatval(
+                str_replace(',', '', $this->itemArray[$index]['lq_actual_amt'])
+            );
+        }
+    }
+
+    protected function customRules($index): array
+    {
+        $rules = [
+            "itemArray.$index.lq_budget_item" => 'required|string|max:255',
+            "itemArray.$index.lq_purpose" => 'required|string|max:255',
+            "itemArray.$index.lq_date" => 'required|date',
+            "itemArray.$index.lq_budget_amt" => [
+                'required',
+                'numeric',
+                'min:1',
+                'max:999999999999999.99',
+                function ($attribute, $value, $fail) use ($index) {
+                    $total = 0;
+
+                    foreach ($this->itemArray as $i => $item) {
+                        // Include the current value being validated
+                        $amount = $i == $index ? $value : floatval(str_replace(',', '', $item['lq_budget_amt'] ?? 0));
+                        $total += $amount;
+                    }
+
+                    if ($total > $this->budget_amount_from_entry) {
+                        $fail("Invalid. Total Budget amount must not exceed: " . format2Dec($this->budget_amount_from_entry));
+                    }
+                }
+            ],
+            "itemArray.$index.lq_actual_amt" => 'required|numeric|min:1|max:999999999999999.99',
+            "itemArray.$index.lq_supplier" => 'required|string|max:255',
+            "itemArray.$index.lq_ref" => 'required|string|max:255',
+            "itemArray.$index.lq_vat_category" => 'required|in:domestic_purchase_of_goods,domestic_purchase_of_services,purchases_not_qualified_for_input_vat,non_deductible',
+            "itemArray.$index.lq_deductibility" => 'required|in:deductible,non_deductible',
+            "itemArray.$index.lq_attachment" => "nullable|required_if:itemArray.$index.lq_mode,create|file|mimes:docx,doc,txt,jpg,jpeg,png,pdf|max:10240",
+        ];
+
+        return $rules;
+    }
+
+    protected function customValidationMessage($index): array
+    {
+        $messages = [
+            "itemArray.*.lq_budget_item.required" => "The budget item is required.",
+            "itemArray.*.lq_budget_item.max" => "The budget item must not exceed 255 characters.",
+
+            "itemArray.*.lq_purpose.required" => "The purpose is required.",
+            "itemArray.*.lq_purpose.max" => "The purpose must not exceed 255 characters.",
+
+            "itemArray.*.lq_date.required" => "The date is required.",
+            "itemArray.*.lq_date.date" => "The date must be a valid date format.",
+
+            "itemArray.*.lq_budget_amt.required" => "The budget amount is required.",
+            "itemArray.*.lq_budget_amt.numeric" => "The budget amount must be a number.",
+            "itemArray.*.lq_budget_amt.min" => "The budget amount must be at least 1.",
+            "itemArray.*.lq_budget_amt.max" => "The budget amount may not be greater than 999,999,999,999,999.99.",
+
+            "itemArray.*.lq_actual_amt.required" => "The actual amount is required.",
+            "itemArray.*.lq_actual_amt.numeric" => "The actual amount must be a number.",
+            "itemArray.*.lq_actual_amt.min" => "The actual amount must be at least 1.",
+            "itemArray.*.lq_actual_amt.max" => "The actual amount may not be greater than 999,999,999,999,999.99.",
+
+            "itemArray.*.lq_supplier.required" => "The supplier is required.",
+            "itemArray.*.lq_supplier.max" => "The supplier must not exceed 255 characters.",
+
+            "itemArray.*.lq_ref.required" => "The reference number is required.",
+            "itemArray.*.lq_ref.max" => "The reference number must not exceed 255 characters.",
+
+            "itemArray.*.lq_vat_category.required" => "The VAT category is required.",
+            "itemArray.*.lq_vat_category.in" => "The selected VAT category is invalid.",
+
+            "itemArray.*.lq_deductibility.required" => "The deductibility option is required.",
+            "itemArray.*.lq_deductibility.in" => "The selected deductibility option is invalid.",
+
+            "itemArray.*.lq_attachment.required_if" => "An attachment is required.",
+            "itemArray.*.lq_attachment.file" => "The attachment must be a valid file.",
+            "itemArray.*.lq_attachment.mimes" => "The attachment must be a file of type: docx, doc, txt, jpg, jpeg, png, or pdf.",
+            "itemArray.*.lq_attachment.max" => "The attachment must not be greater than 10MB.",
+        ];
+        return $messages;
+    }
+
+    public function mount(CashAdvance $cashAdvance, $budget_amount_from_entry)
+    {
+        $this->cashAdvance = $cashAdvance;
+        $this->budget_amount_from_entry = $budget_amount_from_entry;
+        // $this->total_actual = $total_actual;
+
+        if ($this->cashAdvance->liquidations->count() > 0) {
+            $liquidations = $this->cashAdvance->liquidations;
+            foreach ($liquidations as $liquidation) {
+                $this->itemArray[] = [
+                    'lq_id' => $liquidation->id,
+                    'lq_code' => $liquidation->code,
+                    'lq_budget_item' => $liquidation->budget_item,
+                    'lq_purpose' => $liquidation->purpose,
+                    'lq_date' => $liquidation->date,
+                    'lq_budget_amt' => decimy($liquidation->budget_amt),
+                    'lq_actual_amt' => decimy($liquidation->actual_amt),
+                    'lq_supplier' => $liquidation->supplier,
+                    'lq_ref' => $liquidation->ref_no,
+                    'lq_vat_category' => $liquidation->vat_category,
+                    'lq_deductibility' => $liquidation->deductibility,
+                    'lq_attachment_collections' => $liquidation->attachments,
+                    'lq_attachment' => null,
+                    'lq_mode' => 'saved'
+                ];
+            }
+            $this->calculateTotals();
+        } else if ($this->cashAdvance->cashAdvanceBudgetItems->count() > 0) {
+            $budget_items = $this->cashAdvance->cashAdvanceBudgetItems;
+            foreach ($budget_items as $item) {
+                $this->itemArray[] = [
+                    'lq_id' => null,
+                    'lq_code' => null,
+                    'lq_budget_item' => $item->budget_item,
+                    'lq_purpose' => $item->purpose,
+                    'lq_date' => $item->date,
+                    'lq_budget_amt' => decimy($item->budget_amt),
+                    'lq_actual_amt' => null,
+                    'lq_supplier' => null,
+                    'lq_ref' => null,
+                    'lq_vat_category' => '',
+                    'lq_deductibility' => '',
+                    'lq_attachment_collections' => null,
+                    'lq_attachment' => null,
+                    'lq_mode' => 'create'
+                ];
+            }
+            $this->calculateTotals();
+        }
+        else {
+            $this->addRowDefault();
+        }
+    }
+
+    public function addrowDefault()
+    {
+        // $this->resetValidation();
+        $this->itemArray[] = [
+            'lq_id' => null,
+            'lq_code' => null,
+            'lq_budget_item' => null,
+            'lq_purpose' => null,
+            'lq_date' => null,
+            'lq_budget_amt' => null,
+            'lq_actual_amt' => null,
+            'lq_supplier' => null,
+            'lq_ref' => null,
+            'lq_vat_category' => '',
+            'lq_deductibility' => '',
+            'lq_attachment_collections' => null,
+            'lq_attachment' => null,
+            'lq_mode' => 'create',
+        ];
+    }
+
+    protected function calculateTotals()
+    {
+        $total_budget = 0;
+        $total_actual = 0;
+        
+        foreach ($this->itemArray as $key => $item) {
+            $lq_budget_amt = floatval(
+                str_replace(',', '', $item['lq_budget_amt'])
+            );
+            
+            $total_budget += $lq_budget_amt;
+
+            $lq_actual_amt = floatval(
+                str_replace(',', '', $item['lq_actual_amt'])
+            );
+            
+            $total_actual += $lq_actual_amt;
+        }
+
+        $variance = abs($total_actual - $total_budget);
+
+        $this->total_budget = $total_budget;
+        $this->total_actual = $total_actual;
+        $this->total_variance = $variance;
+    }
+
+    #[On('remove-item')] 
+    public function removeItem($index)
+    {
+        // $this->resetValidation();
+        $item = $this->itemArray[$index];
+        if ($item['lq_mode'] == 'create') {
+            unset($this->itemArray[$index]);
+            $this->itemArray = array_values($this->itemArray);
+        }
+        else {
+            $this->destroyLiquidation($item);
+            session()->flash('info', "Liquidation item #{$item['lq_budget_item']} deleted!");
+
+            unset($this->itemArray[$index]);
+            $this->itemArray = array_values($this->itemArray);
+
+        }
+        $this->calculateTotals();
+    }
+
+    public function updatedItemArray()
+    {
+        $this->calculateTotals();
+    }
+
+    public function toggleEdit($index)
+    {
+        if ($this->itemArray[$index]['lq_mode'] == 'saved') {
+            $this->itemArray[$index]['lq_mode'] = 'edit';
+        }
+    }
+
+    public function storeItem($index)
+    {
+        $this->stripCommaFormattedAmounts($index);
+
+        $rules = $this->customRules($index);
+        $messages = $this->customValidationMessage($index);
+        
+        $this->validate($rules, $messages);
+        // $this->validate();
+
+        $item = $this->itemArray[$index];
+
+        $liquidation = $this->storeLiquidation($item);
+        
+        $this->itemArray[$index] = [
+            'lq_id' => $liquidation->id,
+            'lq_code' => $liquidation->code,
+            'lq_budget_item' => $liquidation->budget_item,
+            'lq_purpose' => $liquidation->purpose,
+            'lq_date' => $liquidation->date,
+            'lq_budget_amt' => decimy($liquidation->budget_amt),
+            'lq_actual_amt' => decimy($liquidation->actual_amt),
+            'lq_supplier' => $liquidation->supplier,
+            'lq_ref' => $liquidation->ref_no,
+            'lq_vat_category' => $liquidation->vat_category,
+            'lq_deductibility' => $liquidation->deductibility,
+            'lq_attachment_collections' => $liquidation->attachments,
+            'lq_attachment' => null,
+            'lq_mode' => 'saved',
+        ];
+
+        $this->calculateTotals();
+        session()->flash('info', "Liquidation item #{$item['lq_budget_item']} saved!");
+    }
+    
+    public function updateItem($index)
+    {
+        $this->stripCommaFormattedAmounts($index);
+        $rules = $this->customRules($index);
+        $messages = $this->customValidationMessage($index);
+        
+        $this->validate($rules, $messages);
+
+        $item = $this->itemArray[$index];
+
+        $liquidation = $this->updateLiquidation($item);
+
+        $this->itemArray[$index] = [
+            'lq_id' => $liquidation->id,
+            'lq_code' => $liquidation->code,
+            'lq_budget_item' => $liquidation->budget_item,
+            'lq_purpose' => $liquidation->purpose,
+            'lq_date' => $liquidation->date,
+            'lq_budget_amt' => decimy($liquidation->budget_amt),
+            'lq_actual_amt' => decimy($liquidation->actual_amt),
+            'lq_supplier' => $liquidation->supplier,
+            'lq_ref' => $liquidation->ref_no,
+            'lq_vat_category' => $liquidation->vat_category,
+            'lq_deductibility' => $liquidation->deductibility,
+            'lq_attachment_collections' => $liquidation->attachments,
+            'lq_attachment' => null,
+            'lq_mode' => 'saved',
+        ];
+
+        $this->calculateTotals();
+        session()->flash('info', "Liquidation item #{$item['lq_budget_item']} saved!");
+    }
+
+    public function render()
+    {
+        return view('livewire.outflows.cash-advance.liquidation-breakdown-input');
+    }
+
+    public function storeLiquidation($item): Liquidation
+    {
+        $liquidation = new Liquidation();
+        $liquidation->cash_advance_id = $this->cashAdvance->id;
+        $liquidation->organization_id = auser()->organization->id;
+
+        $budget_amt = $item['lq_budget_amt'];
+        $actual_amt = $item['lq_actual_amt'];
+
+        $liquidation->budget_item = $item['lq_budget_item'];
+        $liquidation->budget_amt = $budget_amt;
+        $liquidation->purpose = $item['lq_purpose'];
+        $liquidation->supplier = $item['lq_supplier'];
+        $liquidation->date = $item['lq_date'];
+        $liquidation->ref_no = $item['lq_ref'];
+        $liquidation->vat_category = $item['lq_vat_category'];
+        $liquidation->deductibility = $item['lq_deductibility'];
+        $liquidation->actual_amt = $actual_amt;
+
+        if ($budget_amt > $actual_amt) {
+            $liquidation->variance = 'under';
+        } else {
+            $liquidation->variance = 'over';
+        }
+        $liquidation->variance_value = floatval($budget_amt) - floatval($actual_amt);
+        $liquidation->save();
+
+        $uuid = Str::uuid();
+        $obfusedEntryCode = obfuscate($this->cashAdvance->code);
+        // $strFile = 'lq_item_group.'.$key.'.lq_attachment';
+        if ($item['lq_attachment']) {
+            foreach ($liquidation->attachments()->whereType('sf')->get() as $lqsf) {
+                if ($lqsf && sftpFileExists($lqsf->attachment)) {
+                    $lqsf->delete();
+                    deleteSftpFile($lqsf->attachment);
+                }
+            }
+
+            $file = $item['lq_attachment'];
+            $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+            $obfuscateFilename = obfuscate($originalFilename);
+            $combinedName = $originalFilename . '_' . $obfuscateFilename;
+            $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
+            $filename = obfuscate($this->cashAdvance->organization->code)."/liquidations/$obfusedEntryCode/sf";
+            $path = $filename;
+            // storeSftpFile($path, $file);
+
+            // $this->photo->storeAs(path: 'photos', name: 'avatar', options: 's3');
+            $item['lq_attachment']->storePubliclyAs(path: $path, name: $basicName, options: 'sftp');
+
+            $media = new MediaFile([
+                'name' => $originalFilename,
+                'uuid' => $uuid,
+                'attachment' => $path.'/'.$basicName,
+                'type' => 'sf',
+                'creator_id' => auser()->id,
+            ]);
+            $liquidation->attachments()->save($media);
+        }
+
+        return $liquidation;
+    }
+
+    public function updateLiquidation($item): Liquidation
+    {
+        $liquidation = Liquidation::find($item['lq_id']);
+
+        $budget_amt = $item['lq_budget_amt'];
+        $actual_amt = $item['lq_actual_amt'];
+
+        $liquidation->budget_item = $item['lq_budget_item'];
+        $liquidation->budget_amt = $budget_amt;
+        $liquidation->purpose = $item['lq_purpose'];
+        $liquidation->supplier = $item['lq_supplier'];
+        $liquidation->date = $item['lq_date'];
+        $liquidation->ref_no = $item['lq_ref'];
+        $liquidation->vat_category = $item['lq_vat_category'];
+        $liquidation->deductibility = $item['lq_deductibility'];
+        $liquidation->actual_amt = $actual_amt;
+
+        if ($budget_amt > $actual_amt) {
+            $liquidation->variance = 'under';
+        } else {
+            $liquidation->variance = 'over';
+        }
+        $liquidation->variance_value = floatval($budget_amt) - floatval($actual_amt);
+        $liquidation->save();
+
+        $uuid = Str::uuid();
+        $obfusedEntryCode = obfuscate($this->cashAdvance->code);
+        // $strFile = 'lq_item_group.'.$key.'.lq_attachment';
+        if ($item['lq_attachment']) {
+            foreach ($liquidation->attachments()->whereType('sf')->get() as $lqsf) {
+                if ($lqsf && sftpFileExists($lqsf->attachment)) {
+                    $lqsf->delete();
+                    deleteSftpFile($lqsf->attachment);
+                }
+            }
+
+            $file = $item['lq_attachment'];
+            $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+            $obfuscateFilename = obfuscate($originalFilename);
+            $combinedName = $originalFilename . '_' . $obfuscateFilename;
+            $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
+            $filename = obfuscate($this->cashAdvance->organization->code)."/liquidations/$obfusedEntryCode/sf";
+            $path = $filename;
+            // storeSftpFile($path, $file);
+
+            // $this->photo->storeAs(path: 'photos', name: 'avatar', options: 's3');
+            $item['lq_attachment']->storePubliclyAs(path: $path, name: $basicName, options: 'sftp');
+
+            $media = new MediaFile([
+                'name' => $originalFilename,
+                'uuid' => $uuid,
+                'attachment' => $path.'/'.$basicName,
+                'type' => 'sf',
+                'creator_id' => auser()->id,
+            ]);
+            $liquidation->attachments()->save($media);
+        }
+
+        return $liquidation;
+    }
+
+    public function destroyLiquidation($item)
+    {
+        $liquidation = Liquidation::find($item['lq_id']);
+        foreach ($liquidation->attachments()->whereType('sf')->get() as $lqsf) {
+            if ($lqsf && sftpFileExists($lqsf->attachment)) {
+                $lqsf->delete();
+                deleteSftpFile($lqsf->attachment);
+            }
+        }
+        $liquidation->delete();
+    }
+}

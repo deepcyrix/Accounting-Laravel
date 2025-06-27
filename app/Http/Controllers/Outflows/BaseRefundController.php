@@ -108,7 +108,10 @@ class BaseRefundController extends Controller
                     }
 
                     $file = request()->file('attachment');
-                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                    $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                    $obfuscateFilename = obfuscate($entry->code);
+                    $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                    $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
                     $filename = obfuscate($advanceEntry->organization->code)."/$this->kbModulePlural/$obfusedEntryCode/sf/".$basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);

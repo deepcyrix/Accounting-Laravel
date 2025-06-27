@@ -92,8 +92,16 @@ Route::group([
         ->name('cash-advances.quickcreate');
     Route::resource('cash-advances', CashAdvanceController::class)->middleware('guide:outflows/cash-advances');
 
-    Route::get('/liquidations/{uuid}/attachment', [LiquidationController::class, 'retrieve'])->name('liquidations.retrieve');
-    Route::resource('liquidations', LiquidationController::class)->only(['index', 'store', 'edit','update', 'retrieve']);
+    Route::controller(LiquidationController::class)
+        ->prefix('liquidations')
+        ->name('liquidations.')
+        ->middleware('guide:outflows/project-cash-advances')
+        ->group(function(){
+            Route::get('/{uuid}/attachment', 'retrieve')->name('retrieve');
+
+            Route::post('/submit-liquidation/{cash_advance_id}', 'submit')->name('submit');
+        });
+    // Route::resource('liquidations', LiquidationController::class)->only(['index', 'store', 'edit','update', 'retrieve']);
 
     Route::resource('cash-returns', CashReturnController::class)->only(['store']);
     Route::resource('reimbursements', ReimbursementController::class)->only(['store']);
@@ -128,8 +136,17 @@ Route::group([
         ->name('project-cash-advances.quickcreate');
     Route::resource('project-cash-advances', ProjectCashAdvanceController::class)->middleware('guide:outflows/project-cash-advances');
 
-    Route::get('/project-liquidations/{uuid}/attachment', [ProjectLiquidationController::class, 'retrieve'])->name('project-liquidations.retrieve');
-    Route::resource('project-liquidations', ProjectLiquidationController::class)->only(['index', 'store', 'edit','update', 'retrieve']);
+    Route::controller(ProjectLiquidationController::class)
+        ->prefix('project-liquidations')
+        ->name('project-liquidations.')
+        ->middleware('guide:outflows/project-cash-advances')
+        ->group(function(){
+            Route::get('/{uuid}/attachment', 'retrieve')->name('retrieve');
+
+            Route::post('/submit-liquidation/{cash_advance_id}', 'submit')->name('submit');
+        });
+    // Route::get('/project-liquidations/{uuid}/attachment', [ProjectLiquidationController::class, 'retrieve'])->name('project-liquidations.retrieve');
+    // Route::resource('project-liquidations', ProjectLiquidationController::class)->only(['index', 'store', 'edit','update', 'retrieve']);
 
     Route::controller(PaymentRequestController::class)
         ->prefix('payment-requests')

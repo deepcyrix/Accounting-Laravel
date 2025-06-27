@@ -145,7 +145,17 @@
                           @endif
                           <br>
                           <strong>Ref No:</strong> {{ $lq->ref_no }}<br>
-                            <strong>SD ID:</strong> SD{{ $lq->code }}<br>
+                          <strong>VAT Category:</strong>
+                          <span class="badge badge-outline text-primary text-capitalize">
+                            {{ ucwords(str_replace('_', ' ', $lq->vat_category)) }}
+                          </span>
+                          <br>
+                          <strong>Deductibility:</strong>
+                          <span class="badge badge-outline text-primary text-capitalize">
+                            {{ ucwords(str_replace('_', ' ', $lq->deductibility)) }}
+                          </span>
+                          <br>
+                          <strong>SD ID:</strong> SD{{ $lq->code }}<br>
                         </li>
                         @endforeach
                       </ol>
@@ -296,7 +306,7 @@
                     @foreach($advanceEntry->liquidations as $lq)
                       @if($lq->attachments()->count() > 0)
                       <h3>
-                        {{ $advanceEntry->code }}.{{ $advanceEntry->liquidations()->count() > 0? 'LQ'.$advanceEntry->code:'' }}.SD{{ $lq->code }}
+                        {{ $advanceEntry->code }}.{{ $lq->code }}
                         <small class="no-print">
                           <a class="me-1 repd-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replacepd" data-uuid="{{ $lq->attachments()->first()?->uuid }}"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
                           </a>

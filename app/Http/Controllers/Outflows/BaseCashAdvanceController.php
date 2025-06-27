@@ -484,12 +484,9 @@ class BaseCashAdvanceController extends Controller
                 ['name' => "Attach Liquidation Form for $advanceEntry->code"],
             ];
 
-            $activities = Activity::where('subject_type', $this->moduleClass)
-                ->where('subject_id', $advanceEntry->id)->get();
-
             return view(
                 $this->getReturnPath('liquidize', 1),
-                compact('breadcrumbs', 'activities', 'organization', 'advanceEntry')
+                compact('breadcrumbs', 'organization', 'advanceEntry')
             );
         } else {
             return redirect()

@@ -6,8 +6,10 @@ use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
+use App\Models\StatusFlag;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 
@@ -33,6 +35,8 @@ class Liquidation extends Model
         'purpose',
         'input_tax_type',
         'input_tax',
+        'vat_category',
+        'deductibility',
     ];
 
     protected $searchableFields = ['*'];
@@ -54,6 +58,11 @@ class Liquidation extends Model
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');
+    }
+
+    public function statusFlags():MorphMany
+    {
+        return $this->morphMany(StatusFlag::class, 'flaggable');
     }
 
     public static function boot()

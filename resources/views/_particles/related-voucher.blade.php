@@ -24,7 +24,7 @@
           @endphp
           <a href="{{ route("portal.{$url}.show", encrypt($voucher->code)) }}">
           <i class="ti ti-external-link me-1"></i>{{ $voucher->code }}</a><br>
-          < {{ $voucher->creator->full_name }} >: {{ $voucher->voucher_detail }}
+          < {{ $voucher->creator?->full_name }} >: {{ $voucher->voucher_detail }}
         </div>
       </div>
     </div>
