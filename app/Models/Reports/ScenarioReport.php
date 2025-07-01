@@ -76,5 +76,12 @@ class ScenarioReport extends Model
                 $model->code = generateModelCode($model, 'SAR', false);
             });
         });
+
+        static::forceDeleted(function ($model) {
+            $model->allocations()->detach();
+            $model->allocationPeriods()->detach();
+            $model->inflows()->detach();
+            $model->inflowPeriods()->detach();
+        });
     }
 }

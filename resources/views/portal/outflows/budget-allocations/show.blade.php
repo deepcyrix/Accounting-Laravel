@@ -40,7 +40,7 @@
       </div>
       <div class="col-md-6 col-lg-12">
 
-        @if($allocation->latestStatus->name == 'Active')
+        {{-- @if($allocation->latestStatus->name == 'Active')
           @can('approver budget-allocations')
             @include('_partials.forms.file-upload', [
               // 'url' => route('portal.budget-allocations.upload', $cipher),
@@ -57,12 +57,12 @@
               </div>
             </div>
           @endcannot
-        @endif
+        @endif --}}
         @if($allocation->latestStatus->name == 'Draft')
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <div class="fs-3 text-primary">
-                Please set this period as save first.
+                Please set this period as approved first.
               </div>
             </div>
           </div>
@@ -82,6 +82,74 @@
           </div>
         @endif
 
+        @if (
+          // $allocation->latestStatus->name == 'Payment Request Initiated' 
+          // && 
+          $allocation->paymentRequests->count() > 0)
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="col-12">
+                <div class="fs-3">Related PRF No.:</div>
+                <div class="list-group list-group-flush list-group-hoverable">
+                  @foreach ($allocation->paymentRequests as $payment_request)
+                    <div class="list-group-item">
+                      <div class="row align-items-center">
+                        <div class="col-auto"><span class="badge"></span></div>
+                        <div class="col text-truncate">
+                          <a href="{{ route("portal.payment-requests.show", encrypt($payment_request->code)) }}" target="_blank">
+                            <i class="ti ti-external-link me-1"></i>{{ $payment_request->code }}
+                          </a>
+                          <small class="d-block text-muted text-truncate mt-n1">Allocated Amount:</small>
+                          <h4 class="d-block text-muted text-truncate mt-n1">{{ decimy($payment_request->pivot->amount) }}</h4>
+                        </div>
+                      </div>
+                    </div>
+                  @endforeach
+                </div>
+              </div>
+            </div>
+          </div>
+        @endif
+        
+        @if ($allocation->bankTransactions->count() > 0)
+          @include('_particles.related-bank-recons', [
+            'module' => 'budget-allocations', 
+            'cipher' => $cipher,
+            'bankTransactions' => $allocation->bankTransactions
+          ])
+        @endif
+
+        @if ($allocation->latestStatus->name == 'Active')
+          @if ($allocation->bankTransactions->count() == 0)
+            @include('_partials.forms.prf-attach', [
+              'entry' => $allocation,
+              'mop' => 'Budget Allocation',
+              'model_type' => encrypt("BudgetAllocation"),
+              'paymentRequests' => $paymentRequests,
+              'isCustomAmount' => true,
+              'isManyToMany' => true
+            ])
+          @endif
+
+          @if ($allocation->bankTransactions->count() == 0 && $allocation->paymentRequests->count() == 0)
+            <div class="hr-text">Or</div>
+          @endif
+
+          @if ($allocation->paymentRequests->count() == 0)
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="fs-3 text-primary">
+                  Reconcile to a Bank Transaction. <br>
+                  <a href="{{ route('portal.bank-transactions.index') }}" target="_blank">
+                    <i class="ti ti-external-link icon"></i> Click Here
+                  </a>
+                </div>
+              </div>
+            </div>
+          @endif
+          
+        @endif
+
         @include('_partials.multiple-uploads', [
           'folder' => 'Outflows',
           'model' => $allocation
@@ -98,6 +166,7 @@
 @endsection
 
 @section('vendor-scripts')
+@include('_partials.amount-masking-js')
 @endsection
 
 @section('page-scripts')

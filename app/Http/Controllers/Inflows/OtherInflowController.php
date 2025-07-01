@@ -254,15 +254,17 @@ class OtherInflowController extends Controller
             // Check if expected_date is within range_date if provided
             $startDate = null;
             $endDate = null;
+            $expectedDate = Carbon::now()->format('Y-m-d');
             if (! empty($request->range_date)) {
                 $rangeParts = getRangePeriod($request->range_date);
                 $startDate = Carbon::parse($rangeParts[0]);
                 $endDate = Carbon::parse($rangeParts[1]);
 
                 $expectedDate = $startDate;
-                if (! empty($request->expected_date)) {
-                    $expectedDate = Carbon::parse($request->expected_date);
-                }
+            }
+
+            if (! empty($request->expected_date)) {
+                $expectedDate = Carbon::parse($request->expected_date);
             }
 
             switch ($request->type) {

@@ -59,38 +59,34 @@
           @endcannot
         @endif --}}
         @if($period->latestStatus->name == 'Draft')
-          {{-- <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <div class="col-12">
-                <div class="d-grid gap-2">
-                  <a href="{{ route('portal.budget-allocations.edit', ['id' => $cipher, 'type' => $period->frequency]) }}"
-                    class="btn btn-outline-primary mb-1 update-record">
-                    <i class="ti ti-edit icon"></i>
-                    <span>
-                        Edit Entry
-                    </span>
-                  </a>
+          @can('approver budget-allocations')
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="col-12">
+                  <div class="d-grid gap-2">
+                    <form action="{{ route(userside() .'.budget-allocations.submit', ['status' => 'active', 'cipher' => encrypt($period->code)]) }}" method="POST">
+                      @csrf
+                      <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success mb-1">
+                          <i class="ti ti-file-like icon"></i> 
+                          <span>Mark as Approved</span>
+                        </button>
+                      </div>
+                    </form>
+                  </div>
                 </div>
               </div>
             </div>
-          </div> --}}
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <div class="col-12">
-                <div class="d-grid gap-2">
-                  <form action="{{ route(userside() .'.budget-allocations.submit', ['status' => 'active', 'cipher' => encrypt($period->code)]) }}" method="POST">
-                    @csrf
-                    <div class="d-grid gap-2">
-                      <button type="submit" class="btn btn-outline-primary mb-1">
-                        <i class="ti ti-device-floppy icon"></i> 
-                        <span>Mark as Save</span>
-                      </button>
-                    </div>
-                  </form>
+          @endcan
+          @cannot('approver budget-allocations')
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="fs-3 text-primary">
+                  Please wait for this document to be approved.
                 </div>
               </div>
             </div>
-          </div>
+          @endcannot
         @endif
 
         {{-- @include('_partials.multiple-uploads', [

@@ -192,6 +192,7 @@
             </div>
           @endif
         @endif
+        <!-- Related Vouchers -->
         @switch($pr->mop)
           @case('cav')
             @if(!empty($pr->cashVouchers->count()))
@@ -328,6 +329,14 @@
             @endif
             @break
         @endswitch
+
+        @if(!empty($pr->budgetAllocations->count()))
+          @include('_particles.related-budget-allocations', [
+            'model' => 'Payment Request',
+            // 'url' => route('portal.cash-vouchers.show', encrypt($pr->cashVoucher->code)),
+            'allocations' => $pr->budgetAllocations
+          ])
+        @endif
 
         @if($currentStatus->name == 'For Printing')
           @can('approver payment-requests')

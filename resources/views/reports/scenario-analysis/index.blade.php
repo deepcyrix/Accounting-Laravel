@@ -113,7 +113,7 @@
               <div class="input-group mb-2">
                 <span class="input-group-text">As of:</span>
                 <input type="text" name="report_date" class="form-control" 
-                      value="{{ request()->report_date ?? date('m/d/Y') }}" />
+                      value="{{ request()->report_date ?? date('M j, Y') }}" />
               </div>
             </div>    
             <div class="col-auto ps-2">
@@ -230,13 +230,15 @@
   $('.sel-project').select2();
 </script>
 <script>
-  $('input[name="reportDate"]').daterangepicker({
-    singleDatePicker: true,
-    showDropdowns: true,
-    locale: { format: 'MMM D, YYYY' }
+  $(document).ready(function () {
+    $('input[name="report_date"]').daterangepicker({
+      singleDatePicker: true,
+      showDropdowns: true,
+      locale: { format: 'MMM D, YYYY' }
+    });
   });
 </script>
-<script>
+{{-- <script>
   $(document).ready(function () {
     function getMaxSpanDays(period) {
         switch (period) {
@@ -280,7 +282,7 @@
     });
   });
 
-</script>
+</script> --}}
 @include('_particles.print-doc-js', ['entity' => 'Rolling Cash Forecast'])
 
 @endsection

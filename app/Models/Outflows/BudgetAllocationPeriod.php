@@ -77,7 +77,10 @@ class BudgetAllocationPeriod extends Model
         'end_date' => 'date',
     ];
 
-    protected $observables = ['revertStatus'];
+    protected $observables = [
+        'revertStatus',
+        'addToScenario',
+    ];
 
 
     public function vendor()
@@ -137,6 +140,11 @@ class BudgetAllocationPeriod extends Model
         $this->fireModelEvent('revertStatus');
     }
 
+    public function addToScenario()
+    {
+        $this->fireModelEvent('addToScenario');
+    }
+
     public static function boot()
     {
         parent::boot();
@@ -147,6 +155,10 @@ class BudgetAllocationPeriod extends Model
             });
         });
 
+        static::created(function ($model) {
+            $model->addToScenario();
+        });
+
         static::deleting(function ($model) {
             foreach ($model->budgetAllocations as $entry) {
                 $entry->delete();
@@ -154,6 +166,7 @@ class BudgetAllocationPeriod extends Model
         });
 
         static::forceDeleted(function ($model) {
+            $model->scenarios()->detach();
             $model->attachments()->delete();
             foreach ($model->signatories as $entry) {
                 $entry->forceDelete();

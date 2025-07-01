@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use App\Models\Approvable;
+use App\Models\Reports\ScenarioReport;
 use App\Models\StatusFlag;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
@@ -46,12 +47,25 @@ class MorphObserver
 
     }
 
+    public function addToScenario(Model $model)
+    {
+        $scenarios = ScenarioReport::organizationWide()
+            ->withTrashed()
+            ->orderBy('created_at')
+            ->get();
+
+        foreach ($scenarios as $scenario) {
+            $model->scenarios()->attach($scenario->id, ['included' => true]);
+        }
+    }
+
     public function approvedChild(Model $model)
     {
         if ($model instanceof(\App\Models\Outflows\BudgetAllocation::class)) {
             $period = $model->budgetAllocationPeriod;
             $allReceived = $period->budgetAllocations->every(function ($inflow) {
-                return optional($inflow->latestStatus)->name === 'Processed';
+                $status = optional($inflow->latestStatus)->name;
+                return in_array($status, ['Processed', 'Payment Request Initiated']);
             });
 
             if ($allReceived) {
@@ -92,6 +106,24 @@ class MorphObserver
             $status->delete();
             tracelog($period, "reverted to $second_status->name");
         }
+    }
+
+    public function setCompleted(Model $model)
+    {
+        if ($model->bankTransactions->sum('pivot.allocated_amount') < floatval($model->total_amt)) {
+        
+        }
+        else {
+            $status = new StatusFlag([
+                'name' => 'Processed',
+                'date' => $model->processed_date,
+                'remarks' => "set as completed",
+            ]);
+            $model->statusFlags()->save($status);
+            tracelog($model, 'set as completed');
+            $model->approvedChild();
+        }
+        
     }
 
 }

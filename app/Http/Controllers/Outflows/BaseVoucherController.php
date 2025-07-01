@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Outflows;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
+use App\Http\Requests\Outflows\AttachPrfRequest;
 use App\Models\Activity;
 use App\Models\Approver;
 use App\Models\Bank;
@@ -560,14 +561,8 @@ class BaseVoucherController extends Controller
 
             $paymentRequests = PaymentRequest::organizationWide()
                 ->where('mop', $this->mop)
-                ->whereHas('statusFlags', function ($q) {
-                    $q->whereIn('name', ['Approved'])
-                        ->where('id', function ($q) {
-                            $q->selectRaw('MAX(id)')
-                                ->from('status_flags')
-                                ->whereColumn('flaggable_id', 'payment_requests.id')
-                                ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
-                        });
+                ->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approved');
                 })
                 ->orderBy('created_at','desc')
                 ->get();
@@ -783,15 +778,8 @@ class BaseVoucherController extends Controller
             ->withSuccess('Selected entries have been restored!');
     }
 
-    public function attachPrf(Request $request, $cipher) 
+    public function attachPrf(AttachPrfRequest $request, $cipher) 
     {
-        $request->validate([
-            'payment_request' => [
-                'required',
-                new DecryptAndCheckIfExists('payment_requests', 'code', 'Payment request not found.')
-            ]
-        ]);
-        
         $voucher = $this->moduleClass::organizationWide()
                 ->with('bankTransactions')
                 ->whereCode(decrypt($cipher))

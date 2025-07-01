@@ -30,6 +30,7 @@ Route::group([
             Route::post('{cipher}/submit', 'submit')->name('submit');
             // Route::post('{cipher}/upload', 'upload')->name('upload');
             Route::post('{cipher}/approve', 'approve')->name('approve');
+            Route::post('{cipher}/attach-payment-request', 'attachPrf')->name('attachPrf');
 
             // View Route
             Route::get('/create/{type}', 'create')

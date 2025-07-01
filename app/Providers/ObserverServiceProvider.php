@@ -105,9 +105,12 @@ class ObserverServiceProvider extends ServiceProvider
             TelexVoucher::class,
             Voucher::class,
             BudgetAllocation::class,
+            \App\Models\Outflows\BudgetAllocationPeriod::class,
 
             //Inflows
             DebitNote::class,
+            OtherInflow::class,
+            \App\Models\Inflows\OtherInflowPeriod::class
             // ...... more models here
         ];
 

@@ -84,7 +84,13 @@ class OtherInflow extends Model implements ReconTransactionDetails
     protected $table = 'other_inflows';
 
     //Custom Event observable
-    protected $observables = ['uploaded', 'submitted', 'received', 'revertStatus'];
+    protected $observables = [
+        'uploaded',
+        'submitted', 
+        'received', 
+        'revertStatus',
+        'addToScenario',
+    ];
 
     protected $appends = ['formattedExpDate', 'formattedRecDate', 'formattedReceivedDate'];
 
@@ -229,6 +235,11 @@ class OtherInflow extends Model implements ReconTransactionDetails
     {
         $this->fireModelEvent('revertStatus');
     }
+
+    public function addToScenario()
+    {
+        $this->fireModelEvent('addToScenario');
+    }
     /**End Custom Events here */
 
     /**
@@ -290,6 +301,7 @@ class OtherInflow extends Model implements ReconTransactionDetails
 
         static::created(function ($model) {
             createMoneyable($model);
+            $model->addToScenario();
         });
 
         static::deleting(function ($model) {
@@ -299,6 +311,7 @@ class OtherInflow extends Model implements ReconTransactionDetails
         });
         static::forceDeleted(function ($model) {
             $model->attachments()->delete();
+            $model->scenarios()->detach();
             foreach ($model->signatories as $entry) {
                 $entry->forceDelete();
             }

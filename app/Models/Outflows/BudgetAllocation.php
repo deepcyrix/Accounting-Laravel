@@ -85,7 +85,13 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
         'notes',
     ];
 
-    protected $observables = ['approved', 'revertStatus', 'approvedChild'];
+    protected $observables = [
+        'approved', 
+        'revertStatus', 
+        'approvedChild', 
+        'setCompleted',
+        'addToScenario',
+    ];
 
     public function moneyable()
     {
@@ -155,6 +161,11 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
         return $this->belongsTo(Project::class);
     }
 
+    public function paymentRequests()
+    {
+        return $this->belongsToMany(PaymentRequest::class)->withPivot('amount');
+    }
+
     public function approvers()
     {
         return $this->morphMany(Approvable::class, 'approvable');
@@ -183,9 +194,19 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
         $this->fireModelEvent('approved');
     }
 
+    public function setCompleted()
+    {
+        $this->fireModelEvent('setCompleted');
+    }
+
     public function approvedChild()
     {
         $this->fireModelEvent('approvedChild');
+    }
+
+    public function addToScenario()
+    {
+        $this->fireModelEvent('addToScenario');
     }
 
     public function revertStatus()
@@ -252,6 +273,7 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
 
         static::created(function ($model) {
             createMoneyable($model);
+            $model->addToScenario();
         });
 
         //observer for model after soft deleting will also delete the child related data
@@ -262,6 +284,7 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
         });
 
         static::forceDeleted(function ($model) {
+            $model->scenarios()->detach();
             $model->attachments()->delete();
 
             foreach ($model->allocationItems()->withTrashed()->get() as $entry) {

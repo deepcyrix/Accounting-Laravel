@@ -182,9 +182,9 @@
           @include('_partials.info-alert')
         </div>
         @include('_partials.form-group-buttons', [
-          'hasKnockout' => true,
           'submitText' => 'Save for Printing',
-          'submitIcon' => 'printer'
+          'submitIcon' => 'printer',
+          'removeSubmit' => false
         ])
       </div>
     </div>

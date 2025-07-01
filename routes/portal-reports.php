@@ -6,7 +6,6 @@ use App\Http\Controllers\Reports\ArcReportController;
 use App\Http\Controllers\Reports\CashflowSummaryController;
 use App\Http\Controllers\Reports\CashPositionController;
 use App\Http\Controllers\Reports\CollectionSummaryReport;
-use App\Http\Controllers\Reports\ConsolidatedCashController;
 use App\Http\Controllers\Reports\CwtSummaryReportController;
 use App\Http\Controllers\Reports\InHouseSalesTrendController;
 use App\Http\Controllers\Reports\OverpaymentController;

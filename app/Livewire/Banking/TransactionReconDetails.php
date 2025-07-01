@@ -651,8 +651,9 @@ class TransactionReconDetails extends Component
                     })
                     // Filtering less than the bank transaction
                     // ->where('total_amt', '<=', $this->bank_transaction->withdrawal)
+                    ->whereDoesntHave('paymentRequests')
                     ->whereHas('latestStatus', function ($query_status) {
-                        $query_status->where('name', 'Processed');
+                        $query_status->where('name', 'Active');
                     })
                     ->get();
         }
@@ -775,8 +776,9 @@ class TransactionReconDetails extends Component
                     })
                     // Filtering less than the bank transaction
                     // ->where('total_amt', '<=', $this->bank_transaction->withdrawal)
+                    ->whereDoesntHave('paymentRequests')
                     ->whereHas('latestStatus', function ($query_status) {
-                        $query_status->where('name', 'Processed');
+                        $query_status->where('name', 'Active');
                     })
                     ->get()
                     ->filter(function($query){

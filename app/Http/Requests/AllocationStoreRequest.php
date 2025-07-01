@@ -59,7 +59,7 @@ class AllocationStoreRequest extends FormRequest
             'approx_date' => 'nullable|required_if:frequency,onetime|date',
             'weekday' => 'nullable|required_if:frequency,weekly|in:1,2,3,4,5,6,7|numeric',
             'range_date' => [
-                'required_unless:type,onetime',
+                'required_unless:frequency,onetime',
                 function ($attribute, $value, $fail) {
                     $frequency = request()->input('frequency');
 

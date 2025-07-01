@@ -1,4 +1,5 @@
 @php
+  $relatedManyToMany = isset($isManyToMany) ?? false;
   switch ($mop){
     case 'Cash Payment':
       $url = 'cash-vouchers';
@@ -12,14 +13,21 @@
     case 'Telex Voucher':
       $url = 'telex-vouchers';
       break;
+    case 'Budget Allocation':
+      $url = 'budget-allocations';
+      break;
     default:
       $url = 'vouchers';
   }
 @endphp
 @php
-  $paymentRequests = $paymentRequests->filter(function($value){
-    
-    $totalVouchers = $value->relatedVoucher()->sum('pivot.amount');
+  $remaining_amount = $entry->total_amt - $entry->paymentRequests->sum('pivot.amount');
+  $paymentRequests = $paymentRequests->filter(function($value) use($relatedManyToMany){
+    if ($relatedManyToMany == true) {
+      $totalVouchers = $value->relatedManyToMany()->sum('pivot.amount');
+    } else {
+      $totalVouchers = $value->relatedVoucher()->sum('pivot.amount');
+    }
       
     $remaining_balance = $value->total_amt - $totalVouchers;
     return $remaining_balance > 0;
@@ -41,8 +49,12 @@
 
 <div class="modal modal-blur fade" id="modal-linking-payment-request" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-    <form id="batch-approve-form" action="{{ route(userSide(). '.' . $url . '.attachPrf', $cipher) }}" method="POST" enctype="multipart/form-data">
-    @csrf
+    <form 
+      id="batch-approve-form" 
+      action="{{ route(userSide(). '.' . $url . '.attachPrf', ['cipher' => $cipher, 'model_class' => encrypt(get_class($entry)), 'cipher_input' => $cipher, 'is_custom_amount' => isset($isCustomAmount) ]) }}" 
+      method="POST" 
+      enctype="multipart/form-data">
+      @csrf
       <div class="modal-content">
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         <div class="modal-status bg-primary"></div>
@@ -55,7 +67,11 @@
                 <option value="" selected></option>
                 @foreach ($paymentRequests as $paymentRequest)
                   @php
-                    $totalVouchers = $paymentRequest->relatedVoucher()->sum('pivot.amount');
+                    if ($relatedManyToMany == true) {
+                      $totalVouchers = $paymentRequest->relatedManyToMany()->sum('pivot.amount');
+                    } else{
+                      $totalVouchers = $paymentRequest->relatedVoucher()->sum('pivot.amount');
+                    }
                     $remaining_balance = $paymentRequest->total_amt - $totalVouchers;
                   @endphp
                   <option value="{{ encrypt($paymentRequest->code) }}">
@@ -68,6 +84,21 @@
                 The Payment Request will only appear as an option when it's been approved and the payment method is {{ $mop }}.
               </small>
             </div>
+            @if (isset($isCustomAmount))
+              <div class="form-group py-3 px-4">
+                <label for="amount-allocate" class="form-label required">Amount to Allocate:</label>
+                <input 
+                  type="text" 
+                  name="amount_allocate" 
+                  id="amount-allocate" 
+                  class="form-control maskedInput" 
+                  required 
+                  placeholder="Enter amount"
+                  inputmode="decimal"
+                  value="{{ $remaining_amount }}"
+                >
+              </div>
+            @endif
           </div>
         </div>
         <div class="modal-footer">

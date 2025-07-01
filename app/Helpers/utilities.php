@@ -230,6 +230,7 @@ function listStatuses($model, $entry)
                 'Draft' => 'Draft',
                 'Active' => 'Ongoing',
                 'Processed' => 'Completed',
+                'Payment Request Initiated' => 'Payment Request Initiated',
             ];
             break;
         case 'bank-accounts':

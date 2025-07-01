@@ -75,7 +75,10 @@ class OtherInflowPeriod extends Model
         'end_date' => 'date',
     ];
 
-    protected $observables = ['revertStatus'];
+    protected $observables = [
+        'revertStatus',
+        'addToScenario',
+    ];
 
     public function customer()
     {
@@ -134,6 +137,11 @@ class OtherInflowPeriod extends Model
         $this->fireModelEvent('revertStatus');
     }
 
+    public function addToScenario()
+    {
+        $this->fireModelEvent('addToScenario');
+    }
+
     public static function boot()
     {
         parent::boot();
@@ -144,6 +152,10 @@ class OtherInflowPeriod extends Model
             });
         });
 
+        static::created( function($model) {
+            $model->addToScenario();
+        });
+
         static::deleting(function ($model) {
             foreach ($model->otherInflows as $entry) {
                 $entry->delete();
@@ -152,6 +164,7 @@ class OtherInflowPeriod extends Model
 
         static::forceDeleted(function ($model) {
             $model->attachments()->delete();
+            $model->scenarios()->detach();
             foreach ($model->signatories as $entry) {
                 $entry->forceDelete();
             }

@@ -760,6 +760,9 @@ class BankTransactionController extends Controller
                                 'allocated_amount' => $reconciled->allocated_amount
                             ]
                         );
+                        $budgetAllocation->processed_date =  date('Y-m-d H:i:s');
+                        $budgetAllocation->save();
+                        $budgetAllocation->setCompleted(); // Observer Event
                     }
                     else if ($budgetAllocation->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                         $budgetAllocation->bankTransactions()->updateExistingPivot(
@@ -769,6 +772,9 @@ class BankTransactionController extends Controller
                                 'allocated_amount' => $reconciled->allocated_amount
                             ]
                         );
+                        $budgetAllocation->processed_date =  date('Y-m-d H:i:s');
+                        $budgetAllocation->save();
+                        $budgetAllocation->setCompleted(); // Observer Event
                     }
                 }
 

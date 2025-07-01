@@ -216,6 +216,11 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         return $this->statusFlags()->latest('id')->first();
     }
 
+    public function latestStatus()
+    {
+        return $this->morphOne(StatusFlag::class, 'flaggable')->latestOfMany();
+    }
+
     public function getStatus($name)
     {
         return $this->statusFlags()->where('name', $name)->first();
@@ -261,6 +266,11 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         return $this->belongsToMany(TelexVoucher::class)->withPivot('amount');
     }
 
+    public function budgetAllocations()
+    {
+        return $this->belongsToMany(BudgetAllocation::class)->withPivot('amount');
+    }
+
     public function project()
     {
         return $this->belongsTo(Project::class);
@@ -304,6 +314,25 @@ class PaymentRequest extends Model implements ReconTransactionDetails
     public function approved()
     {
         $this->fireModelEvent('approved');
+    }
+
+    public function relatedManyToMany()
+    {
+        $relationships = [
+            'budgetAllocations',
+            // Add other child models here
+        ];
+
+        foreach ($relationships as $relationship) {
+            
+            $relationshipData = $this->$relationship; 
+            // dump($relationshipData);
+            if ($relationshipData && $relationshipData->isNotEmpty()) {
+                return $relationshipData;
+            }
+        }
+
+        return collect([]);
     }
 
     public function relatedVoucher()

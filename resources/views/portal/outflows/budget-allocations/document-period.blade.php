@@ -80,6 +80,9 @@
                               @case('Processed')
                                 <span class="badge badge-outline text-teal text-capitalize fw-normal fs-6">Completed</span>
                                 @break
+                              @case('Payment Request Initiated')
+                                <span class="badge badge-outline text-primary text-capitalize fw-normal fs-6">Payment Request Initiated</span>
+                                @break
                               @default
                                 <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
                             @endswitch

@@ -9,6 +9,7 @@ use App\Http\Requests\AllocationStoreRequest;
 use App\Http\Requests\AllocationUpdateRequest;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\ExportRequest;
+use App\Http\Requests\Outflows\AttachPrfRequest;
 use App\Jobs\ProcessExport;
 use App\Models\Activity;
 use App\Models\DefaultSignatory;
@@ -17,8 +18,10 @@ use App\Models\StatusFlag;
 use App\Models\Outflows\AllocationItem;
 use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\BudgetAllocationPeriod;
+use App\Models\Outflows\PaymentRequest;
 use App\Notifications\BudgetAllocationProcessedNotification;
 use App\Notifications\StatusChangedNotification;
+use App\Rules\DecryptAndCheckIfExists;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -212,20 +215,22 @@ class BudgetAllocationController extends Controller
             // Check if approx_date is within range_date if provided
             $startDate = null;
             $endDate = null;
+            $approxDate = Carbon::now()->format('Y-m-d');
             if (! empty($request->range_date)) {
                 $rangeParts = getRangePeriod($request->range_date);
                 $startDate = Carbon::parse($rangeParts[0]);
                 $endDate = Carbon::parse($rangeParts[1]);
 
                 $approxDate = $startDate;
-                if (! empty($request->approx_date)) {
-                    $approxDate = Carbon::parse($request->approx_date);
-                }
 
                 if (! $approxDate->between($startDate, $endDate)) {
                     return redirect()->back()
                         ->withDanger('Expected date should be within the range date.');
                 }
+            }
+
+            if (! empty($request->approx_date)) {
+                $approxDate = Carbon::parse($request->approx_date);
             }
 
             switch ($request->frequency) {
@@ -395,7 +400,12 @@ class BudgetAllocationController extends Controller
     {
         $organization = $this->getOrganization();
         $allocation = $this->moduleClass::organizationWide()
-            ->whereCode(decrypt($cipher))->first();
+            ->with([
+                'paymentRequests',
+                'bankTransactions',
+            ])
+            ->whereCode(decrypt($cipher))
+            ->first();
         $this->authorize('view', $allocation, $this->moduleClass);
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -418,6 +428,14 @@ class BudgetAllocationController extends Controller
 
         $statuses = listStatuses($this->kbModulePlural, $allocation);
 
+        $paymentRequests = PaymentRequest::organizationWide()
+            // ->where('mop', $this->mop)
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'Approved');
+            })
+            ->orderBy('created_at','desc')
+            ->get();
+
         return view(
             $this->getReturnPath('show', 1),
             compact(
@@ -427,6 +445,7 @@ class BudgetAllocationController extends Controller
                 'allocation',
                 'activities',
                 'statuses',
+                'paymentRequests',
                 'cipher'
             )
         );
@@ -437,40 +456,19 @@ class BudgetAllocationController extends Controller
         $ba = BudgetAllocationPeriod::whereCode(decrypt($cipher))->firstOrFail();
         if ($ba) {
             $this->setFlags($ba, $request, 'updated');
-            tracelog($ba, 'submitted');
+            tracelog($ba, 'approved');
             Notification::send($ba->creator, new StatusChangedNotification($ba));
             $budget_allocations = $ba->budgetAllocations;
             foreach ($budget_allocations as $allocation) {
                 $this->setFlags($allocation, $request, 'updated');
+                $allocation->approved();
+                // $allocation->approvedChild();
             }
         }
 
         return redirect()
             ->route($this->getReturnPath('showPeriod'), $cipher)
             ->withSuccess("$this->ucModuleSingle Entry has been submitted for printing.");
-    }
-
-    public function approve(Request $request, $cipher)
-    {
-        $verb = 'approved';
-        $ba = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
-        $this->authorize('approve', $this->moduleClass);
-        if ($ba) {
-            // $ba->status = 'processed';
-            $ba->processed_date = date('Y-m-d H:i:s');
-            $ba->save();
-            $request->merge([
-                'transaction_date' => $ba->processed_date
-            ]);
-            $this->setFlags($ba, $request, 'approved');
-            $ba->approved(); // Fire event approved for Observer class
-            $ba->approvedChild();
-            Notification::send($ba->creator, new StatusChangedNotification($ba));
-        }
-
-        return redirect()
-            ->route($this->getReturnPath('show'), $cipher)
-            ->withSuccess("$this->ucModuleSingle entry has been $verb.");
     }
 
     public function archives(Request $request)
@@ -745,6 +743,58 @@ class BudgetAllocationController extends Controller
             ->withInfo('Your Export has begun and will processed in background.');
     }
 
+    public function attachPrf(AttachPrfRequest $request, $cipher) 
+    {
+        $allocation = $this->moduleClass::organizationWide()
+                ->with('bankTransactions')
+                ->whereCode(decrypt($cipher))
+                ->lockForUpdate()->firstOrFail();
+
+        $paymentRequest = PaymentRequest::whereCode(decrypt($request->payment_request))->firstOrFail();
+
+        $remaining_balance = $paymentRequest->total_amt - $paymentRequest->relatedManyToMany()->sum('pivot.amount');
+
+        // Prevent duplicate attach: check if already exists in pivot
+        $alreadyAttached = $allocation
+            ->paymentRequests() // assuming the reverse side is defined
+            ->where('payment_requests.id', $paymentRequest->id)
+            ->exists();
+
+        if ($alreadyAttached) {
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withWarning("This $this->ucModuleSingle is already attached to the selected Payment Request.");
+        }
+        if ($request->amount_allocate > $remaining_balance) {
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withWarning("$this->ucModuleSingle amount exceeded the Remaining amount to be attached.");
+        }
+
+        if (($allocation->paymentRequests->sum('pivot.amount') + floatval($request->amount_allocate)) < floatval($allocation->total_amt)) {
+
+        } else {
+            $allocation->processed_date = date('Y-m-d H:i:s');
+            $allocation->save();
+            $request->merge([
+                'status' => 'payment_request_initiated',
+                'transaction_date' => $allocation->processed_date
+            ]);
+
+            $this->setflags($allocation, $request, '');
+        }   
+
+        
+        $allocation->paymentRequests()->attach($paymentRequest->id, [
+            'amount' => $request->amount_allocate ?? $allocation->total_amt
+        ]);
+        $allocation->approvedChild();
+
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle entry has been attached to a Payment Request.");
+    }
+
     protected function preparePdf($cipher)
     {
         $organization = $this->getOrganization();
@@ -812,14 +862,16 @@ class BudgetAllocationController extends Controller
             ]);
             $module->statusFlags()->save($status);
             tracelog($module, "draft $action");
-        } else if ($request->status == 'active') {
+        } 
+        else if ($request->status == 'active') {
             $status = new StatusFlag([
                 'name' => 'Active',
                 'remarks' => "$this->ucModuleSingle save as active",
             ]);
             $module->statusFlags()->save($status);
             tracelog($module, 'save as active');
-        } else if ($request->status == 'processed') {
+        } 
+        else if ($request->status == 'processed') {
             $status = new StatusFlag([
                 'name' => 'Processed',
                 'date' => $request->transaction_date,
@@ -827,6 +879,14 @@ class BudgetAllocationController extends Controller
             ]);
             $module->statusFlags()->save($status);
             tracelog($module, 'set as processed');
+        } else if ($request->status == 'payment_request_initiated') {
+            $status = new StatusFlag([
+                'name' => 'Payment Request Initiated',
+                // 'date' => $request->transaction_date,
+                'remarks' => "$this->ucModuleSingle attached to a payment request",
+            ]);
+            $module->statusFlags()->save($status);
+            tracelog($module, 'attached to a payment request');
         } else {
             $status = new StatusFlag([
                 'name' => 'None',

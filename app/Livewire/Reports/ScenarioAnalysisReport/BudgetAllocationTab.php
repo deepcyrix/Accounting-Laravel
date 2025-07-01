@@ -34,6 +34,9 @@ class BudgetAllocationTab extends Component
 
         $scenario = ScenarioReport::with([
                 'allocationPeriods' => function ($query) use($rangeFromNow) {
+                    $query->whereHas('latestStatus', function ($query_status) {
+                        $query_status->where('name', 'Active');
+                    });
                     $query->where(function ($query) use ($rangeFromNow) {
                         $query->where('start_date', '<=', end($rangeFromNow));
                     });
