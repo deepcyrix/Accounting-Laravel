@@ -25,7 +25,7 @@ trait StatusSortable
         // Check for statusFlags method existence
         $hasStatusFlags = method_exists(static::class, 'statusFlags');
 
-        if ($hasStatusFlags && in_array($status, $listedStatus)) {
+        if ($hasStatusFlags && (array_key_exists($status, $listedStatus) || in_array($status, $listedStatus))) {
             return $query->whereHas('statusFlags', function ($q) use ($status) {
                 $q->where('name', $status)
                     ->where('id', function ($q) {

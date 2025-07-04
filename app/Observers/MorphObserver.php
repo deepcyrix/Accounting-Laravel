@@ -87,25 +87,28 @@ class MorphObserver
         $second_status = $model->statusFlags()->latest()->skip(1)->first();
         $status->delete();
         tracelog($model, "reverted to $second_status->name");
-        if ($model instanceof(\App\Models\Outflows\BudgetAllocation::class)) {
-            $this->budgetAllocationPeriodRevert($model);
-        }
+        // if ($model instanceof(\App\Models\Outflows\BudgetAllocation::class)) {
+        //     $this->budgetAllocationPeriodRevert($model);
+        // }
     }
 
-
-    private function budgetAllocationPeriodRevert(Model $model)
+    public function revertAdvanceStatus(Model $model)
     {
-        $period = $model->budgetAllocationPeriod;
-        $allReceived = $period->budgetAllocations->every(function ($allocation) {
-            return optional($allocation->latestStatus)->name === 'Processed';
-        });
-
-        if (!$allReceived) {
-            $status = $period->latestStatus;
-            $second_status = $period->statusFlags()->latest()->skip(1)->first();
-            $status->delete();
-            tracelog($period, "reverted to $second_status->name");
+        $modelName = singularize(class_basename($model));
+        while ($model->latestStatus && $model->latestStatus->name !== 'uploaded') {
+            $model->latestStatus->delete();
+            $model->refresh(); // Refresh the model to get updated latestStatus
         }
+        tracelog($model, "reverted to Pending Liquidation");
+        $model->actual_amt = 0;
+        $model->variance = null;
+        $model->variance_value = null;
+        $model->saveQuietly();
+        foreach ($model->liquidations as $entry) {
+            $entry->delete();
+        }
+        $model->cashReturn()->delete();
+        $model->reimbursement()->delete();
     }
 
     public function setCompleted(Model $model)

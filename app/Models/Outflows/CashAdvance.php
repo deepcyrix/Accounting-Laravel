@@ -10,6 +10,7 @@ use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
 use App\Models\Signatory;
+use App\Models\StatusFlag;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -81,7 +82,10 @@ class CashAdvance extends Model
         'approved_date' => 'datetime',
     ];
 
-    protected $observables = ['approved'];
+    protected $observables = [
+        'approved',
+        'revertAdvanceStatus'
+    ];
 
     public function moneyable()
     {
@@ -95,35 +99,25 @@ class CashAdvance extends Model
 
     public function currentStatus()
     {
-        $value = null;
-        switch ($this->status) {
-            case 'draft':
-                $value = 'Draft';
-                break;
-            case 'submitted':
-                $value = 'For Approval';
-                break;
-            case 'uploaded':
-                $value = 'Pending Liquidation';
-                break;
-            case 'liquidated':
-                $value = 'Liquidated';
-                break;
-            case 'approved':
-                $value = 'Closed';
-                break;
-            default:
-                'None';
-        }
-        $result = new stdClass();
-        $result->name = $value;
+        return $this->statusFlags()->latest('id')->first();
+    }
 
-        return $result;
+    public function latestStatus()
+    {
+        return $this->morphOne(StatusFlag::class, 'flaggable')->latestOfMany();
     }
 
     public function getCashAdvanceEntryAttribute()
     {
         return $this->code.'<'.$this->requestor.'>: '.$this->purpose;
+    }
+
+    public function getLiquidatedDateAttribute()
+    {
+        return $this->statusFlags()
+            ->where('name', 'liquidated')
+            ->latest('id')
+            ->value('date'); 
     }
 
     public function getFfUuidAttribute()
@@ -171,6 +165,11 @@ class CashAdvance extends Model
         return $this->hasOne(CashReturn::class);
     }
 
+    public function statusFlags()
+    {
+        return $this->morphMany(StatusFlag::class, 'flaggable');
+    }
+
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');
@@ -184,6 +183,11 @@ class CashAdvance extends Model
     public function approved()
     {
         $this->fireModelEvent('approved');
+    }
+
+    public function revertAdvanceStatus()
+    {
+        $this->fireModelEvent('revertAdvanceStatus');
     }
 
     public function hasExistingRelatedToPaymentRequest()

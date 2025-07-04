@@ -22,17 +22,41 @@ class TelexVoucher extends AbstractBaseWidget
         $totalCount = OutflowsTelexVoucher::organizationWide()->count();
         $totalAmt = OutflowsTelexVoucher::organizationWide()->sum('total_amt');
 
-        $draftCount = OutflowsTelexVoucher::organizationWide()->whereStatus('draft')->count();
-        $draftAmt = OutflowsTelexVoucher::organizationWide()->whereStatus('draft')->sum('total_amt');
+        $draftCount = OutflowsTelexVoucher::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'draft');
+            })->count();
+        $draftAmt = OutflowsTelexVoucher::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'draft');
+            })->sum('total_amt');
 
-        $submittedCount = OutflowsTelexVoucher::organizationWide()->whereStatus('submitted')->count();
-        $submittedAmt = OutflowsTelexVoucher::organizationWide()->whereStatus('submitted')->sum('total_amt');
+        $submittedCount = OutflowsTelexVoucher::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'submitted');
+            })->count();
+        $submittedAmt = OutflowsTelexVoucher::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'submitted');
+            })->sum('total_amt');
 
-        $uploadedCount = OutflowsTelexVoucher::organizationWide()->whereStatus('uploaded')->count();
-        $uploadedAmt = OutflowsTelexVoucher::organizationWide()->whereStatus('uploaded')->sum('total_amt');
+        $uploadedCount = OutflowsTelexVoucher::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'uploaded');
+            })->count();
+        $uploadedAmt = OutflowsTelexVoucher::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'uploaded');
+            })->sum('total_amt');
 
-        $approvedCount = OutflowsTelexVoucher::organizationWide()->whereStatus('approved')->count();
-        $approvedAmt = OutflowsTelexVoucher::organizationWide()->whereStatus('approved')->sum('total_amt');
+        $approvedCount = OutflowsTelexVoucher::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'approved');
+            })->count();
+        $approvedAmt = OutflowsTelexVoucher::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'approved');
+            })->sum('total_amt');
 
         $this->setLayout([
             [

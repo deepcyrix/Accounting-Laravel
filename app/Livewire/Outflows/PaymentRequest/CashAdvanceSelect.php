@@ -45,7 +45,7 @@ class CashAdvanceSelect extends Component
                     ->first();
 
                 if ($this->form_type == 'create') {
-                    if (!$model || $model->payment_request_id !== null || !in_array($model->status, ['submitted', 'uploaded'])) {
+                    if (!$model || $model->payment_request_id !== null || !in_array($model->latestStatus->name, ['submitted', 'uploaded'])) {
                         session()->flash('danger', "Cannot create PaymentRequest for this entry.");
                         return redirect()->route('portal.payment-requests.index');
                     }
@@ -83,7 +83,9 @@ class CashAdvanceSelect extends Component
 
         $form_type = $this->form_type;
         $cashAdvances = CashAdvance::organizationWide()
-            ->whereStatus('uploaded')
+            ->whereHas('latestStatus', function ($query_status){
+                $query_status->where('name', 'uploaded');
+            })
             ->when($form_type, function($query) use($form_type) {
                 if ($form_type == 'edit' && $this->model?->id) {
                     $query->whereNull('payment_request_id');

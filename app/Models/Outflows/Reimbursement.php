@@ -21,6 +21,8 @@ class Reimbursement extends Model
         'reimbursed_by',
         'reimbursed_date',
         'organization_id',
+        'variance',
+        'variance_value',
     ];
 
     protected $searchableFields = ['*'];

@@ -107,27 +107,12 @@ class PettyCashVoucher extends Model
 
     public function currentStatus()
     {
-        $value = null;
-        switch ($this->status) {
-            case 'draft':
-                $value = 'Draft';
-                break;
-            case 'submitted':
-                $value = 'For Approval';
-                break;
-            case 'uploaded':
-                $value = 'Approved';
-                break;
-            case 'approved':
-                $value = 'Closed';
-                break;
-            default:
-                'None';
-        }
-        $result = new stdClass();
-        $result->name = $value;
+        return $this->statusFlags()->latest('id')->first();
+    }
 
-        return $result;
+    public function latestStatus()
+    {
+        return $this->morphOne(StatusFlag::class, 'flaggable')->latestOfMany();
     }
 
     public function organization()
@@ -138,6 +123,11 @@ class PettyCashVoucher extends Model
     public function signatories()
     {
         return $this->morphMany(Signatory::class, 'signatoryable');
+    }
+
+    public function statusFlags()
+    {
+        return $this->morphMany(StatusFlag::class, 'flaggable');
     }
 
     public function releasedPaymentBy()

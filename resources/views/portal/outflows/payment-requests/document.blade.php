@@ -22,13 +22,14 @@
                         </td>
                       </tr>
                     @endif
-                    @if($pr->type == 'ca' && !$pr->cashAdvance)
+                    @if ($pr->type == 'ca' && !$pr->cashAdvance)
                       <tr class="row">
                         <td class="col-3"><label class="form-label mb-0">Related CALF Entry:</label></td>
                         <td class="col-9">
-                          <span class="text-danger">Missing</span>
-                          <input type="hidden" name="cash_advance_id" value="{{ $pr->cashAdvance?->id }}">
-                          Link New Entry
+                          @livewire('outflows.payment-request.link-new-advance', [
+                            'type' => 'ca',
+                            'paymentRequest' => $pr
+                          ])
                         </td>
                       </tr>
                     @endif
@@ -45,9 +46,10 @@
                       <tr class="row">
                         <td class="col-3"><label class="form-label mb-0">Related PCALF Entry:</label></td>
                         <td class="col-9">
-                          <span class="text-danger">Missing</span>
-                          <input type="hidden" name="project_cash_advance_id" value="{{ $pr->projectCashAdvance?->id }}">
-                          Link New Entry
+                          @livewire('outflows.payment-request.link-new-advance', [
+                            'type' => 'pca',
+                            'paymentRequest' => $pr
+                          ])
                         </td>
                       </tr>
                     @endif
@@ -437,54 +439,55 @@
             <div class="row mb-3">
               <div class="col-1"></div>
               <div class="col-10">
-                @if($pr->cashAdvance->status != 'liquidated')
-                @else
-                <div class="card-table table-responsive">
-                  <table class="table table-bordered table-vcenter" style="border-color:black;">
-                    <tbody>
-                      <tr>
-                        <td colspan="3" class="col-12 trhead" style="background-color: #e0dcdc;"><i>If Cash Advance, Liquidation Report must be submitted to Accounting for validation.</i></td>
-                      </tr>
-                      <tr>
-                        <td class="col-3 trline ps-2">Liquidated Amount:</td>
-                        <td class="col-3 p-1">
-                          <div class="input-icon">
-                            {{ monefy($pr->cashAdvance?->actual_amt, getDocSymbol($pr->cashAdvance)) }}
-                          </div>
-                        </td>
-                        <td class="col-3 trline">
-                          Liquidation Date: <br>{{ date('M d, Y', strtotime($pr->cashAdvance?->validated_date)) }}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-3 trline ps-2">Validated by:</td>
-                        <td class="col-3 p-1">
-                          {{ $pr->cashAdvance?->validated_by }}
-                        </td>
-                        <td class="col-3 trline m-0 pb-0 pt-1">
-                          Variance (Short)/Over:<br>
-                          {{ $pr->cashAdvance?->variance_value < 0 ? '('. monefy(abs($pr->cashAdvance?->variance_value), getDocSymbol($pr->cashAdvance)).')': monefy($pr->cashAdvance?->variance_value, getDocSymbol($pr->cashAdvance)) }}
-                        </td>
-                      </tr>
-                      @if($pr->cashAdvance->variance_value < 0)
+                @if($pr->cashAdvance->latestStatus->name == 'liquidated' || $pr->cashAdvance->latestStatus->name == 'approved')
+                  <div class="card-table table-responsive">
+                    <table class="table table-bordered table-vcenter" style="border-color:black;">
+                      <tbody>
                         <tr>
-                          <td class="col-3 trline ps-2">Cash reimbursed:</td>
-                          <td class="col-3 p-1">
-                            {{ monefy(abs($pr->cashAdvance?->variance_value), getDocSymbol($pr->cashAdvance)) }}
-                          </td>
-                          <td class="col-3 trline m-0 pb-0 pt-1">Reimbursed by:<br>{{ $pr->cashAdvance?->validated_by }}</td>
+                          <td colspan="3" class="col-12 trhead" style="background-color: #e0dcdc;"><i>If Cash Advance, Liquidation Report must be submitted to Accounting for validation.</i></td>
                         </tr>
-                        @else
                         <tr>
-                          <td class="col-3 trline ps-2">Cash returned:</td>
+                          <td class="col-3 trline ps-2">Liquidated Amount:</td>
                           <td class="col-3 p-1">
+                            <div class="input-icon">
+                              {{ monefy($pr->cashAdvance?->actual_amt, getDocSymbol($pr->cashAdvance)) }}
+                            </div>
                           </td>
-                          <td class="col-3 trline m-0 pb-0 pt-1">Received by:</td>
+                          <td class="col-3 trline">
+                            Liquidation Date: <br>{{ date('M d, Y', strtotime($pr->cashAdvance?->liquidated_date)) }}
+                          </td>
                         </tr>
-                        @endif
-                    </tbody>
-                  </table>
-                </div>
+                        <tr>
+                          {{-- <td class="col-3 trline ps-2">Validated by:</td>
+                          <td class="col-3 p-1">
+                            {{ $pr->cashAdvance?->validated_by }}
+                          </td> --}}
+                          <td class="col-3 trline m-0 ps-2">
+                            Variance (Short)/Over:<br>
+                          </td>
+                          <td colspan="2" class="col-6 trline ps-2">
+                            {{ $pr->cashAdvance?->variance_value < 0 ? '('. monefy(abs($pr->cashAdvance?->variance_value), getDocSymbol($pr->cashAdvance)).')': monefy($pr->cashAdvance?->variance_value, getDocSymbol($pr->cashAdvance)) }}
+                          </td>
+                        </tr>
+                        @if($pr->cashAdvance->variance_value < 0)
+                          <tr>
+                            <td class="col-3 trline ps-2">Cash reimbursed:</td>
+                            <td class="col-3 p-1">
+                              {{ monefy(abs($pr->cashAdvance?->reimbursement->cash_reimbursed), getDocSymbol($pr->cashAdvance)) }}
+                            </td>
+                            <td class="col-3 trline m-0 pb-0 pt-1">Reimbursed by:<br>{{ $pr->cashAdvance?->reimbursement->reimbursed_by }}</td>
+                          </tr>
+                          @else
+                          <tr>
+                            <td class="col-3 trline ps-2">Cash returned:</td>
+                            <td class="col-3 p-1">
+                            </td>
+                            <td class="col-3 trline m-0 pb-0 pt-1">Received by:</td>
+                          </tr>
+                          @endif
+                      </tbody>
+                    </table>
+                  </div>
                 @endif
               </div>
               <div class="col-1"></div>

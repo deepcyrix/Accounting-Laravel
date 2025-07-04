@@ -18,6 +18,7 @@ use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\ProjectBudgetItem;
 use App\Models\Outflows\ProjectLiquidation;
 use App\Models\Project;
+use App\Models\StatusFlag;
 use App\Notifications\StatusChangedNotification;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -184,7 +185,7 @@ class BaseCashAdvanceController extends Controller
             $advanceEntry->creator_id = auser()->id;
             $advanceEntry->request_date = $request->request_date;
             $advanceEntry->requestor = $request->requestor;
-            $advanceEntry->status = $request->status;
+            // $advanceEntry->status = $request->status;
             $advanceEntry->budget_amt = $request->budget_amt;
             $advanceEntry->purpose = $request->purpose;
 
@@ -194,13 +195,15 @@ class BaseCashAdvanceController extends Controller
             $advanceEntry->save();
             createSignatories($advanceEntry, $request);
 
-            if ($advanceEntry->status == 'draft') {
+            if ($request->status == 'draft') {
                 $advanceEntry->drafted_date = date('Y-m-d H:i:s');
                 $advanceEntry->save();
+                $this->setFlags($advanceEntry, $request, 'created',  $advanceEntry->drafted_date);
                 tracelog($advanceEntry, 'drafted without breakdown');
             } else {
                 $advanceEntry->submitted_date = date('Y-m-d H:i:s');
                 $advanceEntry->save();
+                $this->setFlags($advanceEntry, $request, 'created',  $advanceEntry->submitted_date);
                 tracelog($advanceEntry, 'saved for printing without breakdown');
             }
             DB::commit();
@@ -233,7 +236,7 @@ class BaseCashAdvanceController extends Controller
             $advanceEntry->creator_id = auser()->id;
             $advanceEntry->request_date = $request->request_date;
             $advanceEntry->requestor = $request->requestor;
-            $advanceEntry->status = $request->status;
+            // $advanceEntry->status = $request->status;
             $advanceEntry->budget_amt = $request->budget_amt;
             $advanceEntry->purpose = $request->purpose;
             if ($this->kbModulePlural == 'project-cash-advances') {
@@ -257,10 +260,12 @@ class BaseCashAdvanceController extends Controller
             if ($advanceEntry->status == 'draft') {
                 $advanceEntry->drafted_date = date('Y-m-d H:i:s');
                 $advanceEntry->save();
+                $this->setFlags($advanceEntry, $request, 'created',  $advanceEntry->drafted_date);
                 tracelog($advanceEntry, 'drafted');
             } else {
                 $advanceEntry->submitted_date = date('Y-m-d H:i:s');
                 $advanceEntry->save();
+                $this->setFlags($advanceEntry, $request, 'created',  $advanceEntry->submitted_date);
                 tracelog($advanceEntry, 'saved for printing');
             }
             DB::commit();
@@ -293,13 +298,7 @@ class BaseCashAdvanceController extends Controller
                 ['name' => "$this->ucModuleSingle Entry details"],
             ];
 
-            $steps = [
-                ['status' => 'draft', 'date' => humanify($advanceEntry->drafted_date), 'display' => 'Draft'],
-                ['status' => 'submitted', 'date' => humanify($advanceEntry->submitted_date), 'display' => 'For Approval'],
-                ['status' => 'uploaded', 'date' => humanify($advanceEntry->uploaded_date), 'display' => 'Pending Liquidations'],
-                ['status' => 'liquidated', 'date' => humanify($advanceEntry->liquidated_date), 'display' => 'Liquidated'],
-                ['status' => 'approved', 'date' => humanify($advanceEntry->approved_date), 'display' => 'Closed'],
-            ];
+            $statuses = listStatuses($this->kbModulePlural, $advanceEntry);
 
             if ($advanceEntry->signatories->count() > 0) {
                 $signatories = $advanceEntry->signatories->sortBy('level');
@@ -319,7 +318,7 @@ class BaseCashAdvanceController extends Controller
                     'organization',
                     'advanceEntry',
                     'paymentRequests',
-                    'steps',
+                    'statuses',
                     'cipher'
                 )
             );
@@ -350,7 +349,7 @@ class BaseCashAdvanceController extends Controller
             $projects = Project::all();
         }
 
-        if ($advanceEntry && $advanceEntry->status == 'draft' && $advanceEntry->organization_id == auser()->active_organization_id) {
+        if ($advanceEntry && $advanceEntry->latestStatus->name == 'draft' && $advanceEntry->organization_id == auser()->active_organization_id) {
             return view(
                 $this->getReturnPath('edit', 1),
                 compact('breadcrumbs', 'organization', 'advanceEntry', 'cipher', 'projects')
@@ -374,7 +373,7 @@ class BaseCashAdvanceController extends Controller
             $this->authorize('update', $advanceEntry, $this->moduleClass);
             $advanceEntry->request_date = $request->request_date;
             $advanceEntry->requestor = $request->requestor;
-            $advanceEntry->status = $request->status;
+            // $advanceEntry->status = $request->status;
             $advanceEntry->budget_amt = $request->budget_amt;
             $advanceEntry->purpose = $request->purpose;
             $advanceEntry->approved_by = $request->approved_by;
@@ -405,10 +404,12 @@ class BaseCashAdvanceController extends Controller
             if ($advanceEntry->status == 'draft') {
                 $advanceEntry->drafted_date = date('Y-m-d H:i:s');
                 $advanceEntry->save();
+                $this->setFlags($advanceEntry, $request, 'updated',  $advanceEntry->drafted_date);
                 tracelog($advanceEntry, 'drafted');
             } else {
                 $advanceEntry->submitted_date = date('Y-m-d H:i:s');
                 $advanceEntry->save();
+                $this->setFlags($advanceEntry, $request, 'updated',  $advanceEntry->submitted_date);
                 Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
                 tracelog($advanceEntry, 'submitted');
             }
@@ -449,13 +450,17 @@ class BaseCashAdvanceController extends Controller
             ->withSuccess("$this->ucModuleSingle Entry has been linked with Payment Request entry.");
     }
 
-    public function submit($cipher)
+    public function submit(Request $request, $cipher)
     {
         $advanceEntry = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($advanceEntry) {
-            $advanceEntry->status = 'submitted';
+            // $advanceEntry->status = 'submitted';
+            $request->merge([
+                'status' => 'submitted'
+            ]);
             $advanceEntry->submitted_date = date('Y-m-d H:i:s');
             $advanceEntry->save();
+            $this->setFlags($advanceEntry, $request, 'submitted',  $advanceEntry->submitted_date);
             tracelog($advanceEntry, 'submitted');
             Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
         }
@@ -471,7 +476,7 @@ class BaseCashAdvanceController extends Controller
         $advanceEntry = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
 
         if ($advanceEntry && $advanceEntry->organization_id == auser()->active_organization_id) {
-            if ($advanceEntry->status != 'uploaded') {
+            if ($advanceEntry->latestStatus->name != 'uploaded') {
                 return redirect()
                     ->route($this->getReturnPath('index'))
                     ->withDanger("Invalid $this->ucModuleSingle access..");
@@ -495,13 +500,17 @@ class BaseCashAdvanceController extends Controller
         }
     }
 
-    public function close($cipher)
+    public function close(Request $request,$cipher)
     {
         $advanceEntry = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($advanceEntry) {
-            $advanceEntry->status = 'approved';
+            // $advanceEntry->status = 'approved';
+            $request->merge([
+                'status' => 'approved'
+            ]);
             $advanceEntry->approved_date = date('Y-m-d H:i:s');
             $advanceEntry->save();
+            $this->setFlags($advanceEntry, $request, 'locked',  $advanceEntry->approve_date);
             tracelog($advanceEntry, 'locked and closed for modification');
             Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
         }
@@ -511,16 +520,20 @@ class BaseCashAdvanceController extends Controller
             ->withSuccess("$this->ucModuleSingle Entry has been locked and closed for modification.");
     }
 
-    public function approve($cipher)
+    public function approve(Request $request, $cipher)
     {
         $verb = 'approved';
         $advanceEntry = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         $this->authorize('approve', $this->moduleClass);
         if ($advanceEntry) {
-            $advanceEntry->status = 'uploaded';
+            // $advanceEntry->status = 'uploaded';
+            $request->merge([
+                'status' => 'uploaded'
+            ]);
             $advanceEntry->uploaded_date = date('Y-m-d H:i:s');
             $advanceEntry->save();
             $advanceEntry->approved(); // Fire event approved for Observer class
+            $this->setFlags($advanceEntry, $request, 'approved',  $advanceEntry->approve_date);
             Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
         }
 
@@ -747,5 +760,42 @@ class BaseCashAdvanceController extends Controller
         $pdfUrl = asset("storage/{$data['advanceEntry']->code}.pdf");
 
         return view('_partials.functions.pdf-print', compact('pdfUrl'));
+    }
+
+    private function setFlags($module, $request, $action, $date = null)
+    {
+        if ($request->status == 'draft') {
+            $status = new StatusFlag([
+                'name' => 'draft',
+                'date' => $date,
+                'remarks' => "$this->ucModuleSingle draft $action",
+            ]);
+            $module->statusFlags()->save($status);
+            // tracelog($module, "draft $action");
+        }
+        else if ($request->status == 'submitted') {
+            $status = new StatusFlag([
+                'name' => 'submitted',
+                'date' => $date,
+                'remarks' => "$this->ucModuleSingle submitted $action",
+            ]);
+            $module->statusFlags()->save($status);
+        }
+        else if ($request->status == 'uploaded') {
+            $status = new StatusFlag([
+                'name' => 'uploaded',
+                'date' => $date,
+                'remarks' => "$this->ucModuleSingle approved $action",
+            ]);
+            $module->statusFlags()->save($status);
+        }
+        else if ($request->status == 'approved') {
+            $status = new StatusFlag([
+                'name' => 'approved',
+                'date' => $date,
+                'remarks' => "$this->ucModuleSingle closed $action",
+            ]);
+            $module->statusFlags()->save($status);
+        }
     }
 }

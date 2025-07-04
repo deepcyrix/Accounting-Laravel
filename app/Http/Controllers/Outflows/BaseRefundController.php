@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Outflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Advances\RefundRequest;
 use App\Models\MediaFile;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\ProjectCashAdvance;
@@ -56,18 +57,19 @@ class BaseRefundController extends Controller
         return $advanceEntry;
     }
 
-    public function getModuleEntry($moduleType)
+    public function getModuleEntry($moduleType, $code = null)
     {
-        $entry = ($moduleType == 'ca') ?
-            new $this->moduleClass() :
-            new $this->subModuleClass();
+        $model = ($moduleType == 'ca') ? $this->moduleClass : $this->subModuleClass;
 
-        return $entry;
+        if ($code) {
+            return $model::where('id', $code)->firstOrFail();
+        }
+
+        return new $model();
     }
 
-    public function store(Request $request)
+    public function store(RefundRequest $request)
     {
-        $request->validate((new $this->moduleRequestClass())->rules(), (new $this->moduleRequestClass())->messages());
         $moduleType = $request->type;
         $advanceEntry = $this->getAdvanceModuleEntry($moduleType, $request->cacode);
         $entry = $this->getModuleEntry($moduleType);
@@ -127,11 +129,11 @@ class BaseRefundController extends Controller
                 }
             }
 
-            $advanceEntry->status = 'liquidated';
+            // $advanceEntry->status = 'liquidated';
             $advanceEntry->save();
             tracelog($entry, 'added');
         }
-        tracelog($advanceEntry, 'updated with cash return');
+        tracelog($advanceEntry, 'updated with cash return/reimbursement');
 
         return redirect()
             ->route(
@@ -139,5 +141,81 @@ class BaseRefundController extends Controller
                 encrypt($advanceEntry->code)
             )
             ->withSuccess("$this->ucModuleSingle entry saved!");
+    }
+
+    public function update(RefundRequest $request, $cipher)
+    {
+        $moduleType = $request->type;
+        $decipher = decrypt($cipher);
+        $advanceEntry = $this->getAdvanceModuleEntry($moduleType, $request->cacode);
+        $entry = $this->getModuleEntry($moduleType, $decipher);
+        $field = $this->getCashAdvanceField($moduleType);
+
+        if ($advanceEntry) {
+            $entry->$field = $advanceEntry->id;
+            if ($this->kbModulePlural == 'cash-returns') {
+                $entry->cash_returned = $request->cash_returned;
+                $entry->received_by = $request->receiver;
+                $entry->returned_date = $request->returned_date;
+                $entry->variance = ($advanceEntry->variance_value > $entry->cash_returned) ?
+                    'under' : 'over';
+                $entry->variance_value = abs(floatval($advanceEntry->variance_value)) -
+                    abs(floatval($request->cash_returned));
+            } else {
+                $entry->cash_reimbursed = $request->cash_reimbursed;
+                $entry->reimbursed_by = $request->reimburser;
+                $entry->reimbursed_date = $request->reimbursed_date;
+                $entry->variance = ($advanceEntry->variance_value > $entry->cash_reimbursed) ?
+                    'under' : 'over';
+                $entry->variance_value = abs(floatval($advanceEntry->variance_value)) -
+                    abs(floatval($request->cash_reimbursed));
+            }
+
+            // $entry->organization_id = $advanceEntry->organization_id;
+            $entry->save();
+
+            $uuid = Str::uuid();
+            $obfusedEntryCode = obfuscate($advanceEntry->code);
+            if ($request->has('attachment')) {
+                if ($request->hasFile('attachment')) {
+                    foreach ($entry->attachments()->whereType('sf')->get() as $lqsf) {
+                        if ($lqsf && sftpFileExists($lqsf->attachment)) {
+                            $lqsf->delete();
+                            deleteSftpFile($lqsf->attachment);
+                        }
+                    }
+
+                    $file = request()->file('attachment');
+                    $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                    $obfuscateFilename = obfuscate($entry->code);
+                    $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                    $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
+                    $filename = obfuscate($advanceEntry->organization->code)."/$this->kbModulePlural/$obfusedEntryCode/sf/".$basicName;
+                    $path = $filename;
+                    storeSftpFile($path, $file);
+
+                    $media = new MediaFile([
+                        'name' => $basicName,
+                        'uuid' => $uuid,
+                        'attachment' => $path,
+                        'type' => 'sf',
+                        'creator_id' => auser()->id,
+                    ]);
+                    $entry->attachments()->save($media);
+                }
+            }
+
+            // $advanceEntry->status = 'liquidated';
+            $advanceEntry->save();
+            tracelog($entry, 'updated');
+        }
+        tracelog($advanceEntry, 'updated with cash return/reimbursement');
+
+        return redirect()
+            ->route(
+                userside().'.'.$this->getModuleType($moduleType).'.show',
+                encrypt($advanceEntry->code)
+            )
+            ->withSuccess("$this->ucModuleSingle entry updated!");
     }
 }

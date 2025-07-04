@@ -47,7 +47,7 @@
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center m-0 p-0">
-            @include('_partials.displays.activity-steps', ['steps' => $steps, 'model' => $voucher])
+            @include('_partials.steps', ['statuses' => $statuses, 'model' => $voucher])
           </div>
         </div>
         <!-- /statuses -->
@@ -61,7 +61,7 @@
           @include('_partials.danger-alert')
           @include('_partials.info-alert')
         </div>
-        @if($voucher->status == 'draft')
+        @if($voucher->latestStatus->name == 'draft')
           @include('_particles.outflows-cta.pr-draft',[
             'entry' => $voucher,
             'edit_url' => route('portal.vouchers.edit',$cipher),
@@ -69,7 +69,7 @@
           ])
         @endif
 
-        @if($voucher->status == 'submitted')
+        @if($voucher->latestStatus->name == 'submitted')
           @can('approver vouchers')
             @include('_partials.forms.file-upload', [
               // 'url' => (! $voucher->hasFormFile()) ? route(userside(). '.vouchers.upload', $cipher) : null,
@@ -108,7 +108,7 @@
             'prs' => $voucher->paymentRequests
           ])
         @else
-          @if($voucher->status == 'uploaded' || $voucher->status == 'approved')
+          @if($voucher->latestStatus->name == 'uploaded' || $voucher->latestStatus->name == 'approved')
             @include('_partials.forms.prf-create', [
               'side' => 'portal',
               'entry' => $voucher,
@@ -117,7 +117,7 @@
           @endif
         @endif
 
-        @if($voucher->status == 'uploaded' && $voucher->paymentRequests)
+        @if($voucher->latestStatus->name == 'uploaded' && $voucher->paymentRequests)
             @include('_partials.forms.approve-entry', [
               'url' => route('portal.vouchers.close', $cipher)
             ])

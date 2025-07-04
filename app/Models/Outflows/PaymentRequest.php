@@ -104,7 +104,10 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         'ewt_period_end' => 'date'
     ];
 
-    protected $observables = ['approved'];
+    protected $observables = [
+        'approved',
+        'revertStatus'
+    ];
 
 
     public function hasFormFile()
@@ -130,12 +133,12 @@ class PaymentRequest extends Model implements ReconTransactionDetails
     public function hasApprovedVoucherFile()
     {
         return
-            $this->cashVouchers->isNotEmpty() && $this->cashVouchers->every(fn($cashVoucher) => $cashVoucher->status == 'approved') ||
+            $this->cashVouchers->isNotEmpty() && $this->cashVouchers->every(fn($cashVoucher) => $cashVoucher->latestStatus->name == 'approved') ||
             // $this->cashVoucher?->status === 'approved' ||
-            $this->checkVouchers->isNotEmpty() && $this->checkVouchers->every(fn($checkVoucher) => $checkVoucher->status == 'approved') ||
-            $this->pettyCashVouchers->isNotEmpty() && $this->pettyCashVouchers->every(fn($pettyCashVoucher) => $pettyCashVoucher->status == 'approved') ||
-            $this->telexVouchers->isNotEmpty() && $this->telexVouchers->every(fn($telexVoucher) => $telexVoucher->status === 'approved') ||
-            $this->disbursementVouchers->isNotEmpty() && $this->disbursementVouchers->every(fn($disbursementVoucher) => $disbursementVoucher->status === 'approved') ||
+            $this->checkVouchers->isNotEmpty() && $this->checkVouchers->every(fn($checkVoucher) => $checkVoucher->latestStatus->name == 'approved') ||
+            $this->pettyCashVouchers->isNotEmpty() && $this->pettyCashVouchers->every(fn($pettyCashVoucher) => $pettyCashVoucher->latestStatus->name == 'approved') ||
+            $this->telexVouchers->isNotEmpty() && $this->telexVouchers->every(fn($telexVoucher) => $telexVoucher->latestStatus->name === 'approved') ||
+            $this->disbursementVouchers->isNotEmpty() && $this->disbursementVouchers->every(fn($disbursementVoucher) => $disbursementVoucher->statlatestStatus->nameus === 'approved') ||
             // $this->disbursementVouchers->status === 'approved' ||
             $this->hasWtFile();
     }
@@ -315,6 +318,10 @@ class PaymentRequest extends Model implements ReconTransactionDetails
     {
         $this->fireModelEvent('approved');
     }
+    public function revertStatus()
+    {
+        $this->fireModelEvent('revertStatus');
+    }
 
     public function relatedManyToMany()
     {
@@ -429,50 +436,76 @@ class PaymentRequest extends Model implements ReconTransactionDetails
             foreach ($model->paymentRequestItems as $entry) {
                 $entry->delete();
             }
-            //Only applicable in Has One instance s
+
+            // BelongsToMany Relation only
             $relationships = [
-                'checkVoucher',
-                'cashAdvance',
-                'cashVoucher',
-                'pettyCashVoucher',
-                'projectCashAdvance',
-                'telexVoucher',
-                'disbursementVoucher',
+                'checkVouchers',
+                'cashVouchers',
+                'pettyCashVouchers',
+                'telexVouchers',
+                'disbursementVouchers',
                 // Add other child models here
             ];
 
             foreach ($relationships as $relationship) {
                 if (method_exists($model, $relationship)) {
-                    $relatedModel = $model->{$relationship};
+                    $relatedModels = $model->{$relationship};
 
-                    if ($relatedModel) {
-                        $relatedModel->payment_request_id = null;
-                        $relatedModel->save();
-                        if($model->currentStatus()->name == "Closed"){
-                            $status = new StatusFlag([
-                                'name' => 'Approved',
-                            ]);
-                            $model->statusFlags()->save($status);
+                    if ($relatedModels) {
+                        foreach($relatedModels as $voucher) {
+                            if ($model->latestStatus->name == "Closed") {
+                                $model->revertStatus();
+                            }
+                            $relation_singularize = singularize($relationship);
+                            tracelog($model, "unlinked to related $relation_singularize #$voucher->code");
+                            tracelog($voucher, "unlinked to related Payment Request #$model->code");
                         }
-                        tracelog($model, "unlinked to related $relationship #$relatedModel->code");
-                        tracelog($relatedModel, "unlinked to related Payment Request #$model->code");
                     }
                 }
             }
         });
+
+        static::deleted(function ($model) {
+            // HasOne Relationship only
+            $relationships = [
+                'cashAdvance',
+                'projectCashAdvance',
+            ];
+
+            foreach ($relationships as $relationship) {
+                if (method_exists($model, $relationship)) {
+                    $relatedModel = $model->{$relationship};
+                    if ($relatedModel) {
+                        $relatedModel->payment_request_id = null;
+                        $relatedModel->save();
+                        if (method_exists($relatedModel, 'revertAdvanceStatus')) {
+                            $relatedModel->revertAdvanceStatus();
+                        }
+                    }
+                }
+            }
+        });
+
         static::forceDeleted(function ($model) {
             $model->attachments()->delete();
             //applicable for Has Many
             foreach ($model->paymentRequestItems()->withTrashed()->get() as $entry) {
                 $entry->forceDelete();
             }
+            $model->cashVouchers()->detach();
+            $model->checkVouchers()->detach();
+            $model->pettyCashVouchers()->detach();
+            $model->telexVouchers()->detach();
+            $model->disbursementVouchers()->detach();
+            $model->budgetAllocations()->detach();
         });
+
         //observer for model after restoring will also restore the child related data
         static::restoring(function ($model) {
             foreach ($model->paymentRequestItems()->onlyTrashed()->get() as $entry) {
                 $entry->restore();
             }
-            //Only applicable in Has One instance
+
             $relationships = [
                 'checkVoucher',
                 'cashAdvance',

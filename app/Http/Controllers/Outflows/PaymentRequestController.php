@@ -28,6 +28,7 @@ use App\Models\Outflows\Voucher;
 use App\Models\StatusFlag;
 use App\Models\TaxCode;
 use App\Notifications\StatusChangedNotification;
+use App\Rules\DecryptAndCheckIfExists;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -115,10 +116,14 @@ class PaymentRequestController extends Controller
 
         $taxCodes = TaxCode::all();
         $cashAdvances = CashAdvance::organizationWide()
-            ->whereStatus('uploaded')
+            ->whereHas('latestStatus', function ($query_status){
+                $query_status->where('name', 'uploaded');
+            })
             ->whereNull('payment_request_id')->get();
         $projectCashAdvances = ProjectCashAdvance::organizationWide()
-            ->whereStatus('uploaded')
+            ->whereHas('latestStatus', function ($query_status){
+                $query_status->where('name', 'uploaded');
+            })
             ->whereNull('payment_request_id')->get();
 
         return view(
@@ -332,7 +337,7 @@ class PaymentRequestController extends Controller
                     ->typeWide($this->kbModulePlural)->get()->sortBy('level');
             }
             $statuses = listStatuses('prf', $pr);
-            $currentStatus = $pr->currentStatus();
+            $currentStatus = $pr->latestStatus;
 
             //Preparing statuses for step progress display
             $steps = [];
@@ -359,13 +364,21 @@ class PaymentRequestController extends Controller
 
             $model = $pr;
             $cashVouchers = CashVoucher::organizationWide()
-                ->whereStatus('approved')->get();
+                ->whereHas('latestStatus', function ($query_status){
+                    $query_status->where('name', 'approved');
+                })->get();
             $checkVouchers = CheckVoucher::organizationWide()
-                ->whereStatus('approved')->get();
+                ->whereHas('latestStatus', function ($query_status){
+                    $query_status->where('name', 'approved');
+                })->get();
             $pettyCashVouchers = PettyCashVoucher::organizationWide()
-                ->whereStatus('approved')->get();
+                ->whereHas('latestStatus', function ($query_status){
+                    $query_status->where('name', 'approved');
+                })->get();
             $telexVouchers = TelexVoucher::organizationWide()
-                ->whereStatus('approved')->get();
+                ->whereHas('latestStatus', function ($query_status){
+                    $query_status->where('name', 'approved');
+                })->get();
 
             return view($this->getReturnPath('show', 1), compact(
                 'breadcrumbs',
@@ -405,8 +418,16 @@ class PaymentRequestController extends Controller
         $this->authorize('update', $pr, $this->moduleClass);
 
         $taxCodes = TaxCode::all();
-        $cashAdvances = CashAdvance::organizationWide()->whereStatus('uploaded')->get();
-        $projectCashAdvances = ProjectCashAdvance::organizationWide()->whereStatus('uploaded')->get();
+        $cashAdvances = CashAdvance::organizationWide()
+            ->whereHas('latestStatus', function ($query_status){
+                $query_status->where('name', 'uploaded');
+            })
+            ->get();
+        $projectCashAdvances = ProjectCashAdvance::organizationWide()
+            ->whereHas('latestStatus', function ($query_status){
+                $query_status->where('name', 'uploaded');
+            })
+            ->get();
         if ($pr && $pr->organization_id == auser()->active_organization_id) {
             return view(
                 $this->getReturnPath('edit', 1),
@@ -1074,6 +1095,62 @@ class PaymentRequestController extends Controller
         $pdfUrl = asset("storage/{$data['pr']->code}.pdf");
 
         return view('_partials.functions.pdf-print', compact('pdfUrl'));
+    }
+
+
+    public function linkAdvance(Request $request, $cipher)
+    {
+        $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+        switch ($request->type) {
+            case 'ca':
+                $request->validate([
+                    'cash_advance' => [
+                        'required',
+                        new DecryptAndCheckIfExists('cash_advances', 'code', 'Cash Advance not found.'),
+                    ]
+                ]);
+
+                $advanceEntry = CashAdvance::where('code', decrypt($request->cash_advance))->firstOrFail();
+                $advanceEntry->payment_request_id = $pr->id;
+                $advanceEntry->save();
+
+                $pr->total_amt = $advanceEntry->budget_amt;
+                $pr->purpose = $advanceEntry->purpose;
+                $pr->requestor = $advanceEntry->requestor;
+                $pr->save();
+
+                tracelog($pr, 'linked a cash advance');
+                tracelog($advanceEntry, 'linked with payment request');
+                break;
+            case 'pca':
+                $request->validate([
+                    'cash_advance' => [
+                        'required',
+                        new DecryptAndCheckIfExists('project_cash_advances', 'code', 'Project Cash Advance not found.'),
+                    ]
+                ]);
+                $advanceEntry = ProjectCashAdvance::where('code', decrypt($request->cash_advance))->firstOrFail();
+                $advanceEntry->payment_request_id = $pr->id;
+                $advanceEntry->save();
+
+                $pr->total_amt = $advanceEntry->budget_amt;
+                $pr->purpose = $advanceEntry->purpose;
+                $pr->requestor = $advanceEntry->requestor;
+                $pr->save();
+
+                tracelog($pr, 'linked a cash advance');
+                tracelog($advanceEntry, 'linked with payment request');
+                break;
+            default:
+                return redirect()
+                    ->route($this->getReturnPath('show'), $cipher)
+                    ->withWarning("Invalid, type of Cash Advance.");
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle entry has been linked.");
+
     }
 
 }

@@ -104,8 +104,8 @@ Route::group([
         });
     // Route::resource('liquidations', LiquidationController::class)->only(['index', 'store', 'edit','update', 'retrieve']);
 
-    Route::resource('cash-returns', CashReturnController::class)->only(['store']);
-    Route::resource('reimbursements', ReimbursementController::class)->only(['store']);
+    Route::resource('cash-returns', CashReturnController::class)->only(['store', 'update']);
+    Route::resource('reimbursements', ReimbursementController::class)->only(['store', 'update']);
 
     Route::controller(ProjectCashAdvanceController::class)
         ->prefix('project-cash-advances')
@@ -160,6 +160,7 @@ Route::group([
             Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/review', 'review')->name('review');
             Route::post('{cipher}/release', 'release')->name('release');
+            Route::post('{cipher}/link-advance', 'linkAdvance')->name('linkAdvance');
 
             //Delete & Restore Route
             Route::get('archives', 'archives')->name('archives');

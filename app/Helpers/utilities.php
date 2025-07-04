@@ -217,7 +217,48 @@ function listStatuses($model, $entry)
                 'approved' => 'Closed',
             ];
             break;
+        case 'project-cash-advances':
+            $statuses = [
+                'draft' => 'Draft',
+                'submitted' => 'For Approval',
+                'uploaded' => 'Pending Liquidation',
+                'liquidated' => 'Liquidated',
+                'approved' => 'Closed',
+            ];
+            break;
         case 'cash-vouchers':
+            $statuses = [
+                'draft' => 'Draft',
+                'submitted' => 'For Approval',
+                'uploaded' => 'Approved',
+                'approved' => 'Closed',
+            ];
+            break;
+        case 'check-vouchers':
+            $statuses = [
+                'draft' => 'Draft',
+                'submitted' => 'For Approval',
+                'uploaded' => 'Approved',
+                'approved' => 'Closed',
+            ];
+            break;
+        case 'petty-cash-vouchers':
+            $statuses = [
+                'draft' => 'Draft',
+                'submitted' => 'For Approval',
+                'uploaded' => 'Approved',
+                'approved' => 'Closed',
+            ];
+            break;
+        case 'telex-vouchers':
+            $statuses = [
+                'draft' => 'Draft',
+                'submitted' => 'For Approval',
+                'uploaded' => 'Approved',
+                'approved' => 'Closed',
+            ];
+            break;
+        case 'vouchers':
             $statuses = [
                 'draft' => 'Draft',
                 'submitted' => 'For Approval',

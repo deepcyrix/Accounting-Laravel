@@ -13,6 +13,7 @@ use App\Models\DisbursementSetting;
 use App\Models\MediaFile;
 use App\Models\Funds\Custodian;
 use App\Models\Outflows\PaymentRequest;
+use App\Models\StatusFlag;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Notifications\StatusChangedNotification;
@@ -240,8 +241,9 @@ class BaseVoucherController extends Controller
 
             $voucher->total_amt = $request->total_amt;
             $voucher->ewt = $request->ewt ?? 0;
-            $voucher->status = $request->status;
+            // $voucher->status = $request->status;
             $voucher->save();
+            $this->setFlags($voucher, $request, '', date('Y-m-d H:i:s'));
             createSignatories($voucher, $request);
 
             if ($request->prid) {
@@ -302,7 +304,7 @@ class BaseVoucherController extends Controller
                 }
             }
 
-            if ($voucher->status == 'draft') {
+            if ($voucher->latestStatus->name == 'draft') {
                 $voucher->drafted_date = date('Y-m-d H:i:s');
                 $voucher->save();
                 tracelog($voucher, 'drafted');
@@ -384,7 +386,7 @@ class BaseVoucherController extends Controller
             ->first();
         $this->authorize('update', $voucher, $this->moduleClass);
 
-        if ($voucher && $voucher->status == 'draft' && $voucher->organization_id == auser()->active_organization_id) {
+        if ($voucher && $voucher->latestStatus->name == 'draft' && $voucher->organization_id == auser()->active_organization_id) {
             return view(
                 $this->getReturnPath('edit', 1),
                 compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'banks', 'voucher', 'approvers', 'custodians', 'receivers', 'maxDisbursementAmt')
@@ -462,8 +464,9 @@ class BaseVoucherController extends Controller
 
             $voucher->total_amt = $request->total_amt;
             $voucher->ewt = $request->ewt ?? 0;
-            $voucher->status = $request->status;
+            // $voucher->status = $request->status;
             $voucher->save();
+            $this->setFlags($voucher, $request, '', date('Y-m-d H:i:s'));
             createSignatories($voucher, $request);
 
             $voucherField = $this->getVoucherField();
@@ -517,7 +520,7 @@ class BaseVoucherController extends Controller
                 }
             }
 
-            if ($voucher->status == 'draft') {
+            if ($voucher->latestStatus->name == 'draft') {
                 $voucher->drafted_date = date('Y-m-d H:i:s');
                 $voucher->save();
                 tracelog($voucher, 'drafted');
@@ -578,12 +581,7 @@ class BaseVoucherController extends Controller
                 ->get();
 
             $model = $voucher;
-            $steps = [
-                ['status' => 'draft', 'date' => humanify($model->drafted_date), 'display' => 'Draft'],
-                ['status' => 'submitted', 'date' => humanify($model->submitted_date), 'display' => 'For Approval'],
-                ['status' => 'uploaded', 'date' => humanify($model->uploaded_date), 'display' => 'Approved'],
-                ['status' => 'approved', 'date' => humanify($model->approved_date), 'display' => 'Closed'],
-            ];
+            $statuses = listStatuses($this->kbModulePlural, $model);
 
             return view(
                 $this->getReturnPath('show', 1),
@@ -593,7 +591,7 @@ class BaseVoucherController extends Controller
                     'signatories',
                     'voucher',
                     'cipher',
-                    'steps',
+                    'statuses',
                     'paymentRequests',
                     'activities'
                 )
@@ -617,14 +615,18 @@ class BaseVoucherController extends Controller
             ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
-    public function approve($cipher)
+    public function approve(Request $request    , $cipher)
     {
         $verb = 'approved';
         $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         $this->authorize('approve', $this->moduleClass);
         if ($voucher) {
-            $voucher->status = 'uploaded';
+            // $voucher->status = 'uploaded';
+            $request->merge([
+                'status' => 'uploaded'
+            ]);
             $voucher->save();
+            $this->setFlags($voucher, $request, '', date('Y-m-d H:i:s'));
             $voucher->approved(); // Fire event approved for Observer class
             Notification::send($voucher->creator, new StatusChangedNotification($voucher));
         }
@@ -634,13 +636,17 @@ class BaseVoucherController extends Controller
             ->withSuccess("$this->ucModuleSingle entry has been $verb.");
     }
 
-    public function close($cipher)
+    public function close(Request $request, $cipher)
     {
         $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($voucher) {
-            $voucher->status = 'approved';
+            // $voucher->status = 'approved';
+            $request->merge([
+                'status' => 'approved'
+            ]);
             $voucher->approved_date = date('Y-m-d H:i:s');
             $voucher->save();
+            $this->setFlags($voucher, $request, '', date('Y-m-d H:i:s'));
             tracelog($voucher, 'closed');
             Notification::send($voucher->creator, new StatusChangedNotification($voucher));
         }
@@ -650,13 +656,17 @@ class BaseVoucherController extends Controller
             ->withSuccess("$this->ucModuleSingle entry has been approved.");
     }
 
-    public function submit($cipher)
+    public function submit(Request $request, $cipher)
     {
         $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($voucher) {
-            $voucher->status = 'submitted';
+            // $voucher->status = 'submitted';
+            $request->merge([
+                'status' => 'submitted'
+            ]);
             $voucher->submitted_date = date('Y-m-d H:i:s');
             $voucher->save();
+            $this->setFlags($voucher, $request, '', date('Y-m-d H:i:s'));
             tracelog($voucher, 'submitted');
             Notification::send($voucher->creator, new StatusChangedNotification($voucher));
         }
@@ -785,6 +795,9 @@ class BaseVoucherController extends Controller
                 ->whereCode(decrypt($cipher))
                 ->lockForUpdate()->firstOrFail();
 
+        // Detach any Existing Payment Request first
+        $voucher->paymentRequests()->detach();
+
         $paymentRequest = PaymentRequest::whereCode(decrypt($request->payment_request))->firstOrFail();
 
         $remaining_balance = $paymentRequest->total_amt - $paymentRequest->relatedVoucher()->sum('pivot.amount');
@@ -847,5 +860,39 @@ class BaseVoucherController extends Controller
         $pdfUrl = asset("storage/{$data['voucher']->code}.pdf");
 
         return view('_partials.functions.pdf-print', compact('pdfUrl'));
+    }
+
+    private function setFlags($module, $request, $action, $date = null)
+    {
+        if ($request->status == 'draft') {
+            $status = new StatusFlag([
+                'name' => 'draft',
+                'date' => $date,
+                'remarks' => "$this->ucModuleSingle draft $action",
+            ]);
+            $module->statusFlags()->save($status);
+            // tracelog($module, "draft $action");
+        } else if ($request->status == 'submitted') {
+            $status = new StatusFlag([
+                'name' => 'submitted',
+                'date' => $date,
+                'remarks' => "$this->ucModuleSingle draft $action",
+            ]);
+            $module->statusFlags()->save($status);
+        } else if ($request->status == 'uploaded') {
+            $status = new StatusFlag([
+                'name' => 'uploaded',
+                'date' => $date,
+                'remarks' => "$this->ucModuleSingle draft $action",
+            ]);
+            $module->statusFlags()->save($status);
+        } else if ($request->status == 'approved') {
+            $status = new StatusFlag([
+                'name' => 'approved',
+                'date' => $date,
+                'remarks' => "$this->ucModuleSingle draft $action",
+            ]);
+            $module->statusFlags()->save($status);
+        }
     }
 }

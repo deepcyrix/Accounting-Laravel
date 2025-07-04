@@ -31,7 +31,7 @@
                 <td>{{ date("M d Y", strtotime($voucher->date)) }}</td>
                 <!-- Status -->
                 <td>
-                  @switch($voucher->status)
+                  @switch($voucher->latestStatus->name)
                     @case('draft')
                       <span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">Draft</span>
                       @break

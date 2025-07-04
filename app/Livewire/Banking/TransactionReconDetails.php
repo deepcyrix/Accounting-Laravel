@@ -570,7 +570,9 @@ class TransactionReconDetails extends Component
                         $query->doesntHave('bankTransactions');
                         $query->doesntHave('paymentRequests');
                     })
-                    ->whereIn('status', ['uploaded', 'approved'])
+                    ->whereHas('latestStatus', function ($query_status) {
+                        $query_status->whereIn('name', ['uploaded', 'approved']);
+                    })
                     ->get();
                     ;
         }
@@ -590,7 +592,9 @@ class TransactionReconDetails extends Component
                         $query->doesntHave('bankTransactions');
                         $query->doesntHave('paymentRequests');
                     })
-                    ->whereIn('status', ['uploaded', 'approved'])
+                    ->whereHas('latestStatus', function ($query_status) {
+                        $query_status->whereIn('name', ['uploaded', 'approved']);
+                    })
                     ->get();
                     ;
         }
@@ -610,7 +614,9 @@ class TransactionReconDetails extends Component
                         $query->doesntHave('bankTransactions');
                         $query->doesntHave('paymentRequests');
                     })
-                    ->whereIn('status', ['uploaded', 'approved'])
+                    ->whereHas('latestStatus', function ($query_status) {
+                        $query_status->whereIn('name', ['uploaded', 'approved']);
+                    })
                     ->get();
                     ;
         }
@@ -630,7 +636,9 @@ class TransactionReconDetails extends Component
                         $query->doesntHave('bankTransactions');
                         $query->doesntHave('paymentRequests');
                     })
-                    ->whereIn('status', ['uploaded', 'approved'])
+                    ->whereHas('latestStatus', function ($query_status) {
+                        $query_status->whereIn('name', ['uploaded', 'approved']);
+                    })
                     ->get();
                     ;
         }
@@ -805,7 +813,9 @@ class TransactionReconDetails extends Component
                         // Include if related to the current bank transaction
                         $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
                     })
-                    ->whereIn('status', ['uploaded', 'approved'])
+                    ->whereHas('latestStatus', function ($query_status) {
+                        $query_status->whereIn('name', ['uploaded', 'approved']);
+                    })
                     ->get();
                     ;
         }
@@ -829,7 +839,9 @@ class TransactionReconDetails extends Component
                         // Include if related to the current bank transaction
                         $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
                     })
-                    ->whereIn('status', ['uploaded', 'approved'])
+                    ->whereHas('latestStatus', function ($query_status) {
+                        $query_status->whereIn('name', ['uploaded', 'approved']);
+                    })
                     ->get();
                     ;
         }
@@ -853,7 +865,9 @@ class TransactionReconDetails extends Component
                         // Include if related to the current bank transaction
                         $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
                     })
-                    ->whereIn('status', ['uploaded', 'approved'])
+                    ->whereHas('latestStatus', function ($query_status) {
+                        $query_status->whereIn('name', ['uploaded', 'approved']);
+                    })
                     ->get();
                     ;
         }
@@ -877,7 +891,9 @@ class TransactionReconDetails extends Component
                         // Include if related to the current bank transaction
                         $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
                     })
-                    ->whereIn('status', ['uploaded', 'approved'])
+                    ->whereHas('latestStatus', function ($query_status) {
+                        $query_status->whereIn('name', ['uploaded', 'approved']);
+                    })
                     ->get();
                     ;
         }

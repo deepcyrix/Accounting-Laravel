@@ -22,20 +22,50 @@ class ProjectCashAdvances extends AbstractBaseWidget
         $totalCount = ProjectCashAdvance::organizationWide()->count();
         $totalAmt = ProjectCashAdvance::organizationWide()->sum('budget_amt');
 
-        $draftCount = ProjectCashAdvance::organizationWide()->whereStatus('draft')->count();
-        $draftAmt = ProjectCashAdvance::organizationWide()->whereStatus('draft')->sum('budget_amt');
+        $draftCount = ProjectCashAdvance::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'draft');
+            })->count();
+        $draftAmt = ProjectCashAdvance::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'draft');
+            })->sum('budget_amt');
 
-        $submittedCount = ProjectCashAdvance::organizationWide()->whereStatus('submitted')->count();
-        $submittedAmt = ProjectCashAdvance::organizationWide()->whereStatus('submitted')->sum('budget_amt');
+        $submittedCount = ProjectCashAdvance::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'submitted');
+            })->count();
+        $submittedAmt = ProjectCashAdvance::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'submitted');
+            })->sum('budget_amt');
 
-        $uploadedCount = ProjectCashAdvance::organizationWide()->whereStatus('uploaded')->count();
-        $uploadedAmt = ProjectCashAdvance::organizationWide()->whereStatus('uploaded')->sum('budget_amt');
+        $uploadedCount = ProjectCashAdvance::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'uploaded');
+            })->count();
+        $uploadedAmt = ProjectCashAdvance::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'uploaded');
+            })->sum('budget_amt');
 
-        $liquidatedCount = ProjectCashAdvance::organizationWide()->whereStatus('liquidated')->count();
-        $liquidatedAmt = ProjectCashAdvance::organizationWide()->whereStatus('liquidated')->sum('budget_amt');
+        $liquidatedCount = ProjectCashAdvance::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'liquidated');
+            })->count();
+        $liquidatedAmt = ProjectCashAdvance::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'liquidated');
+            })->sum('budget_amt');
 
-        $approvedCount = ProjectCashAdvance::organizationWide()->whereStatus('approved')->count();
-        $approvedAmt = ProjectCashAdvance::organizationWide()->whereStatus('approved')->sum('budget_amt');
+        $approvedCount = ProjectCashAdvance::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'approved');
+            })->count();
+        $approvedAmt = ProjectCashAdvance::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'approved');
+            })->sum('budget_amt');
 
         $this->setLayout([
             [

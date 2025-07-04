@@ -29,7 +29,7 @@
             @endif
           </td>
           <td>
-            @switch($item->status)
+            @switch($item->latestStatus->name)
               @case('draft')
                 <span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">Draft</span>
                 @break
@@ -74,7 +74,7 @@
           <td class="text-end">
             @if(!$item->deleted_at)
               <span class="text-nowrap">
-                @if($item->status == 'draft')
+                @if($item->latestStatus->name == 'draft')
                   @can('update telex-vouchers')
                   <a class="text-decoration-none cursor-pointer" href="{{ route('portal.telex-vouchers.edit', ['telex_voucher'=>encrypt($item->code), 'prid'=> $item->paymentRequest ? encrypt($item->paymentRequest->code) : null]) }}" class="me-1">
                     <i class="ti ti-edit"></i>

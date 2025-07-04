@@ -7,8 +7,10 @@ use App\Models\Activity;
 use App\Models\MediaFile;
 use App\Models\Outflows\Liquidation;
 use App\Models\Outflows\ProjectLiquidation;
+use App\Models\StatusFlag;
 use App\Notifications\StatusChangedNotification;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class BaseLiquidationController extends Controller
@@ -76,7 +78,7 @@ class BaseLiquidationController extends Controller
         }
     }
 
-    public function submit($cashAdvance)
+    public function submit(Request $request, $cashAdvance)
     {
         $advanceEntry = $this->moduleClass::organizationWide()
             ->where('id',decrypt($cashAdvance))
@@ -97,8 +99,12 @@ class BaseLiquidationController extends Controller
             $advanceEntry->variance = 'over';
         }
         $advanceEntry->variance_value = floatval($advanceEntry->budget_amt) - floatval($advanceEntry->total_actual_amount);
-        $advanceEntry->status = 'liquidated';
+        // $advanceEntry->status = 'liquidated';
         $advanceEntry->save();
+        $request->merge([
+            'status' => 'liquidated'
+        ]);
+        $this->setFlags($advanceEntry, $request, '', date('Y-m-d H:i:s'));
 
         tracelog($advanceEntry, 'attached with liquidations');
         Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
@@ -106,5 +112,18 @@ class BaseLiquidationController extends Controller
         return redirect()
             ->route($this->getReturnPath('show'), encrypt($advanceEntry->code))
             ->withSuccess("$this->ucModuleSingle form successfully associated.");
+    }
+
+    private function setFlags($module, $request, $action, $date = null)
+    {
+        if ($request->status == 'liquidated') {
+            $status = new StatusFlag([
+                'name' => 'liquidated',
+                'date' => $date,
+                'remarks' => "$this->ucModuleSingle draft $action",
+            ]);
+            $module->statusFlags()->save($status);
+            // tracelog($module, "draft $action");
+        }
     }
 }

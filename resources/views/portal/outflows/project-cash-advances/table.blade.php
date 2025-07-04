@@ -31,7 +31,7 @@
             @endif
           </td>
           <td>
-            @switch($item->status)
+            @switch($item->latestStatus->name)
               @case('draft')
                 <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">Draft</span>
                 @break
@@ -95,7 +95,7 @@
           <td class="text-end">
             @if(!$item->deleted_at)
               <span class="text-nowrap">
-                @if($item->status == 'draft')
+                @if($item->latestStatus->name == 'draft')
                   @can('update project-cash-advances')
                   <a href="{{ route('portal.project-cash-advances.edit', encrypt($item->code)) }}" class="me-1 text-decoration-none cursor-pointer">
                     <i class="ti ti-edit"></i>

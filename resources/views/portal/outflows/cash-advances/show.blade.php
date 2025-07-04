@@ -23,13 +23,16 @@
 @endsection
 
 @section('content')
+@php
+  $variance_value = 0;
+@endphp
 <div class="container-fluid px-4">
   <div class="row">
     <div class="col-md-12 col-lg-9 mb-3">
       <!-- statuses -->
       <div class="row">
         <div class="col-12 text-center px-2">
-          @include('_partials.displays.activity-steps', ['steps' => $steps, 'model' => $advanceEntry])
+          @include('_partials.steps', ['statuses' => $statuses, 'model' => $advanceEntry])
         </div>
       </div>
       <!-- /statuses -->
@@ -43,49 +46,62 @@
         @include('_partials.info-alert')
       </div>
       <div class="col-md-6 col-lg-12">
-        @if($advanceEntry->status == 'draft')
+        @if($advanceEntry->latestStatus->name == 'draft')
           @include('_particles.outflows-cta.ca-draft', ['side' => 'portal'])
         @endif
 
-        @if($advanceEntry->liquidations()->whereNotNull('actual_amt')->count() > 0)
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
+        <div class="card border-0 mb-3">
+          <div class="card-body row m-1">
+            @if($advanceEntry->latestStatus->name == 'liquidated')
               <label class="form-label">For CALF Closing Requirements</label>
+            @elseif ($advanceEntry->latestStatus->name == 'uploaded')
+              <label class="form-label">For Liquidation Requirements</label>
+            @endif
+            
+            <!-- Payment Request Indicator Start -->
+            @if($advanceEntry->paymentRequest)
               @include('_partials.displays.span-check', ['log' => 'Payment Request exists'])
-                  @if($advanceEntry->reimbursement || $advanceEntry->cashReturn || $advanceEntry->variance_value == 0)
-                @include('_partials.displays.span-check', ['log' => 'Cash Return/Reimbursement exists'])
+              @if($advanceEntry->paymentRequest->latestStatus->name != 'Closed')
+                @include('_partials.displays.span-x', ['log' => 'Payment Request is not yet closed'])
+                @include('_particles.outflows-cta.ca-switcher', ['ca' => $advanceEntry])
               @else
+                @include('_partials.displays.span-check', ['log' => 'Payment Request is closed'])
+                @include('_particles.outflows-cta.ca-switcher', ['ca' => $advanceEntry])
+              @endif
+            @else
+              @include('_partials.displays.span-x', ['log' => 'Payment Request does not exist'])
+            @endif
+            <!-- Payment Request Indicator End -->
+
+            <!-- Refund Indicator Start -->
+            @if($advanceEntry->latestStatus->name == 'liquidated' && ($advanceEntry->reimbursement || $advanceEntry->cashReturn || $advanceEntry->variance_value == 0))
+              @php
+                $variance_value = $advanceEntry?->cashReturn?->variance_value ?? ($advanceEntry?->reimbursement?->variance_value ?? 0);
+              @endphp
+              @include('_partials.displays.span-check', ['log' => 'Cash Return/Reimbursement exists'])
+              @if ($variance_value != 0)
+                <span class="text-warning">
+                  <i class="ti ti-alert-triangle me-1"></i>
+                  Variance on the CALF Validation detected
+                </span>
+              @endif
+            @else
+              @if($advanceEntry->latestStatus->name == 'liquidated')
                 @include('_partials.displays.span-x', ['log' => 'Cash Return/Reimbursement does not exist'])
               @endif
-            </div>
-          </div>
-        @endif
+            @endif
+            <!-- Refund Indicator End -->
 
-        @if($advanceEntry->status == 'liquidated' && $advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed' && $advanceEntry->liquidations->whereNotNull('actual_amt')->count() > 0)
-              @if($advanceEntry->reimbursement || $advanceEntry->cashReturn || $advanceEntry->variance_value == 0)
-            @include('_partials.forms.approve-entry', [
-              'url' => route('portal.cash-advances.close', $cipher)
-            ])
-          @endif
-        @else
-          @if($advanceEntry->status == 'uploaded')
-            <div class="card border-0 mb-3">
-              <div class="card-body row m-1">
-                <label class="form-label">For Liquidation Requirements</label>
-                @if($advanceEntry->paymentRequest)
-                  @include('_partials.displays.span-check', ['log' => 'Payment Request exists'])
-                  @if($advanceEntry->paymentRequest->status != 'Closed')
-                    @include('_partials.displays.span-x', ['log' => 'Payment Request is not yet closed'])
-                    @include('_particles.outflows-cta.ca-switcher', ['ca' => $advanceEntry])
-                  @else
-                    @include('_partials.displays.span-check', ['log' => 'Payment Request is closed'])
-                    @include('_particles.outflows-cta.ca-switcher', ['ca' => $advanceEntry])
-                  @endif
-                @else
-                  @include('_partials.displays.span-x', ['log' => 'Payment Request does not exist'])
-                @endif
-              </div>
-            </div>
+          </div>
+        </div>
+
+        @if($advanceEntry->latestStatus->name == 'liquidated' && $advanceEntry->paymentRequest && $advanceEntry->paymentRequest->latestStatus->name == 'Closed' && $advanceEntry->liquidations->whereNotNull('actual_amt')->count() > 0)
+          @if($advanceEntry->reimbursement || $advanceEntry->cashReturn || $advanceEntry->variance_value == 0)
+            @if ($variance_value == 0)
+              @include('_partials.forms.approve-entry', [
+                'url' => route('portal.cash-advances.close', $cipher)
+              ])
+            @endif
           @endif
         @endif
 
@@ -95,7 +111,7 @@
             'prs' => collect([$advanceEntry->paymentRequest])
           ])
         @else
-          @if($advanceEntry->status == 'uploaded')
+          @if($advanceEntry->latestStatus->name == 'uploaded')
             @include('_partials.forms.prf-create', [
               'side' => 'portal',
               'entry' => $advanceEntry,
@@ -104,7 +120,7 @@
           @endif
         @endif
 
-        @if($advanceEntry->status == 'submitted')
+        @if($advanceEntry->latestStatus->name == 'submitted')
           @can('approver cash-advances')
             @include('_partials.forms.file-upload', [
               // 'url' => route('portal.cash-advances.upload', $cipher),
@@ -123,13 +139,9 @@
           @endcannot
         @endif
 
-        @if($advanceEntry->liquidations()->whereNotNull('actual_amt')->count() > 0)
-          @include('_partials.forms.cash-end', ['ca' => $advanceEntry, 'type' => 'ca', 'side' => 'portal'])
-        @endif
-
         <!-- Attach Liquidation all related data closed -->
-        @if($advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed')
-          @if($advanceEntry->status == 'uploaded')
+        @if($advanceEntry->paymentRequest && $advanceEntry->paymentRequest->latestStatus->name == 'Closed')
+          @if($advanceEntry->latestStatus->name == 'uploaded')
             @if(empty($advanceEntry->reimbursement) && empty($advanceEntry->cashReturn))
               <div class="card border-0 mb-3">
                 <div class="card-body row m-1">
@@ -166,6 +178,8 @@
 @endsection
 
 @section('vendor-scripts')
+@include('_partials.amount-masking-js')
+@include('_partials.validation-js')
 @endsection
 
 @section('page-scripts')

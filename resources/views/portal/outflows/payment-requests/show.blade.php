@@ -77,7 +77,7 @@
                     @if(!empty($pr->cashVouchers->count()))
                       @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher exists'])
                       {{-- Check if every related cash voucher has a status of 'closed' --}}
-                      @if($pr->cashVouchers->contains(fn($cashVoucher) => $cashVoucher->status != 'approved'))
+                      @if($pr->cashVouchers->contains(fn($cashVoucher) => $cashVoucher->latestStatus->name != 'approved'))
                         @include('_partials.displays.span-x', ['log' => 'Related Cash Voucher is not closed'])
                       @else
                         @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher is closed'])
@@ -90,7 +90,7 @@
                     @if(!empty($pr->checkVouchers->count()))
                       @include('_partials.displays.span-check', ['log' => 'Related Check Voucher exists'])
                       {{-- Check if every related cash voucher has a status of 'closed' --}}
-                      @if($pr->checkVouchers->contains(fn($checkVoucher) => $checkVoucher->status != 'approved'))
+                      @if($pr->checkVouchers->contains(fn($checkVoucher) => $checkVoucher->latestStatus->name != 'approved'))
                         @include('_partials.displays.span-x', ['log' => 'Related Check Voucher is not closed'])
                       @else
                         @include('_partials.displays.span-check', ['log' => 'Related Check Voucher is closed'])
@@ -103,7 +103,7 @@
                     @if(!empty($pr->pettyCashVouchers->count()))
                       @include('_partials.displays.span-check', ['log' => 'Related Petty Cash Voucher exists'])
                       {{-- Check if every related cash voucher has a status of 'closed' --}}
-                      @if($pr->pettyCashVouchers->contains(fn($pettyCashVoucher) => $pettyCashVoucher->status != 'approved'))
+                      @if($pr->pettyCashVouchers->contains(fn($pettyCashVoucher) => $pettyCashVoucher->latestStatus->name != 'approved'))
                         @include('_partials.displays.span-x', ['log' => 'Related Petty Cash Voucher is not closed'])
                       @else
                         @include('_partials.displays.span-check', ['log' => 'Related Petty Cash Voucher is closed'])
@@ -116,7 +116,7 @@
                     @if(!empty($pr->telexVouchers->count()))
                       @include('_partials.displays.span-check', ['log' => 'Related Telex Voucher exists'])
                       {{-- Check if every related cash voucher has a status of 'closed' --}}
-                      @if($pr->telexVouchers->contains(fn($telexVoucher) => $telexVoucher->status != 'approved'))
+                      @if($pr->telexVouchers->contains(fn($telexVoucher) => $telexVoucher->latestStatus->name != 'approved'))
                         @include('_partials.displays.span-x', ['log' => 'Related Telex Voucher is not closed'])
                       @else
                         @include('_partials.displays.span-check', ['log' => 'Related TelexVoucher is closed'])
@@ -135,7 +135,7 @@
                     @if(!empty($pr->disbursementVouchers->count()))
                       @include('_partials.displays.span-check', ['log' => 'Related Voucher exists'])
                       {{-- Check if every related voucher has a status of 'closed' --}}
-                      @if($pr->disbursementVouchers->contains(fn($disbursementVoucher) => $disbursementVoucher->status != 'approved'))
+                      @if($pr->disbursementVouchers->contains(fn($disbursementVoucher) => $disbursementVoucher->latestStatus->name != 'approved'))
                         @include('_partials.displays.span-x', ['log' => 'Related Voucher is not closed'])
                       @else
                         @include('_partials.displays.span-check', ['log' => 'Related Voucher is closed'])
@@ -145,6 +145,11 @@
                     @endif
                     @break
                 @endswitch
+                @if (($pr->type == 'ca' && !$pr->cashAdvance) || ($pr->type == 'pca' && !$pr->projectCashAdvance))
+                  <span class="text-danger">
+                    <i class="ti ti-x me-1"></i>Missing Cash Advance Entry Link a new entry.
+                  </span>
+                @endif
                 @if (!empty($pr->relatedVoucher()->count()))
                   @if ($pr->relatedVoucher()->sum('pivot.amount') != $pr->total_amt)
                     <span class="text-warning">
@@ -158,11 +163,11 @@
         @endif
         @if($currentStatus->name == 'Approved' && $pr->hasApprovedVoucherFile())
           @if (!empty($pr->relatedVoucher()))
-            {{-- @if ($pr->relatedVoucher()->total_amt === $pr->total_amt) --}}
+            @if (($pr->type == 'ca' && !empty($pr->cashAdvance)) || ($pr->type == 'pca' && !empty($pr->projectCashAdvance)))
               @include('_partials.forms.approve-entry', [
                 'url' => route('portal.payment-requests.close', $cipher)
               ])
-            {{-- @endif --}}
+            @endif
           @endif
         @endif
         @if($pr->type == 'ca')
