@@ -84,6 +84,21 @@ class SalesOrder extends Model
         return $this->attachments()->whereType('ff')->first()?->uuid;
     }
 
+    public function getCategoryFolderAttribute(): string
+    {
+        return match($this->category) {
+            'sales' => 'sales-orders',
+            'service' => 'job-orders',
+        };
+    }
+
+    public function attachmentFormFile()
+    {
+        return $this->morphOne(MediaFile::class, 'mediable')
+            ->whereType('ff')
+            ->latestOfMany();
+    }
+
     public function scopeCategoryWide($query, $category)
     {
         return $query->where('category', $category);

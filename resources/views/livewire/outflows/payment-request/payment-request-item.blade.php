@@ -9,7 +9,7 @@
 
   <div id="repeated-form">
     @foreach($itemArray as $itemIndex => $item)
-      <div class="row mb-1">
+      <div class="row mb-3">
         <div class="col-md-11 col-11">
           <div class="d-flex flex-column">
             <input type="hidden" name="pr_item_group[{{ $loop->iteration }}][particular_id]" value="{{ $item['particular_id'] ?? '' }}">
@@ -48,12 +48,11 @@
             </div>
 
             <div class="d-flex flex-row">
-              @if (!($form_type == 'edit' && isset($item['attachments']) && count($item['attachments']) > 0))
+              {{-- @if (!($form_type == 'edit' && isset($item['attachments']) && count($item['attachments']) > 0))
                 <div class="d-flex flex-column me-1 expense_file" wire:ignore>
                   <input
                     type="file"
                     name="pr_item_group[{{ $loop->iteration }}][expense_item_file]"
-                    {{-- wire:model="itemArray.{{ $itemIndex }}.expense_item_file" --}}
                     aria-label="Attachment"
                     class="form-control mt-1 me-1 @error('itemArray.' . $itemIndex . '.expense_item_file') is-invalid @enderror"
                     placeholder="Attachment"
@@ -64,7 +63,7 @@
                     <small class="text-muted fst-italic">Note: Files must be reuploaded after form errors.</small>
                   @endif
                 </div>
-              @endif
+              @endif --}}
           
               <div class="d-flex flex-column flex-fill expense_purpose">
                   <input 

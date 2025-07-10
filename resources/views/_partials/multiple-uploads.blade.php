@@ -1,7 +1,8 @@
 @include('_partials.modals.delete', ['entity' => 'Media File'])
-@include('_partials.modals.replace', ['entity' => 'Media File'])
 @include('_partials.modals.replacewt', ['entity' => 'Bank Transfer File'])
-@include('_partials.modals.replaceewt', ['entity' => 'CWT File'])
+{{-- @include('_partials.modals.replaceewt', ['entity' => 'CWT File']) --}}
+
+<!-- Uploaded Files Start -->
 <div class="card border-0 mb-3">
   <div class="card-body row m-1">
     <div class="col-12">
@@ -25,49 +26,86 @@
       <div class="text-center">
         <span class="text-center">
           @if($model->hasFormFile())
-            <form action="{{ route('portal.media-files.replace', $model->ff_uuid) }}" method="POST" enctype="multipart/form-data" id="replacement-form">
-              @csrf
-              <input type="file" name="replacementFile" accept=".pdf" id="file-input" style="display: none;" required>
-              <input type="hidden" name="modelFolder" value="{{ $folder }}">
-              <input type="hidden" name="modelClass" value="{{ class_basename($model) }}">
-              <input type="hidden" name="modelCode" value="{{ encrypt($model->code) }}">
-            </form>
             <div class="form-label mb-0">Form File</div>
-            @if (isset($hasDate))
-              <a href="{{ route(userside(). '.media-files.retrieve', $model->ff_uuid) }}" target="_blank"><i class="link ti ti-file-symlink me-1"></i>View Uploaded Form File</a>
-              <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replace"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
-              </a>
-              <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" 
-                data-url="{{ route('portal.media-files.destroyFile', ['model' => class_basename($model),'model_id' => encrypt($model->id) ,'uuid' => encrypt($model->ff_uuid)]) }}">
-                <i class="ti ti-x text-danger" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Delete"></i>
-              </a>
-            @else
-              <a href="{{ route(userside(). '.media-files.retrieve', $model->ff_uuid) }}" target="_blank"><i class="link ti ti-file-symlink me-1"></i>View Uploaded Form File</a>
-              <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replace"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
-              </a>
-            @endif
+
+            <div class="d-flex justify-content-center align-items-center">
+
+              <!-- View Links -->
+              <div class="me-2">
+                @if ($model->attachmentFormFile && $model->attachmentFormFile->attachment)
+                  <a href="{{ route(userside(). '.media-files.retrieve', $model->ff_uuid) }}" target="_blank">
+                    <i class="link ti ti-file-symlink me-1"></i> View Uploaded Form File
+                  </a>
+                @else
+                  <div class="form-label mb-0 text-primary">
+                    No Uploaded File
+                  </div>
+                @endif
+              </div>
+
+              <!-- Button Actions -->
+              <div>
+                @if ($model->attachmentFormFile && $model->attachmentFormFile->attachment)
+                  @livewire('core.replace-button-modal', [
+                    'type' => 'replace-file',
+                    'uuid' => $model->ff_uuid,
+                    'url' => route('portal.media-files.replace', ['uuid' => $model->ff_uuid, 'type' => 'replace-file']),
+                    'modelFolder' => $folder,
+                    'modelClass' => class_basename($model),
+                    'modelCode' => encrypt($model->code)
+                  ])
+                @endif
+              </div>
+            </div>
+
+
           @endif
           @if(isset($statuses))
             @if (in_array("Tax certificate on-hand", $statuses))
               @if($model->hasEwtFile())
-              <form action="{{ route('portal.media-files.replacewt', $model->ewt_uuid) }}" method="POST" enctype="multipart/form-data" id="replacementewt-form">
-                @csrf
-                <input type="file" name="replacementFile" accept=".pdf" id="fileewt-input" style="display: none;" required>
-                <input type="hidden" name="modelFolder" value="{{ $folder }}">
-                <input type="hidden" name="modelClass" value="{{ class_basename($model) }}">
-                <input type="hidden" name="modelCode" value="{{ encrypt($model->code) }}">
-              </form>
-              <div class="form-label mt-1 mb-0">CWT File</div>
-                <a href="{{ route(userside(). '.media-files.retrieve', $model->ewt_uuid) }}" target="_blank"
-                  data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-original-title="{{ date('M d Y',strtotime($model->currentStatus()->date)) }}">
-                  <i class="ti ti-file-symlink me-1"></i>View uploaded CWT File
-                </a>
-                <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replaceewt"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
-                </a>
-                <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" 
-                  data-url="{{ route('portal.media-files.destroyCwt', ['invoice' => encrypt($model->id) ,'uuid' => encrypt($model->ewt_uuid)]) }}">
-                  <i class="ti ti-x text-danger" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Delete"></i>
-                </a>
+                {{-- <form action="{{ route('portal.media-files.replacewt', $model->ewt_uuid) }}" method="POST" enctype="multipart/form-data" id="replacementewt-form">
+                  @csrf
+                  <input type="file" name="replacementFile" accept=".pdf" id="fileewt-input" style="display: none;" required>
+                  <input type="hidden" name="modelFolder" value="{{ $folder }}">
+                  <input type="hidden" name="modelClass" value="{{ class_basename($model) }}">
+                  <input type="hidden" name="modelCode" value="{{ encrypt($model->code) }}">
+                </form> --}}
+                <div class="form-label mb-0">CWT File</div>
+                  <div class="d-flex justify-content-center align-items-center">
+                    <!-- View Links -->
+                    <div class="me-2">
+                      @if ($model->attachmentEwtFile && $model->attachmentEwtFile->attachment)
+                        <a href="{{ route(userside(). '.media-files.retrieve', $model->ewt_uuid) }}" target="_blank">
+                          <i class="link ti ti-external-link me-1"></i> View Uploaded CWT File
+                        </a>
+                      @else
+                        <div class="form-label mb-0 text-primary">
+                          No Uploaded File
+                        </div>
+                      @endif
+                    </div>
+
+
+                    <!-- Button Actions -->
+                    <div>
+                      @if ($model->attachmentEwtFile && $model->attachmentEwtFile->attachment)
+                        @livewire('core.replace-button-modal', [
+                          'type' => 'replace-file',
+                          'uuid' => $model->ewt_uuid,
+                          'url' => route('portal.media-files.replace', ['uuid' => $model->ewt_uuid, 'type' => 'replace-file']),
+                          'modelFolder' => $folder,
+                          'modelClass' => class_basename($model),
+                          'modelCode' => encrypt($model->code)
+                        ])
+                        <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" 
+                          data-url="{{ route('portal.media-files.destroyCwt', ['invoice' => encrypt($model->id) ,'uuid' => encrypt($model->ewt_uuid)]) }}">
+                          <i class="ti ti-x text-danger" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Delete"></i>
+                        </a>
+                      @endif
+                    </div>
+
+                  </div>
+
               @endif
             @endif
           @endif
@@ -104,6 +142,105 @@
     </div>
   </div>
 </div>
+<!-- Uploaded Files End -->
+
+
+<!-- Alternative Doc Reference Link -->
+@if ($model->attachments->contains(fn($attachment) => !empty($attachment->document_link)))
+  <div class="card border-0 mb-3">
+    <div class="card-body row m-1">
+      <div class="col-12">
+        <div class="d-grid gap-2 mb-3">
+          <div class="mt-1">
+            <div class="form-label">Alternative Doc Reference Links</div>
+          </div>
+        </div>
+        @if($model->hasFormFile() || $model->attachments->count() > 0)
+          <div class="text-center">
+            <span class="text-center">
+
+              <div class="form-label mb-0">Form File</div>
+              <div class="d-flex justify-content-center align-items-center">
+
+                <!-- View Links -->
+                <div class="me-2">
+                  @if ($model->attachmentFormFile && $model->attachmentFormFile->document_link)
+                    <a href="{{ $model->attachmentFormFile->document_link }}" target="_blank">
+                      <i class="link ti ti-external-link me-1"></i> View Document Link
+                    </a>
+                  @else
+                    <div class="form-label mb-0 text-primary">
+                      No Document Link
+                    </div>
+                  @endif
+                </div>
+
+                <!-- Button Actions -->
+                <div>
+                  @if ($model->attachmentFormFile && $model->attachmentFormFile->document_link)
+                    @livewire('core.replace-button-modal', [
+                      'type' => 'replace-link',
+                      'uuid' => $model->ff_uuid,
+                      'url' => route('portal.media-files.replace', ['uuid' => $model->ff_uuid, 'type' => 'replace-link']),
+                      'modelFolder' => $folder,
+                      'modelClass' => class_basename($model),
+                      'modelCode' => encrypt($model->code)
+                    ])
+                  @endif
+                </div>
+              </div>
+
+              @if(isset($statuses))
+                @if (in_array("Tax certificate on-hand", $statuses))
+                  @if($model->hasEwtFile())
+
+                    <div class="form-label mb-0">CWT File</div>
+                    <div class="d-flex justify-content-center align-items-center">
+                      
+                      <!-- View Links -->
+                      <div class="me-2">
+                        @if ($model->attachmentEwtFile && $model->attachmentEwtFile->document_link)
+                          <a href="{{ $model->attachmentEwtFile->document_link }}" target="_blank">
+                            <i class="link ti ti-external-link me-1"></i> View Document Link
+                          </a>
+                        @else
+                          <div class="form-label mb-0 text-primary">
+                            No Document Link
+                          </div>
+                        @endif
+                      </div>
+
+                      <!-- Button Actions -->
+                      <div>
+                        @if ($model->attachmentEwtFile && $model->attachmentEwtFile->document_link)
+                          @livewire('core.replace-button-modal', [
+                            'type' => 'replace-link',
+                            'uuid' => $model->ewt_uuid,
+                            'url' => route('portal.media-files.replace', ['uuid' => $model->ewt_uuid, 'type' => 'replace-link']),
+                            'modelFolder' => $folder,
+                            'modelClass' => class_basename($model),
+                            'modelCode' => encrypt($model->code)
+                          ])
+                          <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" 
+                            data-url="{{ route('portal.media-files.destroyCwt', ['invoice' => encrypt($model->id) ,'uuid' => encrypt($model->ewt_uuid)]) }}">
+                            <i class="ti ti-x text-danger" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Delete"></i>
+                          </a>
+                        @endif
+                      </div>
+
+                    </div>
+
+                  @endif
+                @endif
+              @endif
+              
+            </span>
+          </div>
+        @endif
+      </div>
+    </div>
+  </div>
+@endif
 
 @push('modals-push')
   <div class="modal modal-blur fade" id="multiple-rename" tabindex="-1" role="dialog" aria-hidden="true" data-cy="entity-delete">
@@ -148,7 +285,7 @@
 
 @push('scripts')
   @include('_partials.modals.delete-js')
-  <script>
+  {{-- <script>
     $(document).ready(function() {
         $('#replace-btn').on('click', function () {
             $('#file-input').click();
@@ -158,17 +295,17 @@
             $('#replacement-form').submit();
         });
     });
-  </script>
+  </script> --}}
   <script>
-    $(document).ready(function() {
-        $('#replaceewt-btn').on('click', function () {
-            $('#fileewt-input').click();
-        });
+    // $(document).ready(function() {
+    //     $('#replaceewt-btn').on('click', function () {
+    //         $('#fileewt-input').click();
+    //     });
 
-        $('#fileewt-input').on('change', function () {
-            $('#replacementewt-form').submit();
-        });
-    });
+    //     $('#fileewt-input').on('change', function () {
+    //         $('#replacementewt-form').submit();
+    //     });
+    // });
   </script>
   <script>
     $(document).ready(function() {

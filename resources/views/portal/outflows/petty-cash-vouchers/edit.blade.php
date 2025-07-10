@@ -71,8 +71,7 @@
                     <thead>
                       <tr>
                         <th class="col-md-6">Particulars(Describe nature of transaction):</th>
-                        <th class="col-md-3 text-end">Amount:</th>
-                        <th class="col-md-3">File:</th>
+                        <th class="col-md-6 text-end">Amount:</th>
                         <th class="col"></th>
                       </tr>
                     </thead>
@@ -98,21 +97,6 @@
                             <input type="hidden" name="particular_amt" class="pcva" id="pcva" name="particular_amt" required/>
                             @include('_partials.validation', [
                               'invalid' => 'enter amount'
-                            ])
-                          </div>
-                        </td>
-                        <td class="py-2 ps-2">
-                          <div class="input-group custom-file-button">
-                            <label class="input-group-text upload-btn" for="inputGroupFile4"><i class="ti ti-upload"></i></label>
-                            <input type="file" class="form-control" id="inputGroupFile4" name="attachment" accept="image/png, image/jpeg, .pdf">
-                            @if($item->attachments[0] != null)
-                            @php
-                              $arrFile = explode('/', $item->attachments[0]->attachment);
-                            @endphp
-                            <small class="text-muted">Existing File: {{ end($arrFile) }}. <b>Upload to replace existing.</b></small>
-                          @endif
-                            @include('_partials.validation', [
-                              'invalid' => 'upload supporting file'
                             ])
                           </div>
                         </td>
@@ -245,8 +229,9 @@
           ])
         @endif
         @include('_partials.form-group-buttons', [
-          'submitText' => 'Save for Printing',
-          'submitIcon' => 'printer'
+          // 'submitText' => 'Save for Printing',
+          // 'submitIcon' => 'printer',
+          'removeSubmit' => false
         ])
       </div>
     </div>
@@ -383,7 +368,7 @@
     function recalculateTotal() {
       let total = 0;
 
-      repeater.find(".cva").each(function () {
+      repeater.find(".pcva").each(function () {
         const rawVal = $(this).val();
         if (!isNaN(rawVal) && rawVal.length !== 0) {
             total += parseFloat(rawVal);
@@ -454,17 +439,6 @@ let alert = document.getElementById("alert-success")
       } else {
         flashAlert('Invalid, amount must be greater than zero.');
       }
-    });
-  </script>
-  <script>
-    $(document).on('click', '.upload-btn', function() {
-      var label = $(this);
-      var fileInput = label.next('input[type="file"]');
-
-      var uniqueId = 'file_' + Date.now(); // Generate a unique ID for the file input
-
-      label.attr('for', uniqueId); // Update the 'for' attribute of the label
-      fileInput.attr('id', uniqueId); // Update the 'id' attribute of the file input
     });
   </script>
 @endsection

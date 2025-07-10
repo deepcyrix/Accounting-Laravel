@@ -67,7 +67,20 @@ class LiquidationBreakdownInput extends Component
             "itemArray.$index.lq_ref" => 'required|string|max:255',
             "itemArray.$index.lq_vat_category" => 'required|in:domestic_purchase_of_goods,domestic_purchase_of_services,purchases_not_qualified_for_input_vat,non_deductible',
             "itemArray.$index.lq_deductibility" => 'required|in:deductible,non_deductible',
-            "itemArray.$index.lq_attachment" => "nullable|required_if:itemArray.$index.lq_mode,create|file|mimes:docx,doc,txt,jpg,jpeg,png,pdf|max:10240",
+            // "itemArray.$index.lq_attachment" => "nullable|required_if:itemArray.$index.lq_mode,create|file|mimes:docx,doc,txt,jpg,jpeg,png,pdf|max:10240",
+            "itemArray.$index.lq_attachment" => [
+                'nullable',
+                // "required_if:itemArray.$index.lq_mode,create",
+                "required_without:itemArray.$index.lq_document_link",
+                'file',
+                'mimes:docx,doc,txt,jpg,jpeg,png,pdf',
+                'max:10240',
+            ],
+            "itemArray.$index.lq_document_link" => [
+                'nullable',
+                "required_without:itemArray.$index.lq_attachment",
+                'url',
+            ],
         ];
 
         return $rules;
@@ -108,9 +121,13 @@ class LiquidationBreakdownInput extends Component
             "itemArray.*.lq_deductibility.in" => "The selected deductibility option is invalid.",
 
             "itemArray.*.lq_attachment.required_if" => "An attachment is required.",
+            'itemArray.*.lq_attachment.required_without' => 'Please enter a document link or upload a file.',
             "itemArray.*.lq_attachment.file" => "The attachment must be a valid file.",
             "itemArray.*.lq_attachment.mimes" => "The attachment must be a file of type: docx, doc, txt, jpg, jpeg, png, or pdf.",
             "itemArray.*.lq_attachment.max" => "The attachment must not be greater than 10MB.",
+
+            'itemArray.*.lq_document_link.required_without' => 'Please enter a document link or upload a file.',
+            'itemArray.*.lq_document_link.url' => 'The document link must be a valid URL (e.g., https://example.com).',
         ];
         return $messages;
     }
@@ -138,6 +155,7 @@ class LiquidationBreakdownInput extends Component
                     'lq_deductibility' => $liquidation->deductibility,
                     'lq_attachment_collections' => $liquidation->attachments,
                     'lq_attachment' => null,
+                    'lq_document_link' => $liquidation->document_link,
                     'lq_mode' => 'saved'
                 ];
             }
@@ -159,6 +177,7 @@ class LiquidationBreakdownInput extends Component
                     'lq_deductibility' => '',
                     'lq_attachment_collections' => null,
                     'lq_attachment' => null,
+                    'lq_document_link' => null,
                     'lq_mode' => 'create'
                 ];
             }
@@ -186,6 +205,7 @@ class LiquidationBreakdownInput extends Component
             'lq_deductibility' => '',
             'lq_attachment_collections' => null,
             'lq_attachment' => null,
+            'lq_document_link' => null,
             'lq_mode' => 'create',
         ];
     }
@@ -276,6 +296,7 @@ class LiquidationBreakdownInput extends Component
             'lq_deductibility' => $liquidation->deductibility,
             'lq_attachment_collections' => $liquidation->attachments,
             'lq_attachment' => null,
+            'lq_document_link' => $liquidation->document_link,
             'lq_mode' => 'saved',
         ];
 
@@ -309,6 +330,7 @@ class LiquidationBreakdownInput extends Component
             'lq_deductibility' => $liquidation->deductibility,
             'lq_attachment_collections' => $liquidation->attachments,
             'lq_attachment' => null,
+            'lq_document_link' => $liquidation->document_link,
             'lq_mode' => 'saved',
         ];
 
@@ -350,36 +372,44 @@ class LiquidationBreakdownInput extends Component
 
         $uuid = Str::uuid();
         $obfusedEntryCode = obfuscate($this->cashAdvance->code);
-        // $strFile = 'lq_item_group.'.$key.'.lq_attachment';
+        $originalFilename = null;
+        $path = null;
+        $basicName = null;
         if ($item['lq_attachment']) {
             foreach ($liquidation->attachments()->whereType('sf')->get() as $lqsf) {
-                if ($lqsf && sftpFileExists($lqsf->attachment)) {
-                    $lqsf->delete();
-                    deleteSftpFile($lqsf->attachment);
+                if ($lqsf->attachment != null) {
+                    if ($lqsf && sftpFileExists($lqsf->attachment)) {
+                        $lqsf->delete();
+                        deleteSftpFile($lqsf->attachment);
+                    }
                 }
             }
 
             $file = $item['lq_attachment'];
             $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-            $obfuscateFilename = obfuscate($originalFilename);
+            $obfuscateFilename = obfuscate($liquidation->code);
             $combinedName = $originalFilename . '_' . $obfuscateFilename;
             $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
-            $filename = obfuscate($this->cashAdvance->organization->code)."/liquidations/$obfusedEntryCode/sf";
-            $path = $filename;
-            // storeSftpFile($path, $file);
+            
+            // Structure: Organization code / Model Parent Folder / Parent Code / Current Model Folder / Current Code / sf
+            $filename = obfuscate($this->cashAdvance->organization->code)."/cash-advances/$obfusedEntryCode/liquidations/".obfuscate($liquidation->code)."/sf";
+            
+            $path = $filename.'/'.$basicName;
 
             // $this->photo->storeAs(path: 'photos', name: 'avatar', options: 's3');
-            $item['lq_attachment']->storePubliclyAs(path: $path, name: $basicName, options: 'sftp');
+            $item['lq_attachment']->storePubliclyAs(path: $filename, name: $basicName, options: 'sftp');
 
-            $media = new MediaFile([
-                'name' => $originalFilename,
-                'uuid' => $uuid,
-                'attachment' => $path.'/'.$basicName,
-                'type' => 'sf',
-                'creator_id' => auser()->id,
-            ]);
-            $liquidation->attachments()->save($media);
         }
+
+        $media = new MediaFile([
+            'name' => $originalFilename ?? "$liquidation->code - Document",
+            'uuid' => $uuid,
+            'attachment' => $path,
+            'document_link' => $item['lq_document_link'],
+            'type' => 'sf',
+            'creator_id' => auser()->id,
+        ]);
+        $liquidation->attachments()->save($media);
 
         return $liquidation;
     }
@@ -411,31 +441,72 @@ class LiquidationBreakdownInput extends Component
 
         $uuid = Str::uuid();
         $obfusedEntryCode = obfuscate($this->cashAdvance->code);
-        // $strFile = 'lq_item_group.'.$key.'.lq_attachment';
-        if ($item['lq_attachment']) {
-            foreach ($liquidation->attachments()->whereType('sf')->get() as $lqsf) {
-                if ($lqsf && sftpFileExists($lqsf->attachment)) {
-                    $lqsf->delete();
-                    deleteSftpFile($lqsf->attachment);
+        $originalFilename = null;
+        $path = null;
+        $basicName = null;
+        
+        $media = MediaFile::where('uuid', $liquidation->attachment_uuid)->first();
+        if ($media) {
+            if ($item['lq_attachment']) {
+                foreach ($liquidation->attachments()->whereType('sf')->get() as $lqsf) {
+                    if ($lqsf->attachment != null) {
+                        if ($lqsf && sftpFileExists($lqsf->attachment)) {
+                            deleteSftpFile($lqsf->attachment);
+                        }
+                    }
                 }
+
+                $file = $item['lq_attachment'];
+                $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                $obfuscateFilename = obfuscate($liquidation->code);
+                $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
+
+                // Structure: Organization code / Model Parent Folder / Parent Code / Current Model Folder / Current Code / sf
+                $filename = obfuscate($this->cashAdvance->organization->code)."/cash-advances/$obfusedEntryCode/liquidations/".obfuscate($liquidation->code)."/sf";
+                
+                $path = $filename.'/'.$basicName;
+
+                $item['lq_attachment']->storePubliclyAs(path: $filename, name: $basicName, options: 'sftp');
             }
 
-            $file = $item['lq_attachment'];
-            $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-            $obfuscateFilename = obfuscate($originalFilename);
-            $combinedName = $originalFilename . '_' . $obfuscateFilename;
-            $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
-            $filename = obfuscate($this->cashAdvance->organization->code)."/liquidations/$obfusedEntryCode/sf";
-            $path = $filename;
-            // storeSftpFile($path, $file);
+            $media->name = $originalFilename ?? $media->name;
+            $media->document_link = $item['lq_document_link'];
+            // $media->attachment = $media->attachment != null ? $media->attachment : $path;
+            $media->attachment = $path != null ? $path : $media->attachment;
+            $media->saveQuietly();
+            
+        
+        } else {
+            if ($item['lq_attachment']) {
+                foreach ($liquidation->attachments()->whereType('sf')->get() as $lqsf) {
+                    if ($lqsf->attachment != null) {
+                        if ($lqsf && sftpFileExists($lqsf->attachment)) {
+                            deleteSftpFile($lqsf->attachment);
+                        }
+                    }
+                }
 
-            // $this->photo->storeAs(path: 'photos', name: 'avatar', options: 's3');
-            $item['lq_attachment']->storePubliclyAs(path: $path, name: $basicName, options: 'sftp');
+                $file = $item['lq_attachment'];
+                $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                $obfuscateFilename = obfuscate($liquidation->code);
+                $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
+                
+                // Structure: Organization code / Model Parent Folder / Parent Code / Current Model Folder / Current Code / sf
+                $filename = obfuscate($this->cashAdvance->organization->code)."/cash-advances/$obfusedEntryCode/liquidations/".obfuscate($liquidation->code)."/sf";
+                
+                $path = $filename.'/'.$basicName;
+
+                $item['lq_attachment']->storePubliclyAs(path: $filename, name: $basicName, options: 'sftp');
+
+            }
 
             $media = new MediaFile([
-                'name' => $originalFilename,
+                'name' => $originalFilename ?? "$liquidation->code - Document",
                 'uuid' => $uuid,
-                'attachment' => $path.'/'.$basicName,
+                'attachment' => $path,
+                'document_link' => $item['lq_document_link'],
                 'type' => 'sf',
                 'creator_id' => auser()->id,
             ]);

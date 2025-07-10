@@ -100,6 +100,9 @@ class BaseRefundController extends Controller
 
             $uuid = Str::uuid();
             $obfusedEntryCode = obfuscate($advanceEntry->code);
+            $originalFilename = null;
+            $path = null;
+            $basicName = null;
             if ($request->has('attachment')) {
                 if ($request->hasFile('attachment')) {
                     foreach ($entry->attachments()->whereType('sf')->get() as $lqsf) {
@@ -114,20 +117,26 @@ class BaseRefundController extends Controller
                     $obfuscateFilename = obfuscate($entry->code);
                     $combinedName = $originalFilename . '_' . $obfuscateFilename;
                     $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
-                    $filename = obfuscate($advanceEntry->organization->code)."/$this->kbModulePlural/$obfusedEntryCode/sf/".$basicName;
+                    
+                    $parentFolder =  isset($entry->parent_folder) ? $entry->parent_folder : '';
+                    // Structure: Organization code / Model Parent Folder / Parent Code / Current Model Folder / Current Code / sf
+                    $filename = obfuscate($advanceEntry->organization->code)."/$parentFolder".""."$this->kbModulePlural/".obfuscate($entry->code)."/sf/$basicName";
+                    
                     $path = $filename;
                     storeSftpFile($path, $file);
 
-                    $media = new MediaFile([
-                        'name' => $basicName,
-                        'uuid' => $uuid,
-                        'attachment' => $path,
-                        'type' => 'sf',
-                        'creator_id' => auser()->id,
-                    ]);
-                    $entry->attachments()->save($media);
                 }
             }
+
+            $media = new MediaFile([
+                'name' => $originalFilename ?? "$entry->code - Document",
+                'uuid' => $uuid,
+                'attachment' => $path,
+                'document_link' => $request->document_link,
+                'type' => 'sf',
+                'creator_id' => auser()->id,
+            ]);
+            $entry->attachments()->save($media);
 
             // $advanceEntry->status = 'liquidated';
             $advanceEntry->save();
@@ -176,34 +185,43 @@ class BaseRefundController extends Controller
 
             $uuid = Str::uuid();
             $obfusedEntryCode = obfuscate($advanceEntry->code);
-            if ($request->has('attachment')) {
-                if ($request->hasFile('attachment')) {
-                    foreach ($entry->attachments()->whereType('sf')->get() as $lqsf) {
-                        if ($lqsf && sftpFileExists($lqsf->attachment)) {
-                            $lqsf->delete();
-                            deleteSftpFile($lqsf->attachment);
+            $originalFilename = null;
+            $path = null;
+            $basicName = null;
+
+            $media = MediaFile::where('uuid', $entry->attachment_uuid)->first();
+            if ($media) {
+                if ($request->has('attachment')) {
+                    if ($request->hasFile('attachment')) {
+                        foreach ($entry->attachments()->whereType('sf')->get() as $lqsf) {
+                            if ($lqsf && sftpFileExists($lqsf->attachment)) {
+                                deleteSftpFile($lqsf->attachment);
+                            }
                         }
+
+                        $file = request()->file('attachment');
+                        $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                        $obfuscateFilename = obfuscate($entry->code);
+                        $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                        $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
+                        
+                        $parentFolder =  isset($entry->parent_folder) ? $entry->parent_folder : '';
+                        // Structure: Organization code / Model Parent Folder / Parent Code / Current Model Folder / Current Code / sf
+                        $filename = obfuscate($advanceEntry->organization->code)."/$parentFolder".""."$this->kbModulePlural/".obfuscate($entry->code)."/sf/$basicName";
+                        
+                        
+                        $path = $filename;
+                        storeSftpFile($path, $file);
                     }
-
-                    $file = request()->file('attachment');
-                    $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-                    $obfuscateFilename = obfuscate($entry->code);
-                    $combinedName = $originalFilename . '_' . $obfuscateFilename;
-                    $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
-                    $filename = obfuscate($advanceEntry->organization->code)."/$this->kbModulePlural/$obfusedEntryCode/sf/".$basicName;
-                    $path = $filename;
-                    storeSftpFile($path, $file);
-
-                    $media = new MediaFile([
-                        'name' => $basicName,
-                        'uuid' => $uuid,
-                        'attachment' => $path,
-                        'type' => 'sf',
-                        'creator_id' => auser()->id,
-                    ]);
-                    $entry->attachments()->save($media);
                 }
+
+                $media->name = $originalFilename ?? $media->name;
+                $media->document_link = $request->document_link;
+                // $media->attachment = $media->attachment != null ? $media->attachment : $path;
+                $media->attachment = $path != null ? $path : $media->attachment;
+                $media->saveQuietly();
             }
+            
 
             // $advanceEntry->status = 'liquidated';
             $advanceEntry->save();

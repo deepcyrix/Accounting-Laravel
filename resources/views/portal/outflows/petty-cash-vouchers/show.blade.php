@@ -142,6 +142,10 @@
   </div>
 @endsection
 
+@section('modals')
+  @include('_partials.modals.rename')
+@endsection
+
 @section('vendor-scripts')
 @endsection
 
@@ -152,6 +156,20 @@
 <script>
   $('#form-submit-btn').click(function() {
     document.getElementById('entityUploadForm').dispatchEvent(new Event('submit'));
+  });
+</script>
+
+
+<script>
+  $(document).ready(function() {
+    $('#atmt-rename').on('show.bs.modal', function(e) {
+      var link = $(e.relatedTarget),
+        url = link.data('url'),
+        modal = $(this);
+
+        $('#rename-file-field').val(link.data('filename'));
+        $('#atmt-rename-form').attr('action', url);
+    });
   });
 </script>
 @endsection

@@ -6,6 +6,7 @@ use App\Exports\Inflows\OrderExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\ExportRequest;
+use App\Http\Requests\Core\UploadFileRequest;
 use App\Http\Requests\Orders\SalesOrderStoreRequest;
 use App\Http\Requests\Orders\SalesOrderUpdateRequest;
 use App\Jobs\ProcessExport;
@@ -365,11 +366,8 @@ class BaseOrderController extends Controller
             ->withSuccess("$this->ucModuleSingle Entry has been marked as sent to client.");
     }
 
-    public function upload(Request $request, $cipher)
+    public function upload(UploadFileRequest $request, $cipher)
     {
-        $request->validate([
-            'entity_upload_file' => 'required|file|max:10240|mimes:pdf',
-        ]);
         $this->uploadForm($cipher);
 
         return redirect()
@@ -580,22 +578,29 @@ class BaseOrderController extends Controller
         if ($order) {
             $uuid = Str::uuid();
             $obfusedEntryCode = obfuscate($order->code);
+            $path = null;
+            $basicName = null;
+
             if (request()->hasFile('entity_upload_file')) {
                 $file = request()->file('entity_upload_file');
-                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                $obfuscateFilename = obfuscate($originalFilename);
+                $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
                 $filename = obfuscate($order->organization->code)."/$this->kbModulePlural/$obfusedEntryCode/ff/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
-
-                $media = new MediaFile([
-                    'name' => $basicName,
-                    'uuid' => $uuid,
-                    'attachment' => $path,
-                    'type' => 'ff',
-                    'creator_id' => auser()->id,
-                ]);
-                $order->attachments()->save($media);
             }
+
+            $media = new MediaFile([
+                'name' => $basicName ?? "$order->code - Document Link",
+                'uuid' => $uuid,
+                'attachment' => $path,
+                'document_link' => request()->get('entity_document_link'),
+                'type' => 'ff',
+                'creator_id' => auser()->id,
+            ]);
+            $order->attachments()->save($media);
             tracelog($order, 'uploaded with form file');
         } 
     }

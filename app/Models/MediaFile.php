@@ -20,6 +20,7 @@ class MediaFile extends Model
         'disk',
         'uuid',
         'attachment',
+        'document_link',
         'type',
         'remarks',
         'creator_id',

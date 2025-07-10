@@ -233,20 +233,29 @@
                           <div class="col-12">
                             @if ($item['lq_id'] !== null && $item['lq_mode'] == 'saved')
                               @forelse($item['lq_attachment_collections'] as $attachment)
-                                <h3>
-                                  {{ $cashAdvance->code }}.{{ $item['lq_code'] }}
-                                  <small class="no-print">
+                                @if ($attachment->attachment != null)
+                                  <h3>
+                                    {{ $cashAdvance->code }}.{{ $item['lq_code'] }}
+                                    <small class="no-print">
+                                    </small>
+                                  </h3>
+                                  <a 
+                                    href="{{ route('portal.media-files.retrieve', $attachment->uuid) }}"
+                                    target="_blank"
+                                    >
+                                    <i class="ti ti-external-link icon me-1"></i>
+                                    View
+                                    {{ $attachment->name }}
+                                  </a>
+                                @else
+                                  <h3>
+                                    {{ $cashAdvance->code }}.{{ $item['lq_code'] }}
+                                  </h3>
+                                  <small class="form-label mb-0 text-primary">
+                                    No Uploaded File
                                   </small>
-                                </h3>
-                                <a 
-                                  href="{{ route('portal.media-files.retrieve', $attachment->uuid) }}"
-                                  {{-- href="#" --}}
-                                  target="_blank"
-                                  >
-                                  <i class="ti ti-external-link icon me-1"></i>
-                                  View
-                                  {{ $attachment->name }}
-                                </a>
+                                @endif
+                                
                               @empty
                                 <span class="text-warning">
                                   <i class="ti ti-alert-triangle"></i>
@@ -274,6 +283,66 @@
                                     @endif
                                 </label>
                                 @error("itemArray.{$itemIndex}.lq_attachment")
+                                  <span class="text-danger" role="alert">
+                                    <small><strong>{{ $message }}</strong></small>
+                                  </span>
+                                @enderror
+                              </div>
+
+                              <p class="text-muted text-center my-2">
+                                You can either <strong>upload a File</strong> or provide a <strong>Dropbox / Google Drive link</strong> to the document.
+                              </p>
+
+                            @endif
+
+                            @if ($item['lq_id'] !== null && $item['lq_mode'] == 'saved')
+                              @forelse($item['lq_attachment_collections'] as $attachment)
+                                @if ($attachment->document_link != null)
+                                  <h3>
+                                    {{ $cashAdvance->code }}.{{ $item['lq_code'] }}
+                                    <small class="no-print">
+                                    </small>
+                                  </h3>
+                                  <a 
+                                    href="{{ $attachment->document_link }}"
+                                    target="_blank"
+                                    >
+                                    <i class="ti ti-external-link icon me-1"></i>
+                                    View
+                                    {{ $attachment->name }} Link
+                                  </a>
+                                @else
+                                  <h3>
+                                    {{ $cashAdvance->code }}.{{ $item['lq_code'] }}
+                                  </h3>
+                                  <small class="form-label mb-0 text-primary">
+                                    No Document Link
+                                  </small>
+                                @endif
+                              @empty
+                                <span class="text-warning">
+                                  <i class="ti ti-alert-triangle"></i>
+                                  Missing Document link.
+                                </span>
+                              @endforelse
+                            @else
+                              <div class="form-floating mb-3">
+                                <input 
+                                  type="text" 
+                                  class="form-control @error("itemArray.{$itemIndex}.lq_document_link") is-invalid @enderror"
+                                  name="lq_document_link" 
+                                  autocomplete="off" 
+                                  wire:model="itemArray.{{ $itemIndex }}.lq_document_link"
+                                  placeholder="e.g https://drive.google.com/..."
+                                  wire:loading.attr="disabled"
+                                  wire:target="itemArray.{{ $itemIndex }}.lq_document_link"
+                                  @disabled($item['lq_mode'] == 'saved')
+                                  >
+                                <label for="lq_document_link" 
+                                  class="form-label {{ $item['lq_mode'] == 'edit' ? '' : 'required' }}"> 
+                                    Document Link
+                                </label>
+                                @error("itemArray.{$itemIndex}.lq_document_link")
                                   <span class="text-danger" role="alert">
                                     <small><strong>{{ $message }}</strong></small>
                                   </span>
@@ -387,5 +456,4 @@
       </div>
     </div>
   </div>
-  {{-- @include('_partials.modals.replacepd', ['entity' => 'Media File']) --}}
 </div>

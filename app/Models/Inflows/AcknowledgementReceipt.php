@@ -109,6 +109,13 @@ class AcknowledgementReceipt extends Model
         return $this->morphMany(MediaFile::class, 'mediable');
     }
 
+    public function attachmentFormFile()
+    {
+        return $this->morphOne(MediaFile::class, 'mediable')
+            ->whereType('ff')
+            ->latestOfMany();
+    }
+
     public function hasFormFile()
     {
         return $this->attachments()->whereType('ff')->exists();

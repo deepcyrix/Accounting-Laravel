@@ -156,20 +156,20 @@ function listStatuses($model, $entry)
     switch ($model) {
         case 'sales-orders':
             $statuses = [
-                'Draft',
-                'Sent to client',
-                'Approved by client',
-                'With sales invoice',
-                'Fulfilled',
+                'Draft' => 'Draft',
+                'Sent to client' => 'Sent to client',
+                'Approved by client' => 'Approved by client',
+                'With sales invoice' => 'With sales invoice',
+                'Fullfilled' => 'Fullfilled',
             ];
             break;
         case 'job-orders':
             $statuses = [
-                'Draft',
-                'Sent to client',
-                'Approved by client',
-                'With service invoice',
-                'Served',
+                'Draft' => 'Draft',
+                'Sent to client' => 'Sent to client',
+                'Approved by client' => 'Approved by client',
+                'With service invoice' => 'With service invoice',
+                'Served' => 'Served',
             ];
             break;
         case 'prf':
@@ -289,17 +289,17 @@ function listStatuses($model, $entry)
             break;
         default:
             $statuses = [
-                'Draft',
-                'Sent to client',
-                'Partially collected',
+                'Draft' => 'Draft',
+                'Sent to client' => 'Sent to client',
+                'Partially collected' => 'Partially collected',
                 // 'Fully collected',
             ];
 
             if ($entry->tax_code_id) {
-                array_push($statuses, 'Tax certificate receivable');
-                array_push($statuses, 'Tax certificate on-hand');
+                $statuses['Tax certificate receivable'] = 'Tax certificate receivable';
+                $statuses['Tax certificate on-hand'] = 'Tax certificate on-hand';
             } else {
-                array_push($statuses, 'Fully collected');
+                $statuses['Fully collected'] = 'Fully collected';
             }
             break;
     }

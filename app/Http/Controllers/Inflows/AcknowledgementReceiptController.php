@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AckReceiptStoreRequest;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\ExportRequest;
+use App\Http\Requests\Core\UploadFileRequest;
 use App\Jobs\ProcessExport;
 use App\Models\Activity;
 use App\Models\Bank;
@@ -263,36 +264,38 @@ class AcknowledgementReceiptController extends Controller
             ->withSuccess('Selected entries have been deleted!');
     }
 
-    public function upload(Request $request, $cipher)
+    public function upload(UploadFileRequest $request, $cipher)
     {
-        $request->validate([
-            'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
-        ]);
 
         $receipt = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($receipt) {
             $receipt->uploaded_date = date('Y-m-d H:i:s');
+            $path = null;
+            $basicName = null;
 
             $uuid = Str::uuid();
             $receipt->uuid = $uuid;
             $obfusedEntryCode = obfuscate($receipt->code);
             if (request()->hasFile('entity_upload_file')) {
                 $file = request()->file('entity_upload_file');
-                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                $obfuscateFilename = obfuscate($originalFilename);
+                $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
                 $filename = obfuscate($receipt->organization->code)."/$this->kbModulePlural/$obfusedEntryCode/ff/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
-
-                $media = new MediaFile([
-                    'name' => $basicName,
-                    'uuid' => $uuid,
-                    'attachment' => $path,
-                    'type' => 'ff',
-                    'creator_id' => auser()->id,
-                ]);
-                $receipt->attachments()->save($media);
-                $receipt->attachment = $path;
             }
+            $media = new MediaFile([
+                'name' => $basicName ?? "$receipt->code - Document Link",
+                'uuid' => $uuid,
+                'attachment' => $path,
+                'document_link' => request()->get('entity_document_link'),
+                'type' => 'ff',
+                'creator_id' => auser()->id,
+            ]);
+            $receipt->attachments()->save($media);
+            $receipt->attachment = $path;
             $receipt->saveQuietly();
             $receipt->statusFlags()->save(new StatusFlag([
                 'name' => 'Received',

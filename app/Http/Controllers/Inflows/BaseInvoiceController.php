@@ -7,6 +7,7 @@ use App\Exports\Inflows\InvoiceReconExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\ExportRequest;
+use App\Http\Requests\Core\UploadFileRequest;
 use App\Http\Requests\Invoices\InvoiceStoreRequest;
 use App\Http\Requests\Invoices\InvoiceUpdateRequest;
 use App\Jobs\ProcessExport;
@@ -474,11 +475,8 @@ class BaseInvoiceController extends Controller
             ->withSuccess("$this->ucModuleSingle has been marked as sent to client.");
     }
 
-    public function upload(Request $request, $cipher)
+    public function upload(UploadFileRequest $request, $cipher)
     {
-        $request->validate([
-            'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
-        ]);
         $this->uploadForm($cipher);
 
         return redirect()
@@ -492,24 +490,31 @@ class BaseInvoiceController extends Controller
         if ($invoice) {
             $uuid = Str::uuid();
             $obfusedEntryCode = obfuscate($invoice->code);
+            $path = null;
+            $basicName = null;
+            $ftype = $isForm ? 'ff' : 'sf';
+
             if (request()->hasFile('entity_upload_file')) {
-                $ftype = $isForm ? 'ff' : 'sf';
                 $file = request()->file('entity_upload_file');
-                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                $obfuscateFilename = obfuscate($originalFilename);
+                $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
                 $filename = obfuscate($invoice->organization->code)."/$this->kbModulePlural/$obfusedEntryCode/$ftype/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
-
-                $media = new MediaFile([
-                    'name' => $basicName,
-                    'uuid' => $uuid,
-                    'attachment' => $path,
-                    'type' => $ftype,
-                    'remarks' => $remarks,
-                    'creator_id' => auser()->id,
-                ]);
-                $invoice->attachments()->save($media);
             }
+
+            $media = new MediaFile([
+                'name' => $basicName ?? "$invoice->code - Document Link",
+                'uuid' => $uuid,
+                'attachment' => $path,
+                'document_link' => request()->get('entity_document_link'),
+                'type' => $ftype,
+                'remarks' => $remarks,
+                'creator_id' => auser()->id,
+            ]);
+            $invoice->attachments()->save($media);
             tracelog($invoice, 'uploaded with form file');
         }
     }

@@ -68,8 +68,7 @@
                     <thead>
                       <tr>
                         <th class="col-md-6">Particulars(Describe nature of transaction):</th>
-                        <th class="col-md-3 text-end">Amount:</th>
-                        <th class="col-md-3">File:</th>
+                        <th class="col-md-6 text-end">Amount:</th>
                         <th class="col"></th>
                       </tr>
                     </thead>
@@ -87,18 +86,9 @@
                               {{ getCurrencySymbol() }}
                             </span>
                             <input class="maskedInput form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-right-radius" data-hidden-input="pcva" placeholder="Amount" step="0.01" style="padding-right:1.5em;" required oninput="checkZero(this)">
-                            <input type="hidden" name="particular_amt" class="pcva" id="pcva" name="particular_amt" required/>
+                            <input type="hidden" name="particular_amt" class="pcva" id="pcva" required/>
                             @include('_partials.validation', [
                               'invalid' => 'enter amount'
-                            ])
-                          </div>
-                        </td>
-                        <td class="py-2 ps-2">
-                          <div class="input-group custom-file-button">
-                            <label class="input-group-text upload-btn" for="inputGroupFile4"><i class="ti ti-upload"></i></label>
-                            <input type="file" class="form-control" id="inputGroupFile4" name="attachment" accept="image/png, image/jpeg, .pdf">
-                            @include('_partials.validation', [
-                              'invalid' => 'upload supporting file'
                             ])
                           </div>
                         </td>
@@ -126,6 +116,7 @@
                             ])
                           </div>
                         </td>
+                        <td></td>
                       </tr>
                       <tr>
                         <td class="text-end fw-bold">
@@ -139,8 +130,6 @@
                           <span id="total_amt_breakdown" class="me-2">{{ getCurrencySymbol() }} 0.00</span>
                           <input type="hidden" name="status" value="draft" id="cv_status">
                         </td>
-                        <th class="col"></th>
-                        <th class="col"></th>
                       </tr>
                     </tfoot>
                   </table>
@@ -222,8 +211,9 @@
           ])
         @endif
         @include('_partials.form-group-buttons', [
-          'submitText' => 'Save for Printing',
-          'submitIcon' => 'printer'
+          // 'submitText' => 'Save for Printing',
+          // 'submitIcon' => 'printer',
+          'removeSubmit' => false
         ])
       </div>
     </div>
@@ -344,7 +334,7 @@
     function recalculateTotal() {
         let total = 0;
 
-        repeater.find(".cva").each(function () {
+        repeater.find(".pcva").each(function () {
             const rawVal = $(this).val();
             if (!isNaN(rawVal) && rawVal.length !== 0) {
                 total += parseFloat(rawVal);
@@ -425,15 +415,6 @@
               ])
             </div>
           </td>
-          <td class="py-2 ps-2">
-            <div class="input-group custom-file-button">
-              <label class="input-group-text upload-btn" for="inputGroupFile4"><i class="ti ti-upload"></i></label>
-              <input type="file" class="form-control" id="inputGroupFile4" name="cv_item_group[${key}][attachment]" required accept="image/png, image/jpeg, .pdf">
-              @include('_partials.validation', [
-                'invalid' => 'upload supporting file'
-              ])
-            </div>
-          </td>
           <td class="py-2">
             <button class="btn btn-icon btn-ghost-danger cv-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" data-repeater-delete>
               <i class="ti ti-trash icon"></i>
@@ -477,35 +458,6 @@
       }
     });
 
-    $('#submit-btn').click(function() {
-      var total_amt = parseFloat($('#total_amt').val());
-      if(total_amt > 0){
-        var maxDisburseAmt = parseFloat({{ $maxDisbursementAmt }}) || 999999;
-        if(total_amt > maxDisburseAmt) {
-          var formattedDisbAmt = maxDisburseAmt.toLocaleString('en-US', {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-          });
-          flashAlert('Invalid, amount must be less than or equal to the maximum disbursement amount: ' + formattedDisbAmt);
-        } else {
-          $('#cv_status').val('submitted');
-          document.getElementById('cv-form').dispatchEvent(new Event('submit'));
-        }
-      } else {
-        flashAlert('Invalid, amount must be greater than zero.');
-      }
-    });
-  </script>
-  <script>
-    $(document).on('click', '.upload-btn', function() {
-      var label = $(this);
-      var fileInput = label.next('input[type="file"]');
-
-      var uniqueId = 'file_' + Date.now(); // Generate a unique ID for the file input
-
-      label.attr('for', uniqueId); // Update the 'for' attribute of the label
-      fileInput.attr('id', uniqueId); // Update the 'id' attribute of the file input
-    });
   </script>
 
   @if(old('cv_item_group'))
@@ -530,15 +482,6 @@
               <input type="hidden" class="pcva" id="pcva" name="cv_item_group[{{ $key }}][particular_amt]" value="{{ $group['particular_amt'] }}" required/>
               @include('_partials.validation', [
                 'invalid' => 'enter amount'
-              ])
-            </div>
-          </td>
-          <td class="py-2 ps-2">
-            <div class="input-group custom-file-button">
-              <label class="input-group-text upload-btn" for="inputGroupFile4"><i class="ti ti-upload"></i></label>
-              <input type="file" class="form-control" id="inputGroupFile4" name="name="cv_item_group[{{ $key }}][attachment]"" required accept="image/png, image/jpeg, .pdf">
-              @include('_partials.validation', [
-                'invalid' => 'upload supporting file'
               ])
             </div>
           </td>

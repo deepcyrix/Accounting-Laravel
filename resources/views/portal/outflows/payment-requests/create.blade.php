@@ -349,8 +349,9 @@
           @include('_partials.info-alert')
         </div>
         @include('_partials.form-group-buttons', [
-          'submitText' => 'Save for Printing',
-          'submitIcon' => 'printer'
+          'removeSubmit' => false
+          // 'submitText' => 'Save for Printing',
+          // 'submitIcon' => 'printer'
         ])
       </div>
     </div>
@@ -569,16 +570,16 @@
         flashAlert('Total expense amount must be greater than zero.');
       }
     });
-    $('#submit-btn').click(function() {
-      addHiddenInput('status', 'submitted');
-      var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
-      if(total_amt > 0){
-        document.getElementById('prf-form').dispatchEvent(new Event('submit'));
-      }
-      else {
-        flashAlert('Total expense amount must be greater than zero.');
-      }
-    });
+    // $('#submit-btn').click(function() {
+    //   addHiddenInput('status', 'submitted');
+    //   var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
+    //   if(total_amt > 0){
+    //     document.getElementById('prf-form').dispatchEvent(new Event('submit'));
+    //   }
+    //   else {
+    //     flashAlert('Total expense amount must be greater than zero.');
+    //   }
+    // });
     function addHiddenInput(name, value) {
       let input = $('#prf-form').find('input[name="' + name + '"]');
       
@@ -589,25 +590,6 @@
       }
     }
   </script>
-<script type="text/javascript">
-  function compareMsg(){
-    var totalBrkdwnAmt = $('#total_amt_breakdown_inp').val();
-    var totalAmt = $('#total_amt').val();
-    var totalmsg = $('#breakdown_cta');
-
-    if(totalBrkdwnAmt == totalAmt){
-      totalmsg.html('Amount requested and breakdown <strong>matched</strong>.');
-    } else {
-      if(totalBrkdwnAmt > totalAmt){
-        var xdiff1 = parseFloat(totalBrkdwnAmt) - parseFloat(totalAmt);
-        totalmsg.html('<span class="text-danger">Cash to reimburse: ' + formatCurrency(Math.abs(xdiff1)) + '</span>.');
-      } else {
-        var xdiff2 = parseFloat(totalBrkdwnAmt) - parseFloat(totalAmt);
-        totalmsg.html('<span class="text-success">Cash to return: ' + formatCurrency(Math.abs(xdiff2)) + '</span>.');
-      }
-    }
-  }
-</script>
 
 <script>
   $(document).ready(function () {

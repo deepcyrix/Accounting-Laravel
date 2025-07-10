@@ -195,6 +195,13 @@ class OtherInflow extends Model implements ReconTransactionDetails
         return $this->morphMany(MediaFile::class, 'mediable');
     }
 
+    public function attachmentFormFile()
+    {
+        return $this->morphOne(MediaFile::class, 'mediable')
+            ->whereType('ff')
+            ->latestOfMany();
+    }
+
     public function project()
     {
         return $this->belongsTo(Project::class, 'project_id');

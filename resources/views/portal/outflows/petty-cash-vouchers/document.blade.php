@@ -101,6 +101,7 @@
               </tr>
             </table>
             @if($voucher->pettyCashItems()->count() > 0)
+              <!-- Uploaded File -->
               <div class="row mt-4">
                 <div class="col-3">
                 </div>
@@ -113,54 +114,57 @@
               <div class="row mt-3 mb-3">
                 <div class="col-1"></div>
                 <div class="col-10">
-                  @foreach($voucher->pettyCashItems as $pci)
+                  @foreach ($voucher->pettyCashItems as $item)
                     @php
-                      $attachments = $pci->attachments;
+                      $attachments = $item->attachments;
                     @endphp
+
                     @if(count($attachments) > 0)
-                      <h3>PCV No. {{ $voucher->code }}.{{ $pci->code }}
-                        <small class="no-print">
-                          <a class="me-1 repd-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replacepd" data-uuid="{{ $attachments->first()?->uuid }}"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
-                          </a>
-                          <a class="me-1 rename-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#atmt-rename" data-url="{{ route('portal.media-files.rename', $attachments->first()?->uuid) }}" data-filename="{{ $attachments->first()?->name }}"><i class="ti ti-edit text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rename Filename"></i>
-                          </a>
-                        </small>
+                      @include('_partials.attachment-display', ['model' => $item, 'type' => 'uploaded-file'])
+                    @else
+                      <h3 class="mt-3">
+                        {{ $item->code }}
                       </h3>
-                      @php
-                        $extension = pathinfo($attachments->first()->attachment, PATHINFO_EXTENSION);
-                        $isImage = isImage($extension);
-                        $isDocument = isDocument($extension);
-                      @endphp
-                      <form action="{{ route('portal.media-files.replacepd', $attachments->first()->uuid) }}" method="POST" enctype="multipart/form-data" id="replacementpd-form-{{ $attachments->first()->uuid }}" style="display:none;">
-                        @csrf
-                        <input type="file" name="replacementFile" accept=".docx, .pdf, .png, .jpg" id="file-inputpd-{{ $attachments->first()->uuid }}" style="display: none;" required>
-                        <input type="hidden" name="modelFolder" value="Outflows">
-                        <input type="hidden" name="modelClass" value="{{ class_basename($pci) }}">
-                        <input type="hidden" name="modelCode" value="{{ encrypt($pci->code) }}">
-                      </form>
-                      @if ($isImage)
-                        @php
-                          $hasImage = true;
-                        @endphp
-                        <div class="item">
-                          <a href="{{ route('portal.media-files.retrieve', $attachments->first()->uuid) }}" class="imageLink">
-                            <i class="ti ti-external-link icon me-1"></i>View {{ $attachments->first()->name }}
-                          </a>
-                          <img class="image" src="{{ route('portal.media-files.retrieveImg', $attachments->first()->uuid) }}" style="display: none;" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="{{ $attachments->first()->name }}">
-                      </div>
-                      @elseif ($isDocument)
-                        <a href="{{ route('portal.media-files.retrieve', $attachments->first()->uuid) }}">
-                          <i class="ti ti-external-link icon me-1"></i>View {{ $attachments->first()->name }}
-                        </a>
-                      @endif
-                      @if(!$loop->last)
-                      <hr class="mb-3 mt-1">
-                      @endif
+                      @livewire('outflows.petty-cash-voucher.item-upload-file', ['pettyCashItem' => $item])
                     @endif
                   @endforeach
                 </div>
                 <div class="col-1"></div>
               </div>
+
+              <!-- Document Link -->
+              @php
+                $hasDocLink = $voucher->pettyCashItems->some(function ($item) {
+                  return $item->attachments->contains(fn($a) => !empty($a->document_link));
+                });
+              @endphp
+
+              @if ($hasDocLink)
+                <div class="row mt-3 pagebreak">
+                  <div class="col-3">
+                  </div>
+                  <div class="col-6 text-center">
+                    <h1 style="font-weight:800">PRF ALTERNATIVE DOC REFERENCE LINK</h1>
+                  </div>
+                  <div class="col-3">
+                  </div>
+                </div>
+                <div class="row mt-3 mb-3">
+                  <div class="col-1"></div>
+                  <div class="col-10">
+                    @foreach ($voucher->pettyCashItems as $item)
+                      @php
+                        $attachments = $item->attachments;
+                      @endphp
+                      @if (count($attachments) > 0)
+                        @include('_partials.attachment-display', ['model' => $item, 'type' => 'document-link'])
+                      @endif
+                    @endforeach
+                  </div>
+                  <div class="col-1"></div>
+                </div>
+              @endif
+              
             @endif
             <!--DOCUMENT STAMP COMPONENT -->
             @if($voucher->approvers)
@@ -173,3 +177,30 @@
             </div>
           </div>
         </div>
+
+
+@push('scripts')
+  <script>
+    // Step 1: On file upload success, mark success in localStorage
+    window.addEventListener('file-upload-success', () => {
+      localStorage.setItem('fileUploadSuccess', '1');
+      location.reload();
+    });
+
+    // Step 2: After reload, check flag and show toastr
+    document.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem('fileUploadSuccess')) {
+        localStorage.removeItem('fileUploadSuccess');
+
+        toastr.options = {
+          "closeButton": true,
+          "progressBar": true,
+          "positionClass": "toast-top-right",
+          "timeOut": "5000",
+        };
+
+        toastr.success("Expense File uploaded successfully!");
+      }
+    });
+  </script>
+@endpush

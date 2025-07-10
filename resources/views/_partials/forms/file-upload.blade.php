@@ -6,7 +6,7 @@
       <div class="d-flex py-1 align-items-center">
         <div class="flex-fill">
           <div class="form-label required">{{ $entity }} File</div>
-          <input type="file" name="entity_upload_file" id="file-uploader" class="form-control" accept=".pdf" required />
+          <input type="file" name="entity_upload_file" id="file-uploader" class="form-control" accept=".pdf" />
           @error('entity_upload_file')
             <span class="invalid-feedback" role="alert">
               <strong>{{ $message }}</strong>
@@ -18,6 +18,29 @@
           <span class="text-muted text-center">Please upload file less than 5MB. Supported File Format: PDF</span>
         </div>
       </div>
+      
+      <p class="text-muted text-center my-2">
+        You can either <strong>upload a PDF file</strong> or provide a <strong>Dropbox / Google Drive link</strong> to the document.
+      </p>
+      {{-- <div class="hr-text">Or</div> --}}
+      
+
+      <div class="d-flex py-1 align-items-center mt-3">
+        <div class="flex-fill">
+          <div class="form-label required">Alternative Doc Reference Link</div>
+          <input type="text" name="entity_document_link" class="form-control" placeholder="e.g https://drive.google.com/..." />
+          @error('entity_document_link')
+            <span class="invalid-feedback" role="alert">
+              <strong>{{ $message }}</strong>
+            </span>
+          @enderror
+          @include('_partials.validation', [
+            'invalid' => 'enter document link'
+          ])
+          <span class="text-muted text-center">Make sure the document link is accessible.</span>
+        </div>
+      </div>
+
       @if (isset($url) && isset($hasDate))
         @if ($hasDate == true)
           <div class="d-flex py-1 align-items-center mb-3">
@@ -28,12 +51,12 @@
           </div>
         @endif
       @endif
-      <button id="form-submit-btn" class="btn btn-primary float-end" type="button">UPLOAD</button>
+      <button id="form-submit-btn" class="btn btn-primary float-end" type="button">SAVE</button>
     </form>
   </div>
   @endif
   @if(isset($url) && isset($approveUrl))
-    <div class="hr-text">Or</div>
+    {{-- <div class="hr-text">Or</div> --}}
   @endif
   @if(isset($approveUrl))
   <div class="card-body row m-1">

@@ -273,35 +273,6 @@ class BaseVoucherController extends Controller
                 $ci->name = $request->cv_item_group[$i]['particular_item'];
                 $ci->amt = $request->cv_item_group[$i]['particular_amt'];
                 $ci->save();
-
-                if ($this->kbModulePlural == 'petty-cash-vouchers') {
-                    $strFile = 'cv_item_group.'.$i.'.attachment';
-                    if ($request->has($strFile)) {
-                        $uuid = Str::uuid();
-                        $obfusedEntryCode = obfuscate($voucher->code);
-                        if ($request->hasFile($strFile)) {
-                            foreach ($ci->attachments()->whereType('sf') as $cisf) {
-                                if ($cisf && sftpFileExists($cisf->attachment)) {
-                                    deleteSftpFile($cisf->attachment);
-                                }
-                            }
-                            $file = $request->file($strFile);
-                            $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                            $filename = obfuscate($organization->code)."/$this->kbModulePlural/$obfusedEntryCode/sf/".$basicName;
-                            $path = $filename;
-                            storeSftpFile($path, $file);
-
-                            $media = new MediaFile([
-                                'name' => $basicName,
-                                'uuid' => $uuid,
-                                'attachment' => $path,
-                                'type' => 'sf',
-                                'creator_id' => auser()->id,
-                            ]);
-                            $ci->attachments()->save($media);
-                        }
-                    }
-                }
             }
 
             if ($voucher->latestStatus->name == 'draft') {
@@ -476,10 +447,12 @@ class BaseVoucherController extends Controller
             $particularIds = collect($request->cv_item_group)->pluck('particular_id')->filter();
 
             // Delete the CashItems that are not in the request
-            $this->subModuleClass::where($voucherField, $voucher->id)
+            $itemsToDelete = $this->subModuleClass::where($voucherField, $voucher->id)
                 ->whereNotIn('id', $particularIds)
-                ->delete();
-
+                ->get();
+            foreach ($itemsToDelete as $item) {
+                $item->forceDelete(); // This will trigger forceDeleting and forceDeleted event
+            }
             for ($i = 0; $i < $count; $i++) {
                 $ci = $this->subModuleClass::updateOrCreate(
                     ['id' => $request->cv_item_group[$i]['particular_id'] ?? ''],
@@ -490,34 +463,6 @@ class BaseVoucherController extends Controller
                         'amt' => $request->cv_item_group[$i]['particular_amt'],
                     ]
                 );
-                if ($this->kbModulePlural == 'petty-cash-vouchers') {
-                    $strFile = 'cv_item_group.'.$i.'.attachment';
-                    if ($request->has($strFile)) {
-                        $uuid = Str::uuid();
-                        $obfusedEntryCode = obfuscate($voucher->code);
-                        if ($request->hasFile($strFile)) {
-                            foreach ($ci->attachments()->whereType('sf') as $cisf) {
-                                if ($cisf && sftpFileExists($cisf->attachment)) {
-                                    deleteSftpFile($cisf->attachment);
-                                }
-                            }
-                            $file = $request->file($strFile);
-                            $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                            $filename = obfuscate($organization->code)."/$this->kbModulePlural/$obfusedEntryCode/sf/".$basicName;
-                            $path = $filename;
-                            storeSftpFile($path, $file);
-
-                            $media = new MediaFile([
-                                'name' => $basicName,
-                                'uuid' => $uuid,
-                                'attachment' => $path,
-                                'type' => 'sf',
-                                'creator_id' => auser()->id,
-                            ]);
-                            $ci->attachments()->save($media);
-                        }
-                    }
-                }
             }
 
             if ($voucher->latestStatus->name == 'draft') {
@@ -660,6 +605,18 @@ class BaseVoucherController extends Controller
     {
         $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($voucher) {
+            if ($this->kbModulePlural == 'petty-cash-vouchers') {
+                $missingAttachments = $voucher->pettyCashItems->filter(function ($item) {
+                    return $item->attachments->count() == 0; // Adjust based on how you store them
+                });
+
+                if ($missingAttachments->isNotEmpty()) {
+                    return redirect()
+                        ->route($this->getReturnPath('show'), encrypt($voucher->code))
+                        ->withDanger('Each item must have an uploaded attachment.');
+                }
+            }
+
             // $voucher->status = 'submitted';
             $request->merge([
                 'status' => 'submitted'

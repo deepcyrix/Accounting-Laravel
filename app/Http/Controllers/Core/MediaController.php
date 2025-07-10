@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Core\UploadFileRequest;
 use App\Models\MediaFile;
 use App\Models\Inflows\Invoice;
 use Illuminate\Http\Request;
@@ -139,7 +140,10 @@ class MediaController extends Controller
                 }
             }
 
-            $basicName = filePrefix($request->name).$file->getClientOriginalExtension();
+            $originalFilename = $request->name;
+            $obfuscateFilename = obfuscate($originalFilename);
+            $combinedName = $originalFilename . '_' . $obfuscateFilename;
+            $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
             $directoryPath = obfuscate($organization->code).'/'.pascalToKebab($model).'/'.obfuscate($modelClass->code);
             $path = $directoryPath.'/'.$basicName;
             storeSftpFile($path, $file);
@@ -160,41 +164,6 @@ class MediaController extends Controller
             return response()->json(['status' => 'success']);
         } else {
             return response()->json(['status' => 'error']);
-        }
-    }
-
-    public function replaceewt(Request $request, $uuid)
-    {
-        $request->validate([
-            'replacementFile' => 'required|file|max:10240|mimes:pdf,png,jpg',
-        ]);
-        $media = MediaFile::where('uuid', $uuid)
-            ->lockForUpdate()->first();
-        if ($media) {
-            deleteSftpFile($media->attachment);
-            if (request()->hasFile('replacementFile')) {
-                $file = request()->file('replacementFile');
-                $last_slash_position = strrpos($media->attachment, '/');
-                if ($last_slash_position !== false) {
-                    $result_string = substr($media->attachment, 0, $last_slash_position);
-                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                    $path = $result_string.'/'.$basicName;
-                    storeSftpFile($path, $file);
-
-                    $media->attachment = $path;
-                    $media->name = $basicName;
-                    $media->save();
-
-                    return redirect()->back()
-                        ->withSuccess('EWT file has been reuploaded.');
-                } else {
-                    return redirect()->back()
-                        ->withDanger('Invalid media path.');
-                }
-            }
-        } else {
-            return redirect()->back()
-                ->withDanger('No Media to be updated.');
         }
     }
 
@@ -251,19 +220,30 @@ class MediaController extends Controller
             ->withSuccess('Media File has been renamed.');
     }
 
-    public function replacepd(Request $request, $uuid)
+    public function replace(UploadFileRequest $request, $uuid)
     {
-        $request->validate([
-            'replacementFile' => 'required|file|max:10240|mimes:pdf,docx,png,jpg',
-        ]);
-        $this->reuploadpd($uuid);
-        $module = singularize(ucwords(kebabToWords(request()->modelClass)));
+        if (request()->get('type') == 'replace-file') {
+            $this->reupload($uuid);
+            $module = singularize(ucwords(kebabToWords(request()->modelClass)));
 
-        return redirect()->back()
-            ->withSuccess("$module form file has been reuploaded.");
+            return redirect()->back()
+                ->withSuccess("$module file has been reuploaded.");
+        }
+        else if (request()->get('type') == 'replace-link') {
+            $this->changeLink($uuid);
+            $module = singularize(ucwords(kebabToWords(request()->modelClass)));
+
+            return redirect()->back()
+                ->withSuccess("$module reference link has been updated.");
+        }
+        else {
+            return redirect()->back()
+                ->withWarning("Invalid. Unknown replace type");
+        }
+        
     }
 
-    protected function reuploadpd($uuid)
+    protected function changeLink($uuid) 
     {
         $organization = auser()->organization;
         $decipher = decrypt(request()->modelCode);
@@ -276,44 +256,15 @@ class MediaController extends Controller
         }
 
         $modelEntry = $modelClass::where('code', $decipher)->first();
-        $media = MediaFile::where('uuid', $uuid)->first();
+        $media = MediaFile::where('uuid', $uuid)->firstOrFail();
 
         if ($media) {
-            deleteSftpFile($media->attachment);
-            $media->delete();
-            if (request()->hasFile('replacementFile')) {
-                $file = request()->file('replacementFile');
-                $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-                $obfuscateFilename = obfuscate($modelEntry->code);
-                $combinedName = $originalFilename . '_' . $obfuscateFilename;
-                $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
-                $filename = obfuscate($organization->code)."/$modelName/$obfusedEntryCode/sf/".$basicName;
-                $path = $filename;
-                storeSftpFile($path, $file);
-
-                $media = new MediaFile([
-                    'name' => $originalFilename,
-                    'uuid' => $uuid,
-                    'attachment' => $path,
-                    'type' => 'sf',
-                    'creator_id' => auser()->id,
-                ]);
-                $modelEntry->attachments()->save($media);
+            if (request()->get('entity_document_link')) {
+                $media->document_link = request()->get('entity_document_link');
+                $media->saveQuietly();
+                tracelog($modelEntry, 'updated alternative doc reference link');
             }
-            tracelog($modelEntry, 'reuploaded with supporting file');
         }
-    }
-
-    public function replace(Request $request, $uuid)
-    {
-        $request->validate([
-            'replacementFile' => 'required|file|max:10240|mimes:pdf',
-        ]);
-        $this->reupload($uuid);
-        $module = singularize(ucwords(kebabToWords(request()->modelClass)));
-
-        return redirect()->back()
-            ->withSuccess("$module form file has been reuploaded.");
     }
 
     protected function reupload($uuid)
@@ -329,31 +280,38 @@ class MediaController extends Controller
         }
 
         $modelEntry = $modelClass::where('code', $decipher)->first();
-        $media = MediaFile::where('uuid', $uuid)->first();
+        $media = MediaFile::where('uuid', $uuid)->firstOrFail();
 
         if ($media) {
-            deleteSftpFile($media->attachment);
-            $media->delete();
-            if (request()->hasFile('replacementFile')) {
-                $file = request()->file('replacementFile');
+            $ftype = $media->type == 'ff' ? 'ff' : 'sf';
+            if (sftpFileExists($media->attachment)) {
+                deleteSftpFile($media->attachment);
+            }
+            // $media->delete();
+            if (request()->hasFile('entity_upload_file')) {
+                $file = request()->file('entity_upload_file');
                 $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
                 $obfuscateFilename = obfuscate($modelEntry->code);
                 $combinedName = $originalFilename . '_' . $obfuscateFilename;
                 $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
-                $filename = obfuscate($organization->code)."/$modelName/$obfusedEntryCode/ff/".$basicName;
+                
+                $parentFolder =  isset($modelEntry->parent_folder) ? $modelEntry->parent_folder : '';
+                $categoryFolder = isset($modelEntry->category_folder) ? $modelEntry->category_folder : $modelName;
+
+                $folderStructure = obfuscate($organization->code) . "/{$parentFolder}{$categoryFolder}/{$obfusedEntryCode}/{$ftype}";
+                // Structure: Organization code / Current Model Folder / Current Code / Type / Filename
+                $filename = $folderStructure."/".$basicName;
+                
+                
                 $path = $filename;
                 storeSftpFile($path, $file);
 
-                $media = new MediaFile([
-                    'name' => $originalFilename,
-                    'uuid' => $uuid,
-                    'attachment' => $path,
-                    'type' => 'ff',
-                    'creator_id' => auser()->id,
-                ]);
-                $modelEntry->attachments()->save($media);
+                $media->name = $originalFilename;
+                $media->attachment = $path;
+                $media->saveQuietly();
+
+                tracelog($modelEntry, 'reuploaded file');
             }
-            tracelog($modelEntry, 'reuploaded with form file');
         }
     }
 

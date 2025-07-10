@@ -69,7 +69,7 @@ class PettyCashVoucherStoreRequest extends FormRequest
             'cv_item_group' => 'required|array|min:1',
             'cv_item_group.*.particular_item' => 'required|string',
             'cv_item_group.*.particular_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
-            'cv_item_group.*.attachment' => 'nullable|file|max:5120|mimes:jpg,jpeg,png,pdf,doc,docx,txt',
+            // 'cv_item_group.*.attachment' => 'nullable|file|max:5120|mimes:jpg,jpeg,png,pdf,doc,docx,txt',
         ];
         $rules = array_merge($rules, getSignatoryRules());
 
@@ -115,7 +115,7 @@ class PettyCashVoucherStoreRequest extends FormRequest
             'cv_item_group.*.particular_amt.required' => 'One of the particular amount field is required',
             'cv_item_group.*.particular_amt.regex' => 'One of the particular amount field is invalid. (use XX.XX format) ',
             'cv_item_group.*.particular_amt.max' => 'One of the particular amount must not exceed hundred trillion digits.',
-            'cv_item_group.*.attachment.mimes' => 'One of attachment is not a valid file. (use JPG, JPEG, PNG, PDF, DOC, DOCX, TXT)',
+            // 'cv_item_group.*.attachment.mimes' => 'One of attachment is not a valid file. (use JPG, JPEG, PNG, PDF, DOC, DOCX, TXT)',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
 

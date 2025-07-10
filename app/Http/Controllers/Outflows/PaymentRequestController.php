@@ -257,27 +257,6 @@ class PaymentRequestController extends Controller
                         $pri->amt = $item['expense_item_amt'];
                         $pri->purpose = $item['expense_item_purpose'];
                         $pri->save();
-
-                        $strFile = 'pr_item_group.'.$index.'.expense_item_file';
-                        $uuid = Str::uuid();
-                        $obfusedEntryCode = obfuscate($pr->code);
-                        $pri->save();
-                        if ($request->has($strFile)) {
-                            $file = request()->file($strFile);
-                            $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                            $filename = obfuscate($pr->organization->code)."/payment-request-items/$obfusedEntryCode/sf/".$basicName;
-                            $path = $filename;
-                            storeSftpFile($path, $file);
-
-                            $media = new MediaFile([
-                                'name' => $basicName,
-                                'uuid' => $uuid,
-                                'attachment' => $path,
-                                'type' => 'ff',
-                                'creator_id' => auser()->id,
-                            ]);
-                            $pri->attachments()->save($media);
-                        }
                     }
                     break;
             }
@@ -295,17 +274,11 @@ class PaymentRequestController extends Controller
                     ->route($this->getReturnPath('show'), encrypt($pr->code))
                     ->withSuccess($status->remarks);
             } else {
-                $status = new StatusFlag([
-                    'name' => 'For Printing',
-                    'remarks' => "$this->ucModuleSingle form saved for printing",
-                ]);
-                $pr->statusFlags()->save($status);
-                DB::commit();
-                tracelog($pr, 'saved for printing');
+                DB::rollBack(); // Optional: make sure any previous changes are reverted
 
-                return redirect()
-                    ->route($this->getReturnPath('show'), encrypt($pr->code))
-                    ->withSuccess($status->remarks);
+                return back()
+                    ->withErrors(['status' => 'Invalid status provided. Only "draft" is allowed.'])
+                    ->withInput();
             }
         } catch (\Exception $e) {
             DB::rollback();
@@ -528,9 +501,12 @@ class PaymentRequestController extends Controller
                         ->filter();
 
                     // Delete the PaymentRequestItem that are not in the request
-                    PaymentRequestItem::where('payment_request_id', $pr->id)
+                    $itemsToDelete = PaymentRequestItem::where('payment_request_id', $pr->id)
                         ->whereNotIn('id', $particularIds)
-                        ->delete();
+                        ->get();
+                    foreach ($itemsToDelete as $item) {
+                        $item->forceDelete(); // This will trigger forceDeleting and forceDeleted event
+                    }
                     $count = count($request->pr_item_group);
                     foreach ($request->pr_item_group as $index => $item) {
                         $pri = PaymentRequestItem::updateOrCreate(
@@ -543,27 +519,6 @@ class PaymentRequestController extends Controller
                                 'purpose' => $item['expense_item_purpose'],
                             ]
                         );
-
-                        $strFile = 'pr_item_group.'.$index.'.expense_item_file';
-                        $uuid = Str::uuid();
-                        $obfusedEntryCode = obfuscate($pr->code);
-                        $pri->save();
-                        if ($request->has($strFile)) {
-                            $file = request()->file($strFile);
-                            $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                            $filename = obfuscate($pr->organization->code)."/payment-request-items/$obfusedEntryCode/sf/".$basicName;
-                            $path = $filename;
-                            storeSftpFile($path, $file);
-
-                            $media = new MediaFile([
-                                'name' => $basicName,
-                                'uuid' => $uuid,
-                                'attachment' => $path,
-                                'type' => 'ff',
-                                'creator_id' => auser()->id,
-                            ]);
-                            $pri->attachments()->save($media);
-                        }
                     }
                     break;
             }
@@ -581,17 +536,12 @@ class PaymentRequestController extends Controller
                     ->route($this->getReturnPath('show'), encrypt($pr->code))
                     ->withSuccess($status->remarks);
             } else {
-                $status = new StatusFlag([
-                    'name' => 'For Printing',
-                    'remarks' => "$this->ucModuleSingle form saved for printing",
-                ]);
-                $pr->statusFlags()->save($status);
-                DB::commit();
-                tracelog($pr, 'saved for printing');
+                DB::rollBack(); // Optional: make sure any previous changes are reverted
 
                 return redirect()
-                    ->route($this->getReturnPath('show'), encrypt($pr->code))
-                    ->withSuccess($status->remarks);
+                    ->route($this->getReturnPath('edit'), encrypt($pr->code))
+                    ->withErrors(['status' => 'Invalid status provided. Only "draft" is allowed.'])
+                    ->withInput();
             }
         } catch (\Exception $e) {
             DB::rollback();
@@ -615,7 +565,7 @@ class PaymentRequestController extends Controller
                 ->route($this->getReturnPath('show'), encrypt($pr->code))
                 ->withDanger('Each item must have an uploaded attachment.');
         }
-        
+
         if ($pr) {
             $status = new StatusFlag([
                 'name' => 'For Printing',

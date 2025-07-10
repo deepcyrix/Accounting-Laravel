@@ -31,6 +31,38 @@ class Reimbursement extends Model
         'reimbursed_date' => 'datetime',
     ];
 
+    public function getAttachmentUuidAttribute()
+    {
+        $attachment = $this
+            ->morphOne(MediaFile::class, 'mediable')
+            ->latestOfMany()
+            ->first();
+
+        return $attachment?->uuid;
+    }
+
+    public function getDocumentLinkAttribute()
+    {
+        $attachment = $this
+            ->morphOne(MediaFile::class, 'mediable')
+            ->latestOfMany()
+            ->first();
+
+        return $attachment?->document_link;
+    }
+
+    public function getFolderAttribute(): string
+    {
+        return "Outflows";
+    }
+
+    public function getParentFolderAttribute(): string
+    {
+        return optional($this->cashAdvance)->code
+            ? 'cash-advances/' . obfuscate($this->cashAdvance->code) . '/'
+            : '';
+    }
+
     public function moneyable()
     {
         return $this->morphOne(Money::class, 'moneyable');

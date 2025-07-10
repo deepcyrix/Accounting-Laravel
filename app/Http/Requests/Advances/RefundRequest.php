@@ -47,7 +47,19 @@ class RefundRequest extends FormRequest
     {
         $base = [
             'cacode' => 'required|alpha_num',
-            'attachment' => 'nullable|required_if:mode,create|file|mimes:docx,doc,txt,jpg,jpeg,png,pdf',
+            // 'attachment' => 'nullable|required_if:mode,create|file|mimes:docx,doc,txt,jpg,jpeg,png,pdf',
+            'attachment' => [
+                'nullable',
+                'required_without:document_link',
+                'file',
+                'max:10240', // 10 MB
+                'mimes:pdf',
+            ],
+            'document_link' => [
+                'nullable',
+                'required_without:attachment',
+                'url',
+            ],
         ];
 
         if ($this->has('cash_reimbursed')) {
@@ -77,8 +89,16 @@ class RefundRequest extends FormRequest
     {
         $shared = [
             'cacode.required' => 'Cash Advance entry is required',
-            'attachment.mimes' => 'The file must be a JPG, JPEG, PDF, DOCX or PNG file.',
-            'attachment.required_if' => 'The file is required',
+            // 'attachment.mimes' => 'The file must be a JPG, JPEG, PDF, DOCX or PNG file.',
+            // 'attachment.required_if' => 'The file is required',
+
+            'attachment.required_without' => 'Please upload a file or enter a document link.',
+            'attachment.file' => 'The uploaded file must be a valid file.',
+            'attachment.max' => 'The uploaded file must not exceed 10 MB.',
+            'attachment.mimes' => 'Only PDF files are allowed.',
+
+            'document_link.required_without' => 'Please enter a document link or upload a file.',
+            'document_link.url' => 'The document link must be a valid URL (e.g., https://example.com).',
         ];
 
         if ($this->has('cash_reimbursed')) {

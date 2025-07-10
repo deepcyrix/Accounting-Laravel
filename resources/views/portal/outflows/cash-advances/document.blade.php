@@ -171,6 +171,8 @@
 
 
                 <!-- Liquidation Attachments Start -->
+
+                <!-- Uploaded File -->
                 <div class="row mt-3 pagebreak">
                   <div class="col-3">
                   </div>
@@ -182,56 +184,56 @@
                 </div>
 
                 <div class="row mt-3 mb-3">
+
                   <div class="col-1"></div>
                   <div class="col-10">
-                  @foreach($advanceEntry->liquidations as $lq)
-                    @if($lq->attachments()->count() > 0)
-                      <h3>
-                        {{ $advanceEntry->code }}.{{ $lq->code }}
-                        <small class="no-print">
-                          <a class="me-1 repd-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replacepd" data-uuid="{{ $lq->attachments()->first()?->uuid }}"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
-                          </a>
-                          <a class="me-1 rename-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#atmt-rename" data-url="{{ route('portal.media-files.rename', $lq->attachments()->first()?->uuid) }}" data-filename="{{ $lq->attachments()->first()?->name }}"><i class="ti ti-edit text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rename Filename"></i>
-                          </a>
-                        </small>
-                      </h3>
-                      @foreach($lq->attachments as $atmt)
-                        @php
-                          $extension = pathinfo($atmt->attachment, PATHINFO_EXTENSION);
-                          $isImage = in_array($extension, ['jpeg', 'jpg', 'png', 'gif']);
-                          $isDocument = in_array($extension, ['pdf', 'doc', 'docx', 'txt']);
-                        @endphp
-                        <form action="{{ route('portal.media-files.replacepd', $atmt->uuid) }}" method="POST" enctype="multipart/form-data" id="replacementpd-form-{{ $atmt->uuid }}" style="display:none;">
-                          @csrf
-                          <input type="file" name="replacementFile" accept=".docx, .pdf, .png, .jpg" id="file-inputpd-{{ $atmt->uuid }}" style="display: none;" required>
-                          <input type="hidden" name="modelFolder" value="Outflows">
-                          <input type="hidden" name="modelClass" value="{{ class_basename($lq) }}">
-                          <input type="hidden" name="modelCode" value="{{ encrypt($lq->code) }}">
-                        </form>
-                        @if ($isImage)
-                          @php
-                            $hasImage = true;
-                          @endphp
-                          <div class="item">
-                            <a href="{{ route('portal.media-files.retrieve', $atmt->uuid) }}" class="imageLink">
-                              <i class="ti ti-external-link icon me-1"></i>View {{ $atmt->name }}
-                            </a>
-                            <img class="image" src="{{ route('portal.media-files.retrieveImg', $atmt->uuid) }}" style="display: none;" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="{{ $atmt->name }}">
-                        </div>
-                        @elseif ($isDocument)
-                          <a href="{{ route('portal.media-files.retrieve', $atmt->uuid) }}">
-                            <i class="ti ti-external-link icon me-1"></i>View {{$atmt->name}}
-                          </a>
-                        @endif
-                      @endforeach
-                    @endif
-                    @if(!$loop->last)
-                    <hr class="mb-3 mt-1">
-                    @endif
-                  @endforeach
+                    @foreach ($advanceEntry->liquidations as $lq)
+                      @php
+                        $attachments = $lq->attachments;
+                      @endphp
+
+                      @if(count($attachments) > 0)
+                        @include('_partials.attachment-display', ['model' => $lq, 'type' => 'uploaded-file'])
+                      @endif
+                    @endforeach
                   </div>
                   <div class="col-1"></div>
+
                 </div>
+
+                <!-- Document Link -->
+                @php
+                  $hasDocLink = $advanceEntry->liquidations->some(function ($item) {
+                    return $item->attachments->contains(fn($a) => !empty($a->document_link));
+                  });
+                @endphp
+
+                @if ($hasDocLink)
+                  <div class="row mt-3 pagebreak">
+                    <div class="col-3">
+                    </div>
+                    <div class="col-6 text-center">
+                      <h1 style="font-weight:800">LIQUIDATION ALTERNATIVE DOC REFERENCE LINK</h1>
+                    </div>
+                    <div class="col-3">
+                    </div>
+                  </div>
+                  <div class="row mt-3 mb-3">
+                    <div class="col-1"></div>
+                    <div class="col-10">
+                      @foreach ($advanceEntry->liquidations as $item)
+                        @php
+                          $attachments = $item->attachments;
+                        @endphp
+                        @if (count($attachments) > 0)
+                          @include('_partials.attachment-display', ['model' => $item, 'type' => 'document-link'])
+                        @endif
+                      @endforeach
+                    </div>
+                    <div class="col-1"></div>
+                  </div>
+                @endif
+
                 <!-- Liquidation Attachments End -->
 
               </div>

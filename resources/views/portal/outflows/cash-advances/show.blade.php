@@ -18,7 +18,6 @@
 @endsection
 
 @section('modals')
-  @include('_partials.modals.replacepd', ['entity' => 'Media File'])
   @include('_partials.modals.rename')
 @endsection
 
@@ -186,24 +185,6 @@
   @include('_partials.validation-js')
   <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
   <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
-
-  <script>
-    $(document).ready(function() {
-      $('#entity-replacepd').on('show.bs.modal', function(e) {
-        var link = $(e.relatedTarget),
-          uuid = link.data('uuid'),
-          modal = $(this);
-
-          $('#replacepd-btn').on('click', function () {
-            $('#file-inputpd-' + uuid).click();
-          });
-
-          $('#file-inputpd-' + uuid).on('change', function () {
-              $('#replacementpd-form-' + uuid).submit();
-          });
-      });
-    });
-  </script>
 
   <script>
     $(document).ready(function() {

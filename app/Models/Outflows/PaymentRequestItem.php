@@ -46,6 +46,18 @@ class PaymentRequestItem extends Model
         return $types[$this->vat_type];
     }
 
+    public function getFolderAttribute(): string
+    {
+        return "Outflows";
+    }
+
+    public function getParentFolderAttribute(): string
+    {
+        return optional($this->paymentRequest)->code
+            ? 'payment-requests/' . obfuscate($this->paymentRequest->code) . '/'
+            : '';
+    }
+
     public function moneyable()
     {
         return $this->morphOne(Money::class, 'moneyable');
@@ -69,6 +81,15 @@ class PaymentRequestItem extends Model
     public static function boot()
     {
         parent::boot();
+
+        static::forceDeleting(function ($model){
+            foreach ($model->attachments()->whereType('sf')->get() as $attachment) {
+                if ($attachment && sftpFileExists($attachment->attachment)) {
+                    deleteSftpFile($attachment->attachment);
+                }
+                $attachment->delete();
+            }
+        });
 
         static::forceDeleted(function ($model) {
             $model->attachments()->delete();

@@ -92,6 +92,15 @@ class Invoice extends Model implements ReconTransactionDetails
         };
     }
 
+    public function getCategoryFolderAttribute(): string
+    {
+        return match($this->category) {
+            'sales' => 'sales-invoices',
+            'service' => 'service-invoices',
+            'progress-billing' => 'progress-billing-invoices',
+        };
+    }
+
     private function calculateVat($type)
     {
         $amount = $this->histories?->sum('amount');
@@ -216,6 +225,27 @@ class Invoice extends Model implements ReconTransactionDetails
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');
+    }
+
+    public function attachmentFormFile()
+    {
+        return $this->morphOne(MediaFile::class, 'mediable')
+            ->ofMany([
+                'created_at' => 'max'
+            ], function ($query) {
+                $query->where('type', 'ff');
+            });
+    }
+
+    public function attachmentEwtFile()
+    {
+        return $this->morphOne(MediaFile::class, 'mediable')
+            ->ofMany([
+                'created_at' => 'max'
+            ], function ($query) {
+                $query->where('type', 'sf');
+                $query->where('remarks', 'LIKE', '%Tax certificate%');
+            });
     }
 
     public function scopeCategoryWide($query, $category)

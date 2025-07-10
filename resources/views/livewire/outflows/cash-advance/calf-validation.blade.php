@@ -117,14 +117,45 @@
                     <input type="file" name="attachment"
                           class="form-control @error('attachment') is-invalid @enderror"
                           accept="image/png, image/jpeg, .pdf, .docx">
-                    <small class="text-muted">(Upload a file if replacing th
-                      e attachment)</small>
+                    <small class="text-muted">(Upload a file if replacing the attachment)</small>
                     @error('attachment')
                       {{-- <div class="invalid-feedback">{{ $message }}</div> --}}
                     @enderror
+
+                    <p class="text-muted text-center my-2">
+                      You can either <strong>upload a File</strong> or provide a <strong>Dropbox / Google Drive link</strong> to the document.
+                    </p>
+
+                    <div class="form-floating mb-3">
+                      <input 
+                          type="text" 
+                          class="form-control @error("document_link") is-invalid @enderror"
+                          name="document_link" 
+                          autocomplete="off" 
+                          placeholder="e.g https://drive.google.com/..."
+                          value="{{ $advanceEntry->reimbursement?->document_link }}"
+                          >
+                      <label for="lq_document_link" 
+                        class="form-label"> 
+                          Document Link
+                      </label>
+                    </div>
                   @else
                     @if ($advanceEntry->reimbursement)
-                      @include('_partials.attachment-display', ['model' => $advanceEntry->reimbursement])
+                      @php
+                        $attachment = $advanceEntry->reimbursement->attachments->first();
+                      @endphp
+
+                      @if ($attachment->attachment != null)
+                        <h3>Attachment</h3>
+                        @include('_partials.attachment-display', ['model' => $advanceEntry->reimbursement, 'type' => 'uploaded-file'])
+                      @endif
+                      
+                      @if ($attachment->document_link != null)
+                        <h3 class="mt-3">Alternative Doc Reference Link</h3>
+                        @include('_partials.attachment-display', ['model' => $advanceEntry->reimbursement, 'type' => 'document-link'])
+                      @endif
+                      
                     @else
                       <span class="badge badge-outline text-danger ">No Data</span>
                     @endif
@@ -251,9 +282,40 @@
                     @error('attachment')
                       {{-- <div class="invalid-feedback">{{ $message }}</div> --}}
                     @enderror
+                    <p class="text-muted text-center my-2">
+                      You can either <strong>upload a File</strong> or provide a <strong>Dropbox / Google Drive link</strong> to the document.
+                    </p>
+
+                    <div class="form-floating mb-3">
+                      <input 
+                          type="text" 
+                          class="form-control @error("document_link") is-invalid @enderror"
+                          name="document_link" 
+                          autocomplete="off" 
+                          placeholder="e.g https://drive.google.com/..."
+                          value="{{ $advanceEntry->cashReturn?->document_link }}"
+                          >
+                      <label for="lq_document_link" 
+                        class="form-label"> 
+                          Document Link
+                      </label>
+                    </div>
                   @else
                     @if ($advanceEntry->cashReturn)
-                      @include('_partials.attachment-display', ['model' => $advanceEntry->cashReturn])
+                      @php
+                        $attachment = $advanceEntry->cashReturn->attachments->first();
+                      @endphp
+
+                      @if ($attachment->attachment != null)
+                        <h3>Attachment</h3>
+                        @include('_partials.attachment-display', ['model' => $advanceEntry->cashReturn, 'type' => 'uploaded-file'])
+                      @endif
+                      
+                      @if ($attachment->document_link != null)
+                        <h3 class="mt-3">Alternative Doc Reference Link</h3>
+                        @include('_partials.attachment-display', ['model' => $advanceEntry->cashReturn, 'type' => 'document-link'])
+                      @endif
+
                     @else
                       <span class="badge badge-outline text-danger ">No Data</span>
                     @endif

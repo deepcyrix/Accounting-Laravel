@@ -37,6 +37,18 @@ class PettyCashItem extends Model
         return $this->morphOne(Money::class, 'moneyable');
     }
 
+    public function getFolderAttribute(): string
+    {
+        return "Outflows";
+    }
+    
+    public function getParentFolderAttribute(): string
+    {
+        return optional($this->pettyCashVoucher)->code
+            ? 'petty-cash-vouchers/' . obfuscate($this->pettyCashVoucher->code) . '/'
+            : '';
+    }
+
     public function pettyCashVoucher()
     {
         return $this->belongsTo(PettyCashVoucher::class);
@@ -55,6 +67,15 @@ class PettyCashItem extends Model
     public static function boot()
     {
         parent::boot();
+
+        static::forceDeleting(function ($model){
+            foreach ($model->attachments()->whereType('sf')->get() as $attachment) {
+                if ($attachment && sftpFileExists($attachment->attachment)) {
+                    deleteSftpFile($attachment->attachment);
+                }
+                $attachment->delete();
+            }
+        });
 
         static::forceDeleted(function ($model) {
             $model->attachments()->delete();

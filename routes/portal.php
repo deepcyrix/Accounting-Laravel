@@ -121,7 +121,6 @@ Route::group([
             // Reupload
             Route::patch('rename/{uuid}', 'rename')->name('rename');
             Route::post('replace/{uuid}', 'replace')->name('replace');
-            Route::post('replace-pd/{uuid}', 'replacepd')->name('replacepd');
             Route::post('replace-wt/{uuid}', 'replacewt')->name('replacewt');
 
             // Remove

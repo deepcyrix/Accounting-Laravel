@@ -7,6 +7,7 @@ use App\Exports\Inflows\OtherInflowReconExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\ExportRequest;
+use App\Http\Requests\Core\UploadFileRequest;
 use App\Http\Requests\OtherInflowStoreRequest;
 use App\Http\Requests\OtherInflowUpdateRequest;
 use App\Jobs\ProcessExport;
@@ -635,10 +636,9 @@ class OtherInflowController extends Controller
             ->withSuccess("$this->ucModuleSingle Entry has been submitted for printing.");
     }
 
-    public function upload(Request $request, $cipher)
+    public function upload(UploadFileRequest $request, $cipher)
     {
         $request->validate([
-            'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
             'transaction_date' => 'required|date',
         ]);
 
@@ -648,22 +648,27 @@ class OtherInflowController extends Controller
 
             $uuid = Str::uuid();
             $obfusedEntryCode = obfuscate($ot->code);
+            $path = null;
+            $basicName = null;
             if (request()->hasFile('entity_upload_file')) {
                 $file = request()->file('entity_upload_file');
-                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                $obfuscateFilename = obfuscate($originalFilename);
+                $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
                 $filename = obfuscate($ot->organization->code)."/other-inflows/$obfusedEntryCode/ff/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
-
-                $media = new MediaFile([
-                    'name' => $basicName,
-                    'uuid' => $uuid,
-                    'attachment' => $path,
-                    'type' => 'ff',
-                    'creator_id' => auser()->id,
-                ]);
-                $ot->attachments()->save($media);
             }
+            $media = new MediaFile([
+                'name' => $basicName ?? "$ot->code - Document Link",
+                'uuid' => $uuid,
+                'document_link' => request()->get('entity_document_link'),
+                'attachment' => $path,
+                'type' => 'ff',
+                'creator_id' => auser()->id,
+            ]);
+            $ot->attachments()->save($media);
             $ot->received_date = $request->transaction_date;
             $this->setFlags($ot, $request, 'completed');
             $ot->saveQuietly();
