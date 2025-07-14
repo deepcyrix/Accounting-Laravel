@@ -114,7 +114,6 @@
         case 'Monthly':
         case 'Quarterly': {
             const end = moment(start).add(5, 'years').endOf('year');
-            console.log(end, start, end.diff(start, 'days'));
             return end.diff(start, 'days');
         }
         case 'Annually': {

@@ -232,7 +232,6 @@
       case 'Monthly':
       case 'Quarterly': {
           const end = moment(start).add(5, 'years').endOf('year');
-          console.log(end, start, end.diff(start, 'days'));
           return end.diff(start, 'days');
       }
       case 'Annually': {
@@ -250,12 +249,21 @@
   var selectedPeriod = "{{ ucfirst(request()->type) }}";
   $('#reportrangex').daterangepicker({
     ranges: {
-          'Today': [moment(), moment()],
-          'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-          'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-          'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-          'This Month': [moment().startOf('month'), moment().endOf('month')],
-          'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+      'Today': [moment(), moment()],
+      'Tomorrow': [moment().add(1, 'days'), moment().add(1, 'days')],
+      'This Month': [moment().startOf('month'), moment().endOf('month')],
+      'Next Month': [
+        moment().add(1, 'month').startOf('month'),
+        moment().add(1, 'month').endOf('month')
+      ],
+      'Next 2 Years': [
+        moment(),
+        moment().add(2, 'years').subtract(1, 'days') // inclusive
+      ],
+      'Next 5 Years': [
+        moment(),
+        moment().add(5, 'years').subtract(1, 'days') // inclusive
+      ]
     },
     startDate: moment(momentStart, "MM/DD/YYYY hh:mm:ss"),
     endDate: moment(momentEnd, "MM/DD/YYYY hh:mm:ss"),
