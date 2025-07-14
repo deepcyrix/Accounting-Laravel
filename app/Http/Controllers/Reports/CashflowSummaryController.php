@@ -152,7 +152,10 @@ class CashflowSummaryController extends Controller
             ->whereHas('bankTransactions', function ($query) {
                 $query->where('recon_status', 'reconciled');
             })
-            ->whereIn('status', ['uploaded', 'approved'])
+            // ->whereIn('status', ['uploaded', 'approved'])
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->whereIn('name', ['uploaded', 'approved']);
+            })
             ->get();
         
         $preloadCheckVouchers = CheckVoucher::organizationWide()
@@ -166,7 +169,9 @@ class CashflowSummaryController extends Controller
             ->whereHas('bankTransactions', function ($query) {
                 $query->where('recon_status', 'reconciled');
             })
-            ->whereIn('status', ['uploaded', 'approved'])
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->whereIn('name', ['uploaded', 'approved']);
+            })
             ->get();
         
         $preloadTelexVouchers = TelexVoucher::organizationWide()
@@ -180,7 +185,9 @@ class CashflowSummaryController extends Controller
             ->whereHas('bankTransactions', function ($query) {
                 $query->where('recon_status', 'reconciled');
             })
-            ->whereIn('status', ['uploaded', 'approved'])
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->whereIn('name', ['uploaded', 'approved']);
+            })
             ->get();
 
         $preloadDisbursementVouchers = Voucher::organizationWide()
@@ -194,7 +201,9 @@ class CashflowSummaryController extends Controller
             ->whereHas('bankTransactions', function ($query) {
                 $query->where('recon_status', 'reconciled');
             })
-            ->whereIn('status', ['uploaded', 'approved'])
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->whereIn('name', ['uploaded', 'approved']);
+            })
             ->get();
 
         $preloadBudgetAllocations = BudgetAllocation::organizationWide()
