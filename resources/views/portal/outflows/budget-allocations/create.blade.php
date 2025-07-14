@@ -239,17 +239,27 @@
 </script>
 <script>
   function getMaxSpanDays(period) {
+      const start = moment().startOf('year'); // Ensure clean base date
+
       switch (period) {
           case 'Daily':
-          case 'Weekly':
-              return 730;
+          case 'Weekly': {
+              const end = moment(start).add(2, 'years').endOf('year');
+              return end.diff(start, 'days');
+          }
           case 'Monthly':
-          case 'Quarterly':
-              return 5 * 365; // 5 years
-          case 'Annually':
-              return 10 * 365 + 3; // 10 years (including leap years)
-          default:
-              return 730; // Default to 2 years
+          case 'Quarterly': {
+              const end = moment(start).add(5, 'years').endOf('year');
+              return end.diff(start, 'days');
+          }
+          case 'Annually': {
+              const end = moment(start).add(10, 'years').endOf('year');
+              return end.diff(start, 'days');
+          }
+          default: {
+              const end = moment(start).add(2, 'years').endOf('year');
+              return end.diff(start, 'days');
+          }
       }
   }
   momentStart = moment('{{ date("Y-m-d") }}').format('MM/DD/YYYY hh:mm:ss');
@@ -258,11 +268,20 @@
   $('#reportrangex').daterangepicker({
     ranges: {
           'Today': [moment(), moment()],
-          'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-          'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-          'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+          'Tomorrow': [moment().add(1, 'days'), moment().add(1, 'days')],
           'This Month': [moment().startOf('month'), moment().endOf('month')],
-          'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+          'Next Month': [
+            moment().add(1, 'month').startOf('month'),
+            moment().add(1, 'month').endOf('month')
+          ],
+          'Next 2 Years': [
+            moment(),
+            moment().add(2, 'years').subtract(1, 'days') // inclusive
+          ],
+          'Next 5 Years': [
+            moment(),
+            moment().add(5, 'years').subtract(1, 'days') // inclusive
+          ]
     },
     startDate: moment(momentStart, "MM/DD/YYYY hh:mm:ss"),
     endDate: moment(momentEnd, "MM/DD/YYYY hh:mm:ss"),

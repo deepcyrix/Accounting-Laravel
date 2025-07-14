@@ -103,19 +103,30 @@
 <script>
   $(document).ready(function () {
     function getMaxSpanDays(period) {
-        switch (period) {
-            case 'Daily':
-            case 'Weekly':
-                return 730;
-            case 'Monthly':
-            case 'Quarterly':
-                return 5 * 365; // 5 years
-            case 'Annually':
-                return 10 * 365 + 3; // 10 years (including leap years)
-            default:
-                return 730; // Default to 2 years
+      const start = moment().startOf('year'); // Ensure clean base date
+
+      switch (period) {
+        case 'Daily':
+        case 'Weekly': {
+            const end = moment(start).add(2, 'years').endOf('year');
+            return end.diff(start, 'days');
         }
-    }
+        case 'Monthly':
+        case 'Quarterly': {
+            const end = moment(start).add(5, 'years').endOf('year');
+            console.log(end, start, end.diff(start, 'days'));
+            return end.diff(start, 'days');
+        }
+        case 'Annually': {
+            const end = moment(start).add(10, 'years').endOf('year');
+            return end.diff(start, 'days');
+        }
+        default: {
+            const end = moment(start).add(2, 'years').endOf('year');
+            return end.diff(start, 'days');
+        }
+      }
+  }
 
     // Date Range initialization
     var periodRange = '{{ request()->period_range }}';
