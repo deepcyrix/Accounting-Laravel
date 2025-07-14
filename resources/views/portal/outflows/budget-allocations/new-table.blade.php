@@ -50,7 +50,7 @@
             </td>
             <!-- Project -->
             <td>
-              {{ $item->project->name }}
+              {{ $item->project?->name }}
             </td>
             <!-- Vendor -->
             <td>
