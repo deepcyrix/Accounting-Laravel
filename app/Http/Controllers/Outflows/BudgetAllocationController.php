@@ -212,7 +212,7 @@ class BudgetAllocationController extends Controller
 
         DB::beginTransaction();
         try {
-            // Check if approx_date is within range_date if provided
+            // Check if request_date is within range_date if provided
             $startDate = null;
             $endDate = null;
             $approxDate = Carbon::now()->format('Y-m-d');
@@ -229,8 +229,8 @@ class BudgetAllocationController extends Controller
                 }
             }
 
-            if (! empty($request->approx_date)) {
-                $approxDate = Carbon::parse($request->approx_date);
+            if (! empty($request->request_date)) {
+                $approxDate = Carbon::parse($request->request_date);
             }
 
             switch ($request->frequency) {
@@ -240,7 +240,7 @@ class BudgetAllocationController extends Controller
                         $approxDate,
                         $approxDate
                     );
-                    $this->storeAllocation($request, $request->approx_date, $parent_period);
+                    $this->storeAllocation($request, $request->request_date, $parent_period);
                     break;
                 case 'daily':
                     $parent_period = $this->storePeriod(
@@ -273,7 +273,7 @@ class BudgetAllocationController extends Controller
                     }
                     break;
                 case 'monthly':
-                    $currentDate = Carbon::parse($request->approx_date)->copy();
+                    $currentDate = Carbon::parse($request->request_date)->copy();
                     $parent_period = $this->storePeriod(
                         $request,
                         $startDate,
@@ -289,7 +289,7 @@ class BudgetAllocationController extends Controller
                     }
                     break;
                 case 'quarterly':
-                    $approxDate = Carbon::parse($request->approx_date);
+                    $approxDate = Carbon::parse($request->request_date);
                     $parent_period = $this->storePeriod(
                         $request,
                         $startDate,
@@ -308,7 +308,7 @@ class BudgetAllocationController extends Controller
                     );
                     $startYear = Carbon::parse($startDate)->year;
                     $endYear = Carbon::parse($endDate)->year;
-                    $approxDate = Carbon::parse($request->approx_date)->copy();
+                    $approxDate = Carbon::parse($request->request_date)->copy();
                     $currentDate = Carbon::parse($approxDate)->setYear($startYear);
 
                     while ($currentDate->year <= $endYear) {

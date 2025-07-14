@@ -1,4 +1,25 @@
 <div>
+  <div class="row">
+
+    <div class="col-md-6">
+      <input type="text" class="form-control" id="search-org-table" placeholder="Search organization..."
+      wire:model.live="search">
+    </div>
+
+    <div class="col-md-4">
+      <!-- Blank Space -->
+    </div>
+
+    {{-- <div class="col-md-2">
+      <a class="btn btn-primary"
+        href="#addOrganization"
+        data-bs-toggle="modal">
+        Add Organization
+      </a>
+    </div> --}}
+
+  </div>
+
   <div class="table-responsive">
     <table class="table card-table table-vcenter text-nowrap datatable">
       <thead>
@@ -10,12 +31,12 @@
         </tr>
       </thead>
       <tbody>
-        @forelse ($organizations as $index => $organization)
+        @forelse ($user_organizations as $index => $organization)
           <tr>
             <td>
               @if ($organization->icon_logo)
-                <img src="{{ getSftpStaticFile($organization->icon_logo) }}" 
-                    alt="{{ "{$organization->name}-Logo" }}" 
+                <img src="{{ getSftpStaticFile($organization->icon_logo) }}"
+                    alt="{{ "{$organization->name}-Logo" }}"
                     class="rounded-circle" width="50" height="50">
               @else
                 <span class="avatar avatar-sm mb-3 rounded">
@@ -32,14 +53,14 @@
               @endforelse
             </td>
             <td class="d-flex flex-column justify-content-between">
-              <a href="#editRole" 
+              <a href="#editRole"
                 class="btn btn-outline-primary btn-md mb-2 edit-roles"
-                data-organization="{{ encrypt($organization->id) }}" 
+                data-organization="{{ encrypt($organization->id) }}"
                 data-user="{{ encrypt($user->id) }}"
                 data-bs-toggle="modal">
                 <i class="ti ti-edit me-2"></i> Edit Roles
               </a>
-              <a href="#modal-remove-organization" 
+              <a href="#modal-remove-organization"
                 class="btn btn-outline-danger btn-md mt-auto remove-organization"
                 data-url="{{ route('core.organization-roles.removeOrganization', ['organization'=> encrypt($organization->id), 'user'=> encrypt($user->id)]) }}"
                 data-bs-toggle="modal">
@@ -55,7 +76,7 @@
       </tbody>
     </table>
     <div class="px-3">
-      {!! $organizations->links(data: ['scrollTo' => false]) !!}
+      {!! $user_organizations->links(data: ['scrollTo' => false]) !!}
     </div>
   </div>
 
@@ -136,6 +157,45 @@
       </div>
     </div>
   </div>
+
+  <div class="modal fade scroll-out" id="addOrganization" tabindex="-1" role="dialog" aria-labelledby="editUserLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable short modal-dialog-centered">
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <h5 class="modal-title" id="editUserLabel">Add User to an Organization</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <form action="{{ route('core.organization-roles.addOrganizationToUser', encrypt($user->id)) }}" method="POST" enctype="multipart/form-data">
+          @csrf
+          <div class="modal-body">
+            <div class="scroll-track-visible">
+              <div class="row">
+                <div class="col-12 mb-3">
+                  <label class="form-label required">Organization</label>
+                  <select class="organizationselect form-control" name="organizations[]" multiple required>
+                    <option value="" disabled>Select Organization</option>
+                    @foreach ($organizations as $organization)
+                      <option value="{{ encrypt($organization->code) }}">
+                        {{ $organization->name }}
+                      </option>
+                    @endforeach
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary" id="form-submit-btn">Save changes</button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
 @endpush
 
 @push('scripts')
@@ -146,6 +206,13 @@
     width: '100%',
     placeholder: "Select Roles..",
     dropdownParent: $('#editRole')
+  });
+
+  $(".organizationselect").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select Roles..",
+    dropdownParent: $('#addOrganization')
   });
 </script>
 

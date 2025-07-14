@@ -176,6 +176,17 @@ class OrgRoleManagementController extends Controller
         return redirect()->route('core.organization-roles.show', encrypt($user->id));
     }
 
+    public function addOrganizationToUser(Request $request, $user_cipher)
+    {
+        $this->authorize('view roles');
+
+        $user = User::where('id', decrypt($user_cipher))->firstOrFail();
+
+        $validated = $request->validate([
+            'organizations'
+        ]);
+    }
+
     public function add(Request $request)
     {
         $validated = $request->validate([

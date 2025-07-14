@@ -3,6 +3,7 @@
 namespace App\Livewire\Core\OrganizationRoles;
 
 use App\Helpers\CollectionHelper;
+use App\Models\Organization;
 use App\Models\Role;
 use App\Models\User;
 use Livewire\Component;
@@ -16,11 +17,12 @@ class OrganizationTab extends Component
 
     public $user_id;
 
+    public $search = '';
+
     public function mount($user_id)
     {
         $this->user_id = $user_id;
     }
-
     public function render()
     {
         $user = User::where('id',decrypt($this->user_id))
@@ -30,11 +32,18 @@ class OrganizationTab extends Component
             ])
             ->first();
 
-        $data = $user->organizations;
-        $organizations = CollectionHelper::paginate($data, 10);
+        $data = $user
+            ->organizations()
+            ->search($this->search)
+            ->get();
+        $user_organizations = CollectionHelper::paginate($data, 10);
+        $assignedOrgIds = $user->organizations()->pluck('organizations.id');
+        $organizations = Organization::where('status', 'active')
+            ->whereNotIn('id', $assignedOrgIds)
+            ->get();
 
         $roleOrganizations = [];
-        foreach ($organizations as $organization)
+        foreach ($user_organizations as $organization)
         {
             setPermissionsTeamId($organization->id);
             // $roles = Role::where('active_organization_id', $organization->id)->get();
@@ -47,8 +56,9 @@ class OrganizationTab extends Component
 
         return view('livewire.core.organization-roles.organization-tab',[
             'user' => $user,
-            'organizations' => $organizations,
+            'user_organizations' => $user_organizations,
             'roleOrganizations' => $roleOrganizations,
+            'organizations' => $organizations,
         ]);
     }
 }

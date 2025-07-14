@@ -9,10 +9,10 @@
 @endsection
 
 @section('header-actions')
-  {{-- <div class="col-auto ms-auto">
+  <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
-      <div class="dropdown">
+      {{-- <div class="dropdown">
         <button id="create-dropdown" class="btn btn-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
           <i class="ti ti-user-plus icon"></i>Invite User
         </button>
@@ -22,48 +22,13 @@
             <i class="ti ti-user-up me-2"></i>Add to Organization
           </a>
         </div>
-      </div>
+      </div> --}}
     </div>
-  </div> --}}
+  </div>
 @endsection
 
 @section('content')
 <div class="container-fluid">
-  <!-- Organization Based -->
-  {{-- <div class="row row-cards">
-    @foreach ($organizations as $organization)
-      <div class="col-md-6 col-lg-3">
-        <div class="card">
-          <div class="card-body p-4 text-center">
-            @if($organization->icon_logo)
-              <img class="avatar-xl mb-3 rounded" height="113" width="auto"
-              src="{{ getSftpStaticFile($organization->icon_logo) }}" 
-              alt="{{ "{$organization->name}-Logo" }}"/>
-            @else
-              <span class="avatar avatar-xl mb-3 rounded"
-              id="attachment-span-tag">{{ ucfirst($organization->name[0]) }}</span>
-            @endif
-            <h3 class="m-0 mb-1"> {{ $organization->name }} </h3>
-            <div class="text-secondary"> {{ $organization->industry?->name ?? '' }} </div>
-            <div class="mt-3">
-              <span class="badge bg-purple-lt">{{ $organization->users->count() }} Users</span>
-            </div>
-          </div>
-          <div class="d-flex">
-            <a href="{{ route('core.organization-roles.show', encrypt($organization->code)) }}" class="card-btn">
-              <i class="ti ti-edit me-2"></i>
-              Manage User Roles
-            </a>
-          </div>
-        </div>
-      </div>
-    @endforeach
-  </div>
-  <div class="d-flex mt-4">
-    <div class="ms-auto">
-      {!! $organizations->links() !!}
-    </div>
-  </div> --}}
 
   <!-- User Based --> 
   <div class="row row-cards">
@@ -110,12 +75,9 @@
   </div>
   <div class="d-flex mt-4">
     <div class="ms-auto">
-      {!! $organizations->links() !!}
+      {!! $users->links() !!}
     </div>
   </div>
-  {{-- <div id="tag_container">
-    @include('core.org-roles.table')
-  </div> --}}
 </div>
 @endsection
 
