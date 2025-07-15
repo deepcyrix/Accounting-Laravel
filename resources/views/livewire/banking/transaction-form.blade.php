@@ -141,6 +141,18 @@
               <div class="mb-3">
                 <label class="form-label">Source Document</label>
                 <input type="file" class="form-control" name="source_doc" accept="image/png, image/jpeg, .pdf">
+
+                <p class="text-muted text-center my-2">
+                  You can either <strong>upload a File</strong> or provide a <strong>Dropbox / Google Drive link</strong> to the document.
+                </p>
+
+                <input 
+                  type="text" 
+                  id="document_link" 
+                  name="document_link" 
+                  class="form-control" 
+                  placeholder="e.g https://drive.google.com/..." />
+                <span class="text-muted text-center">Make sure the document link is accessible.</span>
               </div>
               <div class="mb-3">
                 <label class="form-label" id="statement_date_label">Statement Date</label>
@@ -323,8 +335,9 @@
       // When the source document changes
       $('input[name="source_doc"]').on('change', function() {
           var sourceDoc = $(this).val();
+          var documentLink = $('input[name="document_link"]').val();
 
-          if (sourceDoc) {
+          if (sourceDoc || documentLink) {
               $('textarea[name="statement_description"]').attr('required', true);
               $('#statement_description_label').addClass('required');
 
@@ -337,6 +350,26 @@
               $('input[name="statement_date"]').removeAttr('required');
               $('#statement_date_label').removeClass('required');
           }
+      });
+
+      $('input[name="document_link"]').on('change', function() {
+        var sourceDoc = $('input[name="source_doc"]').val();
+        var documentLink = $(this).val();
+
+        if (sourceDoc || documentLink) {
+          $('textarea[name="statement_description"]').attr('required', true);
+          $('#statement_description_label').addClass('required');
+
+          $('input[name="statement_date"]').attr('required', true);
+          $('#statement_date_label').addClass('required');
+        } else {
+          $('textarea[name="statement_description"]').removeAttr('required');
+          $('#statement_description_label').removeClass('required');
+
+          $('input[name="statement_date"]').removeAttr('required');
+          $('#statement_date_label').removeClass('required');
+        }
+
       });
     });
   </script>

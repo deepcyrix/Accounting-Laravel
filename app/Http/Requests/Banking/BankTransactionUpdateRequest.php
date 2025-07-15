@@ -53,9 +53,21 @@ class BankTransactionUpdateRequest extends FormRequest
             'reference' => ['nullable', 'max:255', 'string'],
             'balance' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
             'bank_account_id' => ['required', 'exists:bank_accounts,id'],
-            'statement_date' => ['nullable', 'required_with:source_doc', 'date'],
-            'statement_description' => ['nullable', 'required_with:source_doc', 'string', 'max:255'],
-            'source_doc' => ['nullable', 'file', 'mimes:png,jpg,jpeg,gif,pdf,doc,docx'],
+            'statement_date' => ['nullable', 'date'],
+            'statement_description' => ['nullable', 'string', 'max:255'],
+            // 'source_doc' => ['nullable', 'file', 'mimes:png,jpg,jpeg,gif,pdf,doc,docx'],
+            'source_doc' => [
+                'nullable',
+                // 'required_without:document_link',
+                'file',
+                'max:10240', // 10 MB
+                'mimes:png,jpg,jpeg,gif,pdf,doc,docx',
+            ],
+            'document_link' => [
+                'nullable',
+                // 'required_without:source_doc',
+                'url',
+            ],
             'statement_reference' => ['nullable', 'string', 'max:255'],
             'statement_remarks' => ['nullable', 'string', 'max:255']
         ];
@@ -83,12 +95,34 @@ class BankTransactionUpdateRequest extends FormRequest
             'remarks.max' => 'Remarks has reach the maximum characters.',
             'bank_account_id.required' => 'Bank account is required.',
             'bank_account_id.exists' => 'Bank account does not exists.',
+            
             'source_doc.file' => 'Source Document invalid file uploaded',
             'source_doc.mimes' => 'Source Document has an invalid file format. Accepted formats are: png, jpg, jpeg, gif, pdf, doc, docx.',
+            'source_doc.required_without' => 'You must either upload a contract file or provide a document link.',
+            'source_doc.max' => 'The contract file may not be greater than 10MB.',
+
+            'document_link.required_without' => 'You must either provide a document link or upload a contract file.',
+            'document_link.url' => 'The document link must be a valid URL.',
+            
             'statement_date.required_with' => 'Statement Date is required when a source document is provided.',
             'statement_description.required_with' => 'Description is required when a source document is provided.',
             'statement_reference.max' => 'Reference must not exceed 255 characters.',
             'statement_remarks.max' => 'Remarks must not exceed 255 characters.',
         ];
+    }
+
+    public function withValidator($validator)
+    {
+        $validator->after(function ($validator) {
+            if ($this->filled('source_doc') || $this->filled('document_link')) {
+                if (! $this->filled('statement_date')) {
+                    $validator->errors()->add('statement_date', 'The statement date is required when a document or link is provided.');
+                }
+
+                if (! $this->filled('statement_description')) {
+                    $validator->errors()->add('statement_description', 'The description is required when a document or link is provided.');
+                }
+            }
+        });
     }
 }

@@ -19,6 +19,27 @@ class BankStatement extends Model
         'bank_transaction_id',
     ];
 
+    public function filepath()
+    {
+        return $this->attachments()?->whereType('ff')->first()?->attachment;
+    }
+    public function getDocumentLinkAttribute()
+    {
+        return $this->attachments()?->whereType('ff')->first()?->document_link;
+    }
+
+    public function getFfUuidAttribute()
+    {
+        return $this->attachments()->whereType('ff')->first()?->uuid;
+    }
+
+    public function attachmentFormFile()
+    {
+        return $this->morphOne(MediaFile::class, 'mediable')
+            ->whereType('ff')
+            ->latestOfMany();
+    }
+
     public function bankAccount()
     {
         return $this->belongsTo(BankAccount::class, 'bank_account_id');

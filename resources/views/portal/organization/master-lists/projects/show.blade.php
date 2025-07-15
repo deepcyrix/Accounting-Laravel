@@ -467,23 +467,46 @@
                         <span class="contract-stat-marker badge badge-pill bg-{{ $contract->is_active? 'primary':'secondary' }}">{{ $contract->is_active? 'Active': 'Inactive' }}</span>
                       </td>
                       <td>
-                        <a target="_blank" href="{{ route('portal.media-files.retrieve', $contract->ff_uuid) }}" class="card card-sm p-0">
-                          <div class="card-body p-2">
-                            <div class="row align-items-center">
-                              <div class="col-auto">
-                                <span class="avatar avatar-sm bg-muted-lt"><i class="ti ti-file-description icon"></i></span>
-                              </div>
-                              <div class="col ps-1">
-                                <span>{{ $contract->remarks ?? '' }}</span>
-                                <div class="text-muted fs-5">
-                                  {{ strtoupper(pathinfo($contract->filepath(), PATHINFO_EXTENSION)) }}
-                                  <i class="ti ti-point-filled mid-dot"></i>
-                                  {{ getFileSize($contract->filepath()) }}
+
+                        <!-- Uploaded File Card -->
+                        @if ($contract->filepath())
+                          <a target="_blank" href="{{ route('portal.media-files.retrieve', $contract->ff_uuid) }}" class="card card-sm p-0">
+                            <div class="card-body p-2">
+                              <div class="row align-items-center">
+                                <div class="col-auto">
+                                  <span class="avatar avatar-sm bg-muted-lt"><i class="ti ti-file-description icon"></i></span>
+                                </div>
+                                <div class="col ps-1">
+                                  <span>{{ $contract->remarks ?? '' }}</span>
+                                  <div class="text-muted fs-5">
+                                    {{ strtoupper(pathinfo($contract->filepath(), PATHINFO_EXTENSION)) }}
+                                    <i class="ti ti-point-filled mid-dot"></i>
+                                    {{ getFileSize($contract->filepath()) }}
+                                  </div>
                                 </div>
                               </div>
                             </div>
-                          </div>
-                        </a>
+                          </a>
+                        @endif
+
+                        <!-- Document Link Card -->
+                        @if ($contract->document_link)
+                          <a target="_blank" href="{{ $contract->document_link }}" class="card card-sm p-0">
+                            <div class="card-body p-2">
+                              <div class="row align-items-center">
+                                <div class="col-auto">
+                                  <span class="avatar avatar-sm bg-muted-lt"><i class="ti ti-link icon"></i></span>
+                                </div>
+                                <div class="col ps-1">
+                                  <span>Document Link</span>
+                                  <div class="text-muted fs-5 text-truncate" title="{{ $contract->document_link }}">
+                                    {{ parse_url($contract->document_link, PHP_URL_HOST) }}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </a>
+                        @endif
                       </td>
                       <td>{{ date('M d, Y', strtotime($contract->contract_date)) ?? '' }}</td>
                       <td>{{ ucfirst($contract->type) }}</td>
@@ -1093,11 +1116,12 @@
           <h5 class="modal-title" id="contract-modal-title">Add Contract File</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <form id="contract-file-form" method="POST" enctype="multipart/form-data">
+        <form id="contract-file-form" class="needs-validation" novalidate method="POST" enctype="multipart/form-data">
           @csrf
           @method('PATCH')
           <input type="hidden" name="project_cipher" value="{{ $cipher }}">
           <div class="modal-body">
+
             <div class="mb-3">
               <div class="d-flex py-1 align-items-center">
                 <div class="flex-fill">
@@ -1108,40 +1132,65 @@
                   <span>Please upload file less than 5MB. Supported File Format: PDF, DOC, DOCX</span>
                 </div>
               </div>
+
+              <p class="text-muted text-center my-2">
+                You can either <strong>upload a File</strong> or provide a <strong>Dropbox / Google Drive link</strong> to the document.
+              </p>
+
+              <div class="d-flex py-1 align-items-center">
+                <div class="flex-fill">
+                  <div class="form-label required">Document Link</div>
+                  <small class="d-none" id="current_contract">Current File: <b id="contract_file_exists"></b></small>
+                  <input 
+                    type="text" 
+                    id="document_link" 
+                    name="document_link" 
+                    class="form-control" 
+                    placeholder="e.g https://drive.google.com/..." />
+                  <span class="text-muted text-center">Make sure the document link is accessible.</span>
+                </div>
+              </div>
+
             </div>
+
             <div class="mb-3">
               <label class="form-label required">Contract Date</label>
               <div class="input-icon">
                 <span class="input-icon-addon">
                   <i class="ti ti-calendar icon"></i>
                 </span>
-                <input type="date" class="form-control" id="contract_date_field" name="contract_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ date('Y-m-d') }}"/>
+                <input type="date" class="form-control" id="contract_date_field" name="contract_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ date('Y-m-d') }}" required/>
               </div>
             </div>
+
             <div class="mb-3">
               <label class="form-label required">Document Type</label>
-              <select class="form-select" id="doc_type_field" name="doc_type">
+              <select class="form-select" id="doc_type_field" name="doc_type" required>
                 <option value="agreement">Agreement</option>
                 <option value="amendment">Amendment</option>
                 <option value="addendum">Addendum</option>
               </select>
             </div>
+
             <div class="mb-3">
               <label class="form-label required">Contract Status</label>
-              <select class="form-select" id="is_active_field" name="is_active">
+              <select class="form-select" id="is_active_field" name="is_active" required>
                 <option value="1">Active</option>
                 <option value="0">Inactive</option>
               </select>
             </div>
+
             <div class="mb-3">
               <label class="form-label">Remarks</label>
               <textarea type="text" id="remarks_field" class="form-control" name="remarks" rows="2" placeholder="Remarks"></textarea>
             </div>
           </div>
+
           <div class="modal-footer">
             <button type="button" class="btn flex-grow-1" data-bs-dismiss="modal">Cancel</button>
             <button type="submit" class="btn btn-primary flex-grow-1" id="submit_contract_file">Save</button>
           </div>
+
         </form>
       </div>
     </div>
@@ -1607,6 +1656,7 @@
         currentContract.removeClass('d-none');
       }
       modal.find('#contract_file_exists').text(data.path);
+      modal.find('#document_link').val(data.document_link);
       modal.find('#contract_file_field').val(data.cf.contract_file);
       modal.find('#contract_date_field').val(data.cf.contract_date);
       modal.find('#doc_type_field').val(data.cf.type).trigger('change');

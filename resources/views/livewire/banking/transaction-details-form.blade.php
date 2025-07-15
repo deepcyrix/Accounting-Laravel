@@ -336,26 +336,53 @@
         <div class="row d-flex align-items-center mb-3">
           @if ($statement?->attachments()->count() > 0)
             @if ($file_state == 'retain')
-              <div id="view-file-section" class="col-9 ms-3 p-0">
-                <a id="source-doc" href="{{ route('portal.media-files.retrieve', $statement?->attachments()->first()->uuid) }}" target="_blank" class="card-link card card-sm">
-                  <div class="card-body bg-primary-lt p-2">
-                    <div class="row align-items-center">
-                      <div class="col-auto">
-                        <span class="avatar avatar-sm bg-primary-lt"><i class="ti ti-paperclip icon"></i></span>
-                      </div>
-                      <div class="d-flex col ps-1">
-                        <div class="">
-                          <div class="fw-bold text-muted fs-4">Bank Statement</div>
-                          <div class="text-primary fs-5">
-                            {{-- some_sample_filename.pdf --}}
-                            {{ $statement?->attachments()->first()->name }}
+              <!-- Uploaded File -->
+              @if ($statement->filepath())
+                <div id="view-file-section" class="col-9 ms-3 p-0">
+                  <a id="source-doc" href="{{ route('portal.media-files.retrieve', $statement?->attachmentFormFile->uuid) }}" target="_blank" class="card-link card card-sm">
+                    <div class="card-body bg-primary-lt p-2">
+                      <div class="row align-items-center">
+                        <div class="col-auto">
+                          <span class="avatar avatar-sm bg-primary-lt"><i class="ti ti-paperclip icon"></i></span>
+                        </div>
+                        <div class="d-flex col ps-1">
+                          <div class="">
+                            <div class="fw-bold text-muted fs-4">Bank Statement File</div>
+                            <div class="text-primary fs-5">
+                              {{-- some_sample_filename.pdf --}}
+                              {{ $statement?->attachmentFormFile->name }}
+                            </div>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                </a>
-              </div>
+                  </a>
+                </div>
+              @endif
+
+              <!-- Document Link -->
+              @if ($statement->document_link)
+                <div id="view-file-section" class="col-9 ms-3 p-0">
+                  <a id="source-doc" href="{{ $statement->document_link }}" target="_blank" class="card-link card card-sm">
+                    <div class="card-body bg-primary-lt p-2">
+                      <div class="row align-items-center">
+                        <div class="col-auto">
+                          <span class="avatar avatar-sm bg-primary-lt"><i class="ti ti-link icon"></i></span>
+                        </div>
+                        <div class="d-flex col ps-1">
+                          <div class="">
+                            <div class="fw-bold text-muted fs-4">Bank Statement Link</div>
+                            <div class="text-primary fs-5">
+                              {{-- some_sample_filename.pdf --}}
+                              {{ $statement?->attachmentFormFile->name }}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </a>
+                </div>
+              @endif
             @endif
             @if ($state == 'edit')
               @if ($file_state == 'retain')
@@ -374,6 +401,20 @@
               @if ($file_state == 'replace')
                 <div id="file-upload-section" class="col-9 ms-2 pe-0">
                   <input type="file" class="form-control" name="source_doc" accept="image/png, image/jpeg, .pdf"/>
+
+                  <p class="text-muted text-center my-2">
+                    You can either <strong>upload a File</strong> or provide a <strong>Dropbox / Google Drive link</strong> to the document.
+                  </p>
+
+                  <input 
+                    type="text" 
+                    id="document_link" 
+                    name="document_link" 
+                    class="form-control" 
+                    placeholder="e.g https://drive.google.com/..." 
+                    value="{{ $statement->attachmentFormFile->document_link }}"
+                    />
+                  <span class="text-muted text-center">Make sure the document link is accessible.</span>
                 </div>
               @endif
             @endif
@@ -381,6 +422,19 @@
           @if ($statement?->attachments()->count() == 0 && $state == 'edit')
             <div id="file-upload-section" class="col-9 ms-2 pe-0">
               <input type="file" class="form-control" name="source_doc" accept="image/png, image/jpeg, .pdf"/>
+
+              <p class="text-muted text-center my-2">
+                You can either <strong>upload a File</strong> or provide a <strong>Dropbox / Google Drive link</strong> to the document.
+              </p>
+
+              <input 
+                type="text" 
+                id="document_link" 
+                name="document_link" 
+                class="form-control" 
+                placeholder="e.g https://drive.google.com/..." 
+                />
+              <span class="text-muted text-center">Make sure the document link is accessible.</span>
             </div>
           @endif
         </div>

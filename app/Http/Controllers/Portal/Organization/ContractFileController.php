@@ -32,23 +32,32 @@ class ContractFileController extends Controller
 
             $uuid = Str::uuid();
             $obfusedEntryCode = obfuscate($project->code);
+            $path = null;
+            $basicName = null;
             if (request()->hasFile('contract_file')) {
-                $cfff = $cf->attachments()->whereType('ff')->first();
                 $file = request()->file('contract_file');
-                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                
+                $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                $obfuscateFilename = obfuscate($originalFilename);
+                $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
+                
+                // Structure: Organization code / Model Parent Folder / Parent Code / Current Model Folder / Current Code / sf
                 $filename = obfuscate($organization->code)."/contract-files/$obfusedEntryCode/ff/".$basicName;
+                
                 $path = $filename;
                 storeSftpFile($path, $file);
 
-                $media = new MediaFile([
-                    'name' => $basicName,
-                    'uuid' => $uuid,
-                    'attachment' => $path,
-                    'type' => 'ff',
-                    'creator_id' => auser()->id,
-                ]);
-                $cf->attachments()->save($media);
             }
+            $media = new MediaFile([
+                'name' => $basicName ?? "$cf->code - Document",
+                'uuid' => $uuid,
+                'attachment' => $path,
+                'document_link' => $request->document_link,
+                'type' => 'ff',
+                'creator_id' => auser()->id,
+            ]);
+            $cf->attachments()->save($media);
             DB::commit();
 
             return redirect()
@@ -66,10 +75,12 @@ class ContractFileController extends Controller
     public function edit($id)
     {
         $cf = ContractFile::find($id);
+        $document_link = $cf->document_link;
         $path = basename($cf->filepath());
 
         return response()->json([
             'cf' => $cf,
+            'document_link' => $document_link,
             'path' => $path,
         ]);
     }
@@ -89,27 +100,38 @@ class ContractFileController extends Controller
 
             $uuid = Str::uuid();
             $obfusedEntryCode = obfuscate($project->code);
-            if (request()->hasFile('contract_file')) {
-                $cfff = $cf->attachments()->whereType('ff')->first();
-                if ($cfff && sftpFileExists($cfff->attachment)) {
-                    deleteSftpFile($cfff->attachment);
+            $originalFilename = null;
+            $path = null;
+            $basicName = null;
+
+            $media = MediaFile::where('uuid', $cf->ff_uuid)->first();
+            if ($media) {
+                if (request()->hasFile('contract_file')) {
+                    $cfff = $cf->attachments()->whereType('ff')->first();
+                    if ($cfff && sftpFileExists($cfff->attachment)) {
+                        deleteSftpFile($cfff->attachment);
+                    }
+
+                    $file = request()->file('contract_file');
+
+                    $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                    $obfuscateFilename = obfuscate($originalFilename);
+                    $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                    $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
+                    
+                    // Structure: Organization code / Model Parent Folder / Parent Code / Current Model Folder / Current Code / sf
+                    $filename = obfuscate($organization->code)."/contract-files/$obfusedEntryCode/ff/".$basicName;
+
+                    $path = $filename;
+                    storeSftpFile($path, $file);
                 }
-
-                $file = request()->file('contract_file');
-                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                $filename = obfuscate($organization->code)."/contract-files/$obfusedEntryCode/ff/".$basicName;
-                $path = $filename;
-                storeSftpFile($path, $file);
-
-                $media = new MediaFile([
-                    'name' => $filename,
-                    'uuid' => $uuid,
-                    'attachment' => $path,
-                    'type' => 'ff',
-                    'creator_id' => auser()->id,
-                ]);
-                $cf->attachments()->save($media);
             }
+
+            $media->name = $originalFilename ?? $media->name;
+            $media->document_link = $request->document_link;
+            $media->attachment = $path != null ? $path : $media->attachment;
+            $media->saveQuietly();
+
             DB::commit();
 
             return redirect()

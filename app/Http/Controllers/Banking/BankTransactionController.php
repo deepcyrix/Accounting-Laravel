@@ -259,7 +259,7 @@ class BankTransactionController extends Controller
         $bt->creator_id = auser()->id;
         $bt->save();
 
-        if (request()->hasFile('source_doc')) {
+        if (request()->hasFile('source_doc') || request()->get('document_link')) {
             $bs = new BankStatement();
             $bs->date = $request->statement_date;
             $bs->ref = $request->statement_reference;
@@ -269,21 +269,29 @@ class BankTransactionController extends Controller
             $bs->bank_transaction_id = $bt->id;
             $bs->save();
 
-            $file = $request->file('source_doc');
             $uuid = Str::uuid();
-            // $btsd = $bt->attachments()->whereType('ff')->first();
-            //         if ($btsd && sftpFileExists($btsd->attachment)) {
-            //             deleteSftpFile($btsd->attachment);
-            //         }
-            $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-            $fileName = obfuscate($organization->code). '/bank-sources/ff/'. $basicName;
-            $path = $fileName;
-            storeSftpFile($path, $file);
+            $originalFilename = null;
+            $path = null;
+            $basicName = null;
+
+            if (request()->hasFile('source_doc')) {
+                $file = $request->file('source_doc');
+
+                $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                $obfuscateFilename = obfuscate($originalFilename);
+                $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
+                
+                $fileName = obfuscate($organization->code). '/bank-sources/ff/'. $basicName;
+                $path = $fileName;
+                storeSftpFile($path, $file);
+            }
 
             $media = new MediaFile([
-                'name' => $basicName,
+                'name' => $basicName ?? "$bt->code - Document",
                 'uuid' => $uuid,
                 'attachment' => $path,
+                'document_link' => $request->document_link,
                 'type' => 'ff',
                 'creator_id' => auser()->id,
             ]);
@@ -324,59 +332,6 @@ class BankTransactionController extends Controller
         $bt->save();
 
         $bs = $bt->bankStatements->first();
-        if (request()->hasFile('source_doc') && $bs) {
-            $file = $request->file('source_doc');
-            $uuid = Str::uuid();
-            $btsd = $bs->attachments()->whereType('ff')->first();
-            if ($btsd && sftpFileExists($btsd->attachment)) {
-                deleteSftpFile($btsd->attachment);
-                $bs->attachments()->delete();
-            }
-            $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-            $fileName = obfuscate($organization->code). '/bank-sources/ff/'. $basicName;
-            $path = $fileName;
-            storeSftpFile($path, $file);
-
-            $media = new MediaFile([
-                'name' => $basicName,
-                'uuid' => $uuid,
-                'attachment' => $path,
-                'type' => 'ff',
-                'creator_id' => auser()->id,
-            ]);
-            $bs->attachments()->save($media);
-        }
-        else if (request()->hasFile('source_doc')){
-            $bs = new BankStatement();
-            $bs->date = $request->statement_date;
-            $bs->ref = $request->statement_reference;
-            $bs->description = $request->statement_description;
-            $bs->remarks = $request->statement_remarks;
-            $bs->bank_account_id = $bankAcct->id;
-            $bs->bank_transaction_id = $bt->id;
-            $bs->save();
-
-            $file = $request->file('source_doc');
-            $uuid = Str::uuid();
-            // $btsd = $bt->attachments()->whereType('ff')->first();
-            //         if ($btsd && sftpFileExists($btsd->attachment)) {
-            //             deleteSftpFile($btsd->attachment);
-            //         }
-            $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-            $fileName = obfuscate($organization->code). '/bank-sources/ff/'. $basicName;
-            $path = $fileName;
-            storeSftpFile($path, $file);
-
-            $media = new MediaFile([
-                'name' => $basicName,
-                'uuid' => $uuid,
-                'attachment' => $path,
-                'type' => 'ff',
-                'creator_id' => auser()->id,
-            ]);
-            $bs->attachments()->save($media);
-        }
-
         if ($bs) {
             $bs->date = $request->statement_date;
             $bs->ref = $request->statement_reference;
@@ -385,7 +340,66 @@ class BankTransactionController extends Controller
             $bs->bank_account_id = $bankAcct->id;
             $bs->bank_transaction_id = $bt->id;
             $bs->save();
+        } else {
+            if (request()->hasFile('source_doc') || $request->document_link) {
+                $bs = new BankStatement();
+                $bs->date = $request->statement_date;
+                $bs->ref = $request->statement_reference;
+                $bs->description = $request->statement_description;
+                $bs->remarks = $request->statement_remarks;
+                $bs->bank_account_id = $bankAcct->id;
+                $bs->bank_transaction_id = $bt->id;
+                $bs->save();
+            }
         }
+
+
+        if (request()->hasFile('source_doc') || $request->document_link) {
+            $uuid = Str::uuid();
+            $originalFilename = null;
+            $path = null;
+            $basicName = null;
+
+            // $btsd = $bs->attachments()->whereType('ff')->first();
+            
+            $media = MediaFile::where('uuid', $bs->ff_uuid)->first();
+            if (!$media) {
+                $media = new MediaFile();
+                $media->uuid = $uuid;
+                $media->type = 'ff';
+                $media->creator_id = auser()->id;
+            }
+
+            if (request()->hasFile('source_doc')) {
+                foreach ($bs->attachments()->whereType('ff')->get() as $btsd) {
+                    if ($btsd->attachment) {
+                        if ($btsd && sftpFileExists($btsd->attachment)) {
+                            deleteSftpFile($btsd->attachment);
+                        }
+                    }
+                }
+
+                $file = $request->file('source_doc');
+
+                $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                $obfuscateFilename = obfuscate($originalFilename);
+                $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
+
+                $fileName = obfuscate($organization->code). '/bank-sources/ff/'. $basicName;
+                $path = $fileName;
+                storeSftpFile($path, $file);
+            }
+            $media->name = $originalFilename ?? $media->name;
+            $media->document_link = $request->document_link;
+            $media->attachment = $path != null ? $path : $media->attachment;
+            $media->saveQuietly();
+
+            if ($bs->attachments()->count() == 0) {
+                $bs->attachments()->save($media);
+            }
+        }
+
 
         return redirect()
             // ->route(userside() . '.bank-transactions.index')

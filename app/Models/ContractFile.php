@@ -17,6 +17,11 @@ class ContractFile extends Model
         return $this->attachments()?->whereType('ff')->first()?->attachment;
     }
 
+    public function getDocumentLinkAttribute()
+    {
+        return $this->attachments()?->whereType('ff')->first()?->document_link;
+    }
+
     public function getFfUuidAttribute()
     {
         return $this->attachments()->whereType('ff')->first()?->uuid;
