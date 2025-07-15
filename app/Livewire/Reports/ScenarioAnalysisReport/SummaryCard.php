@@ -168,9 +168,9 @@ class SummaryCard extends Component
                 'transactions',
                 'currency'
             ])
-            ->whereHas('transactions', function($query) {
-            //     $query->where('recon_status', 'reconciled');
-            })
+            // ->whereHas('transactions', function($query) {
+            // //     $query->where('recon_status', 'reconciled');
+            // })
             ->get();
         $balanceSum = 0;
         foreach ($bankAccounts as $account) {

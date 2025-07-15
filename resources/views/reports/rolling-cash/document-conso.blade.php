@@ -71,7 +71,7 @@
             @forelse ($bankAccounts as $bankAccount)
               <tr>
                 <th class="text-primary fw-normal">
-                    {{ $bankAccount->bank_filter }}Sample
+                    {{ $bankAccount->bank_filter }}
                 </th>
                 @foreach($rangeBefore as $date)
                   <td class="text-end">
@@ -134,7 +134,7 @@
             <tr>
               <th class="text-primary">Cash Position/Running Balance</th>
               @foreach($rollingCashData as $data)
-                <td class="text-end">{{ decimy($data['previous_balance']) }}</td>
+                <td class="text-end">{{ moneyFormat($data['previous_balance']) }}</td>
               @endforeach
             </tr>
             <tr class="single-rule-bottom">
@@ -158,7 +158,7 @@
             <tr class="sub-total-print single-rule">
               <th class="text-primary">Subtotal Expected Available Cash</th>
               @foreach($rollingCashData as $data)
-                <td class="text-end">{{ decimy($data['expected_available_cash']) }}</td>
+                <td class="text-end">{{ moneyFormat($data['expected_available_cash']) }}</td>
               @endforeach
             </tr>
             <tr class="sublabel">
@@ -192,7 +192,7 @@
               @foreach($rollingCashData as $data)
                 <td class="text-end">
                   <span class="text-{{ $data['working_capital'] > 0 ? 'green' : 'pink' }}">
-                    {{ decimy($data['working_capital']) }}
+                    {{ moneyFormat($data['working_capital']) }}
                   </span>
                 </td>
               @endforeach

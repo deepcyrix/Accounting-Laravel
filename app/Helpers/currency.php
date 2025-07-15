@@ -143,6 +143,21 @@ function ucwordsWithHyphens($str)
     }, $str);
 }
 
+/**
+ * Converts negative value with parenthesis
+ * @param  float  $value
+ * @return string
+ */
+function moneyFormat($value): string
+{
+    $value = floatval($value);
+
+    // Format with commas and two decimals
+    $formatted = number_format(abs($value), 0, '.', ',');
+
+    return $value < 0 ? "({$formatted})" : $formatted;
+}
+
 /*
  * Converts the given balance to its equivalent in USD if the currency is not USD.
  *

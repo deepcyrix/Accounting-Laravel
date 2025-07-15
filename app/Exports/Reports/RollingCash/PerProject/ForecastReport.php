@@ -57,9 +57,9 @@ class ForecastReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
 
         $bankAccounts = BankAccount::where('organization_id', $this->organization_id)
             ->with('transactions')
-            ->whereHas('transactions', function($query) {
-                // $query->where('recon_status', 'reconciled');
-            })
+            // ->whereHas('transactions', function($query) {
+            //     // $query->where('recon_status', 'reconciled');
+            // })
             ->get();
 
         $balanceSum = 0;
