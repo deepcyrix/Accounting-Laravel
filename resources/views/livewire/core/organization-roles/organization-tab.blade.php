@@ -10,13 +10,13 @@
       <!-- Blank Space -->
     </div>
 
-    {{-- <div class="col-md-2">
+    <div class="col-md-2">
       <a class="btn btn-primary"
         href="#addOrganization"
         data-bs-toggle="modal">
         Add Organization
       </a>
-    </div> --}}
+    </div>
 
   </div>
 
@@ -177,7 +177,7 @@
                   <select class="organizationselect form-control" name="organizations[]" multiple required>
                     <option value="" disabled>Select Organization</option>
                     @foreach ($organizations as $organization)
-                      <option value="{{ encrypt($organization->code) }}">
+                      <option value="{{ encrypt($organization->id) }}">
                         {{ $organization->name }}
                       </option>
                     @endforeach

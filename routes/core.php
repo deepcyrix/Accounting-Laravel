@@ -111,7 +111,6 @@ Route::group([
             Route::post('remove/organization/{organization}/{user}', 'removeOrganization')->name('removeOrganization');
             Route::post('add/organization/{user_cipher}', 'addOrganizationToUser')->name('addOrganizationToUser');
         });
-    Route::post('/organization-roles/invite', [OrgRoleManagementController::class, 'add'])->name('organization-roles.add');
     Route::resource('/organization-roles', OrgRoleManagementController::class)->only(['index','show']);
 
     Route::controller(CategoryController::class)

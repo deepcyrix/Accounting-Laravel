@@ -183,51 +183,25 @@ class OrgRoleManagementController extends Controller
         $user = User::where('id', decrypt($user_cipher))->firstOrFail();
 
         $validated = $request->validate([
-            'organizations'
-        ]);
-    }
-
-    public function add(Request $request)
-    {
-        $validated = $request->validate([
-            'organization' => [
-                'required',
-                new DecryptAndCheckIfExists('mysql2.organizations', 'id', 'Organization not found.'),
-            ],
-            'user_id' => [
-                'required',
-                new DecryptAndCheckIfExists('mysql2.users', 'id', 'Organization not found.'),
-            ],
-            'roles' => 'required|array|min:1',
+            'organizations' => [
+                'required', 
+                'array', 
+                'min:1',
+                new DecryptAndCheckIfExists('mysql2.organizations', 'id', 'One of the selected Organization was not found.')
+            ]
         ]);
         $this->authorize('create', User::class);
-        $user = User::with('organizations')->findOrFail(decrypt($request->user_id));
-        $organization = Organization::find(decrypt($request->organization));
-        $roles = collect([]);
-        foreach ($request->roles as $role) {
-            $find = Role::select('id', 'name', 'active_organization_id')->findOrFail($role);
-            $roles->push($find);
+        $user = User::with('organizations')->findOrFail(decrypt($user_cipher));
+        
+        $organizations = collect([]);
+        foreach ($request->organizations as $organization) {
+            $decipher = decrypt($organization);
+            $organizations->push($decipher);
         }
 
-        $user->organizations()->attach($organization->id);
-        $user->save();
-        foreach ($roles as $roleName) {
-            $role = \App\Models\Role::where('name', $roleName->name)
-                ->whereActiveOrganizationId($organization->id)
-                ->firstOrFail();
-            if ($role) {
-                $user->assignRole($role);
-            }
-        }
-        $object = new stdClass();
-        $object->user = $user;
-        $object->organization = $organization;
-
-        SendAddUserJob::dispatch($user->email, $object, $roles)
-            ->onConnection('redis')->onQueue('emails');
+        $user->organizations()->attach($organizations);
 
         session()->flash('success', 'User has been added to the organization!');
-
-        return redirect()->route('core.organization-roles.index');
+        return redirect()->route('core.organization-roles.show', encrypt($user->id));
     }
 }

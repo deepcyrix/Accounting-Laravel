@@ -35,12 +35,6 @@ class DecryptAndCheckIfExists implements Rule
      */
     public function passes($attribute, $value)
     {
-        // Decrypt the value
-        try {
-            $decryptedValue = decrypt($value);
-        } catch (Exception $e) {
-            return false;
-        }
 
         if (strpos($this->table, '.') !== false) {
             [$connectionName, $tableName] = explode('.', $this->table);
@@ -48,6 +42,35 @@ class DecryptAndCheckIfExists implements Rule
             // Use the default connection if no connection name is provided
             $connectionName = config('database.default');
             $tableName = $this->table;
+        }
+
+        // If value is an array, decrypt each item and check all exist
+        if (is_array($value)) {
+            foreach ($value as $item) {
+                try {
+                    $decrypted = decrypt($item);
+                } catch (Exception $e) {
+                    return false;
+                }
+
+                $exists = DB::connection($connectionName)
+                    ->table($tableName)
+                    ->where($this->column, $decrypted)
+                    ->exists();
+
+                if (! $exists) {
+                    return false;
+                }
+            }
+
+            return true; // All decrypted values exist
+        }
+
+        // If single value
+        try {
+            $decryptedValue = decrypt($value);
+        } catch (Exception $e) {
+            return false;
         }
 
         // Check if the decrypted value exists in the specified table and column
