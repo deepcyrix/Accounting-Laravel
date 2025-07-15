@@ -53,9 +53,9 @@ class RollingCashController extends Controller
 
         $bankAccounts = BankAccount::organizationWide()
             ->with('transactions')
-            ->whereHas('transactions', function($query) {
-            //     $query->where('recon_status', 'reconciled');
-            })
+            // ->whereHas('transactions', function($query) {
+            // //     $query->where('recon_status', 'reconciled');
+            // })
             ->get();
         $balanceSum = 0;
         if(request()->perspective !== 'inflows_and_outflows_perspective'){
@@ -545,9 +545,9 @@ class RollingCashController extends Controller
 
         $bankAccounts = BankAccount::organizationWide()
             ->with('transactions')
-            ->whereHas('transactions', function($query) {
-                // $query->where('recon_status', 'reconciled');
-            })
+            // ->whereHas('transactions', function($query) {
+            //     // $query->where('recon_status', 'reconciled');
+            // })
             ->get();
 
         $balanceSum = 0;
