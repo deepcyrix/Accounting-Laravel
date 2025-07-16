@@ -118,6 +118,11 @@ class OtherInflowPeriod extends Model
         return $this->morphOne(StatusFlag::class, 'flaggable')->latestOfMany();
     }
 
+    public function currentStatus()
+    {
+        return $this->statusFlags()->latest('id')->first();
+    }
+
     public function signatories()
     {
         return $this->morphMany(Signatory::class, 'signatoryable');
