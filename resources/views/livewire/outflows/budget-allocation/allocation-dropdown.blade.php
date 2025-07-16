@@ -62,8 +62,14 @@
             <td>{{ ucfirst($item->frequency) }}</td>
             <!-- Applicable Period -->
             <td>
-              {{  date('M d, Y', strtotime($item->start_date)) }} -
-              {{  date('M d, Y', strtotime($item->end_date)) }}
+              @if ($item->start_date && $item->end_date)
+                {{ date('M d, Y', strtotime($item->start_date)) }} -
+                {{ date('M d, Y', strtotime($item->end_date)) }}
+              @elseif ($item->approx_date)
+                {{ date('M d, Y', strtotime($item->approx_date)) }} 
+              @else
+                <span class="text-muted">No date</span>
+              @endif
             </td>
             <!-- Total Amount -->
             <td class="text-center">{{ accting_format($item->total_amt) }}</td>
