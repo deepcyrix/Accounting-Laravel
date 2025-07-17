@@ -45,7 +45,7 @@ class BankAccountStoreRequest extends FormRequest
             'label' => 'nullable|min:3|max:20|string',
             'date' => 'nullable|date',
             'balance' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
-            'conversion_rate' => 'required_unless:currency_id,111|nullable|numeric|min:0.0001',
+            'conversion_rate' => 'required_unless:currency_id,111|nullable|numeric',
         ];
     }
 
@@ -69,7 +69,7 @@ class BankAccountStoreRequest extends FormRequest
             'balance.max' => 'Balance must not exceed hundred trillion digits.',
             'conversion_rate.required_unless' => 'Exchange rate is required for all currencies except PHP.',
             'conversion_rate.numeric' => 'Exchange rate must be a number.',
-            'conversion_rate.min' => 'Exchange rate must be greater than zero.',
+            // 'conversion_rate.min' => 'Exchange rate must be greater than zero.',
         ];
     }
 }
