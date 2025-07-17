@@ -60,12 +60,13 @@ class OtherInflowPeriod extends Model
     protected $searchableFields = [
         'code',
         'project.name',
-        'status',
+        'period',
+        'start_date',
+        'end_date',
+        'weekday',
+        'grand_total',
         'description',
-        'expected_date',
-        'frequency',
-        'total_expected_amt',
-        'received_date',
+        'notes',
     ];
 
     protected $table = 'other_inflow_periods';

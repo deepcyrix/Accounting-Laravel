@@ -62,12 +62,13 @@ class BudgetAllocationPeriod extends Model
     protected $searchableFields = [
         'code',
         'project.name',
-        'status',
-        'description',
-        'expected_date',
-        'frequency',
-        'total_expected_amt',
-        'received_date',
+        'requestor',
+        'purpose',
+        'start_date',
+        'end_date',
+        'grand_total',
+        'period',
+        'grand_total',
     ];
 
     protected $table = 'budget_allocation_periods';

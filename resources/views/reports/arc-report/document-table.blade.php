@@ -118,31 +118,36 @@
           <td colspan="1" class="subheader fs-5 text-end"><span class="pe-4">T o t a l </span></td>
           <!-- Unit Price Ex. of VAT -->
           <td class="ar-total">
-            <div class="ar-total-amt">{{ $totalExVat }}</div>
+            <div class="ar-total-amt">{{ moneyFormat($totalExVat) }}</div>
           </td>
           <!-- Unit Price VAT -->
-          <td class="ar-total"><div class="ar-total-amt">{{ $totalVat }}</div></td>
+          <td class="ar-total"><div class="ar-total-amt">{{ moneyFormat($totalVat) }}</div></td>
           <!-- Contract Price -->
           <td class="ar-total">
-            <div class="ar-total-amt">{{ $totalAmount }}</div>
+            <div class="ar-total-amt">{{ moneyFormat($totalAmount) }}</div>
+          </td>
+          <!-- Invoice Amount -->
+          <td class="ar-total">
+            <div class="ar-total-amt">
+              {{ moneyFormat($totalInvoiceAmount) }}
+            </div>
           </td>
           <!-- Amount Collected -->
           <td class="ar-total">
-            <div class="ar-total-amt">{{ $totalAmountCollected }}</div>
+            <div class="ar-total-amt">{{ moneyFormat($totalAmountCollected) }}</div>
           </td>
           <!-- AR Per Invoice -->
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ $totalArPerInvoice }}
+              {{ moneyFormat($totalArPerInvoice) }}
             </div>
           </td>
           <!-- Unbilled Invoice Per Contract -->
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ max(0,$totalUnbilledInvoice) }}
+              {{ moneyFormat(max(0,$totalUnbilledInvoice)) }}
             </div>
           </td>
-          <td></td>
           <td></td>
         </tr>
       </tfoot>
