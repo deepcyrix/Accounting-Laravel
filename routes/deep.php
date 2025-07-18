@@ -34,8 +34,4 @@ Route::group([
         });
     Route::resource('/invitations', InvitationController::class)->only(['index', 'destroy']);
 
-    // Categories Tagging
-    Route::view('category-tagging', 'deep.categories-tagging.category-tagging')->name('categ-tagging');
-    Route::view('index/tagging', 'deep.categories-tagging.tagging')->name('index.tagging');
-    Route::view('tags-playground', 'deep.categories-tagging.tag-playground')->name('tag.playground');
 });

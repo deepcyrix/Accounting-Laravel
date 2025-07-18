@@ -179,7 +179,7 @@
     $('.module-chk').on('click', function() {
       // Find all checkboxes within the same accordion item
       let accordionItem = $(this).closest('.accordion-item');
-      accordionItem.find('.form-check-input').not(this).propscriptked', this.checked);
+      accordionItem.find('.form-check-input').not(this).prop('checked', this.checked);
     });
   });
 </script>

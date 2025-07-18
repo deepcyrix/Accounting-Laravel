@@ -22,14 +22,6 @@
     },
     {
       "type": "",
-      "url": "core/categories",
-      "name": "Categories",
-      "slug": "core.categories.index",
-      "icon": "tag",
-      "permission": "list categories"
-    },
-    {
-      "type": "",
       "url": "core/payment-terms",
       "name": "Payment Terms",
       "slug": "core.payment-terms.index",

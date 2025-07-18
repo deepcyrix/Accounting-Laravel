@@ -4,9 +4,8 @@ namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
-use App\Http\Requests\CategoryStoreRequest;
-use App\Http\Requests\CategoryUpdateRequest;
-use App\Models\Category;
+use App\Http\Requests\Core\CategoryFormRequest;
+use App\Models\Core\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -15,147 +14,71 @@ class CategoryController extends Controller
     public function index(Request $request)
     {
         $this->authorize('view-any', Category::class);
-
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Categories'],
         ];
-
         $search = $request->get('search', '');
-        $allCategories = Category::all();
-        $categories = Category::search($search)
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
-        if ($request->ajax()) {
-            return view('core.categories.table', compact('categories'));
-        }
 
-        return view('core.categories.index', compact('breadcrumbs', 'categories', 'allCategories', 'search'));
+        return view(
+            'core.categories.index',
+            compact('breadcrumbs','search')
+        );
     }
 
-    public function store(CategoryStoreRequest $request)
+    public function store(CategoryFormRequest $request)
     {
         $this->authorize('create', Category::class);
 
-        $category = new Category();
-        $category->name = $request->name;
-        $category->slug = Str::kebab($request->name);
+        $entry = new Category();
+        $entry->organization_id = auser()->active_organization_id;
+        $entry->name = $request->name;
+        $entry->description = $request->description;
+        $entry->color = $request->color;
         if ($request->parent_id) {
-            $parent = Category::find($request->parent_id);
-            $category->appendToNode($parent)->save();
+            $entry->parent_id = $request->parent_id;
         }
-        $category->save();
+        $entry->save();
 
         return redirect()
             ->route('core.categories.index')
-            ->withSuccess('Category added successfully!');
+            ->withSuccess("Successfully created category");
     }
 
-    public function edit($id)
+    public function update(CategoryFormRequest $request, $id)
     {
-        $category = Category::find($id);
+        $entry = Category::findOrFail(decrypt($id));
+        $this->authorize('update', $entry, Category::class);
 
-        return response()->json($category);
-    }
-
-    public function update(CategoryUpdateRequest $request, $id)
-    {
-        $category = Category::find($id);
-        $this->authorize('update', $category);
-
-        $validated = $request->validated();
-        $category->name = $request->name;
-        $category->slug = Str::kebab($request->name);
+        $entry->name = $request->name;
+        $entry->description = $request->description;
+        $entry->color = $request->color;
         if ($request->parent_id) {
-            $parent = Category::find($request->parent_id);
-            $category->appendToNode($parent)->save();
+            $entry->parent_id = $request->parent_id;
         }
-        $category->save();
+        else {
+            $entry->parent_id = null;
+        }
+        $entry->save();
 
         return redirect()
             ->route('core.categories.index')
-            ->withSuccess('Category updated successfully!');
+            ->withSuccess("Successfully updated category");
     }
-
-    public function ajaxStore(CategoryStoreRequest $request)
-    {
-        $this->authorize('create', Category::class);
-
-        $category = new Category();
-        $category->name = $request->name;
-        $category->slug = Str::kebab($request->name);
-        if ($request->parent_id) {
-            $parent = Category::find($request->parent_id);
-            $category->appendToNode($parent)->save();
-        }
-        $category->save();
-
-        return response()->json(['data' => $category]);
-    }
-
-    public function ajaxUpdate(CategoryUpdateRequest $request, $id)
-    {
-        $category = Category::find($id);
-        $this->authorize('update', $category);
-
-        $validated = $request->validated();
-        $category->name = $request->name;
-        $category->slug = Str::kebab($request->name);
-        if ($request->parent_id) {
-            $parent = Category::find($request->parent_id);
-            $category->appendToNode($parent)->save();
-        }
-        $category->save();
-
-        return response()->json('Success');
-    }
-
-    public function ajaxDestroy(Request $request, $id)
-    {
-        $category = Category::find($id);
-        $this->authorize('delete', $category);
-
-        $category->delete();
-
-        return response()->json('Success');
-    }
-
-    public function fetch()
-    {
-        $categories = Category::all();
-
-        $treeData = [];
-        // Format of the JsTree
-        foreach ($categories as $category) {
-            $treeData[] = [
-                'id' => $category->id,
-                'text' => $category->name,
-                'parent' => $category->parent_id ?: '#',
-            ];
-        }
-
-        return response()->json($treeData);
-    }
-
     public function destroy(Request $request, $id)
     {
-        $category = Category::findOrFail($id);
-        $this->authorize('delete', $category);
-
+        $category = Category::findOrFail(decrypt($id));
+        $this->authorize('delete', $category, Category::class);
+        
         $category->delete();
 
         return redirect()
             ->route('core.categories.index')
-            ->withSuccess('Category deleted successfully!');
+            ->withSuccess("Successfully updated category");
     }
 
     public function batchDelete(BulkActionsRequest $request)
     {
-        $bulkids = explode(',', $request->bulkids);
-        Category::whereIn('id', $bulkids)->delete();
 
-        return redirect()->route('core.categories.index')
-            ->with('success', 'Selected entries have been deleted!');
     }
 }

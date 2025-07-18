@@ -129,12 +129,6 @@ Route::group([
         });
     Route::resource('media-files', MediaController::class)->only(['destroy']);
 
-    // Categories Tagging
-    Route::view('category-tagging', 'deep.categories-tagging.category-tagging')->name('categ-tagging');
-    Route::view('index/tagging', 'deep.categories-tagging.tagging')->name('index.tagging');
-    Route::view('tags-playground', 'deep.categories-tagging.tag-playground')->name('tag.playground');
-    Route::view('prf-print', 'portal.outflows.payment-requests.print')->name('prf.print');
-
     Route::resource('approvers', ApproverController::class)
         ->middleware('guide:masterlists/approvers')
         ->only(['index', 'store', 'edit', 'update', 'destroy']);

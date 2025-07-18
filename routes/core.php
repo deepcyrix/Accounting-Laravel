@@ -113,19 +113,6 @@ Route::group([
         });
     Route::resource('/organization-roles', OrgRoleManagementController::class)->only(['index','show']);
 
-    Route::controller(CategoryController::class)
-        ->prefix('categories')
-        ->name('categories.')
-        ->group(function () {
-            Route::post('ajax/update/{id}', 'ajaxUpdate')->name('ajaxUpdate');
-            Route::delete('ajax/destroy/{id}', 'ajaxDestroy')->name('ajaxDestroy');
-            Route::post('ajax', 'ajaxStore')->name('ajaxStore');
-            Route::get('fetch/data', 'fetch')->name('fetch');
-        });
-
-    Route::post('/categories/batch-delete', [CategoryController::class, 'batchDelete'])->name('categories.batchDelete');
-    Route::resource('/categories', CategoryController::class)->except(['create', 'show', 'edit']);
-
     Route::post('/projects/batch-delete', [ProjectController::class, 'batchDelete'])->name('projects.batchDelete');
     Route::resource('/projects', ProjectController::class)->except(['create', 'show']);
 
@@ -148,8 +135,18 @@ Route::group(['prefix' => 'core', 'middleware' => ['auth', 'verified'], 'as' => 
             Route::post('multiple/email/store/{folder}/{model}/{id}', 'multipleEmailStore')->name('multipleEmailStore');
         });
 
-    // Route::post('projects/ajaxStore', [ProjectController::class, 'ajaxStore'])->name('projects.ajaxStore');
-    // Route::post('projects/ajaxUpdate', [ProjectController::class, 'ajaxUpdate'])->name('projects.ajaxUpdate');
+    Route::controller(CategoryController::class)
+        ->prefix('/categories')
+        ->name('categories.')
+        ->group(function () {
+            
+        });
+    Route::resource('/categories', CategoryController::class)->only([
+        'index', 
+        'store',
+        'update',
+        'destroy'
+    ]);
 
     Route::post('/conversion-rates/batch-delete', [ConversionRateController::class, 'batchDelete'])->name('conversion-rates.batchDelete');
     Route::resource('/conversion-rates', ConversionRateController::class)->except(['create', 'show']);
