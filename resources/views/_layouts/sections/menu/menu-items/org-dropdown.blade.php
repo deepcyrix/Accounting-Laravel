@@ -31,10 +31,10 @@
     <div class="dropdown-divider mt-0"></div>
     <label class="subheader px-3 py-2">Switch Organization</label>
     @if(auser()->active_organization_id)
-      @foreach(auser()->organizations as $userOrg)
+      @foreach(auser()->organizations->sortBy('name')->take(5) as $userOrg)
         @if($userOrg->id != auser()->active_organization_id)
           <span data-bs-toggle="tooltip" data-bs-placement="left" title="" data-bs-original-title="Set As Active">
-            <a href="{{ route('portal.company.activate', encrypt($userOrg->code)) }}" class="dropdown-item">
+            <a href="{{ route('portal.organization.activate', encrypt($userOrg->code)) }}" class="dropdown-item">
               <i class="ti ti-building-skyscraper me-1"></i>
               <strong>{{ $userOrg->name }}</strong>
             </a>
@@ -43,4 +43,9 @@
       @endforeach
     @endif
   @endif
+  <div class="card-footer d-flex justify-content-center">
+    <a href="{{ route('portal.organization.manage-organizations') }}">
+      View All Organizations
+    </a>
+  </div>
 </div>

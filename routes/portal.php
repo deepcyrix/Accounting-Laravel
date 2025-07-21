@@ -36,8 +36,23 @@ Route::group([
     Route::post('/upload-icon', [ProfileController::class, 'uploadIcon'])->name('uploadIcon');
 
     Route::group(['prefix' => 'organization', 'as' => 'organization.'], function () {
-        Route::get('/', [OrganizationController::class, 'index'])->middleware('guide:manage-org/billing-invoice')->name('index');
-        Route::put('{organization}', [OrganizationController::class, 'update'])->name('update');
+        
+        Route::controller(OrganizationController::class)
+            // ->prefix('invitations')
+            // ->name('invitations.')
+            ->group(function () {
+                Route::get('/', 'index')
+                    ->middleware('guide:manage-org/billing-invoice')
+                    ->name('index');
+                Route::put('{organization}', 'update')->name('update');
+
+                Route::get('/company/{cipher}/activate', 'activate')->name('activate');
+                Route::get('/manage-organizations', 'manageOrganizations')->name('manage-organizations');
+                Route::get('/details/{cipher}', 'show')
+                    ->middleware('comingsoon')
+                    ->name('show');
+            });
+        
         Route::controller(OrganizationLogController::class)
             ->prefix('logs')
             ->group(function(){
@@ -104,7 +119,6 @@ Route::group([
             ->name('users');
     });
 
-    Route::get('/company/{cipher}/activate', [OrganizationController::class, 'activate'])->name('company.activate');
 
     //Multiple Upload
     Route::controller(MediaController::class)

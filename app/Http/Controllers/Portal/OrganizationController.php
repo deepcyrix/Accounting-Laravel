@@ -92,6 +92,26 @@ class OrganizationController extends Controller
             ->withSuccess('Permissions successfully refreshed!');
     }
 
+    public function manageOrganizations()
+    {
+        $user = auser();
+        $organizations = auser()->organizations()
+            ->where('organizations.id', '!=', $user->active_organization_id)
+            ->orderBy('name')
+            ->get();
+
+
+        return view('portal.organization.manage-organizations', compact(
+            'user',
+            'organizations'
+        ));
+    }
+
+    public function show($cipher)
+    {
+
+    }
+
     public function activate($cipher)
     {
         $organization = Organization::whereCode(decrypt($cipher))->first();
