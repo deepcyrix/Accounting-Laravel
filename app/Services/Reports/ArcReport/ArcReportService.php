@@ -76,7 +76,7 @@ class ArcReportService
 
     public function getArPerInvoice($project)
     {
-        $total = $project->invocies->sum('total');
+        $total = $project->invoices->sum('total');
         $paid_to_date = $project->invoices->sum('ptd');
         $totalCwt = $project->invoices->filter(function ($invoice) {
             return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
