@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Models\Core\Category;
 use App\Models\Customer;
 use App\Models\MediaFile;
 use App\Models\Money;
@@ -107,6 +108,13 @@ class SalesOrder extends Model
     public function invoice()
     {
         return $this->hasOne(Invoice::class)->latest();
+    }
+
+    public function categories()
+    {
+        return $this->morphToMany(Category::class, 'categorizable')
+                    // ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
+                    ->withTimestamps();
     }
 
     public function statusFlags(): MorphMany

@@ -5,6 +5,7 @@ namespace App\Models\Outflows;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Approvable;
 use App\Models\Banking\BankTransaction;
+use App\Models\Core\Category;
 use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
@@ -160,6 +161,13 @@ class Voucher extends Model implements ReconTransactionDetails
     public function paymentRequests()
     {
         return $this->belongsToMany(PaymentRequest::class)->withPivot('amount');
+    }
+
+    public function categories()
+    {
+        return $this->morphToMany(Category::class, 'categorizable')
+                    // ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
+                    ->withTimestamps();
     }
 
     public function attachments()

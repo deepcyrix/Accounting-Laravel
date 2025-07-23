@@ -84,6 +84,9 @@
           'hasDate' => true
         ])
 
+        <!-- Attach Category -->
+        @livewire('core.category.attach-card', ['module' => $ot])
+
         @can('print other-inflows')
           @include('_particles.print-doc', ['routePrefix' => 'other-inflows', 'cipher' => $cipher])
         @endcan

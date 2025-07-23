@@ -72,6 +72,9 @@
         'model' => $receipt
       ])
 
+      <!-- Attach Category -->
+      @livewire('core.category.attach-card', ['module' => $receipt])
+
       @can('print acknowledgment-receipts')
         @include('_particles.print-doc', ['routePrefix' => 'acknowledgement-receipts', 'cipher' => $cipher])
       @endcan

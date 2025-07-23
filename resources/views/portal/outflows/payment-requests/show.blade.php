@@ -405,6 +405,9 @@
           'model' => $pr
         ])
 
+        <!-- Attach Category -->
+        @livewire('core.category.attach-card', ['module' => $pr])
+
         @can('print payment-requests')
           @include('_particles.print-doc', ['tgi' => $hasImage ?? false, 'routePrefix' => 'payment-requests', 'cipher' => $cipher])
         @endcan

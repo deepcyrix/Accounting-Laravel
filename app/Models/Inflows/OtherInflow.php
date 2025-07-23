@@ -9,6 +9,7 @@ use App\Models\Money;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Banking\BankTransaction;
+use App\Models\Core\Category;
 use App\Models\Reports\ScenarioReport;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
@@ -169,6 +170,13 @@ class OtherInflow extends Model implements ReconTransactionDetails
     /**
      * Morph relationships
      */
+
+    public function categories()
+    {
+        return $this->morphToMany(Category::class, 'categorizable')
+                    // ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
+                    ->withTimestamps();
+    }
     public function statusFlags(): MorphMany
     {
         return $this->morphMany(StatusFlag::class, 'flaggable');

@@ -135,6 +135,9 @@
           'module' => $invoice
         ])
 
+        <!-- Attach Category -->
+        @livewire('core.category.attach-card', ['module' => $invoice])
+
         @can('print sales-invoices')
               @include('_particles.print-doc', ['routePrefix' => 'sales-invoices', 'cipher' => $cipher])
         @endcan

@@ -5,6 +5,7 @@ namespace App\Models\Outflows;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Approvable;
 use App\Models\Banking\BankTransaction;
+use App\Models\Core\Category;
 use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
@@ -116,6 +117,13 @@ class TelexVoucher extends Model implements ReconTransactionDetails
     public function organization()
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function categories()
+    {
+        return $this->morphToMany(Category::class, 'categorizable')
+                    // ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
+                    ->withTimestamps();
     }
 
     public function signatories()

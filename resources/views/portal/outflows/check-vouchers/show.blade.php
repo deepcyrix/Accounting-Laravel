@@ -128,6 +128,9 @@
           'model' => $voucher
         ])
 
+        <!-- Attach Category -->
+        @livewire('core.category.attach-card', ['module' => $voucher])
+
         @can('print check-vouchers')
           @include('_particles.print-doc', ['routePrefix' => 'check-vouchers', 'cipher' => $cipher])
         @endcan

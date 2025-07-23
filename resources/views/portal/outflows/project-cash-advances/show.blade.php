@@ -164,6 +164,9 @@
               'model' => $advanceEntry
             ])
 
+        <!-- Attach Category -->
+        @livewire('core.category.attach-card', ['module' => $advanceEntry])
+
         @can('print project-cash-advances')
           @include('_particles.print-doc', ['tgi' => $hasImage ?? false, 'routePrefix' => 'project-cash-advances', 'cipher' => $cipher])
         @endcan

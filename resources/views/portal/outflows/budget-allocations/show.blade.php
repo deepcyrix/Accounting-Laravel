@@ -155,6 +155,9 @@
           'model' => $allocation
         ])
 
+        <!-- Attach Category -->
+        @livewire('core.category.attach-card', ['module' => $allocation])
+
         @can('print budget-allocations')
           @include('_particles.print-doc', ['routePrefix' => 'budget-allocations', 'cipher' => $cipher])
         @endcan

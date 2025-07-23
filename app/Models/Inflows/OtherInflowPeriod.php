@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Models\Core\Category;
 use App\Models\Customer;
 use App\Models\Organization;
 use App\Models\Project;
@@ -109,6 +110,13 @@ class OtherInflowPeriod extends Model
     /**
      * Morph relationships
      */
+
+    public function categories()
+    {
+        return $this->morphToMany(Category::class, 'categorizable')
+                    // ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
+                    ->withTimestamps();
+    }
     public function statusFlags(): MorphMany
     {
         return $this->morphMany(StatusFlag::class, 'flaggable');

@@ -6,6 +6,7 @@ use App\Contracts\ReconTransactionDetails;
 use App\Models\Approvable;
 use App\Models\Bank;
 use App\Models\Banking\BankTransaction;
+use App\Models\Core\Category;
 use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
@@ -149,6 +150,13 @@ class CheckVoucher extends Model implements ReconTransactionDetails
     public function signatories()
     {
         return $this->morphMany(Signatory::class, 'signatoryable');
+    }
+
+    public function categories()
+    {
+        return $this->morphToMany(Category::class, 'categorizable')
+                    // ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
+                    ->withTimestamps();
     }
 
     public function bankTransactions()

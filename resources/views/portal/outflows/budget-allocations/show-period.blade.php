@@ -94,6 +94,9 @@
           'model' => $period
         ]) --}}
 
+        <!-- Attach Category -->
+        @livewire('core.category.attach-card', ['module' => $period])
+
         @can('print budget-allocations')
           @include('_particles.print-doc', ['routePrefix' => 'budget-allocations', 'cipher' => $cipher])
         @endcan

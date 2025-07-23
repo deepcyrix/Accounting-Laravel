@@ -118,6 +118,9 @@
             'model' => $order
           ])
 
+          <!-- Attach Category -->
+          @livewire('core.category.attach-card', ['module' => $order])
+
           @can('print job-orders')
             @include('_particles.print-doc', ['routePrefix' => 'job-orders', 'cipher' => $cipher])
           @endcan
