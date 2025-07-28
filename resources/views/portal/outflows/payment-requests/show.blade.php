@@ -162,7 +162,11 @@
         @endif
         @if($currentStatus->name == 'Approved' && $pr->hasApprovedVoucherFile())
           @if (!empty($pr->relatedVoucher()))
-            @if (($pr->type == 'ca' && !empty($pr->cashAdvance)) || ($pr->type == 'pca' && !empty($pr->projectCashAdvance)))
+            @if (
+              ($pr->type == 'ca' && !empty($pr->cashAdvance)) || 
+              ($pr->type == 'pca' && !empty($pr->projectCashAdvance)) ||
+              !in_array($pr->type, ['ca', 'pca'])
+            )
               @include('_partials.forms.approve-entry', [
                 'url' => route('portal.payment-requests.close', $cipher)
               ])
