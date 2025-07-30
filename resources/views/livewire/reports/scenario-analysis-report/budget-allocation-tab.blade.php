@@ -67,7 +67,8 @@
                     'item_id' => $period->id,
                     'scenario_id' => $scenario_id,
                     'date' => $date,
-                    'period' => $frequency
+                    'period' => $frequency,
+                    'categories' => $categories
                   ],key('allocation-item-'.$period->id))
               </td>
             </tr>

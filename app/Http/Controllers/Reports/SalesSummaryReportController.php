@@ -6,6 +6,7 @@ use App\Exports\Reports\SalesSummary\Index;
 use App\Helpers\CollectionHelper;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
+use App\Models\Core\Category;
 use App\Models\Inflows\Invoice;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
@@ -50,6 +51,14 @@ class SalesSummaryReportController extends Controller
         $direction = $request->get('direction', 'asc');
         $category = $request->get('select_invoices', '');
         $request->merge(['category'=> $category]);
+        $encryptedIds = $request->get('categories', []);
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
 
         $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
         $timeStampEnd = Carbon::createFromFormat('Y-m-d', $endDate)->endOfDay();
@@ -59,6 +68,11 @@ class SalesSummaryReportController extends Controller
             ->whereBetween('inv_date', [$timeStampStart, $timeStampEnd])
             ->when($category, function ($query, $category) {
                 return $query->where('category', $category);
+            })
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
             })
             ->withSum(['debitNotes as total_decrease' => function($query) use($timeStampEnd){
                 $query->where('amount_type', 'decrease');
@@ -136,9 +150,10 @@ class SalesSummaryReportController extends Controller
         $startDate = $request->start_date;
         $endDate = $request->end_date;
         $search = request()->get('search');
+        $categories = request()->get('categories');
 
 
-        $exportClass = new Index($organization->id, $category, $startDate, $endDate, $search);
+        $exportClass = new Index($organization->id, $category, $startDate, $endDate, $search, $categories);
         $returnRoute = 'portal.sales-summaries.index';
 
         ProcessExport::dispatch(

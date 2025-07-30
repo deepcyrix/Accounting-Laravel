@@ -4,6 +4,7 @@ namespace App\Exports\Reports\RollingCash\AllProjects;
 
 use App\Models\Project;
 use App\Models\Banking\BankAccount;
+use App\Models\Core\Category;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
@@ -25,13 +26,16 @@ class ProjectsReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
 
     public $dateRanges;
 
+    public $categories;
 
-    public function __construct($organization_id, $startDate, $endDate, $dateRanges)
+
+    public function __construct($organization_id, $startDate, $endDate, $dateRanges, $categories)
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->dateRanges = $dateRanges;
+        $this->categories = $categories;
     }
 
     public function title(): string
@@ -42,9 +46,20 @@ class ProjectsReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
 
     public function view(): View
     {
-        $startDate = $this->startDate;
-        $endDate = $this->endDate;
+        // $startDate = $this->startDate;
+        // $endDate = $this->endDate;
+        $startDate = date('Y-m-d', strtotime($this->startDate ?? '-12 months'));
+        $endDate = date('Y-m-d', strtotime($this->endDate ?? 'now'));
         $dateRanges = $this->dateRanges;
+
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
 
         $projects = Project::where('organization_id', $this->organization_id)
             ->with([
@@ -58,31 +73,44 @@ class ProjectsReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
                 'paymentRequests.bankTransactions',
             ])
             //ACTUAL SUM
-            ->withSum(['invoices as total_invoice_actuals' => function ($query) {
+            ->withSum(['invoices as total_invoice_actuals' => function ($query) use($startDate, $endDate, $allCategoryIds) {
                 $query->join('transactables', function ($join) {
                     $join->on('invoices.id', '=', 'transactables.transactable_id')
                         ->where('transactables.transactable_type', '=', Invoice::class);
                 });
-                $query->whereHas('bankTransactions', function ($query) {
+                $query->whereHas('bankTransactions', function ($query) use($startDate, $endDate) {
                     $query->where('recon_status', 'reconciled');
+                    $query->whereBetween('date', [$startDate, $endDate]);
+                });
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
                 });
             }], 'transactables.allocated_amount')
-            ->withSum(['otherInflows as total_other_inflow_actuals' => function ($query) {
+            ->withSum(['otherInflows as total_other_inflow_actuals' => function ($query) use($startDate, $endDate, $allCategoryIds) {
                 $query->join('transactables', function ($join) {
                     $join->on('other_inflows.id', '=', 'transactables.transactable_id')
                         ->where('transactables.transactable_type', '=', OtherInflow::class);
                 });
-                $query->whereHas('bankTransactions', function ($query) {
+                $query->whereHas('bankTransactions', function ($query) use($startDate, $endDate) {
                     $query->where('recon_status', 'reconciled');
+                    $query->whereBetween('date', [$startDate, $endDate]);
+                });
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
                 });
             }], 'transactables.allocated_amount')
-            ->withSum(['paymentRequests as total_payment_request_actuals' => function ($query) use($startDate, $endDate) {
+            ->withSum(['paymentRequests as total_payment_request_actuals' => function ($query) use($startDate, $endDate, $allCategoryIds) {
                 $query->join('transactables', function ($join) {
                     $join->on('payment_requests.id', '=', 'transactables.transactable_id')
                         ->where('transactables.transactable_type', '=', PaymentRequest::class);
                 });
-                $query->whereHas('bankTransactions', function ($query) {
+                $query->whereHas('bankTransactions', function ($query) use($startDate, $endDate) {
                     $query->where('recon_status', 'reconciled');
+                    $query->whereBetween('date', [$startDate, $endDate]);
                 });
                 $query->whereHas('statusFlags', function ($q) {
                     $q->whereIn('name', ['Closed'])
@@ -93,30 +121,46 @@ class ProjectsReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
                                 ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
                         });
                 });
-                $query->whereBetween('request_date', [$startDate, $endDate]);
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
+                // $query->whereBetween('request_date', [$startDate, $endDate]);
             }], 'transactables.allocated_amount')
-            ->withSum(['budgetAllocations as total_budget_allocation_actuals' => function ($query) {
+            ->withSum(['budgetAllocations as total_budget_allocation_actuals' => function ($query) use($startDate, $endDate, $allCategoryIds) {
                 $query->join('transactables', function ($join) {
                     $join->on('budget_allocations.id', '=', 'transactables.transactable_id')
                         ->where('transactables.transactable_type', '=', BudgetAllocation::class);
                 });
-                $query->whereHas('bankTransactions', function ($query) {
+                $query->whereHas('bankTransactions', function ($query) use($startDate, $endDate) {
                     $query->where('recon_status', 'reconciled');
+                    $query->whereBetween('date', [$startDate, $endDate]);
+                });
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
                 });
             }], 'transactables.allocated_amount')
             //FORECAST SUM
             //Invoice Start
-            ->withSum(['invoices as total_amount_invoice_forecast' => fn($q) => $this->invoiceForecastQuery($q, 'total', $dateRanges)], 'invoices.total')
-            ->withSum(['invoices as total_ewt_invoice_forecast' => fn($q) => $this->invoiceForecastQuery($q, 'ewt', $dateRanges)], 'invoices.ewt')
-            ->withSum(['invoices as total_paid_invoice_forecast' => fn($q) => $this->invoiceForecastQuery($q, 'amount', $dateRanges)], 'collection_history_invoice.amount')
+            ->withSum(['invoices as total_amount_invoice_forecast' => fn($q) => $this->invoiceForecastQuery($q, 'total', $dateRanges, $allCategoryIds)], 'invoices.total')
+            ->withSum(['invoices as total_ewt_invoice_forecast' => fn($q) => $this->invoiceForecastQuery($q, 'ewt', $dateRanges, $allCategoryIds)], 'invoices.ewt')
+            ->withSum(['invoices as total_paid_invoice_forecast' => fn($q) => $this->invoiceForecastQuery($q, 'amount', $dateRanges, $allCategoryIds)], 'collection_history_invoice.amount')
             // Invoice End
-            ->withSum(['otherInflows as total_other_inflow_forecast' => function ($query) use($endDate) {
+            ->withSum(['otherInflows as total_other_inflow_forecast' => function ($query) use($startDate, $endDate, $allCategoryIds) {
                 $query->whereHas('latestStatus', function ($query_status) {
                     $query_status->where('name', 'Active');
                 });
                 $query->where('expected_date', '<=', $endDate);
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
             }], 'other_inflows.total_expected_amt')
-            ->withSum(['paymentRequests as total_payment_request_forecast' => function ($query) use($startDate,$endDate) {
+            ->withSum(['paymentRequests as total_payment_request_forecast' => function ($query) use($startDate, $endDate, $allCategoryIds) {
                 $query->doesntHave('bankTransactions');
                 $query->whereHas('statusFlags', function ($q) {
                     $q->whereIn('name', ['Uploaded PDF', 'Approved']) // include Closed status for Scenario 1
@@ -128,12 +172,22 @@ class ProjectsReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
                         });
                 });
                 $query->whereBetween('request_date', [$startDate, $endDate]);
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
             }], 'payment_requests.total_amt')
-            ->withSum(['budgetAllocations as total_budget_allocation_forecast' => function ($query) use($endDate) {
+            ->withSum(['budgetAllocations as total_budget_allocation_forecast' => function ($query) use($startDate, $endDate, $allCategoryIds) {
                 $query->doesntHave('bankTransactions');
                 $query->where('approx_date', '<=', $endDate);
                 $query->whereHas('latestStatus', function ($query_status) {
-                    $query_status->where('name', 'Processed');
+                    $query_status->where('name', 'Active');
+                });
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
                 });
             }], 'budget_allocations.total_amt')
             ->get()
@@ -188,7 +242,7 @@ class ProjectsReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
      * @param string $column
      * @return void
      */
-    protected function invoiceForecastQuery($query, $column, $dateRanges)
+    protected function invoiceForecastQuery($query, $column, $dateRanges, $allCategoryIds)
     {
         // $dateRanges = $this->dateRanges; // Assuming you have $dateRanges available
 
@@ -212,6 +266,12 @@ class ProjectsReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
                 });
             })
             ->where('due_date', '<=', end($dateRanges));
+
+        $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+            $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                $q->whereIn('categories.id', $allCategoryIds);
+            });
+        });
 
         // If summing the `amount`, join the collection history
         if ($column === 'amount') {

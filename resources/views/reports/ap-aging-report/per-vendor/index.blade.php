@@ -16,32 +16,21 @@
 @endsection
 
 @section('header-actions')
+@php
+  $hasFilters = collect([
+      request()->has('search'),
+      request()->filled('reportDate'),
+      request()->has('categories') && is_array(request()->get('categories')) && count(request()->get('categories')) > 0
+  ])->contains(true);
+@endphp
 <div class="d-flex col-auto ms-auto align-items-center">
-  <div>@include('_partials.forms.search')</div>
-  <form class="d-flex d-inline">
-    <div class="ps-2">
-     <div class="input-icon">
-      <span class="input-icon-addon">
-        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><rect x="4" y="5" width="16" height="16" rx="2" /><line x1="16" y1="3" x2="16" y2="7" /><line x1="8" y1="3" x2="8" y2="7" /><line x1="4" y1="11" x2="20" y2="11" /><line x1="11" y1="15" x2="12" y2="15" /><line x1="12" y1="15" x2="12" y2="18" /></svg>
-      </span>
-      <input id="report-date" type="text" name="reportDate" class="form-control pull-right" value="{{ request()->reportDate?? date('M d, Y') }}" />
-      </div>
-    </div>
-    <div class="ps-2">
-      <button type="submit" id="generate-btn" class="btn btn-outline-info">
-        <i class="ti ti-report icon"></i> Generate
-      </button>
-    </div>
-    {{-- <div class="ps-2">
-      <button id="btn-print" class="btn btn-outline-primary">
-        <span id="button-text">
-          <i class="ti ti-printer icon"></i>
-          Print Document
-        </span>
-        <div id="spinner" class="spinner-border text-white text-center" role="status" style="display: none;"></div>
-      </button>
-    </div> --}}
-  </form>
+  <a class="btn {{ $hasFilters ? 'btn-primary' : 'btn-outline-primary' }}" 
+    data-bs-toggle="offcanvas" 
+    href="#filtercanvas" 
+    role="button" 
+    aria-controls="offcanvasEnd">
+    <i class="ti ti-filter icon mx-0"></i>
+  </a>
   <div class="ps-2">
     {{-- <button onclick="exportToExcel()" class="btn btn-outline-info" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Export table to excel">
       <i class="ti ti-file-analytics icon"></i> Export
@@ -98,7 +87,42 @@
 @endsection
 
 @section('modals')
-  @include('_partials.modals.export', ['url' => route(userside(). '.accounts-payable-aging-reports.export-per-vendor')])
+  @include('_partials.modals.export', ['url' => route(userside(). '.accounts-payable-aging-reports.export-per-vendor', array_merge(request()->all()))])
+@endsection
+
+@push('report-filters')
+  @livewire('reports.filter-components.search-input')
+  @livewire('reports.filter-components.as-of-date-input')
+  @livewire('reports.filter-components.category-filter')
+@endpush
+
+@section('offcanvas')
+
+  <div class="offcanvas offcanvas-end" id="filtercanvas" tabindex="-1">
+    <div class="offcanvas-header">
+      <h2 class="offcanvas-title">Filter</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+
+    <div class="offcanvas-body">
+      <form action="{{ url()->current() }}" method="GET">
+        @csrf
+
+        <!-- Filter slots (from pushed filters) -->
+        @stack('report-filters')
+
+        <div class="offcanvas-footer border-top mt-3 pt-2">
+          <button class="btn btn-outline-secondary" type="reset" data-bs-dismiss="offcanvas">
+            Dismiss
+          </button>
+          <button class="btn btn-primary float-end" type="submit" data-bs-dismiss="offcanvas">
+            Generate
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
 @endsection
 
 @section('vendor-scripts')
@@ -110,42 +134,4 @@
 @endsection
 
 @section('page-scripts')
-<script>
-	$('input[name="reportDate"]').daterangepicker({
-    singleDatePicker: true,
-    showDropdowns: true,
-    locale: { format: 'MMM D, YYYY' }
-  });
-
-  document.addEventListener("DOMContentLoaded", function() {
-  // Get the table and rows
-  var table = document.getElementById("ar-per-cust");
-  var tbody = table.querySelector("tbody");
-  var rows = Array.from(tbody.querySelectorAll("tr"));
-
-  // Remove existing rows from the table
-  rows.forEach(function(row) {
-    tbody.removeChild(row);
-  });
-
-  // Append the sorted rows back to the table
-  rows.forEach(function(row) {
-    tbody.appendChild(row);
-  });
-});
-
-</script>
-<script>
-  function exportToExcel() {
-    const tables = document.querySelectorAll('table');
-    const wb = XLSX.utils.book_new();
-
-    tables.forEach((table, index) => {
-      const ws = XLSX.utils.table_to_sheet(table);
-      XLSX.utils.book_append_sheet(wb, ws, 'Table ' + (index + 1));
-    });
-
-    XLSX.writeFile(wb, 'quick_export_per_vendor_aging.xlsx');
-  }
-</script>
 @endsection

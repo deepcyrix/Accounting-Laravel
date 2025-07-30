@@ -56,7 +56,8 @@
         'scenario_id' => request()->scenario_id,
         'date' => request()->report_date ?? date('m/d/Y'),
         'period' => request()->period ?? 'daily',
-        'pdfView' => true
+        'pdfView' => true,
+        'categories' => request()->categories
       ]
   )
 </div>

@@ -1,44 +1,4 @@
-<form id="all-projects-form">
-  @csrf
-  <div class="d-flex my-3">
-    {{-- Select Options --}}
-    <div class="col-auto">
-      <div id="sel-view-allp" class="input-group mb-2">
-        <span class="input-group-text">
-          <span class="subheader">Date View:</span>
-        </span>
-        <select class="sel-view tblr-input-round w-sel-view-allp" name="date_view">
-          <option value="1">As of Date</option>
-          <option value="2">Custom Date Range</option>
-        </select>
-      </div>
-    </div>
-    {{-- As of Date --}}
-    <div class="col-auto ps-2">
-      <div id="as-of-date" class="input-icon range-date">
-        <span class="input-icon-addon">
-         <i class="ti ti-calendar"></i>
-        </span>
-        <input type="text" name="report_date" class="form-control" value="{{ request()->report_date ?? date('m/d/Y') }}"/>
-      </div>
-    </div>
-    {{-- Custom Date Range --}}
-    <div class="col-auto">
-      <div id="custom-date-range" class="input-icon range-date" style="display: none;">
-        <span class="input-icon-addon">
-         <i class="ti ti-calendar"></i>
-        </span>
-        <input type="text" name="period_range" class="form-control" value="{{ request()->period_range }}" />
-      </div>
-    </div>
-    <div class="col-auto ps-2">
-      <button type="submit" id="generate-btn" class="btn btn-outline-info mb-2">
-        <i class="ti ti-report icon"></i> Generate
-      </button>
-    </div>
-  </div>
-</form>
-<div class="row">
+<div class="row mt-3">
   <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
     @include('_partials.error-alert')
     @include('_partials.warning-alert')

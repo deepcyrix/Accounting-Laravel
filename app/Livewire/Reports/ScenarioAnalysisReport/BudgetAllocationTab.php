@@ -3,6 +3,7 @@
 namespace App\Livewire\Reports\ScenarioAnalysisReport;
 
 use App\Helpers\CollectionHelper;
+use App\Models\Core\Category;
 use App\Models\Reports\ScenarioReport;
 use Carbon\Carbon;
 use Livewire\Component;
@@ -17,12 +18,14 @@ class BudgetAllocationTab extends Component
     public $scenario_id;
     public $date;
     public $period;
+    public $categories;
 
-    public function mount($scenario_id, $date, $period)
+    public function mount($scenario_id, $date, $period, $categories = [])
     {
         $this->scenario_id = $scenario_id;
         $this->date = $date;
         $this->period = $period;
+        $this->categories = $categories;
     }
 
     public function render()
@@ -31,27 +34,52 @@ class BudgetAllocationTab extends Component
         $period = strtolower($this->period);
         $titleRange = getTitleRangeRolling($date, $period);
         $rangeFromNow = $titleRange['rangeFromNow'];
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
 
         $scenario = ScenarioReport::with([
-                'allocationPeriods' => function ($query) use($rangeFromNow) {
+                'allocationPeriods' => function ($query) use($rangeFromNow, $allCategoryIds) {
                     $query->whereHas('latestStatus', function ($query_status) {
                         $query_status->where('name', 'Active');
                     });
                     $query->where(function ($query) use ($rangeFromNow) {
                         $query->where('start_date', '<=', end($rangeFromNow));
                     });
+                    $query->whereHas('budgetAllocations', function($query) use($allCategoryIds) {
+                        $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                            $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                                $q->whereIn('categories.id', $allCategoryIds);
+                            });
+                        });
+                    });
                 },
-                'allocationPeriods.budgetAllocations' => function ($query) use ($rangeFromNow){
+                'allocationPeriods.budgetAllocations' => function ($query) use ($rangeFromNow, $allCategoryIds){
                     $query->whereHas('latestStatus', function ($query_status) {
                         $query_status->where('name', 'Active');
                     });
                     $query->where('approx_date', '<=', end($rangeFromNow));
+                    $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                        $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                            $q->whereIn('categories.id', $allCategoryIds);
+                        });
+                    });
                 },
-                'allocations' => function ($query) use ($rangeFromNow){
+                'allocations' => function ($query) use ($rangeFromNow, $allCategoryIds){
                     $query->whereHas('latestStatus', function ($query_status) {
                         $query_status->where('name', 'Active');
                     });
                     $query->where('approx_date', '<=', end($rangeFromNow));
+                    $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                        $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                            $q->whereIn('categories.id', $allCategoryIds);
+                        });
+                    });
                 },
             ])
             ->withSum(['allocationPeriods as total_period_amount' => function ($query) use($rangeFromNow){

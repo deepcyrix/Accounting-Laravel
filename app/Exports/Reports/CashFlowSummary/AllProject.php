@@ -2,16 +2,10 @@
 
 namespace App\Exports\Reports\CashFlowSummary;
 
-use App\Models\Banking\BankAccount;
-use App\Models\Banking\BankTransaction;
+use App\Models\Core\Category;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
-use App\Models\Outflows\BudgetAllocation;
-use App\Models\Outflows\CashVoucher;
-use App\Models\Outflows\CheckVoucher;
 use App\Models\Outflows\PaymentRequest;
-use App\Models\Outflows\TelexVoucher;
-use App\Models\Outflows\Voucher;
 use App\Models\Project;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -30,12 +24,15 @@ class AllProject implements FromView, ShouldAutoSize, WithColumnFormatting, With
 
     public $endDate;
 
+    public $categories;
 
-    public function __construct($organization_id, $startDate, $endDate)
+
+    public function __construct($organization_id, $startDate, $endDate, $categories)
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
+        $this->categories = $categories;
     }
 
     public function title(): string
@@ -48,6 +45,15 @@ class AllProject implements FromView, ShouldAutoSize, WithColumnFormatting, With
 
         $startDate = date('Y-m-d', strtotime($this->startDate ?? '-12 months'));
         $endDate = date('Y-m-d', strtotime($this->endDate ?? 'now'));
+
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
 
         $projects = Project::where('organization_id', $this->organization_id)
             ->with([
@@ -70,6 +76,11 @@ class AllProject implements FromView, ShouldAutoSize, WithColumnFormatting, With
                 'disbursementVouchers',
                 'bankTransactions'
             ])
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->whereHas('bankTransactions', function ($query){
                 $query->where('recon_status', 'reconciled');
             })
@@ -91,6 +102,11 @@ class AllProject implements FromView, ShouldAutoSize, WithColumnFormatting, With
                 'histories',
                 'bankTransactions'
             ])
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->whereHas('project')
             ->whereHas('bankTransactions', function ($query) {
                 $query->where('recon_status', 'reconciled');
@@ -101,6 +117,11 @@ class AllProject implements FromView, ShouldAutoSize, WithColumnFormatting, With
             ->with([
                 'bankTransactions'
             ])
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->whereHas('project')
             ->whereNotNull('received_date')
             ->whereHas('bankTransactions', function ($query) {

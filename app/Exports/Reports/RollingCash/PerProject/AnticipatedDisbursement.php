@@ -4,6 +4,7 @@ namespace App\Exports\Reports\RollingCash\PerProject;
 
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
+use App\Models\Core\Category;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
@@ -30,12 +31,15 @@ class AnticipatedDisbursement implements FromView, ShouldAutoSize, WithColumnFor
 
     public $projectCode;
 
-    public function __construct($organization_id, $reportDate, $period, $projectCode)
+    public $categories;
+
+    public function __construct($organization_id, $reportDate, $period, $projectCode, $categories)
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->period = $period;
         $this->projectCode = $projectCode;
+        $this->categories = $categories;
     }
 
     public function title(): string
@@ -51,11 +55,25 @@ class AnticipatedDisbursement implements FromView, ShouldAutoSize, WithColumnFor
         $rangeBefore = $titleRange['rangeBefore'];
         $rangeFromNow = $titleRange['rangeFromNow'];
 
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         $paymentRequests = $project->paymentRequests()
             ->with([
                 'project',
                 'payee'
             ])
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->where('req_payment_date', '<=', end($rangeFromNow))
             ->whereHas('statusFlags', function ($q) {
                 $q->whereIn('name', ['Approved','Uploaded PDF'])

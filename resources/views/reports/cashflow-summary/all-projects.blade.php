@@ -1,46 +1,3 @@
-<form id="all-projects-form">
-  @csrf
-  <div class="d-flex my-3">
-    {{-- Select Options --}}
-    <div class="col-auto">
-      <div id="sel-view-allp" class="input-group mb-2">
-        <span class="input-group-text">
-          <span class="subheader">Date View:</span>
-        </span>
-        <select class="sel-view tblr-input-round w-sel-view-allp" name="date_view">
-          <option value="as_of_date"
-          {{ request()->report_date !== null ? 'selected' : '' }}>
-            As of Date
-          </option>
-          <option value="custom_date_range"
-          {{ request()->period_range !== null ? 'selected' : '' }}>
-            Custom Date Range
-          </option>
-        </select>
-      </div>
-    </div>
-    {{-- As of Date --}}
-    <div class="col-auto ps-2">
-      <div id="as-of-date" class="input-icon range-date" style="display: {{ request()->date_view != 'as_of_date' ? 'none' : 'block' }};">
-        <span class="input-icon-addon">
-         <i class="ti ti-calendar"></i>
-        </span>
-        <input type="text" name="report_date" class="form-control" value="{{ request()->report_date ?? date('m/d/Y') }}"
-        {{ request()->date_view != 'as_of_date' ? 'disabled' : '' }}/>
-      </div>
-    </div>
-    {{-- Custom Date Range --}}
-    <div class="col-auto">
-      <div id="custom-date-range" class="input-icon range-date" style="display: {{ request()->date_view != 2 ? 'none' : 'block' }};">
-        <span class="input-icon-addon">
-         <i class="ti ti-calendar"></i>
-        </span>
-        <input type="text" name="period_range" class="form-control" value="{{ request()->period_range }}" 
-        {{ request()->date_view != 2 ? 'disabled' : ''}}/>
-      </div>
-    </div>
-  </div>
-</form>
 <h3 class="fw-normal mt-3 mb-3">Cash Flow Summary (All Projects - As of {{ date('F d, Y', strtotime($endDate)) }})</h3>
 <div class="card mt-3 mb-4">
   <div class="table-responsive">
@@ -202,29 +159,6 @@
 <script defer>
   $(document).ready(function() {
     $('.sorter-1').trigger('click');
-  });
-</script>
-<script>
-  $(document).ready(function(){
-    $('#grand-total').click();
-    $('input[name="report_date"]').on('change', function(){
-        $('#all-projects-form').submit();
-    });
-    $('input[name="period_range"]').on('change', function(){
-        $('#all-projects-form').submit();
-    });
-  });
-
-  $(document).ready(function() {
-    $('#sel-view-allp').trigger('change');
-    $('#sel-view-allp').on('change', function(e) {
-      var selectedValue = $(this).find(':selected').val();
-      $('#as-of-date').toggle(selectedValue == '1');
-      $('#custom-date-range').toggle(selectedValue == '2');
-      
-      $('input[name="report_date"]').prop('disabled', selectedValue != '1');
-      $('input[name="period_range"]').prop('disabled', selectedValue != '2');
-    });
   });
 </script>
 @endpush

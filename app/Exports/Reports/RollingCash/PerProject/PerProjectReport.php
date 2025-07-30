@@ -18,12 +18,15 @@ class PerProjectReport implements WithMultipleSheets
 
     public $projectCode;
 
-    public function __construct($organization_id, $reportDate, $period, $projectCode)
+    public $categories;
+
+    public function __construct($organization_id, $reportDate, $period, $projectCode, $categories)
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->period = $period;
         $this->projectCode = $projectCode;
+        $this->categories = $categories;
     }
 
     public function sheets(): array
@@ -34,35 +37,40 @@ class PerProjectReport implements WithMultipleSheets
             $this->organization_id,
             $this->reportDate,
             $this->period,
-            $this->projectCode
+            $this->projectCode,
+            $this->categories,
         );
 
         $sheets['Expected Invoice'] = new ExpectedInvoiceCollection(
             $this->organization_id,
             $this->reportDate,
             $this->period,
-            $this->projectCode
+            $this->projectCode,
+            $this->categories,
         );
 
         $sheets['Expected Other Inflows'] = new ExpectedOtherInflow(
             $this->organization_id,
             $this->reportDate,
             $this->period,
-            $this->projectCode
+            $this->projectCode,
+            $this->categories,
         );
 
         $sheets['Anticipated Disbursements'] = new AnticipatedDisbursement(
             $this->organization_id,
             $this->reportDate,
             $this->period,
-            $this->projectCode
+            $this->projectCode,
+            $this->categories,
         );
 
         $sheets['Anticipated Budget Allocation'] = new AnticipatedBudgetAllocation(
             $this->organization_id,
             $this->reportDate,
             $this->period,
-            $this->projectCode
+            $this->projectCode,
+            $this->categories,
         );
 
 

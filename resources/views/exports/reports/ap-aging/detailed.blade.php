@@ -39,23 +39,23 @@
       {{-- Vendor --}}
       <td>{{ $item->payee ? ucwords($item->payee?->entry) : '-' }}</td>
       {{-- Total Amount --}}
-      <td>{{ numReport($item->total_amt) }}</td>
+      <td>{{ $item->total_amt }}</td>
       {{-- Required Payment Date --}}
       <td>{{ date('M d, Y', strtotime($item->req_payment_date)) }}</td>
       {{-- Outstanding Amount --}}
-      <td>{{ numReport($amount) }}</td>
+      <td>{{ $amount }}</td>
       {{-- Days Outstanding --}}
       <td>{{ isPastDue($item->req_payment_date, $reportDate ?? date('Y-m-d')) ? numReport(daysPastDue($item->req_payment_date, $reportDate ?? date('Y-m-d'))) : 0 }}</td>
       {{-- Current --}}
-      <td>{{ $currentDate->lessThanOrEqualTo($dueDate) ? numReport($amount) : '' }}</td>
+      <td>{{ $currentDate->lessThanOrEqualTo($dueDate) ? $amount : '' }}</td>
       {{-- 1-30 Days --}}
-      <td>{{ $before30 ? numReport($amount) : '' }}</td>
+      <td>{{ $before30 ? $amount : '' }}</td>
       {{-- 31-60 Days --}}
-      <td>{{ $overdue30 ? numReport($amount) : '' }}</td>
+      <td>{{ $overdue30 ? $amount : '' }}</td>
       {{-- 61-90 Days --}}
-      <td>{{ $overdue60 ? numReport($amount) : '' }}</td>
+      <td>{{ $overdue60 ? $amount : '' }}</td>
       {{-- Over 90 Days --}}
-      <td>{{ $overdue90 ? numReport($amount) : '' }}</td>
+      <td>{{ $overdue90 ? $amount : '' }}</td>
       {{-- Total --}}
       <td>
         <div>{{ monefy($amount, getCurrencySymbol()) }}</div>

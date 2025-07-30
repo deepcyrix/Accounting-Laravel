@@ -8,6 +8,7 @@ use App\Exports\Reports\PaymentListing\DetailedReport;
 use App\Helpers\CollectionHelper;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
+use App\Models\Core\Category;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Vendor;
 use App\Policies\PaymentListingReportPolicy;
@@ -67,6 +68,15 @@ class PaymentListingReportController extends Controller
         $sum_payment_listings = [];
         $categories = ['cashVouchers', 'checkVouchers', 'pettyCashVouchers', 'telexVouchers', 'disbursementVouchers'];
 
+        $encryptedIds = $request->get('categories', []);
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         // Pre-build the valid ranges condition
         $rangeConditions = function ($query) use ($startDate, $endDate) {
             $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
@@ -78,14 +88,13 @@ class PaymentListingReportController extends Controller
         foreach ($categories as $category) {
             $paymentRequestQuery = PaymentRequest::organizationWide()
                 ->with([$category => $rangeConditions])
-                ->whereHas('statusFlags', function ($q) {
-                    $q->whereIn('name', ['Approved','Closed'])
-                        ->where('id', function ($q) {
-                            $q->selectRaw('MAX(id)')
-                                ->from('status_flags')
-                                ->whereColumn('flaggable_id', 'payment_requests.id')
-                                ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
-                        });
+                ->whereHas('latestStatus', function ($query_status) {
+                    $query_status->whereIn('name', ['Approved', 'Closed']);
+                })
+                ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
                 })
                 ->get()
                 ;
@@ -186,6 +195,15 @@ class PaymentListingReportController extends Controller
 
         $categories = $request->get('select_vouchers') ? [$request->get('select_vouchers')] : ['cashVouchers', 'checkVouchers', 'pettyCashVouchers', 'telexVouchers', 'disbursementVouchers'];
 
+        $encryptedIds = $request->get('categories', []);
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+        
         $paymentRequests = collect();  // Initialize the paymentRequests collection
 
         // Iterate over selected voucher types
@@ -249,6 +267,11 @@ class PaymentListingReportController extends Controller
                             });
                         }
                     ], 'payment_request_voucher.amount')
+                    ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                        $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                            $q->whereIn('categories.id', $allCategoryIds);
+                        });
+                    })
                     ->get()
             );
         }
@@ -348,9 +371,24 @@ class PaymentListingReportController extends Controller
 
         $categories = $request->get('select_vouchers') ? [$request->get('select_vouchers')] : ['cashVouchers', 'checkVouchers', 'pettyCashVouchers', 'telexVouchers', 'disbursementVouchers'];
 
+        $encryptedIds = $request->get('categories', []);
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         $vendors = Vendor::organizationWide()
             ->with(['paymentRequests'])
-            ->whereHas('paymentRequests')
+            ->whereHas('paymentRequests', function ($query) use($allCategoryIds) {
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
+            })
             ->get();
 
         $paymentRequests = collect([]);
@@ -373,6 +411,11 @@ class PaymentListingReportController extends Controller
                             $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
                             $timeStampEnd = Carbon::createFromFormat('Y-m-d', $endDate)->endOfDay();
                             $query->whereBetween('date', [$timeStampStart, $timeStampEnd]);
+                        })
+                        ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                            $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                                $q->whereIn('categories.id', $allCategoryIds);
+                            });
                         })
                         ->get()
                 );
@@ -483,6 +526,15 @@ class PaymentListingReportController extends Controller
 
         $endOfRanges = [];
 
+        $encryptedIds = $request->get('categories', []);
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         $vendors = Vendor::select([
                 'id',
                 'code',
@@ -492,13 +544,19 @@ class PaymentListingReportController extends Controller
                 'company_name'
             ])
             ->organizationWide()
-            ->whereHas('paymentRequests')
+            ->whereHas('paymentRequests', function($query) use($allCategoryIds){
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
+            })
             ->get();
 
         $vendor_code = $request->vendor_code !== null ? decrypt($request->vendor_code) : '';
         $requestVendor = Vendor::organizationWide()
             ->with([
-                'paymentRequests' => function ($query) use ($validRanges){
+                'paymentRequests' => function ($query) use ($validRanges, $allCategoryIds){
                     $query->withSum([
                         'checkVouchers as total_check_vouchers' => function ($query) use ($validRanges) {
                             $query->where(function ($q) use ($validRanges) {
@@ -544,6 +602,11 @@ class PaymentListingReportController extends Controller
                             });
                         }
                     ], 'payment_request_voucher.amount');
+                    $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                        $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                            $q->whereIn('categories.id', $allCategoryIds);
+                        });
+                    });
                 }
             ])
             ->whereHas('paymentRequests')
@@ -657,21 +720,23 @@ class PaymentListingReportController extends Controller
 
         $vendor = $request->vendor;
 
+        $categories = $request->categories;
+
         switch($type) {
             case 'consolidated':
-                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period);
+                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period, $categories);
                 $returnRoute = 'portal.payment-listings.index';
                 break;
             case 'detailed':
-                $exportClass = new DetailedReport($organization->id,$startDate,$endDate, $period , $select_vouchers);
+                $exportClass = new DetailedReport($organization->id,$startDate,$endDate, $period , $select_vouchers, $categories);
                 $returnRoute = 'portal.payment-listings.detailed';
                 break;
             case 'perVendor':
-                $exportClass = new PerVendorReport($organization->id, $startDate, $endDate, $period, $vendor);
+                $exportClass = new PerVendorReport($organization->id, $startDate, $endDate, $period, $vendor, $categories);
                 $returnRoute = 'portal.payment-listings.perVendor';
                 break;
             default:
-                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period);
+                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period, $categories);
                 $returnRoute = 'portal.payment-listings.index';
                 break;
         }

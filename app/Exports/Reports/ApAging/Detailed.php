@@ -2,6 +2,7 @@
 
 namespace App\Exports\Reports\ApAging;
 
+use App\Models\Core\Category;
 use App\Models\Outflows\PaymentRequest;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -10,6 +11,7 @@ use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 
 class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
 {
@@ -17,10 +19,13 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public $reportDate;
 
-    public function __construct($organization_id, $reportDate)
+    public $categories;
+
+    public function __construct($organization_id, $reportDate, $categories)
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
+        $this->categories = $categories;
     }
 
     public function view(): View
@@ -30,18 +35,27 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
         $reportDate = $this->reportDate ? date('Y-m-d', strtotime($this->reportDate)) : date('Y-m-d');
         $reportDate = Carbon::parse($reportDate);
 
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
+
         $paymentRequests = PaymentRequest::where('organization_id', $this->organization_id)
             ->with('payee')
             ->where('request_date', '<=', $reportDate->copy())
             ->sortable()
-            ->whereHas('statusFlags', function ($q) {
-                $q->whereIn('name', ['For Printing', 'Approved'])
-                    ->where('id', function ($q) {
-                        $q->selectRaw('MAX(id)')
-                            ->from('status_flags')
-                            ->whereColumn('flaggable_id', 'payment_requests.id')
-                            ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
-                    });
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->whereIn('name', ['For Printing', 'Approved']);
+            })
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
             })
             ->orderBy('req_payment_date')
             ->get()
@@ -58,14 +72,13 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
             ])
             ->where('request_date', '<=', $reportDate->copy())
             ->sortable()
-            ->whereHas('statusFlags', function ($q) {
-                $q->whereIn('name', ['For Printing', 'Approved'])
-                    ->where('id', function ($q) {
-                        $q->selectRaw('MAX(id)')
-                            ->from('status_flags')
-                            ->whereColumn('flaggable_id', 'payment_requests.id')
-                            ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
-                    });
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->whereIn('name', ['For Printing', 'Approved']);
+            })
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
             })
             ->orderBy('request_date')
             ->get()
@@ -88,7 +101,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
 
         $current = $paymentRequestsRep
             ->where('request_date', '<=', $reportDate->copy())
-            ->where('req_payment_date', '>=', $reportDate->copy())
+            ->where('req_payment_date', '>=', $reportDate->startOfDay()->copy())
             ->map(function ($item) use($reportDate) {
                 return $item->total_amt - $item->relatedVoucher()->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
             })
@@ -158,6 +171,16 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public function columnFormats(): array
     {
-        return [];
+        return [
+            'D' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            // 'G' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            'H' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            'I' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            'M' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+        ];
     }
 }

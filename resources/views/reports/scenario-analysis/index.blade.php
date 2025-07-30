@@ -50,31 +50,44 @@
 @endsection
 
 @section('header-actions')
-  <div class="col-auto ms-auto">
-    <div class="dropdown ps-2">
-      <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
-        <i class="ti ti-file-export me-2 icon"></i> Export
-      </button>
-      <div class="dropdown-menu dropdown-menu-end">
-        {{-- <a class="dropdown-item" data-bs-target="#entity-export" data-bs-toggle="modal">
-          <i class="ti ti-file-type-xls icon me-2"></i> Excel
-        </a> --}}
-        {{-- <a class="dropdown-item" href="{{ route('portal.scenario-analysis.generatePdf', array_merge(request()->all())) }}" target="_blank">
-          <i class="ti ti-file-type-pdf icon me-2"></i> PDF
-        </a> --}}
-        <a href="#" 
-          class="dropdown-item" 
-          data-bs-toggle="modal" 
-          data-bs-target="#exportPdfModal">
-          <i class="ti ti-file-type-pdf icon me-2"></i> PDF
-        </a>
+  <div class="d-flex col-auto ms-auto align-items-center">
+    @php
+      $hasFilters = collect([
+        request()->has('period'),
+        request()->filled('report_date'),
+        request()->has('categories') && is_array(request()->get('categories')) && count(request()->get('categories')) > 0
+      ])->contains(true);
+    @endphp
+    <a class="btn {{ $hasFilters ? 'btn-primary' : 'btn-outline-primary' }}" 
+      data-bs-toggle="offcanvas" 
+      href="#filtercanvas" 
+      role="button" 
+      aria-controls="offcanvasEnd">
+      <i class="ti ti-filter icon mx-0"></i>
+    </a>
+    <div class="col-auto ms-auto">
+      <div class="dropdown ps-2">
+        <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
+          <i class="ti ti-file-export me-2 icon"></i> Export
+        </button>
+        <div class="dropdown-menu dropdown-menu-end">
+          {{-- <a class="dropdown-item" data-bs-target="#entity-export" data-bs-toggle="modal">
+            <i class="ti ti-file-type-xls icon me-2"></i> Excel
+          </a> --}}
+          {{-- <a class="dropdown-item" href="{{ route('portal.scenario-analysis.generatePdf', array_merge(request()->all())) }}" target="_blank">
+            <i class="ti ti-file-type-pdf icon me-2"></i> PDF
+          </a> --}}
+          <a href="#" 
+            class="dropdown-item" 
+            data-bs-toggle="modal" 
+            data-bs-target="#exportPdfModal">
+            <i class="ti ti-file-type-pdf icon me-2"></i> PDF
+          </a>
+        </div>
       </div>
     </div>
-  	<form>
-  		<div id="rcff-report" class="btn-list">
-		</div>
-  	</form>
   </div>
+  
 @endsection
 
 @section('content')
@@ -90,39 +103,6 @@
   <div class="row">
     <div id="rcff-report-table" class="row">
       <div class="col-lg-12">
-        <form>
-          @csrf
-          <div class="d-flex my-3">
-            <div class="col-auto ps-2">
-              <div class="input-group mb-2">
-                <span class="input-group-text">
-                  <span class="subheader">Period:</span>
-                </span>
-                <select id="select-period" name="period" class="form-select">
-                  @php
-                    $periods = ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Annually'];
-                    $selectedPeriod = request()->input('period');
-                  @endphp
-                  @foreach($periods as $periodx)
-                    <option {{ $selectedPeriod == $periodx ? 'selected' : '' }}>{{ $periodx }}</option>
-                  @endforeach
-                </select>
-              </div>
-            </div>
-            <div class="col-auto ps-2">
-              <div class="input-group mb-2">
-                <span class="input-group-text">As of:</span>
-                <input type="text" name="report_date" class="form-control" 
-                      value="{{ request()->report_date ?? date('M j, Y') }}" />
-              </div>
-            </div>    
-            <div class="col-auto ps-2">
-              <button type="submit" id="generate-btn" class="btn btn-outline-info mb-2">
-                <i class="ti ti-report icon"></i> Generate
-              </button>
-            </div>
-          </div>
-        </form>
         <div class="card mb-4">
           <div class="table-responsive">
             @include('reports.scenario-analysis.table')
@@ -211,6 +191,50 @@
   </div>
 @endsection
 
+@push('report-filters')
+  @livewire('reports.filter-components.period-select', [
+    'name' => 'period',
+    'options' => [
+      'Daily' => 'Daily', 
+      'Weekly' => 'Weekly', 
+      'Monthly' => 'Monthly', 
+      'Quarterly' => 'Quarterly', 
+      'Annually' => 'Annually'
+    ]
+  ])
+  @livewire('reports.filter-components.as-of-date-input')
+  @livewire('reports.filter-components.category-filter')
+@endpush
+
+@section('offcanvas')
+
+  <div class="offcanvas offcanvas-end" id="filtercanvas" tabindex="-1">
+    <div class="offcanvas-header">
+      <h2 class="offcanvas-title">Filter</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+
+    <div class="offcanvas-body">
+      <form action="{{ url()->current() }}" method="GET">
+        @csrf
+
+        <!-- Filter slots (from pushed filters) -->
+        @stack('report-filters')
+
+        <div class="offcanvas-footer border-top mt-3 pt-2">
+          <button class="btn btn-outline-secondary" type="reset" data-bs-dismiss="offcanvas">
+            Dismiss
+          </button>
+          <button class="btn btn-primary float-end" type="submit" data-bs-dismiss="offcanvas">
+            Generate
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+@endsection
+
 @section('vendor-scripts')
 	<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
 	<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
@@ -238,51 +262,6 @@
     });
   });
 </script>
-{{-- <script>
-  $(document).ready(function () {
-    function getMaxSpanDays(period) {
-        switch (period) {
-            case 'Daily':
-            case 'Weekly':
-                return 730;
-            case 'Monthly':
-            case 'Quarterly':
-                return 5 * 365; // 5 years
-            case 'Annually':
-                return 10 * 365 + 3; // 10 years (including leap years)
-            default:
-                return 730; // Default to 2 years
-        }
-    }
-
-    // Date Range initialization
-    var periodRange = '{{ request()->period_range }}';
-    var startDate = periodRange ? moment(periodRange.split(' - ')[0]) : moment().subtract(6, 'day');
-    var endDate = periodRange ? moment(periodRange.split(' - ')[1]) : moment();
-    var selectedPeriod = $("#select-period").val();
-    
-    $('input[name="period_range"]').daterangepicker({
-        startDate: startDate,
-        endDate: endDate,
-        maxSpan: {
-            "days": getMaxSpanDays(selectedPeriod)
-        }
-    });
-
-    $("#select-period").on('change', function () {
-        var newMaxSpan = getMaxSpanDays($(this).val());
-
-        $('input[name="period_range"]').daterangepicker({
-            startDate: startDate,
-            endDate: endDate,
-            maxSpan: {
-                "days": newMaxSpan
-            }
-        });
-    });
-  });
-
-</script> --}}
 @include('_particles.print-doc-js', ['entity' => 'Rolling Cash Forecast'])
 
 @endsection

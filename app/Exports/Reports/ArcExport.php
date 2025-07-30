@@ -2,6 +2,7 @@
 
 namespace App\Exports\Reports;
 
+use App\Models\Core\Category;
 use App\Models\Project;
 use App\Services\Reports\ArcReport\ArcReportService;
 use Illuminate\Contracts\View\View;
@@ -22,22 +23,39 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public $project_status;
 
-    public function __construct($organization_id, $reportDate, $project_status)
+    public $categories;
+
+    public function __construct($organization_id, $reportDate, $project_status, $categories)
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->project_status = $project_status;
+        $this->categories = $categories;
     }
 
     public function view(): View
     {
         $reportDate = $this->reportDate;
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
         $query = Project::where('organization_id', $this->organization_id)
             ->with([
-                'invoices' => function ($query) use($reportDate){
+                'invoices' => function ($query) use($reportDate, $allCategoryIds){
                     $query->where('inv_date', '<=', $reportDate);
                     $query->where('category', 'progress-billing');
+                    $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                        $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                            $q->whereIn('categories.id', $allCategoryIds);
+                        });
+                    });
                     $query->withSum(['histories as paid_cash'=> function ($query) use ($reportDate) {
                         $query->where('date', '<=', $reportDate);
                     }],'collection_history_invoice.amount');
@@ -64,16 +82,26 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
                 'customer',
                 'arc',
             ])
-            ->withSum(['invoices as total_tcr'=> function ($query) use ($reportDate) {
+            ->withSum(['invoices as total_tcr'=> function ($query) use ($reportDate, $allCategoryIds) {
                 $query->whereNotNull('tax_code_id')
                     ->whereDoesntHave('statusFlags', function ($statusQuery) use ($reportDate) {
                         $statusQuery->where('date', '<=', $reportDate)
                                     ->where('name', 'Tax certificate on-hand');
                     });
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
             }],'ewt')
-            ->whereHas('invoices', function ($query) use($reportDate) {
+            ->whereHas('invoices', function ($query) use($reportDate, $allCategoryIds) {
                 $query->where('inv_date', '<=', $reportDate);
                 $query->where('category', 'progress-billing');
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
             })
             // ->search($search)
             ->sortable();

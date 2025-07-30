@@ -8,6 +8,7 @@ use App\Helpers\CollectionHelper;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
 use App\Models\Customer;
+use App\Models\Core\Category;
 use App\Models\Inflows\AccountStatement;
 use App\Models\Inflows\Invoice;
 use App\Policies\AgingReportPolicy;
@@ -48,8 +49,17 @@ class AgingReportController extends Controller
 
         $search = $request->get('search', '');
         session()->forget('category');
-        $category = $request->get('select_invoices', '');
-        session()->put('category', $category);
+        $invoiceCategory = $request->get('select_invoices', '');
+        session()->put('category', $invoiceCategory);
+        $encryptedIds = $request->get('categories', []);
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+        
         $sort = $request->get('sort', 'default_column');
         $direction = $request->get('direction', 'asc');
 
@@ -85,8 +95,13 @@ class AgingReportController extends Controller
                 });
             }], 'debit_notes.total_amount')
             ->where('inv_date', '<=', $reportDate->copy())
-            ->when($category, function ($query, $category) {
-                return $query->where('category', $category);
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
+            ->when($invoiceCategory, function ($query, $invoiceCategory) {
+                return $query->where('category', $invoiceCategory);
             })
             ->sortable()
             ->where(function ($query) use ($reportDate) {
@@ -257,6 +272,14 @@ class AgingReportController extends Controller
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         session()->put('reportDate', $reportDate);
         $reportDate = Carbon::parse($reportDate);
+        $encryptedIds = $request->get('categories', []);
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
 
         $sort = $request->get('sort', 'default_column');
         $direction = $request->get('direction', 'asc');
@@ -265,11 +288,16 @@ class AgingReportController extends Controller
             ->sortable()
             ->search($search)
             ->with([
-                'invoices' => function ($query) use ($reportDate){
+                'invoices' => function ($query) use ($reportDate, $allCategoryIds){
                     $query->organizationWide();
                     $query->withValidStatus($reportDate);
                     $query->where('inv_date', '<=', $reportDate->copy());
                     $query->orderBy('due_date');
+                    $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                        $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                            $q->whereIn('categories.id', $allCategoryIds);
+                        });
+                    });
                     $query->withSum(['histories as paid_amount' => function ($query) use ($reportDate) {
                         $query->where('date', '<=', $reportDate);
                     }], 'collection_history_invoice.amount');
@@ -293,8 +321,7 @@ class AgingReportController extends Controller
                 $query->organizationWide();
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy());
-                $query->orderBy('due_date')
-                ;
+                $query->orderBy('due_date');
             })
             ->withSum(['invoices as unpaidTotal' => function ($query) use ($reportDate) {
                 $query->where('inv_date', '<=', $reportDate->copy())
@@ -310,34 +337,64 @@ class AgingReportController extends Controller
                         ->where('date', '<=', $reportDate);
                 });
             }], 'ewt')
-            ->withSum(['invoices as currentx' => function ($query) use ($reportDate) {
+            ->withSum(['invoices as currentx' => function ($query) use ($reportDate, $allCategoryIds) {
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->where('due_date', '>=', $reportDate->copy());
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
             }], 'total')
-            ->withSum(['invoices as days30' => function ($query) use ($reportDate) {
+            ->withSum(['invoices as days30' => function ($query) use ($reportDate, $allCategoryIds) {
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->whereBetween('due_date', [$reportDate->copy()->subDays(30), $reportDate->copy()->subDays(1)]);
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
             }], 'total')
-            ->withSum(['invoices as days60' => function ($query) use ($reportDate) {
+            ->withSum(['invoices as days60' => function ($query) use ($reportDate, $allCategoryIds) {
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->whereBetween('due_date', [$reportDate->copy()->subDays(60), $reportDate->copy()->subDays(30)]);
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
             }], 'total')
-            ->withSum(['invoices as days90' => function ($query) use ($reportDate) {
+            ->withSum(['invoices as days90' => function ($query) use ($reportDate, $allCategoryIds) {
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->whereBetween('due_date', [$reportDate->copy()->subDays(90), $reportDate->copy()->subDays(60)]);
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
             }], 'total')
-            ->withSum(['invoices as over90' => function ($query) use ($reportDate) {
+            ->withSum(['invoices as over90' => function ($query) use ($reportDate, $allCategoryIds) {
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->where('due_date', '<', $reportDate->copy()->subDays(90));
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
             }], 'total')
-            ->withSum(['invoices as grandTotal' => function ($query) use ($reportDate) {
+            ->withSum(['invoices as grandTotal' => function ($query) use ($reportDate, $allCategoryIds) {
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy());
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
             }], 'total')
             ;
 
@@ -367,6 +424,11 @@ class AgingReportController extends Controller
                     $query_status->where('name', 'Approve');
                 });
             }], 'debit_notes.total_amount')
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->search($search)
             ->withValidStatus($reportDate)
             ->groupBy('invoices.id', 'invoices.code')
@@ -642,8 +704,9 @@ class AgingReportController extends Controller
         $user = auser();
         $category = session()->get('category');
         $reportDate = session()->get('reportDate');
+        $categories = $request->categories;
 
-        ProcessExport::dispatch(new Detailed($organization->id, $category, $reportDate), $request->file_name, $user, 'local_public')
+        ProcessExport::dispatch(new Detailed($organization->id, $category, $reportDate, $categories), $request->file_name, $user, 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 
@@ -659,8 +722,9 @@ class AgingReportController extends Controller
         $organization = auser()->organization;
         $user = auser();
         $reportDate = session()->get('reportDate');
+        $categories = $request->categories;
 
-        ProcessExport::dispatch(new PerCustomer($organization->id, $reportDate), $request->file_name, $user, 'local_public')
+        ProcessExport::dispatch(new PerCustomer($organization->id, $reportDate, $categories), $request->file_name, $user, 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 

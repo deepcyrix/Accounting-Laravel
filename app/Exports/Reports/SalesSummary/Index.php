@@ -2,6 +2,7 @@
 
 namespace App\Exports\Reports\SalesSummary;
 
+use App\Models\Core\Category;
 use App\Models\Inflows\Invoice;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -26,13 +27,16 @@ class Index implements FromView, ShouldAutoSize, WithColumnFormatting,WithTitle
 
     public $search;
 
-    public function __construct($organization_id, $category, $startDate, $endDate, $search)
+    public $categories;
+
+    public function __construct($organization_id, $category, $startDate, $endDate, $search, $categories)
     {
         $this->organization_id = $organization_id;
         $this->category = $category;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->search = $search;
+        $this->categories = $categories;
     }
 
     public function title(): string
@@ -45,6 +49,14 @@ class Index implements FromView, ShouldAutoSize, WithColumnFormatting,WithTitle
         $startDate = date('Y-m-d', strtotime($this->startDate ?? '-5 years'));
         $endDate = date('Y-m-d', strtotime($this->endDate ?? 'now'));
         $category = $this->category;
+        $encryptedIds = $this->categories;
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
         $search = $this->search;
 
         $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
@@ -55,6 +67,11 @@ class Index implements FromView, ShouldAutoSize, WithColumnFormatting,WithTitle
             ->whereBetween('inv_date', [$timeStampStart, $timeStampEnd])
             ->when($category, function ($query, $category) {
                 return $query->where('category', $category);
+            })
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
             })
             ->withSum(['debitNotes as total_decrease' => function($query) use($timeStampEnd){
                 $query->where('amount_type', 'decrease');

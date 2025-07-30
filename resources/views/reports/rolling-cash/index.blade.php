@@ -51,28 +51,36 @@
 @endsection
 
 @section('header-actions')
-  <div class="col-auto ms-auto">
-    <div class="dropdown ps-2">
-      <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
-        <i class="ti ti-file-export me-2 icon"></i> Export
-      </button>
-      <div class="dropdown-menu dropdown-menu-end">
-        <a class="dropdown-item" data-bs-target="#entity-export" data-bs-toggle="modal">
-          <i class="ti ti-file-type-xls icon me-2"></i> Excel
-        </a>
-        <a class="dropdown-item" href="{{ route('portal.reports.generatePdf', array_merge(request()->all(), ['type' => $type])) }}" target="_blank">
-          <i class="ti ti-file-type-pdf icon me-2"></i> PDF
-        </a>
+  <div class="d-flex col-auto ms-auto align-items-center">
+    @php
+      $hasFilters = collect([
+        request()->has('period'),
+        request()->filled('report_date'),
+        request()->has('categories') && is_array(request()->get('categories')) && count(request()->get('categories')) > 0
+      ])->contains(true);
+    @endphp
+    <a class="btn {{ $hasFilters ? 'btn-primary' : 'btn-outline-primary' }}" 
+      data-bs-toggle="offcanvas" 
+      href="#filtercanvas" 
+      role="button" 
+      aria-controls="offcanvasEnd">
+      <i class="ti ti-filter icon mx-0"></i>
+    </a>
+    <div class="col-auto ms-auto">
+      <div class="dropdown ps-2">
+        <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
+          <i class="ti ti-file-export me-2 icon"></i> Export
+        </button>
+        <div class="dropdown-menu dropdown-menu-end">
+          <a class="dropdown-item" data-bs-target="#entity-export" data-bs-toggle="modal">
+            <i class="ti ti-file-type-xls icon me-2"></i> Excel
+          </a>
+          <a class="dropdown-item" href="{{ route('portal.reports.generatePdf', array_merge(request()->all(), ['type' => $type])) }}" target="_blank">
+            <i class="ti ti-file-type-pdf icon me-2"></i> PDF
+          </a>
+        </div>
       </div>
     </div>
-  	{{-- <form>
-  		<div id="rcff-report" class="btn-list">
-      <button type="button" class="btn btn-outline-info"
-        data-bs-target="#entity-export" data-bs-toggle="modal">
-				<i class="ti ti-file-analytics icon"></i> Export
-			</button>
-		  </div>
-  	</form> --}}
   </div>
 @endsection
 
@@ -88,7 +96,75 @@
 @endsection
 
 @section('modals')
-  @include('_partials.modals.export', ['url' => route(userside(). '.reports.rolling-forecast-export')])
+  @include('_partials.modals.export', ['url' => route(userside(). '.reports.rolling-forecast-export', array_merge(request()->all()))])
+@endsection
+
+@push('report-filters')
+  @if($type == 'conso' || $type == 'detailed')
+    @if ($type == 'conso')
+      @livewire('reports.filter-components.view-option-select',[
+        'label_name' => 'Select View',
+        'name' => 'perspective',
+        'options' => [
+          'rolling_cashflow_forecast_perspective' => 'Rolling Cashflow Forecast',
+          // 'excluding_vat_perspective' => 'Excluding VAT',
+          'inflows_and_outflows_perspective' => 'Inflows & Outflows Only'
+        ]
+      ])
+    @endif
+    
+    @if ($type == 'detailed')
+      @livewire('reports.filter-components.project-select',[
+        'name' => 'project',
+        'requestProject' => $project
+      ])
+    @endif
+  
+    @livewire('reports.filter-components.period-select', [
+      'name' => 'period',
+      'options' => [
+        'Daily' => 'Daily', 
+        'Weekly' => 'Weekly', 
+        'Monthly' => 'Monthly', 
+        'Quarterly' => 'Quarterly', 
+        'Annually' => 'Annually'
+      ]
+    ])
+  @endif
+  @livewire('reports.filter-components.as-of-date-input', [
+    'name' => 'report_date'
+  ])
+  @livewire('reports.filter-components.category-filter')
+
+@endpush
+
+@section('offcanvas')
+
+  <div class="offcanvas offcanvas-end" id="filtercanvas" tabindex="-1">
+    <div class="offcanvas-header">
+      <h2 class="offcanvas-title">Filter</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+
+    <div class="offcanvas-body">
+      <form action="{{ url()->current() }}" method="GET">
+        @csrf
+
+        <!-- Filter slots (from pushed filters) -->
+        @stack('report-filters')
+
+        <div class="offcanvas-footer border-top mt-3 pt-2">
+          <button class="btn btn-outline-secondary" type="reset" data-bs-dismiss="offcanvas">
+            Dismiss
+          </button>
+          <button class="btn btn-primary float-end" type="submit" data-bs-dismiss="offcanvas">
+            Generate
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
 @endsection
 
 @section('vendor-scripts')
@@ -98,57 +174,5 @@
 @endsection
 
 @section('page-scripts')
-<script type="text/javascript">
-  // Select2 initializations
-  $('.sel-view').select2();
-  $('.sel-project').select2();
-
-  $('#form-perspective').on('change', function() {
-    if ($(this).val() === 'p1') {
-      $('#form-bank-options').prop('disabled', false);
-      $('#select-view_bank-view').removeClass('d-none');
-    } else {
-      $('#form-bank-options').prop('disabled', true);
-      $('#select-view_bank-view').addClass('d-none');
-    }
-  });
-</script>
-<script>
-  // Date Range initialization
-  var periodRange = '{{ request()->period_range }}';
-  var startDate = periodRange ? moment(periodRange.split(' - ')[0]) :  moment().subtract(6, 'day');
-  var endDate = periodRange ? moment(periodRange.split(' - ')[1]) : moment();
-
-  $('input[name="period_range"]').daterangepicker({
-    startDate: startDate,
-    endDate: endDate
-  });
-  $('input[name="report_date"]').daterangepicker({
-    singleDatePicker: true,
-    showDropdowns: true,
-    minYear: 1901,
-    maxYear: parseInt(moment().format('YYYY'),10)
-  });
-</script>
 @include('_particles.print-doc-js', ['entity' => 'Rolling Cash Forecast'])
-
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const perspectiveSelect = $('select[name="perspective"]').select2();
-    const bankViewSection = $('#bank-view');
-
-    const toggleBankView = () => {
-      if (perspectiveSelect.val() === 'p3') {
-        bankViewSection.show();
-      } else {
-        bankViewSection.hide();
-      }
-    };
-
-    // Initial check
-    toggleBankView();
-
-    perspectiveSelect.on('change', toggleBankView);
-  });
-</script>
 @endsection

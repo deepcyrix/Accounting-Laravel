@@ -4,6 +4,7 @@ namespace App\Exports\Reports\RollingCash\PerProject;
 
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
+use App\Models\Core\Category;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
@@ -30,12 +31,15 @@ class AnticipatedBudgetAllocation implements FromView, ShouldAutoSize, WithColum
 
     public $projectCode;
 
-    public function __construct($organization_id, $reportDate, $period, $projectCode)
+    public $categories;
+
+    public function __construct($organization_id, $reportDate, $period, $projectCode, $categories)
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->period = $period;
         $this->projectCode = $projectCode;
+        $this->categories = $categories;
     }
 
     public function title(): string
@@ -51,12 +55,26 @@ class AnticipatedBudgetAllocation implements FromView, ShouldAutoSize, WithColum
         $rangeBefore = $titleRange['rangeBefore'];
         $rangeFromNow = $titleRange['rangeFromNow'];
 
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         $budgetAllocations = $project->budgetAllocations()
             ->with([
                 'project',
                 'payee',
                 'allocationItems'
             ])
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->whereHas('latestStatus', function ($query_status) {
                 $query_status->where('name', 'Processed');
             })

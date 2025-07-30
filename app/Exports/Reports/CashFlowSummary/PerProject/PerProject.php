@@ -18,13 +18,16 @@ class PerProject implements WithMultipleSheets
 
     public $project;
 
-    public function __construct($organization_id, $startDate, $endDate, $period, $project)
+    public $categories;
+
+    public function __construct($organization_id, $startDate, $endDate, $period, $project, $categories)
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->period = $period;
         $this->project = $project;
+        $this->categories = $categories;
     }
 
     public function sheets(): array

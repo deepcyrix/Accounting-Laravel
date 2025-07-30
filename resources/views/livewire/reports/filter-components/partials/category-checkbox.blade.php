@@ -1,0 +1,20 @@
+<div class="list-group-item" style="margin-left: {{ $depth * 12 }}px">
+  <label class="d-flex align-items-center gap-2" style="cursor: pointer;">
+    <input 
+      type="checkbox" 
+      class="form-check-input"
+      wire:click="toggleCategory('{{ $category->code }}')"
+      @checked(in_array($category->code, $selectedCategories))
+    >
+    <span class="badge" style="background-color: {{ $category->color }}">{{ $category->name }}</span>
+  </label>
+</div>
+
+@if ($category->childrens && $category->childrens->isNotEmpty())
+  @foreach ($category->childrens as $child)
+    @include('livewire.reports.filter-components.partials.category-checkbox', [
+      'category' => $child,
+      'depth' => $depth + 1,
+    ])
+  @endforeach
+@endif

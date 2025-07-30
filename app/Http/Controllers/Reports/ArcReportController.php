@@ -6,6 +6,7 @@ use App\Exports\Reports\ArcExport;
 use App\Helpers\CollectionHelper;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
+use App\Models\Core\Category;
 use App\Models\Project;
 use App\Policies\ArcReportPolicy;
 use App\Services\Reports\ArcReport\ArcReportService;
@@ -29,15 +30,28 @@ class ArcReportController extends Controller
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         session()->put('reportDate', $reportDate);
         $reportDate = Carbon::parse($reportDate)->endOfDay();
+        $encryptedIds = $request->get('categories', []);
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
 
         $search = $request->get('search', '');
         $project_status = $request->get('project_status', '');
         DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
         $query = Project::organizationWide()
             ->with([
-                'invoices' => function ($query) use($reportDate){
+                'invoices' => function ($query) use($reportDate, $allCategoryIds){
                     $query->where('inv_date', '<=', $reportDate);
                     $query->where('category', 'progress-billing');
+                    $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                        $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                            $q->whereIn('categories.id', $allCategoryIds);
+                        });
+                    });
                     $query->withSum(['histories as paid_cash'=> function ($query) use ($reportDate) {
                         $query->where('date', '<=', $reportDate->copy());
                     }],'collection_history_invoice.amount');
@@ -64,16 +78,26 @@ class ArcReportController extends Controller
                 'customer',
                 'arc',
             ])
-            ->withSum(['invoices as total_tcr'=> function ($query) use ($reportDate) {
+            ->withSum(['invoices as total_tcr'=> function ($query) use ($reportDate, $allCategoryIds) {
                 $query->whereNotNull('tax_code_id')
                     ->whereDoesntHave('statusFlags', function ($statusQuery) use ($reportDate) {
                         $statusQuery->where('date', '<=', $reportDate)
                                     ->where('name', 'Tax certificate on-hand');
                     });
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
             }],'ewt')
-            ->whereHas('invoices', function ($query) use($reportDate) {
+            ->whereHas('invoices', function ($query) use($reportDate, $allCategoryIds) {
                 $query->where('inv_date', '<=', $reportDate);
                 $query->where('category', 'progress-billing');
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
             })
             ->search($search)
             ->sortable();
@@ -186,7 +210,8 @@ class ArcReportController extends Controller
         $organization = auser()->organization;
         $project_status = request()->get('project_status', '');
         $reportDate = session('reportDate');
-        ProcessExport::dispatch(new ArcExport($organization->id, $reportDate, $project_status), $request->file_name, auser(), 'local_public')
+        $categories = request()->get('categories', []);
+        ProcessExport::dispatch(new ArcExport($organization->id, $reportDate, $project_status, $categories), $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 

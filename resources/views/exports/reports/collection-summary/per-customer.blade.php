@@ -35,7 +35,9 @@
     @endphp
     @foreach ($invoices as $invoice)
       @php
-        $customerTotal += $invoice_collections[$invoice['code']][$date] ?? 0;
+        foreach($dateRanges as $date){
+          $customerTotal += $invoice_collections[$invoice['code']][$date] ?? 0;
+        }
       @endphp
       <tr>
           {{-- INVID --}}
@@ -60,9 +62,7 @@
           </td>
           <!-- Percentage -->
           <td>
-            {{ $invoice_collections[$invoice['code']][$date] > 0 && $totalCollection > 0
-                      ? round(($invoice_collections[$invoice['code']][$date] / $totalCollection) * 100, 2)
-                      : 0 }}%
+            {{ $invoice->grand_total > 0 ? round(($invoice->grand_total / $invoices->pluck('grand_total')->sum()) * 100, 2) : 0 }}%
           </td>
       </tr>
     @endforeach

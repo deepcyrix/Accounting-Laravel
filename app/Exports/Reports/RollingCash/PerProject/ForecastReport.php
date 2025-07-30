@@ -4,6 +4,7 @@ namespace App\Exports\Reports\RollingCash\PerProject;
 
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
+use App\Models\Core\Category;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
@@ -32,12 +33,15 @@ class ForecastReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
 
     public $projectCode;
 
-    public function __construct($organization_id, $reportDate, $period, $projectCode)
+    public $categories;
+
+    public function __construct($organization_id, $reportDate, $period, $projectCode, $categories)
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->period = $period;
         $this->projectCode = $projectCode;
+        $this->categories = $categories;
     }
 
     public function title(): string
@@ -55,6 +59,15 @@ class ForecastReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
         $rangeFromNow = $titleRange['rangeFromNow'];
         $title = $titleRange['title'];
 
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         $bankAccounts = BankAccount::where('organization_id', $this->organization_id)
             ->with('transactions')
             // ->whereHas('transactions', function($query) {
@@ -69,6 +82,11 @@ class ForecastReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
 
         $lastBankBalanceTotal = $balanceSum;
         $invoicesQuery = $project->invoices()
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->where('due_date', '<=', end($rangeFromNow))
             ->whereIn('collection_status', ['unpaid', 'partial'])
             ->orderBy('due_date');
@@ -81,6 +99,11 @@ class ForecastReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
                 'customer',
                 'project'
             ])
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->whereHas('latestStatus', function ($query_status) {
                 $query_status->where('name', 'Active');
             })
@@ -93,6 +116,11 @@ class ForecastReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
         $otherInflowTotals = $this->calculateTotalsByDueDate($otherInflowsByDueDate, $rangeFromNow, 'expected_date', 'total_expected_amt');
 
         $eloPaymentRequests = $project->paymentRequests()
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->where('req_payment_date', '<=', end($rangeFromNow))
             // ->whereHas('statusFlags', function ($query) {
             //     $query->whereIn('name', ['Approved','Uploaded PDF']);
@@ -117,6 +145,11 @@ class ForecastReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
                 'payee',
                 'allocationItems'
             ])
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->whereHas('latestStatus', function ($query_status) {
                 $query_status->where('name', 'Processed');
             })

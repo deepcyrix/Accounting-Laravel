@@ -70,7 +70,8 @@
                     'item_id' => $period->id,
                     'scenario_id' => $scenario_id,
                     'date' => $date,
-                    'period' => $frequency
+                    'period' => $frequency,
+                    'categories' => $categories
                   ],
                   key('inflow-item-'.$period->id))
               </td>

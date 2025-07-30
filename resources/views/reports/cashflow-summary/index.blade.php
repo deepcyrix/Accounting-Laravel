@@ -49,13 +49,21 @@
 
 @section('header-actions')
   <div class="col-auto ms-auto">
-  	{{-- <form>
-  		<div id="rcff-report" class="btn-list">
-			  <button type="button" onclick="exportToExcel()" class="btn btn-outline-info" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Export table to excel">
-				  <i class="ti ti-file-analytics icon"></i> Export
-			  </button>
-		  </div>
-  	</form> --}}
+    @php
+      $hasFilters = collect([
+        request()->has('period'),
+        request()->filled('period_range'),
+        request()->has('categories') && is_array(request()->get('categories')) && count(request()->get('categories')) > 0
+      ])->contains(true);
+    @endphp
+  <div class="d-flex col-auto ms-auto align-items-center">
+    <a class="btn {{ $hasFilters ? 'btn-primary' : 'btn-outline-primary' }}" 
+      data-bs-toggle="offcanvas" 
+      href="#filtercanvas" 
+      role="button" 
+      aria-controls="offcanvasEnd">
+      <i class="ti ti-filter icon mx-0"></i>
+    </a>
     <div class="dropdown ps-2">
       <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
         <i class="ti ti-file-export me-2 icon"></i> Export
@@ -83,7 +91,81 @@
 @endsection
 
 @section('modals')
-  @include('_partials.modals.export', ['url' => route(userside(). '.cashflow.export')])
+  @include('_partials.modals.export', ['url' => route(userside(). '.cashflow.export', array_merge(request()->all()))])
+@endsection
+
+@push('report-filters')
+  @if ($type == 'detailed')
+    @livewire('reports.filter-components.project-select',[
+      'name' => 'project',
+      'requestProject' => $project
+    ])
+  @endif
+  @if($type == 'conso' || $type == 'detailed')
+    @livewire('reports.filter-components.view-option-select',[
+      'name' => 'perspective',
+      'label_name' => 'Select View',
+      'options' => [
+        'inflows_and_outflow_perspective' => 'Inflow & Outflow',
+        'excluding_vat_perspective' => 'Excluding VAT',
+        'with_cash_balance_perspective' => 'with Cash Balance Beginning & Ending'
+      ]
+    ])
+    @livewire('reports.filter-components.period-select', [
+      'name' => 'period',
+      'options' => [
+        'Daily' => 'Daily', 
+        'Weekly' => 'Weekly', 
+        'Monthly' => 'Monthly', 
+        'Quarterly' => 'Quarterly', 
+        'Annually' => 'Annually'
+      ]
+    ])
+    @livewire('reports.filter-components.period-range-select', ['name' => 'period_range'])
+  @endif
+  @if ($type == 'projects')
+    @livewire('reports.filter-components.view-option-select',[
+      'name' => 'date_view',
+      'label_name' => 'Date View',
+      'options' => [
+        'as_of_date' => 'As of Date',
+        // 'custom_date_range' => 'Custom Date Range',
+      ]
+    ])
+    @livewire('reports.filter-components.as-of-date-input', [
+      'name' => 'report_date'
+    ])
+  @endif
+  @livewire('reports.filter-components.category-filter')
+@endpush
+
+@section('offcanvas')
+
+  <div class="offcanvas offcanvas-end" id="filtercanvas" tabindex="-1">
+    <div class="offcanvas-header">
+      <h2 class="offcanvas-title">Filter</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+
+    <div class="offcanvas-body">
+      <form action="{{ url()->current() }}" method="GET">
+        @csrf
+
+        <!-- Filter slots (from pushed filters) -->
+        @stack('report-filters')
+
+        <div class="offcanvas-footer border-top mt-3 pt-2">
+          <button class="btn btn-outline-secondary" type="reset" data-bs-dismiss="offcanvas">
+            Dismiss
+          </button>
+          <button class="btn btn-primary float-end" type="submit" data-bs-dismiss="offcanvas">
+            Generate
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
 @endsection
 
 @section('vendor-scripts')
@@ -92,43 +174,10 @@
   {{-- <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script> --}}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.3/xlsx.full.min.js"></script>
   <script src="{{ asset('libs/litepicker/dist/litepicker.js') }}"></script>
-  <script src="{{ asset ('doi/js/scripts/forms/form-elements.js')}}"></script>
+  {{-- <script src="{{ asset ('doi/js/scripts/forms/form-elements.js')}}"></script> --}}
 @endsection
 
 @section('page-scripts')
-<script type="text/javascript">
-  // Select2 initializations
-  $('.sel-view').select2();
-  $('.sel-project').select2();
-</script>
-<script>
-  // Date Range initialization
-  var periodRange = '{{ request()->period_range }}';
-  var startDate = periodRange ? moment(periodRange.split(' - ')[0]) :  moment().subtract(6, 'day');
-  var endDate = periodRange ? moment(periodRange.split(' - ')[1]) : moment();
-
-  $('input[name="period_range"]').daterangepicker({
-    startDate: startDate,
-    endDate: endDate,
-    maxSpan: {
-        "days": 730
-    },
-  });
-  $('input[name="report_date"]').daterangepicker({
-    singleDatePicker: true,
-    showDropdowns: true,
-    minYear: 1901,
-    maxYear: parseInt(moment().format('YYYY'),10)
-  });
-
-</script>
-<script>
-	$('input[name="reportDate"]').daterangepicker({
-    singleDatePicker: true,
-    showDropdowns: true,
-    locale: { format: 'MMM D, YYYY' }
-  });
-</script>
 @include('_particles.print-doc-js', ['entity' => 'Rolling Cash Forecast'])
 
 <script>

@@ -2,6 +2,7 @@
 
 namespace App\Exports\Reports\Aging;
 
+use App\Models\Core\Category;
 use App\Models\Inflows\Invoice;
 use App\Services\Reports\ArAgingReport\DetailedService;
 use Carbon\Carbon;
@@ -22,11 +23,14 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public $reportDate;
 
-    public function __construct($organization_id, $category, $reportDate)
+    public $categories;
+
+    public function __construct($organization_id, $category, $reportDate, $categories)
     {
         $this->organization_id = $organization_id;
         $this->category = $category;
         $this->reportDate = $reportDate;
+        $this->categories = $categories;
     }
 
     /**
@@ -40,6 +44,15 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
         $reportDate = Carbon::parse($reportDate);
 
         $category = $this->category;
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
         $query = Invoice::where('organization_id', $this->organization_id)
             ->with([
@@ -69,6 +82,11 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
                 });
             }], 'debit_notes.total_amount')
             ->where('inv_date', '<=', $reportDate->copy()->toDateString())
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->when($category, function ($query, $category) {
                 return $query->where('category', $category);
             })

@@ -4,6 +4,7 @@ namespace App\Exports\Reports\RollingCash\Consolidated;
 
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
+use App\Models\Core\Category;
 use App\Models\Inflows\Invoice;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -22,11 +23,14 @@ class ExpectedInvoices implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public $period;
 
-    public function __construct($organization_id, $reportDate, $period)
+    public $categories;
+
+    public function __construct($organization_id, $reportDate, $period, $categories)
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->period = $period;
+        $this->categories = $categories;
     }
 
     public function title(): string
@@ -40,6 +44,15 @@ class ExpectedInvoices implements FromView, ShouldAutoSize, WithColumnFormatting
         $rangeBefore = $titleRange['rangeBefore'];
         $rangeFromNow = $titleRange['rangeFromNow'];
 
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         $invoices = Invoice::where('organization_id', $this->organization_id)
             ->with([
                 'customer',
@@ -48,6 +61,11 @@ class ExpectedInvoices implements FromView, ShouldAutoSize, WithColumnFormatting
                     $query->limit(1);
                 }
             ])
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->where('due_date', '<=', end($rangeFromNow))
             // ->whereIn('collection_status', ['unpaid', 'partial'])
             ->whereHas('statusFlags', function ($q) {

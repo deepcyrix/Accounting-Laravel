@@ -2,6 +2,7 @@
 
 namespace App\Exports\Reports\ApAging;
 
+use App\Models\Core\Category;
 use App\Models\Vendor;
 use App\Models\Outflows\PaymentRequest;
 use Carbon\Carbon;
@@ -11,6 +12,7 @@ use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 
 class PerVendor implements FromView, ShouldAutoSize, WithColumnFormatting
 {
@@ -18,10 +20,13 @@ class PerVendor implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public $reportDate;
 
-    public function __construct($organization_id, $reportDate)
+    public $categories;
+
+    public function __construct($organization_id, $reportDate, $categories)
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
+        $this->categories = $categories;
     }
 
     /**
@@ -34,34 +39,41 @@ class PerVendor implements FromView, ShouldAutoSize, WithColumnFormatting
         $reportDate = $this->reportDate ? date('Y-m-d', strtotime($this->reportDate)) : date('Y-m-d');
         $reportDate = Carbon::parse($reportDate);
 
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         $vendors = Vendor::where('organization_id', $this->organization_id)
             // ->search($search)
             ->with([
-                'paymentRequests' => function ($query) use ($reportDate){
+                'paymentRequests' => function ($query) use ($reportDate, $allCategoryIds){
                     $query->where('organization_id', $this->organization_id);
-                    $query->whereHas('statusFlags', function ($q) {
-                        $q->whereIn('name', ['For Printing', 'Approved'])
-                            ->where('id', function ($q) {
-                                $q->selectRaw('MAX(id)')
-                                    ->from('status_flags')
-                                    ->whereColumn('flaggable_id', 'payment_requests.id')
-                                    ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
-                            });
+                    $query->whereHas('latestStatus', function ($query_status) {
+                        $query_status->whereIn('name', ['For Printing', 'Approved']);
                     });
                     $query->where('request_date', '<=', $reportDate->copy());
                     $query->orderBy('req_payment_date');
+                    $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                        $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                            $q->whereIn('categories.id', $allCategoryIds);
+                        });
+                    });
                 },
             ])
-            ->whereHas('paymentRequests', function ($query) use ($reportDate) {
+            ->whereHas('paymentRequests', function ($query) use ($reportDate, $allCategoryIds) {
                 $query->where('organization_id', $this->organization_id);
-                $query->whereHas('statusFlags', function ($q) {
-                    $q->whereIn('name', ['For Printing', 'Approved'])
-                        ->where('id', function ($q) {
-                            $q->selectRaw('MAX(id)')
-                                ->from('status_flags')
-                                ->whereColumn('flaggable_id', 'payment_requests.id')
-                                ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
-                        });
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->whereIn('name', ['For Printing', 'Approved']);
+                });
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
                 });
                 $query->where('request_date', '<=', $reportDate->copy());
                 $query->orderBy('req_payment_date');
@@ -80,14 +92,13 @@ class PerVendor implements FromView, ShouldAutoSize, WithColumnFormatting
             ])
             ->where('request_date', '<=', $reportDate->copy())
             ->sortable()
-            ->whereHas('statusFlags', function ($q) {
-                $q->whereIn('name', ['For Printing', 'Approved'])
-                    ->where('id', function ($q) {
-                        $q->selectRaw('MAX(id)')
-                            ->from('status_flags')
-                            ->whereColumn('flaggable_id', 'payment_requests.id')
-                            ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
-                    });
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->whereIn('name', ['For Printing', 'Approved']);
+            })
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
             })
             ->orderBy('request_date')
             ->get()
@@ -183,6 +194,13 @@ class PerVendor implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public function columnFormats(): array
     {
-        return [];
+        return [
+            'B' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            'C' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            'D' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            'E' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            'G' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+        ];
     }
 }

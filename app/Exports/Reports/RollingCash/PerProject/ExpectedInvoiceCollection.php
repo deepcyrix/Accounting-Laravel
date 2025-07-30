@@ -4,6 +4,7 @@ namespace App\Exports\Reports\RollingCash\PerProject;
 
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
+use App\Models\Core\Category;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
@@ -30,12 +31,15 @@ class ExpectedInvoiceCollection implements FromView, ShouldAutoSize, WithColumnF
 
     public $projectCode;
 
-    public function __construct($organization_id, $reportDate, $period, $projectCode)
+    public $categories;
+
+    public function __construct($organization_id, $reportDate, $period, $projectCode, $categories)
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->period = $period;
         $this->projectCode = $projectCode;
+        $this->categories = $categories;
     }
 
     public function title(): string
@@ -51,6 +55,15 @@ class ExpectedInvoiceCollection implements FromView, ShouldAutoSize, WithColumnF
         $rangeBefore = $titleRange['rangeBefore'];
         $rangeFromNow = $titleRange['rangeFromNow'];
 
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         $invoices = $project->invoices()
             ->with([
                 'customer',
@@ -59,6 +72,11 @@ class ExpectedInvoiceCollection implements FromView, ShouldAutoSize, WithColumnF
                     $query->limit(1);
                 }
             ])
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->where('due_date', '<=', end($rangeFromNow))
             // ->whereIn('collection_status', ['unpaid', 'partial'])
             ->whereHas('statusFlags', function ($q) {

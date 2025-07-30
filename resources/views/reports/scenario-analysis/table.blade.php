@@ -40,7 +40,8 @@
             [
                 'scenario_id' => $scenario->id,
                 'date' => request()->report_date ?? date('m/d/Y'),
-                'period' => request()->period ?? 'daily'
+                'period' => request()->period ?? 'daily',
+                'categories' => request()->categories ?? [],
               ]
             )
           <hr>
@@ -49,7 +50,8 @@
             [
                 'scenario_id' => $scenario->id,
                 'date' => request()->report_date ?? date('m/d/Y'),
-                'period' => request()->period ?? 'daily'
+                'period' => request()->period ?? 'daily',
+                'categories' => request()->categories ?? [],
               ]
           )
           <hr>
@@ -58,7 +60,8 @@
             [
                 'scenario_id' => $scenario->id,
                 'date' => request()->report_date ?? date('m/d/Y'),
-                'period' => request()->period ?? 'daily'
+                'period' => request()->period ?? 'daily',
+                'categories' => request()->categories ?? [],
               ]
           )
         </div>

@@ -237,6 +237,7 @@
       'date' => request()->report_date,
       'endRangeFromNow' => end($rangeFromNow),
       'isPaginated' => false,
+      'categories' => request()->categories
     ])
   </div>
 
@@ -247,6 +248,7 @@
       'date' => request()->report_date,
       'endRangeFromNow' => end($rangeFromNow),
       'isPaginated' => false,
+      'categories' => request()->categories
     ])
   </div>
 
@@ -257,6 +259,7 @@
       'date' => request()->report_date,
       'endRangeFromNow' => end($rangeFromNow),
       'isPaginated' => false,
+      'categories' => request()->categories
     ])
   </div>
 
@@ -266,5 +269,6 @@
     'date' => request()->report_date,
     'endRangeFromNow' => end($rangeFromNow),
     'isPaginated' => false,
+    'categories' => request()->categories
   ])
 </div>

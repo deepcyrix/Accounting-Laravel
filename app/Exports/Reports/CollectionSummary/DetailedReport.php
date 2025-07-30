@@ -2,6 +2,7 @@
 
 namespace App\Exports\Reports\CollectionSummary;
 
+use App\Models\Core\Category;
 use App\Models\Inflows\Invoice;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -23,13 +24,15 @@ class DetailedReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
     public $period;
 
     public $dateRanges;
+    public $categories;
 
-    public function __construct($organization_id, $startDate, $endDate, $period)
+    public function __construct($organization_id, $startDate, $endDate, $period, $categories)
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->period = $period;
+        $this->categories = $categories;
     }
 
     public function title(): string
@@ -57,6 +60,14 @@ class DetailedReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
         $invoice_collections = [];
         $sum_invoice_collections = [];
         $categories = ['sales', 'service', 'progress-billing'];
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
 
         // Pre-build the valid ranges condition
         $rangeConditions = function ($query) use ($startDate, $endDate) {
@@ -70,6 +81,11 @@ class DetailedReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
                     'histories' => $rangeConditions,
                     'customer'
                 ]) // Eager-load filtered histories
+                ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                })
                 ->whereHas('histories', $rangeConditions) // Filter invoices with matching histories
                 ->withSum([
                     'histories as grand_total' => function ($query) use ($rangeConditions) {

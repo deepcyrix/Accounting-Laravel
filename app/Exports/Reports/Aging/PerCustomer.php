@@ -3,6 +3,7 @@
 namespace App\Exports\Reports\Aging;
 
 use App\Models\Customer;
+use App\Models\Core\Category;
 use App\Models\Inflows\Invoice;
 use App\Services\Reports\ArAgingReport\PerCustomerService;
 use Carbon\Carbon;
@@ -21,10 +22,13 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public $reportDate;
 
-    public function __construct($organization_id, $reportDate)
+    public $categories;
+
+    public function __construct($organization_id, $reportDate, $categories)
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
+        $this->categories = $categories;
     }
 
     /**
@@ -37,16 +41,30 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
         $reportDate = $this->reportDate ? date('Y-m-d', strtotime($this->reportDate)) : date('Y-m-d');
         $reportDate = Carbon::parse($reportDate);
 
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
         $query = Customer::where('organization_id', $this->organization_id)
             ->sortable()
             // ->search($search)
             ->with([
-                'invoices' => function ($query) use ($reportDate){
+                'invoices' => function ($query) use ($reportDate, $allCategoryIds){
                     $query->where('organization_id', $this->organization_id);
                     $query->withValidStatus($reportDate);
                     $query->where('inv_date', '<=', $reportDate->copy());
                     $query->orderBy('due_date');
+                    $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                        $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                            $q->whereIn('categories.id', $allCategoryIds);
+                        });
+                    });
                     $query->withSum(['histories as paid_amount' => function ($query) use ($reportDate) {
                         $query->where('date', '<=', $reportDate);
                     }], 'collection_history_invoice.amount');
@@ -87,34 +105,64 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
                         ->where('date', '<=', $reportDate);
                 });
             }], 'ewt')
-            ->withSum(['invoices as currentx' => function ($query) use ($reportDate) {
+            ->withSum(['invoices as currentx' => function ($query) use ($reportDate, $allCategoryIds) {
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->where('due_date', '>=', $reportDate->copy());
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
             }], 'total')
-            ->withSum(['invoices as days30' => function ($query) use ($reportDate) {
+            ->withSum(['invoices as days30' => function ($query) use ($reportDate, $allCategoryIds) {
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->whereBetween('due_date', [$reportDate->copy()->subDays(30), $reportDate->copy()->subDays(1)]);
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
             }], 'total')
-            ->withSum(['invoices as days60' => function ($query) use ($reportDate) {
+            ->withSum(['invoices as days60' => function ($query) use ($reportDate, $allCategoryIds) {
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->whereBetween('due_date', [$reportDate->copy()->subDays(60), $reportDate->copy()->subDays(30)]);
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
             }], 'total')
-            ->withSum(['invoices as days90' => function ($query) use ($reportDate) {
+            ->withSum(['invoices as days90' => function ($query) use ($reportDate, $allCategoryIds) {
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->whereBetween('due_date', [$reportDate->copy()->subDays(90), $reportDate->copy()->subDays(60)]);
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
             }], 'total')
-            ->withSum(['invoices as over90' => function ($query) use ($reportDate) {
+            ->withSum(['invoices as over90' => function ($query) use ($reportDate, $allCategoryIds) {
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->where('due_date', '<', $reportDate->copy()->subDays(90));
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
             }], 'total')
-            ->withSum(['invoices as grandTotal' => function ($query) use ($reportDate) {
+            ->withSum(['invoices as grandTotal' => function ($query) use ($reportDate, $allCategoryIds) {
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy());
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
             }], 'total')
             ;
 
@@ -144,6 +192,11 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
                     $query_status->where('name', 'Approve');
                 });
             }], 'debit_notes.total_amount')
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->withValidStatus($reportDate)
             ->groupBy('invoices.id', 'invoices.code')
             ->get()

@@ -4,6 +4,7 @@ namespace App\Exports\Reports\CashFlowSummary;
 
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
+use App\Models\Core\Category;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
@@ -35,13 +36,16 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
 
     public $perspective;
 
-    public function __construct($organization_id, $startDate, $endDate, $period, $perspective)
+    public $categories;
+
+    public function __construct($organization_id, $startDate, $endDate, $period, $perspective, $categories)
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->period = $period;
         $this->perspective = $perspective;
+        $this->categories = $categories;
     }
 
     public function title(): string
@@ -67,6 +71,15 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
 
         $validRanges = $rangeValidators[$period];
 
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         $invoicesQuery = Invoice::where('organization_id', $this->organization_id)
                 ->with([
                     'histories',
@@ -84,6 +97,11 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
                         
                     });
                 })
+                ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                })
                 ->get();
 
         $otherInflowsQuery = OtherInflow::where('organization_id', $this->organization_id)
@@ -93,6 +111,11 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
             ->whereNotNull('received_date')
             ->whereHas('bankTransactions', function ($query) {
                 $query->where('recon_status', 'reconciled');
+            })
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
             })
             // ->where( function ($query) use ($validRanges) {
             //     // $query->whereIn('received_date', $validRanges);
@@ -111,6 +134,11 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
                 'disbursementVouchers',
                 'bankTransactions',
             ])
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->whereHas('bankTransactions', function ($query) {
                 $query->where('recon_status', 'reconciled');
             })
@@ -129,6 +157,11 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
             ->with([
                 'bankTransactions'
             ])
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->where(function($query){
                 $query->doesntHave('paymentRequests');
             })
@@ -143,6 +176,11 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
             ->with([
                 'bankTransactions'
             ])
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->where(function($query){
                 $query->doesntHave('paymentRequests');
             })
@@ -157,6 +195,11 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
             ->with([
                 'bankTransactions'
             ])
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->where(function($query){
                 $query->doesntHave('paymentRequests');
             })
@@ -171,6 +214,11 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
             ->with([
                 'bankTransactions'
             ])
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->where(function($query){
                 $query->doesntHave('paymentRequests');
             })
@@ -185,6 +233,11 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
             ->with([
                 'bankTransactions'
             ])
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->whereHas('bankTransactions', function($query) {
                 $query->where('recon_status', 'reconciled');
             })

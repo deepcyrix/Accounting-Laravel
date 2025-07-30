@@ -101,6 +101,7 @@ class PaymentRequest extends Model implements ReconTransactionDetails
 
     protected $casts = [
         'request_date' => 'datetime',
+        'req_payment_date' => 'date',
         'ewt_period_start' => 'date',
         'ewt_period_end' => 'date'
     ];

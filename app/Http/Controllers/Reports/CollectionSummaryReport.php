@@ -9,6 +9,7 @@ use App\Helpers\CollectionHelper;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
 use App\Models\Customer;
+use App\Models\Core\Category;
 use App\Models\Inflows\Invoice;
 use App\Policies\CollectionSummaryReportPolicy;
 use App\Rules\DecryptAndCheckIfExists;
@@ -65,6 +66,14 @@ class CollectionSummaryReport extends Controller
         $invoice_collections = [];
         $sum_invoice_collections = [];
         $categories = ['sales', 'service', 'progress-billing'];
+        $encryptedIds = $request->get('categories', []);
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
 
         // Pre-build the valid ranges condition
         $rangeConditions = function ($query) use ($startDate, $endDate) {
@@ -79,6 +88,11 @@ class CollectionSummaryReport extends Controller
             $invoicesQuery = Invoice::organizationWide()
                 ->with(['histories' => $rangeConditions]) // Eager-load filtered histories
                 ->where('category', $category) // Filter by category
+                ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                })
                 ->whereHas('histories', $rangeConditions) // Filter invoices with matching histories
                 ->get();
 
@@ -177,6 +191,14 @@ class CollectionSummaryReport extends Controller
         $sum_invoice_collections = [];
         $category = $request->get('select_invoices', '');
         // $categories = ['sales', 'service', 'progress-billing'];
+        $encryptedIds = $request->get('categories', []);
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
 
         // Pre-build the valid ranges condition
         $rangeConditions = function ($query) use ($startDate, $endDate) {
@@ -194,6 +216,11 @@ class CollectionSummaryReport extends Controller
                     'customer'
                 ]) // Eager-load filtered histories
                 ->whereHas('histories', $rangeConditions) // Filter invoices with matching histories
+                ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                })
                 ->withSum([
                     'histories as grand_total' => function ($query) use ($rangeConditions) {
                         $query->where($rangeConditions);
@@ -305,6 +332,14 @@ class CollectionSummaryReport extends Controller
         $endOfRanges = [];
 
         $category = $request->get('select_invoices', '');
+        $encryptedIds = $request->get('categories', []);
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
 
         // Pre-build the valid ranges condition
         $rangeConditions = function ($query) use ($startDate, $endDate) {
@@ -316,11 +351,26 @@ class CollectionSummaryReport extends Controller
         $query = Customer::organizationWide()
             ->with(['invoices.histories' => function ($query) {
                 $query->withPivot('amount'); // Ensure the pivot data is available
-            }, 'invoices' => function ($query) use($category, $rangeConditions) {
+            }, 'invoices' => function ($query) use($category, $rangeConditions, $allCategoryIds) {
                 $query->when($category, function ($query, $category) {
                     return $query->where('category', $category);
                 });
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
             }])
+            ->whereHas('invoices', function($query) use($category, $rangeConditions, $allCategoryIds){
+                $query->when($category, function ($query, $category) {
+                    return $query->where('category', $category);
+                });
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
+            })
             ->whereHas('invoices.histories', function ($query) use ($startDate, $endDate, $category) {
                 $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
                 $timeStampEnd = Carbon::createFromFormat('Y-m-d', $endDate)->endOfDay();
@@ -449,6 +499,14 @@ class CollectionSummaryReport extends Controller
         ];
         $validRanges = $rangeValidators[$period];
         $endOfRanges = [];
+        $encryptedIds = $request->get('categories', []);
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
 
         $customers = Customer::select([
                 'id',
@@ -465,7 +523,7 @@ class CollectionSummaryReport extends Controller
         $customer_code = $request->customer_code !== null ? decrypt($request->customer_code) : null;
         $requestCustomer = Customer::organizationWide()
             ->with([
-                'invoices' => function ($query) use ($validRanges) {
+                'invoices' => function ($query) use ($validRanges, $allCategoryIds) {
                     $query->withSum(['histories as grand_total' => function ($query) use ($validRanges) {
                         $query->where(function ($q) use ($validRanges) {
                             foreach ($validRanges as $range) {
@@ -473,6 +531,11 @@ class CollectionSummaryReport extends Controller
                             }
                         });
                     }], 'collection_history_invoice.amount');
+                    $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                        $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                            $q->whereIn('categories.id', $allCategoryIds);
+                        });
+                    });
                 },
             ])
             ->whereHas('invoices')
@@ -587,21 +650,23 @@ class CollectionSummaryReport extends Controller
 
         $customer = $request->customer;
 
+        $categories = $request->categories ?? [];
+
         switch($type) {
             case 'consolidated':
-                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period);
+                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period, $categories);
                 $returnRoute = 'portal.collection-summaries.index';
                 break;
             case 'detailed':
-                $exportClass = new DetailedReport($organization->id,$startDate,$endDate, $period);
+                $exportClass = new DetailedReport($organization->id,$startDate,$endDate, $period, $categories);
                 $returnRoute = 'portal.collection-summaries.detailed';
                 break;
             case 'per-customer':
-                $exportClass = new PerCustomerReport($organization->id, $startDate, $endDate, $period, $customer);
+                $exportClass = new PerCustomerReport($organization->id, $startDate, $endDate, $period, $customer, $categories);
                 $returnRoute = 'portal.collection-summaries.perCustomer';
                 break;
             default:
-                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period);
+                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period, $categories);
                 $returnRoute = 'portal.collection-summaries.index';
                 break;
         }

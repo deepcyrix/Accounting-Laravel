@@ -7,6 +7,7 @@ use App\Exports\Reports\ApAging\PerVendor;
 use App\Helpers\CollectionHelper;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
+use App\Models\Core\Category;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Vendor;
 use App\Policies\ApAgingReportPolicy;
@@ -42,20 +43,27 @@ class ApAgingReportController extends Controller
         $direction = $request->get('direction', 'asc');
 
         $search = $request->get('search', '');
+        $encryptedIds = $request->get('categories', []);
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
 
         $query = PaymentRequest::organizationWide()
             ->search($search)
             ->with('payee')
             ->where('request_date', '<=', $reportDate->copy())
             ->sortable()
-            ->whereHas('statusFlags', function ($q) {
-                $q->whereIn('name', ['For Printing', 'Approved'])
-                    ->where('id', function ($q) {
-                        $q->selectRaw('MAX(id)')
-                            ->from('status_flags')
-                            ->whereColumn('flaggable_id', 'payment_requests.id')
-                            ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
-                    });
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->whereIn('name', ['For Printing', 'Approved']);
+            })
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
             })
             ->orderBy('req_payment_date')
             // ->paginate(50)
@@ -80,14 +88,13 @@ class ApAgingReportController extends Controller
             ])
             ->where('request_date', '<=', $reportDate->copy())
             ->sortable()
-            ->whereHas('statusFlags', function ($q) {
-                $q->whereIn('name', ['For Printing', 'Approved'])
-                    ->where('id', function ($q) {
-                        $q->selectRaw('MAX(id)')
-                            ->from('status_flags')
-                            ->whereColumn('flaggable_id', 'payment_requests.id')
-                            ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
-                    });
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->whereIn('name', ['For Printing', 'Approved']);
+            })
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
             })
             ->orderBy('request_date')
             ->get()
@@ -110,7 +117,7 @@ class ApAgingReportController extends Controller
 
         $current = $paymentRequestsRep
             ->where('request_date', '<=', $reportDate->copy())
-            ->where('req_payment_date', '>=', $reportDate->copy())
+            ->where('req_payment_date', '>=', $reportDate->startOfDay()->copy())
             ->map(function ($item) use($reportDate) {
                 return $item->total_amt - $item->relatedVoucher()->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
             })
@@ -201,34 +208,41 @@ class ApAgingReportController extends Controller
         $sort = $request->get('sort', 'default_column');
         $direction = $request->get('direction', 'asc');
 
+        $encryptedIds = $request->get('categories', []);
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         $query = Vendor::organizationWide()
             ->search($search)
             ->with([
-                'paymentRequests' => function ($query) use ($reportDate){
+                'paymentRequests' => function ($query) use ($reportDate, $allCategoryIds){
                     $query->organizationWide();
-                    $query->whereHas('statusFlags', function ($q) {
-                        $q->whereIn('name', ['For Printing', 'Approved'])
-                            ->where('id', function ($q) {
-                                $q->selectRaw('MAX(id)')
-                                    ->from('status_flags')
-                                    ->whereColumn('flaggable_id', 'payment_requests.id')
-                                    ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
-                            });
+                    $query->whereHas('latestStatus', function ($query_status) {
+                        $query_status->whereIn('name', ['For Printing', 'Approved']);
                     });
                     $query->where('request_date', '<=', $reportDate->copy());
                     $query->orderBy('req_payment_date');
+                    $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                        $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                            $q->whereIn('categories.id', $allCategoryIds);
+                        });
+                    });
                 },
             ])
-            ->whereHas('paymentRequests', function ($query) use ($reportDate) {
+            ->whereHas('paymentRequests', function ($query) use ($reportDate, $allCategoryIds) {
                 $query->organizationWide();
-                $query->whereHas('statusFlags', function ($q) {
-                    $q->whereIn('name', ['For Printing', 'Approved'])
-                        ->where('id', function ($q) {
-                            $q->selectRaw('MAX(id)')
-                                ->from('status_flags')
-                                ->whereColumn('flaggable_id', 'payment_requests.id')
-                                ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
-                        });
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->whereIn('name', ['For Printing', 'Approved']);
+                });
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
                 });
                 $query->where('request_date', '<=', $reportDate->copy());
                 $query->orderBy('req_payment_date');
@@ -251,14 +265,13 @@ class ApAgingReportController extends Controller
             ])
             ->where('request_date', '<=', $reportDate->copy())
             ->sortable()
-            ->whereHas('statusFlags', function ($q) {
-                $q->whereIn('name', ['For Printing', 'Approved'])
-                    ->where('id', function ($q) {
-                        $q->selectRaw('MAX(id)')
-                            ->from('status_flags')
-                            ->whereColumn('flaggable_id', 'payment_requests.id')
-                            ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
-                    });
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->whereIn('name', ['For Printing', 'Approved']);
+            })
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
             })
             ->orderBy('request_date')
             ->get()
@@ -370,12 +383,13 @@ class ApAgingReportController extends Controller
         $organization = auser()->organization;
         $user = auser();
         $reportDate = session()->get('reportDate');
+        $categories = request()->get('categories');
 
-        ProcessExport::dispatch(new Detailed($organization->id, $reportDate), $request->file_name, $user, 'local_public')
+        ProcessExport::dispatch(new Detailed($organization->id, $reportDate, $categories), $request->file_name, $user, 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 
-        return redirect()->route('portal.accounts-payable-aging-reports.detailedReport')
+        return redirect()->route('portal.accounts-payable-aging-reports.detailedReport', array_merge(request()->all()))
             ->withInfo('Your Export has begun and will processed in background.');
     }
 
@@ -387,12 +401,13 @@ class ApAgingReportController extends Controller
         $organization = auser()->organization;
         $user = auser();
         $reportDate = session()->get('reportDate');
+        $categories = request()->get('categories');
 
-        ProcessExport::dispatch(new PerVendor($organization->id, $reportDate), $request->file_name, $user, 'local_public')
+        ProcessExport::dispatch(new PerVendor($organization->id, $reportDate, $categories), $request->file_name, $user, 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 
-        return redirect()->route('portal.accounts-payable-aging-reports.perVendor')
+        return redirect()->route('portal.accounts-payable-aging-reports.perVendor', array_merge(request()->all()))
             ->withInfo('Your Export has begun and will processed in background.');
     }
 

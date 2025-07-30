@@ -2,6 +2,7 @@
 
 namespace App\Exports\Reports\PaymentListing;
 
+use App\Models\Core\Category;
 use App\Models\Outflows\PaymentRequest;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -24,12 +25,15 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
 
     public $dateRanges;
 
-    public function __construct($organization_id, $startDate, $endDate, $period)
+    public $categories;
+
+    public function __construct($organization_id, $startDate, $endDate, $period, $categories)
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->period = $period;
+        $this->categories = $categories;
     }
 
     public function title(): string
@@ -56,6 +60,15 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
         $sum_payment_listings = [];
         $categories = ['cashVouchers', 'checkVouchers', 'pettyCashVouchers', 'telexVouchers', 'disbursementVouchers'];
 
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         // Pre-build the valid ranges condition
         $rangeConditions = function ($query) use ($startDate, $endDate) {
             $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
@@ -68,14 +81,13 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
         foreach ($categories as $category) {
             $paymentRequestQuery = PaymentRequest::where('organization_id', $this->organization_id)
                 ->with([$category => $rangeConditions])
-                ->whereHas('statusFlags', function ($q) {
-                    $q->whereIn('name', ['Approved','Closed'])
-                        ->where('id', function ($q) {
-                            $q->selectRaw('MAX(id)')
-                                ->from('status_flags')
-                                ->whereColumn('flaggable_id', 'payment_requests.id')
-                                ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
-                        });
+                ->whereHas('latestStatus', function ($query_status) {
+                    $query_status->whereIn('name', ['Approved', 'Closed']);
+                })
+                ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
                 })
                 ->get()
                 ;

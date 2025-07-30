@@ -2,6 +2,7 @@
 
 namespace App\Exports\Reports\CollectionSummary;
 
+use App\Models\Core\Category;
 use App\Models\Customer;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -26,13 +27,16 @@ class PerCustomerReport implements FromView, ShouldAutoSize, WithColumnFormattin
 
     public $customer;
 
-    public function __construct($organization_id, $startDate, $endDate, $period, $customer)
+    public $categories;
+
+    public function __construct($organization_id, $startDate, $endDate, $period, $customer, $categories)
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->period = $period;
         $this->customer = $customer;
+        $this->categories = $categories;
     }
 
     public function title(): string
@@ -58,11 +62,19 @@ class PerCustomerReport implements FromView, ShouldAutoSize, WithColumnFormattin
         $validRanges = $rangeValidators[$period];
 
         $endOfRanges = [];
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
 
         $customer_id = $this->customer ?? '';
         $requestCustomer = Customer::where('organization_id', $this->organization_id)
             ->with([
-                'invoices' => function ($query) use ($validRanges) {
+                'invoices' => function ($query) use ($validRanges, $allCategoryIds) {
                     $query->withSum(['histories as grand_total' => function ($query) use ($validRanges) {
                         $query->where(function ($q) use ($validRanges) {
                             foreach ($validRanges as $range) {
@@ -70,6 +82,11 @@ class PerCustomerReport implements FromView, ShouldAutoSize, WithColumnFormattin
                             }
                         });
                     }], 'collection_history_invoice.amount');
+                    $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                        $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                            $q->whereIn('categories.id', $allCategoryIds);
+                        });
+                    });
                 },
             ])
             ->whereHas('invoices')

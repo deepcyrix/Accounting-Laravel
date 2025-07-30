@@ -1,75 +1,5 @@
-<form>
-  <div class="d-flex my-3">
-    <div class="col-auto">
-      <div id="select-project" class="input-group mb-2">
-        <span class="input-group-text">
-          <span class="subheader">Project:</span>
-        </span>
-        <select class="sel-project tblr-input-round" name="project">
-          @foreach($projects as $projectx)
-            <option
-              value="{{ $projectx->code }}"
-              {{ request()->project == $projectx->code ? 'selected' : '' }}
-            >
-              {{ $projectx->name }}
-            </option>
-          @endforeach
-        </select>
-      </div>
-    </div>
-    {{-- <div class="col-auto ps-2">
-      <div id="select-view" class="input-group mb-2">
-        <span class="input-group-text">
-          <span class="subheader">Select View:</span>
-        </span>
-        <select class="sel-view tblr-input-round" name="select-view">
-          <option value="p1">Inflow & Outflow</option>
-          <option value="p2">Excluding VAT</option>
-        </select>
-      </div>
-    </div> --}}
-    <div class="col-auto ps-2">
-      <div class="input-group mb-2">
-        <span class="input-group-text">
-          <span class="subheader">Period:</span>
-        </span>
-        <select id="select-period" name="period" class="form-select">
-          @php
-            $periods = ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Annually'];
-            $selectedPeriod = request()->period;
-          @endphp
-
-          @foreach($periods as $periodx)
-            <option {{ $selectedPeriod == $periodx ? 'selected' : '' }}>{{ $periodx }}</option>
-          @endforeach
-        </select>
-      </div>
-    </div>
-    {{-- <div class="col-auto ps-2">
-      <div class="input-icon range-date">
-        <span class="input-icon-addon">
-         <i class="ti ti-calendar"></i>
-        </span>
-        <input type="text" name="period_range" class="form-control" value="{{ request()->period_range }}" />
-      </div>
-    </div> --}}
-    <div class="col-auto ps-2">
-      <div class="input-icon range-date">
-        <span class="input-icon-addon">
-         <i class="ti ti-calendar"></i>
-        </span>
-        <input type="text" name="report_date" class="form-control" value="{{ request()->report_date ?? date('m/d/Y') }}"/>
-      </div>
-    </div>
-    <div class="col-auto ps-2">
-      <button type="submit" id="generate-btn" class="btn btn-outline-info mb-2">
-        <i class="ti ti-report icon"></i> Generate
-      </button>
-    </div>
-  </div>
-</form>
 {{-- <h3 class="fw-normal mb-3">Rolling Cash Flow Forecast (Per Project)</h3> --}}
-<div id="rcff-report-table">
+<div id="rcff-report-table" class="mt-3">
   <h3 class="project-label">{{ $project->name }}</h3>
   <div class="card mb-4 ps-0">
     <div class="table-responsive">
@@ -164,14 +94,16 @@
   @livewire('reports.rolling-cash-flow.schedule-invoice-collections', [
       'date' => request()->report_date,
       'endRangeFromNow' => end($rangeFromNow),
-      'project_id' => $project->id
+      'project_id' => $project->id,
+      'categories' => request()->categories
   ])
   <!-- Schedule 2: Expected Other Inflows -->
   <h3 class="fw-normal" id="sched-2">Schedule 2: Expected Other Inflows</h3>
   @livewire('reports.rolling-cash-flow.schedule-other-inflows', [
     'date' => request()->report_date,
     'endRangeFromNow' => end($rangeFromNow),
-    'project_id' => $project->id
+    'project_id' => $project->id,
+    'categories' => request()->categories
   ])
 
   <!-- Schedule 3: Anticipated Disbursements -->
@@ -179,7 +111,8 @@
   @livewire('reports.rolling-cash-flow.schedule-payment-request', [
     'date' => request()->report_date,
     'endRangeFromNow' => end($rangeFromNow),
-    'project_id' => $project->id
+    'project_id' => $project->id,
+    'categories' => request()->categories
   ])
 
   <!-- Schedule 4: Anticipated Budget Allocations -->
@@ -187,6 +120,7 @@
   @livewire('reports.rolling-cash-flow.schedule-budget-allocations', [
       'date' => request()->report_date,
       'endRangeFromNow' => end($rangeFromNow),
-      'project_id' => $project->id
+      'project_id' => $project->id,
+      'categories' => request()->categories
     ])
 </div>

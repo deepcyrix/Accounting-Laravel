@@ -17,22 +17,20 @@
 
 @section('header-actions')
 <div class="d-flex col-auto ms-auto align-items-center">
-  <div>@include('_partials.forms.search')</div>
-  <form class="d-flex d-inline">
-    <div class="ps-2">
-     <div class="input-icon">
-      <span class="input-icon-addon">
-        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><rect x="4" y="5" width="16" height="16" rx="2" /><line x1="16" y1="3" x2="16" y2="7" /><line x1="8" y1="3" x2="8" y2="7" /><line x1="4" y1="11" x2="20" y2="11" /><line x1="11" y1="15" x2="12" y2="15" /><line x1="12" y1="15" x2="12" y2="18" /></svg>
-      </span>
-      <input id="report-date" type="text" name="reportDate" class="form-control pull-right" value="{{ request()->reportDate?? date('M d, Y') }}" />
-      </div>
-    </div>
-    <div class="ps-2">
-      <button type="submit" id="generate-btn" class="btn btn-outline-info">
-        <i class="ti ti-report icon"></i> Generate
-      </button>
-    </div>
-  </form>
+  @php
+    $hasFilters = collect([
+        request()->has('search'),
+        request()->filled('reportDate'),
+        request()->has('categories') && is_array(request()->get('categories')) && count(request()->get('categories')) > 0
+    ])->contains(true);
+  @endphp
+  <a class="btn {{ $hasFilters ? 'btn-primary' : 'btn-outline-primary' }}" 
+    data-bs-toggle="offcanvas" 
+    href="#filtercanvas" 
+    role="button" 
+    aria-controls="offcanvasEnd">
+    <i class="ti ti-filter icon mx-0"></i>
+  </a>
   {{-- <div class="ps-2">
     <a data-bs-toggle="modal" data-bs-target="#entity-export" class="btn btn-outline-primary mx-1">
       <i class="ti ti-database-export me-1"></i> Export
@@ -94,6 +92,41 @@
   @include('_partials.modals.export', ['url' => route(userside(). '.aging-reports.export-per-customer',array_merge(request()->all()))])
 @endsection
 
+@push('report-filters')
+  @livewire('reports.filter-components.search-input')
+  @livewire('reports.filter-components.as-of-date-input')
+  @livewire('reports.filter-components.category-filter')
+@endpush
+
+@section('offcanvas')
+
+  <div class="offcanvas offcanvas-end" id="filtercanvas" tabindex="-1">
+    <div class="offcanvas-header">
+      <h2 class="offcanvas-title">Filter</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+
+    <div class="offcanvas-body">
+      <form action="{{ url()->current() }}" method="GET">
+        @csrf
+
+        <!-- Filter slots (from pushed filters) -->
+        @stack('report-filters')
+
+        <div class="offcanvas-footer border-top mt-3 pt-2">
+          <button class="btn btn-outline-secondary" type="reset" data-bs-dismiss="offcanvas">
+            Dismiss
+          </button>
+          <button class="btn btn-primary float-end" type="submit" data-bs-dismiss="offcanvas">
+            Generate
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+@endsection
+
 @section('vendor-scripts')
 <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -104,11 +137,6 @@
 
 @section('page-scripts')
 <script>
-	$('input[name="reportDate"]').daterangepicker({
-    singleDatePicker: true,
-    showDropdowns: true,
-    locale: { format: 'MMM D, YYYY' }
-  });
 
   document.addEventListener("DOMContentLoaded", function() {
   // Get the table and rows

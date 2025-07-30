@@ -40,6 +40,20 @@
 
 @section('header-actions')
 <div class="d-flex col-auto ms-auto align-items-center">
+  @php
+    $hasFilters = collect([
+        request()->has('period'),
+        request()->filled('period_range'),
+        request()->has('categories') && is_array(request()->get('categories')) && count(request()->get('categories')) > 0
+    ])->contains(true);
+  @endphp
+  <a class="btn {{ $hasFilters ? 'btn-primary' : 'btn-outline-primary' }}" 
+    data-bs-toggle="offcanvas" 
+    href="#filtercanvas" 
+    role="button" 
+    aria-controls="offcanvasEnd">
+    <i class="ti ti-filter icon mx-0"></i>
+  </a>
   <div class="dropdown ps-2">
     <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
       <i class="ti ti-file-export me-2 icon"></i> Export
@@ -77,6 +91,56 @@
   @include('_partials.modals.export', ['url' => route(userside(). '.collection-summaries.export',array_merge(request()->all()))])
 @endsection
 
+@push('report-filters')
+  @if($type == 'detailed')
+    @livewire('reports.filter-components.invoice-to-view-select')
+  @endif
+  @if($type == 'per-customer')
+    @livewire('reports.filter-components.customer-select', ['name' => 'customer_code', 'requestCustomer' => $requestCustomer])
+  @endif
+  @livewire('reports.filter-components.period-select', [
+    'name' => 'period',
+    'options' => [
+      'Daily' => 'Daily', 
+      'Weekly' => 'Weekly', 
+      'Monthly' => 'Monthly', 
+      'Quarterly' => 'Quarterly', 
+      'Annually' => 'Annually'
+    ]
+  ])
+  @livewire('reports.filter-components.period-range-select', ['name' => 'period_range'])
+  @livewire('reports.filter-components.category-filter')
+@endpush
+
+@section('offcanvas')
+
+  <div class="offcanvas offcanvas-end" id="filtercanvas" tabindex="-1">
+    <div class="offcanvas-header">
+      <h2 class="offcanvas-title">Filter</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+
+    <div class="offcanvas-body">
+      <form action="{{ url()->current() }}" method="GET">
+        @csrf
+
+        <!-- Filter slots (from pushed filters) -->
+        @stack('report-filters')
+
+        <div class="offcanvas-footer border-top mt-3 pt-2">
+          <button class="btn btn-outline-secondary" type="reset" data-bs-dismiss="offcanvas">
+            Dismiss
+          </button>
+          <button class="btn btn-primary float-end" type="submit" data-bs-dismiss="offcanvas">
+            Generate
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+@endsection
+
 @section('vendor-scripts')
 <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -86,73 +150,4 @@
 @endsection
 
 @section('page-scripts')
-{{-- <script>
-  // Date Range initialization
-  var periodRange = '{{ request()->period_range }}';
-  var startDate = periodRange ? moment(periodRange.split(' - ')[0]) :  moment().subtract(6, 'day');
-  var endDate = periodRange ? moment(periodRange.split(' - ')[1]) : moment();
-
-  $('input[name="period_range"]').daterangepicker({
-    startDate: startDate,
-    endDate: endDate,
-    maxSpan: {
-        "days": 730
-    },
-  });
-</script> --}}
-<script>
-  $(document).ready(function () {
-    function getMaxSpanDays(period) {
-      const start = moment().startOf('year'); // Ensure clean base date
-
-      switch (period) {
-        case 'Daily':
-        case 'Weekly': {
-            const end = moment(start).add(2, 'years').endOf('year');
-            return end.diff(start, 'days');
-        }
-        case 'Monthly':
-        case 'Quarterly': {
-            const end = moment(start).add(5, 'years').endOf('year');
-            return end.diff(start, 'days');
-        }
-        case 'Annually': {
-            const end = moment(start).add(10, 'years').endOf('year');
-            return end.diff(start, 'days');
-        }
-        default: {
-            const end = moment(start).add(2, 'years').endOf('year');
-            return end.diff(start, 'days');
-        }
-      }
-  }
-
-    // Date Range initialization
-    var periodRange = '{{ request()->period_range }}';
-    var startDate = periodRange ? moment(periodRange.split(' - ')[0]) : moment().subtract(6, 'day');
-    var endDate = periodRange ? moment(periodRange.split(' - ')[1]) : moment();
-    var selectedPeriod = $("#select-period").val();
-    
-    $('input[name="period_range"]').daterangepicker({
-        startDate: startDate,
-        endDate: endDate,
-        maxSpan: {
-            "days": getMaxSpanDays(selectedPeriod)
-        }
-    });
-
-    $("#select-period").on('change', function () {
-        var newMaxSpan = getMaxSpanDays($(this).val());
-
-        $('input[name="period_range"]').daterangepicker({
-            startDate: startDate,
-            endDate: endDate,
-            maxSpan: {
-                "days": newMaxSpan
-            }
-        });
-    });
-  });
-
-</script>
 @endsection

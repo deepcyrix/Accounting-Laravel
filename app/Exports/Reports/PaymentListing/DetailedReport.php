@@ -2,6 +2,7 @@
 
 namespace App\Exports\Reports\PaymentListing;
 
+use App\Models\Core\Category;
 use App\Models\Outflows\PaymentRequest;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -26,13 +27,16 @@ class DetailedReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
 
     public $select_vouchers;
 
-    public function __construct($organization_id, $startDate, $endDate, $period, $select_vouchers)
+    public $categories;
+
+    public function __construct($organization_id, $startDate, $endDate, $period, $select_vouchers, $categories)
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->period = $period;
         $this->select_vouchers = $select_vouchers;
+        $this->categories = $categories;
     }
 
     public function title(): string
@@ -59,6 +63,15 @@ class DetailedReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
 
         $endOfRanges = [];
         $categories = $this->select_vouchers ? [$this->select_vouchers] : ['cashVouchers', 'checkVouchers', 'pettyCashVouchers', 'telexVouchers', 'disbursementVouchers'];
+
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
 
         $paymentRequests = collect();  // Initialize the paymentRequests collection
 
@@ -123,6 +136,11 @@ class DetailedReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
                             });
                         }
                     ], 'payment_request_voucher.amount')
+                    ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                        $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                            $q->whereIn('categories.id', $allCategoryIds);
+                        });
+                    })
                     ->get()
             );
         }

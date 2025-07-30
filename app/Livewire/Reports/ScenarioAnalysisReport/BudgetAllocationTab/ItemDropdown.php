@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Reports\ScenarioAnalysisReport\BudgetAllocationTab;
 
+use App\Models\Core\Category;
 use App\Models\Reports\ScenarioReport;
 use Livewire\Component;
 use Livewire\Attributes\On; 
@@ -15,12 +16,15 @@ class ItemDropdown extends Component
 
     public $budgetAllocations = [];
 
-    public function mount($item_id, $scenario_id, $date, $period)
+    public $categories;
+
+    public function mount($item_id, $scenario_id, $date, $period, $categories)
     {
         $this->item_id = $item_id;
         $this->scenario_id = $scenario_id;
         $this->date = $date;
         $this->period = $period;
+        $this->categories = $categories;
     }
 
     #[On('loadBreakdown.{item_id}')]
@@ -37,13 +41,27 @@ class ItemDropdown extends Component
         $titleRange = getTitleRangeRolling($date, $period);
         $rangeFromNow = $titleRange['rangeFromNow'];
 
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         $scenario = ScenarioReport::with([
-                'allocations' => function ($query) use($rangeFromNow) {
+                'allocations' => function ($query) use($rangeFromNow, $allCategoryIds) {
                     $query->where('budget_allocation_period_id', $this->item_id);
                     $query->whereHas('latestStatus', function ($query_status) {
                         $query_status->where('name', 'Active');
                     });
                     $query->where('approx_date', '<=', end($rangeFromNow));
+                    $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                        $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                            $q->whereIn('categories.id', $allCategoryIds);
+                        });
+                    });
                 },
             ])
             ->find($this->scenario_id);

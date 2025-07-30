@@ -3,6 +3,7 @@
 namespace App\Livewire\Reports\ScenarioAnalysisReport;
 
 use App\Models\Banking\BankAccount;
+use App\Models\Core\Category;
 use App\Models\Inflows\Invoice;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Reports\ScenarioReport;
@@ -18,12 +19,15 @@ class SummaryCard extends Component
     public $period;
     public $pdfView;
 
-    public function mount($scenario_id, $date, $period, $pdfView = false)
+    public $categories;
+
+    public function mount($scenario_id, $date, $period, $pdfView = false, $categories = [])
     {
         $this->scenario_id = $scenario_id;
         $this->date = $date;
         $this->period = $period;
         $this->pdfView = $pdfView;
+        $this->categories = $categories;
     }
 
     #[On('render-summary')]
@@ -97,6 +101,15 @@ class SummaryCard extends Component
         $titleRange = getTitleRangeRolling($date, $period);
         $rangeFromNow = $titleRange['rangeFromNow'];
 
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         $invoicesQuery = Invoice::organizationWide()
             ->with([
                 'customer',
@@ -127,6 +140,11 @@ class SummaryCard extends Component
                     $q->where('name', 'Fully collected');
                 });
             })
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->orderBy('due_date');
 
         $invoiceTotals = $this->calculateTotalsByDueDateInvoice($invoicesQuery, $rangeFromNow);
@@ -140,16 +158,24 @@ class SummaryCard extends Component
         $titleRange = getTitleRangeRolling($date, $period);
         $rangeFromNow = $titleRange['rangeFromNow'];
 
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         $eloPaymentRequests = PaymentRequest::organizationWide()
             ->where('req_payment_date', '<=', end($rangeFromNow))
-            ->whereHas('statusFlags', function ($q) {
-                $q->whereIn('name', ['Approved','Uploaded PDF'])
-                    ->where('id', function ($q) {
-                        $q->selectRaw('MAX(id)')
-                            ->from('status_flags')
-                            ->whereColumn('flaggable_id', 'payment_requests.id')
-                            ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
-                    });
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->whereIn('name', ['Approved','Uploaded PDF']);
+            })
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
             })
             ->orderBy('req_payment_date');
         $paymentRequestTotals = $this->calculateTotalsByDueDate($eloPaymentRequests, $rangeFromNow, 'req_payment_date', 'total_amt');
@@ -187,21 +213,40 @@ class SummaryCard extends Component
         $titleRange = getTitleRangeRolling($date, $period);
         $rangeFromNow = $titleRange['rangeFromNow'];
 
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         $scenario = ScenarioReport::with([
-                'allocations' => function ($query) use ($rangeFromNow) {
+                'allocations' => function ($query) use ($rangeFromNow, $allCategoryIds) {
                     $query->whereHas('latestStatus', function ($query_status) {
                         $query_status->where('name', 'Active');
                     });
                     $query->where(function ($query) use ($rangeFromNow) {
                         $query->where('approx_date', '<=', end($rangeFromNow));
                     });
+                    $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                        $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                            $q->whereIn('categories.id', $allCategoryIds);
+                        });
+                    });
                 },
-                'inflows' => function ($query) use ($rangeFromNow) {
+                'inflows' => function ($query) use ($rangeFromNow, $allCategoryIds) {
                     $query->whereHas('latestStatus', function ($query_status) {
                         $query_status->where('name', 'Active');
                     });
                     $query->where(function ($query) use ($rangeFromNow) {
                         $query->where('expected_date', '<=', end($rangeFromNow));
+                    });
+                    $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                        $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                            $q->whereIn('categories.id', $allCategoryIds);
+                        });
                     });
                 },
             ])

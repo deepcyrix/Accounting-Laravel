@@ -4,6 +4,7 @@ namespace App\Exports\Reports\RollingCash\Consolidated;
 
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
+use App\Models\Core\Category;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
@@ -28,11 +29,14 @@ class RollingCashFlowForecast implements FromView, ShouldAutoSize, WithColumnFor
 
     public $period;
 
-    public function __construct($organization_id, $reportDate, $period)
+    public $categories;
+
+    public function __construct($organization_id, $reportDate, $period, $categories)
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->period = $period;
+        $this->categories = $categories;
     }
 
     public function title(): string
@@ -47,6 +51,15 @@ class RollingCashFlowForecast implements FromView, ShouldAutoSize, WithColumnFor
         $rangeBefore = $titleRange['rangeBefore'];
         $rangeFromNow = $titleRange['rangeFromNow'];
         $title = $titleRange['title'];
+
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
 
         $bankAccounts = BankAccount::where('organization_id', $this->organization_id)
             ->with('transactions')
@@ -64,6 +77,11 @@ class RollingCashFlowForecast implements FromView, ShouldAutoSize, WithColumnFor
         $lastBankBalanceTotal = $balanceSum;
 
         $invoicesQuery = Invoice::where('organization_id', $this->organization_id)
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->where('due_date', '<=', end($rangeFromNow))
             // ->whereIn('collection_status', ['unpaid', 'partial'])
             ->whereHas('statusFlags', function ($q) {
@@ -94,6 +112,11 @@ class RollingCashFlowForecast implements FromView, ShouldAutoSize, WithColumnFor
                 'customer',
                 'project'
             ])
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->whereHas('latestStatus', function ($query_status) {
                 $query_status->where('name', 'Active');
             })
@@ -106,6 +129,11 @@ class RollingCashFlowForecast implements FromView, ShouldAutoSize, WithColumnFor
         $otherInflowTotals = $this->calculateTotalsByDueDate($otherInflowsByDueDate, $rangeFromNow, 'expected_date', 'total_expected_amt');
 
         $eloPaymentRequests = PaymentRequest::where('organization_id', $this->organization_id)
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->where('req_payment_date', '<=', end($rangeFromNow))
             ->whereHas('statusFlags', function ($q) {
                 $q->whereIn('name', ['Approved','Uploaded PDF'])
@@ -127,6 +155,11 @@ class RollingCashFlowForecast implements FromView, ShouldAutoSize, WithColumnFor
                 'payee',
                 'allocationItems'
             ])
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
             ->whereHas('latestStatus', function ($query_status) {
                 $query_status->where('name', 'Active');
             })

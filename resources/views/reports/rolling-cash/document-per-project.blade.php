@@ -156,6 +156,7 @@
     'endRangeFromNow' => end($rangeFromNow),
     'project_id' => $project->id,
     'isPaginated' => false,
+    'categories' => request()->categories
   ])
 </div>
 
@@ -167,6 +168,7 @@
     'endRangeFromNow' => end($rangeFromNow),
     'project_id' => $project->id,
     'isPaginated' => false,
+    'categories' => request()->categories
   ])
 </div>
 
@@ -178,6 +180,7 @@
     'endRangeFromNow' => end($rangeFromNow),
     'project_id' => $project->id,
     'isPaginated' => false,
+    'categories' => request()->categories
   ])
 </div>
 
@@ -188,4 +191,5 @@
   'endRangeFromNow' => end($rangeFromNow),
   'project_id' => $project->id,
   'isPaginated' => false,
+  'categories' => request()->categories
 ])

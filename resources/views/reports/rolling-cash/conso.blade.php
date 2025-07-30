@@ -1,67 +1,4 @@
-<form>
-  @csrf
-  <div class="d-flex my-3">
-    <div class="col-auto">
-      <div id="select-view" class="input-group mb-2">
-        <span class="input-group-text">
-          <span class="subheader">Select View:</span>
-        </span>
-        <select class="sel-view tblr-input-round w-sel-view" name="perspective" id="form-perspective">
-          @php
-            $perspectives = [
-              'rolling_cashflow_forecast_perspective' => 'Rolling Cashflow Forecast',
-              // 'excluding_vat_perspective' => 'Excluding VAT',
-              'inflows_and_outflows_perspective' => 'Inflows & Outflows Only'
-            ];
-            $selected = request()->perspective ?? 'rolling_cashflow_forecast_perspective';
-          @endphp
-
-          @foreach($perspectives as $key => $value)
-            <option value="{{ $key }}" {{ $selected == $key ? 'selected' : '' }}>{{ $value }}</option>
-          @endforeach
-        </select>
-      </div>
-    </div>
-    <div class="col-auto ps-2">
-      <div class="input-group mb-2">
-        <span class="input-group-text">
-          <span class="subheader">Period:</span>
-        </span>
-        <select id="select-period" name="period" class="form-select">
-          @php
-            $periods = ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Annually'];
-            $selectedPeriod = request()->input('period');
-          @endphp
-          @foreach($periods as $periodx)
-            <option {{ $selectedPeriod == $periodx ? 'selected' : '' }}>{{ $periodx }}</option>
-          @endforeach
-        </select>
-      </div>
-    </div>
-    {{-- <div class="col-auto ps-2">
-      <div class="input-icon range-date">
-        <span class="input-icon-addon">
-         <i class="ti ti-calendar"></i>
-        </span>
-        <input type="text" name="period_range" class="form-control" value="{{ request()->period_range }}" />
-      </div>
-    </div> --}}
-    <div class="col-auto ps-2">
-      <div class="input-group mb-2">
-        <span class="input-group-text">As of:</span>
-        <input type="text" name="report_date" class="form-control" 
-              value="{{ request()->report_date ?? date('m/d/Y') }}" />
-      </div>
-    </div>    
-    <div class="col-auto ps-2">
-      <button type="submit" id="generate-btn" class="btn btn-outline-info mb-2">
-        <i class="ti ti-report icon"></i> Generate
-      </button>
-    </div>
-  </div>
-</form>
-
-<div id="rcff-report-table" class="row">
+<div id="rcff-report-table" class="row mt-3">
   <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
     @include('_partials.error-alert')
     @include('_partials.warning-alert')
@@ -282,7 +219,8 @@
     <h3 class="fw-normal" id="sched-1">Schedule 1: Expected Invoice Collections</h3>
     @livewire('reports.rolling-cash-flow.schedule-invoice-collections', [
       'date' => request()->report_date,
-      'endRangeFromNow' => end($rangeFromNow)
+      'endRangeFromNow' => end($rangeFromNow),
+      'categories' => request()->categories
     ])
     <!-- Schedule 1: Expected Invoice Collections End -->
 
@@ -290,7 +228,8 @@
     <h3 class="fw-normal" id="sched-2">Schedule 2: Expected Other Inflows</h3>
     @livewire('reports.rolling-cash-flow.schedule-other-inflows', [
       'date' => request()->report_date,
-      'endRangeFromNow' => end($rangeFromNow)
+      'endRangeFromNow' => end($rangeFromNow),
+      'categories' => request()->categories
     ])
     <!-- Schedule 2: Expected Other Inflows End -->
 
@@ -298,7 +237,8 @@
     <h3 class="fw-normal" id="sched-3">Schedule 3: Anticipated Disbursements</h3>
     @livewire('reports.rolling-cash-flow.schedule-payment-request', [
       'date' => request()->report_date,
-      'endRangeFromNow' => end($rangeFromNow)
+      'endRangeFromNow' => end($rangeFromNow),
+      'categories' => request()->categories
     ])
     <!-- Schedule 3: Anticipated Disbursements -->
 
@@ -306,14 +246,15 @@
     <h3 class="fw-normal" id="sched-4">Schedule 4: Anticipated Budget Allocations</h3>
     @livewire('reports.rolling-cash-flow.schedule-budget-allocations', [
       'date' => request()->report_date,
-      'endRangeFromNow' => end($rangeFromNow)
+      'endRangeFromNow' => end($rangeFromNow),
+      'categories' => request()->categories
     ])
   </div>
   {{-- Expected Inflows/Outflows End --}}
 </div>
 
 @push('scripts')
-  <script>
+  {{-- <script>
     /* Shows and Hides the date fields based on selected option*/
     $(document).ready(function() {
       $('#sel-view-allp').on('select2:select', function(e) {
@@ -323,5 +264,5 @@
       });
       $('#sel-view-allp').trigger('select2:select');
     });
-  </script>
+  </script> --}}
 @endpush

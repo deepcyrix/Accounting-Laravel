@@ -2,6 +2,7 @@
 
 namespace App\Exports\Reports\PaymentListing;
 
+use App\Models\Core\Category;
 use App\Models\Vendor;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -26,13 +27,16 @@ class PerVendorReport implements FromView, ShouldAutoSize, WithColumnFormatting,
 
     public $vendor;
 
-    public function __construct($organization_id, $startDate, $endDate, $period, $vendor)
+    public $categories;
+
+    public function __construct($organization_id, $startDate, $endDate, $period, $vendor, $categories)
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->period = $period;
         $this->vendor = $vendor;
+        $this->categories = $categories;
     }
 
     public function title(): string
@@ -59,10 +63,19 @@ class PerVendorReport implements FromView, ShouldAutoSize, WithColumnFormatting,
 
         $endOfRanges = [];
 
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         $vendor_id = $this->vendor ?? '';
         $requestVendor = Vendor::where('organization_id', $this->organization_id)
             ->with([
-                'paymentRequests' => function ($query) use ($validRanges){
+                'paymentRequests' => function ($query) use ($validRanges, $allCategoryIds){
                     $query->withSum([
                         'checkVouchers as total_check_vouchers' => function ($query) use ($validRanges) {
                             $query->where(function ($q) use ($validRanges) {
@@ -108,6 +121,11 @@ class PerVendorReport implements FromView, ShouldAutoSize, WithColumnFormatting,
                             });
                         }
                     ], 'payment_request_voucher.amount');
+                    $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                        $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                            $q->whereIn('categories.id', $allCategoryIds);
+                        });
+                    });
                 }
             ])
             ->whereHas('paymentRequests')

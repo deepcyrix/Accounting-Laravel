@@ -17,11 +17,14 @@ class ConsolidatedReport implements WithMultipleSheets
 
     public $period;
 
-    public function __construct($organization_id, $reportDate, $period)
+    public $categories;
+
+    public function __construct($organization_id, $reportDate, $period, $categories)
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->period = $period;
+        $this->categories = $categories;
     }
 
     public function sheets(): array
@@ -38,30 +41,35 @@ class ConsolidatedReport implements WithMultipleSheets
             $this->organization_id,
             $this->reportDate,
             $this->period,
+            $this->categories,
         );
 
         $sheets['Expected Invoice Collections'] = new ExpectedInvoices(
             $this->organization_id,
             $this->reportDate,
             $this->period,
+            $this->categories,
         );
 
         $sheets['Expected Other Inflows'] = new ExpectedOtherInflows(
             $this->organization_id,
             $this->reportDate,
             $this->period,
+            $this->categories,
         );
 
         $sheets['Anticipated Disbursement'] = new AnticipatedDisbursements(
             $this->organization_id,
             $this->reportDate,
             $this->period,
+            $this->categories,
         );
 
         $sheets['Anticipated Budget Allocation'] = new AnticipatedBudgetAllocation(
             $this->organization_id,
             $this->reportDate,
             $this->period,
+            $this->categories,
         );
 
         return $sheets;

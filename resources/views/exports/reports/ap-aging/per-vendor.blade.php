@@ -74,11 +74,11 @@
 
       <tr>
         <td>{{ $item->entry }}</td>
-        <td><div>{{ $currentx > 0 ?  numReport($currentx) : '' }}</div></td>
-        <td><div>{{ $days30 > 0 ? numReport($days30) : '' }}</div></td>
-        <td><div>{{ $days60 > 0 ? numReport($days60) : '' }}</div></td>
-        <td><div>{{ $days90 > 0 ? numReport($days90) : '' }}</div></td>
-        <td><div>{{ $over90 > 0 ? numReport($over90) : '' }}</div></td>
+        <td><div>{{ $currentx > 0 ?  $currentx : '' }}</div></td>
+        <td><div>{{ $days30 > 0 ? $days30 : '' }}</div></td>
+        <td><div>{{ $days60 > 0 ? $days60 : '' }}</div></td>
+        <td><div>{{ $days90 > 0 ? $days90 : '' }}</div></td>
+        <td><div>{{ $over90 > 0 ? $over90 : '' }}</div></td>
         <td>
           <div>{{ monefy($grandTotal, getCurrencySymbol()) }}</div>
           <div> &nbsp;({{ $grandTotal > 0 ? number_format(($grandTotal / $grand_total) * 100, 2) : 0 }}%)</div>
