@@ -7,6 +7,7 @@ use App\Http\Controllers\Core\FeedbackController;
 use App\Http\Controllers\Core\InterfaceController;
 use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Core\ModuleController;
+use App\Http\Controllers\Core\OrganizationController;
 use App\Http\Controllers\Core\OrgRoleManagementController;
 use App\Http\Controllers\Core\PaymentTermController;
 use App\Http\Controllers\Core\PermissionController;
@@ -75,53 +76,77 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('vendor.duplicate-check'); // Used
 });
 
+// Super Admin Access core features
 Route::group([
     'prefix' => 'core',
     'middleware' => ['type:deepend', 'auth', 'verified'],
     'as' => 'core.',
 ], function () {
 
-    Route::post('/modules/batch-delete', [ModuleController::class, 'batchDelete'])->name('modules.batchDelete');
-    Route::resource('modules', ModuleController::class)->except(['create', 'show']);
+    // DATA SETTINGS START
+        Route::get('/feedbacks', [FeedbackController::class, 'index'])->name('feedbacks.index');
 
-    Route::post('/verbs/batch-delete', [VerbController::class, 'batchDelete'])->name('verbs.batchDelete');
-    Route::resource('verbs', VerbController::class)->except(['create', 'show', 'edit']);
+        Route::post('/projects/batch-delete', [ProjectController::class, 'batchDelete'])->name('projects.batchDelete');
+        Route::resource('/projects', ProjectController::class)->except(['create', 'show']);
 
-    Route::post('/roles/batch-delete', [RoleController::class, 'batchDelete'])->name('roles.batchDelete');
-    Route::resource('/roles', RoleController::class);
+        Route::post('/signatories/batch-delete', [SignatoryController::class, 'batchDelete'])->name('signatories.batchDelete');
+        Route::resource('/signatories', SignatoryController::class)->except(['create', 'show']);
 
-    Route::controller(PermissionController::class)
-        ->prefix('permissions')
-        ->name('permissions.')
-        ->group(function () {
-            Route::post('/refresh', 'refresh')->name('refresh');
-            Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
-            Route::post('/fetch', 'fetch')->name('fetch');
-        });
-    Route::resource('/permissions', PermissionController::class);
+        Route::resource('/organizations', OrganizationController::class);
+    // DATA SETTINGS END
 
-    Route::controller(OrgRoleManagementController::class)
-        ->prefix('organization-roles')
-        ->name('organization-roles.')
-        ->group(function(){
-            Route::get('/users/{organization}/{user}','getOrganizationUsers')->name('fetch');
-            Route::patch('update/{user}/{organization}', 'update')->name('update');
-            
-            // Add Or Remove User to Organization
-            Route::post('remove/organization/{organization}/{user}', 'removeOrganization')->name('removeOrganization');
-            Route::post('add/organization/{user_cipher}', 'addOrganizationToUser')->name('addOrganizationToUser');
-        });
-    Route::resource('/organization-roles', OrgRoleManagementController::class)->only(['index','show']);
+    // SYSTEM SETTINGS START
 
-    Route::post('/projects/batch-delete', [ProjectController::class, 'batchDelete'])->name('projects.batchDelete');
-    Route::resource('/projects', ProjectController::class)->except(['create', 'show']);
+        // Roles and Permissions
+        Route::controller(RoleController::class)
+            ->prefix('roles')
+            ->name('roles.')
+            ->group(function() {
+                //Edit
+                Route::get('{id}/edit/{organization?}', 'edit')->name('edit');
+                Route::patch('{id}/update/{organization?}', 'update')->name('update');
+                // Delete
+                Route::post('/roles/batch-delete',  'batchDelete')->name('batchDelete');
+            });
+        
+        Route::resource('/roles', RoleController::class)->only(['index', 'create', 'store', 'destroy']);
 
-    Route::post('/signatories/batch-delete', [SignatoryController::class, 'batchDelete'])->name('signatories.batchDelete');
-    Route::resource('/signatories', SignatoryController::class)->except(['create', 'show']);
+        Route::post('/modules/batch-delete', [ModuleController::class, 'batchDelete'])->name('modules.batchDelete');
+        Route::resource('modules', ModuleController::class)->except(['create', 'show']);
 
-    Route::get('/feedbacks', [FeedbackController::class, 'index'])->name('feedbacks.index');
+        Route::post('/verbs/batch-delete', [VerbController::class, 'batchDelete'])->name('verbs.batchDelete');
+        Route::resource('verbs', VerbController::class)->except(['create', 'show', 'edit']);
+
+        // Module Permissions
+        Route::controller(PermissionController::class)
+            ->prefix('permissions')
+            ->name('permissions.')
+            ->group(function () {
+                Route::post('/refresh', 'refresh')->name('refresh');
+                Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
+                Route::post('/fetch', 'fetch')->name('fetch');
+            });
+        Route::resource('/permissions', PermissionController::class);
+
+        Route::controller(OrgRoleManagementController::class)
+            ->prefix('organization-roles')
+            ->name('organization-roles.')
+            ->group(function(){
+                Route::get('/users/{organization}/{user}','getOrganizationUsers')->name('fetch');
+                Route::patch('update/{user}/{organization}', 'update')->name('update');
+                
+                // Add Or Remove User to Organization
+                Route::post('remove/organization/{organization}/{user}', 'removeOrganization')->name('removeOrganization');
+                Route::post('add/organization/{user_cipher}', 'addOrganizationToUser')->name('addOrganizationToUser');
+            });
+        Route::resource('/organization-roles', OrgRoleManagementController::class)->only(['index','show']);
+
+    // SYSTEM SETTINGS END
+    
 });
 
+
+// Portal Access Core Features
 Route::group(['prefix' => 'core', 'middleware' => ['auth', 'verified'], 'as' => 'core.'], function () {
     //Multiple Upload
     Route::controller(MediaController::class)

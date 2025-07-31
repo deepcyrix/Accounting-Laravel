@@ -13,7 +13,10 @@
     <div id="tag_container">
       <div class="card">
         <div class="card-body">
-          <form action="{{ route('core.roles.update', $role->id) }}" method="POST" enctype="multipart/form-data">
+          <form 
+            action="{{ route('core.roles.update', ['id' => encrypt($role->id), 'organization' => $organization?->id ? encrypt($organization?->id) : null]) }}" 
+            method="POST" 
+            enctype="multipart/form-data">
             @csrf
             @method('PATCH')
             <div class="row">
@@ -31,7 +34,8 @@
                 <small class="form-hint mt-1">If you cannot find the Permission kindly manual select here.</small>
               </div> --}}
               <div class="col-lg-6 col-sm-12 mb-2">
-                <label for="form-label">Organization</label>
+                @if ($organization == null)
+                  <label for="form-label">Organization</label>
                   <select name="active_organization_id" class="form-control">
                     <option value="0">-- SELECT ORGANIZATION --</option>
                     @foreach ($organizations as $org)
@@ -41,6 +45,8 @@
                       </option>
                     @endforeach
                   </select>
+                @endif
+                
               </div>
             </div>
             <div class="row">

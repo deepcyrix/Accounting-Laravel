@@ -22,7 +22,7 @@
             <td>{{ date('M j, Y h:i A', strtotime($role->created_at)) }}</td>
             <td>
               <span class="text-nowrap">
-                <a class="me-1 update-record" href=" {{ route('core.roles.edit', $role->id) }}"><i class="ti ti-edit"></i>
+                <a class="me-1 update-record" href=" {{ route('core.roles.edit', ['id' => encrypt($role->id)]) }}"><i class="ti ti-edit"></i>
                 </a>
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('core.roles.destroy', $role->id) }}"><i class="ti ti-trash"></i>
                 </a>

@@ -7,6 +7,14 @@
     },
     {
       "type": "",
+      "url": "core/organizations",
+      "name": "Organizations",
+      "slug": "core.organizations.index",
+      "icon": "building-skyscraper",
+      "permission": "list addresses"
+    },
+    {
+      "type": "",
       "url": "core/addresses",
       "name": "Addresses",
       "slug": "core.addresses.index",

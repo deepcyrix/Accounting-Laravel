@@ -45,7 +45,7 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\SetActiveOrganization::class,
             \App\Http\Middleware\SetActiveOrganizationPermission::class,
             \App\Http\Middleware\StatusMiddleware::class,
-            \App\Http\Middleware\CheckSolarflowPlatform::class,
+            \App\Http\Middleware\CheckMaximaPlatform::class,
         ],
 
         'api' => [
@@ -77,7 +77,7 @@ class Kernel extends HttpKernel
         \App\Http\Middleware\SetActiveOrganization::class,
         \App\Http\Middleware\SetActiveOrganizationPermission::class,
         \App\Http\Middleware\StatusMiddleware::class,
-        \App\Http\Middleware\CheckSolarflowPlatform::class,
+        \App\Http\Middleware\CheckMaximaPlatform::class,
         \App\Http\Middleware\ComingSoonMiddleware::class,
         \Illuminate\Auth\Middleware\Authorize::class,
 

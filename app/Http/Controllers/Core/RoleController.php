@@ -83,9 +83,9 @@ class RoleController extends Controller
             ->withSuccess('Role created successfully!');
     }
 
-    public function edit($id)
+    public function edit($id, $organization_id = null)
     {
-        $role = Role::find($id);
+        $role = Role::findOrFail(decrypt($id));
         $this->authorize('update', $role);
         $permissions = Permission::all();
 
@@ -94,7 +94,15 @@ class RoleController extends Controller
         $firstHalfModules = $modules->take($modules->count()/2);
         $secondHalfModules = $modules->skip($modules->count()/2);
 
-        $organizations = Organization::all(['id', 'name']);
+        $organizations = collect([]);
+        $organization = null;
+        if ($organization_id != null) {
+            $organization = Organization::find(decrypt($organization_id));
+        }
+        else {
+            $organizations = Organization::all(['id', 'name']);
+        }
+        
 
         $rolePermissions = DB::table('role_has_permissions')
             ->where('role_has_permissions.role_id', $role->id)
@@ -107,7 +115,8 @@ class RoleController extends Controller
                 'rolePermissions', 
                 'firstHalfModules',
                 'secondHalfModules',
-                'organizations'
+                'organizations',
+                'organization',
             )
         );
     }
@@ -117,14 +126,16 @@ class RoleController extends Controller
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return
      */
-    public function update(RoleUpdateRequest $request, $id)
+    public function update(RoleUpdateRequest $request, $id, $organization_id = null)
     {
         $this->authorize('update roles');
-        $role = Role::find($id);
+        $role = Role::findOrFail(decrypt($id));
         $role->name = $request->name;
-        $role->active_organization_id = $request->active_organization_id != 0 ? $request->active_organization_id : null;
+        if ($organization_id == null ) {
+            $role->active_organization_id = $request->active_organization_id != 0 ? $request->active_organization_id : null;
+        }
         $role->save();
 
         $role->syncPermissions($request->permissions);
@@ -133,6 +144,11 @@ class RoleController extends Controller
 
         session()->flash('success', 'Role updated successfully!');
 
+        if ($organization_id){
+
+            return redirect()
+                ->route('core.organizations.show', ['organization' => $organization_id, 'tab' => 'roles']);
+        }
         return redirect()->route('core.roles.index');
     }
 

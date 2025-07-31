@@ -5,7 +5,7 @@ namespace App\Http\Middleware;
 use Auth;
 use Closure;
 
-class CheckSolarflowPlatform
+class CheckMaximaPlatform
 {
     public function handle($request, Closure $next)
     {
@@ -16,14 +16,14 @@ class CheckSolarflowPlatform
                 abort(403, 'Unauthorized action.');
             }
 
-            // Check if the current organization has access to Solarflow
-            if ($this->organizationHasSolarflow($user->organization)) {
+            // Check if the current organization has access to Maxima
+            if ($this->organizationHasMaxima($user->organization)) {
                 return $next($request);
             }
 
             // If not, check other organizations and switch if necessary
             foreach ($user->organizations as $organization) {
-                if ($this->organizationHasSolarflow($organization)) {
+                if ($this->organizationHasMaxima($organization)) {
                     if ($user->active_organization_id != $organization->id) {
                         $user->active_organization_id = $organization->id;
                         $user->save();
@@ -37,7 +37,7 @@ class CheckSolarflowPlatform
                 }
             }
 
-            // If no organization has access to Solarflow, abort with 403
+            // If no organization has access to Maxima, abort with 403
             abort(403, 'Unauthorized action.');
         }
 
@@ -45,12 +45,12 @@ class CheckSolarflowPlatform
     }
 
     /**
-     * Check if the given organization has access to Solarflow.
+     * Check if the given organization has access to Maxima.
      */
-    private function organizationHasSolarflow($organization): bool
+    private function organizationHasMaxima($organization): bool
     {
         foreach ($organization->platforms as $platform) {
-            if ($platform->alias === 'solarflow') {
+            if ($platform->alias === 'maxima') {
                 return true;
             }
         }

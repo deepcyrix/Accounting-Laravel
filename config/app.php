@@ -261,7 +261,7 @@ return [
         'Excel' => Maatwebsite\Excel\Facades\Excel::class,
     ],
 
-    'platform_alias' => env('PLATFORM_ALIAS', 'solarflow'),
+    'platform_alias' => env('PLATFORM_ALIAS', 'maxima'),
 
     'documentation' => [
         'version' => [
