@@ -11,6 +11,7 @@
           <th class="dtheader">@sortablelink('expected_date','Expected Date')</th>
           <th class="dtheader">@sortablelink('frequency')</th>
           <th class="dtheader">Applicable Period</th>
+          <th class="dtheader">Period Amount</th>
           <th class="dtheader text-end">@sortablelink('grand_total', 'Grand Total')</th>
           <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader">Created By</th>
@@ -81,6 +82,10 @@
             <td>
               {{  date('M d, Y', strtotime($item->start_date)) }} -
               {{  date('M d, Y', strtotime($item->end_date)) }}
+            </td>
+            <!-- Period Amount -->
+            <td>
+              {{ moneyFormat($item->period_amount) }}
             </td>
             <!-- Grand Total -->
             <td>{{ accting_format($item->grand_total) }}</td>

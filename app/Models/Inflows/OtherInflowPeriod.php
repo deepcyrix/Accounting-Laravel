@@ -82,6 +82,11 @@ class OtherInflowPeriod extends Model
         'addToScenario',
     ];
 
+    public function getPeriodAmountAttribute()
+    {
+        return $this->otherInflows()->first()?->total_expected_amt ?? 0;
+    }
+
     public function customer()
     {
         return $this->belongsTo(Customer::class);

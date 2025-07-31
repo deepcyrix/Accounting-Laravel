@@ -84,6 +84,11 @@ class BudgetAllocationPeriod extends Model
         'addToScenario',
     ];
 
+    public function getPeriodAmountAttribute()
+    {
+        return $this->budgetAllocations()->first()?->total_amt ?? 0;
+    }
+
 
     public function vendor()
     {

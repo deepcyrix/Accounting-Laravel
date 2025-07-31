@@ -13,6 +13,7 @@
           <th class="dtheader">@sortablelink('request_date','Request Date')</th>
           <th class="dtheader">@sortablelink('approx_date','Approximate Date')</th>
           <th class="dtheader text-center">Applicable Period</th>
+          <th class="dtheader">Period Amount</th>
           <th class="dtheader">@sortablelink('grand_total','Grand Total')</th>
           <th class="dtheader">Created At</th>
           <th class="dtheader">Created By</th>
@@ -99,6 +100,10 @@
             <td>
               {{  date('M d, Y', strtotime($item->start_date)) }} -
               {{  date('M d, Y', strtotime($item->end_date)) }}
+            </td>
+            <!-- Period Amount -->
+            <td>
+              {{ moneyFormat($item->period_amount) }}
             </td>
             <!-- Grand Total -->
             <td>
