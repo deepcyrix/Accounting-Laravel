@@ -79,19 +79,17 @@ class AuthServiceProvider extends ServiceProvider
 
         Gate::define('viewWebSocketsDashboard', function ($user = null) {
             if ($user != null) {
-                // return in_array($user->email, [
-                //     'code.syvtec@gmail.com',
-                // ]);
-                return true;
+                return in_array($user->email, [
+                    'code.syvtec@gmail.com',
+                ]);
             }
         });
 
         Gate::define('viewLogViewer', function (?User $user) {
             // return true if the user is allowed access to the Log Viewer
-            // return in_array($user->email, [
-            //     'code.syvtec@gmail.com',
-            // ]);
-            return true;
+            return in_array($user->email, [
+                'code.syvtec@gmail.com',
+            ]);
         });
     }
 }
