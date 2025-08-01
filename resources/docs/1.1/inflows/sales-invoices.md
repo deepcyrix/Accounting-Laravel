@@ -177,7 +177,7 @@ Once you have created a sales invoice, it must be approved and acknowledged to e
 1.  Navigate to the specific sales invoice you wish to approve.
 2.  Review the details for accuracy.
 3.  Use the print function or your browser to print out the invoice.
-![print button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709213032/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.23.05_PM_yf8uxu.png)
+![print button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1753962510/Maxima/Inflows/Sales%20Invoice/Version%201.1/Screenshot_2025-07-31_at_19.46.07_krkgng.png)
 
 #### Step 2: Obtaining Signatures
 
@@ -192,25 +192,27 @@ Once you have created a sales invoice, it must be approved and acknowledged to e
 1.  After obtaining all necessary signatures, scan the signed invoice or take a clear picture of it.
 2.  Save the scanned document or picture in PDF format, ensuring that all signatures are visible and legible.
 
-#### Step 4: Uploading the Approved Invoice
+---
 
-1.  Return to the sales invoice page within Maxima.
-2.  Locate the 'Sales Invoice File' section on the right-hand side of the screen.
-![file attach](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709214255/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.43.33_PM_diu9m5.png)
-3.  Click on 'Choose File' to select the scanned PDF document from your computer.
+#### Step 4: Providing the Signed Sales Order
 
-![choose file](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709214347/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.45.07_PM_b842i0.png)
-4.  Once selected, click 'UPLOAD' to attach the approved invoice to the system.
+1. Return to the Sales Order page within Maxima.
+2. On the right-hand panel, locate the **"Signed Sales Order"** section.
+   ![file attach](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1753962591/Maxima/Inflows/Sales%20Invoice/Version%201.1/Screenshot_2025-07-31_at_19.43.48_mv8791.png)
 
-    -   The file size should not exceed the limit specified by Maxima, typically 5MB.
-    -   The supported file format for upload is PDF.
+3. Choose one of the following methods to provide the signed copy:
+   - **Upload a scanned copy of the signed form** by clicking on **Choose File**  
 
-    ![upload button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709214449/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.46.44_PM_zwpqkd.png)
+   - **Enter a document link** pointing to the signed copy (e.g., Google Drive, Dropbox)
 
-#### Step 5: Finalizing the Approval Process
 
-1.  After uploading, ensure that the document has been attached successfully by viewing the attachment in the 'Sales Invoice File' section.
-2.  The status of the invoice can now be updated to reflect that it has been approved and is ready for client review or internal processing.
+4. After choosing a method:
+   - If uploading a file, click **SAVE** to attach it to the system.  
+
+     > ⚠️ **Note:** The file must be in PDF format and should not exceed Maxima's size limit (typically 5MB).
+
+---
+
 
 <a name="sec-5"></a>
 ## Recording a Collection History
@@ -284,7 +286,7 @@ This process is critical as it affects your tax liabilities and ensures complian
     1.  Once you receive Form 2307 from the client, scan or prepare a PDF version of the document.
     2.  Go to the corresponding invoice record and look for the option to upload tax documents.
     3.  Upload the PDF file of Form 2307, ensuring it is clear and legible.
-    ![tax upload](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709216067/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_10.13.41_PM_j47q8r.png)
+    ![tax upload](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1754036216/Maxima/Inflows/Sales%20Invoice/Version%201.1/Screenshot_2025-08-01_at_16.16.07_u2eoap.png)
 
 -   Status Update:
     1.  After uploading, the invoice status should be updated to "Tax Cert On-Hand." This indicates that you now have the necessary tax certificate in your possession.

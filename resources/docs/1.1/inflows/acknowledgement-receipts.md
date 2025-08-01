@@ -55,12 +55,16 @@ The Acknowledgement Receipt module is used to document the receipt of payments o
 
 5.  **Uploading Signed Receipt**:
 
-    -   Scan the signed document or take a high-quality photo and save it as a PDF.
+    - After scanning the signed document or taking a high-quality photo, save it as a **PDF**.
 
-    -   Back in the Acknowledgement Receipt module, click on 'Choose File' and select your scanned document to upload.
-    ![choose file](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709276445/Maxima/Inflows/Acknowledgement%20Receipt/Screenshot_2024-03-01_at_2.59.49_PM_q4fgpu.png)
+    - In the **Acknowledgement Receipt** module, you have the following options to submit the signed receipt:
+      - **Option 1:** Click on **"Choose File"** to upload the scanned PDF document from your device.
+      - **Option 2:** Paste the **link to the scanned document** (e.g., Google Drive, Dropbox, etc.) into the **Document Link** field.
+      - **Option 3:** You may also provide **both** the uploaded file and the document link if needed.
 
-    -   Note that uploaded files should be in PDF format and not exceed the size limit, usually 5MB.
+    ![Choose File and Document Link Fields](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1754029577/Maxima/Inflows/Acknowledgement%20Receipt/Version%201.1/Screenshot_2025-08-01_at_14.25.20_iw3ckv.png)
+
+    > ⚠️ **Note:** Uploaded files must be in **PDF format** and **not exceed 5MB** in size.
 
 6.  **Finalizing the Receipt**:
 

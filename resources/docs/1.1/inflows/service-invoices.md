@@ -179,7 +179,7 @@ Once you have created a service invoice, it must be approved and acknowledged to
 ![review details](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709224081/Maxima/Inflows/Service%20Invoice/FireShot_Capture_007_-_View_Service_Invoice_-_Maxima_-_maxima.deepofficehub.com_buu09o.png)
 
 3.  Use the print function or your browser to print out the invoice.
-![print button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709224250/Maxima/Inflows/Service%20Invoice/Screenshot_2024-03-01_at_12.29.32_AM_j4cddf.png)
+![print button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1753962510/Maxima/Inflows/Sales%20Invoice/Version%201.1/Screenshot_2025-07-31_at_19.46.07_krkgng.png)
 
 #### Step 2: Obtaining Signatures
 
@@ -196,31 +196,25 @@ Once you have created a service invoice, it must be approved and acknowledged to
 
 2.  Save the scanned document or picture in PDF format, ensuring that all signatures are visible and legible.
 
-#### Step 4: Uploading the Approved Invoice
+---
 
-1.  Return to the service invoice page.
+#### Step 4: Providing the Signed Sales Order
 
-2.  Locate the 'Service Invoice File' section on the right-hand side of the screen.
-![service file upload](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709224745/Maxima/Inflows/Service%20Invoice/Screenshot_2024-03-01_at_12.38.31_AM_hz0oed.png)
+1. Return to the Sales Order page within Maxima.
+2. On the right-hand panel, locate the **"Signed Sales Order"** section.
+   ![file attach](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1754028709/Maxima/Inflows/Service%20Invoice/Version%201.1/Screenshot_2025-08-01_at_14.08.30_sagqvk.png)
 
-3.  Click on 'Choose File' to select the scanned PDF document from your computer.
-![choose file](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709224949/Maxima/Inflows/Service%20Invoice/Screenshot_2024-03-01_at_12.41.35_AM_gg0st2.png)
+3. Choose one of the following methods to provide the signed copy:
+   - **Upload a scanned copy of the signed form** by clicking on **Choose File**  
 
-4.  Once selected, click 'UPLOAD' to attach the approved invoice to the system.
+   - **Enter a document link** pointing to the signed copy (e.g., Google Drive, Dropbox)
 
-    -   The file size should not exceed the limit specified by Maxima, typically 5MB.
 
-    -   The supported file format for upload is PDF.
-    ![upload button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709225037/Maxima/Inflows/Service%20Invoice/Screenshot_2024-03-01_at_12.43.22_AM_swkd4e.png)
+4. After choosing a method:
+   - If uploading a file, click **SAVE** to attach it to the system.  
 
-#### Step 5: Finalizing the Approval Process
+     > ⚠️ **Note:** The file must be in PDF format and should not exceed Maxima's size limit (typically 5MB).
 
-1.  After uploading, ensure that the document has been attached successfully by viewing the attachment in the 'Service Invoice File' section.
-
-2.  The status of the invoice can now be updated to reflect that it has been approved and is ready for client review or internal processing.
-
-<a name="sec-5"></a>
-## Recording a Collection History
 ---
 
 To record a collection on an approved or acknowledged service invoice in the system, follow these steps:
@@ -291,7 +285,7 @@ This process is critical as it affects your tax liabilities and ensures complian
     1.  Once you receive Form 2307 from the client, scan or prepare a PDF version of the document.
     2.  Go to the corresponding invoice record and look for the option to upload tax documents.
     3.  Upload the PDF file of Form 2307, ensuring it is clear and legible.
-    ![tax upload](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709226537/Maxima/Inflows/Service%20Invoice/Screenshot_2024-03-01_at_1.07.57_AM_t52c5u.png)
+    ![tax upload](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1754036393/Maxima/Inflows/Service%20Invoice/Version%201.1/Screenshot_2025-08-01_at_16.19.17_nef0sr.png)
 
 -   Status Update:
     1.  After uploading, the invoice status should be updated to "Tax Cert On-Hand." This indicates that you now have the necessary tax certificate in your possession.

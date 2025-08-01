@@ -2,7 +2,10 @@
 
 - [Overview](#overview)
 - [Workflow](#workflow)
-- [Process](#process)
+- [Creation](#creation)
+- [Approval](#approval)
+- [Creating Invoice](#create_invoice)
+<!-- - [Process](#process) -->
 - [Notes](#notes)
 
 <a name="overview"></a>
@@ -17,6 +20,7 @@ The Sales Order module is designed to streamline the process of creating, managi
 ---
 ![Sales Order Workflow](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709194763/Maxima/Workflows/SalesOrder_mhzcw6.png)
 
+<a name="creation"></a>
 ### 1\. Creating a Sales Order: Form Fill-Up;
 
 -   **Select Project (Optional)**: Choose the relevant project from the dropdown menu. If the project is not listed, you can create a new one by clicking "Click Here to create."
@@ -55,12 +59,29 @@ The Sales Order module is designed to streamline the process of creating, managi
 -   **Append Signatories**: For internal approval, you may add signatories by navigating to the "Admin Section" and clicking on "Edit Signatories".
 ![Signatories](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709202371/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_6.25.27_PM_vqewa1.png)
 
-### 2\. Post-Creation Actions
+<a name="approval"></a>
+### 2. Post-Creation Actions
 
--   **Draft Orders**: A draft order can be marked as sent to the client and then printed if needed.
+- **Draft Orders**:  
+  A draft order can be marked as sent to the client and then printed if needed.
 
--   **Sent Orders**: An order marked as sent can be printed for offline approval. An upload form will be available to upload the signed and printed form. Once the file is uploaded, the "Mark as Approved by Client" button will become active.
+- **Sent Orders**:  
+  An order marked as **Sent** can be printed for offline approval.
 
+  The user is given the following options to proceed:
+
+  - **Upload a signed form** (e.g., scanned document)
+  - **Enter a link to the signed document** (e.g., Google Drive or Dropbox link)
+  - **Directly mark the order as "Approved by Client"**
+
+  > **Note:**  
+  > Uploading a file or entering a document link *does not* automatically change the status to **Approved by Client**.  
+  > The user must still manually click the **"Mark as Approved by Client"** button to confirm and proceed.
+
+  ![Approved Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1753960948/Maxima/Inflows/Sales%20Order/Version%201.1/Screenshot_2025-07-31_at_19.21.35_dsi8ux.png)
+
+
+<a name="create_invoice"></a>
 ### 3\. After Client Approval
 
 -   **New Sales Invoice**: With the client's approval, you can create a sales invoice by clicking the "New Sales Invoice" button, which will lead to the sales invoice creation page.
