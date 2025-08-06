@@ -257,6 +257,9 @@
                     <a class="dropdown-item {{ activeMenu('portal.sales-summaries.index') }}" href="{{ route('portal.sales-summaries.index') }}">
                       <span class="nav-link-title">Sales Summary Report</span>
                     </a>
+                    <a class="dropdown-item {{ activeMenu('portal.sales-recons.index') }}" href="{{ route('portal.sales-recons.index') }}">
+                      <span class="nav-link-title">Sales Recon Report</span>
+                    </a>
                     @can('list overpayments')
                       <a class="dropdown-item {{ activeMenu('portal.overpayments.customer') }}" href="{{ route('portal.overpayments.index') }}">
                         <span class="nav-link-title">Overpayments</span>

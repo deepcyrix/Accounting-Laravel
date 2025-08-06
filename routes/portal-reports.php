@@ -12,6 +12,7 @@ use App\Http\Controllers\Reports\OverpaymentController;
 use App\Http\Controllers\Reports\PaymentListingReportController;
 use App\Http\Controllers\Reports\PerBankCashController;
 use App\Http\Controllers\Reports\RollingCashController;
+use App\Http\Controllers\Reports\SalesReconReportController;
 use App\Http\Controllers\Reports\SalesSummaryReportController;
 use App\Http\Controllers\Reports\ScenarioAnalysisReportController;
 use Illuminate\Support\Facades\Route;
@@ -172,6 +173,20 @@ Route::group([
     Route::controller(SalesSummaryReportController::class)
         ->prefix('sales-summaries')
         ->name('sales-summaries.')
+        ->group(function(){
+            Route::get('/', 'index')->name('index');
+
+            // Category Tab
+            Route::get('/by-category', 'byCategory')->name('byCategory');
+
+            //Export
+            Route::post('/export', 'export')->name('export');
+            Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
+        });
+
+    Route::controller(SalesReconReportController::class)
+        ->prefix('sales-recons')
+        ->name('sales-recons.')
         ->group(function(){
             Route::get('/', 'index')->name('index');
 

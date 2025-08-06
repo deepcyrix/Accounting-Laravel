@@ -8,6 +8,7 @@
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" />
 @include('reports.ap-aging-report.ar-layout')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.10.0/css/bootstrap-datepicker.min.css">
 <style>
 	.alert-container .alert{
 		width: 448px;
@@ -42,9 +43,7 @@
 <div class="d-flex col-auto ms-auto align-items-center">
   @php
     $hasFilters = collect([
-        request()->has('search'),
-        request()->filled('period_range'),
-        request()->has('categories') && is_array(request()->get('categories')) && count(request()->get('categories')) > 0
+        request()->has('start_year'),
     ])->contains(true);
   @endphp
   <a class="btn {{ $hasFilters ? 'btn-primary' : 'btn-outline-primary' }}" 
@@ -54,6 +53,7 @@
     aria-controls="offcanvasEnd">
     <i class="ti ti-filter icon mx-0"></i>
   </a>
+
   <div class="dropdown ps-2">
     <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
       <i class="ti ti-file-export me-2 icon"></i> Export
@@ -62,7 +62,7 @@
       <a class="dropdown-item" data-bs-target="#entity-export" data-bs-toggle="modal">
         <i class="ti ti-file-type-xls icon me-2"></i> Excel
       </a>
-      <a class="dropdown-item" href="{{ route('portal.sales-summaries.generatePdf', array_merge(request()->all(), ['category' => 'detailed'])) }}" target="_blank">
+      <a class="dropdown-item" href="{{ route('portal.sales-summaries.generatePdf', array_merge(request()->all(), ['category' => $type])) }}" target="_blank">
         <i class="ti ti-file-type-pdf icon me-2"></i> PDF
       </a>
     </div>
@@ -80,21 +80,11 @@
   </div>
 
   <div class="row">
-    <div id="rcff-report-table" class="row">
-      <div class="col-lg-12">
-        <div class="d-flex mb-3">
-          <h3 class="fw-normal">Sales Summary Report</h3>
-        </div>
-        <div class="card mb-4">
-          <div class="table-responsive">
-            @include('reports.sales-summary.table')
-          </div>
-        </div>
-      </div>
+    <div>
+      @include('reports.sales-summary._partials.tabmenu')
     </div>
   </div>
 </div>
-
 @endsection
 
 @section('modals')
@@ -102,10 +92,12 @@
 @endsection
 
 @push('report-filters')
-  @livewire('reports.filter-components.search-input')
-  @livewire('reports.filter-components.invoice-to-view-select')
-  @livewire('reports.filter-components.period-range-select', ['period' => 'None'])
-  @livewire('reports.filter-components.category-filter')
+
+  @livewire('reports.filter-components.year-select',[
+    'name' => 'start_year',
+    'year' => request()->get('start_year'),
+  ])
+
 @endpush
 
 @section('offcanvas')
@@ -143,8 +135,8 @@
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.3/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.10.0/js/bootstrap-datepicker.min.js"></script>
 @endsection
 
 @section('page-scripts')
-
 @endsection
