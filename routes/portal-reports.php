@@ -176,6 +176,8 @@ Route::group([
         ->group(function(){
             Route::get('/', 'index')->name('index');
 
+            Route::get('/by-vat-sales', 'byVatSales')->name('byVatSales');
+
             // Category Tab
             Route::get('/by-category', 'byCategory')->name('byCategory');
             // Report CRUD

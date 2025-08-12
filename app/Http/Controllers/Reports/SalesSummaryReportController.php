@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Reports;
 
 use App\Exports\Reports\SalesSummary\ByCategory;
 use App\Exports\Reports\SalesSummary\ByPeriod;
+use App\Exports\Reports\SalesSummary\ByVatSales;
 use App\Exports\Reports\SalesSummary\Index;
 use App\Helpers\CollectionHelper;
 use App\Http\Controllers\Controller;
@@ -76,6 +77,75 @@ class SalesSummaryReportController extends Controller
         $data = $this->prepareByPeriod($request, false);
         
         return view('reports.sales-summary.index',$data);
+    }
+
+    public function prepareByVatSales(Request $request, $isPaginated = false)
+    {
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Sales Summary Report for '.$organization->name],
+        ];
+
+        $type = 'by-vat-sales';
+        $request->merge(['type' => $type]);
+
+        $service = new PeriodService(
+            startYear: $request->input('start_year'),
+            range: $request->input('range', 5),
+            startMonth: $request->input('start_month', 1),
+            endMonth: $request->input('end_month', 12),
+        );
+
+        $periods = $service->getPeriodData();
+
+        [$startDate, $endDate] = $service->getDateRange();
+
+        $invoices = Invoice::organizationWide()
+            ->whereBetween('inv_date', [$startDate, $endDate])
+            ->withSum(['invoiceItems as total_non_vat' => function($query){
+                $query->where('vat_type', 'NVS');
+            }], 'invoice_items.subtotal')
+            ->get([
+                'subtotal_sales', 
+                'vatable', // VAT Sales
+                'vatz', // Zero Rated VAT
+                'vatx', // VAT Exempt
+                'total_non_vat', // Non VAT
+                'vat', // VAT
+                'total', // Total VAT Inc
+                'inv_date'
+            ]);
+
+        $totalsByYear = $invoices->groupBy(function ($invoice) {
+            return $invoice->inv_date->format('Y'); // group by year
+        })->map(function ($group) {
+            return [
+                'vat_sales'     => $group->sum('vatable'),
+                'zero_rated'    => $group->sum('vatz'),
+                'vat_exempt'    => $group->sum('vatx'),
+                'non_vat'       => $group->sum('total_non_vat'),
+                'subtotal_sales'=> $group->sum('subtotal_sales'),
+                'vat_amount'    => $group->sum('vat'),
+                'total_vat_inc' => $group->sum('total'),
+            ];
+        });
+
+        return compact(
+            'organization',
+            'breadcrumbs',
+            'type',
+            'periods',
+            'totalsByYear',
+        );
+    }
+
+    public function byVatSales(Request $request)
+    {
+        $data = $this->prepareByVatSales($request, false);
+
+        return view('reports.sales-summary.index', $data);
     }
 
 
@@ -251,10 +321,8 @@ class SalesSummaryReportController extends Controller
 
             case 'by-category':
                 $has_breakdowns = request()->get('has_breakdowns_excel') ?? false;
-                request()->merge([
-                    'has_breakdowns_excel' => false // Resets has_breakdown request
-                ]);
-                
+                request()->request->remove('has_breakdowns_excel'); // Resets has_breakdown request
+
                 $custom_report = CustomReport::findOrFail(decrypt(request()->get('custom_report')));
                 
                 $exportClass = new ByCategory(
@@ -264,6 +332,11 @@ class SalesSummaryReportController extends Controller
                         $has_breakdowns,
                     );
                 $returnRoute = "portal.sales-summaries.byCategory";
+                break;
+
+            case 'by-vat-sales':
+                $exportClass = new ByVatSales($organization->id, $start_year);
+                $returnRoute = 'portal.sales-summaries.byVatSales';
                 break;
             
             default:
@@ -297,6 +370,15 @@ class SalesSummaryReportController extends Controller
                 $orientation = 'landscape';
                 
                 break;
+            case 'by-vat-sales':
+                $data = $this->prepareByVatSales(request(), false);
+                $documentView = "reports.sales-summary.by-vat-sales.document";
+                $reportTitle = "Sales Summary Report (By VAT Sales Type)";
+                $filename = "{$data['organization']->name} Sales Summary Report (By VAT Sales Type)";
+                $orientation = 'portrait';
+
+                break;
+
             case 'by-category':
                 $custom_report = CustomReport::findOrFail(decrypt(request()->get('custom_report')));
 

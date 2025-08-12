@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/tabs.css') }}">
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" />
-@include('reports.ap-aging-report.ar-layout')
+@include('reports.aging-report.ar-layout')
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.10.0/css/bootstrap-datepicker.min.css">
 <style>
 	.alert-container .alert{

@@ -23,8 +23,9 @@
           @endphp
           <td>
             {{ $amount > 0 ? moneyFormat($amount) : '' }}
+            &nbsp;
             <div>
-              {{ $amount > 0 && $yearlyTotals[$year] ? number_format($amount / $yearlyTotals[$year] * 100, 2) . '%' : "" }}
+              {{ $amount > 0 && $yearlyTotals[$year] ? "(".number_format($amount / $yearlyTotals[$year] * 100, 2) . '%)' : "" }}
             </div>
           </td>
         @endforeach
@@ -40,8 +41,9 @@
         <td>
           <b>
             {{ isset($yearlyTotals[$year]) && $yearlyTotals[$year] > 0 ? moneyFormat($yearlyTotals[$year]) : '' }}
+            &nbsp;
             <div>
-              {{ isset($yearlyTotals[$year]) && $yearlyTotals[$year] > 0 ? number_format($yearlyTotals[$year]/$yearlyTotals[$year] * 100, 2). '%' : ""}}
+              {{ isset($yearlyTotals[$year]) && $yearlyTotals[$year] > 0 ? "(".number_format($yearlyTotals[$year]/$yearlyTotals[$year] * 100, 2). '%)' : ""}}
             </div>
           </b>
         </td>

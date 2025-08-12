@@ -5,7 +5,7 @@
     </a>
   </li>
   <li class="nav-item">
-    <a href="#" class="nav-link nav-link-title {{ $type == 'detailed'? 'active':'' }}">
+    <a href="{{ route('portal.sales-summaries.byVatSales') }}" class="nav-link nav-link-title {{ $type == 'by-vat-sales'? 'active':'' }}">
       By VAT Sales Type
     </a>
   </li>
@@ -22,16 +22,25 @@
 </ul>
 
 <div class="tab-content">
+
   <div class="tab-pane {{ $type == 'by-period'? 'active show':'' }}">
     @if($type == 'by-period')
       @include('reports.sales-summary.by-period.index')
     @endif
   </div>
+
+  <div class="tab-pane {{ $type == 'by-vat-sales'? 'active show':'' }}">
+    @if($type == 'by-vat-sales')
+      @include('reports.sales-summary.by-vat-sales.index')
+    @endif
+  </div>
+
   <div class="tab-pane {{ $type == 'by-category'? 'active show':'' }}">
     @if($type == 'by-category')
       @include('reports.sales-summary.by-category.index')
     @endif
   </div>
+
   {{-- <div class="tab-pane {{ $type == 'detailed'? 'active show':'' }}" id="tab-detailed">
     @if($type == 'detailed')
       @include('reports.payment-listing.detailed.index')
