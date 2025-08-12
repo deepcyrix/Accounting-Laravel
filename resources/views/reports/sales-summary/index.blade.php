@@ -59,12 +59,35 @@
       <i class="ti ti-file-export me-2 icon"></i> Export
     </button>
     <div class="dropdown-menu dropdown-menu-end">
-      <a class="dropdown-item" data-bs-target="#entity-export" data-bs-toggle="modal">
-        <i class="ti ti-file-type-xls icon me-2"></i> Excel
-      </a>
-      <a class="dropdown-item" href="{{ route('portal.sales-summaries.generatePdf', array_merge(request()->all(), ['category' => $type])) }}" target="_blank">
-        <i class="ti ti-file-type-pdf icon me-2"></i> PDF
-      </a>
+      @if ($type == 'by-category')
+        <a href="#" 
+          class="dropdown-item" 
+          data-bs-toggle="modal" 
+          data-bs-target="#exportExcelModal">
+          <i class="ti ti-file-type-pdf icon me-2"></i> Excel
+        </a>
+      @else
+        <a class="dropdown-item" data-bs-target="#entity-export" data-bs-toggle="modal">
+          <i class="ti ti-file-type-xls icon me-2"></i> Excel
+        </a>
+      @endif
+      
+
+      @if ($type == 'by-category')
+        <a href="#" 
+          class="dropdown-item" 
+          data-bs-toggle="modal" 
+          data-bs-target="#exportPdfModal">
+          <i class="ti ti-file-type-pdf icon me-2"></i> PDF
+        </a>
+      @else
+        <a class="dropdown-item" 
+          href="{{ route('portal.sales-summaries.generatePdf', array_merge(request()->all(), ['category' => $type])) }}" 
+          target="_blank">
+          <i class="ti ti-file-type-pdf icon me-2"></i> PDF
+        </a>
+      @endif
+      
     </div>
   </div>
 </div>

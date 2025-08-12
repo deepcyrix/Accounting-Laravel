@@ -178,6 +178,11 @@ Route::group([
 
             // Category Tab
             Route::get('/by-category', 'byCategory')->name('byCategory');
+            // Report CRUD
+            Route::post('/store', 'store')->name('store');
+            Route::get('/edit/{id}', 'edit')->name('edit');
+            Route::patch('/update/{id}', 'update')->name('update');
+            Route::delete('/delete/{id}', 'destroy')->name('destroy');
 
             //Export
             Route::post('/export', 'export')->name('export');

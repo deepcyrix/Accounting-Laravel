@@ -2,24 +2,36 @@
   <!-- TAB HEADER -->
   <ul class="nav nav-tabs" data-bs-toggle="tabs">
 
+    <!-- Nav on Left -->
+    @forelse ($custom_reports as $report)
+      <li class="nav-item">
+        <a href="#report-{{ $report->code }}" class="nav-link {{ $loop->first == true ? 'active' : '' }}" data-bs-toggle="tab">
+          {{ $report->label_name }}
+        </a>
+      </li>
+    @empty
+    @endforelse
+
     <!-- Far Right Nav -->
     <li class="nav-item ms-auto d-flex gap-1">
 
       <a href="#report-plus" 
-        class="nav-link" 
+        class="nav-link {{ $custom_reports->count() > 0 ? '' : 'active' }}" 
         title="Create Report" 
         data-bs-toggle="tab"
-        {{-- {{ $scenarios->count() == 5 ? 'disabled' : '' }} --}}
+        {{ $custom_reports->count() == 5 ? 'disabled' : '' }}
         >
         <i class="ti ti-plus icon"></i>
       </a>
 
-      <a href="#scenario-list" 
-        class="nav-link" 
-        title="All Reports" 
-        data-bs-toggle="tab">
-        <i class="ti ti-layout-list icon"></i>
-      </a>
+      @if ($custom_reports->count() > 0)
+        <a href="#report-list" 
+          class="nav-link" 
+          title="All Reports" 
+          data-bs-toggle="tab">
+          <i class="ti ti-layout-list icon"></i>
+        </a>
+      @endif
 
     </li>
   </ul>
@@ -28,9 +40,19 @@
   <div class="card-body">
     <div class="tab-content">
 
+      <!-- Sales Summary Report -->
+      @forelse ($custom_reports as $report)
+        <div class="tab-pane {{ $custom_reports->count() > 0 && $loop->first ? 'active show' : '' }}" id="report-{{ $report->code }}">
+          @livewire('reports.sales-summary-report.report-card', [
+            'report_id' => $report->id,
+            'start_year' => request()->start_year ?? null,
+          ])
+        </div>
+      @empty
+      @endforelse
 
       <!-- Create Report -->
-      <div class="tab-pane" id="report-plus">
+      <div class="tab-pane {{ $custom_reports->count() > 0 ? '' : 'active show' }}" id="report-plus">
         <div class="card">
 
           <div class="card-header">
@@ -38,19 +60,19 @@
           </div>
 
           <div class="card-body">
-            <form method="POST" action="" enctype="multipart/form-data">
+            <form method="POST" action="{{ route('portal.sales-summaries.store') }}" enctype="multipart/form-data">
               @csrf
 
               <!-- Name -->
               <div class="mb-3">
                 <label class="form-label required">Name</label>
-                <input type="text" class="form-control" name="label_name" placeholder="e.g. By Geographical" required>
+                <input type="text" class="form-control" name="name" placeholder="e.g. By Geographical" required value="{{ old('name') }}">
               </div>
 
               <!-- Description -->
               <div class="mb-3">
                 <label class="form-label">Description <span class="form-label-description">(optional)</span></label>
-                <textarea class="form-control" name="description" rows="3" placeholder="Describe this report's categorization..."></textarea>
+                <textarea class="form-control" name="description" rows="3" placeholder="Describe this report's categorization...">{{ old('description') }}</textarea>
               </div>
 
               <!-- Category -->
@@ -72,6 +94,16 @@
 
         </div>
       </div>
+
+      <!-- List Reports -->
+      <div class="tab-pane" id="report-list">
+        <div class="card">
+          <div class="card-body">
+            @livewire('reports.sales-summary-report.custom-report-list')
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 </div>

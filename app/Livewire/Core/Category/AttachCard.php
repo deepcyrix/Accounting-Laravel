@@ -48,12 +48,19 @@ class AttachCard extends Component
 
     public function attachCategory($categoryId)
     {
-        // Check if category is already attached
+        $category = Category::with('parent', 'descendants')->find($categoryId);
+
+        if (!$category) return;
+
+        // ❌ Prevent if category is disabled
+        if (in_array($categoryId, $this->getDisabledCategoryIds())) {
+            return;
+        }
+
+        // ✅ Toggle attach/detach
         if ($this->module->categories()->where('categories.id', $categoryId)->exists()) {
-            // Detach
             $this->module->categories()->detach($categoryId);
 
-            // Remove from attachedCategoryIds for UI
             $this->attachedCategoryIds = array_filter(
                 $this->attachedCategoryIds,
                 fn($id) => $id != $categoryId
@@ -61,16 +68,54 @@ class AttachCard extends Component
 
             $this->attachedCategories = array_filter(
                 $this->attachedCategories,
-                fn($category) => $category['id'] != $categoryId
+                fn($c) => $c['id'] != $categoryId
             );
-        } else {
-            // Attach
-            $this->module->categories()->attach($categoryId);
-            $this->attachedCategoryIds[] = $categoryId;
-            $category = Category::find($categoryId);
-            if ($category) {
-                $this->attachedCategories[] = $category->toArray();
-            }
+
+            return;
         }
+
+        // ✅ No conflicts — proceed with attach
+        $this->module->categories()->attach($categoryId);
+        $this->attachedCategoryIds[] = $categoryId;
+        $this->attachedCategories[] = $category->toArray();
+    }
+
+
+    public function getDisabledCategoryIds()
+    {
+        $disabled = collect();
+        $attached = collect($this->attachedCategoryIds);
+
+        // Get all ancestors (up the tree) of attached categories
+        $allAncestors = $attached->flatMap(function ($id) {
+            $category = Category::find($id);
+            return $category ? $category->ancestors()->pluck('id')->push($category->id) : [];
+        })->unique();
+
+        foreach ($allAncestors as $ancestorId) {
+            $category = Category::find($ancestorId);
+            if (!$category || !$category->parent_id) continue; // skip root
+
+            // Get siblings of the ancestor
+            $siblings = $category->siblings()->pluck('id');
+
+            // Get descendants of siblings
+            $siblingDescendants = Category::whereIn('id', $siblings)
+                ->with('descendants')
+                ->get()
+                ->flatMap(fn($sibling) => $sibling->descendants->pluck('id'));
+
+            $disabled = $disabled
+                ->merge($siblings)
+                ->merge($siblingDescendants);
+        }
+
+        // Remove already-attached from disabled list
+        return $disabled->diff($attached)->unique()->toArray();
+    }
+
+    public function getDisabledCategoryIdsProperty()
+    {
+        return $this->getDisabledCategoryIds();
     }
 }

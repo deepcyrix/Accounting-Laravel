@@ -1,10 +1,17 @@
-<div class="list-group-item" style="margin-left: {{ $depth * 12 }}px">
+@php
+  $isDisabled = in_array($category->code, $this->disabledCategoryCodes);
+@endphp
+
+<div 
+  class="list-group-item" 
+  style="margin-left: {{ $depth * 12 }}px; cursor: {{ $isDisabled ? 'not-allowed' : 'pointer' }}; opacity: {{ $isDisabled ? 0.5 : 1 }}">
   <label class="d-flex align-items-center gap-2" style="cursor: pointer;">
     <input 
       type="checkbox" 
       class="form-check-input"
       wire:click="toggleCategory('{{ $category->code }}')"
       @checked(in_array($category->code, $selectedCategories))
+      @disabled(in_array($category->code, $this->disabledCategoryCodes))
     >
     <span class="badge" style="background-color: {{ $category->color }}">{{ $category->name }}</span>
   </label>

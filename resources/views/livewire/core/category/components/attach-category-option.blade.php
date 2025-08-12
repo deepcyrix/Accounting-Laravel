@@ -1,7 +1,13 @@
+@php
+  $isDisabled = in_array($category->id, $this->disabledCategoryIds);
+@endphp
+
 <div 
-  wire:click="attachCategory({{ $category->id }})"
+  @if (!$isDisabled)
+    wire:click="attachCategory({{ $category->id }})"
+  @endif
   class="list-group-item d-flex justify-content-between align-items-start px-2 py-1 hover-bg-light"
-  style="cursor: pointer;"
+  style="cursor: {{ $isDisabled ? 'not-allowed' : 'pointer' }}; opacity: {{ $isDisabled ? 0.5 : 1 }}"
 >
   <div>
     <strong 

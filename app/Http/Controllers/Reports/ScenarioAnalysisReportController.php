@@ -65,7 +65,7 @@ class ScenarioAnalysisReportController extends Controller
         if ($scenarios->count() == 5) {
             return redirect()
                 ->route('portal.scenario-analysis.index')
-                ->withWarning('Successfully created a scenario.');
+                ->withWarning('Maximum Scenarios has been reached.');
         }
         try {
             $scenario = new ScenarioReport;
