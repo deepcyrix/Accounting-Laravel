@@ -178,6 +178,8 @@ Route::group([
 
             Route::get('/by-vat-sales', 'byVatSales')->name('byVatSales');
 
+            Route::get('/by-customer', 'byCustomer')->name('byCustomer');
+
             // Category Tab
             Route::get('/by-category', 'byCategory')->name('byCategory');
             // Report CRUD

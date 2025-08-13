@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Reports;
 
 use App\Exports\Reports\SalesSummary\ByCategory;
+use App\Exports\Reports\SalesSummary\ByCustomer;
 use App\Exports\Reports\SalesSummary\ByPeriod;
 use App\Exports\Reports\SalesSummary\ByVatSales;
 use App\Exports\Reports\SalesSummary\Index;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Reports\SalesSummaryFormRequest;
 use App\Jobs\ProcessExport;
 use App\Models\Core\Category;
+use App\Models\Customer;
 use App\Models\Inflows\Invoice;
 use App\Models\Reports\CustomReport;
 use App\Services\Reports\SalesSummaryReport\PeriodService;
@@ -144,6 +146,78 @@ class SalesSummaryReportController extends Controller
     public function byVatSales(Request $request)
     {
         $data = $this->prepareByVatSales($request, false);
+
+        return view('reports.sales-summary.index', $data);
+    }
+
+    public function prepareByCustomer(Request $request, $isPaginated = false)
+    {
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Sales Summary Report for '.$organization->name],
+        ];
+
+        $type = 'by-customer';
+        $request->merge(['type' => $type]);
+
+        $service = new PeriodService(
+            startYear: $request->input('start_year'),
+            range: $request->input('range', 5),
+            startMonth: $request->input('start_month', 1),
+            endMonth: $request->input('end_month', 12),
+        );
+
+        $periods = $service->getPeriodData();
+
+        [$startDate, $endDate] = $service->getDateRange();
+
+        // Eager load invoices for each customer, limited by date range
+        $customers = Customer::organizationWide()
+            ->with(['invoices' => function ($query) use ($startDate, $endDate) {
+                $query->whereBetween('inv_date', [$startDate, $endDate])
+                    ->select('id', 'customer_id', 'subtotal_sales', 'inv_date');
+            }])
+            ->get(['id', 'code', 'first_name', 'last_name', 'company_name'])
+            ->sortBy(function ($customer) {
+                return strtolower($customer->entry); // sort by custom accessor
+            })
+            ->values();
+
+        $totalsByCustomerYear = [];
+
+        foreach ($customers as $customer) {
+            $totalsByCustomerYear[$customer->id] = $customer->invoices
+                ->groupBy(function ($invoice) {
+                    return $invoice->inv_date->format('Y');
+                })
+                ->map(function ($group) {
+                    return $group->sum('subtotal_sales');
+                })
+                ->toArray();
+        }
+
+        $paginate_customers = $customers;
+        if ($isPaginated) {
+            $paginate_customers = CollectionHelper::paginate($customers, 25);
+        }
+        
+
+        return compact(
+            'organization',
+            'breadcrumbs',
+            'type',
+            'periods',
+            'customers',
+            'totalsByCustomerYear',
+            'paginate_customers',
+        );
+    }
+
+    public function byCustomer(Request $request)
+    {
+        $data = $this->prepareByCustomer($request, true);
 
         return view('reports.sales-summary.index', $data);
     }
@@ -338,6 +412,11 @@ class SalesSummaryReportController extends Controller
                 $exportClass = new ByVatSales($organization->id, $start_year);
                 $returnRoute = 'portal.sales-summaries.byVatSales';
                 break;
+
+            case 'by-customer':
+                $exportClass = new ByCustomer($organization->id, $start_year);
+                $returnRoute = 'portal.sales-summaries.byCustomer';
+                break;
             
             default:
                 $exportClass = new ByPeriod($organization->id, $start_year);
@@ -361,6 +440,7 @@ class SalesSummaryReportController extends Controller
 
     protected function preparepdf($request, $type = 'by-period')
     {
+        $paperSize = 'A2';
         switch ($type) {
             case 'by-period':
                 $data = $this->prepareByPeriod(request(), false);
@@ -376,6 +456,16 @@ class SalesSummaryReportController extends Controller
                 $reportTitle = "Sales Summary Report (By VAT Sales Type)";
                 $filename = "{$data['organization']->name} Sales Summary Report (By VAT Sales Type)";
                 $orientation = 'portrait';
+
+                break;
+
+            case 'by-customer':
+                $data = $this->prepareByCustomer(request(), false);
+                $documentView = "reports.sales-summary.by-customer.document";
+                $reportTitle = "Sales Summary Report (By Customer)";
+                $filename = "{$data['organization']->name} Sales Summary Report (By Customer)";
+                $orientation = 'landscape';
+                $paperSize = 'A3';
 
                 break;
 
@@ -420,7 +510,7 @@ class SalesSummaryReportController extends Controller
         $pdf = Pdf::loadHTML($fullHtml);
 
         // Set paper size and orientation if needed
-        $pdf->setPaper('A2', $orientation);
+        $pdf->setPaper($paperSize, $orientation);
 
         // Set margins (top, right, bottom, left)
         $pdf->setOptions([

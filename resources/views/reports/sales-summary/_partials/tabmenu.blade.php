@@ -10,7 +10,7 @@
     </a>
   </li>
   <li class="nav-item">
-    <a href="#" class="nav-link nav-link-title {{ $type == 'perVendor'? 'active':'' }}">
+    <a href="{{ route('portal.sales-summaries.byCustomer') }}" class="nav-link nav-link-title {{ $type == 'by-customer'? 'active':'' }}">
       By Customer
     </a>
   </li>
@@ -35,20 +35,15 @@
     @endif
   </div>
 
+  <div class="tab-pane {{ $type == 'by-customer'? 'active show':'' }}">
+    @if($type == 'by-customer')
+      @include('reports.sales-summary.by-customer.index')
+    @endif
+  </div>
+
   <div class="tab-pane {{ $type == 'by-category'? 'active show':'' }}">
     @if($type == 'by-category')
       @include('reports.sales-summary.by-category.index')
     @endif
   </div>
-
-  {{-- <div class="tab-pane {{ $type == 'detailed'? 'active show':'' }}" id="tab-detailed">
-    @if($type == 'detailed')
-      @include('reports.payment-listing.detailed.index')
-    @endif
-  </div>
-  <div class="tab-pane {{ $type == 'perVendor'? 'active show':'' }}" id="tab-per-vendor">
-    @if($type == 'perVendor')
-      @include('reports.payment-listing.per-vendor.index')
-    @endif
-  </div> --}}
 </div>
