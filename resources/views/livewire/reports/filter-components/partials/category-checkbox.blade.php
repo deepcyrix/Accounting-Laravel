@@ -6,7 +6,9 @@
       wire:click="toggleCategory('{{ $category->code }}')"
       @checked(in_array($category->code, $selectedCategories))
     >
-    <span class="badge" style="background-color: {{ $category->color }}">{{ $category->name }}</span>
+    <span class="badge badge-outline text-capitalize fw-normal fs-5" style="color: {{ $category->color }};">
+      {{ $category->name }}
+    </span>
   </label>
 </div>
 

@@ -57,10 +57,9 @@
         <div class="d-flex flex-wrap gap-2">
           @forelse ($attachedCategories as $category)
             <span 
-              class="badge badge-pill me-2 d-flex align-items-center fs-4" 
-              style="background-color: {{ $category['color'] }};"
+              class="badge badge-outline text-capitalize fw-normal fs-5" style="color: {{ $category['color'] }};"
             >
-              <span class="me-1 y-1">{{ $category['name'] }}</span>
+              <span class="me-0 y-1">{{ $category['name'] }}</span>
               <i class="ti ti-x" 
                 wire:click="attachCategory({{ $category['id'] }})"
                 style="cursor: pointer;"></i>

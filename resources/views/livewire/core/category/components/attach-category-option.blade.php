@@ -11,8 +11,8 @@
 >
   <div>
     <strong 
-      class="badge badge-pill me-2 mt-1" 
-      style="background-color: {{ $category->color }}; margin-left: {{ $depth * 12 }}px"
+      class="badge badge-outline text-capitalize fw-normal fs-5" 
+      style="color: {{ $category->color }}; margin-left: {{ $depth * 12 }}px"
     >
       {{ $category->name }}
     </strong>

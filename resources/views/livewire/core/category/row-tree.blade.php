@@ -17,7 +17,7 @@
         </div>
 
         <div>
-          <span class="badge badge-pill me-2" style="background-color: {{ $category->color }}">
+          <span class="badge badge-outline text-capitalize fw-normal fs-5" style="color: {{ $category->color }}">
             {{ $category->name }}
           </span>
         </div>

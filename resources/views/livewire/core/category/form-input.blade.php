@@ -9,7 +9,7 @@
   <div>
     <!-- Preview -->
     <div class="mb-3 d-flex justify-content-center">
-      <span class="badge badge-pill" style="background-color: {{ $color }}; color: #fff; padding: 6px 12px;">
+      <span class="badge badge-outline text-capitalize fw-normal fs-5" style="color: {{ $color }}; padding: 6px 12px;">
         {{ $name ?: 'Category preview' }}
       </span>
     </div>
