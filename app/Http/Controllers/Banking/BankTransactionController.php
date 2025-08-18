@@ -73,13 +73,18 @@ class BankTransactionController extends Controller
         $search = $request->get('search', '');
         $perPage = $request->get('perPage', 15);
         $daterange = $request->get('daterange');
+
         if ($request->has('daterange')) {
             $ranges = explode(' - ', $request->daterange);
+            $startDate = Carbon::createFromFormat('m/d/Y', $ranges[0])->startOfDay();
+            $endDate = Carbon::createFromFormat('m/d/Y', $ranges[1])->endOfDay();
+
             $request->merge([
-                'startDate' => Carbon::createFromFormat('m/d/Y', $ranges[0]),
-                'endDate' => Carbon::createFromFormat('m/d/Y', $ranges[1])
+                'startDate' => $startDate,
+                'endDate'=> $endDate
             ]);
         }
+
         $transactionsQuery = BankTransaction::query()
             ->with([
                 'bankAccount',
@@ -88,7 +93,6 @@ class BankTransactionController extends Controller
             ])
             ->organizationWide()
             ->whereBankAccountId($bankAcctId)
-            // ->whereYear('date', $year)
             //Date Range Filter
             ->when($request->get('startDate') && $request->get('endDate'), function ($q) use ($request) {
                 $startDate = Carbon::parse($request->get('startDate'))->format('Y-m-d');
@@ -116,10 +120,6 @@ class BankTransactionController extends Controller
                     $query->where('balance', '<=', $max);
                 }
             })
-            // Data Source Filter
-            ->when($request->get('data_source'), function($query) use ($request){
-                $query->where('data_source', $request->get('data_source'));
-            })
             // Recon Status Filter
             ->when($request->get('recon_status'), function($query) use ($request){
                 $query->where('recon_status', $request->get('recon_status'));
@@ -128,15 +128,9 @@ class BankTransactionController extends Controller
             ->when($request->get('with_remarks'), function($query) use ($request) {
                 $query->where('remarks', '!=', null);
             })
-            ->when($request->get('with_vatIn'), function($query) use ($request) {
-                $query->where('vat_input', '!=', null);
-            })
-            ->when($request->get('with_vatOut'), function($query) use ($request) {
-                $query->where('vat_output', '!=', null);
-            })
-            ->when($request->get('with_conversion'), function($query) use ($request) {
-                $query->where('conversion_rate', '!=', null);
-            })
+            // ->when($request->get('with_conversion'), function($query) use ($request) {
+            //     $query->where('conversion_rate', '!=', null);
+            // })
             ->when($request->get('with_sourceDoc'), function($query) use ($request) {
                 $query->whereHas('bankStatements');
             })
@@ -923,11 +917,50 @@ class BankTransactionController extends Controller
             'file_name' => 'required|string|max:255', // Define the validation rule
         ]);
 
-        $organization = auser()->organization;
-        $bank_account_id = session('bank_account_id');
-        $xyear = session('xyear');
+        // Redundant but don't remove somehow startDate and endDate is not pass along in the Request
+        if ($request->has('daterange')) {
+            $ranges = explode(' - ', $request->daterange);
+            $startDate = Carbon::createFromFormat('m/d/Y', $ranges[0])->startOfDay();
+            $endDate = Carbon::createFromFormat('m/d/Y', $ranges[1])->endOfDay();
 
-        ProcessExport::dispatch(new BankTransactionExport($bank_account_id, $organization->id, $xyear), $request->file_name, auser(), 'local_public')
+            $request->merge([
+                'startDate' => $startDate,
+                'endDate'=> $endDate
+            ]);
+        }
+        // Not included in request, using session
+        $bank_account_id = session('bank_account_id');
+
+        $organization = auser()->organization;
+        
+
+        // Filter Entries
+        $search = $request->get('search','');
+        $startDate = $request->get('startDate', '');
+        $endDate = $request->get('endDate', '');
+        $transaction_type = $request->get('transaction_type', '');
+        $trans_amt_max = $request->get('trans-amt-max', '');
+        $trans_amt_min = $request->get('trans-amt-min', '');
+        $recon_status = $request->get('recon_status', '');
+        $with_remarks = $request->get('with_remarks', '');
+        $with_sourceDoc = $request->get('with_sourceDoc', '');
+
+
+        $exportClass = new BankTransactionExport(
+            $bank_account_id, 
+            $organization->id, 
+            $search,
+            $transaction_type,
+            $startDate,
+            $endDate,
+            $trans_amt_max,
+            $trans_amt_min,
+            $recon_status,
+            $with_remarks,
+            $with_sourceDoc,
+        );
+
+        ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 

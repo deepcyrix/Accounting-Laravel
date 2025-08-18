@@ -58,12 +58,14 @@
         </tr>
       @endforeach
     @endforeach
-    <tr>
-      <td>
-        <strong>Period</strong>
-      </td>
-      <td>{{ date('M-d-Y', strtotime($startDate)) ?? '' }}</td>
-      <td>{{ date('M-d-Y', strtotime($endDate)) ?? '' }}</td>
-    </tr>
+    @if ($startDate && $endDate)
+      <tr>
+        <td>
+          <strong>Period</strong>
+        </td>
+        <td>{{ date('M-d-Y', strtotime($startDate)) ?? '' }}</td>
+        <td>{{ date('M-d-Y', strtotime($endDate)) ?? '' }}</td>
+      </tr>
+    @endif
   </tbody>
 </table>

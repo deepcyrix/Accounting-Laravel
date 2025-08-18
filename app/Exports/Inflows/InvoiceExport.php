@@ -18,6 +18,8 @@ class InvoiceExport implements WithMultipleSheets
 
     public $organization_id;
 
+    public $search;
+
     public $startDate;
 
     public $endDate;
@@ -28,6 +30,7 @@ class InvoiceExport implements WithMultipleSheets
 
     public function __construct(
         $organization_id, 
+        $search,
         $startDate, 
         $endDate, 
         $category,
@@ -35,6 +38,7 @@ class InvoiceExport implements WithMultipleSheets
     )
     {
         $this->organization_id = $organization_id;
+        $this->search = $search;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->category = $category;
@@ -50,6 +54,7 @@ class InvoiceExport implements WithMultipleSheets
 
         $sheets['Invoice Transaction'] = new InvoicePerTransaction(
             $this->organization_id,
+            $this->search,
             $this->startDate,
             $this->endDate,
             $this->category,
@@ -58,6 +63,7 @@ class InvoiceExport implements WithMultipleSheets
 
         $sheets['Invoice Collection'] = new InvoicePerCollection(
             $this->organization_id,
+            $this->search,
             $this->startDate,
             $this->endDate,
             $this->category,

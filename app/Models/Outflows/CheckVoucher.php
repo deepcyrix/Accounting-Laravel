@@ -50,7 +50,6 @@ class CheckVoucher extends Model implements ReconTransactionDetails
         'prep',
         'certifier',
         'tax_code_id',
-        'status',
         'creator_id',
         'drafted_date',
         'submitted_date',
@@ -74,7 +73,6 @@ class CheckVoucher extends Model implements ReconTransactionDetails
         'prep',
         'certifier',
         'tax_code_id',
-        'status',
         'creator_id',
         'drafted_date',
         'submitted_date',
@@ -85,7 +83,6 @@ class CheckVoucher extends Model implements ReconTransactionDetails
 
     protected $searchableFields = [
         'code',
-        'status',
         'payee.first_name',
         'payee.middle_name',
         'payee.last_name',

@@ -57,6 +57,7 @@
   </div>
   @widget('sales_invoices')
   @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Search', 'paramName' => 'search'],
     ['display' => 'Status',      'paramName' => 'status'],
     ['display' => 'Date Range',  'paramName' => 'daterange']
   ]])
@@ -70,12 +71,12 @@
 @include('_partials.modals.batch-delete', ['url' => route('portal.sales-invoices.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Sales Invoice'])
 @include('_partials.modals.export', [
-  'url' => route(userside(). '.sales-invoices.export'),
+  'url' => route(userside(). '.sales-invoices.export', array_merge(request()->all())),
   'modal_id' => 'modal-financial-export',
 ])
 
 @include('_partials.modals.export', [
-  'url' => route(userside(). '.sales-invoices.exportBankRecon'),
+  'url' => route(userside(). '.sales-invoices.exportBankRecon', array_merge(request()->all())),
   'modal_id' => 'modal-recon-export',
 ])
 @endsection

@@ -468,9 +468,9 @@
                           <tr>
                             <td class="col-3 trline ps-2">Cash reimbursed:</td>
                             <td class="col-3 p-1">
-                              {{ monefy(abs($pr->cashAdvance?->reimbursement->cash_reimbursed), getDocSymbol($pr->cashAdvance)) }}
+                              {{ monefy(abs($pr->cashAdvance?->reimbursement?->cash_reimbursed), getDocSymbol($pr->cashAdvance)) }}
                             </td>
-                            <td class="col-3 trline m-0 pb-0 pt-1">Reimbursed by:<br>{{ $pr->cashAdvance?->reimbursement->reimbursed_by }}</td>
+                            <td class="col-3 trline m-0 pb-0 pt-1">Reimbursed by:<br>{{ $pr->cashAdvance?->reimbursement?->reimbursed_by }}</td>
                           </tr>
                           @else
                           <tr>

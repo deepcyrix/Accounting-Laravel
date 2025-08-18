@@ -132,7 +132,6 @@ class BaseInvoiceController extends Controller
         }
 
         $invoices = setSessionDateRangePaginate($request, 'invoices', $invoices, 'inv_date');
-        $request->session()->put('category', $this->getCategory());
 
         if ($request->ajax()) {
             return view($this->getReturnPath('table', 1), compact('invoices',));
@@ -946,22 +945,27 @@ class BaseInvoiceController extends Controller
         // $this->authorize('export', $this->getCategoryPolicy());
         $organization = auser()->organization;
 
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-        }
-        $category = $this->getCategory();
-        $status = session('status') ?? '';
+        $startdate = $request->get('startdate', '');
+        $enddate = $request->get('enddate', '');
+        $search = $request->get('search', '');
 
-        ProcessExport::dispatch(new InvoiceExport($organization->id, $startdate, $enddate, $this->getCategory(), $status), $request->file_name, auser(), 'local_public')
+        $status = $request->get('status', '');
+        
+        $exportClass = new InvoiceExport(
+            $organization->id, 
+            $search,
+            $startdate, 
+            $enddate, 
+            $this->getCategory(), 
+            $status
+        );
+
+        ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 
         return redirect()
-            ->route($this->getReturnPath('index'))
+            ->route($this->getReturnPath('index'), array_merge(request()->all()))
             ->withInfo('Your Export has begun and will processed in background.');
     }
 
@@ -970,23 +974,27 @@ class BaseInvoiceController extends Controller
         $organization = auser()->organization;
 
         // Filter
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-        }
+        $startdate = $request->get('startdate', '');
+        $enddate = $request->get('enddate', '');
+        $search = $request->get('search', '');
 
-        $category = $this->getCategory();
-        $status = session('status') ?? '';
+        $status = $request->get('status', '');
+        
+        $exportClass = new InvoiceReconExport(
+            $organization->id, 
+            $search,
+            $startdate, 
+            $enddate, 
+            $this->getCategory(), 
+            $status
+        );
 
-        ProcessExport::dispatch(new InvoiceReconExport($organization->id, $startdate, $enddate, $this->getCategory(), $status), $request->file_name, auser(), 'local_public')
+        ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 
         return redirect()
-            ->route($this->getReturnPath('index'))
+            ->route($this->getReturnPath('index'), array_merge(request()->all()))
             ->withInfo('Your Export has begun and will processed in background.');
     }
 

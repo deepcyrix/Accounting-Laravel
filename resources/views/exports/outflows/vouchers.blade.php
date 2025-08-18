@@ -2,7 +2,6 @@
   <thead>
     <tr>
         <th>CAVID</th>
-        <th>Organization ID</th>
         <th>Organization</th>
         <th>Status</th>
         <th>Date</th>
@@ -16,7 +15,6 @@
         <th>Creator</th>
         <th>Date Drafted</th>
         <th>Date Submitted</th>
-        <th>Form File</th>
         <th>Approved By</th>
         <th>Approved On</th>
         <th>Approval ID</th>
@@ -29,7 +27,6 @@
       @foreach($row->voucherItems as $cvi)
         <tr>
           <td>{{ $row->code }}</td>
-          <td>{{ $row->organization->code }}</td>
           <td>{{ $row->organization->name }}</td>
           <td>{{ $row->status }}</td>
           <td>{{ $row->date ? date('m/d/Y', strtotime($row->date)) : null }}</td>
@@ -43,7 +40,6 @@
           <td>{{ $row->creator?->full_name }}</td>
           <td>{{ $row->drafted_date ? date('m/d/Y H:i:s', strtotime($row->drafted_date)) : null }}</td>
           <td>{{ $row->submitted_date ? date('m/d/Y H:i:s', strtotime($row->submitted_date)) : null }}</td>
-          <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
           {{-- Approver --}}
           @php
             $approver = $row->approvers->first();
@@ -66,12 +62,14 @@
       <td colspan="8">Overall Total Amount Requested</td>
       <td>{{ $rows->sum('total_amt') }}</td>
     </tr>
-    <tr>
-      <td>
-        <strong>Period</strong>
-      </td>
-      <td>{{ date('M-d-Y', strtotime($startDate)) ?? '' }}</td>
-      <td>{{ date('M-d-Y', strtotime($endDate)) ?? '' }}</td>
-    </tr>
+    @if ($startDate && $endDate)
+      <tr>
+        <td>
+          <strong>Period</strong>
+        </td>
+        <td>{{ date('M-d-Y', strtotime($startDate)) ?? '' }}</td>
+        <td>{{ date('M-d-Y', strtotime($endDate)) ?? '' }}</td>
+      </tr>
+    @endif
   </tbody>
 </table>

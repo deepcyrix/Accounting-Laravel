@@ -16,15 +16,17 @@ class CashVoucherReconExport  implements FromView, ShouldAutoSize, WithColumnFor
 
     public $organization_id;
 
+    public $search;
     public $startDate;
 
     public $endDate;
 
     public $status;
 
-    public function __construct($organization_id, $startDate, $endDate, $status = null)
+    public function __construct($organization_id, $search, $startDate, $endDate, $status = null)
     {
         $this->organization_id = $organization_id;
+        $this->search = $search;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->status = $status;
@@ -40,13 +42,11 @@ class CashVoucherReconExport  implements FromView, ShouldAutoSize, WithColumnFor
             })
             ->where('organization_id', $this->organization_id)
             ->statusSort($this->status, $listedStatus)
-            ->with('cashItems');
+            ->search($this->search)
+            ->with('cashItems')
+            ->latest();
         if ($this->startDate && $this->endDate) {
             $advances = $advances->whereBetween('date', [$this->startDate, $this->endDate]);
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-            $advances = $advances->whereBetween('date', [$startdate, $enddate]);
         }
         $startDate = $this->startDate;
         $endDate = $this->endDate;

@@ -14,13 +14,49 @@ class BankTransactionExport implements WithMultipleSheets
 
     public $organization_id;
 
-    public $xyear;
+    public $search;
 
-    public function __construct(int $bank_account_id, $organization_id, $xyear = null)
+    public $startDate;
+
+    public $endDate;
+
+    public $transaction_type;
+
+    public $trans_amt_max;
+
+    public $trans_amt_min;
+
+    public $recon_status;
+
+    public $with_remarks;
+
+    public $with_sourceDoc;
+
+    public function __construct(
+        int $bank_account_id,
+        $organization_id,
+        $search,
+        string $transaction_type,
+        $startDate,
+        $endDate,
+        $trans_amt_max,
+        $trans_amt_min,
+        $recon_status,
+        $with_remarks,
+        $with_sourceDoc
+    )
     {
         $this->bank_account_id = $bank_account_id;
         $this->organization_id = $organization_id;
-        $this->xyear = $xyear ?? Carbon::now()->year;
+        $this->search = $search;
+        $this->transaction_type = $transaction_type;
+        $this->startDate = $startDate;
+        $this->endDate = $endDate;
+        $this->trans_amt_max = $trans_amt_max;
+        $this->trans_amt_min = $trans_amt_min;
+        $this->recon_status = $recon_status;
+        $this->with_remarks = $with_remarks;
+        $this->with_sourceDoc = $with_sourceDoc;
     }
 
     public function sheets(): array
@@ -29,12 +65,29 @@ class BankTransactionExport implements WithMultipleSheets
             'Bank Transactions' => new BankTransactionPerEntry(
             $this->bank_account_id,
             $this->organization_id,
-                $this->xyear,
+            $this->search,
+            $this->transaction_type,
+            $this->startDate,
+            $this->endDate,
+            $this->trans_amt_max,
+            $this->trans_amt_min,
+            $this->recon_status,
+            $this->with_remarks,
+            $this->with_sourceDoc,
             ),
+
             'Bank Recons Entries' => new BankTransactionPerRecon(
                 $this->bank_account_id,
                 $this->organization_id,
-                $this->xyear,
+                $this->search,
+                $this->transaction_type,
+                $this->startDate,
+                $this->endDate,
+                $this->trans_amt_max,
+                $this->trans_amt_min,
+                $this->recon_status,
+                $this->with_remarks,
+                $this->with_sourceDoc,
             ),
         ];
     }

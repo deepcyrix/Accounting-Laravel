@@ -2,7 +2,6 @@
   <thead>
     <tr>
         <th>PCVID</th>
-        <th>Organization ID</th>
         <th>Organization</th>
         <th>Status</th>
         <th>Date</th>
@@ -13,7 +12,7 @@
         <th>PCV Item Name</th>
         <th>PCV Item Amount</th>
         <th>PCV Item Attachment</th>
-        <th>Form File</th>
+        <th>PCV Doc Link</th>
         <th>Approved By</th>
         <th>Approved On</th>
         <th>Approval ID</th>
@@ -29,9 +28,8 @@
       @foreach($row->pettyCashItems as $cvi)
         <tr>
           <td>{{ $row->code }}</td>
-          <td>{{ $row->organization->code }}</td>
           <td>{{ $row->organization->name }}</td>
-          @switch($row->status)
+          @switch($row->latestStatus?->name)
             @case('draft')
               <td>Draft</td>
               @break
@@ -54,8 +52,25 @@
           <td>{{ $row->total_amt }}</td>
           <td>{{ $cvi->name }}</td>
           <td>{{ $cvi->amt }}</td>
-          <td>{{ $cvi->attachments->first()?->uuid ? route('portal.media-files.retrieve', $cvi->attachments->first()->uuid) : '-' }}</td>
-          <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
+          <td>
+            @if ($cvi->attachments()?->first()?->uuid)
+              @if ($cvi->attachments()?->first()?->attachment)
+                <a href="{{ route('portal.media-files.retrieve', $cvi->attachments()->first()->uuid) }}">
+                  {{ route('portal.media-files.retrieve', $cvi->attachments()->first()->uuid) }}
+                </a>
+              @endif
+            @endif
+            {{-- {{ $cvi->attachments->first()?->uuid ? route('portal.media-files.retrieve', $cvi->attachments->first()->uuid) : '-' }} --}}
+          </td>
+          <td>
+            @if ($cvi->attachments()->first()->uuid)
+              @if ($cvi->attachments()->first()->document_link)
+                <a href="{{ $cvi->attachments()->first()->document_link }}">
+                  {{ $cvi->attachments()->first()->document_link }}
+                </a>
+              @endif
+            @endif
+          </td>
           {{-- Approver --}}
           @php
             $approver = $row->approvers->first();
@@ -78,15 +93,17 @@
       @endforeach
     @endforeach
     <tr>
-      <td colspan="7">Overall Total Amount</td>
+      <td colspan="6">Overall Total Amount</td>
       <td>{{ $rows->sum('total_amt') }}</td>
     </tr>
-    <tr>
-      <td>
-        <strong>Period</strong>
-      </td>
-      <td>{{ date('M-d-Y', strtotime($startDate)) ?? '' }}</td>
-      <td>{{ date('M-d-Y', strtotime($endDate)) ?? '' }}</td>
-    </tr>
+    @if ($startDate && $endDate)
+      <tr>
+        <td>
+          <strong>Period</strong>
+        </td>
+        <td>{{ date('M-d-Y', strtotime($startDate)) ?? '' }}</td>
+        <td>{{ date('M-d-Y', strtotime($endDate)) ?? '' }}</td>
+      </tr>
+    @endif
   </tbody>
 </table>

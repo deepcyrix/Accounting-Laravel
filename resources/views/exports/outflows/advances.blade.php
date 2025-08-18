@@ -2,7 +2,6 @@
   <thead>
     <tr>
         <th>CAID</th>
-        <th>Organization ID</th>
         <th>Organization</th>
         <th>Status</th>
         <th>CA Budget Amount</th>
@@ -16,7 +15,6 @@
         <th>Variance</th>
         <th>Variance Value</th>
         <th>Payment Request</th>
-        <th>Form File</th>
         <th>Approved By</th>
         <th>Approved On</th>
         <th>Approval ID</th>
@@ -33,12 +31,13 @@
         <th>Reference No.</th>
         <th>Item Purpose</th>
         <th>Attachment</th>
+        <th>Alternative Reference Doc Link</th>
     </tr>
   </thead>
   <tbody>
     @foreach ($rows as $row)
       @php
-        switch($row->status) {
+        switch($row->latestStatus?->name) {
             case 'submitted':
                 $status = 'For Approval';
                 break;
@@ -58,7 +57,6 @@
       @forelse ($row->liquidations as $lq)
         <tr>
           <td>{{ $row->code }}</td>
-          <td>{{ $row->organization->code }}</td>
           <td>{{ $row->organization->name }}</td>
           <td>{{ $status }}</td>
           <td>{{ $row->budget_amt  }}</td>
@@ -72,7 +70,6 @@
           <td>{{ $row->variance ?? '-' }}</td>
           <td>{{ $row->variance_value ?? '-' }}</td>
           <td>{{ $row->paymentRequest ? $row->paymentRequest->code : '-' }}</td>
-          <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
           {{-- Approver --}}
           @php
             $approver = $row->approvers->first();
@@ -98,12 +95,29 @@
           <td>{{ $lq->supplier ?? '-' }}</td>
           <td>{{ $lq->ref_no ?? '-' }}</td>
           <td>{{ $lq->purpose ?? '-' }}</td>
-          <td>{{ $lq->attachments->first()?->uuid ? route('portal.media-files.retrieve', $lq->attachments->first()->uuid) : '-' }}</td>
+          <td>
+            @if ($lq->attachments()->first()->uuid)
+              @if ($lq->attachments()->first()->attachment)
+                <a href="{{ route('portal.media-files.retrieve', $lq->attachments()->first()->uuid) }}">
+                  {{ route('portal.media-files.retrieve', $lq->attachments()->first()->uuid) }}
+                </a>
+              @endif
+            @endif
+            {{-- {{ $lq->attachments->first()?->uuid ? route('portal.media-files.retrieve', $lq->attachments->first()->uuid) : '-' }} --}}
+          </td>
+          <td>
+            @if ($lq->attachments()->first()->uuid)
+              @if ($lq->attachments()->first()->document_link)
+                <a href="{{ $lq->attachments()->first()->document_link }}">
+                  {{ $lq->attachments()->first()->document_link }}
+                </a>
+              @endif
+            @endif
+          </td>
         </tr>
       @empty
         <tr>
           <td>{{ $row->code }}</td>
-          <td>{{ $row->organization->code }}</td>
           <td>{{ $row->organization->name }}</td>
           <td>{{ $status }}</td>
           <td>{{ $row->budget_amt  }}</td>
@@ -117,7 +131,6 @@
           <td>{{ $row->variance ?? '-' }}</td>
           <td>{{ $row->variance_value ?? '-' }}</td>
           <td>{{ $row->paymentRequest ? $row->paymentRequest->code : '-' }}</td>
-          <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
           {{-- Approver --}}
           @php
             $approver = $row->approvers->first();
@@ -149,15 +162,17 @@
       
     @endforeach
     <tr>
-      <td colspan="4">Total Budget Amount</td>
-      <td>{{ $rows->sum('budget_amt') }}</td>
+      <td colspan="3">Total Budget Amount</td>
+      <td><b>{{ $rows->sum('budget_amt') }}</b></td>
     </tr>
-    <tr>
-      <td>
-        <strong>Period</strong>
-      </td>
-      <td>{{ date('M-d-Y', strtotime($startDate)) ?? '' }}</td>
-      <td>{{ date('M-d-Y', strtotime($endDate)) ?? '' }}</td>
-    </tr>
+    @if ($startDate && $endDate)
+      <tr>
+        <td>
+          <strong>Period</strong>
+        </td>
+        <td>{{ date('M-d-Y', strtotime($startDate)) ?? '' }}</td>
+        <td>{{ date('M-d-Y', strtotime($endDate)) ?? '' }}</td>
+      </tr>
+    @endif
   </tbody>
 </table>

@@ -52,6 +52,7 @@
 </div>
   @widget('telex_voucher')
   @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Search', 'paramName' => 'search'],
     ['display' => 'Status',      'paramName' => 'status'],
     ['display' => 'Date Range',  'paramName' => 'daterange']
   ], 'includesListedStatus' => true])
@@ -65,12 +66,12 @@
 @include('_partials.modals.batch-delete', ['url' => route('portal.telex-vouchers.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Telex Voucher'])
 @include('_partials.modals.export', [
-  'url' => route(userside(). '.telex-vouchers.export'),
+  'url' => route(userside(). '.telex-vouchers.export', array_merge(request()->all())),
   'modal_id' => 'modal-financial-export',
 ])
 
 @include('_partials.modals.export', [
-  'url' => route(userside(). '.telex-vouchers.exportBankRecon'),
+  'url' => route(userside(). '.telex-vouchers.exportBankRecon', array_merge(request()->all())),
   'modal_id' => 'modal-recon-export',
 ])
 @endsection

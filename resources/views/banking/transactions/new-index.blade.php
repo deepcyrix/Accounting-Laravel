@@ -109,6 +109,21 @@
 	    </div>
 	  </div>
     @widget('bank_transaction')
+
+
+    @include('_partials.alert-filter', ['allowedQueryParams' => [
+      ['display' => 'Search', 'paramName' => 'search'],
+      ['display' => 'Transaction Type',      'paramName' => 'transaction_type'],
+      ['display' => 'Recon Status',      'paramName' => 'recon_status'],
+      ['display' => 'Date Range',  'paramName' => 'daterange'],
+      ['display' => 'Transaction Minimum Amount',      'paramName' => 'trans-amt-min'],
+      ['display' => 'Transaction Maximum Amount',      'paramName' => 'trans-amt-max'],
+      ['display' => 'With Remarks',      'paramName' => 'with_remarks'],
+      // ['display' => 'With Conversion',      'paramName' => 'with_conversion'],
+      ['display' => 'With Source Document',      'paramName' => 'with_sourceDoce'],
+    ]])
+
+
 		<div class="row mb-2">
 			<ul id="bank-views" class="col nav nav-tabs px-1 pt-1" data-bs-toggle="tabs">
 				<li class="nav-item ">
@@ -339,16 +354,7 @@
 {{-- Import Modal End --}}
 
 {{-- Export Modal Start --}}
-  <div class="modal modal-blur fade" id="entity-export" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-md" role="document">
-      <form id="batch-import-form" action="{{ route(userside(). '.bank-transactions.export') }}" method="POST" enctype="multipart/form-data">
-      @csrf
-        <div class="modal-content">
-          @livewire('b-t-export')
-        </div>
-      </form>
-    </div>
-  </div>
+  @include('_partials.modals.export', ['url' => route(userside(). '.bank-transactions.export', array_merge(request()->all()))])
 {{-- Export Modal End --}}
 
 {{-- Manual Entry Modal Start  --}}
@@ -473,20 +479,6 @@
 	  		<input id="" type="text" name="bank_remarks" class="form-control">
 	  	</div> --}}
 	    <div class="mb-3">
-	      <label class="form-label">Data Source</label>
-	      <select id="" name="data_source" class="form-select">
-	        <option value="" {{ request()->get('data_source') === null ? 'selected' : '' }}>All</option>
-	        <option value="import"
-          {{ request()->get('data_source') === 'import' ? 'selected' : '' }}>
-            Import
-			    </option>
-	        <option value="manual"
-          {{ request()->get('data_source') === 'manual' ? 'selected' : '' }}>
-            Manual Input
-          </option>
-	      </select>
-	    </div>
-	    <div class="mb-3">
 	      <label class="form-label">Recon Status</label>
 	      <select id="" name="recon_status" class="form-select">
 	        <option value="" {{ request()->get('recon_status') === null ? 'selected' : '' }}>All</option>
@@ -516,37 +508,7 @@
 	        </label>
 	      </div>
 	    </div>
-	    <div class="mb-3">
-	      <div class="form-label">With VAT Input</div>
-	      <div class="ps-3">
-	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_vatIn"
-			      {{ request()->get('with_vatIn') !== null ? 'checked' : '' }}>
-	          <span class="form-check-label">Yes</span>
-	        </label>
-	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_vatIn" value=""
-			      {{ request()->get('with_vatIn') === null ? 'checked' : '' }}>
-	          <span class="form-check-label">None</span>
-	        </label>
-	      </div>
-	    </div>
-	    <div class="mb-3">
-	      <div class="form-label">With VAT Output</div>
-	      <div class="ps-3">
-	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_vatOut"
-			      {{ request()->get('with_vatOut') !== null ? 'checked' : '' }}>
-	          <span class="form-check-label">Yes</span>
-	        </label>
-	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_vatOut" value=""
-			      {{ request()->get('with_vatOut') === null ? 'checked' : '' }}>
-	          <span class="form-check-label">None</span>
-	        </label>
-	      </div>
-	    </div>
-	    <div class="mb-3">
+	    {{-- <div class="mb-3">
 	      <div class="form-label">With Conversion Rate</div>
 	      <div class="ps-3">
 	        <label class="form-check form-check-inline">
@@ -560,7 +522,7 @@
 	          <span class="form-check-label">None</span>
 	        </label>
 	      </div>
-	    </div>
+	    </div> --}}
 	    <div class="mb-3">
 	      <div class="form-label">With Source Document</div>
 	      <div class="ps-3">

@@ -17,6 +17,8 @@ class OtherInflowReconExport implements FromView, ShouldAutoSize, WithColumnForm
 
     public $organization_id;
 
+    public $search;
+
     public $startDate;
 
     public $endDate;
@@ -27,12 +29,14 @@ class OtherInflowReconExport implements FromView, ShouldAutoSize, WithColumnForm
 
     public function __construct(
         $organization_id, 
+        $search,
         $startDate, 
         $endDate, 
         $status = null,
     )
     {
         $this->organization_id = $organization_id;
+        $this->search = $search;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->status = $status;
@@ -54,17 +58,16 @@ class OtherInflowReconExport implements FromView, ShouldAutoSize, WithColumnForm
             ->whereHas('bankTransactions', function($query){
                 $query->where('recon_status', 'reconciled');
             })
+            ->search($this->search)
             ->where('organization_id', $this->organization_id)
             ->statusSort($this->status, $listedStatus)
+            ->latest()
             ;
 
         if ($this->startDate && $this->endDate) {
             $invoices = $invoices->whereBetween('expected_date', [$this->startDate, $this->endDate]);
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-            $invoices = $invoices->whereBetween('expected_date', [$startdate, $enddate]);
         }
+
         $invoices->chunk(1000, function ($results) use ($rows) {
             foreach ($results as $row) {
                 $rows->push($row);

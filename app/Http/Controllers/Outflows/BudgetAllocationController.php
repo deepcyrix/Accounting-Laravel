@@ -84,7 +84,7 @@ class BudgetAllocationController extends Controller
             ->search($search)
             ->latest();
 
-        $allocations = setSessionDateRangePaginate($request, 'allocations', $allocations, 'request_date');
+        $allocations = setSessionDateRangePaginate($request, 'allocations', $allocations, 'start_date');
 
         if ($request->ajax()) {
             return view($this->getReturnPath('new-table', 1), compact('allocations'));
@@ -701,21 +701,26 @@ class BudgetAllocationController extends Controller
         // $this->authorize('export', $this->getCategoryPolicy());
         $organization = auser()->organization;
 
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-        }
-        $status = session('status') ?? '';
+        $startdate = $request->get('startdate', '');
+        $enddate = $request->get('enddate', '');
+        $search = $request->get('search', '');
 
-        ProcessExport::dispatch(new BudgetAllocationExport($organization->id, $startdate, $enddate, $status), $request->file_name, auser(), 'local_public')
+        $status = $request->get('status', '');
+
+        $exportClass = new BudgetAllocationExport(
+            $organization->id, 
+            $search,
+            $startdate, 
+            $enddate, 
+            $status
+        );
+
+        ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 
         return redirect()
-            ->route($this->getReturnPath('index'))
+            ->route($this->getReturnPath('index'), array_merge(request()->all()))
             ->withInfo('Your Export has begun and will processed in background.');
     }
 
@@ -724,22 +729,26 @@ class BudgetAllocationController extends Controller
         $organization = auser()->organization;
 
         // Filter
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-        }
+        $startdate = $request->get('startdate', '');
+        $enddate = $request->get('enddate', '');
+        $search = $request->get('search', '');
 
-        $status = session('status') ?? '';
+        $status = $request->get('status', '');
 
-        ProcessExport::dispatch(new BudgetAllocationReconExport($organization->id, $startdate, $enddate, $status), $request->file_name, auser(), 'local_public')
+        $exportClass = new BudgetAllocationReconExport(
+            $organization->id, 
+            $search,
+            $startdate, 
+            $enddate, 
+            $status
+        );
+
+        ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 
         return redirect()
-            ->route($this->getReturnPath('index'))
+            ->route($this->getReturnPath('index'), array_merge(request()->all()))
             ->withInfo('Your Export has begun and will processed in background.');
     }
 

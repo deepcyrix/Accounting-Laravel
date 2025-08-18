@@ -17,14 +17,17 @@ class CheckVoucherExport implements FromView, ShouldAutoSize, WithColumnFormatti
 
     public $organization_id;
 
+    public $search;
+
     public $startDate;
 
     public $endDate;
     public $status;
 
-    public function __construct($organization_id, $startDate, $endDate, $status = null)
+    public function __construct($organization_id, $search, $startDate, $endDate, $status = null)
     {
         $this->organization_id = $organization_id;
+        $this->search = $search;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->status = $status;
@@ -36,13 +39,11 @@ class CheckVoucherExport implements FromView, ShouldAutoSize, WithColumnFormatti
         $advances = CheckVoucher::query()
             ->where('organization_id', $this->organization_id)
             ->statusSort($this->status, $listedStatus)
-            ->with('checkItems');
+            ->search($this->search)
+            ->with('checkItems')
+            ->latest();
         if ($this->startDate && $this->endDate) {
             $advances = $advances->whereBetween('date', [$this->startDate, $this->endDate]);
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-            $advances = $advances->whereBetween('date', [$startdate, $enddate]);
         }
         $startDate = $this->startDate;
         $endDate = $this->endDate;
@@ -64,9 +65,9 @@ class CheckVoucherExport implements FromView, ShouldAutoSize, WithColumnFormatti
     {
         return [
             'B' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
-            'H' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Amount Column e.g 12,000.00
-            'I' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
-            'N' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // CHV Item Amount Column e.g 12,000.00
+            'G' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Amount Column e.g 12,000.00
+            'H' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
+            'M' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // CHV Item Amount Column e.g 12,000.00
         ];
     }
 }

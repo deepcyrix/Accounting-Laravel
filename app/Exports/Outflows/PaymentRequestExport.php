@@ -17,15 +17,18 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
 
     public $organization_id;
 
+    public $search;
+
     public $startDate;
 
     public $endDate;
 
     public $status;
 
-    public function __construct($organization_id, $startDate, $endDate, $status = null)
+    public function __construct($organization_id, $search, $startDate, $endDate, $status = null)
     {
         $this->organization_id = $organization_id;
+        $this->search = $search;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->status = $status;
@@ -37,14 +40,14 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
         $paymentRequests = PaymentRequest::query()
             ->where('organization_id', $this->organization_id)
             ->statusSort($this->status, $listedStatus)
-            ->with('paymentRequestItems', 'cashAdvance');
+            ->search($this->search)
+            ->with('paymentRequestItems', 'cashAdvance')
+            ->latest();
+
         if ($this->startDate && $this->endDate) {
             $paymentRequests = $paymentRequests->whereBetween('req_payment_date', [$this->startDate, $this->endDate]);
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-            $paymentRequests = $paymentRequests->whereBetween('req_payment_date', [$startdate, $enddate]);
         }
+
         $startDate = $this->startDate;
         $endDate = $this->endDate;
 
@@ -70,22 +73,22 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
             'txv' => 'Telex Voucher',
         ];
 
-        return view('exports.outflows.payment-request', compact(
-            'rows', 
-            'prTypes', 
-            'mops',
-            'startDate',
-            'endDate'
-        ));
+        return view('exports.outflows.payment-request',[
+            'rows' => $rows, 
+            'prTypes' => $prTypes, 
+            'mops' => $mops,
+            'startDate' => $startDate,
+            'endDate' => $endDate
+        ]);
     }
 
     public function columnFormats(): array
     {
         return [
             'B' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
-            'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Amount Requested Column e.g 12,000.00
-            'P' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Amount Column e.g 12,000.00
-            'V' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Breakdown Amount Column e.g 12,000.00
+            'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Amount Requested Column e.g 12,000.00
+            'O' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Amount Column e.g 12,000.00
+            'U' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Breakdown Amount Column e.g 12,000.00
         ];
     }
 }

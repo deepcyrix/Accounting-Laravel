@@ -21,21 +21,26 @@ class TelexVoucherController extends BaseVoucherController
         // $this->authorize('export', $this->getCategoryPolicy());
         $organization = auser()->organization;
 
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-        }
-        $status = session('status') ?? '';
+        $startdate = $request->get('startdate', '');
+        $enddate = $request->get('enddate', '');
+        $search = $request->get('search', '');
 
-        ProcessExport::dispatch(new TelexVoucherExport($organization->id, $startdate, $enddate, $status), $request->file_name, auth()->user(), 'local_public')
+        $status = $request->get('status', '');
+
+        $exportClass = new TelexVoucherExport(
+            $organization->id, 
+            $search,
+            $startdate, 
+            $enddate, 
+            $status
+        );
+
+        ProcessExport::dispatch($exportClass, $request->file_name, auth()->user(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 
         return redirect()
-            ->route(userSide().'.telex-vouchers.index')
+            ->route(userSide().'.telex-vouchers.index', array_merge(request()->all()))
             ->withInfo('Your Export has begun and will processed in background.');
     }
 
@@ -44,22 +49,26 @@ class TelexVoucherController extends BaseVoucherController
         $organization = auser()->organization;
 
         // Filter
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-        }
+        $startdate = $request->get('startdate', '');
+        $enddate = $request->get('enddate', '');
+        $search = $request->get('search', '');
 
-        $status = session('status') ?? '';
+        $status = $request->get('status', '');
 
-        ProcessExport::dispatch(new TelexVoucherReconExport($organization->id, $startdate, $enddate, $status), $request->file_name, auser(), 'local_public')
+        $exportClass = new TelexVoucherReconExport(
+            $organization->id, 
+            $search,
+            $startdate, 
+            $enddate, 
+            $status
+        );
+
+        ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 
         return redirect()
-            ->route(userSide().'.telex-vouchers.index')
+            ->route(userSide().'.telex-vouchers.index', array_merge(request()->all()))
             ->withInfo('Your Export has begun and will processed in background.');
     }
 

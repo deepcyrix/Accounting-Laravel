@@ -60,6 +60,7 @@
   </div>
   @widget('cash_advances')
   @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Search', 'paramName' => 'search'],
     ['display' => 'Status',      'paramName' => 'status'],
     ['display' => 'Date Range',  'paramName' => 'daterange']
   ], 'includesListedStatus' => true])
@@ -72,7 +73,7 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('portal.cash-advances.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Cash Advance'])
-@include('_partials.modals.export', ['url' => route(userside(). '.cash-advances.export')])
+@include('_partials.modals.export', ['url' => route(userside(). '.cash-advances.export', array_merge(request()->all()))])
 @endsection
 
 @section('offcanvas')

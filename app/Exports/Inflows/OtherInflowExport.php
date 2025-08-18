@@ -17,6 +17,8 @@ class OtherInflowExport implements FromView, ShouldAutoSize, WithColumnFormattin
 
     public $organization_id;
 
+    public $search;
+
     public $startDate;
 
     public $endDate;
@@ -26,12 +28,14 @@ class OtherInflowExport implements FromView, ShouldAutoSize, WithColumnFormattin
 
     public function __construct(
         $organization_id, 
+        $search,
         $startDate, 
         $endDate, 
         $status = null,
     )
     {
         $this->organization_id = $organization_id;
+        $this->search = $search;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->status = $status;
@@ -43,14 +47,13 @@ class OtherInflowExport implements FromView, ShouldAutoSize, WithColumnFormattin
         $others = OtherInflow::query()
             ->where('organization_id', $this->organization_id)
             ->statusSort($this->status, $listedStatus)
-            ->with('items');
+            ->search($this->search)
+            ->with('items')
+            ->latest();
         if ($this->startDate && $this->endDate) {
             $others = $others->whereBetween('expected_date', [$this->startDate, $this->endDate]);
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-            $others = $others->whereBetween('expected_date', [$startdate, $enddate]);
-        }
+        } 
+
         $rows = collect();
         $others->chunk(1000, function ($results) use ($rows) {
             foreach ($results as $row) {

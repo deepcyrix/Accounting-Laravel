@@ -15,15 +15,18 @@ class PaymentRequestReconExport implements FromView, ShouldAutoSize, WithColumnF
 {
     public $organization_id;
 
+    public $search;
+
     public $startDate;
 
     public $endDate;
 
     public $status;
 
-    public function __construct($organization_id, $startDate, $endDate, $status = null)
+    public function __construct($organization_id, $search, $startDate, $endDate, $status = null)
     {
         $this->organization_id = $organization_id;
+        $this->search = $search;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->status = $status;
@@ -39,14 +42,9 @@ class PaymentRequestReconExport implements FromView, ShouldAutoSize, WithColumnF
             })
             ->where('organization_id', $this->organization_id)
             ->statusSort($this->status, $listedStatus)
+            ->search($this->search)
             ->with('paymentRequestItems', 'cashAdvance');
-        // if ($this->startDate && $this->endDate) {
-        //     $paymentRequests = $paymentRequests->whereBetween('req_payment_date', [$this->startDate, $this->endDate]);
-        // } else {
-        //     $startdate = Carbon::now()->startOfMonth()->toDateString();
-        //     $enddate = Carbon::now()->endOfMonth()->toDateString();
-        //     $paymentRequests = $paymentRequests->whereBetween('req_payment_date', [$startdate, $enddate]);
-        // }
+
         $startDate = $this->startDate;
         $endDate = $this->endDate;
 

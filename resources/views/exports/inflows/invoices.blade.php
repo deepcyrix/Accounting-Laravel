@@ -22,6 +22,7 @@
       <th>Breakdown</th>
       <th>Breakdown Quantity</th>
       <th>Form File</th>
+      <th>Alternative Doc Reference Links</th>
       <th>Creator</th>
   </tr>
   </thead>
@@ -50,7 +51,23 @@
           <td>{{ $row->total }}</td>
           <td>{{ $ib->description }}</td>
           <td>{{ $ib->qty }}</td>
-          <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
+          <td>
+            @if ($row->hasFormFile())
+              @if ($row->attachmentFormFile->attachment)
+                <a href="{{ route('portal.media-files.retrieve', $row->ff_uuid) }}">
+                  {{ route('portal.media-files.retrieve', $row->ff_uuid) }}
+                </a>
+              @endif
+            @endif
+            {{-- {{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }} --}}
+          </td>
+          <td>
+            @if ($row->attachmentFormFile && $row->attachmentFormFile->document_link)
+              <a href="{{ $row->attachmentFormFile->document_link }}">
+                {{ $row->attachmentFormFile->document_link }}
+              </a>
+            @endif
+          </td>
           <td>{{ $row->creator?->full_name }}</td>
         </tr>
       @empty
@@ -75,7 +92,23 @@
           <td>{{ $row->total }}</td>
           <td></td> {{-- Breakdown --}}
           <td></td> {{-- Breakdown Quantity --}}
-          <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
+          <td>
+            @if ($row->hasFormFile())
+              @if ($row->attachmentFormFile->attachment)
+                <a href="{{ route('portal.media-files.retrieve', $row->ff_uuid) }}">
+                  {{ route('portal.media-files.retrieve', $row->ff_uuid) }}
+                </a>
+              @endif
+            @endif
+            {{-- {{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }} --}}
+          </td>
+          <td>
+            @if ($row->attachmentFormFile && $row->attachmentFormFile->document_link)
+              <a href="{{ $row->attachmentFormFile->document_link }}">
+                {{ $row->attachmentFormFile->document_link }}
+              </a>
+            @endif
+          </td>
           <td>{{ $row->creator?->full_name }}</td>
         </tr>
       @endforelse
@@ -85,12 +118,14 @@
     <td colspan="17">Total Amount</td>
     <td>{{ $rows->sum('total') }}</td>
   </tr>
-  <tr>
-    <td>
-      <strong>Period</strong>
-    </td>
-    <td>{{ date('M-d-Y', strtotime($startdate)) ?? '' }}</td>
-    <td>{{ date('M-d-Y', strtotime($enddate)) ?? '' }}</td>
-  </tr>
+  @if ($startdate && $enddate)
+    <tr>
+      <td>
+        <strong>Period</strong>
+      </td>
+      <td>{{ date('M-d-Y', strtotime($startdate)) ?? '' }}</td>
+      <td>{{ date('M-d-Y', strtotime($enddate)) ?? '' }}</td>
+    </tr>
+  @endif
   </tbody>
 </table>

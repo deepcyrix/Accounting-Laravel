@@ -52,6 +52,7 @@
 </div>
   @widget('check_voucher')
   @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Search', 'paramName' => 'search'],
     ['display' => 'Status',      'paramName' => 'status'],
     ['display' => 'Date Range',  'paramName' => 'daterange']
   ], 'includesListedStatus' => true])
@@ -65,12 +66,12 @@
 @include('_partials.modals.batch-delete', ['url' => route('portal.check-vouchers.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Check Voucher'])
 @include('_partials.modals.export', [
-  'url' => route(userside(). '.check-vouchers.export'),
+  'url' => route(userside(). '.check-vouchers.export', array_merge(request()->all())),
   'modal_id' => 'modal-financial-export',
 ])
 
 @include('_partials.modals.export', [
-  'url' => route(userside(). '.check-vouchers.exportBankRecon'),
+  'url' => route(userside(). '.check-vouchers.exportBankRecon', array_merge(request()->all())),
   'modal_id' => 'modal-recon-export',
 ])
 @endsection

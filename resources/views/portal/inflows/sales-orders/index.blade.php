@@ -49,6 +49,7 @@
 <div class="container-fluid">
   @widget('sales_orders')
   @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Search', 'paramName' => 'search'],
     ['display' => 'Status',      'paramName' => 'status'],
     ['display' => 'Date Range',  'paramName' => 'daterange']
   ]])
@@ -61,7 +62,7 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route(userside(). '.sales-orders.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Sales Order'])
-@include('_partials.modals.export', ['url' => route(userside(). '.sales-orders.export')])
+@include('_partials.modals.export', ['url' => route(userside(). '.sales-orders.export', array_merge(request()->all()))])
 @endsection
 
 @section('offcanvas')
@@ -71,7 +72,7 @@
       <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body">
-    @include('components.side-filter', ['route' => route(userside(). '.sales-orders.index'), 'listedStatus' => $listedStatus])
+    @include('components.side-filter', ['route' => route(userside(). '.sales-orders.index',array_merge(request()->all())), 'listedStatus' => $listedStatus])
   </div>
 </div>
 @endsection

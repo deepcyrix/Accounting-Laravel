@@ -2,7 +2,6 @@
   <thead>
     <tr>
         <th>PRID</th>
-        <th>Organization ID</th>
         <th>Organization</th>
         <th>Requestor</th>
         <th>Status</th>
@@ -24,7 +23,7 @@
         <th>Budget Purpose</th>
         <th>Breakdown Amount</th>
         <th>Breakdown File</th>
-        <th>Form File</th>
+        <th>Alternative Doc Reference Link (Breakdown File)</th>
         <th>Approved By</th>
         <th>Approved On</th>
         <th>Approval ID</th>
@@ -44,7 +43,6 @@
           @foreach ($row->cashAdvance->liquidations as $pri)
             <tr>
               <td>{{ $row->code }}</td>
-              <td>{{ $row->organization->code }}</td>
               <td>{{ $row->organization->name }}</td>
               <td>{{ $row->requestor }}</td>
               <td>{{ $row->status }}</td>
@@ -63,11 +61,27 @@
               <td>{{ $pri->input_tax_type ? inputTaxType($pri->input_tax_type) : '-' }}</td>
               <td>{{ $pri->input_tax ?? '-' }}</td>
               <td>{{ $pri->budget_item }}</td>
-              <td>{{ 'SD' . $pri->purpose }}</td>
+              <td>{{ $pri->purpose }}</td>
               <td>{{ $pri->budget_amt }}</td>
-              <td>{{ $pri->attachments()?->first()?->uuid ? route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) : '-' }}</td>
-              {{-- Main File --}}
-              <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
+              <td>
+                @if ($pri->attachments()?->first()?->uuid)
+                  @if ($pri->attachments()?->first()?->attachment)
+                    <a href="{{ route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) }}">
+                      {{ route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) }}
+                    </a>
+                  @endif
+                @endif
+                {{-- {{ $pri->attachments()->first()->uuid ? route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) : '-' }} --}}
+              </td>
+              <td>
+                @if ($pri->attachments()->first()->uuid)
+                  @if ($pri->attachments()->first()->document_link)
+                    <a href="{{ $pri->attachments()->first()->document_link }}">
+                      {{ $pri->attachments()->first()->document_link }}
+                    </a>
+                  @endif
+                @endif
+              </td>
               {{-- Approver --}}
               @php
                 $approver = $row->approvers->first();
@@ -91,7 +105,6 @@
         @else
           <tr>
             <td>{{ $row->code }}</td>
-            <td>{{ $row->organization->code }}</td>
             <td>{{ $row->organization->name }}</td>
             <td>{{ $row->requestor }}</td>
             <td>{{ $row->status }}</td>
@@ -113,7 +126,7 @@
             <td></td> {{-- Budget Purpose --}}
             <td></td> {{-- Breakdown Amount --}}
             <td></td> {{-- Breakdown File --}}
-            <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
+            <td></td> {{-- Alternative Doc Reference Link (Breakdown File) --}}
              {{-- Approver --}}
              @php
               $approver = $row->approvers->first();
@@ -139,7 +152,6 @@
         @foreach ($row->paymentRequestItems as $pri)
         <tr>
           <td>{{ $row->code }}</td>
-          <td>{{ $row->organization->code }}</td>
           <td>{{ $row->organization->name }}</td>
           <td>{{ $row->requestor }}</td>
           <td>{{ $row->status }}</td>
@@ -160,8 +172,25 @@
           <td></td> {{-- Budget item --}}
           <td></td> {{-- Budget Purpose --}}
           <td></td> {{-- Breakdown Amount --}}
-          <td>{{ $pri->attachments()->first()->uuid ? route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) : '-' }}</td>
-          <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
+          <td>
+            @if ($pri->attachments()->first()->uuid)
+              @if ($pri->attachments()->first()->attachment)
+                <a href="{{ route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) }}">
+                  {{ route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) }}
+                </a>
+              @endif
+            @endif
+            {{-- {{ $pri->attachments()->first()->uuid ? route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) : '-' }} --}}
+          </td>
+          <td>
+            @if ($pri->attachments()->first()->uuid)
+              @if ($pri->attachments()->first()->document_link)
+                <a href="{{ $pri->attachments()->first()->document_link }}">
+                  {{ $pri->attachments()->first()->document_link }}
+                </a>
+              @endif
+            @endif
+          </td>
            {{-- Approver --}}
            @php
             $approver = $row->approvers->first();
@@ -185,15 +214,17 @@
     @endswitch
   @endforeach
   <tr>
-    <td colspan="11">Overall Total Amount Requested</td>
+    <td colspan="10">Overall Total Amount Requested</td>
     <td>{{ $rows->sum('total_amt') }}</td>
   </tr>
-  <tr>
-    <td>
-      <strong>Period</strong>
-    </td>
-    <td>{{ date('M-d-Y', strtotime($startDate)) ?? '' }}</td>
-    <td>{{ date('M-d-Y', strtotime($endDate)) ?? '' }}</td>
-  </tr>
+  @if ($startDate && $endDate)
+    <tr>
+      <td>
+        <strong>Period</strong>
+      </td>
+      <td>{{ date('M-d-Y', strtotime($startDate)) ?? '' }}</td>
+      <td>{{ date('M-d-Y', strtotime($endDate)) ?? '' }}</td>
+    </tr>
+  @endif
   </tbody>
 </table>

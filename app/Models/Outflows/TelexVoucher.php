@@ -35,7 +35,6 @@ class TelexVoucher extends Model implements ReconTransactionDetails
     protected $fillable = [
         'code',
         'date',
-        'status',
         'address',
         'payment_request_id',
         'organization_id',
@@ -53,7 +52,6 @@ class TelexVoucher extends Model implements ReconTransactionDetails
 
     protected $searchableFields = [
         'code',
-        'status',
         'payee.first_name',
         'payee.middle_name',
         'payee.last_name',

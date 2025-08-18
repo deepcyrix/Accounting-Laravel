@@ -17,6 +17,8 @@ class OrderExport implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public $organization_id;
 
+    public $search;
+
     public $startDate;
 
     public $endDate;
@@ -27,6 +29,7 @@ class OrderExport implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public function __construct(
         $organization_id, 
+        $search,
         $startDate, 
         $endDate, 
         $category,
@@ -34,6 +37,7 @@ class OrderExport implements FromView, ShouldAutoSize, WithColumnFormatting
     )
     {
         $this->organization_id = $organization_id;
+        $this->search = $search;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->category = $category;
@@ -53,15 +57,16 @@ class OrderExport implements FromView, ShouldAutoSize, WithColumnFormatting
         $orders = SalesOrder::query()
             ->where('organization_id', $this->organization_id)
             ->with('salesOrderItems')
+            ->search($this->search)
             ->statusSort($this->status, $listedStatus)
-            ->where('category', $this->category);
+            ->where('category', $this->category)
+            ->latest()
+            ;
+
         if ($this->startDate && $this->endDate) {
             $orders = $orders->whereBetween('date', [$this->startDate, $this->endDate]);
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-            $orders = $orders->whereBetween('date', [$startdate, $enddate]);
         }
+
         $rows = collect();
         $orders->chunk(1000, function ($results) use ($rows) {
             foreach ($results as $row) {

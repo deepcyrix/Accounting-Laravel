@@ -5,6 +5,15 @@
 
 <form action="{{ $route }}" method="GET">
   @csrf
+    @foreach(request()->except(['daterange', 'status']) as $key => $value)
+      @if(is_array($value))
+        @foreach($value as $v)
+          <input type="hidden" name="{{ $key }}[]" value="{{ $v }}">
+        @endforeach
+      @else
+        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+      @endif
+    @endforeach
     <div class="form-floating mb-3">
       <input type="text" name="daterange" class="form-control floating-daterange" id="floating-input" autocomplete="off">
       <label for="floating-input">Date</label>

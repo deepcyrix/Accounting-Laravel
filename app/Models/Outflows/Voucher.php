@@ -35,7 +35,6 @@ class Voucher extends Model implements ReconTransactionDetails
     protected $fillable = [
         'code',
         'date',
-        'status',
         'address',
         'payment_request_id',
         'organization_id',
@@ -54,7 +53,6 @@ class Voucher extends Model implements ReconTransactionDetails
     public $sortable = [
         'code',
         'date',
-        'status',
         'address',
         'payment_request_id',
         'organization_id',
@@ -72,7 +70,6 @@ class Voucher extends Model implements ReconTransactionDetails
 
     protected $searchableFields = [
         'code',
-        'status',
         'payee.first_name',
         'payee.middle_name',
         'payee.last_name',

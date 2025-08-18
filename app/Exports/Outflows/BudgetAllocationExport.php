@@ -17,15 +17,18 @@ class BudgetAllocationExport implements FromView, ShouldAutoSize, WithColumnForm
 
     public $organization_id;
 
+    public $search;
+
     public $startDate;
 
     public $endDate;
 
     public $status;
 
-    public function __construct($organization_id, $startDate, $endDate, $status = null)
+    public function __construct($organization_id, $search, $startDate, $endDate, $status = null)
     {
         $this->organization_id = $organization_id;
+        $this->search = $search;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->status = $status;
@@ -37,14 +40,13 @@ class BudgetAllocationExport implements FromView, ShouldAutoSize, WithColumnForm
         $advances = BudgetAllocation::query()
             ->where('organization_id', $this->organization_id)
             ->statusSort($this->status, $listedStatus)
-            ->with('allocationItems');
+            ->search($this->search)
+            ->with('allocationItems')
+            ->latest();
         if ($this->startDate && $this->endDate) {
             $advances = $advances->whereBetween('request_date', [$this->startDate, $this->endDate]);
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-            $advances = $advances->whereBetween('request_date', [$startdate, $enddate]);
-        }
+        } 
+
         $startDate = $this->startDate;
         $endDate = $this->endDate;
         $rows = collect();
@@ -65,8 +67,8 @@ class BudgetAllocationExport implements FromView, ShouldAutoSize, WithColumnForm
     {
         return [
             'B' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
-            'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Amount Column e.g 12,000.00
-            'M' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // BAID Item Amount Column e.g 12,000.00
+            'I' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Amount Column e.g 12,000.00
+            'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // BAID Item Amount Column e.g 12,000.00
         ];
     }
 }

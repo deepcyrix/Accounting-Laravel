@@ -107,7 +107,6 @@ class BaseOrderController extends Controller
             ->latest();
 
         $orders = setSessionDateRangePaginate($request, 'orders', $ordersQuery, 'date');
-        $request->session()->put('category', $category);
 
         if ($request->ajax()) {
             return view($this->getReturnPath('table', 1), compact('orders'));
@@ -618,22 +617,27 @@ class BaseOrderController extends Controller
         // $this->authorize('export', $this->getCategoryPolicy());
         $organization = auser()->organization;
 
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-        }
-        $category = $this->getCategory();
-        $status = session('status') ?? '';
+        $startdate = $request->get('startdate', '');
+        $enddate = $request->get('enddate', '');
+        $search = $request->get('search', '');
 
-        ProcessExport::dispatch(new OrderExport($organization->id, $startdate, $enddate, $this->getCategory(), $status), $request->file_name, auth()->user(), 'local_public')
+        $status = $request->get('status', '');
+
+        $exportClass = new OrderExport(
+            $organization->id, 
+            $search,
+            $startdate, 
+            $enddate, 
+            $this->getCategory(), 
+            $status
+        );
+
+        ProcessExport::dispatch($exportClass, $request->file_name, auth()->user(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 
         return redirect()
-            ->route($this->getReturnPath('index'))
+            ->route($this->getReturnPath('index'), array_merge(request()->all()))
             ->withInfo('Your Export has begun and will processed in background.');
     }
 

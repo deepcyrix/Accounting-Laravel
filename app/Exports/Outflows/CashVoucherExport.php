@@ -17,15 +17,18 @@ class CashVoucherExport implements FromView, ShouldAutoSize, WithColumnFormattin
 
     public $organization_id;
 
+    public $search;
+
     public $startDate;
 
     public $endDate;
 
     public $status;
 
-    public function __construct($organization_id, $startDate, $endDate, $status = null)
+    public function __construct($organization_id, $search, $startDate, $endDate, $status = null)
     {
         $this->organization_id = $organization_id;
+        $this->search = $search;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->status = $status;
@@ -37,14 +40,13 @@ class CashVoucherExport implements FromView, ShouldAutoSize, WithColumnFormattin
         $advances = CashVoucher::query()
             ->where('organization_id', $this->organization_id)
             ->statusSort($this->status, $listedStatus)
-            ->with('cashItems');
+            ->search($this->search)
+            ->with('cashItems')
+            ->latest();
         if ($this->startDate && $this->endDate) {
             $advances = $advances->whereBetween('date', [$this->startDate, $this->endDate]);
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-            $advances = $advances->whereBetween('date', [$startdate, $enddate]);
         }
+
         $startDate = $this->startDate;
         $endDate = $this->endDate;
         $rows = collect();
@@ -65,8 +67,8 @@ class CashVoucherExport implements FromView, ShouldAutoSize, WithColumnFormattin
     {
         return [
             'B' => NumberFormat::FORMAT_NUMBER,
-            'I' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Amount Requested Column e.g 12,000.00
-            'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // CAV Item Amount Column e.g 12,000.00
+            'H' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Amount Requested Column e.g 12,000.00
+            'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // CAV Item Amount Column e.g 12,000.00
         ];
     }
 }

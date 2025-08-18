@@ -15,6 +15,8 @@ class InvoicePerCollection implements FromView, ShouldAutoSize, WithColumnFormat
 {
     public $organization_id;
 
+    public $search;
+
     public $startDate;
 
     public $endDate;
@@ -24,7 +26,8 @@ class InvoicePerCollection implements FromView, ShouldAutoSize, WithColumnFormat
     public $status;
 
     public function __construct(
-        $organization_id, 
+        $organization_id,
+        $search, 
         $startDate, 
         $endDate, 
         $category,
@@ -32,6 +35,7 @@ class InvoicePerCollection implements FromView, ShouldAutoSize, WithColumnFormat
     )
     {
         $this->organization_id = $organization_id;
+        $this->search = $search;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->category = $category;
@@ -54,15 +58,14 @@ class InvoicePerCollection implements FromView, ShouldAutoSize, WithColumnFormat
         $invoices = Invoice::query()
             ->where('organization_id', $this->organization_id)
             ->with('histories')
+            ->search($this->search)
             ->statusSort($this->status, $listedStatus)
-            ->where('category', $this->category);
+            ->where('category', $this->category)
+            ->latest();
         if ($this->startDate && $this->endDate) {
             $invoices = $invoices->whereBetween('inv_date', [$this->startDate, $this->endDate]);
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-            $invoices = $invoices->whereBetween('inv_date', [$startdate, $enddate]);
-        }
+        } 
+
         $rows = collect();
         $invoices->chunk(1000, function ($results) use ($rows) {
             foreach ($results as $row) {

@@ -32,7 +32,6 @@ class CashAdvance extends Model
     protected $fillable = [
         'organization_id',
         'payment_request_id',
-        'status',
         'budget_amt',
         'actual_amt',
         'purpose',
@@ -53,7 +52,6 @@ class CashAdvance extends Model
     public $sortable = [
         'organization_id',
         'payment_request_id',
-        'status',
         'budget_amt',
         'actual_amt',
         'purpose',

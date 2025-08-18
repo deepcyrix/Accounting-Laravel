@@ -123,12 +123,14 @@
       @endphp
       <td>{{ $totalAmount }}</td>
     </tr>
-    <tr>
-      <td>
-        <strong>Period</strong>
-      </td>
-      <td>{{ date('M-d-Y', strtotime($startdate)) ?? '' }}</td>
-      <td>{{ date('M-d-Y', strtotime($enddate)) ?? '' }}</td>
-    </tr>
+    @if ($startdate && $enddate)
+      <tr>
+        <td>
+          <strong>Period</strong>
+        </td>
+        <td>{{ date('M-d-Y', strtotime($startdate)) ?? '' }}</td>
+        <td>{{ date('M-d-Y', strtotime($enddate)) ?? '' }}</td>
+      </tr>
+    @endif
   </tbody>
 </table>

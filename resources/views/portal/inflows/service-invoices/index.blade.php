@@ -54,6 +54,7 @@
   </div>
   @widget('service_invoice')
   @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Search', 'paramName' => 'search'],
     ['display' => 'Status',      'paramName' => 'status'],
     ['display' => 'Date Range',  'paramName' => 'daterange']
   ]])
@@ -67,11 +68,11 @@
 @include('_partials.modals.batch-delete', ['url' => route('portal.service-invoices.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Service Invoice'])
 @include('_partials.modals.export', [
-  'url' => route(userside(). '.service-invoices.export'),
+  'url' => route(userside(). '.service-invoices.export', array_merge(request()->all())),
   'modal_id' => 'modal-financial-export',
 ])
 @include('_partials.modals.export', [
-  'url' => route(userside(). '.service-invoices.exportBankRecon'),
+  'url' => route(userside(). '.service-invoices.exportBankRecon', array_merge(request()->all())),
   'modal_id' => 'modal-recon-export',
 ])
 @endsection

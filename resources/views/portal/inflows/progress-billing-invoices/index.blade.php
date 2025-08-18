@@ -54,6 +54,7 @@
   </div>
   @widget('progress_billing_invoice')
   @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Search', 'paramName' => 'search'],
     ['display' => 'Status',      'paramName' => 'status'],
     ['display' => 'Date Range',  'paramName' => 'daterange']
   ]])
@@ -68,11 +69,11 @@
 @include('_partials.modals.batch-delete', ['url' => route('portal.progress-billing-invoices.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Progress Billing Invoice'])
 @include('_partials.modals.export', [
-  'url' => route(userside(). '.progress-billing-invoices.export'),
+  'url' => route(userside(). '.progress-billing-invoices.export', array_merge(request()->all())),
   'modal_id' => 'modal-financial-export',
 ])
 @include('_partials.modals.export', [
-  'url' => route(userside(). '.progress-billing-invoices.exportBankRecon'),
+  'url' => route(userside(). '.progress-billing-invoices.exportBankRecon', array_merge(request()->all())),
   'modal_id' => 'modal-recon-export',
 ])
 @endsection

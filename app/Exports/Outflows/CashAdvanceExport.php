@@ -16,6 +16,8 @@ class CashAdvanceExport implements FromView, ShouldAutoSize, WithColumnFormattin
 
     public $organization_id;
 
+    public $search;
+
     public $startDate;
 
     public $endDate;
@@ -24,9 +26,10 @@ class CashAdvanceExport implements FromView, ShouldAutoSize, WithColumnFormattin
 
     public $status;
 
-    public function __construct($organization_id, $startDate, $endDate, $moduleClass, $status = null)
+    public function __construct($organization_id, $search, $startDate, $endDate, $moduleClass, $status = null)
     {
         $this->organization_id = $organization_id;
+        $this->search = $search;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->moduleClass = $moduleClass;
@@ -39,14 +42,13 @@ class CashAdvanceExport implements FromView, ShouldAutoSize, WithColumnFormattin
         $advances = $this->moduleClass::query()
             ->where('organization_id', $this->organization_id)
             ->statusSort($this->status, $listedStatus)
-            ->with('liquidations');
+            ->search($this->search)
+            ->with('liquidations')
+            ->latest();
         if ($this->startDate && $this->endDate) {
             $advances = $advances->whereBetween('request_date', [$this->startDate, $this->endDate]);
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-            $advances = $advances->whereBetween('request_date', [$startdate, $enddate]);
-        }
+        } 
+
         $startDate = $this->startDate;
         $endDate = $this->endDate;
         $rows = collect();
@@ -72,12 +74,12 @@ class CashAdvanceExport implements FromView, ShouldAutoSize, WithColumnFormattin
     {
         return [
             'B' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
-            'E' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // CA Budget Amount Column e.g 12,000.00
-            'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // CA Actual Amount Column e.g 12,000.00
-            'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Variance Value Column e.g 12,000.00
-            'S' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Budget Amount Column e.g 12,000.00
-            'T' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Actual Amount Column e.g 12,000.00
-            'V' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Input Tax Column e.g 12,000.00
+            'D' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // CA Budget Amount Column e.g 12,000.00
+            'E' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // CA Actual Amount Column e.g 12,000.00
+            'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Variance Value Column e.g 12,000.00
+            'T' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Budget Amount Column e.g 12,000.00
+            'U' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Actual Amount Column e.g 12,000.00
+            'W' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Input Tax Column e.g 12,000.00
         ];
     }
 }

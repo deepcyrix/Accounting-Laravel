@@ -17,6 +17,7 @@
       <th>Breakdown</th>
       <th>Breakdown Quantity</th>
       <th>Form File</th>
+      <th>Alternative Doc Reference Links</th>
       <th>Creator</th>
   </tr>
   </thead>
@@ -40,7 +41,23 @@
           <td>{{ $item->amount }}</td>
           <td>{{ $ib->description }}</td> {{-- Breakdown --}}
           <td>{{ $ib->qty }}</td> {{-- Breakdown Quantity --}}
-          <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve',$row->ff_uuid) : '' }}</td>
+          <td>
+            @if ($row->hasFormFile())
+              <a href="{{ route('portal.media-files.retrieve', $row->ff_uuid) }}">
+                {{ route('portal.media-files.retrieve', $row->ff_uuid) }}
+              </a>
+            @endif
+            {{-- {{ $row->hasFormFile() ? route('portal.media-files.retrieve',$row->ff_uuid) : '' }} --}}
+          </td>
+          <td>
+            @if ($row->hasFormFile())
+              @if ($row->attachmentFormFile->attachment)
+                <a href="{{ route('portal.media-files.retrieve', $row->ff_uuid) }}">
+                  {{ route('portal.media-files.retrieve', $row->ff_uuid) }}
+                </a>
+              @endif
+            @endif
+          </td>
           <td>{{ $row->creator?->full_name }}</td>
         </tr>
       @empty
@@ -60,7 +77,23 @@
           <td>{{ $item->amount }}</td>
           <td></td> {{-- Breakdown --}}
           <td></td> {{-- Breakdown Quantity --}}
-          <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve',$row->ff_uuid) : '' }}</td>
+          <td>
+            @if ($row->hasFormFile())
+              @if ($row->attachmentFormFile->attachment)
+                <a href="{{ route('portal.media-files.retrieve', $row->ff_uuid) }}">
+                  {{ route('portal.media-files.retrieve', $row->ff_uuid) }}
+                </a>
+              @endif
+            @endif
+            {{-- {{ $row->hasFormFile() ? route('portal.media-files.retrieve',$row->ff_uuid) : '' }} --}}
+          </td>
+          <td>
+            @if ($row->attachmentFormFile && $row->attachmentFormFile->document_link)
+              <a href="{{ $row->attachmentFormFile->document_link }}">
+                {{ $row->attachmentFormFile->document_link }}
+              </a>
+            @endif
+          </td>
           <td>{{ $row->creator?->full_name }}</td>
         </tr>
       @endforelse

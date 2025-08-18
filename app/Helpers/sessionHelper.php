@@ -11,19 +11,15 @@ use Illuminate\Http\Request;
  */
 function setSessionDateRangePaginate(Request $request, $key, $model, $columnName)
 {
-    $request->session()->forget('status');
-    $request->session()->forget([$key, 'startdate', 'enddate']);
     if ($request->daterange) {
         $ranges = explode(' - ', $request->daterange);
         $startDate = Carbon::createFromFormat('m/d/Y', $ranges[0])->startOfDay();
         $endDate = Carbon::createFromFormat('m/d/Y', $ranges[1])->endOfDay();
-        $request->session()->put('startdate', $startDate);
-        $request->session()->put('enddate', $endDate);
+        $request->merge([
+            'startdate' => $startDate,
+            'enddate'=> $endDate
+        ]);
         $model = $model->whereBetween($columnName, [$startDate, $endDate]);
-    }
-
-    if ($request->status) {
-        $request->session()->put('status', $request->get('status', ''));
     }
 
     return $model->paginate(50)->withQueryString();

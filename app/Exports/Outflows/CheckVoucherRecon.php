@@ -14,15 +14,18 @@ use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 class CheckVoucherRecon implements FromView, ShouldAutoSize, WithColumnFormatting
 {
     public $organization_id;
+    
+    public $search;
 
     public $startDate;
 
     public $endDate;
     public $status;
 
-    public function __construct($organization_id, $startDate, $endDate, $status = null)
+    public function __construct($organization_id, $search, $startDate, $endDate, $status = null)
     {
         $this->organization_id = $organization_id;
+        $this->search = $search;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->status = $status;
@@ -38,14 +41,13 @@ class CheckVoucherRecon implements FromView, ShouldAutoSize, WithColumnFormattin
             })
             ->where('organization_id', $this->organization_id)
             ->statusSort($this->status, $listedStatus)
-            ->with('checkItems');
+            ->search($this->search)
+            ->with('checkItems')
+            ->latest();
         if ($this->startDate && $this->endDate) {
             $advances = $advances->whereBetween('date', [$this->startDate, $this->endDate]);
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-            $advances = $advances->whereBetween('date', [$startdate, $enddate]);
         }
+
         $startDate = $this->startDate;
         $endDate = $this->endDate;
         $rows = collect();

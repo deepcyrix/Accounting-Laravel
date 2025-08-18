@@ -33,7 +33,6 @@ class ProjectCashAdvance extends Model
     protected $fillable = [
         'organization_id',
         'payment_request_id',
-        'status',
         'budget_amt',
         'actual_amt',
         'purpose',
@@ -52,7 +51,6 @@ class ProjectCashAdvance extends Model
 
     protected $searchableFields = [
         'code',
-        'status',
         'budget_amt',
         'actual_amt',
         'purpose',
@@ -62,13 +60,11 @@ class ProjectCashAdvance extends Model
         'variance',
         'variance_value',
         'request_date',
-        'status',
     ];
 
     public $sortable = [
         'organization_id',
         'payment_request_id',
-        'status',
         'budget_amt',
         'actual_amt',
         'purpose',

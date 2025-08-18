@@ -51,6 +51,7 @@
   </div>
   @widget('other_inflow')
   @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Search', 'paramName' => 'search'],
     ['display' => 'Status',      'paramName' => 'status'],
     ['display' => 'Date Range',  'paramName' => 'daterange']
   ]])
@@ -64,11 +65,11 @@
 @include('_partials.modals.batch-delete', ['url' => route('portal.other-inflows.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Other Inflow'])
 @include('_partials.modals.export', [
-  'url' => route(userside(). '.other-inflows.export'),
+  'url' => route(userside(). '.other-inflows.export', array_merge(request()->all())),
   'modal_id' => 'modal-financial-export',
 ])
 @include('_partials.modals.export', [
-  'url' => route(userside(). '.other-inflows.exportBankRecon'),
+  'url' => route(userside(). '.other-inflows.exportBankRecon', array_merge(request()->all())),
   'modal_id' => 'modal-recon-export',
 ])
 @endsection

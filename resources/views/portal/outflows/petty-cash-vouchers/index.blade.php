@@ -49,6 +49,7 @@
   </div>
   @widget('petty_cash_voucher')
   @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Search', 'paramName' => 'search'],
     ['display' => 'Status',      'paramName' => 'status'],
     ['display' => 'Date Range',  'paramName' => 'daterange']
   ], 'includesListedStatus' => true])
@@ -73,7 +74,7 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('portal.petty-cash-vouchers.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Petty Cash Voucher'])
-@include('_partials.modals.export', ['url' => route(userside(). '.petty-cash-vouchers.export')])
+@include('_partials.modals.export', ['url' => route(userside(). '.petty-cash-vouchers.export', array_merge(request()->all()))])
 @endsection
 
 @section('vendor-scripts')

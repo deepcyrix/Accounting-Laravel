@@ -20,6 +20,7 @@
       <th>Reference</th>
       <th>Remarks</th>
       <th>Source Doc</th>
+      <th>Alternative Doc Reference Link</th>
       <th>Recon Status</th>
       <th>Bank Recon ID</th>
       {{-- <th>Allocated Amount</th> --}}
@@ -45,7 +46,7 @@
       {{-- Deposit --}}
       <td>{{ $row->deposit ?? null }}</td>
       {{-- Balance --}}
-      <td bgcolor="#00FFFF">
+      <td>
         {{ $row->balance ?? null }}
       </td>
       {{-- Variance --}}
@@ -81,11 +82,21 @@
       {{-- Source Doc --}}
       @if($row->bankStatements->count() > 0)
         <td>
-          <a href="{{ route('portal.media-files.retrieve', $row->bankStatements->first()->attachments()->first()->uuid) }}">
-            {{ route('portal.media-files.retrieve', $row->bankStatements->first()->attachments()->first()->uuid) }}
-          </a>
+          @if ($row->bankStatements->first()->attachments()->first()->attachment)
+            <a href="{{ route('portal.media-files.retrieve', $row->bankStatements->first()->attachments()->first()->uuid) }}">
+              {{ route('portal.media-files.retrieve', $row->bankStatements->first()->attachments()->first()->uuid) }}
+            </a>
+          @endif
+        </td>
+        <td>
+          @if ($row->bankStatements->first()->attachments()->first() && $row->bankStatements->first()->attachments()->first()->document_link)
+            <a href="{{ $row->bankStatements->first()->attachments()->first()->document_link }}">
+              {{ $row->bankStatements->first()->attachments()->first()->document_link }}
+            </a>
+          @endif
         </td>
       @else
+        <td></td>
         <td></td>
       @endif
       {{-- Recon Status --}}

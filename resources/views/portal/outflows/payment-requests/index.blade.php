@@ -54,6 +54,7 @@
   </div>
   @widget('payment_requests')
   @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Search', 'paramName' => 'search'],
     ['display' => 'Status',      'paramName' => 'status'],
     ['display' => 'Date Range',  'paramName' => 'daterange']
   ]])
@@ -67,12 +68,12 @@
 @include('_partials.modals.batch-delete', ['url' => route('portal.payment-requests.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Payment Request'])
 @include('_partials.modals.export', [
-  'url' => route(userside(). '.payment-requests.export'),
+  'url' => route(userside(). '.payment-requests.export', array_merge(request()->all())),
   'modal_id' => 'modal-financial-export',
 ])
 
 @include('_partials.modals.export', [
-  'url' => route(userside(). '.payment-requests.exportBankRecon'),
+  'url' => route(userside(). '.payment-requests.exportBankRecon', array_merge(request()->all())),
   'modal_id' => 'modal-recon-export',
 ])
 @endsection

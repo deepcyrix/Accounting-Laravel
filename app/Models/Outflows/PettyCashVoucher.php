@@ -38,7 +38,6 @@ class PettyCashVoucher extends Model
         'organization_id',
         'total_amt',
         'ewt',
-        'status',
         'payee_id',
         'payment_request_id',
         'creator_id',
@@ -56,7 +55,6 @@ class PettyCashVoucher extends Model
 
     protected $searchableFields = [
         'code',
-        'status',
         'total_amt',
         'payee.first_name',
         'payee.middle_name',

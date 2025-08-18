@@ -2,7 +2,6 @@
   <thead>
     <tr>
         <th>CHVID</th>
-        <th>Organization ID</th>
         <th>Organization</th>
         <th>Status</th>
         <th>Date</th>
@@ -15,7 +14,6 @@
         <th>Receiver</th>
         <th>CHV Item Name</th>
         <th>CHV Item Amount</th>
-        <th>Form File</th>
         <th>Approved By</th>
         <th>Approved On</th>
         <th>Approval ID</th>
@@ -31,9 +29,8 @@
       @foreach($row->checkItems as $cvi)
         <tr>
           <td>{{ $row->code }}</td>
-          <td>{{ $row->organization->code }}</td>
           <td>{{ $row->organization->name }}</td>
-          @switch($row->status)
+          @switch($row->latestStatus?->name)
             @case('draft')
               <td>Draft</td>
               @break
@@ -59,7 +56,6 @@
           <td>{{ $row->receiver ?? null }}</td>
           <td>{{ $cvi->name }}</td>
           <td>{{ $cvi->amt }}</td>
-          <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
           {{-- Approver --}}
           @php
             $approver = $row->approvers->first();
@@ -82,15 +78,17 @@
       @endforeach
     @endforeach
     <tr>
-      <td colspan="7">Overall Total Amount</td>
+      <td colspan="6">Overall Total Amount</td>
       <td>{{ $rows->sum('total_amt') }}</td>
     </tr>
-    <tr>
-      <td>
-        <strong>Period</strong>
-      </td>
-      <td>{{ date('M-d-Y', strtotime($startDate)) ?? '' }}</td>
-      <td>{{ date('M-d-Y', strtotime($endDate)) ?? '' }}</td>
-    </tr>
+    @if ($startDate && $endDate)
+      <tr>
+        <td>
+          <strong>Period</strong>
+        </td>
+        <td>{{ date('M-d-Y', strtotime($startDate)) ?? '' }}</td>
+        <td>{{ date('M-d-Y', strtotime($endDate)) ?? '' }}</td>
+      </tr>
+    @endif
   </tbody>
 </table>

@@ -51,6 +51,7 @@
   </div>
   @widget('acknowledgement_receipt')
   @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Search', 'paramName' => 'search'],
     ['display' => 'Status',      'paramName' => 'status'],
     ['display' => 'Date Range',  'paramName' => 'daterange']
   ]])
@@ -63,7 +64,7 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('portal.acknowledgement-receipts.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Acknowledgement Receipts'])
-@include('_partials.modals.export', ['url' => route(userside(). '.acknowledgement-receipts.export')])
+@include('_partials.modals.export', ['url' => route(userside(). '.acknowledgement-receipts.export', array_merge(request()->all()))])
 @endsection
 
 @section('offcanvas')

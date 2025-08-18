@@ -17,6 +17,8 @@ class ReceiptExport implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public $organization_id;
 
+    public $search;
+
     public $startDate;
 
     public $endDate;
@@ -25,12 +27,14 @@ class ReceiptExport implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public function __construct(
         $organization_id, 
+        $search,
         $startDate, 
         $endDate,
         $status = null,
     )
     {
         $this->organization_id = $organization_id;
+        $this->search = $search;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->status = $status;
@@ -41,14 +45,12 @@ class ReceiptExport implements FromView, ShouldAutoSize, WithColumnFormatting
         $listedStatus = listStatuses('acknowledgement-receipts', '');
         $receipts = AcknowledgementReceipt::query()
             ->statusSort($this->status, $listedStatus)
+            ->search($this->search)
             ->where('organization_id', $this->organization_id);
         if ($this->startDate && $this->endDate) {
             $receipts = $receipts->whereBetween('received_date', [$this->startDate, $this->endDate]);
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-            $receipts = $receipts->whereBetween('received_date', [$startdate, $enddate]);
         }
+
         $rows = collect();
         $receipts->chunk(1000, function ($results) use ($rows) {
             foreach ($results as $row) {
@@ -56,7 +58,11 @@ class ReceiptExport implements FromView, ShouldAutoSize, WithColumnFormatting
             }
         });
 
-        return view('exports.inflows.acknowledgement-receipts', compact('rows'));
+        return view('exports.inflows.acknowledgement-receipts', [
+            'rows' => $rows,
+            'startdate' => $this->startDate,
+            'enddate' => $this->endDate,
+        ]);
     }
 
     public function columnFormats(): array

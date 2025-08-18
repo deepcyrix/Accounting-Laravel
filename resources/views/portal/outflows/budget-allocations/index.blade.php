@@ -54,6 +54,7 @@
 </div>
   @widget('budget_allocation_widget')
   @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Search', 'paramName' => 'search'],
     ['display' => 'Status',      'paramName' => 'status'],
     ['display' => 'Date Range',  'paramName' => 'daterange']
   ], 'includesListedStatus' => true])
@@ -67,12 +68,12 @@
 @include('_partials.modals.batch-delete', ['url' => route('portal.budget-allocations.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Budget Allocation'])
 @include('_partials.modals.export', [
-  'url' => route(userside(). '.budget-allocations.export'),
+  'url' => route(userside(). '.budget-allocations.export', array_merge(request()->all())),
   'modal_id' => 'modal-financial-export',
 ])
 
 @include('_partials.modals.export', [
-  'url' => route(userside(). '.budget-allocations.exportBankRecon'),
+  'url' => route(userside(). '.budget-allocations.exportBankRecon', array_merge(request()->all())),
   'modal_id' => 'modal-recon-export',
 ])
 @endsection

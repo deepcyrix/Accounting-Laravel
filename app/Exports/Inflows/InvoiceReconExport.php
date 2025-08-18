@@ -17,6 +17,8 @@ class InvoiceReconExport implements FromView, ShouldAutoSize, WithColumnFormatti
 
     public $organization_id;
 
+    public $search;
+
     public $startDate;
 
     public $endDate;
@@ -27,6 +29,7 @@ class InvoiceReconExport implements FromView, ShouldAutoSize, WithColumnFormatti
 
     public function __construct(
         $organization_id, 
+        $search,
         $startDate, 
         $endDate, 
         $category,
@@ -34,6 +37,7 @@ class InvoiceReconExport implements FromView, ShouldAutoSize, WithColumnFormatti
     )
     {
         $this->organization_id = $organization_id;
+        $this->search = $search;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->category = $category;
@@ -67,16 +71,15 @@ class InvoiceReconExport implements FromView, ShouldAutoSize, WithColumnFormatti
             })
             ->where('organization_id', $this->organization_id)
             ->statusSort($this->status, $listedStatus)
+            ->search($this->search)
             ->where('category', $this->category)
+            ->latest()
             ;
 
         if ($this->startDate && $this->endDate) {
             $invoices = $invoices->whereBetween('inv_date', [$this->startDate, $this->endDate]);
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-            $invoices = $invoices->whereBetween('inv_date', [$startdate, $enddate]);
-        }
+        } 
+
         $invoices->chunk(1000, function ($results) use ($rows) {
             foreach ($results as $row) {
                 $rows->push($row);

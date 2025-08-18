@@ -398,21 +398,26 @@ class AcknowledgementReceiptController extends Controller
         // $this->authorize('export', $this->getCategoryPolicy());
         $organization = auser()->organization;
 
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-        }
-        $status = session('status') ?? '';
+        $startdate = $request->get('startdate', '');
+        $enddate = $request->get('enddate', '');
+        $search = $request->get('search', '');
 
-        ProcessExport::dispatch(new ReceiptExport($organization->id, $startdate, $enddate, $status), $request->file_name, auth()->user(), 'local_public')
+        $status = $request->get('status', '');
+
+        $exportClass = new ReceiptExport(
+            $organization->id, 
+            $search,
+            $startdate, 
+            $enddate, 
+            $status
+        );
+
+        ProcessExport::dispatch($exportClass, $request->file_name, auth()->user(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 
         return redirect()
-            ->route($this->getReturnPath('index'))
+            ->route($this->getReturnPath('index'), array_merge(request()->all()))
             ->withInfo('Your Export has begun and will processed in background.');
     }
 
