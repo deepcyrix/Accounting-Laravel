@@ -359,6 +359,7 @@ class BankTransactionController extends Controller
             $media = MediaFile::where('uuid', $bs->ff_uuid)->first();
             if (!$media) {
                 $media = new MediaFile();
+                $media->name = "$bt->code - Document";
                 $media->uuid = $uuid;
                 $media->type = 'ff';
                 $media->creator_id = auser()->id;

@@ -23,7 +23,7 @@
                 <div class="mb-2">
                   <span class="me-1">Project:</span>
                   <span class="fw-semibold">
-                    <a href="{{ route('portal.projects.show', encrypt($invoice->project->code)) }}"
+                    <a href="{{ route('portal.projects.show', encrypt($invoice->project?->code)) }}"
                     target="_blank"
                     >
                       <i class="ti ti-external-link"></i>

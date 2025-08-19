@@ -24,6 +24,7 @@ class Modal extends Component
         $this->hasMore = true;
         $statements = $this->bankAcct
             ->bankStatements()
+            ->whereHas('attachments')
             ->latest('date')
             ->paginate($this->perPage, ['*'], null, $this->page);
 

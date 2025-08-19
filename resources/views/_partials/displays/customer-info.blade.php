@@ -1,10 +1,15 @@
 <div class="col-5 invoice-to px-4">
   <p id="customer-name" class="fw-bold mb-1">
     @auth
-      <a href="{{ route('portal.customers.show', encrypt($customer->code)) }}" target="_blank">
-        <i class="ti ti-external-link"></i>
-        {{ $customer?->entry }}
-      </a>
+      @if ($customer)
+        <a href="{{ route('portal.customers.show', encrypt($customer?->code)) }}" target="_blank">
+          <i class="ti ti-external-link"></i>
+          {{ $customer?->entry }}
+        </a>
+      @else
+        <i class="ti ti-alert-triangle text-warning"></i>
+        <span class="text-warning">Missing Customer Entry</span>
+      @endif
     @endauth
     @guest
       {{ $customer?->entry }}

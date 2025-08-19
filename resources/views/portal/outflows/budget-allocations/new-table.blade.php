@@ -55,7 +55,7 @@
             </td>
             <!-- Vendor -->
             <td>
-              {{ $item->vendor->entry }}
+              {{ $item->vendor?->entry }}
             </td>
             <!-- Status -->
             <td>

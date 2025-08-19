@@ -273,9 +273,6 @@
               <td class="show-default"></td>
               <td class="show-default"></td>
               <td class="show-all d-none text-end"></td>
-              <td class="show-all d-none text-end"></td>
-              <td class="show-all d-none text-end"></td>
-              <td class="show-all d-none text-end"></td>
               <td class="show-all d-none">{{ date('M d, Y h:i A', strtotime($bankAcct->created_at)) }}</td>
               <td class="show-all d-none">{{ $bankAcct->creator->full_name }}</td>
               <td class="show-all d-none">

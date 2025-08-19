@@ -174,7 +174,11 @@
                 {{-- Actions --}}
                 <td class="show-all d-none ">
                   <span class="text-nowrap">
-                    <a class="me-1 edit-record ">
+                    <a 
+                    data-bs-toggle="modal" 
+                    data-bs-target="#mdl-banktrans-info"
+                    onclick="Livewire.dispatch('setTransactionDetailsFormTab', {cipher: '{{ encrypt($item->code) }}'} )"
+                    class="me-1 edit-record cursor-pointer">
                       <i class="ti ti-edit"></i>
                     </a>
                     <a class="delete-record me-1 text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" 
@@ -223,9 +227,6 @@
               <td class="show-default"></td>
               <td class="show-default"></td>
               <td class="show-default"></td>
-              <td class="show-all d-none text-end"></td>
-              <td class="show-all d-none text-end"></td>
-              <td class="show-all d-none text-end"></td>
               <td class="show-all d-none text-end"></td>
               <td class="show-all d-none">{{ date('M d, Y h:i A', strtotime($bankAcct->created_at)) }}</td>
               <td class="show-all d-none">{{ $bankAcct->creator->full_name }}</td>
