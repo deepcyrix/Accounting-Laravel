@@ -13,6 +13,7 @@ use App\Models\InvoiceEmailSetting;
 use App\Models\Organization;
 use App\Models\OrgProfile;
 use App\Models\Region;
+use App\Models\Role;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -100,16 +101,36 @@ class OrganizationController extends Controller
             ->orderBy('name')
             ->get();
 
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'All Organization'],
+        ];
+
 
         return view('portal.organization.manage-organizations', compact(
             'user',
-            'organizations'
+            'organizations',
+            'breadcrumbs'
         ));
     }
 
     public function show($cipher)
     {
+        $decrypted = decrypt($cipher);
+        $organization = Organization::where('code', $decrypted)->firstOrFail();
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['link' =>  route('portal.organization.manage-organizations'),'name' => 'All Organization'],
+            ['name' => "$organization->name Profile"]
+        ];
 
+        $roles = auser()->getRoleNames();
+
+        return view('portal.organization.show', compact(
+            'breadcrumbs',
+            'organization',
+            'roles',
+        ));
     }
 
     public function activate($cipher)

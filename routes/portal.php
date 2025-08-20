@@ -38,8 +38,6 @@ Route::group([
     Route::group(['prefix' => 'organization', 'as' => 'organization.'], function () {
         
         Route::controller(OrganizationController::class)
-            // ->prefix('invitations')
-            // ->name('invitations.')
             ->group(function () {
                 Route::get('/', 'index')
                     ->middleware('guide:manage-org/billing-invoice')
@@ -49,7 +47,7 @@ Route::group([
                 Route::get('/company/{cipher}/activate', 'activate')->name('activate');
                 Route::get('/manage-organizations', 'manageOrganizations')->name('manage-organizations');
                 Route::get('/details/{cipher}', 'show')
-                    ->middleware('comingsoon')
+                    // ->middleware('comingsoon')
                     ->name('show');
             });
         

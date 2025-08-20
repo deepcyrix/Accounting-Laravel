@@ -52,19 +52,25 @@
     </div>
   </div> --}}
 
-  <div class="card mb-4 border border-primary shadow-sm">
-    <div class="card-body">
-      <h4 class="card-title text-primary mb-2">Current Active Organization</h4>
-      @if ($user->organization)
-        <div>
-          <h5 class="fw-bold mb-1">{{ $user->organization->name }}</h5>
-          {{-- <p class="mb-0 text-muted">{{ $user->organization->description ?? 'No description provided.' }}</p> --}}
-        </div>
-      @else
-        <p class="text-muted">No active organization selected.</p>
-      @endif
+  <a 
+    href="{{ route('portal.organization.show', encrypt($user->organization->code)) }}" 
+    class="flex-grow-1 text-reset text-decoration-none"
+    style="cursor: pointer;"
+  >
+    <div class="card mb-4 border border-primary shadow-sm">
+      <div class="card-body">
+        <h4 class="card-title text-primary mb-2">Current Active Organization</h4>
+        @if ($user->organization)
+          <div>
+            <h5 class="fw-bold mb-1">{{ $user->organization->name }}</h5>
+            {{-- <p class="mb-0 text-muted">{{ $user->organization->description ?? 'No description provided.' }}</p> --}}
+          </div>
+        @else
+          <p class="text-muted">No active organization selected.</p>
+        @endif
+      </div>
     </div>
-  </div>
+  </a>
 
   <div class="card">
     <div class="card-body">
@@ -73,20 +79,21 @@
       @if ($organizations->isNotEmpty())
         <ul class="list-group list-group-flush">
           @foreach ($organizations as $organization)
-            <a 
-              href="{{ route('portal.organization.show', encrypt($organization->code)) }}" 
-              class="text-reset text-decoration-none"
-            >
-              <li 
-                class="list-group-item d-flex justify-content-between align-items-start hover-bg-light"
-                style="cursor: pointer;"
-              >
-                <div>
+            <li class="list-group-item p-0">
+              <div class="d-flex justify-content-between align-items-start hover-bg-light">
+                
+                {{-- Anchor covers left side --}}
+                <a 
+                  href="{{ route('portal.organization.show', encrypt($organization->code)) }}" 
+                  class="flex-grow-1 text-reset text-decoration-none p-3 d-block"
+                  style="cursor: pointer;"
+                >
                   <strong>{{ $organization->name }}</strong>
                   <div class="text-muted small">{{ $organization->description ?? 'No description.' }}</div>
-                </div>
+                </a>
 
-                <div class="dropdown">
+                {{-- Dropdown stays on the right --}}
+                <div class="dropdown pe-2 pt-2">
                   <a class="icon" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="ti ti-dots-vertical icon"></i>
                   </a>
@@ -96,15 +103,15 @@
                         <i class="ti ti-building-skyscraper me-1"></i> Set as Active
                       </a>
                     </li>
-                    {{-- Additional options if needed --}}
                   </ul>
                 </div>
-              </li>
-            </a>
+
+              </div>
+            </li>
           @endforeach
         </ul>
       @else
-        <p class="text-muted">No any organizations assigned.</p>
+        <p class="text-muted">No organizations assigned.</p>
       @endif
     </div>
   </div>

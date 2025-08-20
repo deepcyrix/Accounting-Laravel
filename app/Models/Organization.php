@@ -104,6 +104,11 @@ class Organization extends Model
         return $this->hasMany(Inflows\Invoice::class);
     }
 
+    public function projects()
+    {
+        return $this->hasMany(Project::class);
+    }
+
     public function customers()
     {
         return $this->hasMany(Customer::class);
