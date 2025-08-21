@@ -62,6 +62,16 @@
           @can('approver budget-allocations')
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
+
+                <div class="col-12">
+                  <div class="d-grid gap-2">
+                    <a href="{{ route('portal.budget-allocations.edit', ['id' => encrypt($period->code), 'type' => $period->period]) }}" 
+                      class="btn btn-outline-primary mb-1">
+                      <i class="ti ti-edit icon"></i> <span>Edit Budget Allocation</span>
+                    </a>
+                  </div>
+                </div>
+
                 <div class="col-12">
                   <div class="d-grid gap-2">
                     <form action="{{ route(userside() .'.budget-allocations.submit', ['status' => 'active', 'cipher' => encrypt($period->code)]) }}" method="POST">
@@ -75,6 +85,7 @@
                     </form>
                   </div>
                 </div>
+
               </div>
             </div>
           @endcan

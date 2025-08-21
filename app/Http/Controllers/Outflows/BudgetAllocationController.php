@@ -134,13 +134,22 @@ class BudgetAllocationController extends Controller
         );
     }
 
-    public function storePeriod($request, $startDate = null, $endDate = null)
+    public function storePeriod($request, $startDate = null, $endDate = null, $period = null)
     {
-        $period = new BudgetAllocationPeriod;
-        $period->organization_id = auser()->active_organization_id;
+        if ($period == null) {
+            $period = new BudgetAllocationPeriod;
+            $period->organization_id = auser()->active_organization_id;
+            $period->creator_id = auser()->id;
+            $log = "created";
+        }
+        else {
+            $period = BudgetAllocationPeriod::where('code', decrypt($period))
+                ->firstOrFail();
+            $log = "updated";
+        }
+
         $period->project_id = $request->project_id;
         $period->vendor_id = $request->vendor_id;
-        $period->creator_id = auser()->id;
 
         $period->period = $request->frequency;
         $period->start_date = $startDate;
@@ -152,53 +161,73 @@ class BudgetAllocationController extends Controller
         $period->notes = $request->notes;
 
         $period->save();
-        tracelog($period, 'created');
+        tracelog($period, $log);
         createSignatories($period, $request);
-        $this->setFlags($period, $request, 'created');
+        $this->setFlags($period, $request, $log);
 
         return $period;
     } 
 
     public function storeAllocation($request, $approxDate, $parent_period, $startDate = null, $endDate = null)
     {
-        $ba = new $this->moduleClass();
-        $ba->organization_id = auser()->active_organization_id;
-        $ba->creator_id = auser()->id;
+        // 1. Try to find existing inflow for this expected date
+        $ba = BudgetAllocation::where('budget_allocation_period_id', $parent_period->id)
+            ->whereDate('approx_date', $approxDate)
+            ->first();
+
+        if (!$ba) {
+            $ba = new $this->moduleClass();
+            $ba->organization_id = auser()->active_organization_id;
+            $ba->creator_id = auser()->id;
+            $log = 'created';
+        } else {
+            $log = 'updated';
+        }
+
+        // 2. Fill attributes
         $ba->project_id = $request->project_id;
         $ba->payee_id = $request->vendor_id;
         $ba->budget_allocation_period_id = $parent_period->id;
-
         $ba->requestor = $request->requestor;
         $ba->purpose = $request->purpose;
         $ba->request_date = $request->request_date;
-
         $ba->frequency = $request->frequency;
-
         $ba->approx_date = $approxDate;
         $ba->start_date = $startDate;
         $ba->end_date = $endDate;
-
         $ba->total_amt = $request->total_amt_breakdown_inp;
         $ba->notes = $request->notes;
+
         $ba->save();
-        tracelog($ba, 'created');
+        tracelog($ba, $log);
         createSignatories($ba, $request);
-        $this->setFlags($ba, $request, 'created');
-        $items = json_decode($request->so_lines);
-        $count = count($items);
-        if ($count > 0) {
-            foreach ($items as $item) {
-                $soi = new AllocationItem();
-                $soi->budget_allocation_id = $ba->id;
-                $soi->allocation_item = $item->budget_item;
-                $soi->approx_amt = $item->budget_amt;
-                $soi->organization_id = auser()->active_organization_id;
-                $soi->save();
-                tracelog($soi, 'created');
+        $this->setFlags($ba, $request, $log);
+
+        // 3. Handle allocation items
+        $allocationItems = json_decode($request->so_lines);
+        $existingIds = [];
+
+        if (!empty($allocationItems)) {
+            foreach ($allocationItems as $oi) {
+                $oii = AllocationItem::updateOrCreate(
+                    ['id' => $oi->id ?? null], // only updates if id is provided
+                    [
+                        'organization_id' => auser()->active_organization_id,
+                        'budget_allocation_id' => $ba->id,
+                        'allocation_item' => $oi->budget_item,
+                        'approx_amt' => $oi->budget_amt,
+                    ]
+                );
+                $existingIds[] = $oii->id;
             }
+
+            // delete items that are not in the new payload
+            AllocationItem::where('budget_allocation_id', $ba->id)
+                ->whereNotIn('id', $existingIds)
+                ->delete();
         }
-        $parent_period->grand_total += $ba->total_amt;
-        $parent_period->saveQuietly();
+
+        return $ba;
     }
 
     public function store(AllocationStoreRequest $request)
@@ -241,6 +270,8 @@ class BudgetAllocationController extends Controller
                         $approxDate
                     );
                     $this->storeAllocation($request, $request->request_date, $parent_period);
+                    $parent_period->grand_total = $parent_period->budgetAllocations()->sum('total_amt');
+                    $parent_period->saveQuietly();
                     break;
                 case 'daily':
                     $parent_period = $this->storePeriod(
@@ -255,6 +286,8 @@ class BudgetAllocationController extends Controller
                         $currentDate = $startDate->copy()->addDays($i);
                         $this->storeAllocation($request, $currentDate, $parent_period ,$startDate, $endDate);
                     }
+                    $parent_period->grand_total = $parent_period->budgetAllocations()->sum('total_amt');
+                    $parent_period->saveQuietly();
                     break;
                 case 'weekly':
                     $currentDate = $startDate->copy();
@@ -271,6 +304,10 @@ class BudgetAllocationController extends Controller
                         }
                         $currentDate->addDay();
                     }
+
+                    $parent_period->grand_total = $parent_period->budgetAllocations()->sum('total_amt');
+                    $parent_period->saveQuietly();
+
                     break;
                 case 'monthly':
                     $currentDate = Carbon::parse($request->request_date)->copy();
@@ -287,6 +324,8 @@ class BudgetAllocationController extends Controller
                         }
                         $currentDate->addMonth();
                     }
+                    $parent_period->grand_total = $parent_period->budgetAllocations()->sum('total_amt');
+                    $parent_period->saveQuietly();
                     break;
                 case 'quarterly':
                     $approxDate = Carbon::parse($request->request_date);
@@ -299,6 +338,8 @@ class BudgetAllocationController extends Controller
                     foreach ($recurrences as $recurrence) {
                         $this->storeAllocation($request, $recurrence, $parent_period,$startDate, $endDate);
                     }
+                    $parent_period->grand_total = $parent_period->budgetAllocations()->sum('total_amt');
+                    $parent_period->saveQuietly();
                     break;
                 case 'yearly':
                     $parent_period = $this->storePeriod(
@@ -315,6 +356,8 @@ class BudgetAllocationController extends Controller
                         $this->storeAllocation($request, $currentDate, $parent_period, $startDate, $endDate);
                         $currentDate->addYear();
                     }
+                    $parent_period->grand_total = $parent_period->budgetAllocations()->sum('total_amt');
+                    $parent_period->saveQuietly();
                     break;
                 default:
                     break;
@@ -322,7 +365,7 @@ class BudgetAllocationController extends Controller
             DB::commit();
 
             return redirect()
-                ->route($this->getReturnPath('index'))
+                ->route($this->getReturnPath('showPeriod'), encrypt($parent_period->code))
                 ->withSuccess("$this->ucModuleSingle entries created!");
         } catch (\Exception $e) {
             DB::rollback();
@@ -575,10 +618,13 @@ class BudgetAllocationController extends Controller
         $frequency = ucfirst($type);
 
         $organization = $this->getOrganization();
-        $ba = $this->moduleClass::with('allocationItems')
+        $ba = BudgetAllocationPeriod::with([
+                'budgetAllocations',
+                'budgetAllocations.allocationItems',
+            ])
             ->whereCode(decrypt($cipher))
             ->first();
-        $this->authorize('update', $ba, $this->moduleClass);
+        // $this->authorize('update', $ba, $this->moduleClass);
 
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -590,95 +636,199 @@ class BudgetAllocationController extends Controller
             ['name' => "Edit $this->ucModuleSingle Entry for $organization->name #$ba->code"],
         ];
 
-        $viewPath = $frequencies[$type];
+        request()->merge([
+            'frequency' => $type
+        ]);
 
         return view(
-            $this->getReturnPath($viewPath, 1),
+            $this->getReturnPath('edit', 1),
             compact('breadcrumbs', 'organization', 'ba')
         );
     }
 
-    public function update(AllocationUpdateRequest $request, $cipher)
+    public function update(AllocationStoreRequest $request, $cipher)
     {
         $isValidJson = Str::isJson($request->so_lines);
         if (! $isValidJson) {
-            return redirect()
-                ->back()
-                ->withDanger('Budget allocations items contain invalid format.');
+            return redirect()->back()
+                ->withDanger("$this->ucModuleSingle items contain invalid format");
         }
 
-        $organization = $this->getOrganization();
-        $validated = $request->validated();
         DB::beginTransaction();
         try {
-            $decipher = decrypt($cipher);
-            $ba = $this->moduleClass::organizationWide()
-                ->whereCode($decipher)
-                ->lockForUpdate()->first();
-            $this->authorize('update', $ba, $this->moduleClass);
-            $ba->organization_id = $organization->id;
-            $ba->requestor = $request->requestor;
-            $ba->purpose = $request->purpose;
-            $ba->request_date = $request->request_date;
+            // Check if request_date is within range_date if provided
+            $startDate = null;
+            $endDate = null;
+            $approxDate = Carbon::now()->format('Y-m-d');
+            if (! empty($request->range_date)) {
+                $rangeParts = getRangePeriod($request->range_date);
+                $startDate = Carbon::parse($rangeParts[0]);
+                $endDate = Carbon::parse($rangeParts[1]);
 
-            $ba->payee_id = $request->vendor_id;
-            $ba->frequency = $request->frequency;
+                $approxDate = $startDate;
 
-            if ($request->frequency == 'onetime') {
-                $ba->approx_date = $request->approx_date;
-            } else {
-                $ranges = explode(' - ', $request->range_date);
-                $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-                $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-
-                $ba->start_date = $startdate;
-                $ba->end_date = $enddate;
-                $ba->approx_date = $request->approx_date;
+                if (! $approxDate->between($startDate, $endDate)) {
+                    return redirect()->back()
+                        ->withDanger('Expected date should be within the range date.');
+                }
             }
 
-            $ba->total_amt = $request->total_amt_breakdown_inp;
-            $ba->project_id = $request->project_id;
-            $ba->creator_id = auser()->id;
-            $ba->notes = $request->notes;
-            $ba->status = $request->status;
-            $ba->save();
-            createSignatories($ba, $request);
+            if (! empty($request->request_date)) {
+                $approxDate = Carbon::parse($request->request_date);
+            }
 
-            $items = json_decode($request->so_lines);
-            $count = count($items);
-            if ($count > 0) {
-                foreach ($items as $item) {
-                    $soi = AllocationItem::updateOrCreate(
-                        ['id' => $item->id],
-                        [
-                            'budget_allocation_id' => $ba->id,
-                            'allocation_item' => $item->budget_item,
-                            'approx_amt' => $item->budget_amt,
-                            'organization_id' => $organization->id,
-                        ]
+            switch ($request->frequency) {
+                case 'onetime':
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $approxDate,
+                        $approxDate
                     );
-                    $existingIds[] = $soi->id;
-                }
-                AllocationItem::where('budget_allocation_id', $ba->id)
-                    ->whereNotIn('id', $existingIds)
-                    ->delete();
+                    $this->storeAllocation($request, $request->request_date, $parent_period);
+                    $parent_period->grand_total = $parent_period->budgetAllocations()->sum('total_amt');
+                    $parent_period->saveQuietly();
+
+                    break;
+                case 'daily':
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $startDate,
+                        $endDate
+                    );
+                    $interval = $startDate->diffInDays($endDate);
+                    $entriesCount = $interval + 1;
+
+                    $validAllocations = [];
+                    for ($i = 0; $i < $entriesCount; $i++) {
+                        $currentDate = $startDate->copy()->addDays($i);
+                        $allocation = $this->storeAllocation($request, $currentDate, $parent_period ,$startDate, $endDate);
+                        $validAllocations[] = $allocation->id;
+                    }
+
+                    $parent_period->budgetAllocations()
+                        ->whereNotIn('id', $validAllocations)
+                        ->forceDelete();
+
+                    $parent_period->grand_total = $parent_period->budgetAllocations()->sum('total_amt');
+                    $parent_period->saveQuietly();
+
+                    break;
+                case 'weekly':
+                    $currentDate = $startDate->copy();
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $startDate,
+                        $endDate,
+                        $cipher,
+                    );
+                    $selectedWeekday = $request->weekday;
+
+                    $validAllocations = [];
+                    while ($currentDate->lte($endDate)) {
+                        if ($currentDate->format('N') == $selectedWeekday) {
+                            $allocation = $this->storeAllocation(
+                                $request, 
+                                $currentDate, 
+                                $parent_period , 
+                                $startDate, 
+                                $endDate
+                            );
+                            $validAllocations[] = $allocation->id;
+                        }
+                        $currentDate->addDay();
+                    }
+
+                    $parent_period->budgetAllocations()
+                        ->whereNotIn('id', $validAllocations)
+                        ->forceDelete();
+
+                    $parent_period->grand_total = $parent_period->budgetAllocations()->sum('total_amt');
+                    $parent_period->saveQuietly();
+
+                    break;
+                case 'monthly':
+                    $currentDate = Carbon::parse($request->request_date)->copy();
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $startDate,
+                        $endDate,
+                        $cipher
+                    );
+                    $selectedDay = $currentDate->day;
+
+                    $validAllocations = [];
+                    while ($currentDate->lte($endDate)) {
+                        if ($currentDate->day === $selectedDay) {
+                            $allocation = $this->storeAllocation($request, $currentDate, $parent_period,$startDate, $endDate);
+                            $validAllocations[] = $allocation->id;
+                        }
+                        $currentDate->addMonth();
+                    }
+
+                    $parent_period->budgetAllocations()
+                        ->whereNotIn('id', $validAllocations)
+                        ->forceDelete();
+
+                    $parent_period->grand_total = $parent_period->budgetAllocations()->sum('total_amt');
+                    $parent_period->saveQuietly();
+
+                    break;
+                case 'quarterly':
+                    $approxDate = Carbon::parse($request->request_date);
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $startDate,
+                        $endDate
+                    );
+                    $recurrences = getQuarterlyRecurrences($startDate, $endDate, $approxDate);
+                    $validAllocations = [];
+                    foreach ($recurrences as $recurrence) {
+                        $allocation = $this->storeAllocation($request, $recurrence, $parent_period,$startDate, $endDate);
+                        $validAllocations[] = $allocation->id;
+                    }
+
+                    $parent_period->budgetAllocations()
+                        ->whereNotIn('id', $validAllocations)
+                        ->forceDelete();
+
+                    $parent_period->grand_total = $parent_period->budgetAllocations()->sum('total_amt');
+                    $parent_period->saveQuietly();
+
+                    break;
+                case 'yearly':
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $startDate,
+                        $endDate
+                    );
+                    $startYear = Carbon::parse($startDate)->year;
+                    $endYear = Carbon::parse($endDate)->year;
+                    $approxDate = Carbon::parse($request->request_date)->copy();
+                    $currentDate = Carbon::parse($approxDate)->setYear($startYear);
+
+                    $validAllocations = [];
+                    while ($currentDate->year <= $endYear) {
+                        $allocation = $this->storeAllocation($request, $currentDate, $parent_period, $startDate, $endDate);
+                        $validAllocations[] = $allocation->id;
+                        $currentDate->addYear();
+                    }
+
+                    $parent_period->budgetAllocations()
+                        ->whereNotIn('id', $validAllocations)
+                        ->forceDelete();
+
+                    $parent_period->grand_total = $parent_period->budgetAllocations()->sum('total_amt');
+                    $parent_period->saveQuietly();
+
+                    break;
+                default:
+                    break;
             }
             DB::commit();
 
-            if ($ba->status == 'draft') {
-                tracelog($ba, 'drafted');
-            } else {
-                tracelog($ba, 'active');
-            }
-
-            $status_msg = [
-                'draft' => "$this->ucModuleSingle form saved as draft!",
-                'active' => "$this->ucModuleSingle form saved for printing!",
-            ];
-
             return redirect()
-                ->route($this->getReturnPath('show'), encrypt($ba->code))
-                ->withSuccess($status_msg[$request->status]);
+                ->route($this->getReturnPath('showPeriod'), encrypt($parent_period->code))
+                ->withSuccess("$this->ucModuleSingle entries created!");
         } catch (\Exception $e) {
             DB::rollback();
 

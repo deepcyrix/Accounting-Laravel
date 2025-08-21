@@ -25,7 +25,7 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="prf-form" class="needs-validation" novalidate action="{{ route('portal.budget-allocations.update', encrypt($ba->code)) }}" method="POST" enctype="multipart/form-data">
+        <form id="prf-form" class="needs-validation" novalidate action="{{ route('portal.budget-allocations.update', ['budget_allocation' => encrypt($ba->code), 'frequency' => request()->type]) }}" method="POST" enctype="multipart/form-data">
           @csrf
           @method('PATCH')
         <div class="card card-lg">
@@ -63,6 +63,7 @@
                             @include('_partials.validation', [
                               'invalid' => 'select vendor'
                             ])
+                            {{ $ba->payee_id }}
                             <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                               <div class="spinner-border" role="status"></div>
                             </div>
@@ -94,42 +95,62 @@
                           ])
                         </td>
                       </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Frequency:</td>
-                        <td class="col-8 p-1">
-                          <select class="basic tblr-input-round" name="frequency" id="freq-type">
-                            <option></option>
-                            <option value="onetime" {{ $ba->frequency == 'onetime' ? 'selected':''}}>Onetime</option>
-                            <option value="daily" {{ $ba->frequency == 'daily' ? 'selected':''}}>Daily</option>
-                            <option value="weekly" {{ $ba->frequency == 'weekly' ? 'selected':''}}>Weekly</option>
-                            <option value="monthly" {{ $ba->frequency == 'monthly' ? 'selected':''}}>Monthly</option>
-                            <option value="quarterly" {{ $ba->frequency == 'quarterly' ? 'selected':''}}>Quarterly</option>
-                            <option value="yearly" {{ $ba->frequency == 'yearly' ? 'selected':''}}>Yearly</option>
-                          </select>
-                          @include('_partials.validation', [
-                            'invalid' => 'select frequency'
-                          ])
-                        </td>
-                      </tr>
-                      <tr id="approx-tr">
-                        <td class="col-4 trlabel ps-2">Approximate Date:</td>
-                        <td class="col-8 p-1">
-                          <input type="date" class="form-control @error('approx_date') is-invalid @enderror" name="approx_date" required
-                          value="{{ $ba->approx_date ??date('Y-m-d') }}">
-                          @include('_partials.validation', [
-                            'invalid' => 'enter approximate date'
-                          ])
-                        </td>
-                      </tr>
-                      <tr id="period-tr" style="display: none;">
-                        <td class="col-4 trlabel ps-2">Applicable Period:</td>
-                        <td class="col-8 p-1">
-                          <input type="text" id="reportrangex" class="form-control @error('range_date') is-invalid @enderror" name="range_date" required>
-                          @include('_partials.validation', [
-                            'invalid' => 'enter applicable date'
-                          ])
-                        </td>
-                      </tr>
+                      @if (request()->type == 'weekly')
+                        @php
+                          $weekdayMap = [
+                              'monday' => 1,
+                              'tuesday' => 2,
+                              'wednesday' => 3,
+                              'thursday' => 4,
+                              'friday' => 5,
+                          ];
+
+                          $selectedWeekday = old('weekday') ?? ($ba->weekday ? $weekdayMap[strtolower($ba->weekday)] ?? null : null);
+                        @endphp
+                        <tr id="approx-date-weekly-tr">
+                          <td class="col-4 trlabel ps-2">Weekday:</td>
+                          <td class="col-8 p-2">
+                            <select id="weekday-select" name="weekday" class="form-control @error('weekday') is-invalid @enderror" role="select" required>
+                              <option selected disabled>Select Weekday</option>
+                              <option value="1" @selected($selectedWeekday == 1)>Monday</option>
+                              <option value="2" @selected($selectedWeekday == 2)>Tuesday</option>
+                              <option value="3" @selected($selectedWeekday == 3)>Wednesday</option>
+                              <option value="4" @selected($selectedWeekday == 4)>Thursday</option>
+                              <option value="5" @selected($selectedWeekday == 5)>Friday</option>
+                            </select>
+                            <i><small id="weekday-small" class="text-muted"></small></i>
+                            @error('weekday')
+                              <span class="invalid-feedback" role="alert">
+                                {{-- <strong>{{ $message }}</strong> --}}
+                              </span>
+                            @enderror
+                          </td>
+                        </tr>
+                      @endif
+                      @if (request()->type !== 'onetime')
+                        <tr id="rangedate-tr">
+                          <td class="col-4 trlabel ps-2">Applicable Period:</td>
+                          <td class="col-8 p-2">
+                            <input type="text" id="reportrangex" class="form-control @error('range_date') is-invalid @enderror" name="range_date" required value="{{ old('rate_range', date('Y-m-d')) }}">
+                            @error('range_date')
+                              <span class="invalid-feedback" role="alert">
+                                {{-- <strong>{{ $message }}</strong> --}}
+                              </span>
+                            @enderror
+                          </td>
+                        </tr>
+                      @elseif (request()->type == 'onetime')
+                        <tr id="approx-date-tr">
+                          <td class="col-4 trlabel ps-2">Approximate Date:</td>
+                          <td class="col-8 p-1">
+                            <input id="approx-date-input" type="date" class="form-control @error('approx_date') is-invalid @enderror" name="approx_date" required value="{{ old('approx_date', date('Y-m-d')) }}">
+                            <i><small id="date-small" class="text-muted"></small></i>
+                            @include('_partials.validation', [
+                              'invalid' => 'enter approximate date'
+                            ])
+                          </td>
+                        </tr>
+                      @endif
                       <tr>
                         <td class="col-4 trlabel ps-2">Purpose:</td>
                         <td class="col-8 ps-2" id="ca_purpose_readonly" style="display:none;">
@@ -146,46 +167,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Expense Description and Breakdown:<br><i class="trnorm">(as applicable)</i></td>
                         <td class="col-8 pritem-repeater m-0 pb-0 pt-1">
-                        <div>
-                          <div class="row">
-                            <div class="col-12 mb-1">
-                              <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-bind='click: addLine'></i>Add Expense Item</button>
-                            </div>
-                          </div>
-                          <div class="row mb-1" data-bind='foreach: lines'>
-                            <div class="col-md-11 col-11">
-                              <div class="d-flex flex-row">
-                                  <div class="d-flex flex-column me-1">
-                                    <input type="text" data-bind='value: budget_item' aria-label="Expense Item" name="budget_item" class="form-control @error('budget_item') is-invalid @enderror" placeholder="Expense Item">
-                                    @include('_partials.validation', [
-                                      'invalid' => 'enter item'
-                                    ])
-                                  </div>
-                                  <div class="input-group">
-                                    <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                                      {{ getCurrencySymbol() }}
-                                    </span>
-                                    <input type="number" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' name="budget_amt" class="form-control budget_amt @error('budget_amt') is-invalid @enderror input-right-radius" placeholder="Amount" step="0.01" oninput="checkZero(this)">
-                                    @include('_partials.validation', [
-                                      'invalid' => 'enter amount'
-                                    ])
-                                  </div>
-                              </div>
-                            </div>
-                            <div class="col-md-1 col-1">
-                              <button class="btn btn-icon btn-ghost-danger pr-item-delete" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" type="button" data-bind='click: $parent.removeLine'>
-                                <i class="ti ti-trash icon"></i>
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="mb-2">
-                          <input type="hidden" name="total_amt_breakdown_inp" id="total_amt_breakdown_inp" data-bind='value: grandTotal()' >
-                          <input type="hidden" name="item_group" data-bind='value: soItems'>
-                          <strong>Total:</strong>
-                          <strong id="total_amt_breakdown" style="border-bottom-style: double;"><h4 data-bind='text: formatCurrency(grandTotal())'></h4></strong>
-                          <strong id="breakdown_cta"></strong>
-                        </div>
+                          @livewire('outflows.budget-allocation.expense-breakdown', ['budget_allocation_id' => $ba->id])
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Notes:<br><i class="trnorm">(add bank details, etc.)</i></td>
@@ -255,7 +237,7 @@
   <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
   <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
-  @include('_partials.modals.project-create-js')
+  @include('_partials.modals.vendor-project-js')
 
 @endsection
 
@@ -263,15 +245,30 @@
 @include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
 @include('_partials.signatories.edit-page-js', [
-  'module' => 'budget-allocations',
+  'module' => 'budget-allocation-periods',
   'entry' => $ba->id,
   'modelClass' => get_class($ba)
 ])
 
 @include('_partials.jshelpers.currency-format-js')
 <script>
+  function getMaxSpanDays(period) {
+      switch (period) {
+          case 'Daily':
+          case 'Weekly':
+              return 730;
+          case 'Monthly':
+          case 'Quarterly':
+              return 5 * 365; // 5 years
+          case 'Annually':
+              return 10 * 365 + 3; // 10 years (including leap years)
+          default:
+              return 730; // Default to 2 years
+      }
+  }
   momentStart = moment('{{ $ba->start_date }}').format('MM/DD/YYYY hh:mm:ss');
   momentEnd = moment('{{ $ba->end_date }}').format('MM/DD/YYYY hh:mm:ss');
+  var selectedPeriod = "{{ ucfirst(request()->type) }}";
   $('#reportrangex').daterangepicker({
     ranges: {
           'Today': [moment(), moment()],
@@ -282,209 +279,31 @@
           'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
     },
     startDate: moment(momentStart, "MM/DD/YYYY hh:mm:ss"),
-    endDate: moment(momentEnd, "MM/DD/YYYY hh:mm:ss")
+    endDate: moment(momentEnd, "MM/DD/YYYY hh:mm:ss"),
+    maxSpan: {
+      "days": getMaxSpanDays(selectedPeriod)
+    }
   });
 </script>
-<script>
-  $("#freq-type").select2({
-    placeholder: "Select Frequency",
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-</script>
-<script type="text/javascript">
-  function compareMsg(){
-    var totalBrkdwnAmt = $('#total_amt_breakdown_inp').val();
-    var totalAmt = $('#total_amt').val();
-    var totalmsg = $('#breakdown_cta');
 
-    if(totalBrkdwnAmt == totalAmt){
-      totalmsg.html('Amount requested and breakdown <strong>matched</strong>.');
+
+<script>
+  $('#draft-btn').click(function() {
+    addHiddenInput('status', 'draft');
+    document.getElementById('prf-form').dispatchEvent(new Event('submit'));
+  });
+  $('#submit-btn').click(function() {
+    addHiddenInput('status', 'for_approval');
+    document.getElementById('prf-form').dispatchEvent(new Event('submit'));
+  });
+  function addHiddenInput(name, value) {
+    let input = $('#prf-form').find('input[name="' + name + '"]');
+    
+    if (input.length === 0) {
+      $('#prf-form').append('<input type="hidden" name="' + name + '" value="' + value + '">');
     } else {
-      if(totalBrkdwnAmt > totalAmt){
-        var xdiff1 = parseFloat(totalBrkdwnAmt) - parseFloat(totalAmt);
-        totalmsg.html('<span class="text-danger">Cash to reimburse: ' + formatCurrency(Math.abs(xdiff1)) + '</span>.');
-      } else {
-        var xdiff2 = parseFloat(totalBrkdwnAmt) - parseFloat(totalAmt);
-        totalmsg.html('<span class="text-success">Cash to return: ' + formatCurrency(Math.abs(xdiff2)) + '</span>.');
-      }
+      input.val(value);
     }
   }
-</script>
-
-<script>
-  var weekdayRow = document.getElementById('approx-date-weekly-tr');
-  var weekdaySelect = document.getElementById('weekday-select');
-  var approxDateRow = document.getElementById('approx-date-tr');
-  var approxDateInput = document.getElementById('approx-date-input');
-  var applicablePeriodRow = document.getElementById('rangedate-tr');
-  var reportRangeInput = document.getElementById('reportrange');
-  var dateSmall = document.getElementById('date-small');
-  var now = new Date();
-  var todayDate = now.toISOString().slice(0, 10);
-
-  weekdayRow.style.display = 'none';
-  weekdaySelect.removeAttribute('required');
-  approxDateRow.style.display = 'table-row';
-  approxDateInput.setAttribute('required', 'required');
-
-  $(document).on('change', '#freq-type', function(){
-    var frequency = this.value;
-    approxDateInput.value = todayDate;
-    var modifiedFrequency = frequency.replace(/ly$/, '');
-    var smallText = 'Set date of the ' + modifiedFrequency.toLowerCase();
-
-    switch(frequency) {
-      case 'onetime':
-        weekdayRow.style.display = 'none';
-        weekdaySelect.removeAttribute('required');
-        approxDateRow.style.display = 'table-row';
-        approxDateInput.setAttribute('required', 'required');
-        applicablePeriodRow.style.display = 'none';
-        reportRangeInput.removeAttribute('required');
-        break;
-      case 'daily':
-        weekdayRow.style.display = 'none';
-        weekdaySelect.removeAttribute('required');
-        approxDateRow.style.display = 'none';
-        approxDateInput.removeAttribute('required');
-        applicablePeriodRow.style.display = 'table-row';
-        reportRangeInput.setAttribute('required', 'required');
-        break;
-      case 'weekly':
-        dateSmall.textContent = smallText;
-        weekdayRow.style.display = 'table-row';
-        weekdaySelect.setAttribute('required', 'required');
-        approxDateRow.style.display = 'none';
-        approxDateInput.removeAttribute('required');
-        applicablePeriodRow.style.display = 'table-row';
-        reportRangeInput.setAttribute('required', 'required');
-        break;
-      case 'monthly':
-        dateSmall.textContent = smallText;
-        weekdayRow.style.display = 'none';
-        weekdaySelect.removeAttribute('required');
-        approxDateRow.style.display = 'table-row';
-        approxDateInput.setAttribute('required', 'required');
-        applicablePeriodRow.style.display = 'table-row';
-        reportRangeInput.setAttribute('required', 'required');
-        break;
-      case 'quarterly':
-        dateSmall.textContent = smallText;
-        weekdayRow.style.display = 'none';
-        weekdaySelect.removeAttribute('required');
-        approxDateRow.style.display = 'table-row';
-        approxDateInput.setAttribute('required', 'required');
-        applicablePeriodRow.style.display = 'table-row';
-        reportRangeInput.setAttribute('required', 'required');
-        break;
-      case 'yearly':
-        dateSmall.textContent = smallText;
-        weekdayRow.style.display = 'none';
-        weekdaySelect.removeAttribute('required');
-        approxDateRow.style.display = 'table-row';
-        approxDateInput.setAttribute('required', 'required');
-        applicablePeriodRow.style.display = 'table-row';
-        reportRangeInput.setAttribute('required', 'required');
-        break;
-      default:
-        break;
-    }
-  });
-</script>
-
-<script>
-  var approxDateRow = document.getElementById('approx-date-tr');
-  var approxDateInput = document.getElementById('approx-date-input');
-
-  if (approxDateRow.style.display !== 'none') {
-    approxDateInput.addEventListener('change', function() {
-      var selectedDate = this.value;
-    });
-  }
-</script>
-
-<script type="text/javascript">
-  var ItemLine = function(allocItem) {
-    var self = this;
-    self.id = ko.observable(allocItem? allocItem.id : '');
-    self.budget_item = ko.observable(allocItem ? allocItem.allocation_item : '');
-    self.budget_amt = ko.observable(allocItem ? allocItem.approx_amt: '');
-  };
-
-  var ItemTotal = function() {
-    var self = this;
-    self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
-    self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
-    self.soItems = ko.observable();
-    var allocationItems = @json($ba->allocationItems);
-    var mappedOrders = $.map(allocationItems, function(item) { return new ItemLine(item) });
-    self.lines = ko.observableArray(mappedOrders);
-    self.grandTotal = ko.pureComputed(function() {
-        let total = 0;
-        $.each(self.lines(), function() { total += parseFloat(this.budget_amt() != '' ? this.budget_amt() : 0) });
-        var dataToSave = $.map(self.lines(), function(line) {
-          return {
-            id: line.id(),
-            budget_item: line.budget_item(),
-            budget_amt: line.budget_amt(),
-          }
-        });
-        self.soItems(JSON.stringify(dataToSave));
-        if(isNaN(total)){
-          total = 0;
-        }
-        return total;
-    });
-
-    self.addLine = function() { self.lines.push(new ItemLine()) };
-    self.removeLine = function(line) {
-      if(line.id()){
-        document.getElementById('repeater-delete').addEventListener('click', function(){
-          $.ajax({
-            url: route('portal.budget-allocations.removeItem',line.id()),
-            type: 'DELETE',
-            success: function(result){
-              self.lines.remove(line)
-            }
-          });
-        })
-      }
-      else{
-        self.lines.remove(line);
-      }
-
-    };
-
-    self.submitForm = function() {
-      if(self.grandTotal() > 0){
-        $('#prf_status').val('submitted');
-        document.getElementById('prf-form').dispatchEvent(new Event('submit'));
-      } else {
-        self.flashAlertZero();
-      }
-    }
-
-    self.draftForm = function() {
-      if(self.grandTotal() > 0){
-        $('#prf_status').val('draft');
-        document.getElementById('prf-form').dispatchEvent(new Event('submit'));
-      } else {
-        self.flashAlertZero();
-      }
-    }
-
-    self.resetForm = function(event){
-      let alert = document.getElementById("alert-success")
-      alert.classList.remove("d-none");
-      document.getElementById("success-msg").innerHTML = response.message;
-      setTimeout(function() {
-        alert.classList.add('fade-out');
-      }, 1100);
-      document.getElementById('prf-form').reset()
-    }
-  };
-
-  ko.applyBindings(new ItemTotal());
 </script>
 @endsection

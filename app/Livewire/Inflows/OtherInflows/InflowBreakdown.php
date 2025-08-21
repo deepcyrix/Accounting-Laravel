@@ -57,12 +57,15 @@ class InflowBreakdown extends Component
             ])
             ->findOrFail($other_inflow_id);
         $other_inflow = $period->otherInflows->first();
-        $this->itemArray = $other_inflow->items->map(function ($item) {
-            return [
-                'inflow_item' => $item->inflow_item,
-                'expected_amt' => $item->expected_amt
-            ];
-        })->toArray();
+        if ($other_inflow) {
+            $this->itemArray = $other_inflow->items->map(function ($item) {
+                return [
+                    'inflow_item' => $item->inflow_item,
+                    'expected_amt' => $item->expected_amt
+                ];
+            })->toArray();
+        }
+        
 
         $this->calculateTotals();
     }

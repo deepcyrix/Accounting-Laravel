@@ -122,9 +122,9 @@
               @if(!$item->deleted_at)
               <!-- Start of Index Actions -->
               <span class="text-nowrap">
-                @if($item->status == 'draft')
-                  {{-- @can('update budget-allocations')
-                  <a class="me-1 update-record text-decoration-none cursor-pointer" href="{{ route('portal.budget-allocations.edit', ['id' => encrypt($item->code), 'type' => $item->frequency]) }}"><i class="ti ti-edit"></i>
+                @if($item->latestStatus?->name == 'Draft')
+                  @can('update budget-allocations')
+                  <a class="me-1 update-record text-decoration-none cursor-pointer" href="{{ route('portal.budget-allocations.edit', ['id' => encrypt($item->code), 'type' => $item->period]) }}"><i class="ti ti-edit"></i>
                   </a>
                   @endcan
                   @cannot('update budget-allocations')
@@ -139,12 +139,12 @@
                   @cannot('update budget-allocations')
                   <a class="me-1 update-record disabled-tbl-action cursor-not-allowed"><i class="ti ti-edit"></i>
                   </a>
-                  @endcannot --}}
+                  @endcannot
                 @endif
                 @can('delete budget-allocations')
-                  @if($item->status == 'processed')
-                  <a class="delete-record disabled-tbl-action cursor-not-allowed" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.budget-allocations.destroy', $item->id) }}"><i class="ti ti-trash"></i>
-                  </a>
+                  @if($item->latestStatus?->name == 'Processed' || $item->latestStatus?->name == "Payment Request Initiated")
+                    <a class="delete-record disabled-tbl-action cursor-not-allowed" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.budget-allocations.destroy', $item->id) }}"><i class="ti ti-trash"></i>
+                    </a>
                   @else
                     <a class="delete-record text-hover text-decoration-none cursor-pointer"data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.budget-allocations.destroy', $item->id) }}"><i class="ti ti-trash"></i>
                     </a>

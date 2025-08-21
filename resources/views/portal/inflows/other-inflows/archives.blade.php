@@ -36,7 +36,7 @@
     @include('_partials.info-alert')
   </div>
   <div id="tag_container">
-    @include('portal.inflows.other-inflows.new-table')
+    @include('portal.inflows.other-inflows.new-table', ['with_trashed' => true])
   </div>
 </div>
 @endsection

@@ -61,8 +61,8 @@
 
     @if(isset($ot))
       setDefaultCustomer({{ $ot->customer_id }})
-      getProjects({{ $ot->customer_id }});
-      setProjectFromModel();
+      // getProjects({{ $ot->customer_id }});
+      // setProjectFromModel();
     @endif
   });
 

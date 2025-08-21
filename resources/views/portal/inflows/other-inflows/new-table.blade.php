@@ -99,23 +99,23 @@
                 <!-- Start of Index Actions -->
                 <span class="text-nowrap">
                   @if($item->latestStatus?->name == 'Draft')
-                    {{-- @can('update other-inflows')
+                    @can('update other-inflows')
                       <a class="me-1 update-recordx text-decoration-none cursor-pointer" href="{{ route('portal.other-inflows.edit', ['cipher' => encrypt($item->code), 'type' => $item->period]) }}"><i class="ti ti-edit"></i>
                       </a>
                     @endcan
                     @cannot('update other-inflows')
                       <a class="me-1 update-recordx disabled-tbl-action cursor-not-allowed"><i class="ti ti-edit"></i>
                       </a>
-                    @endcannot --}}
+                    @endcannot
                   @else
-                    {{-- @can('update other-inflows')
+                    @can('update other-inflows')
                       <a class="me-1 update-recordx disabled-tbl-action cursor-not-allowed"><i class="ti ti-edit"></i>
                       </a>
                     @endcan
                     @cannot('update other-inflows')
                       <a class="me-1 update-recordx disabled-tbl-action cursor-not-allowed"><i class="ti ti-edit"></i>
                       </a>
-                    @endcannot --}}
+                    @endcannot
                   @endif
                   @can('delete other-inflows')
                     @if($item->latestStatus?->name == 'Received')
@@ -190,6 +190,7 @@
                 'item_id' => $item->id,
                 'startDate' => request()->startdate,
                 'endDate' => request()->enddate,
+                'with_trashed' => $with_trashed ?? false
               ])
             </td>
           </tr>

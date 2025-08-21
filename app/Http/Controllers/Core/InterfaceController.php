@@ -22,6 +22,7 @@ use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\ServiceItem;
 use App\Models\Organization;
 use App\Models\Outflows\BudgetAllocation;
+use App\Models\Outflows\BudgetAllocationPeriod;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\CashVoucher;
 use App\Models\Outflows\CheckVoucher;
@@ -330,6 +331,7 @@ class InterfaceController extends Controller
             'telex-vouchers' => TelexVoucher::class,
             'vouchers' => Voucher::class,
             'budget-allocations' => BudgetAllocation::class,
+            'budget-allocation-periods' => BudgetAllocationPeriod::class,
         ];
 
         if (array_key_exists($type, $modules)) {

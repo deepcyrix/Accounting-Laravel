@@ -54,8 +54,8 @@
   @endif
 
   @if(isset($ba))
-    setDefaultVendor({{ $ba->payee_id }})
-    getProjects({{ $ba->payee_id }});
+    setDefaultVendor({{ $ba->vendor_id }})
+    getProjects({{ $ba->vendor_id }});
     setProjectFromModel();
   @endif
 

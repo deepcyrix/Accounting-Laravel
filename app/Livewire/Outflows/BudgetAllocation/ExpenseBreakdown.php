@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Outflows\BudgetAllocation;
 
+use App\Models\Outflows\BudgetAllocationPeriod;
 use Livewire\Component;
 
 class ExpenseBreakdown extends Component
@@ -76,6 +77,26 @@ class ExpenseBreakdown extends Component
             $total += $budget_amt;
         }
         $this->total = $total;
+    }
+
+    public function loadData($budget_allocation_id)
+    {
+        $period = BudgetAllocationPeriod::with([
+                'budgetAllocations',
+                'budgetAllocations.allocationItems'
+            ])
+            ->findOrFail($budget_allocation_id);
+        $budget_allocation = $period->budgetAllocations->first();
+        if ($budget_allocation) {
+            $this->itemArray = $budget_allocation->allocationItems->map(function ($item) {
+                return [
+                    'budget_item' => $item->allocation_item,
+                    'budget_amt' => $item->approx_amt
+                ];
+            })->toArray();
+        }
+
+        $this->calculateTotals();
     }
 
     public function render()

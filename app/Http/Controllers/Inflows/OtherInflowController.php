@@ -169,13 +169,22 @@ class OtherInflowController extends Controller
     }
 
 
-    public function storePeriod($request, $startDate = null , $endDate = null)
+    public function storePeriod($request, $startDate = null , $endDate = null, $period = null)
     {
-        $period = new OtherInflowPeriod;
-        $period->organization_id = auser()->active_organization_id;
+        if ($period == null) {
+            $period = new OtherInflowPeriod;
+            $period->organization_id = auser()->active_organization_id;
+            $period->creator_id = auser()->id;
+            $log = "created";
+        }
+        else {
+            $period = OtherInflowPeriod::where('code', decrypt($period))
+                ->firstOrFail();
+            $log = "updated";
+        }
+        
         $period->project_id = $request->project_id;
         $period->customer_id = $request->customer_id;
-        $period->creator_id = auser()->id;
 
         $period->period = $request->type;
         $period->start_date = $startDate;
@@ -187,18 +196,30 @@ class OtherInflowController extends Controller
         
         
         $period->save();
-        tracelog($period, 'created');
+        tracelog($period, $log);
         createSignatories($period, $request);
-        $this->setFlags($period, $request, 'created');
+        $this->setFlags($period, $request, $log);
 
         return $period;
     }
 
-
     public function storeInflows($request, $expectedDate, $parent_period, $startDate = null, $endDate = null)
     {
-        $ot = new $this->moduleClass();
-        $ot->organization_id = auser()->active_organization_id;
+        // 1. Try to find existing inflow for this expected date
+        $ot = OtherInflow::where('other_inflow_period_id', $parent_period->id)
+            ->whereDate('expected_date', $expectedDate)
+            ->first();
+
+        if (!$ot) {
+            $ot = new $this->moduleClass();
+            $ot->organization_id = auser()->active_organization_id;
+            $ot->creator_id = auser()->id;
+            $log = 'created';
+        } else {
+            $log = 'updated';
+        }
+
+        // 2. Fill attributes
         $ot->description = $request->description;
         $ot->total_expected_amt = $request->total_amt_breakdown_inp;
         $ot->frequency = $request->type;
@@ -209,28 +230,38 @@ class OtherInflowController extends Controller
         $ot->project_id = $request->project_id;
         $ot->customer_id = $request->customer_id;
         $ot->notes = $request->notes;
-        $ot->creator_id = auser()->id;
         $ot->other_inflow_period_id = $parent_period->id;
-        $ot->save();
-        tracelog($ot, 'created');
-        createSignatories($ot, $request);
-        $this->setFlags($ot, $request, 'created');
 
+        $ot->save();
+        tracelog($ot, $log);
+        createSignatories($ot, $request);
+        $this->setFlags($ot, $request, $log);
+
+        // 3. Handle inflow items
         $inflowItems = json_decode($request->brk_lines);
-        $count = count($inflowItems);
-        if ($count > 0) {
+        $existingIds = [];
+
+        if (!empty($inflowItems)) {
             foreach ($inflowItems as $oi) {
-                $oii = new OtherInflowItem();
-                $oii->organization_id = auser()->active_organization_id;
-                $oii->other_inflow_id = $ot->id;
-                $oii->inflow_item = $oi->inflow_item;
-                $oii->expected_amt = $oi->expected_amt;
-                $oii->save();
-                tracelog($oii, 'created');
+                $oii = OtherInflowItem::updateOrCreate(
+                    ['id' => $oi->id ?? null], // only updates if id is provided
+                    [
+                        'organization_id' => auser()->active_organization_id,
+                        'other_inflow_id' => $ot->id,
+                        'inflow_item' => $oi->inflow_item,
+                        'expected_amt' => $oi->expected_amt,
+                    ]
+                );
+                $existingIds[] = $oii->id;
             }
+
+            // delete items that are not in the new payload
+            OtherInflowItem::where('other_inflow_id', $ot->id)
+                ->whereNotIn('id', $existingIds)
+                ->delete();
         }
-        $parent_period->grand_total += $ot->total_expected_amt;
-        $parent_period->saveQuietly();
+
+        return $ot;
     }
 
     /**
@@ -274,6 +305,9 @@ class OtherInflowController extends Controller
                         $expectedDate
                     );
                     $this->storeInflows(request: $request, expectedDate: $request->expected_date, parent_period: $parent_period);
+                    
+                    $parent_period->grand_total = $parent_period->otherInflows()->sum('total_expected_amt');
+                    $parent_period->saveQuietly();
                     break;
                 case 'daily':
                     $parent_period = $this->storePeriod(
@@ -293,6 +327,9 @@ class OtherInflowController extends Controller
                             startDate: $startDate, 
                             endDate: $endDate);
                     }
+
+                    $parent_period->grand_total = $parent_period->otherInflows()->sum('total_expected_amt');
+                    $parent_period->saveQuietly();
                     break;
                 case 'weekly':
                     $currentDate = $startDate->copy();
@@ -314,6 +351,9 @@ class OtherInflowController extends Controller
                         }
                         $currentDate->addDay();
                     }
+
+                    $parent_period->grand_total = $parent_period->otherInflows()->sum('total_expected_amt');
+                    $parent_period->saveQuietly();
                     break;
                 case 'monthly':
                     $currentDate = Carbon::parse($startDate->copy())->copy();
@@ -335,6 +375,9 @@ class OtherInflowController extends Controller
                         }
                         $currentDate->addMonth();
                     }
+
+                    $parent_period->grand_total = $parent_period->otherInflows()->sum('total_expected_amt');
+                    $parent_period->saveQuietly();
                     break;
                 case 'quarterly':
                     $expectedDate = Carbon::parse($startDate->copy())->copy();
@@ -352,6 +395,9 @@ class OtherInflowController extends Controller
                             startDate: $startDate, 
                             endDate: $endDate);
                     }
+
+                    $parent_period->grand_total = $parent_period->otherInflows()->sum('total_expected_amt');
+                    $parent_period->saveQuietly();
                     break;
                 case 'yearly':
                     $parent_period = $this->storePeriod(
@@ -373,6 +419,9 @@ class OtherInflowController extends Controller
                             endDate: $endDate);
                         $currentDate->addYear();
                     }
+
+                    $parent_period->grand_total = $parent_period->otherInflows()->sum('total_expected_amt');
+                    $parent_period->saveQuietly();
                     break;
                 default:
                     break;
@@ -381,7 +430,7 @@ class OtherInflowController extends Controller
             DB::commit();
 
             return redirect()
-                ->route($this->getReturnPath('index'))
+                ->route($this->getReturnPath('showPeriod'), encrypt($parent_period->code))
                 ->withSuccess("$this->ucModuleSingle entries created!");
         } catch (\Exception $e) {
             DB::rollback();
@@ -538,7 +587,7 @@ class OtherInflowController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(OtherInflowUpdateRequest $request, $cipher)
+    public function update(OtherInflowStoreRequest $request, $cipher)
     {
         $isValidJson = Str::isJson($request->brk_lines);
         if (! $isValidJson) {
@@ -548,66 +597,206 @@ class OtherInflowController extends Controller
 
         DB::beginTransaction();
         try {
-            $organization = $this->getOrganization();
-            $ot = $this->moduleClass::where('code', decrypt($cipher))
-                ->lockForUpdate()->first();
-            $this->authorize('update', $ot, $this->moduleClass);
-            $ot->organization_id = $organization->id;
-            $ot->description = $request->description;
 
-            $ot->total_expected_amt = $request->total_amt_breakdown_inp;
-            $ot->frequency = $request->frequency;
+            // Check if expected_date is within range_date if provided
+            $startDate = null;
+            $endDate = null;
+            $expectedDate = Carbon::now()->format('Y-m-d');
+            if (! empty($request->range_date)) {
+                $rangeParts = getRangePeriod($request->range_date);
+                $startDate = Carbon::parse($rangeParts[0]);
+                $endDate = Carbon::parse($rangeParts[1]);
 
-            if ($request->frequency == 'onetime') {
-                $ot->expected_date = $request->expected_date;
-                $ot->start_date = null;
-                $ot->end_date = null;
-            } else {
-                $ranges = explode(' - ', $request->range_date);
-                $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-                $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-
-                $ot->start_date = $startdate;
-                $ot->end_date = $enddate;
-                $ot->expected_date = $request->expected_date;
+                $expectedDate = $startDate;
             }
 
-            $ot->notes = $request->notes;
-            $ot->project_id = $request->project_id;
-            $ot->customer_id = $request->customer_id;
-            $ot->status = $request->status;
-            $ot->creator_id = auser()->id;
-            $ot->save();
-            createSignatories($ot, $request);
-
-            $items = json_decode($request->brk_lines);
-            $count = count($items);
-            if ($count > 0) {
-                $existingIds = [];
-                foreach ($items as $item) {
-                    $soi = OtherInflowItem::updateOrCreate(
-                        ['id' => $item->id],
-                        [
-                            'other_inflow_id' => $ot->id,
-                            'inflow_item' => $item->inflow_item,
-                            'expected_amt' => $item->expected_amt,
-                            'organization_id' => $organization->id,
-                        ]
+            switch ($request->type) {
+                case 'onetime':
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $expectedDate,
+                        $expectedDate,
+                        $cipher
                     );
-                    $existingIds[] = $soi->id;
-                }
-                OtherInflowItem::where('other_inflow_id', $ot->id)
-                    ->whereNotIn('id', $existingIds)
-                    ->delete();
+                    $this->storeInflows(request: $request, expectedDate: $request->expected_date, parent_period: $parent_period);
+                    $parent_period->grand_total = $parent_period->otherInflows()->sum('total_expected_amt');
+                    $parent_period->saveQuietly();
+                    break;
+                case 'daily':
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $startDate,
+                        $endDate,
+                        $cipher
+                    );
+                    $interval = $startDate->diffInDays($endDate);
+                    $entriesCount = $interval + 1;
+
+                    $validInflows = [];
+                    for ($i = 0; $i < $entriesCount; $i++) {
+                        $currentDate = $startDate->copy()->addDays($i);
+                        $inflow = $this->storeInflows(
+                            request: $request, 
+                            expectedDate: $currentDate, 
+                            parent_period: $parent_period,
+                            startDate: $startDate, 
+                            endDate: $endDate
+                        );
+                        $validInflows[] = $inflow->id;
+                    }
+
+                    $parent_period->otherInflows()
+                        ->whereNotIn('id', $validInflows)
+                        ->forceDelete();
+
+                    $parent_period->grand_total = $parent_period->otherInflows()->sum('total_expected_amt');
+                    $parent_period->saveQuietly();
+
+                    break;
+                case 'weekly':
+                    $currentDate = $startDate->copy();
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $startDate,
+                        $endDate,
+                        $cipher
+                    );
+
+                    $selectedWeekday = $request->weekday;
+
+                    $validInflows = [];
+                    while ($currentDate->lte($endDate)) {
+                        if ($currentDate->format('N') == $request->weekday) {
+                            $inflow = $this->storeInflows(
+                                request: $request,
+                                expectedDate: $currentDate,
+                                parent_period: $parent_period,
+                                startDate: $startDate,
+                                endDate: $endDate
+                            );
+                            $validInflows[] = $inflow->id;
+                        }
+                        $currentDate->addDay();
+                    }
+
+                    $parent_period->otherInflows()
+                        ->whereNotIn('id', $validInflows)
+                        ->forceDelete();
+
+                    $parent_period->grand_total = $parent_period->otherInflows()->sum('total_expected_amt');
+                    $parent_period->saveQuietly();
+
+                    break;
+                case 'monthly':
+                    $currentDate = Carbon::parse($startDate->copy())->copy();
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $startDate,
+                        $endDate,
+                        $cipher
+                    );
+                    $selectedDay = $currentDate->day;
+                    $validInflows = [];
+                    while ($currentDate->lte($endDate)) {
+                        if ($currentDate->day === $selectedDay) {
+                            $inflow = $this->storeInflows(
+                                request: $request,
+                                expectedDate: $currentDate, 
+                                parent_period: $parent_period,
+                                startDate: $startDate, 
+                                endDate: $endDate);
+
+                            $validInflows[] = $inflow->id;
+                        }
+                        $currentDate->addMonth();
+                    }
+
+                    $parent_period->otherInflows()
+                        ->whereNotIn('id', $validInflows)
+                        ->forceDelete();
+
+                    $parent_period->grand_total = $parent_period->otherInflows()->sum('total_expected_amt');
+                    $parent_period->saveQuietly();
+
+                    break;
+                case 'quarterly':
+                    $expectedDate = Carbon::parse($startDate->copy())->copy();
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $startDate,
+                        $endDate,
+                        $cipher
+                    );
+                    $recurrences = getQuarterlyRecurrences($startDate, $endDate, $expectedDate);
+                    
+                    $validInflows = [];
+                    foreach ($recurrences as $recurrence) {
+                        $inflow = $this->storeInflows(
+                            request: $request, 
+                            expectedDate: $recurrence, 
+                            parent_period: $parent_period,
+                            startDate: $startDate, 
+                            endDate: $endDate
+                        );
+
+                        $validInflows[] = $inflow->id;
+                    }
+
+                    $parent_period->otherInflows()
+                        ->whereNotIn('id', $validInflows)
+                        ->forceDelete();
+
+                    $parent_period->grand_total = $parent_period->otherInflows()->sum('total_expected_amt');
+                    $parent_period->saveQuietly();
+
+                    break;
+                case 'yearly':
+                    $parent_period = $this->storePeriod(
+                        $request,
+                        $startDate,
+                        $endDate,
+                        $cipher
+                    );
+                    $startYear = Carbon::parse($startDate)->year;
+                    $endYear = Carbon::parse($endDate)->year;
+                    $expectedDate = Carbon::parse($startDate->copy())->copy();
+                    $currentDate = Carbon::parse($expectedDate)->setYear($startYear);
+
+                    $validInflows = [];
+                    while ($currentDate->year <= $endYear) {
+                        $inflow = $this->storeInflows(
+                            request: $request, 
+                            expectedDate: $currentDate,
+                            parent_period: $parent_period, 
+                            startDate: $startDate, 
+                            endDate: $endDate
+                        );
+
+                        $validInflows[] = $inflow->id;
+                        $currentDate->addYear();
+                    }
+
+                    $parent_period->otherInflows()
+                        ->whereNotIn('id', $validInflows)
+                        ->forceDelete();
+
+                    $parent_period->grand_total = $parent_period->otherInflows()->sum('total_expected_amt');
+                    $parent_period->saveQuietly();
+
+                    break;
             }
+
+            if (! empty($request->expected_date)) {
+                $expectedDate = Carbon::parse($request->expected_date);
+            }
+
+
 
             DB::commit();
-            tracelog($ot, 'updated');
-
             return redirect()
-                ->route($this->getReturnPath('show'), encrypt($ot->code))
-                ->withSuccess("$this->ucModuleSingle entry Updated!");
-        } catch (\Exception $e) {
+                ->route($this->getReturnPath('showPeriod'), encrypt($parent_period->code))
+                ->withSuccess("$this->ucModuleSingle entries updated!");
+        } catch (\Exception $e){
             DB::rollback();
 
             return redirect()

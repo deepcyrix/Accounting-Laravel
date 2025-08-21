@@ -37,6 +37,7 @@
           <div class="card card-lg">
             <form id="oi-form" class="needs-validation" novalidate action="{{ route('portal.other-inflows.update', ['other_inflow' => encrypt($ot->code), 'type' => request()->type]) }}" method="POST" enctype="multipart/form-data">
               @csrf
+              @method("PATCH")
               <div class="card-body p-3">
                 @include('_partials.displays.org-info', ['organization' => $organization])
                 <section id="doc-title">

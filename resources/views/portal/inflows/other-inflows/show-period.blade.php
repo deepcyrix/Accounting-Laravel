@@ -53,6 +53,16 @@
         @if($period->latestStatus->name == 'Draft')
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
+
+              <div class="col-12">
+                <div class="d-grid gap-2">
+                  <a href="{{ route('portal.other-inflows.edit', ['cipher' => encrypt($period->code), 'type' => $period->period]) }}" 
+                    class="btn btn-outline-primary mb-1">
+                    <i class="ti ti-edit icon"></i> <span>Edit Other Inflow</span>
+                  </a>
+                </div>
+              </div>
+
               <div class="col-12">
                 <div class="d-grid gap-2">
                   <form action="{{ route(userside() .'.other-inflows.submit', ['status' => 'active', 'cipher' => encrypt($period->code)]) }}" method="POST">
@@ -66,6 +76,7 @@
                   </form>
                 </div>
               </div>
+
             </div>
           </div>
         @endif

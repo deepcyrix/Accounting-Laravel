@@ -54,8 +54,14 @@
             <td>{{ ucfirst($item->frequency) }}</td>
             <!-- Applicable Period -->
             <td>
-              {{  date('M d, Y', strtotime($item->start_date)) }} -
-              {{  date('M d, Y', strtotime($item->end_date)) }}
+              @if ($item->start_date && $item->end_date)
+                {{ date('M d, Y', strtotime($item->start_date)) }} -
+                {{ date('M d, Y', strtotime($item->end_date)) }}
+              @elseif ($item->expected_date)
+                {{ date('M d, Y', strtotime($item->expected_date)) }} 
+              @else
+                <span class="text-muted">No date</span>
+              @endif
             </td>
             <!-- Expected Amount -->
             <td class="text-center">{{ accting_format($item->total_expected_amt) }}</td>
