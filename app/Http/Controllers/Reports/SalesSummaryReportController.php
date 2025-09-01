@@ -385,11 +385,12 @@ class SalesSummaryReportController extends Controller
 
         $start_year = request()->get('start_year');
         $type = request()->get('type');
+        $range = request()->get('range', 5);
 
 
         switch ($type) {
             case 'by-period':
-                $exportClass = new ByPeriod($organization->id, $start_year);
+                $exportClass = new ByPeriod($organization->id, $start_year, $range);
                 $returnRoute = 'portal.sales-summaries.index';
                 break;
 
@@ -403,23 +404,24 @@ class SalesSummaryReportController extends Controller
                         $organization->id,
                         $custom_report,
                         $start_year,
+                        $range,
                         $has_breakdowns,
                     );
                 $returnRoute = "portal.sales-summaries.byCategory";
                 break;
 
             case 'by-vat-sales':
-                $exportClass = new ByVatSales($organization->id, $start_year);
+                $exportClass = new ByVatSales($organization->id, $start_year, $range);
                 $returnRoute = 'portal.sales-summaries.byVatSales';
                 break;
 
             case 'by-customer':
-                $exportClass = new ByCustomer($organization->id, $start_year);
+                $exportClass = new ByCustomer($organization->id, $start_year, $range);
                 $returnRoute = 'portal.sales-summaries.byCustomer';
                 break;
             
             default:
-                $exportClass = new ByPeriod($organization->id, $start_year);
+                $exportClass = new ByPeriod($organization->id, $start_year, $range);
                 $returnRoute = 'portal.sales-summaries.index';
                 break;
         }

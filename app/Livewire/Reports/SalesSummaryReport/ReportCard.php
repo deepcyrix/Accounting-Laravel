@@ -15,7 +15,7 @@ class ReportCard extends Component
     public $report_id;
     public $start_year;
 
-    public $range = 5;
+    public $range;
     public $start_month = 1;
     public $end_month = 12;
 
@@ -23,10 +23,11 @@ class ReportCard extends Component
 
     public $has_breakdowns;
 
-    public function mount($report_id, $start_year = null, $pdfView = false, $has_breakdowns = false)
+    public function mount($report_id, $start_year = null, $range = 5, $pdfView = false, $has_breakdowns = false)
     {
         $this->report_id = $report_id;
         $this->start_year = $start_year;
+        $this->range = $range;
         $this->pdfView = $pdfView;
         $this->has_breakdowns = $has_breakdowns;
     }

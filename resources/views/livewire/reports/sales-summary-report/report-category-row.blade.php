@@ -5,7 +5,7 @@
   @endphp --}}
 
   <!-- Table Variant Option 2 -->
-  <table class="table card-table table-vcenter text-nowrap">
+  <table class="table card-table table-fixed-width table-vcenter text-nowrap">
     <thead style="background-color: white">
       <tr class="text-center">
         <th class="dtheader">{{ $custom_report->label_name }}</th>

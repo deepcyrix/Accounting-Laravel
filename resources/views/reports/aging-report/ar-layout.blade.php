@@ -43,4 +43,41 @@
   .single-rule-bottom {
     border-bottom: 2px solid #8cb3cc;
   }
+
+  /* .table-fixed-width {
+    table-layout: fixed;
+    width: 100%;
+  }
+
+  .table-fixed-width th,
+  .table-fixed-width td {
+    width: 150px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  } */
+  .table-fixed-width {
+    table-layout: fixed;
+    width: 100%;
+  }
+  .table-fixed-width th,
+  .table-fixed-width td {
+    width: 160px;             /* default width */
+    white-space: nowrap;      /* default: no wrapping */
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+
+  /* --- Overrides --- */
+  .table-fixed-width .col-break {
+    white-space: normal;   /* allows wrapping */
+    word-break: break-word; /* breaks long words */
+  }
+
+  .table-fixed-width .col-wrap {
+    table-layout: auto;
+    white-space: normal;      /* allow wrapping */
+    text-overflow: clip;      /* prevent ellipsis when wrapping */
+    overflow: visible;
+  }
 </style>

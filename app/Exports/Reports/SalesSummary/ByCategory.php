@@ -20,13 +20,15 @@ class ByCategory implements FromView, ShouldAutoSize, WithColumnFormatting,WithT
     public $organization_id;
     public CustomReport $custom_report;
     public $start_year;
+    public $range;
     public $has_breakdowns;
 
-    public function __construct($organization_id, CustomReport $custom_report, $start_year, $has_breakdowns)
+    public function __construct($organization_id, CustomReport $custom_report, $start_year, $range, $has_breakdowns)
     {
         $this->organization_id = $organization_id;
         $this->custom_report = $custom_report;
         $this->start_year = $start_year;
+        $this->range = $range;
         $this->has_breakdowns = $has_breakdowns;
     }
 
@@ -61,7 +63,7 @@ class ByCategory implements FromView, ShouldAutoSize, WithColumnFormatting,WithT
         // Year Period
         $service = new PeriodService(
             startYear: $this->start_year,
-            range: 5,
+            range: $this->range,
             startMonth: 1,
             endMonth: 12,
         );

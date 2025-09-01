@@ -51,7 +51,7 @@
 @include('reports.aging-report.ar-layout')
 
 <div class="card table-responsive">
-  <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
+  <table id="tbl-rolling-cf" class="table card-table table-fixed-width table-vcenter text-nowrap">
     <thead style="background-color: white">
       <tr class="text-center">
         <th class="dtheader">By VAT Sales Type</th>

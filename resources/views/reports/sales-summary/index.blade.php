@@ -44,6 +44,7 @@
   @php
     $hasFilters = collect([
         request()->has('start_year'),
+        request()->has('range'),
     ])->contains(true);
   @endphp
   <a class="btn {{ $hasFilters ? 'btn-primary' : 'btn-outline-primary' }}" 
@@ -119,6 +120,14 @@
   @livewire('reports.filter-components.year-select',[
     'name' => 'start_year',
     'year' => request()->get('start_year'),
+  ])
+
+  @livewire('reports.filter-components.range-select', [
+    'name' => 'range',
+    'min' => 1,
+    'max' => 5,
+    'label_name' => 'Select Range',
+    'selected' => request()->range ?? 5,
   ])
 
 @endpush

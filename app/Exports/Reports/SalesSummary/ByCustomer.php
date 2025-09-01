@@ -15,10 +15,13 @@ class ByCustomer implements FromView, ShouldAutoSize, WithColumnFormatting,WithT
     public $organization_id;
     public $start_year;
 
-    public function __construct($organization_id, $start_year)
+    public $range;
+
+    public function __construct($organization_id, $start_year, $range)
     {
         $this->organization_id = $organization_id;
         $this->start_year = $start_year;
+        $this->range = $range;
     }
 
     public function title(): string
@@ -30,7 +33,7 @@ class ByCustomer implements FromView, ShouldAutoSize, WithColumnFormatting,WithT
     {
         $service = new PeriodService(
             startYear: $this->start_year,
-            range: 5,
+            range: $this->range,
             startMonth: 1,
             endMonth: 12,
         );

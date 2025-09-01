@@ -44,10 +44,10 @@
       padding-right: 4px;
   }
 </style>
-
+@include('reports.aging-report.ar-layout')
 <div class="card mb-3" id="form-printable">
   <div class="table-responsive">
-    <table class="table card-table table-vcenter text-nowrap datatable">
+    <table class="table card-table table-fixed-width table-vcenter text-nowrap datatable">
       <thead>
         <tr>
           <th class="dtheader">INVID</th>
@@ -55,9 +55,9 @@
           <th class="dtheader">Customer</th>
           <th class="dtheader text-end">Invoice Amount</th>
           <th class="dtheader text-center">Due Date</th>
-          <th class="dtheader text-end">Remaining Cash Balance</th>
-          <th class="dtheader text-end">CWT Receivable(2307)</th>
-          <th class="dtheader text-end">Outstanding Amount</th>
+          <th class="dtheader text-end col-break">Remaining Cash Balance</th>
+          <th class="dtheader text-end col-break">CWT Receivable(2307)</th>
+          <th class="dtheader text-end col-break">Outstanding Amount</th>
           <th class="dtheader text-center">Days Outstanding</th>
           <th class="dtheader ar-item text-end">Current</th>
           <th class="dtheader text-end">1-30 Days</th>

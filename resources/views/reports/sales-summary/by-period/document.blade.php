@@ -51,7 +51,7 @@
 @include('reports.aging-report.ar-layout')
 <div class="card mb-3 bg-white">
   <div class="table-responsive">
-    <table id="tbl-cash-pos" class="table card-table table-vcenter text-nowrap">
+    <table id="tbl-cash-pos" class="table card-table table-vcenter table-fixed-width text-nowrap">
       <thead>
         <tr class="text-primary">
           <th class="dtheader">By Period</th>

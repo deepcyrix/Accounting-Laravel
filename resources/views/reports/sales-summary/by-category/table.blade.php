@@ -46,6 +46,7 @@
           @livewire('reports.sales-summary-report.report-card', [
             'report_id' => $report->id,
             'start_year' => request()->start_year ?? null,
+            'range' => request()->range ?? 5,
           ])
         </div>
       @empty

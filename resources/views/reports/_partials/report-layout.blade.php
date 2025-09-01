@@ -81,12 +81,12 @@
       tbody > tr {
         border-bottom: 1px solid #dae4ef;
       }
-      thead th:last-child {
+      /* thead th:last-child {
         text-align: center;
       }
       td:last-child {
         text-align: right;
-      }
+      } */
       td.no-entries-print {
         text-align: center;
         padding: 0.5em 0;

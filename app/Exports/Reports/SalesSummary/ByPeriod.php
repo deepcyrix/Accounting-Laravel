@@ -19,10 +19,13 @@ class ByPeriod implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
     public $organization_id;
     public $start_year;
 
-    public function __construct($organization_id, $start_year)
+    public $range;
+
+    public function __construct($organization_id, $start_year, $range)
     {
         $this->organization_id = $organization_id;
         $this->start_year = $start_year;
+        $this->range = $range;
     }
 
 
@@ -35,7 +38,7 @@ class ByPeriod implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
     {
         $service = new PeriodService(
             startYear: $this->start_year,
-            range: 5,
+            range: $this->range,
             startMonth: 1,
             endMonth: 12,
         );
@@ -71,7 +74,7 @@ class ByPeriod implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
     public function columnFormats(): array
     {
         return [
-            'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            // 'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
         ];
     }
 }

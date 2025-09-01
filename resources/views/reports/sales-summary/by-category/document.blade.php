@@ -52,6 +52,7 @@
 @livewire('reports.sales-summary-report.report-card', [
   'report_id' => request()->report_id,
   'start_year' => request()->start_year ?? null,
+  'range' => request()->range ?? 5,
   'pdfView' => true,
   'has_breakdowns' => request()->has_breakdowns_pdf ?? false, 
 ])
