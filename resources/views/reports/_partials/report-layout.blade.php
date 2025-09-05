@@ -91,6 +91,10 @@
         text-align: center;
         padding: 0.5em 0;
       }
+
+      .text-start {
+        text-align: left;
+      }
       .text-center {
         text-align: center;
       }

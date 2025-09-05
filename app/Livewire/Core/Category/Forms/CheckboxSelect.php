@@ -13,12 +13,14 @@ class CheckboxSelect extends Component
     public array $selectedCategories = [];
     public $search = '';
 
+    public $isDisablingChild;
     public $allCategories;
 
-    public function mount()
+    public function mount($isDisablingChild = false)
     {
         $this->loadCategories();
         $this->selectedCategories = request()->get('categories') ?? [];
+        $this->isDisablingChild = $isDisablingChild;
     }
 
     public function updatedSearch()
@@ -59,6 +61,7 @@ class CheckboxSelect extends Component
     {
         if (empty($this->selectedCategories)) return [];
 
+        // Find the root of the first selected category
         $selectedRoot = Category::whereIn('code', $this->selectedCategories)
             ->get()
             ->map(fn($c) => $c->ancestors()->count() === 0 ? $c->id : $c->ancestors()->first()->id)
@@ -67,13 +70,29 @@ class CheckboxSelect extends Component
 
         if (!$selectedRoot) return [];
 
-        return $this->allCategories
+        // Collect descendants of all selected categories
+        $descendantCodes = collect([]);
+        if ($this->isDisablingChild) {
+            $descendantCodes = Category::whereIn('code', $this->selectedCategories)
+                ->with('descendants')
+                ->get()
+                ->flatMap(fn($c) => $c->descendants->pluck('code'))
+                ->toArray();
+        }
+        
+
+        // Build disabled codes: categories not under the same root + descendants
+        $disabled = $this->allCategories
             ->filter(function ($cat) use ($selectedRoot) {
                 $rootId = $cat->ancestors->isEmpty() ? $cat->id : $cat->ancestors->first()->id;
                 return $rootId !== $selectedRoot;
             })
             ->pluck('code')
+            ->merge($descendantCodes)
+            ->unique()
             ->toArray();
+
+        return $disabled;
     }
 
 

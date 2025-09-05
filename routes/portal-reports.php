@@ -25,15 +25,24 @@ Route::group([
     // Route::view('/cashflow-summary', 'reports.cashflow-summary.index')->name('cashflow-summary');
     Route::controller(CashflowSummaryController::class)
         ->prefix('cashflow')
+        ->name('cashflow.')
         ->middleware(['guide:reports/cashflow'])
         ->group(function () {
-            Route::get('/summary', 'index')->name('cashflow-summary');
-            Route::get('/projects', 'projects')->name('cashflow-projects');
-            Route::get('/detailed', 'detailed')->name('cashflow-detailed');
+            Route::get('/summary', 'index')->name('summary');
+            Route::get('/projects', 'projects')->name('projects');
+            Route::get('/detailed', 'detailed')->name('detailed');
+
+            //By Category
+            Route::get('/by-category', 'byCategory')->name('by-category');
+            // Report CRUD
+            Route::post('/store', 'store')->name('store');
+            Route::get('/edit/{id}', 'edit')->name('edit');
+            Route::patch('/update/{id}', 'update')->name('update');
+            Route::delete('/delete/{id}', 'destroy')->name('destroy');
 
             //Export
-            Route::post('export/cashflow-summary','export')->name('cashflow.export');
-            Route::get('/generate-pdf', 'generatePdf')->name('cashflow.generatePdf');
+            Route::post('export/cashflow-summary','export')->name('export');
+            Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
 
     Route::controller(RollingCashController::class)

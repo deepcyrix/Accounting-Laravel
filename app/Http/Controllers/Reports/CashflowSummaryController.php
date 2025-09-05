@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Reports;
 
 use App\Exports\Reports\CashFlowSummary\PerProject\PerProject;
 use App\Exports\Reports\CashFlowSummary\AllProject;
+use App\Exports\Reports\CashFlowSummary\ByCategory\CategorySheets;
 use App\Exports\Reports\CashFlowSummary\ConsolidatedReport;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Reports\CashflowSummaryFormRequest;
 use App\Jobs\ProcessExport;
 use App\Models\Banking\BankTransaction;
 use App\Models\Banking\BankAccount;
@@ -19,12 +21,14 @@ use App\Models\Outflows\CheckVoucher;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\TelexVoucher;
 use App\Models\Outflows\Voucher;
+use App\Models\Reports\CustomReport;
 use App\Models\Project;
 use App\Policies\CashFlowSummaryPolicy;
-use  App\Services\Reports\CashflowSummary\AllProjectsService;
+use App\Services\Reports\CashflowSummary\AllProjectsService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CashflowSummaryController extends Controller
 {
@@ -720,6 +724,168 @@ class CashflowSummaryController extends Controller
         return view('reports.cashflow-summary.index', $data);
     }
 
+    /**
+     *  CATEGORY METHODS START
+     */
+
+    public function prepareByCategoryData(Request $request, $isPaginated = false)
+    {
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Summary Report for '.$organization->name],
+        ];
+
+        $type = 'by-category';
+        $request->merge(['type' => $type]);
+
+        $reportDate = request()->report_date ?
+            date('Y-m-d', strtotime(request()->report_date)) : date('Y-m-d');
+
+        $categories = Category::organizationWide()
+            ->get();
+
+        $custom_reports = CustomReport::organizationWide()
+            ->where('slug', 'cashflow-summary')
+            ->orderBy('created_at')
+            ->get();
+
+        return compact(
+            'organization',
+            'breadcrumbs',
+            'type',
+            'reportDate',
+            'categories',
+            'custom_reports'
+        );
+    }
+
+    public function byCategory(Request $request)
+    {
+        $this->authorize('view-any', CashFlowSummaryPolicy::class);
+
+        $data = $this->prepareByCategoryData($request);
+
+        return view('reports.cashflow-summary.index', $data);
+    }
+
+    public function store(CashflowSummaryFormRequest $request)
+    {
+        DB::beginTransaction();
+        $organization = auser()->organization;
+        $reports = CustomReport::organizationWide()
+            ->where('slug', 'cashflow-summary')
+            ->get();
+
+        // Temporary max scenario can create
+        if ($reports->count() == 5) {
+            return redirect()
+                ->route('portal.cashflow.by-category')
+                ->withWarning('Maximum Reports has been reached.');
+        }
+
+        try{
+            $custom_report = new CustomReport;
+            $custom_report->organization_id = $organization->id;
+            $custom_report->name = "Cashflow Summary";
+            $custom_report->slug = 'cashflow-summary';
+            $custom_report->label_name = $request->name;
+            $custom_report->description = $request->description;
+            $custom_report->creator_id = auser()->id;
+            $custom_report->save();
+
+            $custom_report->configurations()->updateOrCreate(
+            ['key' => 'categories'],
+            [
+                'organization_id' => $organization->id,
+                'value' => json_encode($request->categories), 
+                'value_type' => 'json'
+            ]
+            );
+
+            DB::commit();
+            return redirect()
+                ->route('portal.cashflow.by-category')
+                ->withSuccess('Successfully created a report.');
+        } catch(\Exception $e) {
+            DB::rollBack();
+            return redirect()
+                ->route('portal.cashflow.by-category')
+                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
+        }
+
+    }
+
+    public function edit($id)
+    {
+        $cipher = decrypt($id);
+        $report = CustomReport::organizationWide()
+            ->where('id', $cipher)
+            ->with('configurations')
+            ->firstOrFail();
+        
+        return response()->json([
+            'report' => $report
+        ]);
+    }
+
+    public function update(CashflowSummaryFormRequest $request, $id)
+    {
+        DB::beginTransaction();
+        $organization = auser()->organization;
+
+        try{
+            $cipher = decrypt($id);
+            $custom_report = CustomReport::findOrFail($cipher);
+            $custom_report->organization_id = $organization->id;
+            $custom_report->name = "Cashflow Summary";
+            $custom_report->slug = 'cashflow-summary';
+            $custom_report->label_name = $request->name;
+            $custom_report->description = $request->description;
+            $custom_report->creator_id = auser()->id;
+            $custom_report->save();
+
+            $custom_report->configurations()->updateOrCreate(
+            ['key' => 'categories'],
+            [
+                'organization_id' => $organization->id,
+                'value' => json_encode($request->categories), 
+                'value_type' => 'json'
+            ]
+            );
+
+            DB::commit();
+            return redirect()
+                ->route('portal.cashflow.by-category')
+                ->withSuccess('Successfully created a report.');
+        } catch(\Exception $e) {
+            DB::rollBack();
+            return redirect()
+                ->route('portal.cashflow.by-category')
+                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
+        }
+    }
+
+    
+    public function destroy($id)
+    {
+        $cipher = decrypt($id);
+        $report = CustomReport::organizationWide()
+            ->where('id', $cipher)->firstOrFail();
+        // $this->authorize('delete', $allocation, $this->moduleClass);
+        $report->delete();
+        // tracelog($allocation, 'deleted');
+
+        return redirect()
+            ->route('portal.cashflow.by-category')
+            ->withSuccess("Scenario entry deleted!");
+    }
+
+    /**
+     *  CATEGORY METHODS END
+     */
+
 
     public function prepareDetailedData(Request $request)
     {
@@ -1020,11 +1186,12 @@ class CashflowSummaryController extends Controller
         $organization = auser()->organization;
         $user = auser();
 
-        $type = session()->get('type') ?? 'conso';
+        $type = request()->get('type', 'conso');
         $period = session()->get('period');
 
         $startDate = session()->get('startDate');
         $endDate = session()->get('endDate');
+        $reportDate = request()->get('reportDate', Carbon::now());
         $perspective = session()->get('perspective') ?? 'inflows_and_outflow_perspective';
 
         //Session Parameter Detailed
@@ -1035,19 +1202,34 @@ class CashflowSummaryController extends Controller
         switch($type) {
             case 'conso':
                 $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period, $perspective, $categories);
-                $returnRoute = 'portal.cashflow-summary';
+                $returnRoute = 'portal.cashflow.summary';
                 break;
             case 'projects':
                 $exportClass = new AllProject($organization->id,$startDate,$endDate, $categories);
-                $returnRoute = 'portal.cashflow-projects';
+                $returnRoute = 'portal.cashflow.projects';
                 break;
             case 'detailed':
                 $exportClass = new PerProject($organization->id,$startDate,$endDate, $period, $project, $categories);
-                $returnRoute = 'portal.cashflow-detailed';
+                $returnRoute = 'portal.cashflow.detailed';
+                break;
+            case 'by-category':
+                $has_breakdowns = request()->get('has_breakdowns_excel') ?? false;
+                request()->request->remove('has_breakdowns_excel'); // Resets has_breakdown request
+
+                $custom_report = CustomReport::findOrFail(decrypt(request()->get('custom_report')));
+
+                $exportClass = new CategorySheets(
+                        $organization->id,
+                        $custom_report,
+                        $reportDate,
+                        $has_breakdowns,
+                    );
+                $returnRoute = "portal.cashflow.by-category";
+
                 break;
             default:
                 $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period, $perspective, $categories);
-                $returnRoute = 'portal.cashflow-summary';
+                $returnRoute = 'portal.cashflow.summary';
                 break;
         }
 
@@ -1070,27 +1252,40 @@ class CashflowSummaryController extends Controller
         switch ($type) {
             case 'conso':
                 $data = $this->prepareConsolidatedData(request());
-                $documentView = "reports.cashflow-summary.document-conso";
+                $documentView = "reports.cashflow-summary.conso.document";
                 $filename = "{$data['organization']->name} Consolidated Cashflow Summary";
                 $reportTitle = "Cashflow Summary Report (Consolidated)";
                 break;
             case 'projects':
                 $data = $this->prepareProjectsData(request());
-                $documentView = "reports.cashflow-summary.document-all-projects";
+                $documentView = "reports.cashflow-summary.all-projects.document";
                 $filename = "{$data['organization']->name} All Projects Cashflow Summary";
 
                 $reportTitle = "Cashflow Summary Report (All Projects)";
                 break;
             case 'detailed':
                 $data = $this->prepareDetailedData(request());
-                $documentView = "reports.cashflow-summary.document-per-project";
+                $documentView = "reports.cashflow-summary.per-project.document";
                 $filename = "{$data['project']->name} Project Cashflow Summary";
 
                 $reportTitle = "Cashflow Summary Report ({$data['project']->name})";
                 break;
+            case 'by-category':
+                $custom_report = CustomReport::findOrFail(decrypt(request()->get('custom_report')));
+
+                $data = $this->prepareByCategoryData(request());
+                $documentView = "reports.cashflow-summary.by-category.document";
+                $filename = "{$data['organization']->name} Project Cashflow Summary ({$custom_report->label_name})";
+
+                $reportTitle = "Cashflow Summary Report ({$custom_report->label_name})";
+
+                request()->merge([
+                    'report_id' => $custom_report->id
+                ]);
+                break;
             default:
                 $data = $this->prepareConsolidatedData(request());
-                $documentView = "reports.cashflow-summary.document-conso";
+                $documentView = "reports.cashflow-summary.conso.document";
                 $filename = "{$data['organization']->name} Consolidated Cashflow Summary";
                 $reportTitle = "Cashflow Summary Report (Consolidated)";
                 break;

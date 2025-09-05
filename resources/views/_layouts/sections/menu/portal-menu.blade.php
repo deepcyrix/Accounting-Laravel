@@ -298,7 +298,7 @@
                       Cash Flow
                     </div>
                     @can('list cash-flow-summaries')
-                      <a class="dropdown-item {{ activeMenu('portal.cashflow-summary') }}" href="{{ route('portal.cashflow-summary') }}">
+                      <a class="dropdown-item {{ activeMenu('portal.cashflow.summary') }}" href="{{ route('portal.cashflow.summary') }}">
                         <span class="nav-link-title">Cash Flow Summary</span>
                       </a>  
                     @endcan
