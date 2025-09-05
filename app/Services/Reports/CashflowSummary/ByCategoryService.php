@@ -15,7 +15,6 @@ class ByCategoryService
 
         // Preload
         $preloadPaymentRequests = PaymentRequest::where('organization_id', $organization_id)
-            ->whereHas('project')
             ->with(['categories', 'bankTransactions'])
             ->whereHas('bankTransactions', fn($q) => $q->where('recon_status', 'reconciled'))
             ->whereHas('latestStatus', fn($q) => $q->where('name', 'Closed'))
@@ -23,13 +22,11 @@ class ByCategoryService
             ->get();
 
         $invoicesQuery = Invoice::where('organization_id', $organization_id)
-            ->whereHas('project')
             ->with(['categories', 'bankTransactions'])
             ->whereHas('bankTransactions', fn($q) => $q->where('recon_status', 'reconciled'))
             ->get();
 
         $otherInflowsQuery = OtherInflow::where('organization_id', $organization_id)
-            ->whereHas('project')
             ->with(['categories', 'bankTransactions'])
             ->whereNotNull('received_date')
             ->whereHas('bankTransactions', fn($q) => $q->where('recon_status', 'reconciled'))
