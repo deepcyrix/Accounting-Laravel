@@ -308,7 +308,7 @@
                       </a>
                     @endcan
                     @can('list rolling-cash-forecasts')
-                      <a class="dropdown-item {{ activeMenu('portal.reports.rolling-forecast') }}" href="{{ route('portal.reports.rolling-forecast') }}">
+                      <a class="dropdown-item {{ activeMenu('portal.rolling-cashflow.forecast') }}" href="{{ route('portal.rolling-cashflow.forecast') }}">
                         <span class="nav-link-title">Rolling Cashflow Forecast</span>
                       </a>
                     @endcan

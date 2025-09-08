@@ -48,15 +48,24 @@ Route::group([
     Route::controller(RollingCashController::class)
         // ->middleware('comingsoon')
         ->prefix('rolling-cashflow')
-        ->name('reports.')
+        ->name('rolling-cashflow.')
         ->middleware('guide:reports/rolling-cashflow-forecast')
         ->group(function () {
             //Tabs
-            Route::get('/forecast', 'index')->name('rolling-forecast');
-            Route::get('/projects', 'projects')->name('rolling-projects');
-            Route::get('/detailed', 'detailed')->name('rolling-detailed');
+            Route::get('/forecast', 'index')->name('forecast');
+            Route::get('/projects', 'projects')->name('projects');
+            Route::get('/detailed', 'detailed')->name('detailed');
+
+            //By Category
+            Route::get('/by-category', 'byCategory')->name('by-category');
+            // Report CRUD
+            Route::post('/store', 'store')->name('store');
+            Route::get('/edit/{id}', 'edit')->name('edit');
+            Route::patch('/update/{id}', 'update')->name('update');
+            Route::delete('/delete/{id}', 'destroy')->name('destroy');
+
             //Export
-            Route::post('export/rolling-forecast','exportForecastExport')->name('rolling-forecast-export');
+            Route::post('/export','exportForecastExport')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
 

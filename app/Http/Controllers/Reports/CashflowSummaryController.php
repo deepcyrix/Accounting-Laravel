@@ -46,7 +46,6 @@ class CashflowSummaryController extends Controller
         session()->forget('startDate');
         session()->forget('endDate');
         session()->forget('period');
-        session()->forget('type');
         session()->forget('perspective');
         session()->put('perspective', request()->perspective);
 
@@ -69,7 +68,7 @@ class CashflowSummaryController extends Controller
         }
 
         $type = 'conso';
-        session()->put('type', $type);
+        $request->merge(['type' => $type]);
         $period = $request->period ? strtolower($request->period) : 'daily';
         session()->put('period', $period);
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
@@ -525,10 +524,9 @@ class CashflowSummaryController extends Controller
 
         session()->forget('startDate');
         session()->forget('endDate');
-        session()->forget('type');
 
         $type = 'projects';
-        session()->put('type', $type);
+        $request->merge(['type' => $type]);
         $request->merge([
             'date_view' => $request?->date_view ?? 'as_of_date'
         ]);
@@ -899,12 +897,11 @@ class CashflowSummaryController extends Controller
         session()->forget('startDate');
         session()->forget('endDate');
         session()->forget('period');
-        session()->forget('type');
         session()->forget('project');
 
         $projects = Project::organizationWide()->get();
         $type = 'detailed';
-        session()->put('type', $type);
+        $request->merge(['type' => $type]);
 
         $project_code = $request->project !== null ? decrypt($request->project) : '';
         $requestProject = Project::

@@ -3,6 +3,12 @@
     <div class="d-flex mb-3">
       <h3 class="fw-normal">By Category Report</h3>
     </div>
+    <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+      @include('_partials.error-alert')
+      @include('_partials.warning-alert')
+      @include('_partials.danger-alert')
+      @include('_partials.info-alert')
+    </div>
     <div class="card mb-4">
       <div class="table-responsive">
         @include('reports.cashflow-summary.by-category.table')

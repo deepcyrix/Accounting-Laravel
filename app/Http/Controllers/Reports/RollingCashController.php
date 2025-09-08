@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Reports;
 
 use App\Exports\Reports\RollingCash\AllProjects\ProjectsReport;
+use App\Exports\Reports\RollingCash\ByCategory\CategorySheets;
 use App\Exports\Reports\RollingCash\Consolidated\ConsolidatedReport;
 use App\Exports\Reports\RollingCash\PerProject\PerProjectReport;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Reports\RollingCashflowForecastRequest;
 use App\Jobs\ProcessExport;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
@@ -14,6 +16,7 @@ use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\PaymentRequest;
+use App\Models\Reports\CustomReport;
 use App\Models\Project;
 use App\Policies\RollingCashPolicy;
 use App\Services\Reports\RollingForecast\AllProjectsService;
@@ -23,6 +26,7 @@ use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Facades\DB;
 
 class RollingCashController extends Controller
 {
@@ -318,10 +322,9 @@ class RollingCashController extends Controller
         session()->forget('startDate');
         session()->forget('endDate');
         session()->forget('dateRanges');
-        session()->forget('type');
 
         $type = 'projects';
-        session()->put('type', $type);
+        $request->merge(['type' => $type]);
         $dateView = $request->date_view ?? '1';
         if ($request->date_view == '2' && $request->period_range) {
             $periodRange = $request->period_range;
@@ -589,6 +592,171 @@ class RollingCashController extends Controller
         return view('reports.rolling-cash.index', $data);
     }
 
+    /**
+     *  CATEGORY METHODS START
+     */
+
+
+    public function prepareByCategoryData(Request $request, $isPaginated = false)
+    {
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Summary Report for '.$organization->name],
+        ];
+
+        $type = 'by-category';
+        $request->merge(['type' => $type]);
+
+        $reportDate = request()->report_date ?
+            date('Y-m-d', strtotime(request()->report_date)) : date('Y-m-d');
+
+        $categories = Category::organizationWide()
+            ->get();
+
+        $custom_reports = CustomReport::organizationWide()
+            ->where('slug', 'rolling-cashflow-forecast')
+            ->orderBy('created_at')
+            ->get();
+
+        return compact(
+            'organization',
+            'breadcrumbs',
+            'type',
+            'reportDate',
+            'categories',
+            'custom_reports'
+        );
+    }
+    
+    public function byCategory(Request $request)
+    {
+        $this->authorize('view-any', RollingCashPolicy::class);
+
+        $data = $this->prepareByCategoryData($request);
+
+        return view('reports.rolling-cash.index', $data);
+    }
+
+    public function store(RollingCashflowForecastRequest $request)
+    {
+        DB::beginTransaction();
+        $organization = auser()->organization;
+        $reports = CustomReport::organizationWide()
+            ->where('slug', 'rolling-cashflow-forecast')
+            ->get();
+
+        // Temporary max scenario can create
+        if ($reports->count() == 5) {
+            return redirect()
+                ->route('portal.rolling-cashflow.by-category')
+                ->withWarning('Maximum Reports has been reached.');
+        }
+
+        try{
+            $custom_report = new CustomReport;
+            $custom_report->organization_id = $organization->id;
+            $custom_report->name = "Rolling Cashflow Forecast";
+            $custom_report->slug = 'rolling-cashflow-forecast';
+            $custom_report->label_name = $request->name;
+            $custom_report->description = $request->description;
+            $custom_report->creator_id = auser()->id;
+            $custom_report->save();
+
+            $custom_report->configurations()->updateOrCreate(
+            ['key' => 'categories'],
+            [
+                'organization_id' => $organization->id,
+                'value' => json_encode($request->categories), 
+                'value_type' => 'json'
+            ]
+            );
+
+            DB::commit();
+            return redirect()
+                ->route('portal.rolling-cashflow.by-category')
+                ->withSuccess('Successfully created a report.');
+        } catch(\Exception $e) {
+            DB::rollBack();
+            return redirect()
+                ->route('portal.rolling-cashflow.by-category')
+                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
+        }
+
+    }
+
+    public function edit($id)
+    {
+        $cipher = decrypt($id);
+        $report = CustomReport::organizationWide()
+            ->where('id', $cipher)
+            ->with('configurations')
+            ->firstOrFail();
+        
+        return response()->json([
+            'report' => $report
+        ]);
+    }
+
+    public function update(RollingCashflowForecastRequest $request, $id)
+    {
+        DB::beginTransaction();
+        $organization = auser()->organization;
+
+        try{
+            $cipher = decrypt($id);
+            $custom_report = CustomReport::findOrFail($cipher);
+            $custom_report->organization_id = $organization->id;
+            $custom_report->name = "Rolling Cashflow Forecast";
+            $custom_report->slug = 'rolling-cashflow-forecast';
+            $custom_report->label_name = $request->name;
+            $custom_report->description = $request->description;
+            $custom_report->creator_id = auser()->id;
+            $custom_report->save();
+
+            $custom_report->configurations()->updateOrCreate(
+            ['key' => 'categories'],
+            [
+                'organization_id' => $organization->id,
+                'value' => json_encode($request->categories), 
+                'value_type' => 'json'
+            ]
+            );
+
+            DB::commit();
+            return redirect()
+                ->route('portal.rolling-cashflow.by-category')
+                ->withSuccess('Successfully created a report.');
+        } catch(\Exception $e) {
+            DB::rollBack();
+            return redirect()
+                ->route('portal.rolling-cashflow.by-category')
+                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
+        }
+    }
+
+    
+    public function destroy($id)
+    {
+        $cipher = decrypt($id);
+        $report = CustomReport::organizationWide()
+            ->where('id', $cipher)->firstOrFail();
+        // $this->authorize('delete', $allocation, $this->moduleClass);
+        $report->delete();
+        // tracelog($allocation, 'deleted');
+
+        return redirect()
+            ->route('portal.rolling-cashflow.by-category')
+            ->withSuccess("Scenario entry deleted!");
+    }
+
+
+    /**
+     *  CATEGORY METHODS END
+     */
+
+
     public function prepareDetailedData(Request $request, $isPaginated = true)
     {
 
@@ -602,7 +770,6 @@ class RollingCashController extends Controller
         session()->forget('projectCode');
         session()->forget('period');
         session()->forget('reportDate');
-        session()->forget('type');
 
         $projects = Project::organizationWide()->get();
         $project_code = $request->project !== null ? decrypt($request->project) : '';
@@ -620,7 +787,7 @@ class RollingCashController extends Controller
         session()->put('projectCode', $project->code);
 
         $type = 'detailed';
-        session()->put('type', $type);
+        $request->merge(['type' => $type]);
         $period = $request->period ? strtolower($request->period) : 'daily';
         session()->put('period', $period);
         $reportDate = request()->report_date ? date('Y-m-d', strtotime(request()->report_date)) : date('Y-m-d');
@@ -819,7 +986,7 @@ class RollingCashController extends Controller
         //Session Parameters
         $reportDate = session()->get('reportDate');
         $period = session()->get('period');
-        $type = session()->get('type');
+        $type = $request->get('type', 'conso');
         $categories = request()->get('categories');
 
         //Session Parameter for All Projects
@@ -833,19 +1000,33 @@ class RollingCashController extends Controller
         switch($type) {
             case 'conso':
                 $exportClass = new ConsolidatedReport($organization->id, $reportDate, $period, $categories);
-                $returnRoute = 'portal.reports.rolling-forecast';
+                $returnRoute = 'portal.rolling-cashflow.forecast';
                 break;
             case 'projects':
                 $exportClass = new ProjectsReport($organization->id, $startDate, $endDate, $dateRanges, $categories);
-                $returnRoute = 'portal.reports.rolling-projects';
+                $returnRoute = 'portal.rolling-cashflow.projects';
                 break;
             case 'detailed':
                 $exportClass = new PerProjectReport($organization->id,$reportDate,$period,$projectCode, $categories);
-                $returnRoute = 'portal.reports.rolling-detailed';
+                $returnRoute = 'portal.rolling-cashflow.detailed';
+                break;
+            case 'by-category':
+                $has_breakdowns = request()->get('has_breakdowns_excel') ?? false;
+                request()->request->remove('has_breakdowns_excel'); // Resets has_breakdown request
+                $custom_report = CustomReport::findOrFail(decrypt(request()->get('custom_report')));
+
+                $exportClass = new CategorySheets(
+                        $organization->id,
+                        $custom_report,
+                        $reportDate,
+                        $has_breakdowns,
+                    );
+
+                $returnRoute = "portal.rolling-cashflow.by-category";
                 break;
             default:
                 $exportClass = new ConsolidatedReport($organization->id, $reportDate, $period, $categories);
-                $returnRoute = 'portal.reports.rolling-forecast';
+                $returnRoute = 'portal.rolling-cashflow.forecast';
         }
 
         ProcessExport::dispatch(
@@ -867,7 +1048,7 @@ class RollingCashController extends Controller
         switch ($type) {
             case 'conso':
                 $data = $this->prepareConsolidatedData(request(), false);
-                $documentView = "reports.rolling-cash.document-conso";
+                $documentView = "reports.rolling-cash.conso.document";
                 $filename = "{$data['organization']->name} Consolidated Rolling Cashflow Forecast";
                 $reportTitle = "Rolling Cashflow Forecast (Consolidated)";
                 $orientation = 'portrait';
@@ -882,7 +1063,7 @@ class RollingCashController extends Controller
                 break;
             case 'projects':
                 $data = $this->prepareProjectsData(request(), false);
-                $documentView = "reports.rolling-cash.document-all-projects";
+                $documentView = "reports.rolling-cash.all-projects.document";
                 $filename = "{$data['organization']->name} All Projects Rolling Cashflow Forecast";
                 $orientation = 'landscape';
 
@@ -896,7 +1077,7 @@ class RollingCashController extends Controller
                 break;
             case 'detailed':
                 $data = $this->prepareDetailedData(request(), false);
-                $documentView = "reports.rolling-cash.document-per-project";
+                $documentView = "reports.rolling-cash.per-project.document";
                 $filename = "{$data['project']->name} Project Rolling Cashflow Forecast";
                 $orientation = 'portrait';
 
@@ -909,6 +1090,21 @@ class RollingCashController extends Controller
                         "period" => "({$period})",
                     ]
                 ]);
+                break;
+
+            case 'by-category':
+                $custom_report = CustomReport::findOrFail(decrypt(request()->get('custom_report')));
+
+                $data = $this->prepareByCategoryData(request(), false);
+                $documentView = "reports.rolling-cash.by-category.document";
+                $reportTitle = "Rolling Cashflow Forecast ({$custom_report->label_name})";
+                $filename = "{$data['organization']->name} Rolling Cashflow Forecast ({$custom_report->label_name})";
+
+                $orientation = 'landscape';
+                request()->merge([
+                    'report_id' => $custom_report->id
+                ]);
+
                 break;
             default:
                 $data = $this->prepareConsolidatedData(request());
