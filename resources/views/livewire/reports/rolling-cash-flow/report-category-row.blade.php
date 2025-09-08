@@ -135,19 +135,19 @@
             </td>
             <!-- Cash Flow Forecat -->
             <td>
-              <div class="ar-total-amt text-{{ repColor($forecast_cash_outflows[$category->id]) }}">
-                @if($forecast_cash_outflows[$category->id] > 0)
-                  {{ moneyFormat($forecast_cash_outflows[$category->id]) }}
+              <div class="ar-total-amt text-{{ repColor($forecast_cash_flow[$category->id]) }}">
+                @if($forecast_cash_flow[$category->id] > 0)
+                  {{ moneyFormat($forecast_cash_flow[$category->id]) }}
                 @else
-                  @if($forecast_cash_outflows[$category->id] == 0)
+                  @if($forecast_cash_flow[$category->id] == 0)
                     0
                   @else
-                    ({{ moneyFormat(abs($forecast_cash_outflows[$category->id])) }})
+                    ({{ moneyFormat(abs($forecast_cash_flow[$category->id])) }})
                   @endif
                 @endif
               </div>
               <div class="text-primary fs-6 fw-bold">
-                {{ $grand_cash_flow_forecast > 0 ? decimalToPercent($forecast_cash_outflows[$category->id] / $grand_cash_flow_forecast) : decimalToPercent(0) }}
+                {{ $grand_cash_flow_forecast > 0 ? decimalToPercent($forecast_cash_flow[$category->id] / $grand_cash_flow_forecast) : decimalToPercent(0) }}
               </div>
             </td>
           </tr>

@@ -129,7 +129,6 @@ class ByCategoryService
 
             // Totals
             //Forecast
-            $forecasting[$category->id] = $forecastPaid->sum('collected_amount');
             $forecast_invoice_collections[$category->id] = $forecastTotalInvoices->sum('total') - ($forecastPaid->sum('collected_amount') + $forecastEwtInvoices->sum('ewt'));
             
             $forecast_other_inflows[$category->id] = $forecastOtherInflows->sum('total_expected_amt');
@@ -155,6 +154,7 @@ class ByCategoryService
             'forecast_payment_request' => $forecast_payment_request,
             'forecast_budget_allocation' => $forecast_budget_allocation,
             'forecast_cash_outflows' => $forecast_cash_outflows,
+            'forecast_cash_flow' => $forecast_cash_flow,
 
 
             'actual_invoice_collections' => $actual_invoice_collections,
