@@ -43,7 +43,7 @@
               <div 
                 class="text-center text-muted fs-4 border-top bg-white"
                 style="position: sticky; bottom: 0; padding: 0.5rem;">
-                  <a href="{{ route('core.categories.index') }}" class="text-muted small d-block text-center">
+                  <a href="{{ route('portal.categories.index') }}" class="text-muted small d-block text-center">
                     Edit categories
                   </a>
               </div>

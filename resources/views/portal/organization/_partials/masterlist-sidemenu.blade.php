@@ -47,6 +47,13 @@
       ])
     {{-- @endcan --}}
 
+    @include('_partials.sidemenu-item', [
+      'route' => 'portal.categories.index',
+      'label' => 'Categories',
+      'description' => 'List of all the organization category setting',
+      'icon' => 'tag'
+    ])
+
     {{-- @can('list approvers') --}}
       @include('_partials.sidemenu-item', [
         'route' => 'portal.approvers.index',

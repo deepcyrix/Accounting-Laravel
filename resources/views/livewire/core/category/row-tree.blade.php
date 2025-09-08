@@ -41,7 +41,7 @@
               href="#" 
               class="dropdown-item update-record"
               data-id="{{ encrypt($category->id) }}"
-              data-url="{{ route('core.categories.update', encrypt($category->id)) }}"
+              data-url="{{ route('portal.categories.update', encrypt($category->id)) }}"
               data-bs-toggle="modal" 
               data-bs-target="#modal-category-form"
               >
@@ -49,7 +49,7 @@
             </a>
             <a href="#" 
               class="dropdown-item text-danger delete-btn"
-              data-url="{{ route('core.categories.destroy', encrypt($category->id)) }}"
+              data-url="{{ route('portal.categories.destroy', encrypt($category->id)) }}"
               data-bs-toggle="modal" 
               data-bs-target="#entity-delete"
               >

@@ -47,10 +47,6 @@
       <label class="form-label">Parent Category</label>
       <select class="form-control select2" name="parent_id" id="parent_id" wire:model="parent_id" @disabled(!$hasParent)>
         <option value="" disabled {{ $parent_id === '' ? 'selected' : '' }}>Select Parent Category</option>
-          {{-- @livewire('core.category.component.category-options', [
-            'category_id' => $category_id,
-            'depth' => 0
-          ]) --}}
           @include('livewire.core.category.components.category-option', [
             'categories' => $categories,
             'depth' => 0,

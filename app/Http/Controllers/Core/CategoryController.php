@@ -21,7 +21,7 @@ class CategoryController extends Controller
         $search = $request->get('search', '');
 
         return view(
-            'core.categories.index',
+            'portal.organization.master-lists.categories.index',
             compact('breadcrumbs','search')
         );
     }
@@ -41,7 +41,7 @@ class CategoryController extends Controller
         $entry->save();
 
         return redirect()
-            ->route('core.categories.index')
+            ->route('portal.categories.index')
             ->withSuccess("Successfully created category");
     }
 
@@ -62,7 +62,7 @@ class CategoryController extends Controller
         $entry->save();
 
         return redirect()
-            ->route('core.categories.index')
+            ->route('portal.categories.index')
             ->withSuccess("Successfully updated category");
     }
     public function destroy(Request $request, $id)
@@ -73,7 +73,7 @@ class CategoryController extends Controller
         $category->delete();
 
         return redirect()
-            ->route('core.categories.index')
+            ->route('portal.categories.index')
             ->withSuccess("Successfully updated category");
     }
 

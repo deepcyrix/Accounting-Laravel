@@ -31,9 +31,9 @@
   <div class="card">
 
     <div class="row g-0">
-      {{-- <div class="col-2 d-md-block border-end">
+      <div class="col-2 d-md-block border-end">
         @include('portal.organization._partials.masterlist-sidemenu')
-      </div> --}}
+      </div>
       <div class="col d-flex flex-column mb-4">
         <div class="card-body">
           {{-- @cannot('list customers')
@@ -154,7 +154,7 @@
     form.find('input[name=_method]').val('POST');
     $('.category-title').html('New Category');
 
-    Livewire.dispatch(`loadForm`,  ['create']);
+    // Livewire.dispatch(`loadForm`,  ['create']);
   });
   $(document).on('click', ".update-record", function () {
     var url =  $(this).data('url');

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Core\AddressController;
+use App\Http\Controllers\Core\CategoryController;
 use App\Http\Controllers\Core\CustomerController;
 use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Core\ProjectController;
@@ -255,4 +256,17 @@ Route::group([
             Route::post('book/active/{model}/{id}', 'setActive')->name('setActive');
         });
     Route::resource('/addresses', AddressController::class)->except(['create', 'show']);
+
+    Route::controller(CategoryController::class)
+        ->prefix('/categories')
+        ->name('categories.')
+        ->group(function () {
+            
+        });
+    Route::resource('/categories', CategoryController::class)->only([
+        'index', 
+        'store',
+        'update',
+        'destroy'
+    ]);
 });
