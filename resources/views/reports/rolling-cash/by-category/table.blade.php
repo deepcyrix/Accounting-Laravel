@@ -45,7 +45,7 @@
         <div class="tab-pane {{ $custom_reports->count() > 0 && $loop->first ? 'active show' : '' }}" id="report-{{ $report->code }}">
           @livewire('reports.rolling-cash-flow.report-card', [
             'report_id' => $report->id,
-            'reportDate' => request()->reportDate ?? null,
+            'reportDate' => request()->report_date ?? null,
           ])
         </div>
       @empty

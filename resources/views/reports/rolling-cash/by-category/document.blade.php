@@ -52,7 +52,7 @@
 
 @livewire('reports.rolling-cash-flow.report-card', [
   'report_id' => request()->report_id,
-  'reportDate' => request()->reportDate ?? null,
+  'reportDate' => request()->report_date ?? null,
   'pdfView' => true,
   'has_breakdowns' => request()->has_breakdowns_pdf ?? false, 
 ])
