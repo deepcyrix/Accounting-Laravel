@@ -147,7 +147,7 @@
                 @endif
               </div>
               <div class="text-primary fs-6 fw-bold">
-                {{ $grand_cash_flow_forecast > 0 ? decimalToPercent($forecast_cash_flow[$category->id] / $grand_cash_flow_forecast) : decimalToPercent(0) }}
+                {{ $grand_cash_flow_forecast > 0 ? decimalToPercent($forecast_cash_outflows[$category->id] / $grand_cash_flow_forecast) : decimalToPercent(0) }}
               </div>
             </td>
           </tr>

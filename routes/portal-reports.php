@@ -7,6 +7,7 @@ use App\Http\Controllers\Reports\CashflowSummaryController;
 use App\Http\Controllers\Reports\CashPositionController;
 use App\Http\Controllers\Reports\CollectionSummaryReport;
 use App\Http\Controllers\Reports\CwtSummaryReportController;
+use App\Http\Controllers\Reports\ExpenseSummaryReportController;
 use App\Http\Controllers\Reports\InHouseSalesTrendController;
 use App\Http\Controllers\Reports\OverpaymentController;
 use App\Http\Controllers\Reports\PaymentListingReportController;
@@ -249,6 +250,27 @@ Route::group([
             Route::get('/', 'index')->name('index');
             Route::post('/store', 'store')->name('store');
             
+            Route::get('/edit/{id}', 'edit')->name('edit');
+            Route::patch('/update/{id}', 'update')->name('update');
+            Route::delete('/delete/{id}', 'destroy')->name('destroy');
+
+            //Export
+            Route::post('/export', 'export')->name('export');
+            Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
+        });
+    
+    Route::controller(ExpenseSummaryReportController::class)
+        ->prefix('expense-summaries')
+        ->name('expense-summaries.')
+        ->group(function(){
+            Route::get('/', 'index')->name('index');
+
+            Route::get('/by-vendor', 'byVendor')->name('byVendor');
+
+            // Category Tab
+            Route::get('/by-category', 'byCategory')->name('byCategory');
+            // Report CRUD
+            Route::post('/store', 'store')->name('store');
             Route::get('/edit/{id}', 'edit')->name('edit');
             Route::patch('/update/{id}', 'update')->name('update');
             Route::delete('/delete/{id}', 'destroy')->name('destroy');

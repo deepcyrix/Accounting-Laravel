@@ -285,6 +285,9 @@
                         <span class="nav-link-title">Payment Listing Report</span>
                       </a>
                     @endcan
+                      <a class="dropdown-item {{ activeMenu('portal.expense-summaries.index') }}" href="{{ route('portal.expense-summaries.index') }}">
+                        <span class="nav-link-title">Expense Summary Report</span>
+                      </a>
                   </div>
                 @endcanany
                 @canany([
