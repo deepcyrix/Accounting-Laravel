@@ -73,7 +73,7 @@
   </tbody>
   <tfoot>
     <tr>
-      <th colspan="5" style="text-align: right">
+      <th colspan="6" style="text-align: right">
         Total Collected
       </th>
       @foreach($dateRanges as $index => $date)

@@ -104,7 +104,7 @@
     </tbody>
     <tfoot class="ar-totals-footer text-end">
       <tr>
-        <th colspan="4" class="subheader fs-5 text-end">
+        <th colspan="5" class="subheader fs-5 text-end">
           Total Collected
         </th>
         @foreach($dateRanges as $index => $date)
