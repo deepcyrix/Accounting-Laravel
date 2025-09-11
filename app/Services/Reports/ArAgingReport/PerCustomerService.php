@@ -163,7 +163,24 @@ class PerCustomerService
             });
 
         $sorted = $sorted->map(function ($customer) use ($reportDate) {
-            $invoices = $customer->invoices;
+            // $invoices = $customer->invoices;
+            $invoices = $customer->invoices->map(function ($invoice) use ($reportDate) {
+                $status = $invoice->statusFlags
+                    ->where('name', 'Tax certificate on-hand')
+                    ->sortByDesc('id')
+                    ->first();
+
+                // $query->where('name', 'Tax certificate on-hand')
+                //     ->where('date', '<=', $reportDate);
+
+                $invoice->tax_on_hand = 0;
+                if ($status && $status->date <= $reportDate) {
+                    $invoice->tax_on_hand = $invoice->ewt;
+                }
+
+                return $invoice;
+            });
+
 
             // Define aging buckets with their filter conditions
             $buckets = [
@@ -184,13 +201,15 @@ class PerCustomerService
 
                 $increase = $filtered->sum('total_increase');
                 $decrease = $filtered->sum('total_decrease');
-                $customer->{"adjusted_$bucket"} = $customer->$bucket + $increase - $decrease;
+                $taxOnHand = $filtered->sum('tax_on_hand');
+                $customer->{"adjusted_$bucket"} = ($customer->$bucket + $increase - $decrease) - $taxOnHand;
             }
 
             // Grand total (no filter needed)
             $invoice_increase = $invoices->sum('total_increase');
             $invoice_decrease = $invoices->sum('total_decrease');
-            $customer->adjusted_grandTotal = $customer->grandTotal + $invoice_increase - $invoice_decrease;
+            $invoice_taxOnHand = $invoices->sum('tax_on_hand');
+            $customer->adjusted_grandTotal = ($customer->grandTotal + $invoice_increase - $invoice_decrease) - $invoice_taxOnHand;
 
             return $customer;
         });

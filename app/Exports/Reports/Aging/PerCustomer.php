@@ -65,6 +65,12 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
                             $q->whereIn('categories.id', $allCategoryIds);
                         });
                     });
+                    $query->with([
+                        'statusFlags' => function ($query) use ($reportDate) {
+                            $query->where('date', '<=', $reportDate)
+                                ->orWhere('name', 'Tax certificate on-hand');
+                        }
+                    ]);
                     $query->withSum(['histories as paid_amount' => function ($query) use ($reportDate) {
                         $query->where('date', '<=', $reportDate);
                     }], 'collection_history_invoice.amount');
@@ -223,7 +229,13 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
             ->where('inv_date', '<=', $reportDate->copy())
             ->where('due_date', '>=', $reportDate->copy())
             ->map(function ($item) use($reportDate) {
-                return $item->adjusted_total - $item->paid_amount;
+                // return $item->adjusted_total - $item->paid_amount;
+                $allocatedAmount = $item->paid_amount;
+    
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
+                $taxOnHand = $item->tax_on_hand;
+        
+                return $remainingAmount - $taxOnHand;
             })
             ->sum();
         $less_thirty = $invoiceRep

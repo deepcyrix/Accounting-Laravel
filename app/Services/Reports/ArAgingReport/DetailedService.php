@@ -141,16 +141,32 @@ class DetailedService
             });
 
         $sorted = $sorted
-            ->map(function ($invoice) {
+            ->map(function ($invoice) use($reportDate) {
+                $status = $invoice->statusFlags
+                    ->where('name', 'Tax certificate on-hand')
+                    ->sortByDesc('id')   // make sure to get the latest one
+                    ->first();
+                
                 //Adjusted based on Debit Notes
                 $invoice->adjusted_total = $invoice->total + $invoice->total_increase - $invoice->total_decrease;
                 $invoice->amount = $invoice->adjusted_total - $invoice->paid_amount;
                 $invoice->cash_balance = $invoice->amount - $invoice->ewt;
 
+                if ($status) {
+                    if ($status->date <= $reportDate) {
+                        $invoice->ewt -= $invoice->tax_on_hand;
+                        $invoice->amount -= $invoice->tax_on_hand;
+                    }
+                }
+                
+
                 return $invoice;
             })
             ->filter(function($invoice) use($reportDate) {
                 $unpaidAmount = $invoice->adjusted_total - $invoice->paid_amount - $invoice->tax_on_hand;
+                if (abs($unpaidAmount) < 0.01) { // tolerance of 1 cent
+                    $unpaidAmount = 0.0;
+                }
                 return $unpaidAmount > 0;
             });
 

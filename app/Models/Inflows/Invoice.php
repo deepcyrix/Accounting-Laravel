@@ -180,6 +180,11 @@ class Invoice extends Model implements ReconTransactionDetails
         return $this->statusFlags()->latest('id')->first();
     }
 
+    public function latestStatus()
+    {
+        return $this->morphOne(StatusFlag::class, 'flaggable')->latestOfMany();
+    }
+
     public function customer()
     {
         return $this->belongsTo(Customer::class);

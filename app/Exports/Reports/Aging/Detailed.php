@@ -55,6 +55,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
 
         DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
         $query = Invoice::where('organization_id', $this->organization_id)
+            // ->search($search)
             ->with([
                 'customer',
                 'histories',
@@ -69,19 +70,21 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
                 $query->where('name', 'Tax certificate on-hand')
                     ->where('date', '<=', $reportDate);
             }], 'invoices.ewt')
-            ->withSum(['debitNotes as total_decrease' => function($query){
+            ->withSum(['debitNotes as total_decrease' => function($query) use($reportDate){
                 $query->where('amount_type', 'decrease');
+                $query->where('date', '<=', $reportDate);
                 $query->whereHas('latestStatus', function ($query_status) {
                     $query_status->where('name', 'Approve');
                 });
             }], 'debit_notes.total_amount')
-            ->withSum(['debitNotes as total_increase' => function($query){
+            ->withSum(['debitNotes as total_increase' => function($query) use($reportDate){
                 $query->where('amount_type', 'increase');
+                $query->where('date', '<=', $reportDate);
                 $query->whereHas('latestStatus', function ($query_status) {
                     $query_status->where('name', 'Approve');
                 });
             }], 'debit_notes.total_amount')
-            ->where('inv_date', '<=', $reportDate->copy()->toDateString())
+            ->where('inv_date', '<=', $reportDate->copy())
             ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                 $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                     $q->whereIn('categories.id', $allCategoryIds);
@@ -104,17 +107,18 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
                 })
                 // OR invoices with "Tax certificate on-hand" regardless of when that status was created
                 ->orWhereHas('statusFlags', function ($q) use($reportDate) {
+                    // $q->where('date', '<=', $reportDate);
                     $q->where('name', 'Tax certificate on-hand')
                         ->where('id', function ($q) use($reportDate) {
                             $q->selectRaw('MAX(id)')
                                 ->from('status_flags')
                                 ->whereColumn('flaggable_id', 'invoices.id')
-                                ->where('status_flags.date', '>=', $reportDate)
+                                // ->where('status_flags.date', '>=', $reportDate)
                                 ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
                         });
-                });
+                })
+                ;
             })
-            // ->withUnpaidAmount($reportDate)
             ->orderBy('due_date')
             ->groupBy('invoices.id', 'invoices.code');
 
@@ -154,7 +158,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
 
                 $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->statusFlags->where('date', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
-        
+
                 return $remainingAmount - $taxOnHand;
             })
             ->sum();
@@ -169,7 +173,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
 
                 $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->statusFlags->where('date', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
-        
+
                 return $remainingAmount - $taxOnHand;
             })
             ->sum();
@@ -184,7 +188,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
 
                 $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->statusFlags->where('date', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
-        
+
                 return $remainingAmount - $taxOnHand;
             })
             ->sum();
@@ -199,7 +203,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
 
                 $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->statusFlags->where('date', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
-        
+
                 return $remainingAmount - $taxOnHand;
             })
             ->sum();
@@ -213,7 +217,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
 
                 $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->statusFlags->where('date', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
-        
+
                 return $remainingAmount - $taxOnHand;
             })
             ->sum();

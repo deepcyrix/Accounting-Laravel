@@ -70,7 +70,8 @@ class AgingReportController extends Controller
                 'customer',
                 'histories',
                 'statusFlags' => function ($query) use ($reportDate) {
-                    $query->where('date', '<=', $reportDate);
+                    $query->where('date', '<=', $reportDate)
+                        ->orWhere('name', 'Tax certificate on-hand');
                 }
             ])
             ->withSum(['histories as paid_amount' => function ($query) use ($reportDate) {
@@ -117,15 +118,17 @@ class AgingReportController extends Controller
                 })
                 // OR invoices with "Tax certificate on-hand" regardless of when that status was created
                 ->orWhereHas('statusFlags', function ($q) use($reportDate) {
+                    // $q->where('date', '<=', $reportDate);
                     $q->where('name', 'Tax certificate on-hand')
                         ->where('id', function ($q) use($reportDate) {
                             $q->selectRaw('MAX(id)')
                                 ->from('status_flags')
                                 ->whereColumn('flaggable_id', 'invoices.id')
-                                ->where('status_flags.date', '>=', $reportDate)
+                                // ->where('status_flags.date', '>=', $reportDate)
                                 ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
                         });
-                });
+                })
+                ;
             })
             ->orderBy('due_date')
             ->groupBy('invoices.id', 'invoices.code');
@@ -284,6 +287,7 @@ class AgingReportController extends Controller
         $sort = $request->get('sort', 'default_column');
         $direction = $request->get('direction', 'asc');
 
+        DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
         $query = Customer::organizationWide()
             ->sortable()
             ->search($search)
@@ -298,6 +302,12 @@ class AgingReportController extends Controller
                             $q->whereIn('categories.id', $allCategoryIds);
                         });
                     });
+                    $query->with([
+                        'statusFlags' => function ($query) use ($reportDate) {
+                            $query->where('date', '<=', $reportDate)
+                                ->orWhere('name', 'Tax certificate on-hand');
+                        }
+                    ]);
                     $query->withSum(['histories as paid_amount' => function ($query) use ($reportDate) {
                         $query->where('date', '<=', $reportDate);
                     }], 'collection_history_invoice.amount');
@@ -401,7 +411,6 @@ class AgingReportController extends Controller
         $perCustomerService = new PerCustomerService();
         $customers = $perCustomerService->sortAndPaginate($query, $isPaginated, $reportDate);
         
-        DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
         $invoiceRep = Invoice::organizationWide()
             ->withSum(['histories as paid_amount' => function ($query) use ($reportDate) {
                 $query->where('date', '<=', $reportDate);
@@ -456,7 +465,13 @@ class AgingReportController extends Controller
             ->where('inv_date', '<=', $reportDate->copy())
             ->where('due_date', '>=', $reportDate->copy())
             ->map(function ($item) use($reportDate) {
-                return $item->adjusted_total - $item->paid_amount;
+                // return $item->adjusted_total - $item->paid_amount;
+                $allocatedAmount = $item->paid_amount;
+    
+                $remainingAmount = $item->adjusted_total - $allocatedAmount;
+                $taxOnHand = $item->tax_on_hand;
+        
+                return $remainingAmount - $taxOnHand;
             })
             ->sum();
         $less_thirty = $invoiceRep
