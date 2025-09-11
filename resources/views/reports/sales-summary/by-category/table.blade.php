@@ -25,9 +25,9 @@
       </a>
 
       @if ($custom_reports->count() > 0)
-        <a href="#report-list" 
-          class="nav-link" 
-          title="All Reports" 
+        <a href="#report-list"
+          class="nav-link"
+          title="All Reports"
           data-bs-toggle="tab">
           <i class="ti ti-layout-list icon"></i>
         </a>
@@ -35,7 +35,7 @@
 
     </li>
   </ul>
-  
+
   <!-- TAB CONTENT -->
   <div class="card-body">
     <div class="tab-content">
@@ -45,6 +45,8 @@
         <div class="tab-pane {{ $custom_reports->count() > 0 && $loop->first ? 'active show' : '' }}" id="report-{{ $report->code }}">
           @livewire('reports.sales-summary-report.report-card', [
             'report_id' => $report->id,
+            'start_month' => request()->start_month ?? 1,
+            'end_month' => request()->end_month ?? 12,
             'start_year' => request()->start_year ?? null,
             'range' => request()->range ?? 5,
           ])
@@ -79,7 +81,12 @@
               <!-- Category -->
               <div class="mb-3">
                 <label class="form-label required">Categories <span class="form-label-description">(Select at least one category)</span></label>
-                @livewire('core.category.forms.checkbox-select')
+                <p class="text-muted form-text">
+                  Selecting a <b>main category</b> will also include all of its <b>sub-categories</b> automatically.
+                </p>
+                @livewire('core.category.forms.checkbox-select',[
+                  'isDisablingChild' => true
+                ])
               </div>
 
 

@@ -40,7 +40,9 @@
             <!-- Category -->
             <div class="mb-3">
               <label class="form-label required">Categories <span class="form-label-description">(Select at least one category)</span></label>
-              @livewire('core.category.forms.checkbox-select')
+              @livewire('core.category.forms.checkbox-select',[
+                'isDisablingChild' => true
+              ])
             </div>
 
           </div>

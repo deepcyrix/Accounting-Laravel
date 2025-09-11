@@ -70,7 +70,7 @@
       @if ($pdfView == true)
         @if ($hasChildren && $has_breakdowns)
           <div class="card-header mt-3">
-            <h3>{{ $category->name }} Category Breakdown Sample</h3>
+            <h3>{{ $category->name }} Category Breakdown</h3>
           </div>
           <div class="table-responsive">
             @livewire('reports.expense-summary.report-category-row',[

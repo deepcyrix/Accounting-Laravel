@@ -5,6 +5,7 @@ namespace App\Exports\Reports\SalesSummary;
 use App\Models\Core\Category;
 use App\Models\Inflows\Invoice;
 use App\Services\Reports\SalesSummaryReport\PeriodService;
+use App\Services\Reports\SalesSummaryReport\PrepareDataService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
@@ -47,28 +48,13 @@ class ByPeriod implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
 
         [$startDate, $endDate] = $service->getDateRange();
 
-        $invoices = Invoice::where('organization_id', $this->organization_id)
-            ->whereBetween('inv_date', [$startDate, $endDate])
-            ->get(['subtotal_sales', 'inv_date']);
-
-        $groupedSales = $invoices->groupBy(function ($invoice) {
-            return Carbon::parse($invoice->inv_date)->format('Y-F'); // e.g., "2023-January"
-        })->map(function ($group) {
-            return $group->sum('subtotal_sales');
-        });
-
-        $yearlyTotals = $invoices->groupBy(function ($invoice) {
-            return Carbon::parse($invoice->inv_date)->format('Y');
-        })->map(function ($group) {
-            return $group->sum('subtotal_sales');
-        });
+        $perPeriodService = new PrepareDataService();
+        $totals = $perPeriodService->calculatePerPeriod($this->organization_id, $startDate, $endDate);
 
 
-        return view('exports.reports.sales-summary.by-period', [
+        return view('exports.reports.sales-summary.by-period', array_merge([
             'periods' => $periods,
-            'groupedSales' => $groupedSales,
-            'yearlyTotals' => $yearlyTotals,
-        ]);
+        ],$totals));
     }
 
     public function columnFormats(): array

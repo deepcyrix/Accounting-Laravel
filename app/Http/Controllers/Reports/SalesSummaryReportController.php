@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Reports;
 
-use App\Exports\Reports\SalesSummary\ByCategory;
+use App\Exports\Reports\SalesSummary\ByCategory\CategorySheets;
 use App\Exports\Reports\SalesSummary\ByCustomer;
 use App\Exports\Reports\SalesSummary\ByPeriod;
 use App\Exports\Reports\SalesSummary\ByVatSales;
@@ -16,6 +16,7 @@ use App\Models\Customer;
 use App\Models\Inflows\Invoice;
 use App\Models\Reports\CustomReport;
 use App\Services\Reports\SalesSummaryReport\PeriodService;
+use App\Services\Reports\SalesSummaryReport\PrepareDataService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -23,6 +24,11 @@ use Illuminate\Support\Facades\DB;
 
 class SalesSummaryReportController extends Controller
 {
+
+    /**
+     * This Report gets the Invoices Sales without the VAT amounts
+     */
+
     public function prepareByPeriod(Request $request, $isPaginated = false)
     {
         $organization = auser()->organization;
@@ -45,31 +51,16 @@ class SalesSummaryReportController extends Controller
 
         [$startDate, $endDate] = $service->getDateRange();
 
-        $invoices = Invoice::organizationWide()
-            ->whereBetween('inv_date', [$startDate, $endDate])
-            ->get(['subtotal_sales', 'inv_date']);
+        $perPeriodService = new PrepareDataService();
+        $totals = $perPeriodService->calculatePerPeriod($organization->id, $startDate, $endDate);
 
-        $groupedSales = $invoices->groupBy(function ($invoice) {
-            return Carbon::parse($invoice->inv_date)->format('Y-F'); // e.g., "2023-January"
-        })->map(function ($group) {
-            return $group->sum('subtotal_sales');
-        });
+        return array_merge([
+            'organization' => $organization,
+            'breadcrumbs' => $breadcrumbs,
+            'type' => $type,
+            'periods' => $periods
+        ], $totals);
 
-        $yearlyTotals = $invoices->groupBy(function ($invoice) {
-            return Carbon::parse($invoice->inv_date)->format('Y');
-        })->map(function ($group) {
-            return $group->sum('subtotal_sales');
-        });
-
-
-        return compact(
-            'organization',
-            'breadcrumbs',
-            'type',
-            'periods',
-            'groupedSales',
-            'yearlyTotals'
-        );
     }
 
 
@@ -104,43 +95,15 @@ class SalesSummaryReportController extends Controller
 
         [$startDate, $endDate] = $service->getDateRange();
 
-        $invoices = Invoice::organizationWide()
-            ->whereBetween('inv_date', [$startDate, $endDate])
-            ->withSum(['invoiceItems as total_non_vat' => function($query){
-                $query->where('vat_type', 'NVS');
-            }], 'invoice_items.subtotal')
-            ->get([
-                'subtotal_sales', 
-                'vatable', // VAT Sales
-                'vatz', // Zero Rated VAT
-                'vatx', // VAT Exempt
-                'total_non_vat', // Non VAT
-                'vat', // VAT
-                'total', // Total VAT Inc
-                'inv_date'
-            ]);
+        $perVatService = new PrepareDataService();
+        $totals = $perVatService->calculatePerVatType($organization->id, $startDate, $endDate);
 
-        $totalsByYear = $invoices->groupBy(function ($invoice) {
-            return $invoice->inv_date->format('Y'); // group by year
-        })->map(function ($group) {
-            return [
-                'vat_sales'     => $group->sum('vatable'),
-                'zero_rated'    => $group->sum('vatz'),
-                'vat_exempt'    => $group->sum('vatx'),
-                'non_vat'       => $group->sum('total_non_vat'),
-                'subtotal_sales'=> $group->sum('subtotal_sales'),
-                'vat_amount'    => $group->sum('vat'),
-                'total_vat_inc' => $group->sum('total'),
-            ];
-        });
-
-        return compact(
-            'organization',
-            'breadcrumbs',
-            'type',
-            'periods',
-            'totalsByYear',
-        );
+        return array_merge([
+            'organization' => $organization,
+            'breadcrumbs' => $breadcrumbs,
+            'type' => $type,
+            'periods' => $periods
+        ], $totals);
     }
 
     public function byVatSales(Request $request)
@@ -173,46 +136,16 @@ class SalesSummaryReportController extends Controller
 
         [$startDate, $endDate] = $service->getDateRange();
 
-        // Eager load invoices for each customer, limited by date range
-        $customers = Customer::organizationWide()
-            ->with(['invoices' => function ($query) use ($startDate, $endDate) {
-                $query->whereBetween('inv_date', [$startDate, $endDate])
-                    ->select('id', 'customer_id', 'subtotal_sales', 'inv_date');
-            }])
-            ->get(['id', 'code', 'first_name', 'last_name', 'company_name'])
-            ->sortBy(function ($customer) {
-                return strtolower($customer->entry); // sort by custom accessor
-            })
-            ->values();
-
-        $totalsByCustomerYear = [];
-
-        foreach ($customers as $customer) {
-            $totalsByCustomerYear[$customer->id] = $customer->invoices
-                ->groupBy(function ($invoice) {
-                    return $invoice->inv_date->format('Y');
-                })
-                ->map(function ($group) {
-                    return $group->sum('subtotal_sales');
-                })
-                ->toArray();
-        }
-
-        $paginate_customers = $customers;
-        if ($isPaginated) {
-            $paginate_customers = CollectionHelper::paginate($customers, 25);
-        }
+        $perCustomerService = new PrepareDataService();
+        $totals = $perCustomerService->calculatePerCustomer($organization->id, $startDate, $endDate, true);
         
 
-        return compact(
-            'organization',
-            'breadcrumbs',
-            'type',
-            'periods',
-            'customers',
-            'totalsByCustomerYear',
-            'paginate_customers',
-        );
+        return array_merge([
+            'organization' => $organization,
+            'breadcrumbs' => $breadcrumbs,
+            'type' => $type,
+            'periods' => $periods
+        ], $totals);
     }
 
     public function byCustomer(Request $request)
@@ -384,6 +317,8 @@ class SalesSummaryReportController extends Controller
         $user = auser();
 
         $start_year = request()->get('start_year');
+        $start_month = request()->get('start_month', 1);
+        $end_month = request()->get('end_month', 12);
         $type = request()->get('type');
         $range = request()->get('range', 5);
 
@@ -395,17 +330,20 @@ class SalesSummaryReportController extends Controller
                 break;
 
             case 'by-category':
+
                 $has_breakdowns = request()->get('has_breakdowns_excel') ?? false;
                 request()->request->remove('has_breakdowns_excel'); // Resets has_breakdown request
 
                 $custom_report = CustomReport::findOrFail(decrypt(request()->get('custom_report')));
-                
-                $exportClass = new ByCategory(
-                        $organization->id,
-                        $custom_report,
-                        $start_year,
-                        $range,
-                        $has_breakdowns,
+
+                $exportClass = new CategorySheets(
+                        organization_id: $organization->id,
+                        custom_report: $custom_report,
+                        start_month: $start_month,
+                        end_month: $end_month,
+                        start_year: $start_year,
+                        range: $range,
+                        has_breakdowns: $has_breakdowns,
                     );
                 $returnRoute = "portal.sales-summaries.byCategory";
                 break;

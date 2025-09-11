@@ -4,6 +4,7 @@ namespace App\Exports\Reports\SalesSummary;
 
 use App\Models\Customer;
 use App\Services\Reports\SalesSummaryReport\PeriodService;
+use App\Services\Reports\SalesSummaryReport\PrepareDataService;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -42,38 +43,12 @@ class ByCustomer implements FromView, ShouldAutoSize, WithColumnFormatting,WithT
 
         [$startDate, $endDate] = $service->getDateRange();
 
-        // Eager load invoices for each customer, limited by date range
-        $customers = Customer::where('organization_id', $this->organization_id)
-            ->with(['invoices' => function ($query) use ($startDate, $endDate) {
-                $query->whereBetween('inv_date', [$startDate, $endDate])
-                    ->select('id', 'customer_id', 'subtotal_sales', 'inv_date');
-            }])
-            ->get(['id', 'code', 'first_name', 'last_name', 'company_name'])
-            ->sortBy(function ($customer) {
-                return strtolower($customer->entry); // sort by custom accessor
-            })
-            ->values();
+        $perVatService = new PrepareDataService();
+        $totals = $perVatService->calculatePerCustomer($this->organization_id, $startDate, $endDate,false);
 
-        $totalsByCustomerYear = [];
-
-        foreach ($customers as $customer) {
-            $totalsByCustomerYear[$customer->id] = $customer->invoices
-                ->groupBy(function ($invoice) {
-                    return $invoice->inv_date->format('Y');
-                })
-                ->map(function ($group) {
-                    return $group->sum('subtotal_sales');
-                })
-                ->toArray();
-        }
-        $paginate_customers = $customers;
-
-        return view('exports.reports.sales-summary.by-customer',[
+        return view('exports.reports.sales-summary.by-customer',array_merge([
             'periods' => $periods,
-            'customers' => $customers,
-            'totalsByCustomerYear' => $totalsByCustomerYear,
-            'paginate_customers' => $paginate_customers
-        ]);
+        ], $totals));
     }
 
     public function columnFormats(): array

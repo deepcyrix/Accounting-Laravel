@@ -44,13 +44,15 @@
       padding-right: 4px;
   }
   .page-break {
-    page-break-after: always;
+    page-break-after: auto;
   }
 
 </style>
 @include('reports.aging-report.ar-layout')
 @livewire('reports.sales-summary-report.report-card', [
   'report_id' => request()->report_id,
+  'start_month' => request()->start_month ?? 1,
+  'end_month' => request()->end_month ?? 12,
   'start_year' => request()->start_year ?? null,
   'range' => request()->range ?? 5,
   'pdfView' => true,
