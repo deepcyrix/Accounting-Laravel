@@ -35,6 +35,7 @@
         <th class="dtheader text-start">INVID</th>
         <th class="dtheader">Invoice Date</th>
         {{-- <th class="dtheader text-center">Customer</th> --}}
+        <th class="dtheader text-center">Project</th> 
         <th class="dtheader">Due Date</th>
         {{-- <th class="dtheader">Date Paid</th> --}}
         <th class="dtheader ar-item"></th>
@@ -68,8 +69,8 @@
             </td>
             {{-- Invoice Date --}}
             <td>{{ date('M d, Y', strtotime($invoice->inv_date)) }}</td>
-            {{-- Customer --}}
-            {{-- <td class="text-center">{{ $invoice->customer?->entry }}</td> --}}
+            {{-- Project --}}
+            <td class="text-center">{{ $invoice->project?->name }}</td>
             {{-- Due Date --}}
             <td>{{ date('M d, Y', strtotime($invoice->due_date)) }}</td>
             {{-- Date Paid --}}

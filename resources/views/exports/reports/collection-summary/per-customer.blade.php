@@ -4,6 +4,7 @@
       <th>INVID</th>
       <th>Invoice Date</th>
       <th>Customer</th>
+      <th>Project</th>
       <th>Due Date</th>
       <th></th>
       @php
@@ -48,6 +49,8 @@
           <td>{{ date('M d, Y', strtotime($invoice->inv_date)) }}</td>
           {{-- Customer --}}
           <td class="text-center">{{ $invoice->customer?->entry }}</td>
+          {{-- Project --}}
+          <td class="text-center">{{ $invoice->project?->name }}</td>
           {{-- Due Date --}}
           <td>{{ date('M d, Y', strtotime($invoice->due_date)) }}</td>
           {{-- Blank --}}
