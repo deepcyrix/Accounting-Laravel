@@ -149,9 +149,10 @@ class SalesReconReportController extends Controller
         $startDate = $request->start_date;
         $endDate = $request->end_date;
         $search = request()->get('search');
+        $categories = request()->get('categories', []);
 
 
-        $exportClass = new Detailed($organization->id, $category, $startDate, $endDate, $search);
+        $exportClass = new Detailed($organization->id, $category, $startDate, $endDate, $search, $categories);
         $returnRoute = 'portal.sales-recons.index';
 
         ProcessExport::dispatch(
