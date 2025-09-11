@@ -5,6 +5,7 @@
       <th>INVID</th>
       <th>Status</th>
       <th>Customer</th>
+      <th>Project</th>
       <th>Invoice Date</th>
       <th>Due Date</th>
       <th>CWT Receivable(2307)</th>
@@ -53,6 +54,8 @@
       </td>
       <!-- Customer -->
       <td>{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>
+      <!-- Project -->
+      <td>{{ $item->project ? ucwords($item->project->name) : '-'  }}</td>
       <!-- Invoice Date -->
       <td>{{ date('M d, Y', strtotime($item->inv_date)) }}</td>
       <!-- Due Date -->
@@ -85,7 +88,7 @@
   </tbody>
   <tfoot>
     <tr>
-      <td colspan="5">
+      <td colspan="6">
         <span>Total</span>
       </td>
       
