@@ -170,6 +170,7 @@
         </div>
 
         <div class="modal-body">
+
           <div class="mb-3">
             <label for="scenarioSelect" class="form-label">Select Scenario</label>
             <select name="scenario" id="scenarioSelect" class="form-select select2" required>
@@ -179,6 +180,21 @@
               @endforeach
             </select>
           </div>
+
+          <div class="mb-3">
+            <div class="mb-3">
+              <label class="form-check form-switch">
+                {{-- <input type="hidden" name="has_breakdowns_excel" value="false"> --}}
+                <input 
+                  class="form-check-input" 
+                  type="checkbox" 
+                  name="has_breakdowns"
+                >
+                <span class="form-check-label">Include Breakdowns?</span>
+              </label>
+            </div>
+          </div>
+
         </div>
 
         <div class="modal-footer">

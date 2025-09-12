@@ -1,11 +1,15 @@
-<div>
+<div class="@if ($pdfView) page-break @endif">
+  <h3>Budget Allocations</h3>
   <div class="card">
     <div class="card-body">
-      <h3>Budget Allocations</h3>
+      
       <table class="table table-hover">
         <thead>
           <tr>
-            <th class="dtheader text-center"><input type="checkbox" class="form-check-input m-0 align-middle me-2" />ID</th>
+            <th class="dtheader text-center">
+              @if ($pdfView == false)<input type="checkbox" class="form-check-input m-0 align-middle" /> @endif
+              ID
+            </th>
             <th class="dtheader">Purpose</th>
             <th class="dtheader">Applicable Period</th>
             <th class="dtheader"></th>
@@ -19,6 +23,11 @@
             <tr>
               <!-- ID -->
               <td>
+                @if ($pdfView)
+                  <div class="text-primary">
+                    {{ $period->code }}
+                  </div>
+                @else
                 <div class="d-flex align-items-center">
                   <button class="accordion-button collapsed p-0 me-2" 
                     type="button" 
@@ -37,6 +46,7 @@
                     {{ $period->code }}
                   </a>
                 </div>
+                @endif
               </td>
               <!-- Purpose -->
               <td>
@@ -60,6 +70,7 @@
             </tr>
 
             <!-- Collapsible Row -->
+            @if ($pdfView == false)
             <tr class="collapse bg-light accordion-allocation-table" id="{{ $accordionId }}">
               <td colspan="13">
                 @livewire(
@@ -72,6 +83,7 @@
                   ],key('allocation-item-'.$period->id))
               </td>
             </tr>
+            @endif
           @empty
             <tr>
               <td colspan="7">
@@ -135,6 +147,27 @@
       {!! $periods->links(data: ['scrollTo' => false]) !!} 
     </div>
   </div>
+
+  @if ($pdfView)
+    @foreach ($periods as $period)
+      <h3>{{ $period->code }} Period Breakdown</h3>
+      <div class="card">
+        @livewire(
+        'reports.scenario-analysis-report.budget-allocation-tab.item-dropdown',[
+            'item_id' => $period->id,
+            'scenario_id' => $scenario_id,
+            'date' => $date,
+            'period' => $frequency,
+            'categories' => $categories,
+            'pdfView' => $pdfView
+          ],
+          key('inflow-item-'.$period->id))
+      </div>
+      
+    @endforeach
+  @endif
+
+
 </div>
 
 @push('scripts')

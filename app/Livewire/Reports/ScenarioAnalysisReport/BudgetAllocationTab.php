@@ -19,13 +19,15 @@ class BudgetAllocationTab extends Component
     public $date;
     public $period;
     public $categories;
+    public $pdfView;
 
-    public function mount($scenario_id, $date, $period, $categories = [])
+    public function mount($scenario_id, $date, $period, $categories = [], $pdfView = false)
     {
         $this->scenario_id = $scenario_id;
         $this->date = $date;
         $this->period = $period;
         $this->categories = $categories;
+        $this->pdfView = $pdfView;
     }
 
     public function render()

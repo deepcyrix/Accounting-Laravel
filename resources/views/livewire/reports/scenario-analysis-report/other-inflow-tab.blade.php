@@ -1,12 +1,13 @@
-<div>
+<div class="@if ($pdfView) page-break @endif">
+  <h3>Other Inflows</h3>
   <div class="card">
     <div class="card-body">
-      <h3>Other Inflows</h3>
+      
       <table class="table table-hover mb-2">
         <thead>
           <tr>
             <th class="dtheader text-center">
-              <input type="checkbox" class="form-check-input m-0 align-middle" />
+              @if ($pdfView == false)<input type="checkbox" class="form-check-input m-0 align-middle" /> @endif
               ID
             </th>
             <th class="dtheader">Description</th>
@@ -23,24 +24,30 @@
             <tr>
               <!-- ID -->
               <td class="text-left">
-                <div class="d-flex align-items-center">
-                  <button class="accordion-button collapsed p-0 me-2" 
-                    type="button" 
-                    data-bs-toggle="collapse" 
-                    data-bs-target="#{{ $accordionId }}" 
-                    aria-expanded="false"
-                    data-item_id="{{ $period->id }}"
-                    style="width: 1.25rem; height: 1.25rem;">
-                  </button>
-                  <input type="checkbox" 
-                    class="form-check-input m-0 align-middle me-2" 
-                    wire:change="toggleInflow({{ $period->id }}, $event.target.checked)"
-                    {{ $period->pivot->included ? 'checked' : '' }}
-                    />
-                  <a href="{{ route('portal.other-inflows.showPeriod', encrypt($period->code)) }}" target="_blank">
+                @if ($pdfView)
+                  <div class="text-primary">
                     {{ $period->code }}
-                  </a>
-                </div>
+                  </div>
+                @else
+                  <div class="d-flex align-items-center">
+                    <button class="accordion-button collapsed p-0 me-2" 
+                      type="button" 
+                      data-bs-toggle="collapse" 
+                      data-bs-target="#{{ $accordionId }}" 
+                      aria-expanded="false"
+                      data-item_id="{{ $period->id }}"
+                      style="width: 1.25rem; height: 1.25rem;">
+                    </button>
+                    <input type="checkbox" 
+                      class="form-check-input m-0 align-middle me-2" 
+                      wire:change="toggleInflow({{ $period->id }}, $event.target.checked)"
+                      {{ $period->pivot->included ? 'checked' : '' }}
+                      />
+                    <a href="{{ route('portal.other-inflows.showPeriod', encrypt($period->code)) }}" target="_blank">
+                      {{ $period->code }}
+                    </a>
+                  </div>
+                @endif
               </td>
               <!-- Description -->
               <td>
@@ -63,19 +70,22 @@
               </td>
             </tr>
             <!-- Collapsible Row -->
-            <tr class="collapse bg-light accordion-inflow-table" id="{{ $accordionId }}">
-              <td colspan="13">
-                @livewire(
-                  'reports.scenario-analysis-report.other-inflow-tab.item-dropdown',[
-                    'item_id' => $period->id,
-                    'scenario_id' => $scenario_id,
-                    'date' => $date,
-                    'period' => $frequency,
-                    'categories' => $categories
-                  ],
-                  key('inflow-item-'.$period->id))
-              </td>
-            </tr>
+            @if ($pdfView == false)
+              <tr class="collapse bg-light accordion-inflow-table" id="{{ $accordionId }}">
+                <td colspan="13">
+                  @livewire(
+                    'reports.scenario-analysis-report.other-inflow-tab.item-dropdown',[
+                      'item_id' => $period->id,
+                      'scenario_id' => $scenario_id,
+                      'date' => $date,
+                      'period' => $frequency,
+                      'categories' => $categories,
+                      'pdfView' => $pdfView
+                    ],
+                    key('inflow-item-'.$period->id))
+                </td>
+              </tr>
+            @endif
           @empty
             <tr>
               <td colspan="7">
@@ -139,6 +149,25 @@
       {!! $periods->links(data: ['scrollTo' => false]) !!} 
     </div>
   </div>
+
+  @if ($pdfView)
+    @foreach ($periods as $period)
+      <h3>{{ $period->code }} Period Breakdown</h3>
+      <div class="card">
+        @livewire(
+          'reports.scenario-analysis-report.other-inflow-tab.item-dropdown',[
+            'item_id' => $period->id,
+            'scenario_id' => $scenario_id,
+            'date' => $date,
+            'period' => $frequency,
+            'categories' => $categories,
+            'pdfView' => $pdfView
+          ],
+          key('inflow-item-'.$period->id))
+      </div>
+      
+    @endforeach
+  @endif
 </div>
 
 

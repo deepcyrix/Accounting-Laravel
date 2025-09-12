@@ -19,14 +19,16 @@ class ItemDropdown extends Component
     public $otherInflows = [];
 
     public $categories;
+    public $pdfView;
 
-    public function mount($item_id, $scenario_id, $date, $period, $categories = [])
+    public function mount($item_id, $scenario_id, $date, $period, $categories = [], $pdfView = false)
     {
         $this->item_id = $item_id;
         $this->scenario_id = $scenario_id;
         $this->date = $date;
         $this->period = $period;
         $this->categories = $categories;
+        $this->pdfView = $pdfView;
     }
 
     #[On('loadBreakdown.{item_id}')]
@@ -76,6 +78,9 @@ class ItemDropdown extends Component
 
     public function render()
     {
+        if ($this->pdfView) {
+            $this->dispatch($this->fetchData());
+        }
         return view('livewire.reports.scenario-analysis-report.other-inflow-tab.item-dropdown', [
             'otherInflows' => $this->otherInflows
         ]);

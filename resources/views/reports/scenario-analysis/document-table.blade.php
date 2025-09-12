@@ -44,7 +44,7 @@
       padding-right: 4px;
   }
   .page-break {
-    page-break-after: always;
+    page-break-before: always;
   }
 
 </style>
@@ -60,4 +60,28 @@
         'categories' => request()->categories
       ]
   )
+  @if (request()->has_breakdowns)
+    @livewire(
+      'reports.scenario-analysis-report.other-inflow-tab',
+      [
+          'scenario_id' => request()->scenario_id,
+          'date' => request()->report_date ?? date('m/d/Y'),
+          'period' => request()->period ?? 'daily',
+          'categories' => request()->categories ?? [],
+          'pdfView' => true,
+        ]
+    )
+    @livewire(
+      'reports.scenario-analysis-report.budget-allocation-tab',
+      [
+          'scenario_id' => request()->scenario_id,
+          'date' => request()->report_date ?? date('m/d/Y'),
+          'period' => request()->period ?? 'daily',
+          'categories' => request()->categories ?? [],
+          'pdfView' => true,
+        ]
+    )
+    
+  @endif
+  
 </div>

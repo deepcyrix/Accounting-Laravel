@@ -23,12 +23,15 @@ class OtherInflowTab extends Component
     public array $openPeriods = [];
     public $categories;
 
-    public function mount($scenario_id, $date, $period, $categories = [])
+    public $pdfView;
+
+    public function mount($scenario_id, $date, $period, $categories = [], $pdfView = false)
     {
         $this->scenario_id = $scenario_id;
         $this->date = $date;
         $this->period = $period;
         $this->categories = $categories;
+        $this->pdfView = $pdfView;
     }
 
     public function toggleCollapse($periodId)

@@ -1,14 +1,16 @@
 <div>
   <!-- Loading Indicator -->
-  <div class="text-center">
-    <div class="text-center" wire:loading>
-      <div class="spinner-grow text-blue" role="status"></div><br>
-      <span>Loading..</span>
+  @if ($pdfView == false)
+    <div class="text-center">
+      <div class="text-center" wire:loading>
+        <div class="spinner-grow text-blue" role="status"></div><br>
+        <span>Loading..</span>
+      </div>
     </div>
-  </div>
+  @endif
 
   <!-- Table -->
-  <div class="table-reponsive table-scroll" wire:loading.remove>
+  <div class="table-reponsive table-scroll" @if($pdfView == false ) wire:loading.remove @endif>
     <table class="table table-hover mb-2">
       <thead>
         <tr>
@@ -23,6 +25,17 @@
           <tr>
             <!-- Code -->
             <td>
+              @if ($pdfView)
+                {{-- Static checkbox for PDF --}}
+                <input type="checkbox"
+                    class="form-check-input m-0 align-middle me-2"
+                    {{ $allocation->pivot->included ? 'checked' : '' }}
+                    disabled
+                />
+                <span class="text-primary">
+                  {{ $allocation->code }}
+                </span>
+              @else
               <input type="checkbox" 
                 class="form-check-input m-0 align-middle me-2" 
                 wire:change="toggleAllocation({{ $allocation->id }}, $event.target.checked)"
@@ -31,6 +44,7 @@
                 <a href="{{ route('portal.budget-allocations.show', encrypt($allocation->code)) }}" target="_blank">
                   {{ $allocation->code }}
                 </a>
+              @endif
             </td>
             <!-- Approximate Date -->
             <td>
