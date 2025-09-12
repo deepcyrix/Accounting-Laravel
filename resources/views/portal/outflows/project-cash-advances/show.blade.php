@@ -48,7 +48,7 @@
             @include('_particles.outflows-cta.pca-draft', ['side' => 'portal'])
           @endif
 
-        <div class="card border-0 mb-3">
+        <div class="card border-0 mb-3 @if ($advanceEntry->latestStatus->name == 'submitted') d-none @endif">
           <div class="card-body row m-1">
             @if($advanceEntry->latestStatus->name == 'liquidated')
               <label class="form-label">For CALF Closing Requirements</label>

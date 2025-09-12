@@ -190,9 +190,9 @@ class DebitNoteController extends Controller
             ->get();
 
         $statuses = [
-            'Draft',
-            'For Approval',
-            'Approved',
+            'Draft' => 'Draft',
+            'For Approval' => 'For Approval',
+            'Approved' => 'Approved',
         ];
 
         return view('portal.inflows.debit-notes.show', compact(

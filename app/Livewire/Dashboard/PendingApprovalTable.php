@@ -18,10 +18,9 @@ class PendingApprovalTable extends Component
     public $moduleTitlePlural; // e.g. Sales Invoices
     public $sortDirection = 'desc'; 
 
-    protected function setModuleName($moduleTitlePlural)
+    public function setModuleSlug($label)
     {
-        $this->moduleTitlePlural = $moduleTitlePlural; // e.g. Sales Invoices
-        $this->moduleSlug = strtolower(str_replace(' ', '-', $this->moduleTitlePlural)); // e.g. sales-invoices
+        return strtolower(str_replace(' ', '-', $label)); // e.g. sales-invoices
     }
 
     public function updatedSortDirection()
@@ -49,7 +48,7 @@ class PendingApprovalTable extends Component
             $modelClass = $module['model'];
             $amount_column = $module['amount_column'];
     
-            $this->setModuleName($label);
+            $moduleSlug = $this->setModuleSlug($label);
             if (!class_exists($modelClass)) continue;
     
             $listedStatus = $this->widgetListStatuses($label);
@@ -59,13 +58,13 @@ class PendingApprovalTable extends Component
                 ->statusSort($pendingStatus, $listedStatus)
                 ->orderBy('created_at', $this->sortDirection)  // Apply the sorting here
                 ->get()
-                ->map(function ($record) use ($label, $amount_column) {
+                ->map(function ($record) use ($label, $amount_column, $moduleSlug) {
                     return (object) [
                         'module' => $label,
                         'code' => $record->code ?? 'N/A',
                         'amount' => $record->$amount_column,
                         'created_at' => $record->created_at->format('M d Y'),
-                        'url' => $this->getShowUrl($record) ?? '#',
+                        'url' => $this->getShowUrl($record, $moduleSlug) ?? '#',
                     ];
                 });
     
@@ -86,11 +85,9 @@ class PendingApprovalTable extends Component
         ]);
     }
 
-    private function getShowUrl($record)
+    private function getShowUrl($record, $moduleSlug = "")
     {
         $approvable = $record;
-
-        $this->setModuleName(class_basename($record->approvable_type));
 
         // Default parameter is just the code
         $parameters = [encrypt($approvable->code)];
@@ -107,13 +104,13 @@ class PendingApprovalTable extends Component
             }
         }
 
-        return $this->getReturnPath('show', parameters: $parameters);
+        return $this->getReturnPath(redirect: 'show', moduleSlug: $moduleSlug, parameters: $parameters);
     }
 
-    private function getReturnPath($redirect, $isView = false, array $parameters = [], array $query = [])
+    private function getReturnPath($redirect, string $moduleSlug, $isView = false, array $parameters = [], array $query = [])
     {
         $userside = userside();
-        $moduleGroup = $this->moduleSlug;
+        $moduleGroup = $moduleSlug;
         $routeName = "$userside.$moduleGroup.$redirect";
     
         if (Route::has($routeName)) {
