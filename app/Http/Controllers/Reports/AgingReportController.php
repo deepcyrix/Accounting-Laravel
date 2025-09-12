@@ -124,7 +124,7 @@ class AgingReportController extends Controller
                             $q->selectRaw('MAX(id)')
                                 ->from('status_flags')
                                 ->whereColumn('flaggable_id', 'invoices.id')
-                                // ->where('status_flags.date', '>=', $reportDate)
+                                ->where('status_flags.date', '>=', $reportDate)
                                 ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
                         });
                 })
