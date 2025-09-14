@@ -39,7 +39,7 @@
       <td>{{ $item->adjusted_total }}</td>
       <td>{{ date('M d, Y', strtotime($item->due_date)) }}</td>
       <td>{{ $item->cash_balance }}</td>
-      <td>{{ $item->ewt }}</td>
+      <td>{{ $item->taxCred }}</td>
       <td>{{ $item->amount }}</td>
       <td>{{ isPastDue($item->due_date, $reportDate ?? date('Y-m-d')) ? numReport(daysPastDue($item->due_date, $reportDate ?? date('Y-m-d'))) : 0 }}</td>
       <td>{{ $currentDate->lessThanOrEqualTo($dueDate) ? $item->amount : '' }}</td>

@@ -66,7 +66,7 @@
           <!-- Remaining Balance --> 
           <td class="text-end report-mono-col">{{ numReport($item->cash_balance) }}</td>
           <!-- CWT Receivable -->
-          <td class="text-end report-mono-col">{{ numReport($item->ewt) }}</td>
+          <td class="text-end report-mono-col">{{ numReport($item->taxCred) }}</td>
           <!-- Outstanding Balance -->
           <td class="text-end report-mono-col">{{ numReport($item->amount) }}</td>
           <!-- Days Outstanding -->

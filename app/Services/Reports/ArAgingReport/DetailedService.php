@@ -151,10 +151,11 @@ class DetailedService
                 $invoice->adjusted_total = $invoice->total + $invoice->total_increase - $invoice->total_decrease;
                 $invoice->amount = $invoice->adjusted_total - $invoice->paid_amount;
                 $invoice->cash_balance = $invoice->amount - $invoice->ewt;
+                $invoice->taxCred = $invoice->ewt;
 
                 if ($status) {
                     if ($status->date <= $reportDate) {
-                        $invoice->ewt -= $invoice->tax_on_hand;
+                        $invoice->taxCred -= $invoice->tax_on_hand;
                         $invoice->amount -= $invoice->tax_on_hand;
                     }
                 }
