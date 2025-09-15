@@ -44,7 +44,7 @@ class CollectionHistory extends Model
     ];
 
     protected $casts = [
-        'date' => 'date',
+        'datetime' => 'date',
     ];
 
     public function scopeTypeWide($query, $type)

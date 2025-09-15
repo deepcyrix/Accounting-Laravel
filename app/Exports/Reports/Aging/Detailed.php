@@ -60,7 +60,8 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
                 'customer',
                 'histories',
                 'statusFlags' => function ($query) use ($reportDate) {
-                    $query->where('date', '<=', $reportDate);
+                    $query->where('date', '<=', $reportDate)
+                        ->orWhere('name', 'Tax certificate on-hand');
                 }
             ])
             ->withSum(['histories as paid_amount' => function ($query) use ($reportDate) {
@@ -124,11 +125,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
 
         $detailedService = new DetailedService();
         $invoiceRep = $query
-            ->get()
-            ->filter(function($invoice) use($reportDate) {
-                $unpaidAmount = $invoice->total - $invoice->paid_amount - $invoice->tax_on_hand;
-                return $unpaidAmount > 0;
-            });
+            ->get();
         $invoices = $detailedService->sortAndPaginate($invoiceRep, false, $reportDate);
 
         $taxCredOnHand = $invoiceRep->sum('tax_on_hand');
