@@ -225,9 +225,14 @@
                 {{ $bankAcct->opening_balance !== null ? format2Dec($bankAcct->opening_balance) : '' }}
               </td>
               <td class="show-default"></td>
+              <td class="show-all d-none text-end">
+                {{ $bankAcct->conversion_rate > 0 ? format2Dec($bankAcct->conversion_rate) : '' }}
+              </td>
               <td class="show-default"></td>
               <td class="show-default"></td>
-              <td class="show-all d-none text-end"></td>
+              <td class="show-all d-none text-end">
+                {{ $bankAcct->opening_balance_converted_to_php > 0 ? format2Dec($bankAcct->opening_balance_converted_to_php) : '' }}
+              </td>
               <td class="show-all d-none">{{ date('M d, Y h:i A', strtotime($bankAcct->created_at)) }}</td>
               <td class="show-all d-none">{{ $bankAcct->creator->full_name }}</td>
               <td class="show-all d-none">
