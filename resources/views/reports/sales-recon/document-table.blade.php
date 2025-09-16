@@ -70,7 +70,7 @@
           <th class="dtheader text-end">Balance</th>
           <th class="dtheader text-end">Invoice Amount</th>
           <th class="dtheader text-end">Debit Note</th>
-          <th class="dtheader text-end">Paid</th>
+          <th class="dtheader text-end">Collected</th>
           <th id="grand-total" class="dtheader text-end">
             Total
           </th>
@@ -136,7 +136,7 @@
               @endif
             </div>
           </td>
-          <!-- Paid -->
+          <!-- Collected -->
           <td class="text-end report-mono-col">{{ numReport($item->ptd) }}</td>
           <!-- Total -->
           <td id="grand-total" class="text-end report-mono-col">
@@ -184,7 +184,7 @@
               @endif
             </div>
           </td>
-          <!-- Paid -->
+          <!-- Collected -->
           <td class="ar-total">
             <div class="ar-total-amt mb-3">{{ numReport($totalPaid) }}</div>
           </td>

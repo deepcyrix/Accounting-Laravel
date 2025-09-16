@@ -103,6 +103,7 @@
 
 @push('report-filters')
   @livewire('reports.filter-components.search-input')
+  @livewire('reports.filter-components.customer-select', ['name' => 'customer_code', 'requestCustomer' => $customer ?? null])
   @livewire('reports.filter-components.invoice-to-view-select')
   @livewire('reports.filter-components.period-range-select', ['period' => 'None'])
   @livewire('reports.filter-components.category-filter')

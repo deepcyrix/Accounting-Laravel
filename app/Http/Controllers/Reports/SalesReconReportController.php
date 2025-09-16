@@ -7,6 +7,7 @@ use App\Helpers\CollectionHelper;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
 use App\Models\Core\Category;
+use App\Models\Customer;
 use App\Models\Inflows\Invoice;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
@@ -50,6 +51,12 @@ class SalesReconReportController extends Controller
         $sort = $request->get('sort', 'default_column');
         $direction = $request->get('direction', 'asc');
         $category = $request->get('select_invoices', '');
+
+        $customer = null;
+        if (request()->customer_code) {
+            $customer = Customer::where('code', decrypt(request()->customer_code))->firstOrFail();
+        }
+
         $request->merge(['category'=> $category]);
         $encryptedIds = $request->get('categories', []);
 
@@ -74,6 +81,11 @@ class SalesReconReportController extends Controller
                     $q->whereIn('categories.id', $allCategoryIds);
                 });
             })
+            ->when(!empty($customer), function ($query) use ($customer){
+                $query->whereHas('customer', function ($q) use($customer){
+                    $q->where('customers.id', $customer->id);
+                });
+            })
             ->withSum(['debitNotes as total_decrease' => function($query) use($timeStampEnd){
                 $query->where('amount_type', 'decrease');
                 $query->where('date', '<=', $timeStampEnd);
@@ -88,6 +100,9 @@ class SalesReconReportController extends Controller
                     $query_status->where('name', 'Approve');
                 });
             }], 'debit_notes.total_amount')
+            ->withSum(['invoiceItems as total_non_vat' => function($query){
+                $query->where('vat_type', 'NVS');
+            }], 'invoice_items.subtotal')
             ->sortable();
 
         $queryGet = $query
@@ -99,6 +114,11 @@ class SalesReconReportController extends Controller
                 return $invoice;
             });
         $totalVat = $queryGet->sum('vat');
+        $totalVatSales = $queryGet->sum('vatable');
+        $totalVatZeroRated = $queryGet->sum('vatz');
+        $totalVatExempt = $queryGet->sum('vatx');
+        $totalNonVat = $queryGet->sum('total_non_vat');
+
         // $totalInvoiceExVat = $query->sum('subtotal_sales') - $totalVat;
         $totalInvoiceExVat = $queryGet->sum('subtotal') - floatVal($totalVat);
         $totalDebitNote = $queryGet->sum('debit_compute');
@@ -122,10 +142,15 @@ class SalesReconReportController extends Controller
             'totalInvoiceExVat',
             'totalCwt',
             'totalVat',
+            'totalVatSales',
+            'totalVatZeroRated',
+            'totalVatExempt',
+            'totalNonVat',
             'totalBalance',
             'totalDebitNote',
             'totalPaid',
             'grandTotal',
+            'customer',
         );
     }
 
@@ -150,9 +175,18 @@ class SalesReconReportController extends Controller
         $endDate = $request->end_date;
         $search = request()->get('search');
         $categories = request()->get('categories', []);
+        $customer = request()->get('customer_code', null);
 
 
-        $exportClass = new Detailed($organization->id, $category, $startDate, $endDate, $search, $categories);
+        $exportClass = new Detailed(
+            $organization->id, 
+            $category, 
+            $startDate, 
+            $endDate, 
+            $search, 
+            $categories,
+            $customer,
+        );
         $returnRoute = 'portal.sales-recons.index';
 
         ProcessExport::dispatch(

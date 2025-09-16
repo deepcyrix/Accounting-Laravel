@@ -3,6 +3,7 @@
 namespace App\Exports\Reports\SalesRecon;
 
 use App\Models\Core\Category;
+use App\Models\Customer;
 use App\Models\Inflows\Invoice;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -29,7 +30,9 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
 
     public $categories;
 
-    public function __construct($organization_id, $category, $startDate, $endDate, $search, $categories)
+    public $customer;
+
+    public function __construct($organization_id, $category, $startDate, $endDate, $search, $categories, $customer = null)
     {
         $this->organization_id = $organization_id;
         $this->category = $category;
@@ -37,6 +40,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
         $this->endDate = $endDate;
         $this->search = $search;
         $this->categories = $categories;
+        $this->customer = $customer;
     }
 
     public function title(): string
@@ -48,6 +52,12 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
     {
         $startDate = date('Y-m-d', strtotime($this->startDate ?? '-5 years'));
         $endDate = date('Y-m-d', strtotime($this->endDate ?? 'now'));
+
+        $customer = null;
+        if (request()->customer_code) {
+            $customer = Customer::where('code', decrypt(request()->customer_code))->firstOrFail();
+        }
+
         $category = $this->category;
         $encryptedIds = $this->categories;
 
@@ -71,6 +81,11 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
             ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                 $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                     $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
+            ->when(!empty($customer), function ($query) use ($customer){
+                $query->whereHas('customer', function ($q) use($customer){
+                    $q->where('customers.id', $customer->id);
                 });
             })
             ->withSum(['debitNotes as total_decrease' => function($query) use($timeStampEnd){
@@ -99,6 +114,11 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
             });
 
         $totalVat = $queryGet->sum('vat');
+        $totalVatSales = $queryGet->sum('vatable');
+        $totalVatZeroRated = $queryGet->sum('vatz');
+        $totalVatExempt = $queryGet->sum('vatx');
+        $totalNonVat = $queryGet->sum('total_non_vat');
+
         $totalInvoiceExVat = $queryGet->sum('subtotal') - floatVal($totalVat);
         $totalDebitNote = $queryGet->sum('debit_compute');
         $totalCwt = $queryGet->sum('ewt');
@@ -111,6 +131,10 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
         return view('exports.reports.sales-recon.detailed', [
             'invoices' => $invoices,
             'totalVat' => $totalVat,
+            'totalVatSales' => $totalVatSales,
+            'totalVatZeroRated' => $totalVatZeroRated,
+            'totalVatExempt' => $totalVatExempt,
+            'totalNonVat' => $totalNonVat,
             'totalInvoiceExVat' => $totalInvoiceExVat,
             'totalCwt' => $totalCwt,
             'totalBalance' => $totalBalance,
@@ -130,6 +154,11 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
             'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
             'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
             'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            'M' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            'N' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            'O' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            'P' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            'Q' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
         ];
     }
 

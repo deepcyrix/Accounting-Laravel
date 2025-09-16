@@ -59,51 +59,68 @@
             <br>
             <span class="text-muted fw-normal fw-4 text-lowercase">c</span>
           </th>
-          <th class="dtheader text-end">
-            @sortablelink('inv_date', 'Invoice Date')
+          <th class="dtheader">
+            Project
             <br>
             <span class="text-muted fw-normal fw-4 text-lowercase">d</span>
           </th>
           <th class="dtheader text-end">
-            @sortablelink('due_date', 'Due Date')
+            @sortablelink('inv_date', 'Invoice Date')
             <br>
             <span class="text-muted fw-normal fw-4 text-lowercase">e</span>
           </th>
           <th class="dtheader text-end">
-            @sortablelink('ewt', "CWT (2307)")
+            @sortablelink('due_date', 'Due Date')
             <br>
             <span class="text-muted fw-normal fw-4 text-lowercase">f</span>
           </th>
           <th class="dtheader text-end">
-            @sortablelink('vat', "VAT")
+            @sortablelink('ewt', "CWT (2307)")
             <br>
             <span class="text-muted fw-normal fw-4 text-lowercase">g</span>
           </th>
           <th class="dtheader text-end">
-            @sortablelink('balance', "Balance")
+            @sortablelink('vat', "VAT")
             <br>
             <span class="text-muted fw-normal fw-4 text-lowercase">h</span>
           </th>
           <th class="dtheader text-end">
-            @sortablelink('subtotal_sales', 'Invoice Amount')
+            VAT Sales
+          </th>
+          <th class="dtheader text-end">
+            VAT Zero Rated
+          </th>
+          <th class="dtheader text-end">
+            VAT Exempt
+          </th>
+          <th class="dtheader text-end">
+            Non VAT
+          </th>
+          <th class="dtheader text-end">
+            @sortablelink('balance', "Balance")
             <br>
             <span class="text-muted fw-normal fw-4 text-lowercase">i</span>
+          </th>
+          <th class="dtheader text-end">
+            @sortablelink('subtotal_sales', 'Invoice Amount')
+            <br>
+            <span class="text-muted fw-normal fw-4 text-lowercase">j</span>
           </th>
           <th class="dtheader text-end">
             Debit Notes
             <span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span>
             <br>
-            <span class="text-muted fw-normal fw-4 text-lowercase">j</span>
+            <span class="text-muted fw-normal fw-4 text-lowercase">k</span>
           </th>
           <th class="dtheader text-end">
-            @sortablelink('ptd', "Paid")
+            @sortablelink('ptd', "Collected")
             <br>
-            <span class="text-muted fw-normal fw-4 text-lowercase">k</span>
+            <span class="text-muted fw-normal fw-4 text-lowercase">l</span>
           </th>
           <th id="grand-total" class="dtheader text-end">
             <x-sortable-custom column="getGrandTotal" label="Total" direction="{{ request()->direction }}"></x-sortable-custom>
             <br>
-            <span class="text-muted fw-normal fw-4 text-lowercase">Total = (i + g) {± j} </span>
+            <span class="text-muted fw-normal fw-4 text-lowercase">Total = (j + h) {± k} </span>
           </th>
         </tr>
       </thead>
@@ -142,6 +159,8 @@
           </td>
           <!-- Customer -->
           <td>{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>
+          <!-- Project -->
+          <td>{{ $item->project ? ucwords($item->project?->name) : '' }}</td>
           <!-- Invoice Date -->
           <td class="report-mono-col">{{ date('M d, Y', strtotime($item->inv_date)) }}</td>
           <!-- Due Date -->
@@ -150,6 +169,16 @@
           <td class="text-end report-mono-col">{{ numReport($item->ewt) }}</td>
           <!-- Invoice VAT -->
           <td class="text-end report-mono-col">{{ numReport($item->vat) }}</td>
+          <!-- VAT Sales -->
+          <td class="text-end report-mono-col">{{ numReport($item->vatable) }}</td>
+          <!-- VAT Zero Rated -->
+          <td class="text-end report-mono-col">{{ numReport($item->vatz) }}</td>
+          <!-- VAT Exempt -->
+          <td class="text-end report-mono-col">{{ numReport($item->vatx) }}</td>
+          <!-- Non VAT -->
+          <td class="text-end report-mono-col">
+            {{ numReport($item->total_non_vat) }}
+          </td>
           <!-- Outstanding Amount -->
           <td class="text-end report-mono-col">{{ numReport($item->balance) }}</td>
           <!-- Invoice Amount -->
@@ -167,7 +196,7 @@
               @endif
             </div>
           </td>
-          <!-- Paid -->
+          <!-- Collected -->
           <td class="text-end report-mono-col">{{ numReport($item->ptd) }}</td>
           <!-- Total -->
           <td id="grand-total" class="text-end report-mono-col">
@@ -185,7 +214,7 @@
       </tbody>
       <tfoot id="ar-detailed" class="ar-totals-footer text-end">
         <tr>
-          <td colspan="5" class="subheader fs-5 text-end">
+          <td colspan="6" class="subheader fs-5 text-end">
             <span class="pe-4">Total</span>
           </td>
           
@@ -196,6 +225,22 @@
           <!-- Invoice VAT -->
           <td class="ar-total">
             <div class="ar-total-amt mb-3">{{ numReport($totalVat) }}</div>
+          </td>
+          <!-- VAT Sales -->
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ numReport($totalVatSales) }}</div>
+          </td>
+          <!-- VAT Zero Rated -->
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ numReport($totalVatZeroRated) }}</div>
+          </td>
+          <!-- VAT Excempt -->
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ numReport($totalVatExempt) }}</div>
+          </td>
+          <!-- Non VAT -->
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ numReport($totalNonVat) }}</div>
           </td>
           <!-- Outstanding Amount -->
           <td class="ar-total">
@@ -214,7 +259,7 @@
               @endif
             </div>
           </td>
-          <!-- Paid -->
+          <!-- Collected -->
           <td class="ar-total">
             <div class="ar-total-amt mb-3">{{ numReport($totalPaid) }}</div>
           </td>

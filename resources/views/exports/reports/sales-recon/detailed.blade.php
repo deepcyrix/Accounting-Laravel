@@ -10,10 +10,22 @@
       <th>Due Date</th>
       <th>CWT Receivable(2307)</th>
       <th>VAT</th>
+      <th>
+        VAT Sales
+      </th>
+      <th>
+        VAT Zero Rated
+      </th>
+      <th>
+        VAT Exempt
+      </th>
+      <th>
+        Non VAT
+      </th>
       <th>Balance</th>
       <th>Invoice Amount</th>
       <th>Debit Note</th>
-      <th>Paid</th>
+      <th>Collected</th>
       <th>
         Total
       </th>
@@ -64,13 +76,23 @@
       <td>{{ $item->ewt }}</td>
       <!-- Invoice VAT -->
       <td>{{ $item->vat }}</td>
+      <!-- VAT Sales -->
+      <td>{{ $item->vatable }}</td>
+      <!-- VAT Zero Rated -->
+      <td>{{ $item->vatz }}</td>
+      <!-- VAT Exempt -->
+      <td>{{ $item->vatx }}</td>
+      <!-- Non VAT -->
+      <td>
+        {{ $item->total_non_vat }}
+      </td>
       <!-- Outstanding Amount -->
       <td>{{ $item->balance }}</td>
       <!-- Invoice Amount -->
       <td>{{ max(0, ($item->subtotal - $item->vat)) }}</td>
       <!-- Debit Note -->
       <td>{{ $item->debit_compute }}</td>
-      <!-- Paid -->
+      <!-- Collected -->
       <td>{{ $item->ptd }}</td>
       <!-- Total -->
       <td>
@@ -96,9 +118,25 @@
       <td>
         <div>{{ $totalCwt }}</div>
       </td>
-      <!-- Paid -->
+      <!-- Invoice VAT -->
       <td>
-        <div>{{ $totalPaid }}</div>
+        <div>{{ $totalVat }}</div>
+      </td>
+      <!-- VAT Sales -->
+      <td>
+        <div>{{ $totalVatSales }}</div>
+      </td>
+      <!-- VAT Zero Rated -->
+      <td>
+        <div>{{ $totalVatZeroRated }}</div>
+      </td>
+      <!-- VAT Excempt -->
+      <td>
+        <div>{{ $totalVatExempt }}</div>
+      </td>
+      <!-- Non VAT -->
+      <td>
+        <div>{{ $totalNonVat }}</div>
       </td>
       <!-- Outstanding Amount -->
       <td>
@@ -112,9 +150,9 @@
       <td>
         <div>{{ $totalDebitNote }}</div>
       </td>
-      <!-- Invoice VAT -->
+      <!-- Collected -->
       <td>
-        <div>{{ $totalVat }}</div>
+        <div>{{ $totalPaid }}</div>
       </td>
       <!-- Total -->
       <td>

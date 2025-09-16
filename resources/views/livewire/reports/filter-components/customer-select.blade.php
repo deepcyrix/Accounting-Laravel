@@ -5,7 +5,7 @@
       <option disabled selected>Select Customer..</option>
       @foreach ($customers as $customer)
         <option value="{{ encrypt($customer->code) }}"
-          {{ $requestCustomer->code === $customer->code ? 'selected' : '' }}
+          {{ $requestCustomer?->code === $customer->code ? 'selected' : '' }}
         >
           {{ $customer->entry }}
         </option>
