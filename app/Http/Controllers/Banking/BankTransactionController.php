@@ -215,7 +215,13 @@ class BankTransactionController extends Controller
                 ->latestDateWide($request->transaction_date) //get runing entry by date
                 ->latest()
                 ->first();
-            if ($latestEntry?->balance < $request->withdrawal) {
+            if ($latestEntry == null) {
+                $latestBalance = $bankAcct->opening_balance; 
+            }
+            else{
+                $latestBalance = $latestEntry?->balance;
+            }
+            if ($latestBalance < $request->withdrawal) {
                 return redirect()
                     ->back()
                     ->withDanger('Cannot create withdraw entry when entry balance will result negative');
