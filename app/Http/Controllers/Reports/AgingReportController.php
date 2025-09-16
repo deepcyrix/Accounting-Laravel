@@ -134,9 +134,10 @@ class AgingReportController extends Controller
             ->groupBy('invoices.id', 'invoices.code');
         
         $detailedService = new DetailedService();
-        $invoiceRep = $query
-            ->get();
-        $invoices = $detailedService->sortAndPaginate($invoiceRep, $isPaginated, $reportDate);
+        // $invoiceRep = $query
+        //     ->get();
+        $invoices = $detailedService->sortAndPaginate($query, $isPaginated, $reportDate);
+        $invoiceRep = $detailedService->sortAndPaginate($query, false, $reportDate);
 
         $taxCredOnHand = $invoiceRep->sum('tax_on_hand');
 

@@ -125,7 +125,7 @@ class DetailedService
         $direction = request()->get('direction', 'asc');
 
 
-        $filtered = $query;
+        $filtered = $query->get();
 
         // Fetch data as a collection and sort
         $sorted = $filtered

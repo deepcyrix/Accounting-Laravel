@@ -124,9 +124,10 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
             ->groupBy('invoices.id', 'invoices.code');
 
         $detailedService = new DetailedService();
-        $invoiceRep = $query
-            ->get();
-        $invoices = $detailedService->sortAndPaginate($invoiceRep, false, $reportDate);
+        // $invoiceRep = $query
+        //     ->get();
+        $invoices = $detailedService->sortAndPaginate($query, false, $reportDate);
+        $invoiceRep = $detailedService->sortAndPaginate($query, false, $reportDate);
 
         $taxCredOnHand = $invoiceRep->sum('tax_on_hand');
 
