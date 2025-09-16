@@ -43,6 +43,7 @@ class PrepareDataService
             ->withSum(['invoiceItems as total_non_vat' => function($query){
                 $query->where('vat_type', 'NVS');
             }], 'invoice_items.subtotal')
+            ->orderBy('inv_date', 'asc')
             ->sortable()
             ;
 

@@ -95,6 +95,7 @@
 @push('report-filters')
   @livewire('reports.filter-components.search-input')
   @livewire('reports.filter-components.as-of-date-input')
+  {{-- @livewire('reports.filter-components.invoice-to-view-select') --}}
   @livewire('reports.filter-components.category-filter')
 @endpush
 

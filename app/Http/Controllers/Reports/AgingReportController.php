@@ -272,6 +272,7 @@ class AgingReportController extends Controller
         ];
 
         $search = $request->get('search', '');
+        // $invoiceCategory = $request->get('select_invoices', '');
         session()->forget('reportDate');
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         session()->put('reportDate', $reportDate);
