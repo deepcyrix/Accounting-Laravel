@@ -98,8 +98,8 @@ class CollectionSummaryReport extends Controller
 
             // Process each range
             foreach ($validRanges as $range) {
-                $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay()->format('Y-m-d');
-                $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay()->format('Y-m-d');
+                $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay();
+                $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay();
 
                 // Calculate the total for this category and range
                 $invoice_collections[$category][$range['end_date']] = $invoicesQuery->flatMap(function ($invoice) use ($timeStampStart, $timeStampEnd) {
@@ -390,8 +390,8 @@ class CollectionSummaryReport extends Controller
         foreach ($customers as $customer) {
             foreach ($customer->invoices as $invoice) {
                 foreach ($validRanges as $range) {
-                    $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay()->format('Y-m-d');
-                    $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay()->format('Y-m-d');
+                    $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay();
+                    $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay();
         
                     // Filter histories for the given date range and extract amounts
                     $amounts = $invoice->histories

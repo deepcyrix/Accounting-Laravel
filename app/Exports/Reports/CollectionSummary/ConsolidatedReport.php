@@ -92,8 +92,8 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
 
             // Process each range
             foreach ($validRanges as $range) {
-                $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay()->format('Y-m-d');
-                $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay()->format('Y-m-d');
+                $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay();
+                $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay();
 
                 // Calculate the total for this category and range
                 $invoice_collections[$category][$range['end_date']] = $invoicesQuery->flatMap(function ($invoice) use ($timeStampStart, $timeStampEnd) {
