@@ -89,9 +89,9 @@ class HomeInvoiceInsights extends AbstractWidget
             ->groupBy('invoices.id', 'invoices.code');
         
         $detailedService = new DetailedService();
-        $invoiceRep = $query
-            ->get();
-        $invoiceRep = $detailedService->sortAndPaginate($invoiceRep, false, $today);
+        // $invoiceRep = $query
+        //     ->get();
+        $invoiceRep = $detailedService->sortAndPaginate($query, false, $today);
         $countAllInvoices = Invoice::organizationWide()->count();
         $countInvoices = $invoiceRep->count();
         $countPaidInvoices = Invoice::organizationWide()
