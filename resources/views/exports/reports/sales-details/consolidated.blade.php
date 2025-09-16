@@ -32,14 +32,14 @@
         VAT Zero Rated
       </th>
       <th>
-        VAT Sales
-      </th>
-      <th>
         Ex of VAT
       </th>
       <th>
         VAT
         <br>
+      </th>
+      <th>
+        Total Sales
       </th>
     </tr>
   </thead>
@@ -99,14 +99,14 @@
       <!-- VAT Zero Rated -->
       <td>{{ $item->vatz }}</td>
       
-      <!-- VAT Sales -->
-      <td>{{ $item->vatable }}</td>
-
       <!-- Ex of VAT -->
-      <td>{{ $item->subtotal_sales }}</td>
+      <td>{{ $item->vatable }}</td>
       
       <!-- Invoice VAT -->
       <td>{{ $item->vat }}</td>
+
+      <!-- Total Sales -->
+      <td>{{ $item->subtotal_sales }}</td>
       
     </tr>
     @empty
@@ -143,20 +143,20 @@
         <div>{{ $totalVatZeroRated }}</div>
       </td>
 
-      <!-- VAT Sales -->
-      <td>
-        <div>{{ $totalVatSales }}</div>
-      </td>
-
       <!-- Ex of VAT -->
       <td>
-        <div>{{ $totalSubtotalSales }}</div>
+        <div>{{ $totalVatSales }}</div>
       </td>
 
       <!-- Invoice VAT -->
       <td>
         <div>{{ $totalVat }}</div>
-      </td>          
+      </td>
+      
+      <!-- Total Sales -->
+      <td>
+        <div>{{ $totalSubtotalSales }}</div>
+      </td>
       
     </tr>
   </tfoot>

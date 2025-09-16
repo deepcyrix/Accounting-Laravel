@@ -77,14 +77,14 @@
             VAT Zero Rated
           </th>
           <th class="dtheader text-end">
-            VAT Sales
-          </th>
-          <th class="dtheader text-end">
             Ex of VAT
           </th>
           <th class="dtheader text-end">
             VAT
             <br>
+          </th>
+          <th class="dtheader text-end">
+            Total Sales
           </th>
         </tr>
       </thead>
@@ -144,14 +144,14 @@
           <!-- VAT Zero Rated -->
           <td class="text-end report-mono-col">{{ numReport($item->vatz) }}</td>
           
-          <!-- VAT Sales -->
+          <!-- Ex of VAT -->
           <td class="text-end report-mono-col">{{ numReport($item->vatable) }}</td>
 
-          <!-- Ex of VAT -->
-          <td class="text-end report-mono-col">{{ numReport($item->subtotal_sales) }}</td>
-          
           <!-- Invoice VAT -->
           <td class="text-end report-mono-col">{{ numReport($item->vat) }}</td>
+
+          <!-- Total sales -->
+          <td class="text-end report-mono-col">{{ numReport($item->subtotal_sales) }}</td>
           
         </tr>
         @empty
@@ -188,20 +188,20 @@
             <div class="ar-total-amt mb-3">{{ numReport($totalVatZeroRated) }}</div>
           </td>
 
-          <!-- VAT Sales -->
-          <td class="ar-total">
-            <div class="ar-total-amt mb-3">{{ numReport($totalVatSales) }}</div>
-          </td>
-
           <!-- Ex of VAT -->
           <td class="ar-total">
-            <div class="ar-total-amt mb-3">{{ numReport($totalSubtotalSales) }}</div>
+            <div class="ar-total-amt mb-3">{{ numReport($totalVatSales) }}</div>
           </td>
 
           <!-- Invoice VAT -->
           <td class="ar-total">
             <div class="ar-total-amt mb-3">{{ numReport($totalVat) }}</div>
-          </td>          
+          </td>   
+          
+          <!-- Total Sales -->
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ numReport($totalSubtotalSales) }}</div>
+          </td>
           
         </tr>
       </tfoot>
