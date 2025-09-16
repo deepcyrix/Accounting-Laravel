@@ -85,6 +85,62 @@ class VendorController extends MasterlistController
         ));
     }
 
+    public function archives(Request $request)
+    {
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Master List'],
+            ['name' => "{$organization->name}"],
+            ['link' => route('portal.vendors.index'), 'name' => 'Vendors'],
+            ['name' => "Vendor Archives for $organization->name"],
+        ];
+
+        $search = $request->get('search', '');
+
+        $vendors = Vendor::organizationWide()
+            ->sortable()
+            ->onlyTrashed()
+            ->search($search)
+            ->orderBy('id','desc')
+            ->paginate(50);
+
+        if ($request->ajax()) {
+            return view('portal.organization.master-lists.vendors.table', compact('vendors'));
+        }
+
+        return view(
+            'portal.organization.master-lists.vendors.archives',
+            compact(
+                'breadcrumbs',
+                'organization',
+                'vendors'
+            )
+        );
+    }
+
+    public function restore(Request $request, $cipher)
+    {
+        $vendor = Vendor::organizationWide()->withTrashed()->findOrFail(decrypt($cipher));
+
+        $vendor->restore();
+
+        return redirect()
+            ->route('portal.vendors.archives')
+            ->withSuccess("Vendor entry has been restored successfully!");
+    }
+
+    public function forceDelete(Request $request, $cipher)
+    {
+        $vendor = Vendor::organizationWide()->withTrashed()->findOrFail(decrypt($cipher));
+
+        $vendor->forceDelete();
+
+        return redirect()
+            ->route('portal.vendors.archives')
+            ->withSuccess("Vendor entry has been deleted successfully!");
+    }
+
     public function batchDelete(BulkActionsRequest $request)
     {
         $this->authorize('delete-any', Vendor::class);

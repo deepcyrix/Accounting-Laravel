@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Outflows\BudgetAllocation;
+use App\Models\Outflows\BudgetAllocationPeriod;
 use App\Models\Outflows\CashVoucher;
 use App\Models\Outflows\CheckVoucher;
 use App\Models\Outflows\PaymentRequest;
@@ -62,6 +63,34 @@ class Vendor extends Model
     ];
 
     protected $appends = ['entry', 'address_id', 'line', 'city', 'region', 'country', 'zip'];
+
+    // List all relations that must be softdeleted
+    public array $softDeletableRelations = [
+        'paymentRequests',
+        'cashVouchers',
+        'checkVouchers',
+        'pettyCashVouchers',
+        'telexVouchers',
+        'disbursementVouchers',
+        'budgetAllocationPeriods'
+        // add more relations in the future
+    ];
+
+    // List all relations that does not have softdelete
+    public array $deletableRelations = [
+        
+    ];
+
+    // List all relations that must be free of reconciliations before deletion
+    public array $reconcilableRelations = [
+        'paymentRequests',
+        'cashVouchers',
+        'checkVouchers',
+        'pettyCashVouchers',
+        'telexVouchers',
+        'disbursementVouchers',
+        // add more relations in the future
+    ];
 
 
     // Add the following method to override the connection
@@ -194,6 +223,11 @@ class Vendor extends Model
     public function disbursementVouchers()
     {
         return $this->hasMany(Voucher::class, 'payee_id');
+    }
+
+    public function budgetAllocationPeriods()
+    {
+        return $this->hasMany(BudgetAllocationPeriod::class);
     }
 
     public function budgetAllocations()

@@ -70,6 +70,11 @@
                     Import
                   </a>
                 @endcan
+                @canany(['delete vendors','restore vendors','permanent-delete vendors'])
+                  <a id="archive-btn" href="{{ route('portal.vendors.archives') }}" id="archive-btn" class="btn btn-outline-primary me-2" data-bs-toggle="tooltip" data-bs-placement="left" title="Go to Archived List">
+                    <i class="ti ti-archive icon mx-0"></i>
+                  </a>
+                @endcanany
                 @include('_partials.drop-actions', [
                   'xlxs' => '#entity-export'
                 ])

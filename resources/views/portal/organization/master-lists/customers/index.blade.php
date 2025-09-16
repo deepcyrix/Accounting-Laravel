@@ -69,6 +69,11 @@
                     Import
                   </a>
                 @endcan
+                @canany(['delete customers','restore customers','permanent-delete customers'])
+                  <a id="archive-btn" href="{{ route('portal.customers.archives') }}" id="archive-btn" class="btn btn-outline-primary me-2" data-bs-toggle="tooltip" data-bs-placement="left" title="Go to Archived List">
+                    <i class="ti ti-archive icon mx-0"></i>
+                  </a>
+                @endcanany
                 @canany(['delete customers','export customers'])
                   @include('_partials.drop-actions', [
                     'xlxs' => '#entity-export'

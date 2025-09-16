@@ -6,9 +6,11 @@ use App\Models\Inflows\Arc;
 use App\Models\Inflows\ContractTerm;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
+use App\Models\Inflows\OtherInflowPeriod;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\ServiceItem;
 use App\Models\Outflows\BudgetAllocation;
+use App\Models\Outflows\BudgetAllocationPeriod;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
@@ -83,6 +85,35 @@ class Project extends Model
         'statusFlags.name',
         'terms.term'
     ];
+
+    // List all relations that must be softdeleted
+    public array $softDeletableRelations = [
+        'invoices',
+        'salesOrders',
+        'otherInflowPeriods',
+        'paymentRequests',
+        'budgetAllocationPeriods',
+        // add more relations in the future
+    ];
+
+    // List all relations that does not have softdelete
+    public array $deletableRelations = [
+        'salesOrders',
+        'files',
+        'terms',
+        'serviceItems',
+        // add more relations in the future
+    ];
+
+    // List all relations that must be free of reconciliations before deletion
+    public array $reconcilableRelations = [
+        'invoices',
+        'otherInflows',
+        'paymentRequests',
+        'budgetAllocations',
+        // add more relations in the future
+    ];
+
     // protected $appends = ['formattedStart', 'formattedDue', 'vaultId', 'vaultCode'];
 
     // public function getVaultIdAttribute()
@@ -171,9 +202,19 @@ class Project extends Model
         return $this->hasMany(PaymentRequest::class);
     }
 
+    public function otherInflowPeriods()
+    {
+        return $this->hasMany(OtherInflowPeriod::class);
+    }
+
     public function otherInflows()
     {
         return $this->hasMany(OtherInflow::class);
+    }
+
+    public function budgetAllocationPeriods()
+    {
+        return $this->hasMany(BudgetAllocationPeriod::class);
     }
 
     public function budgetAllocations()
@@ -242,6 +283,31 @@ class Project extends Model
 
         static::created(function ($model) {
             createMoneyable($model);
+        });
+
+
+        static::restoring(function ($model){
+            // Inflows
+            foreach ($model->invoices()->withTrashed()->get() as $entry) {
+                $entry->restore();
+            }
+
+            foreach ($model->otherInflowPeriods()->withTrashed()->get() as $entry) {
+                $entry->restore();
+            }
+
+            foreach ($model->salesOrders()->withTrashed()->get() as $entry) {
+                $entry->restore();
+            }
+
+            // Outflows
+            foreach ($model->paymentRequests()->withTrashed()->get() as $entry) {
+                $entry->restore();
+            }
+
+            foreach ($model->budgetAllocationPeriods()->withTrashed()->get() as $entry) {
+                $entry->restore();
+            }
         });
     }
 }

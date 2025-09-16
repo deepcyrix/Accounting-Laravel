@@ -81,6 +81,11 @@
                     New
                   </a>
                 @endcan
+                @canany(['delete projects','restore projects','permanent-delete projects'])
+                  <a id="archive-btn" href="{{ route('portal.projects.archives') }}" id="archive-btn" class="btn btn-outline-primary me-2" data-bs-toggle="tooltip" data-bs-placement="left" title="Go to Archived List">
+                    <i class="ti ti-archive icon mx-0"></i>
+                  </a>
+                @endcanany
                 @canany(['delete projects', 'export projects'])
                   @include('_partials.drop-actions', [])
                 @endcanany

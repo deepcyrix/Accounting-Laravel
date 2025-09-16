@@ -53,6 +53,8 @@
           </td>
           <td>{{ date('M j, Y h:i A', strtotime($record->created_at)) }}</td>
           <td class="text-end">
+            @if(!$record->deleted_at)
+            <!-- Start of Index Actions -->
             <span class="text-nowrap">
               @can('update customers')
                 <a class="me-1 update-record update-customerx text-decoration-none cursor-progress" data-id="{{ $record->id }}" data-bs-toggle="modal" data-bs-target="#modal-create"><i class="ti ti-edit"></i>
@@ -95,6 +97,32 @@
                 </a>
               @endcannot
             </span>
+            <!-- End of Index Actions -->
+            @else
+              <!-- Start of Archive Actions -->
+              <span class="text-nowrap">
+                @can('permanent-delete customers')
+                  <a class="me-1 delete-record text-hover text-decoration-none cursor-pointer"
+                    data-url="{{ route('portal.customers.forceDelete', encrypt($record->id)) }}"
+                    data-bs-toggle="modal" data-bs-target="#entity-delete"
+                    data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
+                    <i class="ti ti-trash"></i>
+                  </a>
+                @endcan
+                @cannot('permanent-delete customers')
+                  <a class="me-1 delete-record disabled-tbl-action"><i class="ti ti-trash"></i></a>
+                @endcannot
+                @can('restore customers')
+                  <a class="me-1 restore-record text-decoration-none cursor-pointer"
+                    data-url="{{ route('portal.customers.restore', encrypt($record->id)) }}"
+                    data-bs-toggle="modal" data-bs-target="#entity-restore"
+                    data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
+                    <i class="ti ti-repeat"></i>
+                  </a>
+                @endcan
+              </span>
+              <!-- End of Archive Actions -->
+            @endif
           </td>
         </tr>
         @empty

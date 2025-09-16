@@ -102,6 +102,63 @@ class CustomerController extends MasterlistController
         return redirect()->route('portal.customers.index')->with('success', 'Successfully Deleted Customer');
     }
 
+    public function archives(Request $request)
+    {
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Master List'],
+            ['name' => "{$organization->name}"],
+            ['link' => route('portal.customers.index'), 'name' => 'Customers'],
+            ['name' => "Customer Archives for $organization->name"],
+        ];
+
+        $search = $request->get('search', '');
+
+        $customers = Customer::organizationWide()
+            ->sortable()
+            ->onlyTrashed()
+            ->search($search)
+            ->orderBy('id','desc')
+            ->paginate(50);
+
+        if ($request->ajax()) {
+            return view('portal.organization.master-lists.customers.table', compact('customers'));
+        }
+
+        return view(
+            'portal.organization.master-lists.customers.archives',
+            compact(
+                'breadcrumbs',
+                'organization',
+                'customers',
+            )
+        );
+
+    }
+
+    public function restore(Request $request, $cipher)
+    {
+        $customer = Customer::organizationWide()->withTrashed()->findOrFail(decrypt($cipher));
+
+        $customer->restore();
+
+        return redirect()
+            ->route('portal.customers.archives')
+            ->withSuccess("Customer entry has been restored successfully!");
+    }
+
+    public function forceDelete(Request $request, $cipher)
+    {
+        $customer = Customer::organizationWide()->withTrashed()->findOrFail(decrypt($cipher));
+
+        $customer->forceDelete();
+
+        return redirect()
+            ->route('portal.customers.archives')
+            ->withSuccess("Customer entry has been deleted successfully!");
+    }
+
     public function batchDelete(BulkActionsRequest $request)
     {
         $this->authorize('delete-any', Customer::class);

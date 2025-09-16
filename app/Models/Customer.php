@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Models\PaymentTerm;
 use App\Models\Inflows\Invoice;
+use App\Models\Inflows\OtherInflow;
+use App\Models\Inflows\OtherInflowPeriod;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
@@ -80,6 +82,27 @@ class Customer extends Model
 
     //     return $this->connection;
     // }
+
+    // List all relations that must be softdeleted
+    public array $softDeletableRelations = [
+        'invoices',
+        'salesOrders',
+        'otherInflowPeriods',
+        'projects',
+        // add more relations in the future
+    ];
+
+    // List all relations that does not have softdelete
+    public array $deletableRelations = [
+        
+    ];
+
+    // List all relations that must be free of reconciliations before deletion
+    public array $reconcilableRelations = [
+        'invoices',
+        'otherInflows',
+        // add more relations in the future
+    ];
 
     public function getEntryAttribute()
     {
@@ -180,6 +203,16 @@ class Customer extends Model
     public function projects()
     {
         return $this->hasMany(Project::class);
+    }
+
+    public function otherInflows()
+    {
+        return $this->hasMany(OtherInflow::class);
+    }
+
+    public function otherInflowPeriods()
+    {
+        return $this->hasMany(OtherInflowPeriod::class);
     }
 
     public static function boot()

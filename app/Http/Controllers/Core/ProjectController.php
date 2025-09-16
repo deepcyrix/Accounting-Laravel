@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Core;
 
+use App\Helpers\CollectionHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Deep\ProjectStoreRequest;
@@ -378,6 +379,65 @@ class ProjectController extends Controller
 
         return redirect()->route('portal.projects.index')
             ->with('success', 'Selected entries have been deleted!');
+    }
+
+    public function archives(Request $request)
+    {
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Master List'],
+            ['name' => "{$organization->name}"],
+            ['link' => route('portal.projects.index'), 'name' => 'Projects'],
+            ['name' => "Project Archives for $organization->name"],
+        ];
+
+        $search = $request->get('search', '');
+
+        $collectionProjects = Project::organizationWide()
+            ->onlyTrashed()
+            ->sortable()
+            ->search($search)
+            ->orderBy('deleted_at', 'desc')
+            ->get()
+            ->sortByDesc(function($project) {
+                // Ensures the data ending with 00000 is first
+                return Str::endsWith($project->code, '00000') ? 1 : 0;
+            });
+
+        $projects = CollectionHelper::paginate($collectionProjects, 50);
+
+        return view(
+            'portal.organization.master-lists.projects.archives',
+            compact(
+                'breadcrumbs',
+                'organization',
+                'projects'
+            )
+        );
+    }
+
+    public function restore(Request $request, $cipher)
+    {
+        $project = Project::organizationWide()->withTrashed()->findOrFail(decrypt($cipher));
+
+        $project->restore();
+
+        return redirect()
+            ->route('portal.projects.archives')
+            ->withSuccess("Project entry has been restored successfully!");
+    }
+
+    public function forceDelete(Request $request, $cipher)
+    {
+        $project = Project::organizationWide()->withTrashed()->findOrFail(decrypt($cipher));
+
+        $project->forceDelete();
+
+        return redirect()
+            ->route('portal.projects.archives')
+            ->withSuccess("Project entry has been deleted successfully!");
+        
     }
 
     public function deactivate(Request $request, $cipher)

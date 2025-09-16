@@ -48,6 +48,8 @@
           </td>
           <td>{{ date('M j, Y h:i A', strtotime($record->created_at)) }}</td>
           <td class="text-end">
+            @if(!$record->deleted_at)
+            <!-- Start of Index Actions -->
             <span class="text-nowrap">
               @can('update projects')
                 <a class="me-1 project-edit text-decoration-none cursor-pointer" id="project-edit" data-id="{{ $record->id }}" data-cipher="{{ encrypt($record->code) }}" data-bs-toggle="modal" data-bs-target="#project-create-modal"><i class="ti ti-edit"></i>
@@ -103,6 +105,32 @@
                 </a>
               @endcannot
             </span>
+            <!-- End of Index Actions -->
+            @else
+              <!-- Start of Archive Actions -->
+              <span class="text-nowrap">
+                @can('permanent-delete projects')
+                  <a class="me-1 delete-record text-hover text-decoration-none cursor-pointer"
+                    data-url="{{ route('portal.projects.forceDelete', encrypt($record->id)) }}"
+                    data-bs-toggle="modal" data-bs-target="#entity-delete"
+                    data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
+                    <i class="ti ti-trash"></i>
+                  </a>
+                @endcan
+                @cannot('permanent-delete projects')
+                  <a class="me-1 delete-record disabled-tbl-action"><i class="ti ti-trash"></i></a>
+                @endcannot
+                @can('restore projects')
+                  <a class="me-1 restore-record text-decoration-none cursor-pointer"
+                    data-url="{{ route('portal.projects.restore', encrypt($record->id)) }}"
+                    data-bs-toggle="modal" data-bs-target="#entity-restore"
+                    data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
+                    <i class="ti ti-repeat"></i>
+                  </a>
+                @endcan
+              </span>
+              <!-- End of Archive Actions -->
+            @endif
           </td>
         </tr>
         @empty

@@ -155,8 +155,13 @@ Route::group([
         ->name('vendors.')
         ->middleware('guide:masterlists/vendors')
         ->group(function () {
+
             Route::delete('/vendors/delete/{id}', 'destroy')->name('destroy-vendor');
             Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
+            Route::get('archives', 'archives')->name('archives');
+            Route::get('restore/{id}', 'restore')->name('restore');
+            Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
+
             Route::get('/vendors/{id}', 'show')->name('show');
             Route::post('/deactivate/{cipher}', 'deactivate')->name('deactivate');
             Route::post('/activate/{cipher}', 'activate')->name('activate');
@@ -199,7 +204,11 @@ Route::group([
         ->group(function () {
             //Delete
             Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
+            Route::get('archives', 'archives')->name('archives');
+            Route::get('restore/{id}', 'restore')->name('restore');
+            Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
             Route::get('/fetch', 'fetch')->name('fetch');
+
             //AJAX Route
             Route::post('/ajaxStore', 'ajaxStore')->name('ajaxStore');
             Route::post('/ajaxUpdate', 'ajaxUpdate')->name('ajaxUpdate');
@@ -224,7 +233,12 @@ Route::group([
         ->group(function () {
             Route::post('quick-create', 'quickCreate')->name('quickCreate');
             Route::post('quick-update/{cipher}', 'quickUpdate')->name('quickUpdate');
+
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+            Route::get('archives', 'archives')->name('archives');
+            Route::get('restore/{id}', 'restore')->name('restore');
+            Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
+
             Route::post('/deactivate/{cipher}', 'deactivate')->name('deactivate');
             Route::post('/activate/{cipher}', 'activate')->name('activate');
             Route::post('ajaxStore', 'ajaxStore')->name('ajaxStore');
