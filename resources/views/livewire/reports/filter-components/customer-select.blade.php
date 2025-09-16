@@ -1,6 +1,6 @@
 <div>
   <div class="mb-3">
-    <label class="form-label required">Select Customer to View</label>
+    <label class="form-label">Select Customer to View</label>
     <select class="form-control customer-select" name="{{ $name }}" id="select-customer">
       <option disabled selected>Select Customer..</option>
       @foreach ($customers as $customer)

@@ -27,10 +27,10 @@
             <!-- Code -->
             <td class="align-middle">
               <div class="d-flex align-items-center">
-                <button class="accordion-button collapsed p-0 me-2" 
-                  type="button" 
-                  data-bs-toggle="collapse" 
-                  data-bs-target="#{{ $accordionId }}" 
+                <button class="accordion-button collapsed p-0 me-2"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#{{ $accordionId }}"
                   aria-expanded="false"
                   data-item_id="{{ $item->id }}"
                   data-start_date="{{ request()->start_date }}"
@@ -249,7 +249,7 @@
   $('.accordion-table').on('show.bs.collapse', function (event) {
     // Find the button that triggered this accordion
     var button = $('button[data-bs-target="#' + $(this).attr('id') + '"]');
-    
+
     // Get data attributes from the button
     var item_id = button.data('item_id');
     var start_date = button.data('start_date');

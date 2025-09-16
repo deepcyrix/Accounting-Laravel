@@ -1,0 +1,211 @@
+<style>
+  .table-scroll {
+    position: relative;
+    width: 100%;
+    max-height: 88vh; /* Set max height for scrollability */
+    overflow: auto;
+  }
+
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 11;
+    background-color: white;
+    box-shadow: 0px 2px 5px rgba(17, 17, 26, 0.1);
+  }
+  thead th:nth-child(1),
+  thead td:nth-child(1),
+  tbody th:nth-child(1),
+  tbody td:nth-child(1) {
+    position: -webkit-sticky;
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    border-right: 0px solid #ccd6e6;
+    /* color: #2487c8 !important; */
+    font-weight: normal;
+    background-color: white !important;
+    box-shadow: rgba(17, 17, 26, 0.1) 1px 0px 5px;
+    padding-right: 2em;
+  }
+  @media only screen and (max-width: 600px) {
+    thead th:nth-child(1),
+    thead td:nth-child(1),
+    tbody th:nth-child(1),
+    tbody td:nth-child(1) {
+      position: relative !important; /* Reset to default */
+      left: auto !important;
+      box-shadow: none !important;
+    }
+  }
+</style>
+<div class="card mb-3" id="form-printable">
+  <div class="table-scroll">
+    <table class="table card-table table-responsive table-vcenter text-nowrap">
+      <thead>
+        <tr>
+          <th class="dtheader">
+            INVID
+            <br>
+          </th>
+          <th class="dtheader text-start">
+            Status
+            <br>
+          </th>
+          <th class="dtheader">
+            Customer
+            <br>
+          </th>
+          <th class="dtheader">
+            Project
+            <br>
+          </th>
+          <th class="dtheader text-end">
+            Invoice Date
+            <br>
+          </th>
+          <th class="dtheader text-end">
+            Billed Amount
+          </th>
+          <th class="dtheader text-end">
+            Non VAT
+          </th>
+          <th class="dtheader text-end">
+            VAT Exempt
+          </th>
+          <th class="dtheader text-end">
+            VAT Zero Rated
+          </th>
+          <th class="dtheader text-end">
+            VAT Sales
+          </th>
+          <th class="dtheader text-end">
+            Ex of VAT
+          </th>
+          <th class="dtheader text-end">
+            VAT
+            <br>
+          </th>
+        </tr>
+      </thead>
+      <tbody id="entitybody">
+        @forelse ($invoices as $item)
+        <tr>
+          <!-- INVID -->
+          <td class="text-primary">
+            <a class="show-record" href="{{ route(userside().".{$item->category}-invoices.show", encrypt($item->code)) }}">{{ $item->code }}</a>
+          </td>
+          <!-- Status -->
+          <td class="text-start">
+            @switch($item->currentStatus()->name)
+              @case('Draft')
+                <span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">Draft</span>
+                @break
+              @case('Sent to client')
+                <span class="badge badge-outline text-cyan text-capitalize fw-normal fs-6">Sent to client</span>
+                @break
+              @case('Partially collected')
+                <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">Partially collected</span>
+                @break
+              @case('Fully collected')
+              @if ($item->tax_code_id)
+                <span class="badge badge-outline text-warning text-capitalize fw-normal fs-6">Tax certificate receivable</span>
+              @else
+                <span class="badge badge-outline text-green text-capitalize fw-normal fs-6">Fully collected</span>
+              @endif
+              @break
+              @case('Tax certificate on-hand')
+                <span class="badge badge-outline text-azure text-capitalize fw-normal fs-6">Tax cert on-hand</span>
+                @break
+              @default
+                <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">Draft</span>
+            @endswitch
+          </td>
+          <!-- Customer -->
+          <td>{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>
+          <!-- Project -->
+          <td>{{ $item->project ? ucwords($item->project?->name) : '' }}</td>
+          <!-- Invoice Date -->
+          <td class="report-mono-col">{{ date('M d, Y', strtotime($item->inv_date)) }}</td>
+          
+          <!-- Billed Amount -->
+          <td class="text-end report-mono-col">
+            {{ numReport($item->subtotal) }}
+          </td>
+
+          <!-- Non VAT -->
+          <td class="text-end report-mono-col">
+            {{ numReport($item->total_non_vat) }}
+          </td>
+
+          <!-- VAT Exempt -->
+          <td class="text-end report-mono-col">{{ numReport($item->vatx) }}</td>
+          
+          <!-- VAT Zero Rated -->
+          <td class="text-end report-mono-col">{{ numReport($item->vatz) }}</td>
+          
+          <!-- VAT Sales -->
+          <td class="text-end report-mono-col">{{ numReport($item->vatable) }}</td>
+
+          <!-- Ex of VAT -->
+          <td class="text-end report-mono-col">{{ numReport($item->subtotal_sales) }}</td>
+          
+          <!-- Invoice VAT -->
+          <td class="text-end report-mono-col">{{ numReport($item->vat) }}</td>
+          
+        </tr>
+        @empty
+        <tr>
+          <td colspan="13" class="text-center">
+            @include('_partials.empty-state')
+          </td>
+        </tr>
+        @endforelse
+      </tbody>
+      <tfoot id="ar-detailed" class="ar-totals-footer text-end">
+        <tr>
+          <td colspan="5" class="subheader fs-5 text-end">
+            <span class="pe-4">Total</span>
+          </td>
+          
+          <!-- Billed Amount -->
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ numReport($totalSubtotal) }}</div>
+          </td>
+
+          <!-- Non VAT -->
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ numReport($totalNonVat) }}</div>
+          </td>
+
+          <!-- VAT Exempt -->
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ numReport($totalVatExempt) }}</div>
+          </td>
+
+          <!-- VAT Zero Rated -->
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ numReport($totalVatZeroRated) }}</div>
+          </td>
+
+          <!-- VAT Sales -->
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ numReport($totalVatSales) }}</div>
+          </td>
+
+          <!-- Ex of VAT -->
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ numReport($totalSubtotalSales) }}</div>
+          </td>
+
+          <!-- Invoice VAT -->
+          <td class="ar-total">
+            <div class="ar-total-amt mb-3">{{ numReport($totalVat) }}</div>
+          </td>          
+          
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <div class="px-3">{!! $invoices->appends(request()->input())->render() !!}</div>
+</div>

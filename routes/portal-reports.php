@@ -13,6 +13,7 @@ use App\Http\Controllers\Reports\OverpaymentController;
 use App\Http\Controllers\Reports\PaymentListingReportController;
 use App\Http\Controllers\Reports\PerBankCashController;
 use App\Http\Controllers\Reports\RollingCashController;
+use App\Http\Controllers\Reports\SalesDetailController;
 use App\Http\Controllers\Reports\SalesReconReportController;
 use App\Http\Controllers\Reports\SalesSummaryReportController;
 use App\Http\Controllers\Reports\ScenarioAnalysisReportController;
@@ -206,6 +207,17 @@ Route::group([
             Route::get('/edit/{id}', 'edit')->name('edit');
             Route::patch('/update/{id}', 'update')->name('update');
             Route::delete('/delete/{id}', 'destroy')->name('destroy');
+
+            //Export
+            Route::post('/export', 'export')->name('export');
+            Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
+        });
+
+    Route::controller(SalesDetailController::class)
+        ->prefix('sales-details')
+        ->name('sales-details.')
+        ->group(function(){
+            Route::get('/', 'index')->name('index');
 
             //Export
             Route::post('/export', 'export')->name('export');
