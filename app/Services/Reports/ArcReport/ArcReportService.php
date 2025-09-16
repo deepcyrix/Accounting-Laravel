@@ -120,9 +120,10 @@ class ArcReportService
 
                 $invoice_increase = $invoices->sum('total_increase');
                 $invoice_decrease = $invoices->sum('total_decrease');
+                $invoice_total = $invoices->sum('total');
 
                 //Adjusted based on Debit Notes
-                $project->adjusted_invoice_total = $invoices->sum('total') + $invoice_increase - $invoice_decrease;
+                $project->adjusted_invoice_total = $invoice_total + $invoice_increase - $invoice_decrease;
                 return $project;
             });
 

@@ -138,7 +138,9 @@ class ArcReportController extends Controller
 
         //Footer Totals
         $totalSum = $projectQuery->sum('adjusted_invoice_total');
-        $totalUnbilled = floatval($projectQuery->sum('amount')) - floatval($projectQuery->flatMap(function ($project) { return $project->invoices->pluck('total'); })->sum());
+        $totalUnbilled = $projectQuery->sum(function ($project) {
+            return max(0, $project->amount - $project->invoices->sum('total'));
+        });
         $totalBilled = floatval($totalSum) - (array_sum($projectCollected));
         $totalExVat = $projectQuery->sum('exvat');
         $totalVat = $projectQuery->sum('vat');
