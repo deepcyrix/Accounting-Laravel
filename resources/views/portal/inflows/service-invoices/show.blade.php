@@ -54,7 +54,7 @@
                     <form action="{{ route('portal.collection-histories.store', $cipher) }}" method="POST">
                       @csrf
                       <div class="d-grid gap-2">
-                        <a href="#history-add" data-ptd="{{ $invoice->total_paid }}" class="btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#history-add">
+                        <a href="#history-add" data-ptd="{{ $invoice->total_paid ?? 0 }}" class="btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#history-add">
                             <i class="ti ti-file-plus icon"></i>
                           Add Collection History
                         </a>
@@ -75,7 +75,7 @@
                   <form action="{{ route('portal.collection-histories.store', $cipher) }}" method="POST">
                     @csrf
                     <div class="d-grid gap-2">
-                      <a href="#history-add" data-ptd="{{ $invoice->total_paid }}" class="btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#history-add">
+                      <a href="#history-add" data-ptd="{{ $invoice->total_paid ?? 0 }}" class="btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#history-add">
                           <i class="ti ti-file-plus icon"></i>
                         Add Collection History
                       </a>
@@ -138,7 +138,7 @@
             'histories' => $invoice->histories->sortBy('date'),
             'entity' => $invoice,
             'module' => 'service-invoices',
-            'total_paid' => $invoice->total_paid
+            'total_paid' => $invoice->total_paid ?? 0
           ])
           @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Service Invoice'])
         </div>

@@ -56,7 +56,7 @@
                       <div class="d-grid gap-2">
                         <a data-bs-toggle="modal" data-bs-target="#history-add"
                           href="#" class="btn btn-primary store-record"
-                          data-ptd="{{ $invoice->total_paid }}">
+                          data-ptd="{{ $invoice->total_paid ?? 0 }}">
                             <i class="ti ti-file-plus icon"></i>
                           Add Collection History
                         </a>
@@ -79,7 +79,7 @@
                     <div class="d-grid gap-2">
                       <a data-bs-toggle="modal" data-bs-target="#history-add"
                         href="#" class="btn btn-primary store-record"
-                        data-ptd="{{ $invoice->total_paid }}">
+                        data-ptd="{{ $invoice->total_paid ?? 0 }}">
                           <i class="ti ti-file-plus icon"></i>
                         Add Collection History
                       </a>
@@ -157,7 +157,7 @@
             'histories' => $invoice->histories->sortBy('date'),
             'entity' => $invoice,
             'module' => 'progress-billing-invoices',
-            'total_paid' => $invoice->total_paid
+            'total_paid' => $invoice->total_paid ?? 0
           ])
           @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Progress Billing Invoice'])
         </div>

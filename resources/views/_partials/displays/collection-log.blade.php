@@ -462,7 +462,7 @@
         <div class="modal-footer border-top">
           @if ($invoice->balance > 0)
             <button type="button" class="btn btn-primary px-4 mt-3 store-record" data-bs-toggle="modal" data-bs-target="#history-add"
-            data-ptd="{{ $total_paid }}">
+            data-ptd="{{ $total_paid ?? 0 }}">
               <i class="ti ti-plus icon"></i> Add Collection Entry
             </button>
           @endif

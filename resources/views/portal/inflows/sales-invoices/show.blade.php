@@ -63,7 +63,7 @@
                             <i class="ti ti-file-plus icon"></i>
                           Add Collection History
                         </a> -->
-                        <a href="#history-add" data-ptd="{{ $invoice->total_paid }}" class="btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#history-add">
+                        <a href="#history-add" data-ptd="{{ $invoice->total_paid ?? 0 }}" class="btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#history-add">
                           <i class="ti ti-file-plus icon"></i>
                           Add Collection History
                         </a>
@@ -90,7 +90,7 @@
                           <i class="ti ti-file-plus icon"></i>
                         Add Collection History
                       </a> -->
-                      <a href="#history-add" data-ptd="{{ $invoice->total_paid }}" class="btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#history-add">
+                      <a href="#history-add" data-ptd="{{ $invoice->total_paid ?? 0 }}" class="btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#history-add">
                         <i class="ti ti-file-plus icon"></i>
                         Add Collection History
                       </a>
@@ -153,7 +153,7 @@
             'histories' => $invoice->histories->sortBy('date'),
             'entity' => $invoice,
             'module' => 'sales-invoices',
-            'total_paid' => $invoice->total_paid
+            'total_paid' => $invoice->total_paid ?? 0
           ])
         @endif
 
