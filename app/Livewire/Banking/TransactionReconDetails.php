@@ -281,6 +281,11 @@ class TransactionReconDetails extends Component
         }
     }
 
+    public function confirmUnreconciliation($url, $datas)
+    {
+        $this->dispatch('show-unrecon-modal', params: ['url' => $url, 'datas' => $datas]);
+    }
+
     public function confirmReconciliation($url, $datas)
     {
         $hasZeroAllocatedAmount = false;

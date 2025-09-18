@@ -1,10 +1,10 @@
 <div>
-  <div wire:loading wire:target="editMode, confirmReconciliation"> 
+  <div wire:loading wire:target="editMode, confirmReconciliation, confirmUnreconciliation"> 
     <div class="position-absolute top-50 start-50 translate-middle" id="select-loader">
       <div class="spinner-border" role="status"></div>
     </div>
   </div>
-  <div wire:loading.remove wire:target="editMode, confirmReconciliation">
+  <div wire:loading.remove wire:target="editMode, confirmReconciliation, confirmUnreconciliation">
   {{-- HEADER ACTIONS START --}}
   <div class="px-3">
     @if ($state == 'readonly')
@@ -24,15 +24,21 @@
     @if ($state == 'edit')
       <div class="d-flex align-item-center pt-2">
         <h4 class="card-title">Edit Reconciliation</h4>
-        <div class="ms-auto">
-          <button class="btn-cancel-bankrecon btn btn-sm-new-variation btn-outline-red px-2 me-1" type="button"
-          data-bs-toggle="modal" data-bs-target="#mdl-recon-cancel">
-            <i class="ti ti-x fs-4 me-1 pe-0"></i>
-            Cancel Edit
-          </button>
-          <button class="btn-submit-bankrecon btn btn-sm-new-variation btn-primary px-2" type="button">
-          <i class="ti ti-check fs-4 me-1 pe-0"></i>Confirm</button>
-        </div>
+        @if ($bank_transaction?->recon_status == 'reconciled')
+          <div class="ms-auto">
+            <button class="btn-cancel-bankrecon btn btn-sm-new-variation btn-outline-yellow px-2 me-1"
+            wire:click.prevent="confirmUnreconciliation(
+              @js(route(userSide().'.bank-transactions.unreconciled', ['cipher' => encrypt($bank_transaction?->code)])),
+              {{ json_encode($selectedReconcileds) }}
+            )">
+              <i class="ti ti-x fs-4 me-1 pe-0"></i>
+              Unreconcile
+            </button>
+
+            {{-- <button class="btn-submit-bankrecon btn btn-sm-new-variation btn-primary px-2" type="button">
+            <i class="ti ti-check fs-4 me-1 pe-0"></i>Confirm</button> --}}
+          </div>
+        @endif
       </div>
     @endif
   </div>
@@ -1141,23 +1147,51 @@
     </div>
   </div>
 {{-- Alert Cancel Modal End --}}
+
+
+
+
+<div class="modal modal-blur fade" id="mdl-unrecon-confirm" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-status bg-warning"></div>
+        <div class="modal-body text-center py-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-warning icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v2m0 4v.01" /><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" /></svg>
+          <h3>Confirm Unreconciliation</h3>
+          <div class="text-muted">
+            <p>You are about to unreconcile the the whole transactions. Please confirm that the transactions will unreconciled.</p>
+            <p><b>Note:</b> Once confirmed, these transactions will be marked as unreconciled and no further changes can be made.</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="w-100">
+            <div class="row">
+              <div class="col"><a href="#" class="btn w-100" data-bs-toggle="modal" data-bs-target="#mdl-banktrans-info">
+                Go Back
+              </a>
+              </div>
+              <div class="col">
+                <form action="" class="confirm-form" method="POST" enctype="multipart/form-data">
+                  @csrf
+                  {{-- <input type="hidden" name="selectedReconcileds" id="selectedReconcileds"> --}}
+                  <button class="btn btn-warning w-100" type="submit">
+                    Confirm Unreconciliation
+                  </button>
+                </form>
+                {{-- <a id="btn-confirmed-cancelrecon" href="#" class="btn btn-danger w-100">
+                  Cancel Reconciliation
+                </a> --}}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 @endpush
 
 @push('scripts')
-{{-- <script type="text/javascript">
-  $('#mdl-recon-confirm').on('show.bs.modal', function(e) {
-    var link = $(e.relatedTarget),
-      url = link.data('url'),
-      datas = link.data('selected_recons')
-      modal = $(this);
-    var codes = [];
-    $.each(datas, function(index,value){
-      codes.push(value.code);
-    });
-    $('.confirm-form').attr('action', url);
-    $('#selectedReconcileds').val(codes)
-  });
-</script> --}}
 
 <script>
   // Listen for Livewire events and toggle the modals
@@ -1172,6 +1206,17 @@
         // $.each(index.params.datas, function(index,value){
         //   codes.push(value);
         // });
+        $('.confirm-form').attr('action', index.params.url);
+        $('#selectedReconcileds').val(codes)
+      });
+
+      Livewire.on('show-unrecon-modal', function (index) {
+        var confirmModal = $('#mdl-unrecon-confirm');
+        $('#mdl-banktrans-info').modal('hide');
+        confirmModal.modal('show');
+
+        var codes = JSON.stringify(index.params.datas);
+
         $('.confirm-form').attr('action', index.params.url);
         $('#selectedReconcileds').val(codes)
       });

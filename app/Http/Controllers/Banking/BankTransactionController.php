@@ -543,6 +543,37 @@ class BankTransactionController extends Controller
             ->withSuccess("Bank Transaction entry has been restored successfully!");
     }
 
+    public function unreconciled(Request $request, $cipher = null)
+    {
+        $bankTransaction = BankTransaction::where('code',decrypt($cipher))->firstOrFail();
+        $this->authorize('reconcile', $bankTransaction, BankTransaction::class);
+
+        DB::transaction(function () use ($bankTransaction) {
+            // detach all related entries
+            $bankTransaction->paymentRequests()->detach();
+            $bankTransaction->budgetAllocations()->detach();
+            $bankTransaction->invoices()->detach();
+            $bankTransaction->otherInflows()->detach();
+            $bankTransaction->cashVouchers()->detach();
+            $bankTransaction->checkVouchers()->detach();
+            $bankTransaction->telexVouchers()->detach();
+            $bankTransaction->disbursementVouchers()->detach();
+
+            // clear the bank_recon_id from this transaction
+            $bankTransaction->update([
+                'bank_recon_id' => null,
+                'recon_status' => 'unreconciled'
+            ]);
+
+            
+        });
+
+        return redirect()
+            ->back()
+            // ->route(userside() . '.bank-transactions.index')
+            ->withSuccess('Bank Transaction has been successfully unreconciled!');
+    }
+
     public function reconciled(Request $request, $cipher = null)
     {
         

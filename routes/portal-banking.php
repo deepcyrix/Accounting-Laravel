@@ -52,6 +52,7 @@ Route::group([
             Route::post('exports', 'export')->name('export');
             
             Route::post('/reconciled/{cipher?}', 'reconciled')->name('reconciled');
+            Route::post('/unreconciled/{cipher?}', 'unreconciled')->name('unreconciled');
         });
     Route::resource('bank-transactions', BankTransactionController::class)->except(['index', 'create']);
     Route::view('new-fund', 'funding.fund-transactions.prototype')->name('new-fund');
