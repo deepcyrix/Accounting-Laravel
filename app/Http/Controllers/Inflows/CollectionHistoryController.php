@@ -135,9 +135,10 @@ class CollectionHistoryController extends Controller
         $paid_to_date = $invoice->histories->where('id','=',$history->id)->sum('pivot.amount');
 
         $currentPtd = $invoice->ptd - $paid_to_date;
+        $actual_balance = $invoice->total - $invoice->ewt;
         $invoice->histories()->detach($history);
         
-        $invoice->balance = $invoice->balance + $paid_to_date;
+        $invoice->balance = $actual_balance - ($invoice->histories->sum('pivot.amount') - $paid_to_date);
         $invoice->ptd = $currentPtd;
         $invoice->saveQuietly();
         $history->delete();

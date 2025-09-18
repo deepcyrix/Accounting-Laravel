@@ -154,7 +154,7 @@
     form.find('input[name=_method]').val('POST');
     $('.category-title').html('New Category');
 
-    // Livewire.dispatch(`loadForm`,  ['create']);
+    Livewire.dispatch(`loadForm`,  ['create']);
   });
   $(document).on('click', ".update-record", function () {
     var url =  $(this).data('url');
