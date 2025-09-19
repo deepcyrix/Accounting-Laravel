@@ -50,6 +50,7 @@
               <tfoot>
                 @if ($voucher->ewt > 0)
                   <tr class="text-end">
+                    <td class="p-2"></td>
                     <td class="text-end fw-bold p-2">EWT Amount</td>
                     <td class="p-2">
                       <span style="float:right;">{{ monefy($voucher->ewt, getDocSymbol($voucher)) }}</span>
