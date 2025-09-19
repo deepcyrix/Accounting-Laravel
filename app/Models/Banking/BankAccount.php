@@ -62,6 +62,7 @@ class BankAccount extends Model
     protected $appends = [
         'bank_filter', 
         'previous_balance',
+        'previous_transaction_date',
         'opening_balance_converted_to_php',
     ];
 
@@ -119,6 +120,31 @@ class BankAccount extends Model
         }
 
         return $running_balance;
+    }
+
+    public function getPreviousTransactionDateAttribute($date = null) 
+    {
+        if ($date === null) {
+            $date = Carbon::now()->format('Y-m-d');
+        }
+        else {
+            $date = Carbon::parse($date);
+        }
+        
+        // Try to find a transaction for the exact date
+        $transaction = $this->transactions()
+            ->where('date', '<=', $date)
+            ->orderBy('date', 'desc')
+            ->orderBy('level', 'desc')  // Assuming level indicates transaction priority
+            ->first();
+
+        if ($transaction) {
+            $transaction_date = $transaction->date;
+        } elseif ($this->opening_date <= $date) {
+            $transaction_date = $this->opening_date;
+        }
+
+        return $transaction_date;
     }
 
     public function isForeign()

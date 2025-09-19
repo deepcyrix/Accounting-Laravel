@@ -8,6 +8,7 @@
       <th>Label</th>
       <th>Currency</th>
       <th>Balance</th>
+      <th>Transaction Date</th>
   </tr>
   </thead>
   <tbody>
@@ -19,7 +20,8 @@
         <td>{{ $row->accountType->name }}</td>
         <td>{{ $row->label }}</td>
         <td>{{ $row->currency->country_symbol }}</td>
-        <td>{{ $row->latest_entry?->balance }}</td>
+        <td>{{ $row->previous_balance }}</td>
+        <td>{{ date('M j, Y', strtotime($bankAccount->previous_transaction_date)) }}</td>
       </tr>
   @endforeach
   </tbody>

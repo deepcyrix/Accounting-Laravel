@@ -39,6 +39,7 @@
             <th class="dtheader">@sortablelink('routing_number','Routing Number')</th>
             <th class="dtheader">@sortablelink('currency_id', 'Currency')</th>
             <th class="dtheader text-end">@sortablelink('balance')</th>
+            <th class="dtheader text-end">Transaction Date</th>
             <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
             <th class="dtheader">Created By</th>
             <th class="dtheader text-end">Actions</th>
@@ -78,9 +79,11 @@
             {{-- Balance amount --}}
             <td class="text-end">
               <a href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}">
-                {{-- {{ decimy($bankAccount->latest_entry?->balance) }} --}}
-                {{ decimy($bankAccount->opening_balance ?? 0) }}
+                {{ decimy($bankAccount->previous_balance) }}
               </a>
+            </td>
+            <td class="text-end">
+              {{ date('M j, Y', strtotime($bankAccount->previous_transaction_date)) }}
             </td>
             {{-- Created at --}}
             <td>
