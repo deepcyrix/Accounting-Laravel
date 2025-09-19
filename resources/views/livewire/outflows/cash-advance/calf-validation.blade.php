@@ -188,7 +188,7 @@
                 @method('PUT')
               @endif
               <input type="hidden" name="cacode" value="{{ $advanceEntry->code }}">
-              <input type="hidden" name="type" value="ca" readonly>
+              <input type="hidden" name="type" value="{{ $type }}" readonly>
 
               {{-- Cash Returned --}}
               <div class="row mb-0 align-items-center">

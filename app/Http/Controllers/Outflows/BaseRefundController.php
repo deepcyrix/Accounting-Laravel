@@ -51,8 +51,8 @@ class BaseRefundController extends Controller
     public function getAdvanceModuleEntry($moduleType, $moduleTypeId)
     {
         $advanceEntry = ($moduleType == 'ca') ?
-            CashAdvance::whereCode($moduleTypeId)->first() :
-            ProjectCashAdvance::whereCode($moduleTypeId)->first();
+            CashAdvance::whereCode($moduleTypeId)->firstOrFail() :
+            ProjectCashAdvance::whereCode($moduleTypeId)->firstOrFail();
 
         return $advanceEntry;
     }
@@ -194,7 +194,7 @@ class BaseRefundController extends Controller
                 if ($request->has('attachment')) {
                     if ($request->hasFile('attachment')) {
                         foreach ($entry->attachments()->whereType('sf')->get() as $lqsf) {
-                            if ($lqsf && sftpFileExists($lqsf->attachment)) {
+                            if ($lqsf && sftpFileExists($lqsf?->attachment)) {
                                 deleteSftpFile($lqsf->attachment);
                             }
                         }
