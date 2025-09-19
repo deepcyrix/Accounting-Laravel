@@ -258,7 +258,12 @@ class ProjectController extends Controller
     {
         $organization = auser()->organization;
         $decipher = decrypt($cipher);
-        $project = Project::where('code', $decipher)->with('invoices')->first();
+        $project = Project::where('code', $decipher)
+            ->with([
+                'invoices',
+                'vendors',
+            ])
+            ->firstOrFail();
         $this->authorize('view', $project, Project::class);
         $invoices = $project->invoices()?->categoryWide('progress-billing')->paginate(10);
         $invoicesx = $project->invoices()?->categoryWide('progress-billing')->get();

@@ -514,3 +514,21 @@ if (! function_exists('deobfuscate')) {
         return $code;
     }
 }
+
+if (! function_exists('attachVendorToProject')) {
+    /**
+     * Attach a vendor to a project if not already attached.
+     *
+     * @param  \App\Models\Project  $project
+     * @param  int|string  $vendorId
+     * @return void
+     */
+    function attachVendorToProject($project, $vendorId): void
+    {
+        // Avoid duplicates
+        if (! $project->vendors()->where('vendor_id', $vendorId)->exists()) {
+            $project->vendors()->attach($vendorId);
+        }
+    }
+}
+

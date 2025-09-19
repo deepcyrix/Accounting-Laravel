@@ -51,7 +51,11 @@
                           <span id="project_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_project_required">
-                          @include('_partials.forms.fields.projects-dropdown')
+                          @include('_partials.forms.fields.projects-dropdown', [
+                            'notDisabled' => true,
+                            'req' => true,
+                            'note' => 'The selected Payee will be attached to the Project once this entry is saved.'
+                          ])
                           @include('_partials.validation', [
                             'invalid' => 'select projects'
                           ])
@@ -210,7 +214,7 @@
     'center' => true
   ])
   @include('_partials.modals.vendor-create')
-  @include('_partials.modals.project-create')
+  {{-- @include('_partials.modals.project-create') --}}
 @endsection
 
 @section('vendor-scripts')

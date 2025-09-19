@@ -18,6 +18,7 @@
     </p>
   @endisset
   <p class="text-muted form-text mb-0">
-    Can't find the project? <a href="#" data-bs-toggle="modal" data-bs-target="#project-create-modal" id="project-create" data-cy="project-dropdown-create">Click Here</a> to create.
+    {{-- Can't find the project? <a href="#" data-bs-toggle="modal" data-bs-target="#project-create-modal" id="project-create" data-cy="project-dropdown-create">Click Here</a> to create. --}}
+    Can't find the project? <a href="{{ route('portal.projects.index') }}" class="" target="_blank">Click Here <i class="ti ti-external-link"></i></a> to create.
   </p>
 </div>

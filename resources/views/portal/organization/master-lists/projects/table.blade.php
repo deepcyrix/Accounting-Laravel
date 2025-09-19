@@ -8,7 +8,7 @@
           <th class="dtheader text-end">@sortablelink('currency')</th>
           <th class="dtheader text-end">@sortablelink('amount', 'Contract Price')</th>
           <th class="dtheader">Customer</th>
-          <th class="dtheader">Vendors</th>
+          {{-- <th class="dtheader">Vendors</th> --}}
           <th class="dtheader">@sortablelink('status')</th>
           <th class="dtheader">@sortablelink('remarks')</th>
           <th class="dtheader">Active Status</th>
@@ -31,12 +31,11 @@
           </td>
           <td class="text-end">{{ decimy($record->amount) }}</td>
           <td>{{ $record->customer?->entry }}</td>
-          <td>
+          {{-- <td>
             @foreach($record->vendors as $vendor)
               <div class="badge bg-primary">{{ $vendor->entry }}</div>
-              {{-- @if(!$loop->last),@endif --}}
             @endforeach
-          </td>
+          </td> --}}
           <td>{{ kebabToWords($record->status) }}</td>
           <td>{{ $record->remarks }}</td>
           <td>

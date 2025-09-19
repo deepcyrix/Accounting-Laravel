@@ -165,6 +165,10 @@ class BudgetAllocationController extends Controller
         createSignatories($period, $request);
         $this->setFlags($period, $request, $log);
 
+        if ($period->project) {
+            attachVendorToProject(project: $period->project, vendorId: $request->vendor_id);
+        }
+
         return $period;
     } 
 

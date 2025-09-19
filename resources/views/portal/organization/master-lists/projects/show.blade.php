@@ -439,7 +439,67 @@
                 </div>
               </div>
             </div>
-            <div class="col-lg-12 mb-3">
+            <div class="col-lg-4 mb-3">
+              <div class="card overflow-auto" style="max-height: 285px; height: 285px;">
+                <div class="card-header d-flex py-2">
+                  <h3 class="card-title">Vendors</h3>
+                  {{-- <button class="store-contract btn btn-sm-new-variation btn-outline-primary ms-auto" 
+                    type="button" 
+                    data-bs-toggle="modal" 
+                    data-bs-target="#modal-edit-files"
+                    >
+                    <i class="ti ti-plus fs-3 me-1"></i> Add Vendor
+                  </button> --}}
+                </div>
+                <div class="card mb-2">
+                  <div class="table-responsive">
+                    <table class="table card-table table-vcenter">
+                      <thead>
+                        <tr>
+                          <th class="dtheader">Name</th>
+                          <th class="dtheader text-center">Action</th>
+                        </tr>
+                        <tbody>
+                          @forelse ($project->vendors as $vendor)
+                            <tr>
+                              <!-- Code -->
+                              <td>
+                                <a 
+                                  href="{{ route('portal.vendors.show', encrypt($vendor->code)) }}" 
+                                  target="_blank"
+                                  data-bs-toggle="tooltip" data-bs-placement="top" title="{{ $vendor->code }}">
+                                  {{ $vendor->entry }}
+                                </a>
+                              </td>
+                              <td class="text-center">
+                                <span class="text-nowrap">
+                                  <a class="me-1 update-term text-decoration-none text-danger cursor-pointer" 
+                                    {{-- data-id="" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#modal-remove-vendor"  --}}
+                                    role="button"
+                                    data-bs-placement="top" 
+                                    title="Remove Vendor [Under Maintenance]"
+                                    disabled>
+                                    <i class="ti ti-x"></i>
+                                  </a>
+                                </span>
+                              </td>
+                            </tr>
+                          @empty
+                            <td colspan="3">
+                              @include('portal.organization.master-lists.projects.empty-table')
+                            </td>
+                          @endforelse
+                        </tbody>
+                      </thead>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-8 mb-3">
               <div class="card mb-3">
                 <div class="card-header d-flex py-2">
                   <h3 class="card-title">Contract Files</h3>
@@ -895,6 +955,13 @@
 @section('modals')
 @include('_partials.modals.repeater-delete')
 @include('_partials.modals.delete', ['entity' => 'Contract Term'])
+{{-- <x-modal.form id="modal-remove-vendor" title="Remove Vendor" button="Remove Vendor">
+  <div class="modal-body text-center py-4">
+    <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-danger icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v2m0 4v.01" /><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" /></svg>
+    <h3>Are you sure?</h3>
+    <div class="text-muted">Do you really want to remove this <b>Vendor</b>? All related data will also be deleted.</div>
+  </div>
+</x-modal.form> --}}
   <div class="modal modal-blur fade" id="modal-edit-project" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
       <div class="modal-content">
@@ -1803,5 +1870,13 @@
     $truncate.hasClass('truncated') ? $(this).text("show less") : $(this).text("read more");
 	});
 
+</script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const tooltipTriggerList = document.querySelectorAll('[data-bs-placement]')
+    tooltipTriggerList.forEach(tooltipTriggerEl => {
+      new bootstrap.Tooltip(tooltipTriggerEl)
+    })
+  })
 </script>
 @endsection

@@ -272,7 +272,7 @@
                 'invalid' => 'select Customer'
               ])
             </div>
-            <div class="col-12 mb-3" id="for-vendor">
+            {{-- <div class="col-12 mb-3" id="for-vendor">
               <label for="vendor_id" class="form-label">For Disbursement</label>
               <select name="vendors[]" class="form-select customerselect" multiple id="vendor_id">
                 @foreach(auser()->organization?->vendors as $vendor)
@@ -282,7 +282,7 @@
               @include('_partials.validation', [
                 'invalid' => 'select Vendor'
               ])
-            </div>
+            </div> --}}
             <div class="col-12 mb-3">
               <label for="project-name" class="form-label required">Name</label>
               <input type="text" name="name" id="project-name" class="form-control" placeholder="Name" required>

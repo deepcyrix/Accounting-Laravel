@@ -161,6 +161,10 @@ class PaymentRequestController extends Controller
             }
             $pr->save();
             createSignatories($pr, $request);
+            
+            if ($pr->project) {
+                attachVendorToProject(project: $pr->project, vendorId: $request->vendor_id);
+            }
 
             switch ($request->request_type) {
                 case 'ca':
@@ -445,6 +449,10 @@ class PaymentRequestController extends Controller
             }
             $pr->save();
             createSignatories($pr, $request);
+
+            if ($pr->project) {
+                attachVendorToProject(project: $pr->project, vendorId: $request->vendor_id);
+            }
 
             switch ($request->request_type) {
                 case 'ca':

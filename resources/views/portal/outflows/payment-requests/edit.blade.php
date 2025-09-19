@@ -292,7 +292,11 @@
                               <span id="project_readonly_span"></span>
                             </td>
                             <td class="col-8 p-2" id="ca_project_required">
-                              @include('_partials.forms.fields.projects-dropdown')
+                              @include('_partials.forms.fields.projects-dropdown', [
+                                'notDisabled' => true,
+                                'req' => true,
+                                'note' => 'The selected Payee will be attached to the Project once this entry is saved.'
+                              ])
                             </td>
                           </tr>
                           <input type="hidden" name="status" value="draft" id="prf_status">
@@ -346,8 +350,6 @@
     'submitBtnLabel' => 'Exit without saving',
     'center' => true
   ])
-  @include('_partials.modals.vendor-create')
-  @include('_partials.modals.project-create')
   @include('_partials.modals.rename')
 @endsection
 
@@ -356,8 +358,8 @@
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
-@include('_partials.modals.project-create-js')
-@include('_partials.modals.vendor-project-js')
+{{-- @include('_partials.modals.project-create-js') --}}
+  @include('_partials.modals.vendor-project-js')
 @endsection
 
 @section('page-scripts')

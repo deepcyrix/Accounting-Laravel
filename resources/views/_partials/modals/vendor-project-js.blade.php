@@ -37,31 +37,31 @@
   loadInitialData();
   @if(isset($pr))
     setDefaultVendor({{ $pr->payee_id }})
-    getProjects({{ $pr->payee_id }});
+    getProjects();
     setProjectFromModel();
   @endif
 
   @if(isset($voucher))
     setDefaultVendor({{ $voucher->payee_id }})
-    getProjects({{ $voucher->payee_id }});
+    getProjects();
     setProjectFromModel();
   @endif
 
   @if(isset($advanceEntry))
     setDefaultVendor({{ $advanceEntry->vendor_id }})
-    getProjects({{ $advanceEntry->vendor_id }});
+    getProjects();
     setProjectFromModel();
   @endif
 
   @if(isset($ba))
     setDefaultVendor({{ $ba->vendor_id }})
-    getProjects({{ $ba->vendor_id }});
+    getProjects();
     setProjectFromModel();
   @endif
 
   @if(old('vendor_id'))
     setDefaultVendor({{ old('vendor_id') }})
-    getProjects({{ old('vendor_id') }});
+    getProjects();
     setProjectFromModel();
   @endif
 
@@ -178,14 +178,14 @@
       type: 'GET',
       success: function(response) {
         displayVendorResponse(response);
-        projElmt.removeAttr('disabled');
+        // projElmt.removeAttr('disabled');
       },
       error: function(error) {
         console.error(error);
       }
     });
-    getProjects(vendor_id);
-    setProjectFromModel();
+    // getProjects(vendor_id);
+    // setProjectFromModel();
   });
 
   projElmt.on('change', function () {
