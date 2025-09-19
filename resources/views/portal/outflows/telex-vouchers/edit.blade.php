@@ -120,8 +120,8 @@
                             <span class="input-group-text" style="height: 36px; background-color: transparent;">
                               {{ getCurrencySymbol() }}
                             </span>
-                            <input class="maskedInput form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-right-radius" data-hidden-input="tva" placeholder="Amount" step="0.01" value="{{ $item->amt }}" style="padding-right:1.5em" required oninput="checkZero(this)">
-                            <input type="hidden" name="particular_amt" class="tva" id="tva" name="particular_amt" required/>
+                            <input class="maskedInput form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-right-radius" data-hidden-input="cva" placeholder="Amount" step="0.01" value="{{ $item->amt }}" style="padding-right:1.5em" required oninput="checkZero(this)">
+                            <input type="hidden" name="particular_amt" class="cva" id="cva" name="particular_amt" required/>
                             @include('_partials.validation', [
                               'invalid' => "enter amount"
                             ])

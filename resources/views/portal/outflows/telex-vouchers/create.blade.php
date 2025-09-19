@@ -112,8 +112,8 @@
                             <span class="input-group-text" style="height: 36px; background-color: transparent;">
                               {{ getCurrencySymbol() }}
                             </span>
-                            <input class="maskedInput form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-right-radius" data-hidden-input="tva" placeholder="Amount" step="0.01" style="padding-right:1.5em" required oninput="checkZero(this)">
-                            <input type="hidden" name="particular_amt" class="tva" id="tva" name="particular_amt" required/>
+                            <input class="maskedInput form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-right-radius" data-hidden-input="cva" placeholder="Amount" step="0.01" style="padding-right:1.5em" required oninput="checkZero(this)">
+                            <input type="hidden" name="particular_amt" class="cva" id="cva" name="particular_amt" required/>
                             @include('_partials.validation', [
                               'invalid' => "enter amount"
                             ])
@@ -351,8 +351,8 @@
               <span class="input-group-text" style="height: 36px; background-color: transparent;">
                 {{ getCurrencySymbol() }}
               </span>
-              <input class="maskedInput form-control particular_amt text-end input-right-radius" value="${budgetAmt}" data-hidden-input="tva" placeholder="Amount" step="0.01" style="padding-right:1.5em" required oninput="checkZero(this)">
-              <input type="hidden" class="tva" id="tva" name="cv_item_group[${key}][particular_amt]" value="${budgetAmt}" required/>
+              <input class="maskedInput form-control particular_amt text-end input-right-radius" value="${budgetAmt}" data-hidden-input="cva" placeholder="Amount" step="0.01" style="padding-right:1.5em" required oninput="checkZero(this)">
+              <input type="hidden" class="cva" id="cva" name="cv_item_group[${key}][particular_amt]" value="${budgetAmt}" required/>
             </div>
           </td>
           <td class="py-2">
@@ -436,8 +436,8 @@
             <span class="input-group-text" style="height: 36px; background-color: transparent;">
               {{ getCurrencySymbol() }}
             </span>
-            <input class="maskedInput form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-right-radius" value="{{ $group['particular_amt'] != null ? format2Dec($group['particular_amt']) : null }}" data-hidden-input="tva" placeholder="Amount" step="0.01" style="padding-right:1.5em" required oninput="checkZero(this)">
-            <input type="hidden" class="tva" id="tva" name="cv_item_group[{{ $key }}][particular_amt]" value="{{ $group['particular_amt'] }}" required/>
+            <input class="maskedInput form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-right-radius" value="{{ $group['particular_amt'] != null ? format2Dec($group['particular_amt']) : null }}" data-hidden-input="cva" placeholder="Amount" step="0.01" style="padding-right:1.5em" required oninput="checkZero(this)">
+            <input type="hidden" class="cva" id="cva" name="cv_item_group[{{ $key }}][particular_amt]" value="{{ $group['particular_amt'] }}" required/>
             @include('_partials.validation', [
               'invalid' => "enter amount"
             ])
