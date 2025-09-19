@@ -17,7 +17,7 @@
       {{-- Projects --}}
       <td>
         <a>
-          {{ $project?->code }}
+          {{ $project?->name }}
         </a>
       </td>
       {{-- Actual Invoice Collections --}}

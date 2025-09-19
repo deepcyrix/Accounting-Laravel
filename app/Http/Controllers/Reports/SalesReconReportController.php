@@ -100,9 +100,6 @@ class SalesReconReportController extends Controller
                     $query_status->where('name', 'Approve');
                 });
             }], 'debit_notes.total_amount')
-            ->withSum(['invoiceItems as total_non_vat' => function($query){
-                $query->where('vat_type', 'NVS');
-            }], 'invoice_items.subtotal')
             ->sortable();
 
         $queryGet = $query
@@ -114,10 +111,6 @@ class SalesReconReportController extends Controller
                 return $invoice;
             });
         $totalVat = $queryGet->sum('vat');
-        $totalVatSales = $queryGet->sum('vatable');
-        $totalVatZeroRated = $queryGet->sum('vatz');
-        $totalVatExempt = $queryGet->sum('vatx');
-        $totalNonVat = $queryGet->sum('total_non_vat');
 
         // $totalInvoiceExVat = $query->sum('subtotal_sales') - $totalVat;
         $totalInvoiceExVat = $queryGet->sum('subtotal') - floatVal($totalVat);
@@ -142,10 +135,6 @@ class SalesReconReportController extends Controller
             'totalInvoiceExVat',
             'totalCwt',
             'totalVat',
-            'totalVatSales',
-            'totalVatZeroRated',
-            'totalVatExempt',
-            'totalNonVat',
             'totalBalance',
             'totalDebitNote',
             'totalPaid',

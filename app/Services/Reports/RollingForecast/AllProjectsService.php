@@ -10,7 +10,7 @@ class AllProjectsService
 
     public function defaultSort($project)
     {
-        return $project->name; // Example default column
+        return $project->cash_flow_forecast; // Example default column
     }
     public function getActualInvoiceCollection($project)
     {
@@ -58,7 +58,7 @@ class AllProjectsService
     public function sortAndPaginate($query, bool $isPaginated)
     {
         $sort = request()->get('sort', 'defaultSort');
-        $direction = request()->get('direction', 'asc');
+        $direction = request()->get('direction', 'desc');
 
 
         // Fetch data as a collection and sort

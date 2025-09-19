@@ -105,7 +105,7 @@
                     @if($isPositive)
                       {{ $isPositive ? numReport($currentNet) : '(' . numReport($currentNet) . ')' }}
                     @else
-                      {{ numReport($currentNet) }}
+                      {{ moneyFormat($currentNet, true) }}
                     @endif
                   </span>
                 </td>

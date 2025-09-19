@@ -44,7 +44,9 @@
       padding-right: 4px;
   }
 </style>
-
+@include('reports.aging-report.ar-layout')
+<div class="card">
+  <div class="card-body">
 <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
   <thead style="background-color: white">
     <tr class="text-end">
@@ -111,7 +113,7 @@
           @if($isPositive)
             {{ $isPositive ? numReport($currentNet) : '(' . numReport($currentNet) . ')' }}
           @else
-            {{ numReport($currentNet) }}
+            {{ moneyFormat($currentNet, true) }}
           @endif
         </td>
         @if (request()->perspective == 'with_cash_balance_perspective')
@@ -139,3 +141,5 @@
     </tr>
   </tfoot> --}}
 </table>
+  </div>
+</div>

@@ -51,8 +51,10 @@
   }
 
 </style>
-
+@include('reports.aging-report.ar-layout')
 <h3 class="fw-normal mt-3 mb-3">Rolling Cash Flow Forecast (All Projects - As of {{ date('F d, Y', strtotime($endDate)) }})</h3>
+<div class="card">
+  <div class="card-body">
 <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap table-bordered">
   <thead style="background-color: white">
     <tr class="text-end">
@@ -93,7 +95,7 @@
       {{-- Projects --}}
       <td class="text-primary text-start fw-normal">
         <a class="show-record" href="{{ route('portal.projects.show', encrypt($project?->code)) }}" target="_blank">
-          {{ $project?->code }}
+          {{ $project?->name }}
         </a>
       </td>
       {{-- Actual Invoice Collections --}}
@@ -119,11 +121,7 @@
       </td>
       {{-- Actual Disbursements --}}
       <td>
-        @if($project->total_payment_request_actuals > 0)
-          ({{ numReport($project->total_payment_request_actuals) }})
-        @else
-        0
-        @endif
+        {{ moneyFormat($project->total_payment_request_actuals, true) }}
         <div class="text-primary fs-6">
           {{ $grand_total_payment_request_actuals > 0 ? decimalToPercent($project->total_payment_request_actuals / $grand_total_payment_request_actuals) : decimalToPercent(0) }}
         </div>
@@ -154,11 +152,7 @@
       </td>
       {{-- Expected Outflows --}}
       <td data-value="{{ $project->expected_outflows }}">
-        @if($project->expected_outflows > 0)
-          ({{ numReport($project->expected_outflows) }})
-        @else
-        0
-        @endif
+        {{ moneyFormat($project->expected_outflows, true) }}
         <div class="text-primary fs-6">
           {{ $grand_expected_outflows > 0 ? decimalToPercent($project->expected_outflows / $grand_expected_outflows) : decimalToPercent(0) }}
         </div>
@@ -271,3 +265,5 @@
     </tr>
   </tfoot>
 </table>
+  </div>
+</div>

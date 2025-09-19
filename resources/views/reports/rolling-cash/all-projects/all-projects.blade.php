@@ -50,7 +50,7 @@
           {{-- Projects --}}
           <td class="text-primary text-start fw-normal">
             <a class="show-record" href="{{ route('portal.projects.show', encrypt($project?->code)) }}" target="_blank">
-              {{ $project?->code }}
+              {{ $project?->name }}
             </a>
           </td>
           {{-- Actual Invoice Collections --}}
@@ -76,11 +76,7 @@
           </td>
           {{-- Actual Disbursements --}}
           <td>
-            @if($project->total_payment_request_actuals > 0)
-              ({{ numReport($project->total_payment_request_actuals) }})
-            @else
-            0
-            @endif
+            {{ moneyFormat($project->total_payment_request_actuals, true) }}
             <div class="text-primary fs-6">
               {{ $grand_total_payment_request_actuals > 0 ? decimalToPercent($project->total_payment_request_actuals / $grand_total_payment_request_actuals) : decimalToPercent(0) }}
             </div>
@@ -111,11 +107,7 @@
           </td>
           {{-- Expected Outflows --}}
           <td data-value="{{ $project->expected_outflows }}">
-            @if($project->expected_outflows > 0)
-              ({{ numReport($project->expected_outflows) }})
-            @else
-            0
-            @endif
+            {{ moneyFormat($project->expected_outflows, true) }}
             <div class="text-primary fs-6">
               {{ $grand_expected_outflows > 0 ? decimalToPercent($project->expected_outflows / $grand_expected_outflows) : decimalToPercent(0) }}
             </div>

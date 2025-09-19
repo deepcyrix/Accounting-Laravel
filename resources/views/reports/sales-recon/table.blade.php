@@ -85,18 +85,6 @@
             <span class="text-muted fw-normal fw-4 text-lowercase">h</span>
           </th>
           <th class="dtheader text-end">
-            VAT Sales
-          </th>
-          <th class="dtheader text-end">
-            VAT Zero Rated
-          </th>
-          <th class="dtheader text-end">
-            VAT Exempt
-          </th>
-          <th class="dtheader text-end">
-            Non VAT
-          </th>
-          <th class="dtheader text-end">
             @sortablelink('balance', "Balance")
             <br>
             <span class="text-muted fw-normal fw-4 text-lowercase">i</span>
@@ -169,16 +157,6 @@
           <td class="text-end report-mono-col">{{ numReport($item->ewt) }}</td>
           <!-- Invoice VAT -->
           <td class="text-end report-mono-col">{{ numReport($item->vat) }}</td>
-          <!-- VAT Sales -->
-          <td class="text-end report-mono-col">{{ numReport($item->vatable) }}</td>
-          <!-- VAT Zero Rated -->
-          <td class="text-end report-mono-col">{{ numReport($item->vatz) }}</td>
-          <!-- VAT Exempt -->
-          <td class="text-end report-mono-col">{{ numReport($item->vatx) }}</td>
-          <!-- Non VAT -->
-          <td class="text-end report-mono-col">
-            {{ numReport($item->total_non_vat) }}
-          </td>
           <!-- Outstanding Amount -->
           <td class="text-end report-mono-col">{{ numReport($item->balance) }}</td>
           <!-- Invoice Amount -->
@@ -225,22 +203,6 @@
           <!-- Invoice VAT -->
           <td class="ar-total">
             <div class="ar-total-amt mb-3">{{ numReport($totalVat) }}</div>
-          </td>
-          <!-- VAT Sales -->
-          <td class="ar-total">
-            <div class="ar-total-amt mb-3">{{ numReport($totalVatSales) }}</div>
-          </td>
-          <!-- VAT Zero Rated -->
-          <td class="ar-total">
-            <div class="ar-total-amt mb-3">{{ numReport($totalVatZeroRated) }}</div>
-          </td>
-          <!-- VAT Excempt -->
-          <td class="ar-total">
-            <div class="ar-total-amt mb-3">{{ numReport($totalVatExempt) }}</div>
-          </td>
-          <!-- Non VAT -->
-          <td class="ar-total">
-            <div class="ar-total-amt mb-3">{{ numReport($totalNonVat) }}</div>
           </td>
           <!-- Outstanding Amount -->
           <td class="ar-total">

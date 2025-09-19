@@ -118,6 +118,11 @@
 @endsection
 
 @push('report-filters')
+
+  @if ($type == 'projects')
+    @livewire('reports.filter-components.search-input')
+  @endif
+
   @if($type == 'conso' || $type == 'detailed')
     @if ($type == 'conso')
       @livewire('reports.filter-components.view-option-select',[

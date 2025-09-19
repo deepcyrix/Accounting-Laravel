@@ -365,6 +365,8 @@ class RollingCashController extends Controller
             ->unique()
             ->toArray();
 
+        $search = request()->get('search', '');
+
         $projects = Project::organizationWide()
             ->with([
                 'invoices',
@@ -376,6 +378,7 @@ class RollingCashController extends Controller
                 'otherInflows.bankTransactions',
                 'paymentRequests.bankTransactions',
             ])
+            ->search($search)
             //ACTUAL SUM
             ->withSum(['invoices as total_invoice_actuals' => function ($query) use($startDate, $endDate, $allCategoryIds) {
                 $query->join('transactables', function ($join) {
@@ -993,6 +996,7 @@ class RollingCashController extends Controller
         $startDate = request()->get('start_date');
         $endDate = request()->get('end_date');
         $dateRanges = session()->get('dateRanges');
+        $search = request()->get('search', '');
 
         //Session Parameter for Per Project
         $projectCode = session()->get('projectCode');
@@ -1003,7 +1007,7 @@ class RollingCashController extends Controller
                 $returnRoute = 'portal.rolling-cashflow.forecast';
                 break;
             case 'projects':
-                $exportClass = new ProjectsReport($organization->id, $startDate, $endDate, $dateRanges, $categories);
+                $exportClass = new ProjectsReport($organization->id, $startDate, $endDate, $dateRanges,$search, $categories);
                 $returnRoute = 'portal.rolling-cashflow.projects';
                 break;
             case 'detailed':

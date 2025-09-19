@@ -114,10 +114,6 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
             });
 
         $totalVat = $queryGet->sum('vat');
-        $totalVatSales = $queryGet->sum('vatable');
-        $totalVatZeroRated = $queryGet->sum('vatz');
-        $totalVatExempt = $queryGet->sum('vatx');
-        $totalNonVat = $queryGet->sum('total_non_vat');
 
         $totalInvoiceExVat = $queryGet->sum('subtotal') - floatVal($totalVat);
         $totalDebitNote = $queryGet->sum('debit_compute');
@@ -131,10 +127,6 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
         return view('exports.reports.sales-recon.detailed', [
             'invoices' => $invoices,
             'totalVat' => $totalVat,
-            'totalVatSales' => $totalVatSales,
-            'totalVatZeroRated' => $totalVatZeroRated,
-            'totalVatExempt' => $totalVatExempt,
-            'totalNonVat' => $totalNonVat,
             'totalInvoiceExVat' => $totalInvoiceExVat,
             'totalCwt' => $totalCwt,
             'totalBalance' => $totalBalance,

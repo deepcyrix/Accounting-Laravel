@@ -28,13 +28,15 @@ class ProjectsReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
 
     public $categories;
 
+    public $search;
 
-    public function __construct($organization_id, $startDate, $endDate, $dateRanges, $categories)
+    public function __construct($organization_id, $startDate, $endDate, $dateRanges, $search, $categories)
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->dateRanges = $dateRanges;
+        $this->search = $search;
         $this->categories = $categories;
     }
 
@@ -61,6 +63,8 @@ class ProjectsReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
             ->unique()
             ->toArray();
 
+        $search = $this->search;
+
         $projects = Project::where('organization_id', $this->organization_id)
             ->with([
                 'invoices',
@@ -72,6 +76,7 @@ class ProjectsReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
                 'otherInflows.bankTransactions',
                 'paymentRequests.bankTransactions',
             ])
+            ->search($search)
             //ACTUAL SUM
             ->withSum(['invoices as total_invoice_actuals' => function ($query) use($startDate, $endDate, $allCategoryIds) {
                 $query->join('transactables', function ($join) {
