@@ -65,6 +65,7 @@
 </style>
 @include('reports.aging-report.ar-layout')
 <div class="page-break">
+  <div class="card">
   <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
     <thead style="background-color: white">
       <tr class="text-end py-1">
@@ -85,7 +86,8 @@
       <tr class="single-rule-bottom">
       </tr>
       <tr class="sublabel">
-        <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Anticipated Addition to Cash</i></span></th>
+        <th colspan="1" class="text-start"><span class="fw-normal text-muted small pb-0"><i>Anticipated Addition to Cash</i></span></th>
+        <th colspan="11"></th>
       </tr>
       <tr>
         <th class="text-start fw-normal ps-4">Projected Invoice Collections (Schedule 1)</th>
@@ -108,7 +110,8 @@
         @endforeach
       </tr>
       <tr class="sublabel">
-        <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Anticipated Subtractions from Cash</i></span></th>
+        <th colspan="1" class="text-start"><span class="fw-normal text-muted small pb-0"><i>Anticipated Subtractions from Cash</i></span></th>
+        <th colspan="11"></th>
       </tr>
       <tr>
         <th class="text-primary text-start ps-4">Forecasted Disbursements (Schedule 3)</th>
@@ -133,8 +136,10 @@
     </tbody>
     <tfoot class="ar-totals-footer text-end">
       <tr>
-        <th class="subheader fs-5 text-start ps-4">
-          Rolling Cash Flow Forecast <span class="text-green">Surplus </span>/<span class="text-pink"> (Deficit)</span>
+        <th class="subheader fs-3 text-start">
+          <b>
+            Rolling Cash Flow Forecast <br><span class="text-green">Surplus </span>/<span class="text-pink"> (Deficit)</span>
+          </b>
         </th>
         @foreach($rollingCashData as $data)
           <td class="ar-total text-end">
@@ -146,6 +151,8 @@
       </tr>
     </tfoot>
   </table>
+  </div>
+  
 </div>
 
 <div class="page-break">
