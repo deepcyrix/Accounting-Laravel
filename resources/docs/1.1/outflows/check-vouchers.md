@@ -1,22 +1,43 @@
 # Check Vouchers
 
-- [Overview](#sec-1)
-- [Workflow](#sec-2)
-- [Create Check Voucher](#sec-3)
-- [Approval of Check Voucher](#sec-4)
-- [Linking of Payment Request](#sec-5)
-- [Create Payment Request](#sec-6)
-- [Approval of Payment Request](#sec-7)
-- [Close Check Voucher](#sec-8)
-- [Completion: Close Payment Request](#sec-9)
+- [Overview](#overview)
+- [Pre-Requisite Setting](#pre-requisite-setting)
+- [Workflow](#workflow)
+- [Create Check Voucher](#create-check-voucher)
+- [Approval of Check Voucher](#approval-of-check-voucher)
+- [Linking of Payment Request](#linking-of-payment-request)
+- [Create Payment Request](#create-payment-request)
+- [Approval of Payment Request](#approval-of-payment-request)
+- [Close Check Voucher](#close-check-voucher)
+- [Completion: Close Payment Request](#completion)
 
-<a name="sec-1"></a>
+<a name="overview"></a>
 ## Overview
 ----
 
 A Check Voucher is an integral part of financial documentation, acting as a formal request for the issuance of a check for company-related expenses. It ensures that all expenditures made by check are documented, authorized, and reconciled accurately, maintaining the integrity of the company's financial transactions.
 
-<a name="sec-2"></a>
+<a name="pre-requisite-setting"></a>
+## Pre-requisite Setting
+---
+
+Before creating a **Check Voucher**, certain prerequisites must be fulfilled to ensure the request can be properly linked and processed within the system.
+
+### Required Setup
+- **Vendor**: A vendor (payee) must first be created in the system. This ensures that every check voucher is tied to a recognized entity.
+Without these, the fields for **Vendor** will not appear in the Check Voucher form.
+
+- **[Click Here](/{{route}}/{{version}}/masterlists/vendors)** to view the full manual for **Vendor** creation.
+
+
+![Check Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1758358850/Maxima/Outflows/Check%20Voucher/Version%201.1/FireShot_Capture_061_-_Check_Voucher_Details_-_Maxima_-_maxima.test_m0fqrf.png)
+
+The example above shows a **Check Voucher** with the following key points:
+- It is **linked to a Payment Request**, ensuring that disbursement is properly authorized and traceable.  
+- The **total amount of the Check Voucher cannot exceed** the total amount specified in the associated Payment Request, enforcing strict financial control.  
+- This linkage guarantees that funds released through the voucher remain within the approved request, preventing overspending.
+
+<a name="workflow"></a>
 ## Workflow of Check Voucher
 ----
 
@@ -41,7 +62,7 @@ There are two approaches to managing the process:
 
 This workflow provides a high-level overview of managing Check Vouchers within Maxima.
 
-<a name="sec-3"></a>
+<a name="create-check-voucher"></a>
 ##Create Check Voucher
 
 1. **Starting a New Check Voucher:**
@@ -66,7 +87,7 @@ This workflow provides a high-level overview of managing Check Vouchers within M
    - **Save for Printing**: Once all details are finalized, click ‘Save for Printing’ to create a record for physical filing and to move the process forward.
 
 
-<a name="sec-4"></a>
+<a name="approval-of-check-voucher"></a>
 ## Approval of Check Voucher
 ---
 After creating a Check Voucher, the next step is to obtain the necessary approvals to proceed with the payment. Here's how you can manage the approval process in Maxima:
@@ -97,7 +118,7 @@ After creating a Check Voucher, the next step is to obtain the necessary approva
 By following this structured workflow, Maxima ensures that payment approvals are handled securely and by the appropriate personnel.
 &nbsp;
 
-<a name="sec-5"></a>
+<a name="linking-of-payment-request"></a>
 ## Linking a Payment Request:
 > {info} This process is only applicable if the Check Voucher is created first before the Payment Request.
 
@@ -113,7 +134,7 @@ By following this structured workflow, Maxima ensures that payment approvals are
 3. **Completing the Link Process**
    - After Selecting a Payment Request Click the `Link` button of the popup window.
    
-<a name="sec-6"></a>
+<a name="create-payment-request"></a>
 ## Creating a Payment Request:
  
 1. **Completing the Payment Request Form:**
@@ -133,14 +154,14 @@ By following this structured workflow, Maxima ensures that payment approvals are
 > {info} Throughout the process, users can refer to the guidance panel on the right side for step-by-step instructions, or to verify the required documentation is complete. This ensures an efficient and accurate processing of financial transactions in Maxima.
 
 
-<a name="sec-7"></a>
+<a name="approval-of-payment-request"></a>
 ## Approval of Payment Request
 ---
 
 Follow the standard procedure for obtaining approval and finalizing the payment request, as previously detailed in the Approval of Check Voucher section above.
 
 
-<a name="sec-8"></a>
+<a name="close-check-voucher"></a>
 
 ## Close Check Voucher
 ---
@@ -152,7 +173,7 @@ Closing the Check Voucher:
 
 ![Check Voucher Closed](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709262420/Maxima/Outflows/Check%20Voucher/Screenshot_2024-03-01_at_11.06.17_AM_wfyd7c.png)
 
-<a name="sec-9"></a>
+<a name="completion"></a>
 
 ## Completion: Close Payment Request
 ---

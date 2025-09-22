@@ -1,22 +1,43 @@
 # Telex Vouchers
 
-- [Overview](#sec-1)
-- [Workflow](#sec-2)
-- [Create Telex Voucher](#sec-3)
-- [Approval of Telex Voucher](#sec-4)
-- [Linking of Payment Request](#sec-5)
-- [Create Payment Request](#sec-6)
-- [Approval of Payment Request](#sec-7)
-- [Close Telex Voucher](#sec-8)
-- [Completion: Close Payment Request](#sec-9)
+- [Overview](#overview)
+- [Pre-Requisite Setting](#pre-requisite-setting)
+- [Workflow](#workflow)
+- [Create Telex Voucher](#create-telex-voucher)
+- [Approval of Telex Voucher](#approval-of-telex-voucher)
+- [Linking of Payment Request](#linking-of-payment-request)
+- [Create Payment Request](#create-payment-request)
+- [Approval of Payment Request](#approval-of-payment-request)
+- [Close Telex Voucher](#close-telex-voucher)
+- [Completion: Close Payment Request](#completion)
 
-<a name="sec-1"></a>
+<a name="overview"></a>
 ## Overview
 ----
 
 Telex Vouchers in Maxima cater specifically to telecommunications expenses, providing a dedicated process for managing payments related to telecommunication services. This specialized voucher system facilitates the authorization, tracking, and reconciliation of expenses incurred from telecommunication activities, ensuring accurate and efficient financial management.
 
-<a name="sec-2"></a>
+<a name="pre-requisite-setting"></a>
+## Pre-requisite Setting
+---
+
+Before creating a **Telex Voucher**, certain prerequisites must be fulfilled to ensure the request can be properly linked and processed within the system.
+
+### Required Setup
+- **Vendor**: A vendor (payee) must first be created in the system. This ensures that every telex voucher is tied to a recognized entity.
+Without these, the fields for **Vendor** will not appear in the Telex Voucher form.
+
+- **[Click Here](/{{route}}/{{version}}/masterlists/vendors)** to view the full manual for **Vendor** creation.
+
+
+![Telex Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1758361458/Maxima/Outflows/Telex%20Voucher/Version%201.1/FireShot_Capture_063_-_Telex_Voucher_Details_-_Maxima_-_maxima.test_hdo9pc.png)
+
+The example above shows a **Telex Voucher** with the following key points:
+- It is **linked to a Payment Request**, ensuring that disbursement is properly authorized and traceable.  
+- The **total amount of the Telex Voucher cannot exceed** the total amount specified in the associated Payment Request, enforcing strict financial control.  
+- This linkage guarantees that funds released through the voucher remain within the approved request, preventing overspending.
+
+<a name="workflow"></a>
 ## Workflow of Telex Voucher
 ----
 
@@ -39,7 +60,7 @@ There are two approaches to managing the process:
 
 This specific workflow for Telex Vouchers ensures streamlined handling of all telecommunication-related expenses, enhancing the clarity and control over such specialized expenditures.
 
-<a name="sec-3"></a>
+<a name="create-telex-voucher"></a>
 ##Create Telex Voucher
 
 1. **Starting a New Telex Voucher:**
@@ -65,7 +86,7 @@ This specific workflow for Telex Vouchers ensures streamlined handling of all te
    - **Save for Printing**: Once all details are finalized, click ‘Save for Printing’ to create a record for physical filing and to move the process forward.
 
 
-<a name="sec-4"></a>
+<a name="approval-of-telex-voucher"></a>
 ## Approval of Telex Voucher
 ---
 After creating a Telex Voucher, the next step is to obtain the necessary approvals to proceed with the payment. Here's how you can manage the approval process in Maxima:
@@ -96,7 +117,7 @@ After creating a Telex Voucher, the next step is to obtain the necessary approva
 By following this structured workflow, Maxima ensures that payment approvals are handled securely and by the appropriate personnel.
 &nbsp;
 
-<a name="sec-5"></a>
+<a name="linking-of-payment-request"></a>
 ## Linking a Payment Request:
 > {info} This process is only applicable if the Telex Voucher is created first before the Payment Request.
 
@@ -112,7 +133,7 @@ By following this structured workflow, Maxima ensures that payment approvals are
 3. **Completing the Link Process**
    - After Selecting a Payment Request Click the `Link` button of the popup window.
    
-<a name="sec-6"></a>
+<a name="create-payment-request"></a>
 ## Creating a Payment Request:
  
 1. **Completing the Payment Request Form:**
@@ -132,14 +153,14 @@ By following this structured workflow, Maxima ensures that payment approvals are
 > {info} Throughout the process, users can refer to the guidance panel on the right side for step-by-step instructions, or to verify the required documentation is complete. This ensures an efficient and accurate processing of financial transactions in Maxima.
 
 
-<a name="sec-7"></a>
+<a name="approval-of-payment-request"></a>
 ## Approval of Payment Request
 ---
 
 Follow the standard procedure for obtaining approval and finalizing the payment request, as previously detailed in the Approval of Telex Voucher section above.
 
 
-<a name="sec-8"></a>
+<a name="close-telex-voucher"></a>
 
 ## Close Telex Voucher
 ---
@@ -151,7 +172,7 @@ Closing the Telex Voucher:
 
 ![Telex Voucher Close](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709221149/Maxima/Outflows/Telex%20Voucher/Screenshot_2024-02-29_at_11.38.08_PM_rzkyle.png)
 
-<a name="sec-9"></a>
+<a name="completion"></a>
 
 ## Completion: Close Payment Request
 ---

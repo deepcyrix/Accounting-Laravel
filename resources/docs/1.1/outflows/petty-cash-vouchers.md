@@ -1,22 +1,44 @@
 # Petty Cash Vouchers
 
-- [Overview](#sec-1)
-- [Workflow](#sec-2)
-- [Create Petty Cash Voucher](#sec-3)
-- [Approval of Petty Cash Voucher](#sec-4)
-- [Linking of Payment Request](#sec-5)
-- [Create Payment Request](#sec-6)
-- [Approval of Payment Request](#sec-7)
-- [Close Petty Cash Voucher](#sec-8)
-- [Completion: Close Payment Request](#sec-9)
+- [Overview](#overview)
+- [Pre-Requisite Setting](#pre-requisite-setting)
+- [Workflow](#workflow)
+- [Create Petty Cash Voucher](#create-petty-cash-voucher)
+- [Approval of Petty Cash Voucher](#approval-of-petty-cash-voucher)
+- [Linking of Payment Request](#linking-of-payment-request)
+- [Create Payment Request](#create-payment-request)
+- [Approval of Payment Request](#approval-of-payment-request)
+- [Close Petty Cash Voucher](#close-petty-cash-voucher)
+- [Completion: Close Payment Request](#completion)
 
-<a name="sec-1"></a>
+<a name="overview"></a>
 ## Overview
 ----
 
 The Petty Cash Voucher system in Maxima is designed for the efficient handling of small, routine expenses that occur within an organization. This system allows for quick access to funds for minor purchases or reimbursements, streamlining the process of managing incidental expenses with ease and accountability.
 
-<a name="sec-2"></a>
+<a name="pre-requisite-setting"></a>
+## Pre-requisite Setting
+---
+
+Before creating a **Petty Cash Voucher**, certain prerequisites must be fulfilled to ensure the request can be properly linked and processed within the system.
+
+### Required Setup
+- **Vendor**: A vendor (payee) must first be created in the system. This ensures that every Petty voucher is tied to a recognized entity.
+Without these, the fields for **Vendor** will not appear in the Petty Cash Voucher form.
+
+- **[Click Here](/{{route}}/{{version}}/masterlists/vendors)** to view the full manual for **Vendor** creation.
+
+
+![Petty Cash Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1758360978/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.1/FireShot_Capture_062_-_Petty_Cash_Voucher_Details_-_Maxima_-_maxima.test_c4d7ow.png)
+
+The example above shows a **Petty Cash Voucher** with the following key points:
+- It is **linked to a Payment Request**, ensuring that disbursement is properly authorized and traceable.  
+- The **total amount of the Petty Cash Voucher cannot exceed** the total amount specified in the associated Payment Request, enforcing strict financial control.  
+- This linkage guarantees that funds released through the voucher remain within the approved request, preventing overspending.
+
+
+<a name="workflow"></a>
 ## Workflow of Petty Cash Voucher
 ----
 
@@ -39,7 +61,7 @@ There are two approaches to managing the process:
 
 This workflow ensures that petty cash expenses are managed efficiently, from request to reimbursement, maintaining financial integrity.
 
-<a name="sec-3"></a>
+<a name="create-petty-cash-voucher"></a>
 ##Create Petty Cash Voucher
 
 1. **Starting a New Petty Cash Voucher:**
@@ -64,7 +86,7 @@ This workflow ensures that petty cash expenses are managed efficiently, from req
    - **Save for Printing**: Once all details are finalized, click ‘Save for Printing’ to create a record for physical filing and to move the process forward.
 
 
-<a name="sec-4"></a>
+<a name="approval-of-petty-cash-voucher"></a>
 ## Approval of Petty Cash Voucher
 ---
 After creating a Petty Cash Voucher, the next step is to obtain the necessary approvals to proceed with the payment. Here's how you can manage the approval process in Maxima:
@@ -95,7 +117,7 @@ After creating a Petty Cash Voucher, the next step is to obtain the necessary ap
 By following this structured workflow, Maxima ensures that payment approvals are handled securely and by the appropriate personnel.
 &nbsp;
 
-<a name="sec-5"></a>
+<a name="linking-of-payment-request"></a>
 ## Linking a Payment Request:
 > {info} This process is only applicable if the Petty Cash Voucher is created first before the Payment Request.
 
@@ -111,7 +133,7 @@ By following this structured workflow, Maxima ensures that payment approvals are
 3. **Completing the Link Process**
    - After Selecting a Payment Request Click the `Link` button of the popup window.
    
-<a name="sec-6"></a>
+<a name="create-payment-request"></a>
 ## Creating a Payment Request:
  
 1. **Completing the Payment Request Form:**
@@ -131,14 +153,14 @@ By following this structured workflow, Maxima ensures that payment approvals are
 > {info} Throughout the process, users can refer to the guidance panel on the right side for step-by-step instructions, or to verify the required documentation is complete. This ensures an efficient and accurate processing of financial transactions in Maxima.
 
 
-<a name="sec-7"></a>
+<a name="approval-of-payment-request"></a>
 ## Approval of Payment Request
 ---
 
 Follow the standard procedure for obtaining approval and finalizing the payment request, as previously detailed in the Approval of Petty Cash Voucher section above.
 
 
-<a name="sec-8"></a>
+<a name="close-petty-cash-voucher"></a>
 
 ## Close Petty Cash Voucher
 ---
@@ -150,7 +172,7 @@ Closing the Petty Cash Voucher:
 
 ![Petty Cash Voucher Close](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709223904/Maxima/Outflows/Petty%20Cash%20Voucher/Screenshot_2024-03-01_at_12.24.04_AM_r4ks65.png)
 
-<a name="sec-9"></a>
+<a name="completion"></a>
 
 ## Completion: Close Payment Request
 ---
