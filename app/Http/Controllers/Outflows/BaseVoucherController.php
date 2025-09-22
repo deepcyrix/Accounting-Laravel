@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Outflows;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Outflows\AttachPrfRequest;
+use App\Http\Requests\Vouchers\BaseVoucherFormRequest;
 use App\Models\Activity;
 use App\Models\Approver;
 use App\Models\Bank;
@@ -180,11 +181,11 @@ class BaseVoucherController extends Controller
         );
     }
 
-    public function store(Request $request)
+    public function store(BaseVoucherFormRequest $request)
     {
         session()->forget('voucherType');
         session(['voucherType' => $this->kbModulePlural]);
-        $request->validate((new $this->moduleRequestClass())->rules($request), (new $this->moduleRequestClass())->messages());
+        // $request->validate((new $this->moduleRequestClass())->rules($request), (new $this->moduleRequestClass())->messages());
         $this->authorize('create', $this->moduleClass);
         DB::beginTransaction();
         try {
@@ -368,11 +369,11 @@ class BaseVoucherController extends Controller
         }
     }
 
-    public function update(Request $request, $cipher)
+    public function update(BaseVoucherFormRequest $request, $cipher)
     {
         session()->forget('voucherType');
         session(['voucherType' => $this->kbModulePlural]);
-        $request->validate((new $this->moduleRequestClass())->rules($request), (new $this->moduleRequestClass())->messages());
+        // $request->validate((new $this->moduleRequestClass())->rules($request), (new $this->moduleRequestClass())->messages());
         DB::beginTransaction();
         try {
             $organization = $this->getOrganization();

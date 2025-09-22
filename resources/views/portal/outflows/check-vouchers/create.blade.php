@@ -25,7 +25,7 @@
       <div class="col-9">
         <div class="row">
           <div class="card">
-            <form class="project-repeater needs-validation" novalidate id="cv-form" action="{{ route('portal.check-vouchers.store') }}" method="POST" enctype="multipart/form-data">
+            <form class="project-repeater needs-validation" novalidate id="cv-form" action="{{ route('portal.check-vouchers.store', ['voucherType' => 'check-vouchers']) }}" method="POST" enctype="multipart/form-data">
               @csrf
               <div class="card-body">
                 <div class="row d-flex justify-content-between">
@@ -304,8 +304,9 @@
             }
         });
 
-        const ewt = sanitizeNumber(ewtInput.val());
-        const finalTotal = total - ewt;
+        // Temporary Remove auto compute of EWT (total - ewt)
+      // const ewt = sanitizeNumber(ewtInput.val());
+      const finalTotal = total;
 
         totalAmt.val(finalTotal);
         totalText.html('<strong class="text-success">' + formatCurrency(finalTotal) + '</strong>');

@@ -25,7 +25,7 @@
       <div class="col-9">
         <div class="row">
           <div class="card">
-            <form class="project-repeater needs-validation" novalidation id="cv-form" action="{{ route('portal.petty-cash-vouchers.update',encrypt($voucher->code)) }}" method="POST" enctype="multipart/form-data">
+            <form class="project-repeater needs-validation" novalidation id="cv-form" action="{{ route('portal.petty-cash-vouchers.update',['voucherType' => 'petty-cash-vouchers', 'petty_cash_voucher' => encrypt($voucher->code)]) }}" method="POST" enctype="multipart/form-data">
               @csrf
               @method('PATCH')
               <div class="card-body">
@@ -375,8 +375,9 @@
         }
       });
 
-      const ewt = sanitizeNumber(ewtInput.val());
-      const finalTotal = total - ewt;
+      // Temporary Remove auto compute of EWT (total - ewt)
+      // const ewt = sanitizeNumber(ewtInput.val());
+      const finalTotal = total;
 
       totalAmt.val(finalTotal);
       totalText.html('<strong class="text-success">' + formatCurrency(finalTotal) + '</strong>');

@@ -6,7 +6,7 @@ use App\Models\DisbursementSetting;
 use App\Rules\TotalAmountExceedsBalance;
 use Illuminate\Foundation\Http\FormRequest;
 
-class PettyCashVoucherStoreRequest extends FormRequest
+class BaseVoucherFormRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -36,9 +36,9 @@ class PettyCashVoucherStoreRequest extends FormRequest
      *
      * @return array<string, mixed>
      */
-    public function rules($request)
+    public function rules()
     {
-        $voucherType = session('voucherType');
+        $voucherType = $this->voucherType ?? 'vouchers';
         $maxAmounts = [
             'cash-vouchers' => DisbursementSetting::organizationWide()
                 ->where('type', 'cav')->first()?->amount,
@@ -52,33 +52,62 @@ class PettyCashVoucherStoreRequest extends FormRequest
                 ->where('type', 'dbv')->first()?->amount,
         ];
         $maxDisbursementAmt = $maxAmounts[$voucherType] ?? 999999999999999.99;
+
+        switch ($voucherType) {
+            case 'cash-vouchers':
+                $additional_rules = [];
+                break;
+            case 'check-vouchers':
+                $additional_rules = [
+                    'bank_id' => 'required|exists:mysql2.banks,id',
+                    'check_num' => 'required|max:25|string',
+                    'check_date' => 'nullable|date',
+                    'prep' => 'nullable|max:255|string',
+                ];
+                break;
+            case 'petty-cash-vouchers':
+                $additional_rules = [];
+                break;
+            case 'telex-vouchers':
+                $additional_rules = [];
+                break;
+            case 'vouchers':
+                $additional_rules = [];
+                break;
+            default:
+                $additional_rules = [];
+                break;
+        }
+
         // session()->forget('voucherType');
         $rules = [
             'prid' => 'nullable|exists:payment_requests,id',
             'request_date' => 'required|date',
             'vendor_id' => 'required|exists:vendors,id',
-            // 'payor' => 'required|max:255|string',
             'status' => 'required|in:draft,submitted,reviewed,approved',
+            'address' => 'nullable|max:255|string',
             'total_amt' => [
                 'required',
                 'regex:/^\d+(\.\d{1,2})?$/',
                 'lte:' . $maxDisbursementAmt,
-                new TotalAmountExceedsBalance($request) // Custom rule added here
+                new TotalAmountExceedsBalance($this) // Custom rule added here
             ],
             'ewt' => ['nullable', 'regex:/^\d+(\.\d{1,2})?$/','lte:total_amt'],
+            'receiver' => 'required|max:255|string',
+            'tax_code_id' => 'nullable|exists:tax_codes,id',
+
             'cv_item_group' => 'required|array|min:1',
             'cv_item_group.*.particular_item' => 'required|string',
             'cv_item_group.*.particular_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
-            // 'cv_item_group.*.attachment' => 'nullable|file|max:5120|mimes:jpg,jpeg,png,pdf,doc,docx,txt',
         ];
-        $rules = array_merge($rules, getSignatoryRules());
+        $rules = array_merge($rules, $additional_rules, getSignatoryRules());
 
         return $rules;
     }
 
     public function messages()
     {
-        $voucherType = session('voucherType');
+        $voucherType = $this->voucherType ?? 'vouchers';
         $maxAmounts = [
             'cash-vouchers' => DisbursementSetting::organizationWide()
                 ->where('type', 'cav')->first()?->amount,
@@ -93,31 +122,59 @@ class PettyCashVoucherStoreRequest extends FormRequest
         ];
         $maxDisbursementAmt = format2Dec($maxAmounts[$voucherType]) ?? format2Dec(999999999999999.99);
         // session()->forget('voucherType');
+
+        switch ($voucherType) {
+            case 'cash-vouchers':
+                $additional_rules = [];
+                break;
+            case 'check-vouchers':
+                $additional_rules = [
+                    'bank_id.exists' => 'Bank does not exists.',
+                    'bank_id.required' => 'Bank field is required.',
+                    'check_num.required' => 'Check Number is required',
+                    'check_num.max' => 'Check Number has reached maximum character.',
+                    'check_date' => 'Check Date invalid format. (MM/DD/YYYY)',
+                ];
+                break;
+            case 'petty-cash-vouchers':
+                $additional_rules = [];
+                break;
+            case 'telex-vouchers':
+                $additional_rules = [];
+                break;
+            case 'vouchers':
+                $additional_rules = [];
+                break;
+            default:
+                $additional_rules = [];
+                break;
+        }
+
         $messages = [
             'prid.exists' => 'Payment Request does not exists.',
             'request_date.required' => 'Request Date is required.',
             'request_date.date' => 'Request Date invalid format. (MM/DD/YYYY)',
-            'vendor_id.requried' => 'Payee is required.',
-            'vendor_id.exists' => 'Payee does not exists.',
-            // 'payor.required' => 'Payor is required',
-            // 'payor.max' => 'Payor has reached the maximum character.',
-            'total_amt.required' => 'Total Amount is required',
-            'total_amt.regex' => 'Total Amount invalid format. (use XX.XX format)',
-            'total_amt.max' => 'Total Amount must not exceed hundred trillion digits.',
+            'vendor_id.required' => 'Payee field is required.',
+            'vendor_id.exists' => 'Payee field does not exists.',
+            'address.required' => 'Address has reach maximum characters.',
+            'total_amt.required' => 'Total Amount field is required.',
+            'total_amt.regex' => 'Received payment format is not valid',
+            'total_amt.max' => 'Received payment must not exceed hundred trillion digits.',
             'total_amt.lte' => "Invalid, total amount must be less than or equal to the maximum disbursement amount: $maxDisbursementAmt",
             'ewt.regex' => 'The EWT format is not valid.',
             'ewt.lte' => 'The EWT amount must not be greater than the total amount.',
+            'receiver.required' => 'Receiver is required.',
+            'receiver.max' => 'Receiver has reach maximum characters.',
+            'tax_code_id.exists' => 'Tax Code does not exists.',
 
             'cv_item_group.required' => 'At least 1 breakdown item is required.',
             'cv_item_group.min' => 'At least 1 breakdown item is required.',
-            'cv_item_group.*.particular_item.required' => 'One of the particular item field is required',
-            'cv_item_group.*.particular_item.string' => 'One of the particular item field must be a string',
-            'cv_item_group.*.particular_amt.required' => 'One of the particular amount field is required',
-            'cv_item_group.*.particular_amt.regex' => 'One of the particular amount field is invalid. (use XX.XX format) ',
-            'cv_item_group.*.particular_amt.max' => 'One of the particular amount must not exceed hundred trillion digits.',
-            // 'cv_item_group.*.attachment.mimes' => 'One of attachment is not a valid file. (use JPG, JPEG, PNG, PDF, DOC, DOCX, TXT)',
+            'cv_item_group.*.particular_item.required' => 'All particular item field must be filled',
+            'cv_item_group.*.particular_amt.required' => 'All particular amount field must be filled',
+            'cv_item_group.*.particular_amt.regex' => 'Particular amount field is invalid. (use XX.XX format)',
+            'cv_item_group.*.particular_amt.max' => 'Particular amount field must not exceed hundred trillion digits.',
         ];
-        $messages = array_merge($messages, getSignatoryMessages());
+        $messages = array_merge($messages, $additional_rules, getSignatoryRules());
 
         return $messages;
     }
