@@ -46,7 +46,9 @@
                           <tr>
                             <td class="col-3 trlabel no-bb ps-2">Project Name:<x-req /></td>
                             <td class="col-9 p-2 no-bb">
-                              @include('_partials.forms.fields.projects-dropdown')
+                              @include('_partials.forms.fields.projects-dropdown',[
+                                'notDisabled' => true
+                              ])
                               @include('_partials.validation', [
                                 'invalid' => 'enter project name'
                               ])
@@ -79,7 +81,7 @@
                               ])
                             </td>
                           </tr>
-                          @if(count($advanceEntry->liquidations) > 0)
+                          @if(count($advanceEntry->projectBudgetItems) > 0)
                           <tr>
                             <td class="col-3 trlabel ps-2 no-bb">Budget Breakdown:<x-req /><br><i class="trnorm">(as estimated)</i></td>
                             <td class="col-9 lqitem-repeater m-0 pb-0 pt-1 no-bb">
@@ -89,7 +91,7 @@
                                     <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus"></i>Add Budget Item</button>
                                   </div>
                                 </div>
-                                @foreach($advanceEntry->liquidations as $lq)
+                                @foreach($advanceEntry->projectBudgetItems as $lq)
                                 <div class="row mb-1" data-repeater-item>
                                   <div class="col-md-11 col-11">
                                     <div class="row">
@@ -150,8 +152,10 @@
                                 <span class="input-icon-addon" style="width:10px">
                                   {{ getCurrencySymbol() }}
                                 </span>
-                                <input type="number" name="budget_amt" id="budget_amt" class="form-control @error('unit_budget_amtcost') is-invalid @enderror"  placeholder="Budget Amount"
-                                value="{{ $advanceEntry->budget_amt }}" step="0.01" required oninput="checkZero(this)">
+                                <input class="maskedInput form-control input-right-radius" id="budget-amount" data-hidden-input="budget_amt" min="1" value="{{ $advanceEntry->budget_amt }}" placeholder="Amount" required oninput="checkZero(this)" />
+                                <input type="hidden" id="budget_amt" name="budget_amt" value="{{ $advanceEntry->budget_amt }}" />
+                                {{-- <input type="number" name="budget_amt" id="budget_amt" class="form-control @error('unit_budget_amtcost') is-invalid @enderror"  placeholder="Budget Amount"
+                                value="{{ $advanceEntry->budget_amt }}" step="0.01" required oninput="checkZero(this)"> --}}
                                 @include('_partials.validation', [
                                   'invalid' => 'enter budget amount'
                                 ])
@@ -219,6 +223,7 @@
 @endsection
 
 @section('page-scripts')
+@include('_partials.amount-masking-js')
 @include('_partials.amount-masking-repeater-js')
 @include('_partials.jshelpers.strings')
 @include('_partials.validation-js')

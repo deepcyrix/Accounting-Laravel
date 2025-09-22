@@ -48,7 +48,8 @@
             @include('_particles.outflows-cta.pca-draft', ['side' => 'portal'])
           @endif
 
-        <div class="card border-0 mb-3 @if ($advanceEntry->latestStatus->name == 'submitted') d-none @endif">
+        <div class="card border-0 mb-3 
+          @if ($advanceEntry->latestStatus->name == 'submitted' || $advanceEntry->latestStatus->name == 'draft') d-none @endif">
           <div class="card-body row m-1">
             @if($advanceEntry->latestStatus->name == 'liquidated')
               <label class="form-label">For CALF Closing Requirements</label>
@@ -67,7 +68,9 @@
                 @include('_particles.outflows-cta.ca-switcher', ['ca' => $advanceEntry])
               @endif
             @else
-              @include('_partials.displays.span-x', ['log' => 'Payment Request does not exist'])
+              @if ($advanceEntry->latestStatus->name != 'draft')
+                @include('_partials.displays.span-x', ['log' => 'Payment Request does not exist'])
+              @endif
             @endif
             <!-- Payment Request Indicator End -->
 
