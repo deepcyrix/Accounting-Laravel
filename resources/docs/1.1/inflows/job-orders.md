@@ -1,6 +1,7 @@
 # Job Order
 
 - [Overview](#overview)
+- [Pre-requisite Setting](#pre-requisite-setting)
 - [Workflow](#workflow)
 - [Creation](#creation)
 - [Approval](#approval)
@@ -12,6 +13,31 @@
 --------
 
 The Job Order module is designed to streamline the process of creating, managing, and finalizing sales orders. This document will guide you through the steps required to use the Job Order module efficiently.
+
+<a name="pre-requisiste-setting"></a>
+## Pre-requisite Setting
+--------
+
+Before creating a **Job Order**, certain prerequisites must be fulfilled to ensure the request can be properly linked and processed within the system.
+
+### Required Setup
+- **Customer**: A customer must first be created in the system. This ensures that every job Order is tied to a recognized entity.  
+- **Project**: A project must also be created and available for selection. Each job Order should be associated with a project for proper tracking and reporting.  
+
+Without these, the fields for **Customer** and **Project** will not appear in the Job Order form.  
+
+- **[Click Here](/{{route}}/{{version}}/masterlists/customers)** to view the full manual for **Customer** creation.  
+- **[Click Here](/{{route}}/{{version}}/masterlists/projects)** to view the full manual for **Project** creation.  
+
+---
+
+### Example of a Completed Job Order
+
+The image below shows an example of a **Completed Job Order**. a Job Order is associated with a **Service Invoice**. When the total amount of the Job Order matches the issued **Service Invoice**, it indicates that all requested services have been fully billed and reconciled.
+
+![Example Job Order Output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1758533607/Maxima/Inflows/Job%20Order/Version%201.1/FireShot_Capture_073_-_Job_Order_Details_-_Maxima_-_maxima.test_yfimh9.png)
+
+
 
 <a name="workflow"></a>
 ## Workflow of Job Order

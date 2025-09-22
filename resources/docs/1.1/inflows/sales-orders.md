@@ -1,6 +1,7 @@
 # Sales Order
 
 - [Overview](#overview)
+- [Pre-requisite Setting](#pre-requisite-setting)
 - [Workflow](#workflow)
 - [Creation](#creation)
 - [Approval](#approval)
@@ -13,6 +14,32 @@
 --------
 
 The Sales Order module is designed to streamline the process of creating, managing, and finalizing sales orders. This document will guide you through the steps required to use the Sales Order module efficiently.
+
+
+<a name="pre-requisiste-setting"></a>
+## Pre-requisite Setting
+--------
+
+Before creating a **Sales Order**, certain prerequisites must be fulfilled to ensure the request can be properly linked and processed within the system.
+
+### Required Setup
+- **Customer**: A customer must first be created in the system. This ensures that every Sales Order is tied to a recognized entity.  
+- **Project**: A project must also be created and available for selection. Each Sales Order should be associated with a project for proper tracking and reporting.  
+
+Without these, the fields for **Customer** and **Project** will not appear in the Sales Order form.  
+
+- **[Click Here](/{{route}}/{{version}}/masterlists/customers)** to view the full manual for **Customer** creation.  
+- **[Click Here](/{{route}}/{{version}}/masterlists/projects)** to view the full manual for **Project** creation.  
+
+---
+
+### Example of a Completed Sales Order
+
+The image below shows an example of a **Completed Sales Order**. In this case, the total amount of the Sales Order matches the issued **Sales Invoice**, meaning all ordered items have been billed accordingly. This state confirms that the Sales Order has been fully processed and reconciled with its invoice.
+
+![Example Sales Order Output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1758533159/Maxima/Inflows/Sales%20Order/Version%201.1/FireShot_Capture_072_-_Sales_Order_Details_-_Maxima_-_maxima.test_matlck.png)
+
+
 
 
 <a name="workflow"></a>

@@ -1,6 +1,7 @@
 # Service Invoice
 
 - [Overview](#sec-1)
+- [Pre-requisite Setting](#pre-requisite-setting)
 - [Workflow](#workflow)
 - [Creation](#sec-2)
 - [Email recording to Client](#sec-3)
@@ -15,6 +16,37 @@
 ---
 
 A service invoice is a critical document for service-based businesses. It provides a detailed account of the services rendered, including the time spent and the rates charged. In Maxima, the service invoice module is designed to help you efficiently create, manage, and track your service invoices.
+
+<a name="pre-requisiste-setting"></a>
+## Pre-requisite Setting
+--------
+
+Before creating a **Service Invoice**, certain prerequisites must be fulfilled to ensure the request can be properly linked and processed within the system.
+
+### Required Setup
+- **Customer**: A customer must first be created in the system. This ensures that every service invoice is tied to a recognized entity.  
+- **Project**: A project must also be created and available for selection. Each service invoice should be associated with a project for proper tracking and reporting.  
+
+Without these, the fields for **Customer** and **Project** will not appear in the service invoice form.  
+
+- **[Click Here](/{{route}}/{{version}}/masterlists/customers)** to view the full manual for **Customer** creation.  
+- **[Click Here](/{{route}}/{{version}}/masterlists/projects)** to view the full manual for **Project** creation.  
+
+---
+
+### Example of a Completed Service Invoice
+
+The image below shows an example of a **Completed Service Invoice**. A fully completed service invoice may include the following:  
+- **CWT (Creditable Withholding Tax)**: This can be optionally applied, depending on the nature of the service transaction.  
+- **Collection History**: Payment records must be linked, and the total collection amount should equal the total amount of the Service Invoice.  
+- **Supporting Files**: All required associated files (e.g., service contracts, agreements, receipts, or other supporting documents) must be uploaded.  
+
+Once these elements are satisfied, the Service Invoice will be marked as **Completed** in the system.  
+
+![Example Service Invoice Output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1758535474/Maxima/Inflows/Service%20Invoice/Version%201.1/FireShot_Capture_078_-_View_Service_Invoice_-_Maxima_-_maxima.test_orjirq.png)
+
+
+
 
 <a name="workflow"></a>
 ## Workflow of Service Invoice

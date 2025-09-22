@@ -1,6 +1,7 @@
 # Progress Billing Invoice
 
 - [Overview](#sec-1)
+- [Pre-requisite Setting](#pre-requisite-setting)
 - [Workflow](#sec-2)
 - [Email recording to Client](#sec-3)
 - [Approval](#sec-4)
@@ -14,6 +15,38 @@
 ---
 
 Progress Billing Invoices in Maxima facilitate billing for ongoing projects by issuing invoices at different stages of project completion. This helps in managing cash flow effectively by allowing for partial payments as the project progresses.
+
+<a name="pre-requisiste-setting"></a>
+## Pre-requisite Setting
+--------
+
+Before creating a **Progress Billing Invoice**, certain prerequisites must be fulfilled to ensure the request can be properly linked and processed within the system.
+
+### Required Setup
+- **Customer**: A customer must first be created in the system. This ensures that every progress billing invoice is tied to a recognized entity.  
+- **Project**: A project must also be created and available for selection. Each progress billing invoice should be associated with a project for proper tracking and reporting.  
+  - **Special Condition**: For **Progress Billing**, the project must already have defined **Contract Price**, **Contract Terms** and **Contract Items/Services**. These serve as the basis for billing stages, ensuring that invoices reflect the agreed progress of the project.  
+
+Without these, the fields for **Customer** and **Project** will not appear in the progress billing invoice form.  
+
+- **[Click Here](/{{route}}/{{version}}/masterlists/customers)** to view the full manual for **Customer** creation.  
+- **[Click Here](/{{route}}/{{version}}/masterlists/projects)** to view the full manual for **Project** creation.  
+
+---
+
+### Example of a Completed Progress Billing Invoice
+
+The image below shows an example of a **Completed Progress Billing Invoice**. A fully completed progress billing invoice may include the following:  
+- **CWT (Creditable Withholding Tax)**: This can be optionally applied, depending on the nature of the project billing.  
+- **Collection History**: Payment records must be linked, and the total collection amount should equal the billed progress amount.  
+- **Supporting Files**: All required associated files (e.g., project contracts, progress reports, receipts, or other supporting documents) must be uploaded.  
+- **Progress Alignment**: The billing amount must align with the defined **Contract Terms** and reflect the correct stage of completion.  
+
+Once all these elements are satisfied, the Progress Billing Invoice will be marked as **Completed** in the system.  
+
+![Example Progress Billing Invoice Output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1758535969/Maxima/Inflows/Progress%20billing%20invoice/Version%201.1/FireShot_Capture_079_-_View_Progress_Billing_Invoice_-_Maxima_-_maxima.test_uawrjy.png)
+
+
 
 
 <a name="sec-2"></a>

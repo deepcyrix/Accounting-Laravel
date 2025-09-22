@@ -1,6 +1,7 @@
 # Sales Invoice
 
 - [Overview](#sec-1)
+- [Pre-requisite Setting](#pre-requisite-setting)
 - [Workflow](#workflow)
 - [Creation](#sec-2)
 - [Email recording to Client](#sec-3)
@@ -15,6 +16,36 @@
 ---
 
 A sales invoice is a financial document that records the sale of goods provided by a vendor to a customer. It itemizes the products sold, the quantities, and the agreed prices for products or goods delivered. In Maxima, the sales invoice module assists you in creating, managing, and tracking these invoices, providing precise documentation of sales transactions and supporting effective account management.
+
+<a name="pre-requisiste-setting"></a>
+## Pre-requisite Setting
+--------
+
+Before creating a **Sales Invoice**, certain prerequisites must be fulfilled to ensure the request can be properly linked and processed within the system.
+
+### Required Setup
+- **Customer**: A customer must first be created in the system. This ensures that every sales invoice is tied to a recognized entity.  
+- **Project**: A project must also be created and available for selection. Each sales invoice should be associated with a project for proper tracking and reporting.  
+
+Without these, the fields for **Customer** and **Project** will not appear in the sales invoice form.  
+
+- **[Click Here](/{{route}}/{{version}}/masterlists/customers)** to view the full manual for **Customer** creation.  
+- **[Click Here](/{{route}}/{{version}}/masterlists/projects)** to view the full manual for **Project** creation.  
+
+---
+
+### Example of a Completed Sales Invoice
+
+The image below shows an example of a **Completed Sales Invoice**. A fully completed invoice may include the following:  
+- **CWT (Creditable Withholding Tax)**: This can be optionally added, depending on the transaction.  
+- **Collection History**: Payment records must be linked and the total collection amount should match the invoice total.  
+- **Supporting Files**: All required associated files (e.g., contracts, receipts, or supporting documents) must be uploaded.  
+
+Once all these elements are satisfied, the Sales Invoice can be marked as **Completed** within the system.  
+
+![Example Sales Invoice Output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1758535208/Maxima/Inflows/Sales%20Invoice/Version%201.1/FireShot_Capture_077_-_View_Sales_Invoice_-_Maxima_-_maxima.test_ivzvjd.png)
+
+
 
 <a name="workflow"></a>
 ## Workflow of Sales Invoice

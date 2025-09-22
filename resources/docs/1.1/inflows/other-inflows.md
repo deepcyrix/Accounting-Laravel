@@ -1,6 +1,7 @@
 # Other Inflow
 
 - [Overview](#overview)
+- [Pre-requisite Setting](#pre-requisite-setting)
 - [Workflow](#workflow)
 - [Creation](#creation)
 - [Period and Item](#period)
@@ -13,6 +14,32 @@
 
 The Other Inflows module within Maxima is designed to record and manage all incoming funds that do not fall under the standard invoicing system. This can include various types of transactions such as one-time payments, installments, and recurring revenues from sources other than sales or services.
 
+
+<a name="pre-requisiste-setting"></a>
+## Pre-requisite Setting
+--------
+
+Before creating a **Other Inflow**, certain prerequisites must be fulfilled to ensure the request can be properly linked and processed within the system.
+
+### Required Setup
+- **Customer**: A customer must first be created in the system. This ensures that every other inflow is tied to a recognized entity.  
+- **Project**: A project must also be created and available for selection. Each other inflow should be associated with a project for proper tracking and reporting.  
+
+Without these, the fields for **Customer** and **Project** will not appear in the other inflow form.  
+
+- **[Click Here](/{{route}}/{{version}}/masterlists/customers)** to view the full manual for **Customer** creation.  
+- **[Click Here](/{{route}}/{{version}}/masterlists/projects)** to view the full manual for **Project** creation.  
+
+---
+
+
+### Example of a Completed Other Inflow
+
+The image below shows an example of a **Completed Other Inflow** entry. Once an inflow is fully recorded, its associated period will only be marked as **Completed** when **all items under that period** have been completed.  
+
+This ensures accurate tracking of inflows and provides a clear financial record for the organization.  
+
+![Example Other Inflow Output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1758536460/Maxima/Inflows/Other%20Inflows/Version%201.1/FireShot_Capture_080_-_Other_Inflow_Details_-_Maxima_-_maxima.test_ga13jw.png)
 
 <a name="workflow"></a>
 ## Workflow of Other Inflow
