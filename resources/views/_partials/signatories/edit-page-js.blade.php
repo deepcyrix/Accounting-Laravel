@@ -51,7 +51,7 @@
                   <div class="form-group d-block my-2">
                     <select  name="signatories[${signatory.level}][sign_name]" class="form-select selectApprover sign-name" id="" data-cy="signatories-name">
                       `;
-                    signatoryItem += `<option value="" disabled selected>Select Approver</option>`;
+                    signatoryItem += `<option value="" disabled selected>Select Reviewer</option>`;
 
                     $.each(data.approvers, function(index, approver) {
                       signatoryItem += `
@@ -175,7 +175,7 @@
       success: function(response) {
         // Populate Select2 with fetched options
         selectElement.empty(); // Clear existing options
-        selectElement.append('<option value="" disabled selected>Select Approver</option>'); // Add default option
+        selectElement.append('<option value="" disabled selected>Select Reviewer</option>'); // Add default option
         $.each(response, function(key, value) {
           var option = $('<option></option>').attr('value', value.name).attr('data-position', value.position).text(value.name);
           if (selected !== null && selected === value.name) {

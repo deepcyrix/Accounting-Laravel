@@ -1,5 +1,5 @@
 <div class="admin-section no-print">
-  <span>Admin Section</span>
+  <span>Review & Approval Workflow</span>
 </div>
 
 <!------------------------------- Output Section ----------------------------->

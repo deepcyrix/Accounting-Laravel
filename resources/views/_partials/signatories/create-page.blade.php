@@ -5,7 +5,7 @@
 </style>
 {{-- @if($isAdmin ?? false) --}}
 <div class="admin-section no-print">
-  <span>Admin Section</span>
+  <span>Review & Approval Workflow</span>
 </div>
 {{-- @endif --}}
 
@@ -14,7 +14,7 @@
     <!-- button for opening the edit state of signatories -->
     <button id="btn-edit-sign" class="non-focus btn btn-outline-primary mt-3" type="button" data-cy="signatories-edit-btn">
       <i class="ti ti-pencil icon"></i>
-      Edit Signatories
+      Edit Review & Approval Workflow
     </button>
   </div>
 </div>
@@ -31,7 +31,7 @@
 <div id="signatories-input-settings" class="mt-4">
   <div class="signatories-header">
     <div class="d-flex align-items-center my-3 mb-0">
-      <div class="me-auto"><h4 class="mb-0">Signatories Settings</h4></div>
+      <div class="me-auto"><h4 class="mb-0">Review & Approval Settings</h4></div>
       <div>
         <!-- when this button is clicked, it will close the edit state se ction and will prompt a confimation modal if the user wants to exit without saving -->
         <button id="close-edit" class="btn btn-sm-new-variation btn-outline-danger me-2" type="button" data-bs-toggle="modal" data-bs-target="#modal-confirm" data-cy="signatories-cancel-btn">

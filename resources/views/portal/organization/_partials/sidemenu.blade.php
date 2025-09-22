@@ -37,8 +37,8 @@
     @can('view organizations')
       @include('_partials.sidemenu-item', [
         'route' => 'portal.organization.document-settings.index',
-        'label' => 'Signatories Settings',
-        'description' => 'Setup signatories for documents',
+        'label' => 'Review & Approval Settings',
+        'description' => 'Setup reviewer and approver for documents',
         'icon' => 'signature'
       ])
     @endcan

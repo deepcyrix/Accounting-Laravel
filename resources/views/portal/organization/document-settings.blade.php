@@ -25,7 +25,7 @@
       @endcan
       <a class="ms-1 store-record btn btn-primary" href="javascript:void(0);"
          data-bs-toggle="modal" data-bs-target="#entity-add">
-          <i class="ti ti-plus icon"></i> New Signatory
+          <i class="ti ti-plus icon"></i> New Reviewer
       </a>
     </div>
   </div>
@@ -48,7 +48,7 @@
         <div class="card-body">
           <div class="d-flex mb-4">
             <div>
-              <h2 class="mt-1">Signatories Setting</h2>
+              <h2 class="mt-1">Review & Approval Settings</h2>
               <p>All information here will be shown in your Organization's Document footer</p>
             </div>
             <div class="ms-auto">
@@ -106,7 +106,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h2 class="modal-title" id="offcanvasEndLabel"><span id="form-title">Add Signatory For </span><span id="doc_model">model</span></h2>
+        <h2 class="modal-title" id="offcanvasEndLabel"><span id="form-title">Add Review For </span><span id="doc_model">model</span></h2>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <form action="#" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
@@ -128,7 +128,7 @@
               ])
           </div>
           <div class="mb-3">
-            <label class="form-label required">Signatory Role Title</label>
+            <label class="form-label required">Review Role Title</label>
             <small class="form-hint">example: Prepared By, Reviewied By, Approved By, etc.</small>
             <input type="text" class="form-control" name="title" placeholder="Enter title" id="validationTitle" required>
             @include('_partials.validation', [
@@ -140,7 +140,7 @@
             {{-- <input type="text" class="form-control" name="name" placeholder="Enter name" id="validationName" required> --}}
 
             <select name="name" id="validationName" class="form-select" required>
-              <option value="" disabled selected>Select Approver</option>
+              <option value="" disabled selected>Select Reviewer</option>
               @foreach ($approvers as $approver)
                 <option value="{{ $approver->name }}"
                   data-position="{{ $approver->position }}">
@@ -149,7 +149,7 @@
               @endforeach
             </select>
             @include('_partials.validation', [
-              'invalid' => 'select signatory'
+              'invalid' => 'select reviewer'
             ])
           </div>
           <div class="mb-3">
@@ -445,7 +445,7 @@
     var url = route('portal.organization.document-settings.store');
     var offcanvas = $('#offcanvas-form');
 
-    $('#form-title').text('Add Signatory For ');
+    $('#form-title').text('Add Reviewer For ');
 
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('POST');
@@ -467,7 +467,7 @@
     var offcanvas = $('#offcanvas-form');
     var url = route('portal.organization.document-settings.update', settings_id);
 
-    $('#form-title').text('Edit Signatory For ');
+    $('#form-title').text('Edit Reviewer For ');
 
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('PATCH');
@@ -488,7 +488,7 @@
   $("#validationName").select2({
      dropdownAutoWidth: true,
      width: '100%',
-     placeholder: "Select Approver",
+     placeholder: "Select Reviewer",
      // dropdownParent: $('#modal-create')
      dropdownParent: $('#validationName').parent()
    });
