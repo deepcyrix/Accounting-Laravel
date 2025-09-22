@@ -355,7 +355,7 @@
 
           @if($pr->paymentRequestItems()->count() > 0)
             <!-- Uploaded File -->
-            <div class="row mt-3 pagebreak">
+            <div class="row mt-3">
               <div class="col-3">
               </div>
               <div class="col-6 text-center">

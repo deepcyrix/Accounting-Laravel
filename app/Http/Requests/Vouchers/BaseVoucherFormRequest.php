@@ -55,10 +55,13 @@ class BaseVoucherFormRequest extends FormRequest
 
         switch ($voucherType) {
             case 'cash-vouchers':
-                $additional_rules = [];
+                $additional_rules = [
+                    'receiver' => 'required|max:255|string',
+                ];
                 break;
             case 'check-vouchers':
                 $additional_rules = [
+                    'receiver' => 'required|max:255|string',
                     'bank_id' => 'required|exists:mysql2.banks,id',
                     'check_num' => 'required|max:25|string',
                     'check_date' => 'nullable|date',
@@ -69,10 +72,14 @@ class BaseVoucherFormRequest extends FormRequest
                 $additional_rules = [];
                 break;
             case 'telex-vouchers':
-                $additional_rules = [];
+                $additional_rules = [
+                    'receiver' => 'required|max:255|string',
+                ];
                 break;
             case 'vouchers':
-                $additional_rules = [];
+                $additional_rules = [
+                    'receiver' => 'required|max:255|string',
+                ];
                 break;
             default:
                 $additional_rules = [];
@@ -93,7 +100,6 @@ class BaseVoucherFormRequest extends FormRequest
                 new TotalAmountExceedsBalance($this) // Custom rule added here
             ],
             'ewt' => ['nullable', 'regex:/^\d+(\.\d{1,2})?$/','lte:total_amt'],
-            'receiver' => 'required|max:255|string',
             'tax_code_id' => 'nullable|exists:tax_codes,id',
 
             'cv_item_group' => 'required|array|min:1',
@@ -125,10 +131,15 @@ class BaseVoucherFormRequest extends FormRequest
 
         switch ($voucherType) {
             case 'cash-vouchers':
-                $additional_rules = [];
+                $additional_rules = [
+                    'receiver.required' => 'Receiver is required.',
+                    'receiver.max' => 'Receiver has reach maximum characters.',
+                ];
                 break;
             case 'check-vouchers':
                 $additional_rules = [
+                    'receiver.required' => 'Receiver is required.',
+                    'receiver.max' => 'Receiver has reach maximum characters.',
                     'bank_id.exists' => 'Bank does not exists.',
                     'bank_id.required' => 'Bank field is required.',
                     'check_num.required' => 'Check Number is required',
@@ -140,10 +151,16 @@ class BaseVoucherFormRequest extends FormRequest
                 $additional_rules = [];
                 break;
             case 'telex-vouchers':
-                $additional_rules = [];
+                $additional_rules = [
+                    'receiver.required' => 'Receiver is required.',
+                    'receiver.max' => 'Receiver has reach maximum characters.',
+                ];
                 break;
             case 'vouchers':
-                $additional_rules = [];
+                $additional_rules = [
+                    'receiver.required' => 'Receiver is required.',
+                    'receiver.max' => 'Receiver has reach maximum characters.',
+                ];
                 break;
             default:
                 $additional_rules = [];
@@ -163,8 +180,6 @@ class BaseVoucherFormRequest extends FormRequest
             'total_amt.lte' => "Invalid, total amount must be less than or equal to the maximum disbursement amount: $maxDisbursementAmt",
             'ewt.regex' => 'The EWT format is not valid.',
             'ewt.lte' => 'The EWT amount must not be greater than the total amount.',
-            'receiver.required' => 'Receiver is required.',
-            'receiver.max' => 'Receiver has reach maximum characters.',
             'tax_code_id.exists' => 'Tax Code does not exists.',
 
             'cv_item_group.required' => 'At least 1 breakdown item is required.',

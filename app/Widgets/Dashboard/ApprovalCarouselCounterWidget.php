@@ -34,22 +34,62 @@ class ApprovalCarouselCounterWidget extends AbstractWidget
     public function run()
     {
         $modules = [
-            ['label' => 'Payment Requests', 'model' => \App\Models\Outflows\PaymentRequest::class],
-            ['label' => 'Cash Vouchers', 'model' => \App\Models\Outflows\CashVoucher::class],
-            ['label' => 'Check Vouchers', 'model' => \App\Models\Outflows\CheckVoucher::class],
-            ['label' => 'Petty Cash Vouchers', 'model' => \App\Models\Outflows\PettyCashVoucher::class],
-            ['label' => 'Telex Vouchers', 'model' => \App\Models\Outflows\TelexVoucher::class],
-            ['label' => 'Vouchers', 'model' => \App\Models\Outflows\Voucher::class],
-            ['label' => 'Debit Notes', 'model' => \App\Models\Inflows\DebitNote::class],
-        ];
+        [
+            'label' => 'Payment Requests',
+            'slug'  => 'payment-requests',
+            'model' => \App\Models\Outflows\PaymentRequest::class,
+        ],
+        [
+            'label' => 'Cash Vouchers',
+            'slug'  => 'cash-vouchers',
+            'model' => \App\Models\Outflows\CashVoucher::class,
+        ],
+        [
+            'label' => 'Cash Advances',
+            'slug'  => 'cash-advances',
+            'model' => \App\Models\Outflows\CashAdvance::class,
+        ],
+        [
+            'label' => 'Project Cash Advances',
+            'slug'  => 'project-cash-advances',
+            'model' => \App\Models\Outflows\ProjectCashAdvance::class,
+        ],
+        [
+            'label' => 'Check Vouchers',
+            'slug'  => 'check-vouchers',
+            'model' => \App\Models\Outflows\CheckVoucher::class,
+        ],
+        [
+            'label' => 'Petty Cash Vouchers',
+            'slug'  => 'petty-cash-vouchers',
+            'model' => \App\Models\Outflows\PettyCashVoucher::class,
+        ],
+        [
+            'label' => 'Telex Vouchers',
+            'slug'  => 'telex-vouchers',
+            'model' => \App\Models\Outflows\TelexVoucher::class,
+        ],
+        [
+            'label' => 'Disbursement Vouchers',
+            'slug'  => 'vouchers', // 👈 keeps consistency with BaseVoucherFormRequest
+            'model' => \App\Models\Outflows\Voucher::class,
+        ],
+        [
+            'label' => 'Debit Notes',
+            'slug'  => 'debit-notes',
+            'model' => \App\Models\Inflows\DebitNote::class,
+        ],
+    ];
+
         shuffle($modules);
 
         $moduleCounts = [];
 
         foreach ($modules as $label => $module) {
             $label = $module['label'];
+            $slug       = $module['slug'];
             $modelClass = $module['model'];
-            $this->setModuleName($label);
+            $this->setModuleName($slug);
             if (!class_exists($modelClass)) continue;
 
             $listedStatus = $this->widgetListStatuses($label);
@@ -114,6 +154,18 @@ class ApprovalCarouselCounterWidget extends AbstractWidget
                 $statuses = [
                     'For Printing' => 'For Printing',
                     'Approved' => 'Approved',
+                ];
+                break;
+            case 'Cash Advances':
+                $statuses = [
+                    'submitted' => 'submitted',
+                    'uploaded' => 'uploaded',
+                ];
+                break;
+            case 'Project Cash Advances':
+                $statuses = [
+                    'submitted' => 'submitted',
+                    'uploaded' => 'uploaded',
                 ];
                 break;
             case 'Cash Vouchers':

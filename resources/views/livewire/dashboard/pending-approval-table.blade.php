@@ -18,6 +18,7 @@
             <th class="text-start">Module</th>
             <th class="text-start">Code</th>
             <th class="text-start">Amount</th>
+            <th class="text-center">Date Needed</th>
             <th class="text-center">Date Created</th>
           </tr>
         </thead>
@@ -36,6 +37,8 @@
               <td>
                 {{ format2Dec($entry->amount) }}
               </td>
+              <!-- Date Needed -->
+              <td class="text-center">{{ $entry->created_at }}</td>
               <!-- Date Created -->
               <td class="text-center">{{ $entry->created_at }}</td>
             </tr>

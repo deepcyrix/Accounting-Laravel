@@ -3,6 +3,7 @@
 namespace App\Livewire\Dashboard;
 
 use App\Helpers\CollectionHelper;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Route;
 use Livewire\Component;
 use Livewire\WithoutUrlPagination;
@@ -32,13 +33,69 @@ class PendingApprovalTable extends Component
     {
 
         $modules = [
-            ['label' => 'Payment Requests', 'model' => \App\Models\Outflows\PaymentRequest::class, 'amount_column' => 'total_amt'],
-            ['label' => 'Cash Vouchers', 'model' => \App\Models\Outflows\CashVoucher::class, 'amount_column' => 'total_amt'],
-            ['label' => 'Check Vouchers', 'model' => \App\Models\Outflows\CheckVoucher::class, 'amount_column' => 'total_amt'],
-            ['label' => 'Petty Cash Vouchers', 'model' => \App\Models\Outflows\PettyCashVoucher::class, 'amount_column' => 'total_amt'],
-            ['label' => 'Telex Vouchers', 'model' => \App\Models\Outflows\TelexVoucher::class, 'amount_column' => 'total_amt'],
-            ['label' => 'Vouchers', 'model' => \App\Models\Outflows\Voucher::class, 'amount_column' => 'total_amt'],
-            ['label' => 'Debit Notes', 'model' => \App\Models\Inflows\DebitNote::class, 'amount_column' => 'total_amount'],
+            [
+                'label' => 'Payment Requests',
+                'slug'  => 'payment-requests',
+                'model' => \App\Models\Outflows\PaymentRequest::class,
+                'amount_column' => 'total_amt',
+                'needed_date'   => 'req_payment_date',
+            ],
+            [
+                'label' => 'Cash Advances',
+                'slug'  => 'cash-advances',
+                'model' => \App\Models\Outflows\CashAdvance::class,
+                'amount_column' => 'budget_amt',
+                'needed_date'   => 'request_date',
+            ],
+            [
+                'label' => 'Project Cash Advances',
+                'slug'  => 'project-cash-advances',
+                'model' => \App\Models\Outflows\ProjectCashAdvance::class,
+                'amount_column' => 'budget_amt',
+                'needed_date'   => 'request_date',
+            ],
+            [
+                'label' => 'Cash Vouchers',
+                'slug'  => 'cash-vouchers',
+                'model' => \App\Models\Outflows\CashVoucher::class,
+                'amount_column' => 'total_amt',
+                'needed_date'   => 'date',
+            ],
+            [
+                'label' => 'Check Vouchers',
+                'slug'  => 'check-vouchers',
+                'model' => \App\Models\Outflows\CheckVoucher::class,
+                'amount_column' => 'total_amt',
+                'needed_date'   => 'date',
+            ],
+            [
+                'label' => 'Petty Cash Vouchers',
+                'slug'  => 'petty-cash-vouchers',
+                'model' => \App\Models\Outflows\PettyCashVoucher::class,
+                'amount_column' => 'total_amt',
+                'needed_date'   => 'date',
+            ],
+            [
+                'label' => 'Telex Vouchers',
+                'slug'  => 'telex-vouchers',
+                'model' => \App\Models\Outflows\TelexVoucher::class,
+                'amount_column' => 'total_amt',
+                'needed_date'   => 'date',
+            ],
+            [
+                'label' => 'Disbursement Vouchers',
+                'slug'  => 'vouchers',
+                'model' => \App\Models\Outflows\Voucher::class,
+                'amount_column' => 'total_amt',
+                'needed_date'   => 'date',
+            ],
+            [
+                'label' => 'Debit Notes',
+                'slug'  => 'debit-notes',
+                'model' => \App\Models\Inflows\DebitNote::class,
+                'amount_column' => 'total_amount',
+                'needed_date'   => 'date',
+            ],
         ];
     
         $merged = collect();
@@ -46,9 +103,11 @@ class PendingApprovalTable extends Component
         foreach ($modules as $module) {
             $label = $module['label'];
             $modelClass = $module['model'];
+            $moduleSlug   = $module['slug'];
             $amount_column = $module['amount_column'];
+            $needed_date = $module['needed_date'];
     
-            $moduleSlug = $this->setModuleSlug($label);
+            // $moduleSlug = $this->setModuleSlug($label);
             if (!class_exists($modelClass)) continue;
     
             $listedStatus = $this->widgetListStatuses($label);
@@ -58,11 +117,12 @@ class PendingApprovalTable extends Component
                 ->statusSort($pendingStatus, $listedStatus)
                 ->orderBy('created_at', $this->sortDirection)  // Apply the sorting here
                 ->get()
-                ->map(function ($record) use ($label, $amount_column, $moduleSlug) {
+                ->map(function ($record) use ($label, $amount_column, $needed_date, $moduleSlug) {
                     return (object) [
                         'module' => $label,
                         'code' => $record->code ?? 'N/A',
                         'amount' => $record->$amount_column,
+                        'needed_date' => Carbon::parse($record->$needed_date)->format('M d Y'),
                         'created_at' => $record->created_at->format('M d Y'),
                         'url' => $this->getShowUrl($record, $moduleSlug) ?? '#',
                     ];
@@ -137,7 +197,19 @@ class PendingApprovalTable extends Component
                     'Approved' => 'Approved',
                 ];
                 break;
-            case 'Cash Vouchers':
+            case 'Cash Advances':
+                $statuses = [
+                    'submitted' => 'submitted',
+                    'uploaded' => 'uploaded',
+                ];
+                break;
+                case 'Project Cash Advances':
+                $statuses = [
+                    'submitted' => 'submitted',
+                    'uploaded' => 'uploaded',
+                ];
+                break;
+                case 'Cash Vouchers':
                 $statuses = [
                     'submitted' => 'submitted',
                     'uploaded' => 'uploaded',

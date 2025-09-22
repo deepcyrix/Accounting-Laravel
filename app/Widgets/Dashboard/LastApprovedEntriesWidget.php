@@ -50,7 +50,7 @@ class LastApprovedEntriesWidget extends AbstractWidget
             })
             ->map(function($record){
                 $this->setModuleName(class_basename($record->approvable_type));
-                $amountField = collect(['total_amt', 'total_amount', 'amount'])->first(
+                $amountField = collect(['total_amt', 'total_amount', 'amount', 'budget_amt'])->first(
                     fn($field) => isset($record->approvable->$field)
                 );
                 return (object) [
