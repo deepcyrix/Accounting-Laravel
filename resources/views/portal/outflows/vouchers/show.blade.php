@@ -88,7 +88,7 @@
           @endcannot
         @endif
 
-        @if (!empty($voucher->paymentRequests()))
+        @if ($voucher->paymentRequests->count() > 0)
           @if($voucher->paymentRequest?->type == 'ca')
             @include('_particles.related-ca', [
               'side' => 'portal',
@@ -108,16 +108,25 @@
             'prs' => $voucher->paymentRequests
           ])
         @else
-          @if($voucher->latestStatus->name == 'uploaded' || $voucher->latestStatus->name == 'approved')
+          {{-- @if($voucher->latestStatus->name == 'uploaded' || $voucher->latestStatus->name == 'approved')
             @include('_partials.forms.prf-create', [
               'side' => 'portal',
               'entry' => $voucher,
               'model_type' => encrypt("Voucher")
             ])
+          @endif --}}
+          @if($voucher->latestStatus->name == 'uploaded' || $voucher->latestStatus->name == 'approved')
+            @include('_partials.forms.prf-attach', [
+              'side' => 'portal',
+              'entry' => $voucher,
+              'mop' => 'Disbursement Voucher',
+              'model_type' => encrypt("Voucher"),
+              'paymentRequests' => $paymentRequests,
+            ])
           @endif
         @endif
 
-        @if($voucher->latestStatus->name == 'uploaded' && $voucher->paymentRequests)
+        @if($voucher->latestStatus->name == 'uploaded' && $voucher->paymentRequests->count() > 0)
             @include('_partials.forms.approve-entry', [
               'url' => route('portal.vouchers.close', $cipher)
             ])
