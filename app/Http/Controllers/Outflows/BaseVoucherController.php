@@ -135,7 +135,9 @@ class BaseVoucherController extends Controller
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Create $this->ucModuleSingle Entry for $organization->name"],
         ];
-        $payees = Vendor::organizationWide()->get();
+        // $payees = Vendor::organizationWide()->get();
+
+        $payees = collect([]);
 
         $pr = null;
         $prid = null;
@@ -313,7 +315,9 @@ class BaseVoucherController extends Controller
             ['name' => "Edit $this->ucModuleSingle Entry for $organization->name"],
         ];
 
-        $payees = Vendor::organizationWide()->get();
+        // $payees = Vendor::organizationWide()->get();
+
+        $payees = collect([]);
 
         $pr = null;
         $prid = null;
