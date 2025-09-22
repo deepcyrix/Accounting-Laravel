@@ -38,7 +38,7 @@
                 {{ format2Dec($entry->amount) }}
               </td>
               <!-- Date Needed -->
-              <td class="text-center">{{ $entry->created_at }}</td>
+              <td class="text-center">{{ $entry->needed_date }}</td>
               <!-- Date Created -->
               <td class="text-center">{{ $entry->created_at }}</td>
             </tr>
