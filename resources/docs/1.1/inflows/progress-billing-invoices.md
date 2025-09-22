@@ -111,7 +111,7 @@ Once all these elements are satisfied, the Progress Billing Invoice will be mark
 ![Attachments](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709264737/Maxima/Inflows/Progress%20billing%20invoice/Screenshot_2024-03-01_at_11.45.06_AM_d13auc.png)
 ![Attachments](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709264768/Maxima/Inflows/Progress%20billing%20invoice/Screenshot_2024-03-01_at_11.45.54_AM_flj1pm.png)
 
-#### Admin Section:
+#### Review & Approval Workflow Section:
 
 -   **Signatories Settings:** Add details for personnel involved in the invoice preparation and approval.
 ![Edit Signatory](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709212135/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.07.14_PM_lfu7fo.png)

@@ -105,7 +105,7 @@ To issue a new service invoice:
 -   **Attachments:** Upload any related documents.
 ![Attachments](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709223048/Maxima/Inflows/Service%20Invoice/Screenshot_2024-03-01_at_12.10.29_AM_xruzr8.png)
 
-#### Admin Section:
+#### Review & Approval Workflow Section Section:
 
 -   **Signatories Settings:** Add details for personnel involved in the invoice preparation and approval.
 ![Edit Signatory](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709212135/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.07.14_PM_lfu7fo.png)

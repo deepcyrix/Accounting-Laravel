@@ -14,18 +14,18 @@
 ## Overview
 ----
 
-Project Project Cash Advance is specifically designed to support the financial requirements of ongoing projects. It provides project teams with immediate access to funds necessary for project-related expenses, facilitating smooth project execution and management. This advance ensures projects can proceed without financial hindrance, emphasizing accountability and precise tracking of fund usage.
+Project Cash Advance is specifically designed to support the financial requirements of ongoing projects. It provides project teams with immediate access to funds necessary for project-related expenses, facilitating smooth project execution and management. This advance ensures projects can proceed without financial hindrance, emphasizing accountability and precise tracking of fund usage.
 
 <a name="pre-requisite-setting"></a>
 ## Pre-requisite Setting
 ---
 
-Before creating a **Project Cash Advance**, certain prerequisites must be fulfilled to ensure the request can be properly linked and processed within the system.
+Before creating a **Project Cash Advance**, certain pre-requisites must be fulfilled to ensure the request can be properly linked and processed within the system.
 
-### Required Setup
-- **Project**: A project must also be created and available for selection. Each project cash advance should be associated with a project for proper tracking and reporting.
+### Required Set-up
+- **Project**: A project must be created and available for selection. Each project cash advance should be associated with a project for proper tracking and reporting.
 
-Without these, the fields for **Project** will not appear in the Project Cash Advance form.
+Without these, **Project** field will not appear in the Project Cash Advance form.
 
 - **[Click Here](/{{route}}/{{version}}/masterlists/projects)** to view the full manual for **Project** creation.
 
@@ -41,26 +41,27 @@ This illustrates a complete cycle where the cash advance is fully liquidated and
 ## Workflow of Project Cash Advances
 ----
 
--   **Create Project Cash Advance**: Begin by requesting a Project Project Cash Advance explicitly for a project, detailing the anticipated expenses and the total amount requested.
--   **Create a Payment Request**: Once the Project Project Cash Advance is approved, formalize the fund's release by generating a Payment Request. This step solidifies the commitment of funds towards the project's financial needs.
+-   **Create Project Cash Advance**: Begin by requesting a Project Cash Advance explicitly for a project, detailing the anticipated expenses and the total amount requested.
+-   **Create a Payment Request**: Once the Project Cash Advance is approved, formalize the fund's release by generating a Payment Request. This step solidifies the commitment of funds towards the project's financial needs.
 -   **Liquidate Project Cash Advance**: After incurring the project expenses, compile and itemize the actual costs. Should there be any surplus funds, initiate the return process to the company or reconcile the amount for appropriate reimbursement.
--   **Close Project Cash Advance**: Conclude the process by closing the Project Project Cash Advance request. This is done once all financial transactions are accounted for and any excess funds are returned or reconciled.
+-   **Close Project Cash Advance**: Conclude the process by closing the Project Cash Advance request. This is done once all financial transactions are accounted for and any excess funds are returned or reconciled.
 
 ![Project Cash Advance Workflow Part A](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1754311631/Maxima/Outflows/Project%20Cash%20Advance/Version%201.1/PCA_Process_Flow_v1.1_A_Part_ns95pd.png)
 
 ![Project Cash Advance Workflow Part B](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1754311631/Maxima/Outflows/Project%20Cash%20Advance/Version%201.1/PCA_Process_Flow_v1.1_B_Part_ndd3jr.png)
 
-This structured workflow streamlines the management of Project Project Cash Advances within Maxima, ensuring projects have the necessary financial resources while maintaining stringent control and transparency over project budgets.
+This structured workflow streamlines the management of Project Cash Advances within Maxima, ensuring projects have the necessary financial resources while maintaining stringent control and transparency over project budgets.
 
 <a name="create-project-cash-advance"></a>
 ##Create Project Cash Advance
 
-#### Step 1: Initiate the Project Cash Advance
+#### Step 1: Creating a Project Cash Advance
 From the 'Outflows' menu, select 'Project Cash Advance' and click on the 'New' button to start a new form.
 ![Project Cash Advance Navigation](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709280250/Maxima/Outflows/Project%20Cash%20Advance/Screenshot_2024-03-01_at_3.27.00_PM_evwljw.png)
 
 -   Choose ‘Quick Create’ for a straightforward Project Cash Advance without a budget breakdown. 
 -   Opt for 'With Budget Breakdowns' if you need to allocate funds to specific budget items.
+
 
 **Quick Create Form**
 
@@ -88,7 +89,7 @@ From the 'Outflows' menu, select 'Project Cash Advance' and click on the 'New' b
 &nbsp; 
 #### Optional Step: Edit Signatories (If Necessary)
 
-In the 'Admin Section' at the bottom:
+In the 'Review & Approval Workflow' at the bottom:
 
 -   Click 'Edit Signatories' to add or modify the signatories for the Project Cash Advances.
 -   Specify the signatory roles, select names, and positions as needed.
@@ -104,7 +105,7 @@ In the 'Admin Section' at the bottom:
 &nbsp; 
 #### Step 4: Finalization and Submission
 
-After saving, the request will appear in the 'Project Cash Advances' dashboard. If saved as a draft, it can be edited by returning to the form. However, once it is finalized and saved for printing, no further edits can be made. This ensures the integrity of the payment information as it moves to the approval stage.
+After saving, the request will appear in the 'Project Cash Advances' dashboard. If saved as a draft, it can still be edited by returning to the form. However, once finalized and saved for printing, no further edits can be made. This ensures the integrity of the payment information as it moves to the approval stage.
 
 
 <a name="approve-project-cash-advance"></a>
@@ -114,28 +115,22 @@ After creating a Project Cash Advance, the next step is to obtain the necessary 
 
 ### Approval Permissions
 
-- If the **Account's Role** includes the permission to **Approver** Project Cash Advances, the user will have access to the **Mark as Approved** button.  
-  - Clicking this button will immediately approve the document and proceed to the next step in the payment process.  
-
-- If the **Account's Role** does not have the required permission to approve, the user must wait for approval from an authorized user with the necessary permissions.  
-  - In this case, the document will remain in a pending state until it is approved by a higher-ranking user or someone with the appropriate role.
-
-### Key Points
-
-1. **Authorized Roles**:  
-   - Only accounts with roles that include the `Approver` permission can approve Project Cash Advances.  
+1. **Authorized Roles**: 
+   - If the **Account's Role** includes the permission as **Approver** of Project Cash Advances, the user will have access to the **Mark as Approved** button.  
+   - Clicking this button will immediately approve the document and proceed to the next step in the payment process.    
     &nbsp; 
     ![Approver Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1736862339/Maxima/Outflows/Project%20Cash%20Advance/Version%201.1/r5souihujehqikuapcp0.png)
 
 2. **Pending Approval**:  
-   - If the current user lacks approval permissions, the system will display the document as pending until it is reviewed and approved by a qualified user.
+   - If the **Account's Role** does not have the required permission to approve, the user must wait for approval from an authorized user with the necessary permissions.  
+   - In this case, the system will display the document as pending until it is reviewed and approved by a qualified user.
     &nbsp;
     ![Pending Approver](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1736862340/Maxima/Outflows/Project%20Cash%20Advance/Version%201.1/cd8pflz89rsp40zhiccv.png)
 
 3. **Transparency in Workflow**:  
    - Approval actions are logged and tracked to ensure transparency and accountability within the approval process.
 
-By following this structured workflow, Maxima ensures that payment approvals are handled securely and by the appropriate personnel.
+By following this structured workflow, Maxima ensures that payment approvals are handled securely by the appropriate personnel.
 &nbsp;
 
 <a name="create-payment-request"></a>
@@ -146,7 +141,7 @@ By following this structured workflow, Maxima ensures that payment approvals are
 
 ![Project Cash Advance PRF](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709282912/Maxima/Outflows/Project%20Cash%20Advance/Screenshot_2024-03-01_at_11.38.48_AM_vebml1.png)
 
-**Option 2:** You may create the payment request from the Payment Request Page: From the 'Outflows' menu, select 'Payment Requests' and click on the 'New' button to start a new form. Select the Project Cash Advance ID from the Related Project Cash Advance select box. 
+**Option 2:** You may create the payment request from the Payment Request Page. Click 'Outflows' menu, select 'Payment Requests' and tap on the 'New' button to create a new form. Select the Project Cash Advance ID from the Related Project Cash Advance select box.  
 
 **[Click here](/{{route}}/{{version}}/outflows/payment-requests)** to learn how to create a **Payment Request**.
 
@@ -160,7 +155,7 @@ By following this structured workflow, Maxima ensures that payment approvals are
 
 **Itemizing Actual Expenses:**
 
-  -   Click on 'Attach Liquidation' to begin breaking down the expenses.
+  -   Click on 'Attach Liquidation' to encode the breakdown of the expenses.
 
   ![Project Cash Advance Liquidation Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709285570/Maxima/Outflows/Project%20Cash%20Advance/Screenshot_2024-03-01_at_5.32.02_PM_nh3xoi.png)
 
@@ -170,7 +165,7 @@ By following this structured workflow, Maxima ensures that payment approvals are
 ### Attaching Supporting Documents (Liquidation)
 ---
 
-Within the **Manage Attach Liquidation** interface, users can break down the **actual expenses** incurred using the funds from the Cash Advance. Each line item entered represents an expense tied to the approved budget.
+Within the **Manage Attach Liquidation** interface, users can break down the **actual expenses** incurred using the funds from the Project Cash Advance. Each line item entered represents an expense tied to the approved budget.
 
 You can **add or remove multiple liquidation items** as needed, using the actual breakdown of your expenses.
 
@@ -179,12 +174,12 @@ You can **add or remove multiple liquidation items** as needed, using the actual
 #### Liquidation Rules:
 
 - **Total Budget Amount**:  
-  Must **not exceed** the approved **Cash Advance amount**.
+  Must **not exceed** the approved Project Cash Advance amount.
 
 - **Total Actual Amount**:  
   May be **higher or lower** than the budget. If there's a difference:
-  - It will be recorded as **Over Budget** if the actual exceeds the budget.
-  - It will be recorded as **Under Budget** if the actual is less than the budget.
+  - It will be recorded as **Over Budget** if actual exceeds the budget.
+  - It will be recorded as **Under Budget** if actual is less than the budget.
 
 ---
 
@@ -197,6 +192,8 @@ You can **add or remove multiple liquidation items** as needed, using the actual
   - **Actual Amount**
   - **Supplier**
   - **Reference Number**
+  - **VAT Category**
+  - **Deductibility**
 
 ![Example liquidation blank form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1754313429/Maxima/Outflows/Project%20Cash%20Advance/Version%201.1/FireShot_Capture_052_-_Manage_Project_Liquidation_Items_-_Maxima_-_maxima.test_raaq1a.png)
 
@@ -228,7 +225,7 @@ This process ensures accurate tracking of actual expenses versus budgeted amount
 ## Processing Returns or Reimbursements
 ---
 
-If a **Cash Advance** has been **liquidated** but resulted in an **Over Budget** or **Under Budget** amount, the user must record the **actual return or reimbursement** before the Cash Advance can be closed.
+If a **Project Cash Advance** has been **liquidated** but resulted in an **Over Budget** or **Under Budget** amount, the user must record the **actual return or reimbursement** before the Project Cash Advance can be closed.
 
 This process ensures that the financial records accurately reflect any money returned to the company or additional amounts reimbursed to the requester.
 
@@ -236,7 +233,7 @@ This process ensures that the financial records accurately reflect any money ret
 
 ### When Over/Under Budget Is Detected
 
-When over/under budget is present, a **validation alert** will prevent the closure of the Cash Advance until the corresponding adjustment is recorded.
+When over/under budget is present, a **validation alert** will prevent the closure of the Project Cash Advance until the corresponding adjustment is recorded.
 
 To begin:
 
@@ -260,9 +257,9 @@ Once the entry icon is clicked:
 
 ---
 
-After successfully submitting the adjustment form, the **"Close Status"** button will appear, allowing the user to finalize and close the cash advance transaction.
+After successfully submitting the adjustment form, the **"Close Status"** button will appear, allowing the user to finalize and close the project cash advance transaction.
 
-> {info}**Reminder:** A Cash Advance cannot be closed until all liquidation and return/reimbursement requirements are fulfilled.
+> {info}**Reminder:** A Project Cash Advance cannot be closed until all liquidation and return/reimbursement requirements are fulfilled.
 
 
 <a name="completion"></a>
@@ -270,8 +267,8 @@ After successfully submitting the adjustment form, the **"Close Status"** button
 ## Completion: Close Project Cash Advance
 ---
 
--   The system will update the Project Cash Advance status to reflect the liquidation.
+-   The system will update the project cash advance status to reflect the liquidation.
 -   Verify all entries and attachments are correct and complete.
--   Once verified, the Project Cash Advance can be marked as 'Liquidated', and if all funds have been accounted for, the process can be marked 'Closed'
+-   Once verified, the project cash advance can be marked as 'Liquidated'. If all funds have been accounted for, the process can be marked 'Closed'
 
 ![Project Cash Advance Closed](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709285761/Maxima/Outflows/Project%20Cash%20Advance/Screenshot_2024-03-01_at_5.25.00_PM_i684qi.png)

@@ -14,7 +14,7 @@
 ## Overview
 ----
 
-A Cash Advance facilitates immediate financial needs by providing employees or departments with funds upfront. It's designed to cover expenditures that cannot wait for the regular payment cycle, such as travel expenses or urgent project costs. A Cash Advance is tracked from issuance to liquidation to ensure accountability and proper use of funds.
+A Cash Advance facilitates immediate financial needs by providing employees or departments with funds upfront. It's designed to cover expenditures that cannot wait for the regular payment cycle, such as travel expenses or urgent project costs. A Cash Advance is tracked from issuance to liquidation to ensure accountability and proper usage of funds.
 
 <a name="pre-requisite-setting"></a>
 ## Pre-requisite Setting
@@ -27,13 +27,13 @@ Users can directly initiate a Cash Advance request as long as they have the nece
 
 ### Example of a Completed Cash Advance
 
-The image below shows a **sample completed Cash Advance document**:
+The image below shows a **completed Cash Advance document**:
 
 ![Cash Advance Sample full Output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1758355943/Maxima/Outflows/Cash%20Advance/Version%201.1/FireShot_Capture_058_-_Cash_Advance_Details_-_Maxima_-_maxima.test_voy650.png)
 
 - This document includes all the necessary details of the issued advance, along with its liquidation and closing information.  
 - In this example, the **Cash Advance has no variance** in its **Cash Return/Reimbursement**, allowing it to be closed smoothly.  
-- Once closed, the Cash Advance is fully reconciled, ensuring both accountability and compliance.
+- Once closed -- the Cash Advance is fully reconciled, ensuring both accountability and compliance.
 
 
 <a name="workflow"></a>
@@ -41,9 +41,9 @@ The image below shows a **sample completed Cash Advance document**:
 ----
 
 -   **Create Cash Advance**: Initiate a request for a Cash Advance, detailing the purpose and amount needed.
--   **Create a Payment Request**: Following the approval of the Cash Advance, generate a Payment Request to formalize the disbursement of the advance.
+-   **Create a Payment Request**: Following the approval of the Cash Advance, generate a Payment Request to formalize its disbursement.
 -   **Liquidate Cash Advance**: Upon the completion of the expenses for which the advance was granted, itemize the actual expenses incurred. If there are any unused funds, process the return to the company or adjust the amount for reimbursement.
--   **Close Cash Advance**: After the liquidation process is complete and all adjustments have been made, close the Cash Advance request to finalize the transaction.
+-   **Close Cash Advance**: After the liquidation process is completed and all adjustments have been made, close the Cash Advance request to finalize the transaction.
 
 ![Cash Advance Workflow Part A](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1754297421/Maxima/Outflows/Cash%20Advance/Version%201.1/CA_Process_Flow_v1.1_A_Part_sommku.png)
 
@@ -58,7 +58,8 @@ This workflow provides a high-level overview of managing Cash Advances within Ma
 From the 'Outflows' menu, select 'Cash Advance' and click on the 'New' button to start a new form.
 ![Cash Advance Navigation](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709520076/Maxima/Outflows/Cash%20Advance/Screenshot_2024-03-04_at_10.18.53_AM_qrucl4.png)
 -   Choose ‘Quick Create’ for a straightforward cash advance without a budget breakdown. 
--   Opt for 'With Budget Breakdowns' if you need to allocate funds to specific budget items.
+-   Opt for 'With Budget Breakdowns' if you need to allocate funds to specific budgeted items.
+
 
 **Quick Create Form**
 
@@ -76,7 +77,7 @@ From the 'Outflows' menu, select 'Cash Advance' and click on the 'New' button to
 
 &nbsp; 
 #### Step 2: Completing the Form
--   Complete the form by providing the required details such as the requestor's name, date, purpose, and the budget amount.
+-   Provide the required details such as the requestor's name, date, purpose, and the budget amount.
 
 ![Cash Advance Form Filled](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709524795/Maxima/Outflows/Cash%20Advance/Screenshot_2024-03-04_at_10.56.44_AM_exafhi.png)
 
@@ -87,7 +88,7 @@ From the 'Outflows' menu, select 'Cash Advance' and click on the 'New' button to
 &nbsp; 
 #### Optional Step: Edit Signatories (If Necessary)
 
-In the 'Admin Section' at the bottom:
+In the 'Review & Approval Workflow' at the bottom:
 
 -   Click 'Edit Signatories' to add or modify the signatories for the Cash Advances.
 -   Specify the signatory roles, select names, and positions as needed.
@@ -98,12 +99,12 @@ In the 'Admin Section' at the bottom:
 #### Step 3: Save Options
 
 -   **Save as Draft**: If the request is not ready for submission, select 'Save as Draft' to enable future edits.
--   **Save for Printing**: Once all details are finalized and you're ready to proceed, choose 'Save for Printing'. This action will generate a printable version and move the request forward in the process.
+-   **Save for Printing**: Once all details are finalized and you're ready to proceed, choose 'Save for Printing'. This action will generate a printable version and move the request forward into the process.
 
 &nbsp; 
 #### Step 4: Finalization and Submission
 
-After saving, the request will appear in the 'Cash Advances' dashboard. If saved as a draft, it can be edited by returning to the form. However, once it is finalized and saved for printing, no further edits can be made. This ensures the integrity of the payment information as it moves to the approval stage.
+After saving, the request will appear in the 'Cash Advances' dashboard. If saved as a draft, it can still be edited by returning to the form. However, once finalized and saved for printing, no further edits can be made. This ensures the integrity of the payment information as it moves to the approval stage.
 
 
 <a name="approve-cash-advance"></a>
@@ -113,28 +114,22 @@ After creating a Cash Advance, the next step is to obtain the necessary approval
 
 ### Approval Permissions
 
-- If the **Account's Role** includes the permission to **Approver** Cash Advances, the user will have access to the **Mark as Approved** button.  
-  - Clicking this button will immediately approve the document and proceed to the next step in the payment process.  
-
-- If the **Account's Role** does not have the required permission to approve, the user must wait for approval from an authorized user with the necessary permissions.  
-  - In this case, the document will remain in a pending state until it is approved by a higher-ranking user or someone with the appropriate role.
-
-### Key Points
-
-1. **Authorized Roles**:  
-   - Only accounts with roles that include the `Approver` permission can approve Cash Advances.  
+1. **Authorized Roles**: 
+   - If the **Account's Role** includes the permission as **Approver** of Cash Advances, the user will have access to the **Mark as Approved** button.  
+   - Clicking this button will immediately approve the document and proceed to the next step in the payment process.   
     &nbsp; 
     ![Approver Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1736861432/Maxima/Outflows/Cash%20Advance/Version%201.1/d031xyuxqhycvmlp8alx.png)
 
 2. **Pending Approval**:  
-   - If the current user lacks approval permissions, the system will display the document as pending until it is reviewed and approved by a qualified user.
+   - If the **Account's Role** does not have the required permission to approve, the user must wait for approval from an authorized user with the necessary permissions.  
+   - In this case, the system will display the document as pending until it is reviewed and approved by a qualified user.
     &nbsp;
     ![Pending Approver](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1736861476/Maxima/Outflows/Cash%20Advance/Version%201.1/brbkhcayzphazdgx6tt0.png)
 
 3. **Transparency in Workflow**:  
    - Approval actions are logged and tracked to ensure transparency and accountability within the approval process.
 
-By following this structured workflow, Maxima ensures that payment approvals are handled securely and by the appropriate personnel.
+By following this structured workflow, Maxima ensures that payment approvals are handled securely by the appropriate personnel.
 &nbsp; 
 
 <a name="create-payment-request"></a>
@@ -145,7 +140,7 @@ By following this structured workflow, Maxima ensures that payment approvals are
 
 ![Cash Advance Create PRF](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709521221/Maxima/Outflows/Cash%20Advance/Screenshot_2024-03-01_at_11.05.25_AM_oimatz.png)
 
-**Option 2:** You may create the payment request from the Payment Request Page: From the 'Outflows' menu, select 'Payment Requests' and click on the 'New' button to start a new form. Select the Cash Advance ID from the Related Cash Advance select box. 
+**Option 2:** You may create the payment request from the Payment Request Page. Click 'Outflows' menu, select 'Payment Requests' and tap on the 'New' button to create a new form. Select the Cash Advance ID from the Related Cash Advance select box. 
 
 **[Click here](/{{route}}/{{version}}/outflows/payment-requests)** to learn how to create a **Payment Request**.
 
@@ -156,11 +151,11 @@ By following this structured workflow, Maxima ensures that payment approvals are
 ## Liquidate Cash Advance
 ---
 
--   Click on 'Attach Liquidation' to begin breaking down the expenses.
+-   Click on 'Attach Liquidation' to encode the breakdown of the expenses.
 
   ![Cash Advance Liquidation Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709524564/Maxima/Outflows/Cash%20Advance/Screenshot_2024-03-04_at_11.55.48_AM_rysl3d.png)
 
-  > {info} Note: The Attach Liquidation button will only show if the Cash Advance has all the requirements to start the Liquidation process. Look to the right-side panel under 'For Liquidation Requirements' to ensure all prerequisites are met. 
+  > {info} Note: The Attach Liquidation button will only show if the Cash Advance has all the requirements to start the Liquidation process. Look to the right-side panel under 'For Liquidation Requirements' to ensure all pre-requisites are met. 
 
 
 ### Attaching Supporting Documents (Liquidation)
@@ -175,12 +170,12 @@ You can **add or remove multiple liquidation items** as needed, using the actual
 #### Liquidation Rules:
 
 - **Total Budget Amount**:  
-  Must **not exceed** the approved **Cash Advance amount**.
+  Must **not exceed** the approved Cash Advance amount.
 
 - **Total Actual Amount**:  
   May be **higher or lower** than the budget. If there's a difference:
-  - It will be recorded as **Over Budget** if the actual exceeds the budget.
-  - It will be recorded as **Under Budget** if the actual is less than the budget.
+  - It will be recorded as **Over Budget** if actual exceeds the budget.
+  - It will be recorded as **Under Budget** if actual is less than the budget.
 
 ---
 
@@ -193,6 +188,8 @@ You can **add or remove multiple liquidation items** as needed, using the actual
   - **Actual Amount**
   - **Supplier**
   - **Reference Number**
+  - **VAT Category**
+  - **Deductibility**
 
 ![Example liquidation blank form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1754301820/Maxima/Outflows/Cash%20Advance/Version%201.1/FireShot_Capture_049_-_Manage_Liquidation_Items_-_Maxima_-_maxima.test_1_uoizh2.png)
 
@@ -202,7 +199,7 @@ You can **add or remove multiple liquidation items** as needed, using the actual
 
 Each item must be saved **individually** using the **Save (💾) icon button** on the right-hand side of the row.
 
-> *If you forget to save an item, it won't be included in the liquidation total.*
+> **Note:** *If you forget to save an item, it won't be included in the liquidation total.*
 
 ![Save Button Liquidation](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1754301820/Maxima/Outflows/Cash%20Advance/Version%201.1/Screenshot_2025-08-04_at_17.42.30_owpcdm.png)
 
@@ -226,13 +223,13 @@ This process ensures accurate tracking of actual expenses versus budgeted amount
 
 If a **Cash Advance** has been **liquidated** but resulted in an **Over Budget** or **Under Budget** amount, the user must record the **actual return or reimbursement** before the Cash Advance can be closed.
 
-This process ensures that the financial records accurately reflect any money returned to the company or additional amounts reimbursed to the requester.
+This process ensures that the financial records accurately reflect any money returned to the company or additional amounts reimbursed to the person who requested the fund.
 
 ---
 
 ### When Over/Under Budget Is Detected
 
-When over/under budget is present, a **validation alert** will prevent the closure of the Cash Advance until the corresponding adjustment is recorded.
+When an over/under budget is present, a **validation alert** will prevent the closure of the Cash Advance until the corresponding adjustment is recorded.
 
 To begin:
 
@@ -269,6 +266,6 @@ After successfully submitting the adjustment form, the **"Close Status"** button
 
 -   The system will update the cash advance status to reflect the liquidation.
 -   Verify all entries and attachments are correct and complete.
--   Once verified, the cash advance can be marked as 'Liquidated', and if all funds have been accounted for, the process can be marked 'Closed'
+-   Once verified, the cash advance can be marked as 'Liquidated'. If all funds have been accounted for, the process can be marked as 'Closed'
 
 ![Cash Advance Closed](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709525296/Maxima/Outflows/Cash%20Advance/Screenshot_2024-03-01_at_5.25.00_PM_cfoe5a.png)

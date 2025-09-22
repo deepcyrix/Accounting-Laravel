@@ -13,13 +13,13 @@
 ## Overview
 ----
 
-A Payment Request is a document signaling the initiation of a payment process. It outlines the details of the payment needed, including the amount, purpose, and recipient. A Payment Request is generally created following the approval of an expense or purchase and is the first step towards disbursing funds.
+A Payment Request is a document signaling the initiation of a payment process. It outlines the details of the payment needed, including the amount, purpose, and recipient. It is generally created following the approval of an expense or purchase and is the first step towards disbursing funds.
 
 <a name="pre-requisite-setting"></a>
 ## Pre-requisite Setting
 ---
 
-Before creating a **Payment Request**, certain prerequisites must be fulfilled to ensure the request can be properly linked and processed within the system.
+Before creating a **Payment Request**, certain pre-requisites must be fulfilled to ensure that the request can be properly linked and processed within the system.
 
 ### Required Setup
 - **Vendor**: A vendor (payee) must first be created in the system. This ensures that every payment request is tied to a recognized entity.
@@ -33,8 +33,7 @@ Without these, the fields for **Vendor** and **Project** will not appear in the 
 ---
 
 ### Transaction-Specific Requirements
-- For **Cash Advance** and **Project Cash Advance** transaction types,  
-  the entries must already be in **Approved** or **Pending Liquidation** status before they appear in the Payment Request selection dropdown.
+- For **Cash Advance** and **Project Cash Advance** transaction types, the entries must already be in **Approved** or **Pending Liquidation** status before they appear in the Payment Request selection dropdown.
   
 This prevents users from requesting payments tied to unvalidated or incomplete advances.
 
@@ -45,7 +44,7 @@ The image below shows a **sample completed Payment Request** document, which inc
 
 ![Payment Request Sample full Output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1758355331/Maxima/Outflows/Payment%20Request/Version%201.1/FireShot_Capture_057_-_Payment_Request_Details_-_Maxima_-_maxima.test_i0qjea.png)
 
-This serves as a reference of how all prerequisite data (Vendor, Project, and valid transaction types) work together to produce a finalized Payment Request ready for processing.
+This serves as a reference of how all pre-requisite data (Vendor, Project, and Valid Transaction Types) work together to produce a finalized Payment Request ready for processing.
 
 
 
@@ -74,7 +73,7 @@ From the 'Outflows' menu, select 'Payment Requests' and click on the 'New' butto
 When creating a Payment Request in Maxima, there are **two types of forms** depending on the selected **Type of Request**:
 
 - **Invoice Payment / Reimbursement** – requires manual entry of breakdowns and expense details.
-- **Cash Advances** – auto-fills breakdowns and purposes based on a previously created Cash Advance that is pending liquidation.
+- **Cash Advances / Project Cash Advances** – auto-fills breakdowns and purposes based on a previously created Cash Advance / Project Cash Advance that is pending liquidation.
 
 ---
 
@@ -86,13 +85,13 @@ For **Invoice Payment** or **Reimbursement**, you are required to manually fill 
 
 ### Required Fields:
 
-- **Requested By** – Input the name of the requester.
+- **Requested By** – Input the name of the one who requested the fund.
 - **Request Date** – Select the date the request is being filed.
 - **Purpose of Request** – Clearly explain why the payment is being requested.
 - **Payment Required Date** – Enter the date by which the payment is needed.
 - **Payee Name** – Specify the recipient (individual or company) of the payment.
-- **Expense Description and Breakdown** – Detail the expenses included.  
-  > 📎 *Note: Later in the process, you will also be required to upload a file or provide a document link for supporting proof.*
+- **Expense Description and Breakdown** – Detailed expenses.  
+  > 📎 *Note: Later in the process, you will also be required to upload a file or provide a document link as supporting document.*
 
 ![Invoice Payment Type Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1754044924/Maxima/Outflows/Payment%20Request/Version%201.1/FireShot_Capture_046_-_New_Payment_Request_-_Maxima_-_maxima.test_a1tile.png)
 
@@ -123,7 +122,7 @@ When creating a **Payment Request**, you will encounter an option labeled **"Wit
 
 - A **popup window** will appear.
 - You are **required** to select an **ATC Code** from the list.
-- You must **fill in all required fields** in the popup before you can proceed.
+- You must **fill in all required fields** in the pop-up before you can proceed.
 
 This ensures proper tax classification and compliance for Expanded Withholding Tax (EWT).
 
@@ -131,13 +130,15 @@ This ensures proper tax classification and compliance for Expanded Withholding T
 
 ![Payment Request EWT Popup](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1745901814/Maxima/Outflows/Payment%20Request/Version%201.1/gdgxahuc3hyrrpzwo7xu.png)
 
-> **Note:** If you attempt to proceed without selecting or completing the ATC Code popup, the system will prevent submission and prompt you to complete the required fields.
+> **Note:** If you attempt to proceed without selecting or completing the ATC Code pop-up, the system will prevent submission and prompt you to complete the required fields.
+
+> **Addt'l Note:** If voucher has EWT included, make sure to input the **net amount (without EWT)** in the Expense Description and Breakdown Category
 
 
 &nbsp; 
 #### Optional Step: Edit Signatories (If Necessary)
 
-In the 'Admin Section' at the bottom:
+In the 'Review & Approval Workflow' at the bottom:
 
 -   Click 'Edit Signatories' to add or modify the signatories for the Payment Request.
 -   Specify the signatory roles, select names, and positions as needed.
@@ -150,13 +151,13 @@ Finalization and Submission
 
 After saving, the request will appear in the **Payment Requests** dashboard.
 
-- If the status is **Draft**, the request can still be **edited** by returning to the form.
+- If the status is set to **Draft**, the request can still be **edited** by returning to the form.
 - This allows you to update most fields such as payee name, purpose, breakdown, or supporting documents.
 
 >{warning} While the request is still in **Draft**, you can edit its details — **but the Type of Request (Invoice Payment, Reimbursement, or Cash Advance) cannot be changed** once initially set.  
 > Choose the correct request type carefully before saving the form for the first time.
 
-Once the request is finalized and saved for **printing**, **no further edits are allowed**. This ensures the **integrity of the payment information** as it proceeds through the **approval workflow**.
+Once the request is finalized and saved for printing, **no further edits are allowed**. This ensures the **integrity of the payment information** as it proceeds through the approval workflow.
 
 <a name="approval"></a>
 ## Approval of Payment Request
@@ -168,7 +169,7 @@ After creating a Payment Request, the next step is to obtain the necessary appro
 
 ### Pre-requisite for Approval
 
-For **Invoice Payment** and **Reimbursement** request types, each breakdown item must have an attached **proof document** before the request can be approved.
+For **Invoice Payment** and **Reimbursement** request types, each breakdown item must have an attached **source document** before the request can be approved.
 
 You can either:
 
@@ -203,7 +204,7 @@ Once **all required items** have uploaded or linked documents, the request becom
 
 To proceed:
 
-- Click the **"Set for Approval"** button to move the request into the approval workflow.
+- Click the **"Save for Printing"** button to move the request into the approval workflow.
 
 ![Set for Approval button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1754276697/Maxima/Outflows/Payment%20Request/Version%201.1/Screenshot_2025-08-04_at_11.04.24_nzxqco.png)
 
@@ -211,34 +212,23 @@ To proceed:
 
 
 ### Approval Permissions
-- If the **Account's Role** includes the permission to **Approver** Payment Requests, the user will have access to the **Mark as Approved** button.  
-  - Clicking this button will immediately approve the document and proceed to the next step in the payment process.  
-
-- If the **Account's Role** does not have the required permission to approve, the user must wait for approval from an authorized user with the necessary permissions.  
-  - In this case, the document will remain in a pending state until it is approved by a higher-ranking user or someone with the appropriate role.
-
-
-<a name="approval"></a>
-## Approval of Payment Request
----
-After creating a Payment Request, the next step is to obtain the necessary approvals to proceed with the payment. Here's how you can manage the approval process in Maxima:
-
-### Key Points
 
 1. **Authorized Roles**:  
-   - Only accounts with roles that include the `Approver` permission can approve Payment Requests.  
+   - If the **Account's Role** includes the permission as `Approver` of Payment Requests, the user will have access to the **Mark as Approved** button.  
+  - Clicking this button will immediately approve the document and proceed to the next step in the payment process.   
     &nbsp; 
     ![Approver Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1736860704/Maxima/Outflows/Payment%20Request/Version%201.1/un2lfiqrgcruuymcbfd0.png)
 
 2. **Pending Approval**:  
-   - If the current user lacks approval permissions, the system will display the document as pending until it is reviewed and approved by a qualified user.
+  - If the **Account's Role** does not have the required permission to approve, the user must wait for approval from an authorized user with the necessary permissions.  
+  - In this case, the system will display the document as pending until it is reviewed and approved by a qualified user.   
     &nbsp;
     ![Pending Approver](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1736860921/Maxima/Outflows/Payment%20Request/Version%201.1/snjugkm6yfygvbmkspfv.png)
 
 3. **Transparency in Workflow**:  
    - Approval actions are logged and tracked to ensure transparency and accountability within the approval process.
 
-By following this structured workflow, Maxima ensures that payment approvals are handled securely and by the appropriate personnel.
+By following this structured workflow, Maxima ensures that payment approvals are handled securely by the appropriate personnel.
 
 &nbsp; 
 
@@ -256,7 +246,7 @@ Here's how you can navigate this process:
 
     -   Based on the selected mode of payment, create the corresponding voucher. For example:
         -   If 'Check Payment' is selected, click on the 'New Check Voucher'.
-        -   If 'Petty Cash Payment' is selected, click on the 'New Check Voucher'.
+        -   If 'Petty Cash Payment' is selected, click on the 'New Petty Cash Voucher'.
         -   If 'Telex Payment' is selected, click on the 'New Telex Voucher'.
         -   If 'Cash Payment' is selected, click on the 'New Cash Voucher'.
         -   If 'Disbursement Voucher' is selected, click on the 'New Disbursement Voucher'.
@@ -265,9 +255,9 @@ Here's how you can navigate this process:
 
 2.  **Voucher Approval**:
     
-    -   Just like the Payment Request, **each Voucher requires approval**. After creating the voucher, print the document, secure the necessary physical signatures, and then **scan and upload** the signed copy back into the system.
+    -   Just like the Payment Request, **each Voucher requires approval**. After creating the voucher, printing the document, and securing the necessary physical signatures, proceed to **scan and upload** the signed copy back into the system.
     
-    -   The system allows you to **attach multiple vouchers** to a single Payment Request if needed — for example, when the payment is split across different modes or sources. However, the **combined total of all attached vouchers must not exceed** the original **requested amount**.
+    -   The system allows you to **attach multiple vouchers** to a single Payment Request if needed — for example, when the payment is split across different modes or sources. However, the **combined total of all attached vouchers must not exceed the original requested amount**.
 
     -   This flexibility supports partial disbursements or staggered payments, while maintaining control over overpayment.
 
@@ -275,7 +265,7 @@ Here's how you can navigate this process:
 
 ---
 
-3.  **Close the Voucher**:
+3.  **Closing the Voucher**:
     
     -   Once a voucher is approved and the payment has been processed, it must be updated to **`Closed` status** in the system. This indicates that the payment has been fully executed and finalized.
 
@@ -288,14 +278,14 @@ Here's how you can navigate this process:
     > ⚠️ **Note:** Any variance from the original request should be properly explained or annotated during voucher processing to ensure audit clarity.
 
 
-> {info} Note: You may refer to the guidance panel on the right side of the screen. This panel details the subsequent actions, such as the creation of new vouchers or the uploading of signed documents. It also displays a checklist for required documents and actions. This panel serves as a quick reference to guide you through the completion of the process.
+> {info} Note: You may refer to the guidance panel on the right side of the screen. This panel details the subsequent actions, such as creation of new vouchers or uploading of signed documents. It also displays a checklist for required documents and actions. This panel serves as a quick reference to guide you through the completion of the process.
 
 
 <a name="completion"></a>
 
 ## Completion: Close Payment Request
 ---
-1.  After the associated voucher is closed, return to the Payment Request and close it to complete the payment process.
-2.  This closure formally concludes the transaction in Maxima, and the financial records will reflect the completed payment.
+1.  After the associated voucher is closed, return to the Payment Request to close it and complete the payment process.
+2.  This closure formally concludes the transaction in Maxima and will be reflected into the financial records.
 
 ![Payment Request Closed](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709529915/Maxima/Outflows/Payment%20Request/Screenshot_2024-03-01_at_5.25.00_PM_wvojhk.png)

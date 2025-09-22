@@ -50,6 +50,12 @@ The image below shows an example of a **Completed Sales Order**. In this case, t
 <a name="creation"></a>
 ### 1\. Creating a Sales Order: Form Fill-Up;
 
+-   **Select Customer (Required)**: Choose the customer from the dropdown menu. If the customer is not listed, you can add a new one by clicking "Click Here to create."
+
+- **Modal Create Customer**:
+    ![Create Customer Modal](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709197543/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_5.05.09_PM_cglnm0.png)
+
+
 -   **Select Project (Optional)**: Choose the relevant project from the dropdown menu. If the project is not listed, you can create a new one by clicking "Click Here to create."
     > {info} A customer associated to a project is auto-selected when the project is selected.
 
@@ -57,10 +63,6 @@ The image below shows an example of a **Completed Sales Order**. In this case, t
     Since projects in sales orders are associated with customers exclusively, Select Type must be customer.
     ![Modal Create Project](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196941/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_4.55.11_PM_crfsz9.png)
 
--   **Select Customer (Required)**: Choose the customer from the dropdown menu. If the customer is not listed, you can add a new one by clicking "Click Here to create."
-
-    - **Modal Create Customer**:
-    ![Create Customer Modal](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709197543/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_5.05.09_PM_cglnm0.png)
 
 -   **Select Date (Required)**: Pick the date of the sales order creation.
 -   **Fill Order Items**:
@@ -83,7 +85,7 @@ The image below shows an example of a **Completed Sales Order**. In this case, t
 &nbsp;
 #### Optional:
 
--   **Append Signatories**: For internal approval, you may add signatories by navigating to the "Admin Section" and clicking on "Edit Signatories".
+-   **Append Signatories**: For internal approval, you may add signatories by navigating to the "Review & Approval Workflow Section" and clicking on "Edit Review & Approval Workflow".
 ![Signatories](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709202371/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_6.25.27_PM_vqewa1.png)
 
 <a name="approval"></a>
