@@ -203,8 +203,8 @@
           @include('_partials.info-alert')
         </div>
         @include('_partials.form-group-buttons', [
-          'submitText' => 'Save for Printing',
-          'submitIcon' => 'printer',
+          'submitText' => 'Set For Approval',
+          'submitIcon' => 'circle-dashed-check',
           'removeSubmit' => false
         ])
       </div>

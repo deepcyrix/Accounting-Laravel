@@ -176,8 +176,8 @@
         </div>
 
         @include('_partials.form-group-buttons', [
-          'submitText' => 'Save for Printing',
-          'submitIcon' => 'printer'
+          'submitText' => 'Set For Approval',
+          'submitIcon' => 'circle-dashed-check'
         ])
       </div>
     </div>
