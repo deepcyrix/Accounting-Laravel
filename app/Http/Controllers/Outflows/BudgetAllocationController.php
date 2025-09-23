@@ -176,7 +176,7 @@ class BudgetAllocationController extends Controller
     {
         // 1. Try to find existing inflow for this expected date
         $ba = BudgetAllocation::where('budget_allocation_period_id', $parent_period->id)
-            ->whereDate('approx_date', $approxDate)
+            ->where('approx_date', $approxDate->format('Y-m-d'))
             ->first();
 
         if (!$ba) {
@@ -686,7 +686,8 @@ class BudgetAllocationController extends Controller
                     $parent_period = $this->storePeriod(
                         $request,
                         $approxDate,
-                        $approxDate
+                        $approxDate,
+                        $cipher
                     );
                     $this->storeAllocation($request, $request->request_date, $parent_period);
                     $parent_period->grand_total = $parent_period->budgetAllocations()->sum('total_amt');
@@ -697,7 +698,8 @@ class BudgetAllocationController extends Controller
                     $parent_period = $this->storePeriod(
                         $request,
                         $startDate,
-                        $endDate
+                        $endDate,
+                        $cipher
                     );
                     $interval = $startDate->diffInDays($endDate);
                     $entriesCount = $interval + 1;
@@ -782,7 +784,8 @@ class BudgetAllocationController extends Controller
                     $parent_period = $this->storePeriod(
                         $request,
                         $startDate,
-                        $endDate
+                        $endDate,
+                        $cipher
                     );
                     $recurrences = getQuarterlyRecurrences($startDate, $endDate, $approxDate);
                     $validAllocations = [];
@@ -803,7 +806,8 @@ class BudgetAllocationController extends Controller
                     $parent_period = $this->storePeriod(
                         $request,
                         $startDate,
-                        $endDate
+                        $endDate,
+                        $cipher
                     );
                     $startYear = Carbon::parse($startDate)->year;
                     $endYear = Carbon::parse($endDate)->year;
