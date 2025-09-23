@@ -145,7 +145,7 @@
 @include('_partials.validation-js')
 @include('_partials.amount-masking-js')
 @include('_partials.signatories.edit-page-js', [
-  'module' => 'acknowledgement-receipts',
+  'module' => 'acknowledgment-receipts',
   'entry' => $receipt->id,
   'modelClass' => get_class($receipt)
 ])

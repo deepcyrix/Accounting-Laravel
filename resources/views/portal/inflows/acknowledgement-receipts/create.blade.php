@@ -143,7 +143,7 @@
 @include('_partials.validation-js')
 @include('_partials.amount-masking-js')
 @include('_partials.signatories.create-page-js', [
-  'module' => 'acknowledgement-receipts'
+  'module' => 'acknowledgment-receipts'
 ])
 <script type="text/javascript" defer>
   $('.selectDrop').select2({
