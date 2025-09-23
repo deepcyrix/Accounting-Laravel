@@ -175,35 +175,43 @@
 
 
                   <!-- Liquidation Attachments Start -->
-                  
+
                   <!-- Uploaded File -->
-                  <div class="row mt-3 pagebreak">
-                    <div class="col-3">
+                  @php
+                    $hasAttachments = $advanceEntry->liquidations->some(function ($item) {
+                      return $item->attachments->contains(fn($a) => !empty($a->attachment));
+                    });
+                  @endphp
+                  
+                  @if ($hasAttachments)
+                    <div class="row mt-3 pagebreak">
+                      <div class="col-3">
+                      </div>
+                      <section id="doc-title">
+                        <h1 class="text-center">LIQUIDATION ATTACHMENTS</h1>
+                      </section>
+                      <div class="col-3">
+                      </div>
                     </div>
-                    <section id="doc-title">
-                      <h1 class="text-center">LIQUIDATION ATTACHMENTS</h1>
-                    </section>
-                    <div class="col-3">
-                    </div>
-                  </div>
 
-                  <div class="row mt-3 mb-3">
+                    <div class="row mt-3 mb-3">
 
-                    <div class="col-1"></div>
-                    <div class="col-10">
-                      @foreach ($advanceEntry->liquidations as $lq)
-                        @php
-                          $attachments = $lq->attachments;
-                        @endphp
+                      <div class="col-1"></div>
+                      <div class="col-10">
+                        @foreach ($advanceEntry->liquidations as $lq)
+                          @php
+                            $attachments = $lq->attachments;
+                          @endphp
 
-                        @if(count($attachments) > 0)
-                          @include('_partials.attachment-display', ['model' => $lq, 'type' => 'uploaded-file'])
-                        @endif
-                      @endforeach
-                    </div>
-                    <div class="col-1"></div>
+                          @if(count($attachments) > 0)
+                            @include('_partials.attachment-display', ['model' => $lq, 'type' => 'uploaded-file'])
+                          @endif
+                        @endforeach
+                      </div>
+                      <div class="col-1"></div>
 
-                  </div>
+                    </div>  
+                  @endif
 
                   <!-- Document Link -->
                   @php

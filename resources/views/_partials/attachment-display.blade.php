@@ -46,12 +46,12 @@
       @endif
     @endforeach
   @else
-    <h3>
+    {{-- <h3>
       {{ $model->code }}
     </h3>
     <small class="form-label mb-0 text-primary">
       No Uploaded File
-    </small>
+    </small> --}}
   @endif
   
 @endif
