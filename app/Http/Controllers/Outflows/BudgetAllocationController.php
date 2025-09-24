@@ -504,7 +504,7 @@ class BudgetAllocationController extends Controller
         if ($ba) {
             $this->setFlags($ba, $request, 'updated');
             tracelog($ba, 'approved');
-            Notification::send($ba->creator, new StatusChangedNotification($ba));
+            // Notification::send($ba->creator, new StatusChangedNotification($ba));
             $budget_allocations = $ba->budgetAllocations;
             foreach ($budget_allocations as $allocation) {
                 $this->setFlags($allocation, $request, 'updated');
@@ -955,6 +955,7 @@ class BudgetAllocationController extends Controller
         $allocation->paymentRequests()->attach($paymentRequest->id, [
             'amount' => $request->amount_allocate ?? $allocation->total_amt
         ]);
+        // MorphObserver.php
         $allocation->approvedChild();
 
         return redirect()

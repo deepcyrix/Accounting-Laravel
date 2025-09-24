@@ -106,18 +106,26 @@
             'prs' => $voucher->paymentRequests
           ])
         @else
-          @if($voucher->latestStatus->name == 'uploaded' || $voucher->latestStatus->name == 'approved')
+          
+        @endif
+
+        @if($voucher->latestStatus->name == 'uploaded' || $voucher->latestStatus->name == 'approved')
+          @if (floatval($voucher->paymentRequests->sum('pivot.amount')) < floatval($voucher->total_amt))
             @include('_partials.forms.prf-attach', [
               'side' => 'portal',
               'entry' => $voucher,
               'mop' => 'Telex Voucher',
               'model_type' => encrypt("TelexVoucher"),
               'paymentRequests' => $paymentRequests,
+              'isCustomAmount' => true,
             ])
           @endif
         @endif
 
-        @if($voucher->latestStatus->name == 'uploaded' && $voucher->paymentRequests->count() > 0)
+        @if(
+            $voucher->latestStatus->name == 'uploaded' && 
+            floatval($voucher->paymentRequests->sum('pivot.amount')) == floatval($voucher->total_amt)
+          )
             @include('_partials.forms.approve-entry', [
               'url' => route('portal.telex-vouchers.close', $cipher)
             ])
@@ -143,6 +151,7 @@
 @endsection
 
 @section('vendor-scripts')
+@include('_partials.amount-masking-js')
 @endsection
 
 @section('page-scripts')

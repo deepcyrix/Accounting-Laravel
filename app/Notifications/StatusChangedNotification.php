@@ -5,21 +5,24 @@ namespace App\Notifications;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\Route;
 
 class StatusChangedNotification extends Notification
 {
     use Queueable;
 
     protected $entity;
+    protected $url;
 
     /**
      * Create a new notification instance.
      *
      * @return void
      */
-    public function __construct($entity)
+    public function __construct($entity, $url = null)
     {
         $this->entity = $entity;
+        $this->url = $url;
     }
 
     /**
@@ -62,6 +65,22 @@ class StatusChangedNotification extends Notification
     {
         $user = auser();
         $user_side = $this->entity->creator->type == 'deepend' ? 'deep' : 'portal';
+        
+        if ($this->url) {
+            $url_build = $this->url;
+        } else {
+            $routeName = $user_side . '.' . underscoreToDash(
+                method_exists($this->entity, 'getTableName')
+                    ? $this->entity->getTableName()
+                    : $this->entity->getTable()
+            ) . '.show';
+
+            if (Route::has($routeName)) {
+                $url_build = route($routeName, encrypt($this->entity->code));
+            } else{
+                $url_build = "#";
+            }
+        }
 
         return [
             'type' => 'announcement',
@@ -74,7 +93,7 @@ class StatusChangedNotification extends Notification
             'parameters' => encrypt($this->entity->code),
             'title' => "Your {$this->entity->code} entry has changed status.",
             'message' => 'The entry #'.$this->entity->code.' status has been changed into '.$this->entity->currentStatus()->name.' by '.$user->full_name,
-            'link' => route($user_side.'.'.underscoreToDash(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable()).'.show', encrypt($this->entity->code)),
+            'link' => $url_build,
             'organization' => $user->active_organization_id,
             'uuid' => $user->uuid,
         ];

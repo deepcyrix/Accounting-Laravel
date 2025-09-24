@@ -757,13 +757,22 @@ class BaseVoucherController extends Controller
                 ->whereCode(decrypt($cipher))
                 ->lockForUpdate()->firstOrFail();
 
-        // Detach any Existing Payment Request first
-        $voucher->paymentRequests()->detach();
-
         $paymentRequest = PaymentRequest::whereCode(decrypt($request->payment_request))->firstOrFail();
 
         $remaining_balance = $paymentRequest->total_amt - $paymentRequest->relatedVoucher()->sum('pivot.amount');
-        if ($voucher->total_amt > $remaining_balance) {
+        
+        // Prevent duplicate attach: check if already exists in pivot
+        $alreadyAttached = $voucher
+            ->paymentRequests() // assuming the reverse side is defined
+            ->where('payment_requests.id', $paymentRequest->id)
+            ->exists();
+
+        if ($alreadyAttached) {
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withWarning("This $this->ucModuleSingle is already attached to the selected Payment Request.");
+        }
+        if ($request->amount_allocate > $remaining_balance) {
             return redirect()
                 ->route($this->getReturnPath('show'), $cipher)
                 ->withWarning("$this->ucModuleSingle amount exceeded the Remaining amount to be vouchered.");
@@ -779,7 +788,10 @@ class BaseVoucherController extends Controller
                 );
             }
         }
-        $voucher->paymentRequests()->attach($paymentRequest->id, ['amount' => $voucher->total_amt]);
+
+        $voucher->paymentRequests()->attach($paymentRequest->id, [
+            'amount' => $request->amount_allocate
+        ]);
 
         return redirect()
             ->route($this->getReturnPath('show'), $cipher)
