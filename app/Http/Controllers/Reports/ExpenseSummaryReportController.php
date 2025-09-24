@@ -60,7 +60,7 @@ class ExpenseSummaryReportController extends Controller
     
     public function index(Request $request)
     {
-        
+        $this->authorize('view-any', \App\Policies\ExpenseSummaryReportPolicy::class);
         $data = $this->prepareByPeriod($request, false);
         
         return view('reports.expense-summary-report.index',$data);
@@ -103,6 +103,7 @@ class ExpenseSummaryReportController extends Controller
 
     public function byVendor(Request $request)
     {
+        $this->authorize('view-any', \App\Policies\ExpenseSummaryReportPolicy::class);
         $data = $this->prepareByVendorData($request, true);
         
         return view('reports.expense-summary-report.index',$data);
@@ -139,6 +140,7 @@ class ExpenseSummaryReportController extends Controller
 
     public function byCategory(Request $request)
     {
+        $this->authorize('view-any', \App\Policies\ExpenseSummaryReportPolicy::class);
         $data = $this->prepareByCategoryData($request, false);
         
         return view('reports.expense-summary-report.index',$data);
@@ -262,6 +264,7 @@ class ExpenseSummaryReportController extends Controller
 
     public function preparePdf($request, $type = 'by-period')
     {
+        $this->authorize('export', \App\Policies\ExpenseSummaryReportPolicy::class);
         $paperSize = 'A2';
         switch ($type) {
             case 'by-period':
@@ -356,6 +359,7 @@ class ExpenseSummaryReportController extends Controller
 
     public function export(Request $request)
     {
+        $this->authorize('export', \App\Policies\ExpenseSummaryReportPolicy::class);
         $request->validate([
             'file_name' => 'required|string|max:255', // Define the validation rule
         ]);

@@ -54,7 +54,14 @@
               </span>
             </a>
           </li>
-          @canany(['list sales-orders', 'list invoices','list acknowledgment-receipts','list other-inflows'])
+          @canany([
+            'list sales-orders', 
+            'list sales-invoices',
+            'list service-invoices',
+            'list progress-billing-invoices',
+            'list acknowledgment-receipts',
+            'list other-inflows'
+          ])
           <li class="nav-item dropdown {{ activeInflowMenu() }}">
             <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">
               <span class="nav-link-title">
@@ -231,6 +238,7 @@
                   'list arc-reports',
                   'list collection-summaries',
                   'list overpayments',
+                  'list sales-summaries'
                 ])
                   <div class="dropdown-menu-column">
                     <div class="topnavheader">
@@ -254,15 +262,21 @@
                         <span class="nav-link-title">Collection Summary</span>
                       </a>
                     @endcan
-                    <a class="dropdown-item {{ activeMenu('portal.sales-summaries.index') }}" href="{{ route('portal.sales-summaries.index') }}">
-                      <span class="nav-link-title">Sales Summary Report</span>
-                    </a>
-                    <a class="dropdown-item {{ activeMenu('portal.sales-recons.index') }}" href="{{ route('portal.sales-recons.index') }}">
-                      <span class="nav-link-title">Sales Recon Report</span>
-                    </a>
-                    <a class="dropdown-item {{ activeMenu('portal.sales-details.index') }}" href="{{ route('portal.sales-details.index') }}">
-                      <span class="nav-link-title">Sales Detail Report</span>
-                    </a>
+                    @can('list sales-summaries')
+                      <a class="dropdown-item {{ activeMenu('portal.sales-summaries.index') }}" href="{{ route('portal.sales-summaries.index') }}">
+                        <span class="nav-link-title">Sales Summary Report</span>
+                      </a>
+                    @endcan
+                    @can('list sales-recons')
+                      <a class="dropdown-item {{ activeMenu('portal.sales-recons.index') }}" href="{{ route('portal.sales-recons.index') }}">
+                        <span class="nav-link-title">Sales Recon Report</span>
+                      </a>
+                    @endcan
+                    @can('list sales-details')
+                      <a class="dropdown-item {{ activeMenu('portal.sales-details.index') }}" href="{{ route('portal.sales-details.index') }}">
+                        <span class="nav-link-title">Sales Detail Report</span>
+                      </a>
+                    @endcan
                     @can('list overpayments')
                       <a class="dropdown-item {{ activeMenu('portal.overpayments.customer') }}" href="{{ route('portal.overpayments.index') }}">
                         <span class="nav-link-title">Overpayments</span>
@@ -273,6 +287,7 @@
                 @canany([
                   'list accounts-payable-aging-reports',
                   'list payment-listings',
+                  'list expense-summaries',
                 ])
                   <div class="dropdown-menu-column">
                     <div class="topnavheader">
@@ -288,9 +303,11 @@
                         <span class="nav-link-title">Payment Listing Report</span>
                       </a>
                     @endcan
+                    @can('list expense-summaries')
                       <a class="dropdown-item {{ activeMenu('portal.expense-summaries.index') }}" href="{{ route('portal.expense-summaries.index') }}">
                         <span class="nav-link-title">Expense Summary Report</span>
                       </a>
+                    @endcan
                   </div>
                 @endcanany
                 @canany([
@@ -318,9 +335,11 @@
                         <span class="nav-link-title">Rolling Cashflow Forecast</span>
                       </a>
                     @endcan
-                    <a class="dropdown-item {{ activeMenu('portal.scenario-analysis.index') }}" href="{{ route('portal.scenario-analysis.index') }}">
-                      <span class="nav-link-title">Scenario Analysis Report</span>
-                    </a>
+                    @can('list scenario-analysis')
+                      <a class="dropdown-item {{ activeMenu('portal.scenario-analysis.index') }}" href="{{ route('portal.scenario-analysis.index') }}">
+                        <span class="nav-link-title">Scenario Analysis Report</span>
+                      </a>
+                    @endcan
                     @can('list cwt-summaries')
                       <a class="dropdown-item {{ activeMenu('portal.cwt-summaries.index') }}" href="{{ route('portal.cwt-summaries.index') }}">
                         <span class="nav-link-title">CWT 2307 Summary</span>

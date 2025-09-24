@@ -301,6 +301,11 @@ function getDocModules($excludeReports = true)
                 'Rolling Cash Forecast',
                 'Collection Summary',
                 'Payment Listing',
+                'Sales Recon',
+                'Sales Detail',
+                'Scenario Analysis',
+                'Sales Summary',
+                'Expense Summary',
             ];
 
             // Merge report modules if $excludeReports is false

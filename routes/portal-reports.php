@@ -271,6 +271,9 @@ Route::group([
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
     
+    /**
+     * Missing User Manual
+     */
     Route::controller(ExpenseSummaryReportController::class)
         ->prefix('expense-summaries')
         ->name('expense-summaries.')

@@ -66,7 +66,7 @@ class SalesSummaryReportController extends Controller
 
     public function index(Request $request)
     {
-        
+        $this->authorize('view-any', \App\Policies\SalesSummaryReportPolicy::class);
         $data = $this->prepareByPeriod($request, false);
         
         return view('reports.sales-summary.index',$data);
@@ -108,6 +108,7 @@ class SalesSummaryReportController extends Controller
 
     public function byVatSales(Request $request)
     {
+        $this->authorize('view-any', \App\Policies\SalesSummaryReportPolicy::class);
         $data = $this->prepareByVatSales($request, false);
 
         return view('reports.sales-summary.index', $data);
@@ -150,6 +151,7 @@ class SalesSummaryReportController extends Controller
 
     public function byCustomer(Request $request)
     {
+        $this->authorize('view-any', \App\Policies\SalesSummaryReportPolicy::class);
         $data = $this->prepareByCustomer($request, true);
 
         return view('reports.sales-summary.index', $data);
@@ -186,6 +188,7 @@ class SalesSummaryReportController extends Controller
 
     public function byCategory(Request $request)
     {
+        $this->authorize('view-any', \App\Policies\SalesSummaryReportPolicy::class);
         $data = $this->prepareByCategory($request, false);
 
         return view('reports.sales-summary.index', $data);
@@ -310,6 +313,7 @@ class SalesSummaryReportController extends Controller
 
     public function export(Request $request)
     {
+        $this->authorize('export', \App\Policies\SalesSummaryReportPolicy::class);
         $request->validate([
             'file_name' => 'required|string|max:255', // Define the validation rule
         ]);
@@ -472,6 +476,7 @@ class SalesSummaryReportController extends Controller
 
     public function generatePdf(Request $request)
     {
+        $this->authorize('export', \App\Policies\SalesSummaryReportPolicy::class);
         $data = $this->preparePdf($request,$request->type);
 
         return response($data['pdfContent'], 200, [

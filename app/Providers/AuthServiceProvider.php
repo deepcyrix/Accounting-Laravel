@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Controllers\Reports\SalesDetailController;
 use App\Models\User;
 use App\Policies\AgingReportPolicy;
 use App\Policies\ApAgingReportPolicy;
@@ -12,6 +13,7 @@ use App\Policies\CashFlowSummaryPolicy;
 use App\Policies\CashPositionPolicy;
 use App\Policies\CollectionSummaryReportPolicy;
 use App\Policies\CwtSummaryReportPolicy;
+use App\Policies\ExpenseSummaryReportPolicy;
 use App\Policies\JobOrderPolicy;
 use App\Policies\OverpaymentPolicy;
 use App\Policies\PaymentListingReportPolicy;
@@ -19,6 +21,8 @@ use App\Policies\ProgressBillingInvoicePolicy;
 use App\Policies\RollingCashPolicy;
 use App\Policies\SalesInvoicePolicy;
 use App\Policies\SalesOrderPolicy;
+use App\Policies\SalesReconReportPolicy;
+use App\Policies\SalesSummaryReportPolicy;
 use App\Policies\ServiceInvoicePolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
@@ -54,6 +58,10 @@ class AuthServiceProvider extends ServiceProvider
         CollectionSummaryReportPolicy::class => CollectionSummaryReportPolicy::class,
         PaymentListingReportPolicy::class => PaymentListingReportPolicy::class,
         CwtSummaryReportPolicy::class => CwtSummaryReportPolicy::class,
+        ExpenseSummaryReportPolicy::class => ExpenseSummaryReportPolicy::class,
+        SalesSummaryReportPolicy::class => SalesSummaryReportPolicy::class,
+        SalesReconReportPolicy::class => SalesReconReportPolicy::class,
+        SalesDetailController::class => SalesDetailController::class,
     ];
 
     /**

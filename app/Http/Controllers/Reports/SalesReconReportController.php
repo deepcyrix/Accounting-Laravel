@@ -145,7 +145,7 @@ class SalesReconReportController extends Controller
 
     public function index(Request $request)
     {
-        
+        $this->authorize('view-any', \App\Policies\SalesReconReportPolicy::class);
         $data = $this->prepareIndexData($request, true);
         
         return view('reports.sales-recon.index',$data);
@@ -153,6 +153,7 @@ class SalesReconReportController extends Controller
 
     public function export(Request $request)
     {
+        $this->authorize('export', \App\Policies\SalesReconReportPolicy::class);
         $request->validate([
             'file_name' => 'required|string|max:255', // Define the validation rule
         ]);
@@ -237,6 +238,7 @@ class SalesReconReportController extends Controller
 
     public function generatePdf(Request $request)
     {
+        $this->authorize('export', \App\Policies\SalesReconReportPolicy::class);
         $data = $this->preparePdf($request->category);
 
         return response($data['pdfContent'], 200, [
