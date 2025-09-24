@@ -48,7 +48,7 @@ class ScenarioAnalysisReportController extends Controller
 
     public function index(Request $request)
     {
-        $this->authorize('view-any', \App\Policies\ScenarioAnalysisReportPolicy::class);
+        // $this->authorize('view-any', \App\Policies\ScenarioAnalysisReportPolicy::class);
 
         $data = $this->prepareIndexData($request);
         
@@ -212,7 +212,7 @@ class ScenarioAnalysisReportController extends Controller
 
     public function generatePdf(Request $request)
     {
-        $this->authorize('export', \App\Policies\ScenarioAnalysisReportPolicy::class);
+        // $this->authorize('export', \App\Policies\ScenarioAnalysisReportPolicy::class);
         $data = $this->preparePdf($request);
 
         return response($data['pdfContent'], 200, [
