@@ -25,20 +25,34 @@ class ProgressBillingInvoice extends AbstractBaseWidget
         $sentCount = $this->queryStatusCount('Sent to Client');
         $sentAmt = $this->queryStatusAmt('Sent to Client');
 
-        $partialCount = $this->queryStatusCount('Partially collected');
-        $partialAmt = $this->queryStatusAmt('Partially collected');
+        $generalQueryPartial = $this->generalQuery('Partially collected');
 
-        $generalQuery = $this->generalQuery('Fully collected');
+        $partialCount = $generalQueryPartial
+            ->count();
+        $partialAmt = $generalQueryPartial
+            ->get()
+            ->sum('paid_amount');
+
+        $generalQueryTax = $this->generalQuery('Fully collected');
         $generalQueryFull = $this->generalQuery('Fully collected');
 
-        $fullyCount = $generalQueryFull->where('tax_code_id', null)->count();
-        $fullyAmt = $generalQueryFull->where('tax_code_id', null)->sum('total');
+        $fullyCount = $generalQueryFull
+            ->where('tax_code_id', null)
+            ->count();
+        $fullyAmt = $generalQueryFull
+            ->where('tax_code_id', null)
+            ->get()
+            ->sum('paid_amount');
 
-        $receiveCount = $generalQuery->where('tax_code_id', '!=', null)->count();
-        $receiveAmt = $generalQuery->where('tax_code_id', '!=', null)->sum('total');
+        $receiveCount = $generalQueryTax
+            ->where('tax_code_id', '!=', null)
+            ->count();
+        $receiveAmt = $generalQueryTax
+            ->where('tax_code_id', '!=', null)
+            ->sum('ewt');
 
         $taxOnHandCount = $this->queryStatusCount('Tax Certificate on-hand');
-        $taxOnHandAmt = $this->queryStatusAmt('Tax Certificate on-hand');
+        $taxOnHandAmt = $this->queryStatusAmt('Tax Certificate on-hand', 'ewt');
 
         $this->setLayout([
             [
@@ -105,9 +119,11 @@ class ProgressBillingInvoice extends AbstractBaseWidget
         ]);
     }
 
-    public function generalQuery(string $statusName): Builder
+    public function generalQuery(string $statusName)
     {
-        return Invoice::organizationWide()->whereCategory('progress-billing')
+        return Invoice::organizationWide()
+            ->whereCategory('progress-billing')
+            ->withSum('histories as paid_amount', 'collection_history_invoice.amount')
             ->whereHas('statusFlags', function ($q) use ($statusName) {
                 $q->where('name', $statusName)
                     ->where('id', function ($q) {
@@ -133,7 +149,7 @@ class ProgressBillingInvoice extends AbstractBaseWidget
             })->count();
     }
 
-    public function queryStatusAmt(string $statusName): int
+    public function queryStatusAmt(string $statusName, $column_amount = 'total'): int
     {
         return Invoice::organizationWide()->whereCategory('progress-billing')
             ->whereHas('statusFlags', function ($q) use ($statusName) {
@@ -144,6 +160,6 @@ class ProgressBillingInvoice extends AbstractBaseWidget
                             ->whereColumn('flaggable_id', $this->model->getTable().'.'.$this->model->getKeyName())
                             ->where('status_flags.flaggable_type', $this->model->getMorphClass());
                     });
-            })->sum('total');
+            })->sum($column_amount);
     }
 }

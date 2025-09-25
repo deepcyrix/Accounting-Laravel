@@ -48,7 +48,7 @@ class PortalOrganizationUpdateRequest extends FormRequest
         }
 
         if ($organization->profile) {
-            $rules['email'] = ['required', 'email', Rule::unique('mysql2.org_profiles', 'email')->ignore($organization->profile->id)];
+            $rules['email'] = ['nullable', 'email', Rule::unique('mysql2.org_profiles', 'email')->ignore($organization->profile->id)];
         }
 
         if ($this->sender_name || $this->sender_email || $this->instruction) {

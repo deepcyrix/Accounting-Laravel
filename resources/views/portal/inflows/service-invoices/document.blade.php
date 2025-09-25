@@ -153,7 +153,7 @@
                       <td>{{ monefy($invoice->total_lewt, getDocSymbol($invoice)) }}</td>
                     </tr>
                     @endif
-                    <tr><td class="pt-5"></td></tr>
+                    <tr><td class="pt-2"></td></tr>
                     <tr>
                       <td>Paid to Date:</td>
                       <td>{{ monefy($invoice->ptd ?? 0, getDocSymbol($invoice)) }}</td>
@@ -181,7 +181,23 @@
               </div>
             </div>
           </section>
-          <div class="row d-flex justify-content-center text-center">
+          <div class="row d-flex justify-content-center">
+            @if (isset($organization->invoiceEmailSetting->instruction))
+              <div class="row">
+                <div class="col-6">
+                  <small class="text-muted fs-6">
+                    {!! $organization->invoiceEmailSetting->instruction !!}
+                  </small>
+                </div>
+              </div>
+            @else
+              <small class="d-flex flex-row bd-highlight fs-6 mb-3 no-print">
+                <div class="p-2 text-muted">
+                  Need to add payment instructions for customers? 
+                  <a href="{{ route('portal.organization.index') }}" target="_blank"><i class="ti ti-external-link"></i>Click here to setup</a>.
+                </div>
+              </small>
+            @endif
             @include('_partials.signatories.show-page', ['entry' => $invoice])
           </div>
         </div>

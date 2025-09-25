@@ -220,7 +220,7 @@
               <div class="col-12 col-md-6 px-3">
                 <div class="form-group mb-3">
                   <div class="form-label">Payment Details/Instructions: </div>
-                  <small class="form-hint mb-2">Enter any additional payment details or instructions you want to show in the email content. This can include bank account information, payment terms, or any other specific instructions for your customers.</small>
+                  <small class="form-hint mb-2">Enter any additional payment details or instructions you want to show in invoices. This can include bank account information, payment terms, or any other specific instructions for your customers.</small>
                   <textarea class="editor form-control border-0 " name="instruction" id="payment-email-editor" placeholder="Payment Details/Instructions to show on the email content">{!! $organization->invoiceEmailSetting?->instruction !!}</textarea>
                 </div>
               </div>
