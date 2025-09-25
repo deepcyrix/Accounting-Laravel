@@ -61,10 +61,10 @@ class BaseVoucherFormRequest extends FormRequest
                 break;
             case 'check-vouchers':
                 $additional_rules = [
-                    'receiver' => 'required|max:255|string',
-                    'bank_id' => 'required|exists:mysql2.banks,id',
-                    'check_num' => 'required|max:25|string',
-                    'check_date' => 'nullable|date',
+                    'receiver' => 'nullable|required_if:status,submitted|max:255|string',
+                    'bank_id' => 'nullable|required_if:status,submitted|exists:mysql2.banks,id',
+                    'check_num' => 'nullable|required_if:status,submitted|max:25|string',
+                    'check_date' => 'nullable|required_if:status,submitted|date',
                     'prep' => 'nullable|max:255|string',
                 ];
                 break;
@@ -138,12 +138,13 @@ class BaseVoucherFormRequest extends FormRequest
                 break;
             case 'check-vouchers':
                 $additional_rules = [
-                    'receiver.required' => 'Receiver is required.',
+                    'receiver.required_if' => 'Receiver is required before setting to For Approval.',
                     'receiver.max' => 'Receiver has reach maximum characters.',
                     'bank_id.exists' => 'Bank does not exists.',
-                    'bank_id.required' => 'Bank field is required.',
-                    'check_num.required' => 'Check Number is required',
+                    'bank_id.required_if' => 'Bank field is required before setting to For Approval.',
+                    'check_num.required_if' => 'Check Number is required before setting to For Approval.',
                     'check_num.max' => 'Check Number has reached maximum character.',
+                    'check_date.required_if' => 'Check Date is required before setting to For Approval.',
                     'check_date' => 'Check Date invalid format. (MM/DD/YYYY)',
                 ];
                 break;

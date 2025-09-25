@@ -150,7 +150,7 @@
                     <div class="form-group row">
                       <label class="form-label col-3">Bank</label>
                       <div class="col-lg-9 col-sm-12 mb-1" >
-                        <select id="bank-select" class="bankselect" name="bank_id" required>
+                        <select id="bank-select" class="bankselect" name="bank_id">
                           <option value="" disabled selected>--Select--</option>
                           @foreach($banks as $bank)
                             <option value="{{ $bank->id }}" @selected(old('bank_id') == $bank->id)>{{ $bank->name }}</option>
@@ -163,14 +163,14 @@
 
                       <label class="form-label col-3">Check No.</label>
                       <div class="col-lg-9 col-sm-12 mb-1">
-                        <input type="text" name="check_num" value="{{ old('check_num') }}" class="form-control" required>
+                        <input type="text" name="check_num" value="{{ old('check_num') }}" class="form-control">
                         @include('_partials.validation', [
                           'invalid' => 'enter check #'
                         ])
                       </div>
                       <label class="form-label col-3">Date</label>
                       <div class="col-lg-9 col-sm-12">
-                        <input type="date" name="check_date" value="{{ old('check_date') }}" class="form-control mb-3" required>
+                        <input type="date" name="check_date" value="{{ old('check_date') }}" class="form-control mb-3">
                         @include('_partials.validation', [
                           'invalid' => 'enter date'
                         ])
@@ -179,7 +179,7 @@
 
                     <div class="mb-3">
                       <label class="form-label">Received Payment By:</label>
-                      <input type="text" value="{{ old('receiver') }}" class="form-control" name="receiver" required>
+                      <input type="text" value="{{ old('receiver') }}" class="form-control" name="receiver">
                       @include('_partials.validation', [
                           'invalid' => 'enter received by'
                       ])
@@ -209,7 +209,7 @@
         @endif
         @include('_partials.form-group-buttons', [
           'submitText' => 'Set For Approval',
-          'submitIcon' => 'circle-dashed-check'
+          'submitIcon' => 'circle-dashed-check',
         ])
       </div>
     </div>

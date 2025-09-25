@@ -353,6 +353,8 @@
             </div>
           </section>
 
+          <div class="no-print">
+
           @if($pr->paymentRequestItems()->count() > 0)
             <!-- Uploaded File -->
             <div class="row mt-3">
@@ -522,6 +524,8 @@
             <div class="col-1"></div>
           </div>
           @endif
+
+          </div>
 
           <!--DOCUMENT STAMP COMPONENT -->
           @if($pr->approvers)

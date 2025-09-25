@@ -77,13 +77,21 @@
                     <label class="form-label">Check Date:</label>
                     <label class="form-label me-3">Received Payment By:</label>
                   </div>
-                  <div class="d-flex flex-column">
-                    <strong class="text-start mb-2">{{ strtoupper(wordify($voucher->total_amt)) }}</strong>
-                    <strong class="text-start mb-2">{{ $voucher->bank->name }}</strong>
-                    <strong class="text-start mb-2">{{ $voucher->check_num }}</strong>
-                    <strong class="text-start mb-2">{{ date('M d, Y', strtotime($voucher->check_date)) }}</strong>
-                    <strong class="text-start mb-2">{{ strtoupper($voucher->receiver) }}</strong>
-                  </div>
+                  @if (
+                    $voucher->bank?->name &&
+                    $voucher->check_num &&
+                    $voucher->check_num && 
+                    $voucher->receiver
+                  )
+                    <div class="d-flex flex-column">
+                      <strong class="text-start mb-2">{{ strtoupper(wordify($voucher->total_amt)) }}</strong>
+                      <strong class="text-start mb-2">{{ $voucher->bank?->name }}</strong>
+                      <strong class="text-start mb-2">{{ $voucher->check_num }}</strong>
+                      <strong class="text-start mb-2">{{ date('M d, Y', strtotime($voucher->check_date)) }}</strong>
+                      <strong class="text-start mb-2">{{ strtoupper($voucher->receiver) }}</strong>
+                    </div>
+                  @endif
+                  
                 </div>
               </tr>
             </table>

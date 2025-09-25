@@ -185,8 +185,6 @@ class BaseVoucherController extends Controller
 
     public function store(BaseVoucherFormRequest $request)
     {
-        session()->forget('voucherType');
-        session(['voucherType' => $this->kbModulePlural]);
         // $request->validate((new $this->moduleRequestClass())->rules($request), (new $this->moduleRequestClass())->messages());
         $this->authorize('create', $this->moduleClass);
         DB::beginTransaction();
@@ -236,10 +234,27 @@ class BaseVoucherController extends Controller
 
             $voucher->payee_id = $request->vendor_id;
 
+            // Special conditions and columns for check vouchers
             if ($this->kbModulePlural == 'check-vouchers') {
                 $voucher->bank_id = $request->bank_id;
                 $voucher->check_num = $request->check_num;
                 $voucher->check_date = $request->check_date;
+
+                // if ($request->status === 'submitted') {
+                //     if (
+                //         empty($voucher->bank_id) ||
+                //         empty($voucher->check_num) ||
+                //         empty($voucher->check_date) ||
+                //         empty($voucher->receiver)
+                //     ) {
+                //         throw \Illuminate\Validation\ValidationException::withMessages([
+                //             'bank_id'    => 'Bank is required before setting to For Approval.',
+                //             'check_num'  => 'Check number is required before setting to For Approval.',
+                //             'check_date' => 'Check date is required before setting to For Approval.',
+                //             'receiver'   => 'Receiver is required before setting to For Approval.',
+                //         ]);
+                //     }
+                // }
             }
 
             $voucher->total_amt = $request->total_amt;
@@ -619,6 +634,22 @@ class BaseVoucherController extends Controller
                     return redirect()
                         ->route($this->getReturnPath('show'), encrypt($voucher->code))
                         ->withDanger('Each item must have an uploaded attachment.');
+                }
+            }
+
+            if ($this->kbModulePlural == 'check-vouchers') {
+                if (
+                    empty($voucher->bank_id) ||
+                    empty($voucher->check_num) ||
+                    empty($voucher->check_date) ||
+                    empty($voucher->receiver)
+                ) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'bank_id'    => 'Bank is required before setting to For Approval.',
+                        'check_num'  => 'Check number is required before setting to For Approval.',
+                        'check_date' => 'Check date is required before setting to For Approval.',
+                        'receiver'   => 'Receiver is required before setting to For Approval.',
+                    ]);
                 }
             }
 

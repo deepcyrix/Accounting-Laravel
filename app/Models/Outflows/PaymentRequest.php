@@ -140,7 +140,7 @@ class PaymentRequest extends Model implements ReconTransactionDetails
             $this->checkVouchers->isNotEmpty() && $this->checkVouchers->every(fn($checkVoucher) => $checkVoucher->latestStatus->name == 'approved') ||
             $this->pettyCashVouchers->isNotEmpty() && $this->pettyCashVouchers->every(fn($pettyCashVoucher) => $pettyCashVoucher->latestStatus->name == 'approved') ||
             $this->telexVouchers->isNotEmpty() && $this->telexVouchers->every(fn($telexVoucher) => $telexVoucher->latestStatus->name === 'approved') ||
-            $this->disbursementVouchers->isNotEmpty() && $this->disbursementVouchers->every(fn($disbursementVoucher) => $disbursementVoucher->statlatestStatus->nameus === 'approved') ||
+            $this->disbursementVouchers->isNotEmpty() && $this->disbursementVouchers->every(fn($disbursementVoucher) => $disbursementVoucher->latestStatus->name === 'approved') ||
             // $this->disbursementVouchers->status === 'approved' ||
             $this->hasWtFile();
     }
