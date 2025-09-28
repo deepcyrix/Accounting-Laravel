@@ -82,12 +82,25 @@ class ObserverServiceProvider extends ServiceProvider
             // ...... more models here
         ];
 
+        $morphModels = [
+            //Inflows
+            Invoice::class,
+
+            DebitNote::class,
+            OtherInflow::class,
+            \App\Models\Inflows\OtherInflowPeriod::class
+        ];
+
         foreach ($models as $model) {
             $model::observe(InflowObserver::class);
         }
 
         foreach ($subModels as $subModel) {
             $subModel::observe(CollectionHistoryObserver::class);
+        }
+
+        foreach ($morphModels as $model) {
+            $model::observe(MorphObserver::class);
         }
     }
 
@@ -107,10 +120,6 @@ class ObserverServiceProvider extends ServiceProvider
             BudgetAllocation::class,
             \App\Models\Outflows\BudgetAllocationPeriod::class,
 
-            //Inflows
-            DebitNote::class,
-            OtherInflow::class,
-            \App\Models\Inflows\OtherInflowPeriod::class
             // ...... more models here
         ];
 

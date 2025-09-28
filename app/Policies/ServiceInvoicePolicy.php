@@ -114,4 +114,9 @@ class ServiceInvoicePolicy
     {
         return $user->hasPermissionTo('batch-permanent-delete service-invoices');
     }
+
+    public function approve(User $user)
+    {
+        return $user->hasPermissionTo('approver service-invoices');
+    }
 }

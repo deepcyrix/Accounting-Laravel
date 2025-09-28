@@ -1,3 +1,19 @@
+@canany([
+  // Outflows
+  'approver payment-requests', 
+  'approver cash-advances',
+  'approver project-cash-advances',
+  'approver cash-vouchers',
+  'approver check-vouchers',
+  'approver petty-cash-vouchers',
+  'approver telex-vouchers',
+
+  // Inflows
+  'approver sales-invoices',
+  'approver service-invoices',
+  'approver progress-billing-invoices',
+])
+
 @if ($approvables->count() > 0)
 <div class="card h-100">
   <div class="card-header d-flex justify-content-between align-items-center">
@@ -44,3 +60,5 @@
   </div>
 </div>
 @endif
+
+@endcanany

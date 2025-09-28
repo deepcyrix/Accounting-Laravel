@@ -338,7 +338,9 @@
       @include('_partials.form-group-buttons', 
         [
           'hasKnockout' => true,
-          'hasDirectEmail' => true,
+          // 'hasDirectEmail' => true,
+          'submitText' => 'Set For Approval',
+          'submitIcon' => 'circle-dashed-check',
         ]
       )
 

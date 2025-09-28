@@ -1,15 +1,40 @@
+@canany([
+  // Outflows
+  'approver payment-requests', 
+  'approver cash-advances',
+  'approver project-cash-advances',
+  'approver cash-vouchers',
+  'approver check-vouchers',
+  'approver petty-cash-vouchers',
+  'approver telex-vouchers',
+
+  // Inflows
+  'approver sales-invoices',
+  'approver service-invoices',
+  'approver progress-billing-invoices',
+])
+
 <div>
   @if ($entries->count() > 0)
   <div class="card h-100">
     <div class="card-header d-flex justify-content-between align-items-center">
       <h3 class="card-title mb-0">Pending Approval</h3>
+      {{-- <div></div>
+      <div></div>
       <div class="mb-3">
         <label for="sortDirection" class="form-label">Sort by:</label>
         <select wire:model.live="sortDirection" id="sortDirection" class="form-select form-control form-select-sm w-auto d-inline-block">
             <option value="desc">Newest First</option>
             <option value="asc">Oldest First</option>
         </select>
-    </div>
+      </div> --}}
+      <div class="mb-3">
+        <label for="sortDirection" class="form-label">Sort by:</label>
+        <select wire:model.live="sortDirection" id="sortDirection" class="form-select form-control form-select-sm w-auto d-inline-block">
+            <option value="desc">Newest First</option>
+            <option value="asc">Oldest First</option>
+        </select>
+      </div>
     </div>
     <div class="card-body p-1">
       <table class="table table-hover mb-0">
@@ -50,3 +75,5 @@
   </div>
   @endif
 </div>
+
+@endcanany

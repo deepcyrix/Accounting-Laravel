@@ -1,3 +1,19 @@
+@canany([
+  // Outflows
+  'list payment-requests', 
+  'list cash-advances',
+  'list project-cash-advances',
+  'list cash-vouchers',
+  'list check-vouchers',
+  'list petty-cash-vouchers',
+  'list telex-vouchers',
+
+  // Inflows
+  'list sales-invoices',
+  'list service-invoices',
+  'list progress-billing-invoices',
+])
+
 <div class="card h-100">
   <div class="card-header">
     <h3 class="card-title mb-0">Approval Overview</h3>
@@ -29,3 +45,5 @@
     </div>
   </div>
 </div>
+
+@endcanany

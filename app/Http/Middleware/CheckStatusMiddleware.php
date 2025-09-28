@@ -20,7 +20,10 @@ class CheckStatusMiddleware
 
         $record = \App\Models\Inflows\Invoice::whereCode(decrypt($id))->first(); // find the record by its ID
 
-        if ($record->currentStatus()->name != 'Draft') {
+        $editableStatuses = ['Draft', 'For Approval'];
+        if (
+            ! in_array($record->currentStatus()->name, $editableStatuses)
+        ) {
             return redirect()->back()->withDanger('Cannot edit that record.');
         }
 

@@ -83,18 +83,28 @@ Route::group([
         ->name('sales-invoices.')
         ->middleware('guide:inflows/sales-invoices')
         ->group(function () {
+
+            // Delete & Restore
             Route::get('archives', 'archives')->name('archives');
             Route::get('restore/{id}', 'restore')->name('restore');
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+
+            // Export
             Route::post('export', 'export')->name('export');
             Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
+
+            //Approve
+            Route::post('/save-for-approval/{invoice}', 'forApproval')->name('for-approval');
+            Route::post('/approve/{invoice}', 'approve')->name('approve');
+
             //Process
             Route::post('/{cipher}/submit', [SalesInvoiceController::class, 'submit'])->name('submit');
             Route::post('/{cipher}/upload', [SalesInvoiceController::class, 'upload'])->name('upload');
             Route::post('/{cipher}/uploadCert', [SalesInvoiceController::class, 'uploadCert'])->name('uploadCert');
+
             //AJAX Invoice
             Route::delete('/vat-exclusive/removeItem/{id}', [BaseInvoiceController::class, 'removeItem'])->name('removeItem');
             Route::delete('/vat-exclusive/removeBreak/{id}', [BaseInvoiceController::class, 'removeBreak'])->name('removeBreak');
@@ -133,18 +143,27 @@ Route::group([
         ->name('service-invoices.')
         ->middleware('guide:inflows/service-invoices')
         ->group(function () {
+            // Delete & Restore
             Route::get('archives', 'archives')->name('archives');
             Route::get('restore/{id}', 'restore')->name('restore');
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+
+            // Export
             Route::post('export', 'export')->name('export');
             Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
+
+            //Approve
+            Route::post('/save-for-approval/{invoice}', 'forApproval')->name('for-approval');
+            Route::post('/approve/{invoice}', 'approve')->name('approve');
+
             //Process
             Route::post('/{cipher}/submit', 'submit')->name('submit');
             Route::post('/{cipher}/upload', 'upload')->name('upload');
             Route::post('/{cipher}/uploadCert', 'uploadCert')->name('uploadCert');
+
             //AJAX Invoice
             Route::delete('/vat-exclusive/removeItem/{id}', [BaseInvoiceController::class, 'removeItem'])->name('removeItem');
             Route::delete('/vat-exclusive/removeBreak/{id}', [BaseInvoiceController::class, 'removeBreak'])->name('removeBreak');
@@ -183,18 +202,28 @@ Route::group([
         ->name('progress-billing-invoices.')
         ->middleware('guide:inflows/progress-billing-invoices')
         ->group(function () {
+
+            // Delete and Restore
             Route::get('archives', 'archives')->name('archives');
             Route::get('restore/{id}', 'restore')->name('restore');
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+
+            // Export
             Route::post('export', 'export')->name('export');
             Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
+
+            //Approve
+            Route::post('/save-for-approval/{invoice}', 'forApproval')->name('for-approval');
+            Route::post('/approve/{invoice}', 'approve')->name('approve');
+
             //Process
             Route::post('/{cipher}/submit', 'submit')->name('submit');
             Route::post('/{cipher}/upload', 'upload')->name('upload');
             Route::post('/{cipher}/uploadCert', 'uploadCert')->name('uploadCert');
+
             //Duplicate
             Route::get('{cipher}/duplicate', 'createDuplicate')->name('createDuplicate');
             //AJAX Invoice

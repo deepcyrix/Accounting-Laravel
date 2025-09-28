@@ -290,6 +290,8 @@ function listStatuses($model, $entry)
         default:
             $statuses = [
                 'Draft' => 'Draft',
+                'For Approval' => 'For Approval',
+                'Approved' => 'Approved',
                 'Sent to client' => 'Sent to client',
                 'Partially collected' => 'Partially collected',
                 // 'Fully collected',
@@ -343,6 +345,8 @@ function listModuleStatuses($model)
         default:
             $statuses = [
                 'Draft',
+                'For Approval',
+                'Approved',
                 'Sent to client',
                 'Partially collected',
                 'Fully collected',

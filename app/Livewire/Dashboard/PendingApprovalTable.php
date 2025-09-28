@@ -89,6 +89,32 @@ class PendingApprovalTable extends Component
                 'amount_column' => 'total_amt',
                 'needed_date'   => 'date',
             ],
+            // Inflows
+
+            [
+                'label' => 'Sales Invoices',
+                'slug'  => 'sales-invoices',
+                'category' => 'sales',
+                'model' => \App\Models\Inflows\Invoice::class,
+                'amount_column' => 'total',
+                'needed_date'   => 'due_date',
+            ],
+            [
+                'label' => 'Service Invoices',
+                'slug'  => 'service-invoices',
+                'category' => 'service',
+                'model' => \App\Models\Inflows\Invoice::class,
+                'amount_column' => 'total',
+                'needed_date'   => 'due_date',
+            ],
+            [
+                'label' => 'Progress Billing',
+                'slug'  => 'progress-billing-invoices',
+                'category' => 'progress-billing',
+                'model' => \App\Models\Inflows\Invoice::class,
+                'amount_column' => 'total',
+                'needed_date'   => 'due_date',
+            ],
             [
                 'label' => 'Debit Notes',
                 'slug'  => 'debit-notes',
@@ -97,6 +123,10 @@ class PendingApprovalTable extends Component
                 'needed_date'   => 'date',
             ],
         ];
+
+        $modules = array_filter($modules, function ($module) {
+            return auth()->user()->can('approver '.$module['slug']);
+        });
     
         $merged = collect();
     
@@ -106,6 +136,7 @@ class PendingApprovalTable extends Component
             $moduleSlug   = $module['slug'];
             $amount_column = $module['amount_column'];
             $needed_date = $module['needed_date'];
+            $category = isset($module['category']) ? $module['category'] : null;
     
             // $moduleSlug = $this->setModuleSlug($label);
             if (!class_exists($modelClass)) continue;
@@ -115,6 +146,9 @@ class PendingApprovalTable extends Component
     
             $records = $modelClass::organizationWide()
                 ->statusSort($pendingStatus, $listedStatus)
+                ->when($category, function($query) use ($category){
+                    $query->where('category', $category); // Instance of Invoice
+                })
                 ->orderBy('created_at', $this->sortDirection)  // Apply the sorting here
                 ->get()
                 ->map(function ($record) use ($label, $amount_column, $needed_date, $moduleSlug) {
@@ -237,6 +271,24 @@ class PendingApprovalTable extends Component
                 $statuses = [
                     'submitted' => 'submitted',
                     'uploaded' => 'uploaded',
+                ];
+                break;
+            case 'Sales Invoices':
+                $statuses = [
+                    'For Approval' => 'For Approval',
+                    'Approve' => 'Approved',
+                ];
+                break;
+            case 'Service Invoices':
+                $statuses = [
+                    'For Approval' => 'For Approval',
+                    'Approve' => 'Approved',
+                ];
+                break;
+            case 'Progress Billing':
+                $statuses = [
+                    'For Approval' => 'For Approval',
+                    'Approve' => 'Approved',
                 ];
                 break;
             case 'Debit Notes':

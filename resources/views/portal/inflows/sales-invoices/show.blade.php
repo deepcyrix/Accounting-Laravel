@@ -45,10 +45,29 @@
         <div class="col-md-6 col-lg-12">
           @switch($invoice->currentStatus()->name)
             @case('Draft')
+            @case('For Approval')
               @include('_particles.inflows-cta.sales-draft', [
                 'invoice' => $invoice,
                 'cipher' => $cipher,
+                'status' => $invoice->currentStatus()->name,
+                'for_approval_url'=> route('portal.sales-invoices.for-approval',$cipher),
+                'approval_url' => route('portal.sales-invoices.approve',$cipher),
               ])
+              @break
+            @case('Approved')
+              <div class="card border-0 mb-3">
+                <div class="card-body row m-1">
+                  <div class="d-grid gap-2">
+                    <button class="btn btn-success mt-1 mb-2" data-bs-toggle="modal" data-bs-target="#modal-sendemail"><i class="ti ti-send icon"></i> <span>Send to Client</span></button>
+                  </div>
+                  <form action="{{ route(userside() .'.sales-invoices.submit', $cipher) }}" method="POST">
+                    @csrf
+                    <div class="d-grid gap-2">
+                      <button type="submit" class="btn btn-azure"><i class="ti ti-mail-check icon"></i> <span>Mark as Sent to Client</span></button>
+                    </div>
+                  </form>
+                </div>
+              </div>
               @break
             @case('Sent to client')
               @if($invoice->hasFormFile())

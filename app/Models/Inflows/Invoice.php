@@ -3,6 +3,7 @@
 namespace App\Models\Inflows;
 
 use App\Contracts\ReconTransactionDetails;
+use App\Models\Approvable;
 use App\Models\Customer;
 use App\Models\MediaFile;
 use App\Models\Money;
@@ -128,6 +129,11 @@ class Invoice extends Model implements ReconTransactionDetails
         return $this->morphToMany(Category::class, 'categorizable')
                     // ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
                     ->withTimestamps();
+    }
+
+    public function approvers(): MorphMany
+    {
+        return $this->morphMany(Approvable::class, 'approvable');
     }
 
     public function hasFormFile()
@@ -301,11 +307,22 @@ class Invoice extends Model implements ReconTransactionDetails
         return $this->belongsTo(User::class);
     }
 
-    protected $observables = ['received'];
+    /**
+     * Custom Events
+     */
+    protected $observables = [
+        'received',
+        'approved',
+    ];
 
     public function received()
     {
         $this->fireModelEvent('received');
+    }
+
+    public function approved()
+    {
+        $this->fireModelEvent('approved');
     }
 
     public function getTableName()

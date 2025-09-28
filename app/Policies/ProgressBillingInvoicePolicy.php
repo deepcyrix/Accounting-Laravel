@@ -114,4 +114,9 @@ class ProgressBillingInvoicePolicy
     {
         return $user->hasPermissionTo('batch-permanent-delete progress-billing-invoices');
     }
+
+    public function approve(User $user)
+    {
+        return $user->hasPermissionTo('approver progress-billing-invoices');
+    }
 }

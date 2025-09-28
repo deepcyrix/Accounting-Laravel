@@ -456,6 +456,44 @@ class BaseInvoiceController extends Controller
             ->withSuccess('Selected entries have been deleted!');
     }
 
+    public function forApproval($cipher)
+    {
+        $verb = 'for-approved';
+        $invoice = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+        $this->authorize('update', [$this->getCategoryPolicy(), $invoice]);
+        if ($invoice) {
+            $status = new StatusFlag([
+                'name' => ucfirst('For Approval'),
+            ]);
+            $invoice->statusFlags()->save($status);
+            tracelog($invoice, "updated for approval");
+            Notification::send($invoice->creator, new StatusChangedNotification($invoice));
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle entry has been set For Approval.");
+    }
+
+    public function approve($cipher)
+    {
+        $verb = 'approved';
+        $invoice = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+        $this->authorize('approve', $this->getCategoryPolicy());
+        if ($invoice) {
+            $status = new StatusFlag([
+                'name' => ucfirst($verb),
+            ]);
+            $invoice->statusFlags()->save($status);
+            $invoice->approved(); // Fire event approved for Observer class
+            Notification::send($invoice->creator, new StatusChangedNotification($invoice));
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle entry has been $verb.");
+    }
+
     public function submit($cipher)
     {
         $invoice = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
@@ -696,19 +734,36 @@ class BaseInvoiceController extends Controller
     private function setFlags($invoice, $request, $action)
     {
         if ($request->invStatus == 'draft') {
-            $status = new StatusFlag([
-                'name' => 'Draft',
-                'remarks' => "$this->ucModuleSingle draft $action",
-            ]);
-            $invoice->statusFlags()->save($status);
+            $current_status = $invoice->currentStatus()?->name;
+            if($current_status == 'For Approval'){
+                $previous_status = $invoice->currentStatus();
+                $previous_status->delete();
+            }
+            $current_status = $invoice->currentStatus()?->name;
+            if ($current_status != 'Draft') {
+                $status = new StatusFlag([
+                    'name' => 'Draft',
+                    'remarks' => "$this->ucModuleSingle draft $action",
+                ]);
+                $invoice->statusFlags()->save($status);
+            }
+            
             tracelog($invoice, "draft $action");
         } else {
-            $status = new StatusFlag([
-                'name' => 'Sent to client',
-                'remarks' => "$this->ucModuleSingle sent to client for review",
-            ]);
-            $invoice->statusFlags()->save($status);
-            tracelog($invoice, 'sent to client for review');
+            // $current_status = $invoice->currentStatus()?->name;
+            // if($current_status == 'Draft'){
+            //     $previous_status = $invoice->currentStatus();
+            //     $previous_status->delete();
+            // }
+            $current_status = $invoice->currentStatus()?->name;
+            if ($current_status != 'For Approval') {
+                $status = new StatusFlag([
+                    'name' => 'For Approval',
+                    // 'remarks' => "$this->ucModuleSingle sent to client for review",
+                ]);
+                $invoice->statusFlags()->save($status);
+            }
+            tracelog($invoice, "{$action} for approval");
         }
     }
 

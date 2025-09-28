@@ -182,22 +182,30 @@
             </div>
           </section>
           <div class="row d-flex justify-content-center">
-            @if (isset($organization->invoiceEmailSetting->instruction))
-              <div class="row">
-                <div class="col-6">
+            <div class="row">
+              <div class="col-6">
+                @if (isset($organization->invoiceEmailSetting->instruction))
                   <small class="text-muted fs-6">
                     {!! $organization->invoiceEmailSetting->instruction !!}
                   </small>
-                </div>
+                @else
+                  <small class="d-flex flex-row bd-highlight fs-6 mb-3 no-print">
+                    <div class="p-2 text-muted">
+                      Need to add payment instructions for customers? 
+                      <a href="{{ route('portal.organization.index') }}" target="_blank"><i class="ti ti-external-link"></i>Click here to setup</a>.
+                    </div>
+                  </small>
+                @endif
               </div>
-            @else
-              <small class="d-flex flex-row bd-highlight fs-6 mb-3 no-print">
-                <div class="p-2 text-muted">
-                  Need to add payment instructions for customers? 
-                  <a href="{{ route('portal.organization.index') }}" target="_blank"><i class="ti ti-external-link"></i>Click here to setup</a>.
-                </div>
-              </small>
-            @endif
+              <div class="col-6">
+                <!--DOCUMENT STAMP COMPONENT -->
+                @if($invoice->approvers)
+                  @include('_partials.displays.document-stamp', [
+                    'entity' => $invoice
+                  ])
+                @endif
+              </div>
+            </div>
             @include('_partials.signatories.show-page', ['entry' => $invoice])
           </div>
         </div>
