@@ -262,8 +262,8 @@ class BudgetAllocationController extends Controller
                 }
             }
 
-            if (! empty($request->request_date)) {
-                $approxDate = Carbon::parse($request->request_date);
+            if (! empty($request->approx_date)) {
+                $approxDate = Carbon::parse($request->approx_date);
             }
 
             switch ($request->frequency) {
@@ -273,7 +273,7 @@ class BudgetAllocationController extends Controller
                         $approxDate,
                         $approxDate
                     );
-                    $this->storeAllocation($request, $request->request_date, $parent_period);
+                    $this->storeAllocation($request, $approxDate, $parent_period);
                     $parent_period->grand_total = $parent_period->budgetAllocations()->sum('total_amt');
                     $parent_period->saveQuietly();
                     break;
@@ -314,17 +314,29 @@ class BudgetAllocationController extends Controller
 
                     break;
                 case 'monthly':
-                    $currentDate = Carbon::parse($request->request_date)->copy();
+                    $currentDate = $startDate->copy();
+                    $requestDate = Carbon::parse($request->request_date)->copy();
                     $parent_period = $this->storePeriod(
                         $request,
                         $startDate,
                         $endDate
                     );
-                    $selectedDay = $currentDate->day;
+                    $selectedDay = $requestDate->day;
 
                     while ($currentDate->lte($endDate)) {
-                        if ($currentDate->day === $selectedDay) {
-                            $this->storeAllocation($request, $currentDate, $parent_period,$startDate, $endDate);
+                        $targetDate = $currentDate->copy()->day(
+                            min($selectedDay, $currentDate->daysInMonth) // handles months with < 31 days
+                        );
+
+                        // if ($currentDate->day === $selectedDay) {
+                        if ($targetDate->between($startDate, $endDate)) {
+                            $this->storeAllocation(
+                                $request, 
+                                $currentDate, 
+                                $parent_period,
+                                $startDate, 
+                                $endDate
+                            );
                         }
                         $currentDate->addMonth();
                     }
@@ -332,7 +344,7 @@ class BudgetAllocationController extends Controller
                     $parent_period->saveQuietly();
                     break;
                 case 'quarterly':
-                    $approxDate = Carbon::parse($request->request_date);
+                    $approxDate = $startDate->copy();
                     $parent_period = $this->storePeriod(
                         $request,
                         $startDate,
@@ -340,7 +352,8 @@ class BudgetAllocationController extends Controller
                     );
                     $recurrences = getQuarterlyRecurrences($startDate, $endDate, $approxDate);
                     foreach ($recurrences as $recurrence) {
-                        $this->storeAllocation($request, $recurrence, $parent_period,$startDate, $endDate);
+                        $carbon_recurrence = Carbon::parse($recurrence);
+                        $this->storeAllocation($request, $carbon_recurrence, $parent_period,$startDate, $endDate);
                     }
                     $parent_period->grand_total = $parent_period->budgetAllocations()->sum('total_amt');
                     $parent_period->saveQuietly();
@@ -677,8 +690,8 @@ class BudgetAllocationController extends Controller
                 }
             }
 
-            if (! empty($request->request_date)) {
-                $approxDate = Carbon::parse($request->request_date);
+            if (! empty($request->approx_date)) {
+                $approxDate = Carbon::parse($request->approx_date);
             }
 
             switch ($request->frequency) {
@@ -689,7 +702,7 @@ class BudgetAllocationController extends Controller
                         $approxDate,
                         $cipher
                     );
-                    $this->storeAllocation($request, $request->request_date, $parent_period);
+                    $this->storeAllocation($request, $approxDate, $parent_period);
                     $parent_period->grand_total = $parent_period->budgetAllocations()->sum('total_amt');
                     $parent_period->saveQuietly();
 
@@ -753,19 +766,31 @@ class BudgetAllocationController extends Controller
 
                     break;
                 case 'monthly':
-                    $currentDate = Carbon::parse($request->request_date)->copy();
+                    $currentDate = $startDate->copy();
+                    $requestDate = Carbon::parse($request->request_date)->copy();
                     $parent_period = $this->storePeriod(
                         $request,
                         $startDate,
                         $endDate,
                         $cipher
                     );
-                    $selectedDay = $currentDate->day;
-
+                    $selectedDay = $requestDate->day;
+                    
                     $validAllocations = [];
                     while ($currentDate->lte($endDate)) {
-                        if ($currentDate->day === $selectedDay) {
-                            $allocation = $this->storeAllocation($request, $currentDate, $parent_period,$startDate, $endDate);
+                        $targetDate = $currentDate->copy()->day(
+                            min($selectedDay, $currentDate->daysInMonth) // handles months with < 31 days
+                        );
+
+                        // if ($currentDate->day === $selectedDay) {
+                        if ($targetDate->between($startDate, $endDate)) {
+                            $allocation = $this->storeAllocation(
+                                $request, 
+                                $targetDate, 
+                                $parent_period,
+                                $startDate, 
+                                $endDate
+                            );
                             $validAllocations[] = $allocation->id;
                         }
                         $currentDate->addMonth();
@@ -780,7 +805,7 @@ class BudgetAllocationController extends Controller
 
                     break;
                 case 'quarterly':
-                    $approxDate = Carbon::parse($request->request_date);
+                    $approxDate = $startDate->copy();
                     $parent_period = $this->storePeriod(
                         $request,
                         $startDate,
@@ -790,7 +815,8 @@ class BudgetAllocationController extends Controller
                     $recurrences = getQuarterlyRecurrences($startDate, $endDate, $approxDate);
                     $validAllocations = [];
                     foreach ($recurrences as $recurrence) {
-                        $allocation = $this->storeAllocation($request, $recurrence, $parent_period,$startDate, $endDate);
+                        $carbon_recurrence = Carbon::parse($recurrence);
+                        $allocation = $this->storeAllocation($request, $carbon_recurrence, $parent_period,$startDate, $endDate);
                         $validAllocations[] = $allocation->id;
                     }
 

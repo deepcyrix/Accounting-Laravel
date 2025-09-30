@@ -57,8 +57,8 @@
       momentStart = moment().subtract(3, 'months').endOf('month');
       momentEnd = moment().endOf('month');
     @else
-      momentStart = moment('{{ session()->get('startdate') }}').format('MM/DD/YYYY hh:mm:ss');
-      momentEnd = moment('{{ session()->get('enddate') }}').format('MM/DD/YYYY hh:mm:ss');
+      momentStart = moment('{{ request()->get('startdate')->format('m/d/Y') }}').format('MM/DD/YYYY hh:mm:ss');
+      momentEnd = moment('{{ request()->get('enddate')->format('m/d/Y') }}').format('MM/DD/YYYY hh:mm:ss');
     @endif
     $('.floating-daterange').daterangepicker({
       ranges: {

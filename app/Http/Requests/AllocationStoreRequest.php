@@ -58,6 +58,36 @@ class AllocationStoreRequest extends FormRequest
 
             'approx_date' => 'nullable|required_if:frequency,onetime|date',
             'weekday' => 'nullable|required_if:frequency,weekly|in:1,2,3,4,5,6,7|numeric',
+            'request_date' => [
+                'required',
+                // function ($attribute, $value, $fail) {
+                //     $rangeDate = request()->input('range_date');
+                //     $frequency = request()->input('frequency');
+
+                //     if ($frequency === 'onetime' || empty($rangeDate)) {
+                //         return; // Skip if onetime or no range
+                //     }
+
+                //     // Ensure valid range format first
+                //     $dateParts = explode(' - ', $rangeDate);
+                //     if (count($dateParts) !== 2) {
+                //         return;
+                //     }
+
+                //     $startDateObj = \DateTime::createFromFormat('m/d/Y', trim($dateParts[0]));
+                //     $endDateObj   = \DateTime::createFromFormat('m/d/Y', trim($dateParts[1]));
+                //     $requestDateObj = \DateTime::createFromFormat('m/d/Y', $value);
+
+                //     if (! $startDateObj || ! $endDateObj || ! $requestDateObj) {
+                //         return; // format error already handled in range_date rule
+                //     }
+
+                //     // ✅ Check if request_date is outside the range
+                //     if ($requestDateObj < $startDateObj || $requestDateObj > $endDateObj) {
+                //         $fail('The request date must fall within the selected date range.');
+                //     }
+                // },
+            ],
             'range_date' => [
                 'required_unless:frequency,onetime',
                 function ($attribute, $value, $fail) {

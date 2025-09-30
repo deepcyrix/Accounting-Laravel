@@ -90,10 +90,16 @@
                         </td>
                       </tr>
                       <tr>
+                        <td class="col-4 trlabel ps-2">Frequency:</td>
+                        <td class="col-8 ps-2">
+                          {{ ucfirst($ba->period) }}
+                        </td>
+                      </tr>
+                      <tr>
                         <td class="col-4 trlabel ps-2">Request Date:</td>
                         <td class="col-8 p-1">
                           <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" required
-                          value="{{ $ba->request_date ?? date('Y-m-d') }}">
+                          value="{{ $ba->budgetAllocations->first()->request_date ?? date('Y-m-d') }}">
                           @include('_partials.validation', [
                             'invalid' => 'enter request date'
                           ])

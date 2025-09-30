@@ -37,7 +37,7 @@
   loadInitialData();
   @if(isset($pr))
     setDefaultVendor({{ $pr->payee_id }})
-    getProjects();
+    // getProjects();
     setProjectFromModel();
   @endif
 
@@ -48,14 +48,14 @@
   @endif
 
   @if(isset($advanceEntry))
-    setDefaultVendor({{ $advanceEntry->vendor_id }})
+    // setDefaultVendor({{ $advanceEntry->vendor_id }})
     getProjects();
     setProjectFromModel();
   @endif
 
   @if(isset($ba))
     setDefaultVendor({{ $ba->vendor_id }})
-    getProjects();
+    // getProjects();
     setProjectFromModel();
   @endif
 

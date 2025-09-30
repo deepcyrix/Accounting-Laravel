@@ -62,6 +62,10 @@ class BudgetAllocationPeriod extends Model
 
     protected $searchableFields = [
         'code',
+        'vendor.company_name',
+        'vendor.first_name',
+        'vendor.last_name',
+        'vendor.middle_name',
         'project.name',
         'requestor',
         'purpose',
@@ -70,6 +74,8 @@ class BudgetAllocationPeriod extends Model
         'grand_total',
         'period',
         'grand_total',
+        // 'creator.first_name',
+        // 'creator.last_name',
     ];
 
     protected $table = 'budget_allocation_periods';
