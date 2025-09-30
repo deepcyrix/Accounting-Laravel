@@ -4,6 +4,7 @@ namespace App\Models\Outflows;
 
 use App\Models\MediaFile;
 use App\Models\Money;
+use App\Models\Project;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -79,6 +80,11 @@ class ProjectLiquidation extends Model
     public function moneyable()
     {
         return $this->morphOne(Money::class, 'moneyable');
+    }
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class);
     }
 
     public function projectCashAdvance()

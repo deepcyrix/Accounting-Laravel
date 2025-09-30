@@ -94,7 +94,7 @@
             {{ $item->project?->name ?? '-' }}
           </td>
           <td>{{ date('M j, Y h:i A', strtotime($item->created_at)) }}</td>
-          <td>{{ $item->creator->full_name }}</td>
+          <td>{{ $item->creator?->full_name }}</td>
           <td class="text-end">
             @if(!$item->deleted_at)
               <span class="text-nowrap">

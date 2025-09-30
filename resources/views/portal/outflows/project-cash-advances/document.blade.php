@@ -147,6 +147,17 @@
                             @endif
                             <br>
                             <strong>Ref No:</strong> {{ $lq->ref_no }}<br>
+                            <strong>Project:</strong>
+                            @if ($lq->project)
+                              <span class="badge badge-outline text-primary text-capitalize">
+                                {{ ucwords(str_replace('_', ' ', $lq->project?->name)) }}
+                              </span>
+                            @else
+                              <span class="badge badge-outline text-danger text-capitalize">
+                                Missing Project
+                              </span>
+                            @endif
+                            <br>
                             <strong>VAT Category:</strong>
                             <span class="badge badge-outline text-primary text-capitalize">
                               {{ ucwords(str_replace('_', ' ', $lq->vat_category)) }}

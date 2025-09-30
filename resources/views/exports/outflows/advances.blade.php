@@ -44,6 +44,9 @@
             case 'uploaded':
                 $status = 'Pending Liquidation';
                 break;
+            case 'post-liquidated':
+                $status = 'Post Liquidation';
+                break;
             case 'liquidated':
                 $status = 'Liquidated';
                 break;
