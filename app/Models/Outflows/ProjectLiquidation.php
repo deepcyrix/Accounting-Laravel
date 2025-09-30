@@ -21,6 +21,7 @@ class ProjectLiquidation extends Model
     protected $fillable = [
         'organization_id',
         'project_cash_advance_id',
+        'project_id',
         'code',
         'supplier',
         'date',

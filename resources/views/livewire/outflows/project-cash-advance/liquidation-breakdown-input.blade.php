@@ -19,7 +19,7 @@
                   <div class="row mt-1 mb-1">
                     <div class="col-4 trlabel ps-2 pt-1">Liquidation Breakdown:</div>
                     <div class="col-8 mb-1">
-                      <button class="btn btn-sm-new-variation btn-outline-primary" type="button"
+                      <button class="btn btn-sm-new-variation btn-outline-primary add_liquidation_item" type="button"
                         wire:click.prevent="addrowDefault">
                         <i class="ti ti-code-plus me-1"></i>
                         Add Liquidation Item
@@ -34,6 +34,7 @@
                     enctype="multipart/form-data">
                     <div class="row mb-1">
                       <hr class="mb-3 mt-1">
+
                       <div class="col-md-11 col-11">
 
                         <div class="row mb-1">
@@ -170,6 +171,69 @@
                               @enderror
                             </div>
                           </div>
+                          <!-- in this condition so it won't return to default -->
+                          @if ($item['lq_mode'] == 'saved')
+
+                            <!-- Disabled -->
+                            <div class="col-12" @if ($item['lq_mode'] != 'saved') wire:ignore @endif>
+                              <div class="mb-3">
+                                <label for="" class="form-label required">Project</label>
+                                <select  
+                                  id=""
+                                  class="form-control project_select @error("itemArray.{$itemIndex}.lq_project_id") is-invalid @enderror"
+                                  wire:model="itemArray.{{ $itemIndex }}.lq_project_id"
+                                  disabled
+                                  >
+                                  <option value="" selected disabled>
+                                    Select Project
+                                  </option>
+                                  @foreach ($projects as $project)
+                                    <option value="{{ $project->id }}"
+                                      {{ $item['lq_project_id'] == $project->id ? 'selected' : '' }}>
+                                      {{ $project->name }}
+                                    </option>
+                                  @endforeach
+                                </select>
+                                
+                                @error("itemArray.{$itemIndex}.lq_project_id")
+                                  <span class="text-danger" role="alert">
+                                    <small><strong>{{ $message }}</strong></small>
+                                  </span>
+                                @enderror
+                              </div>
+                            </div>
+
+                          @else
+                            <!-- Not Disabled -->
+                            <div class="col-12" @if ($item['lq_mode'] != 'saved') wire:ignore @endif>
+                              <div class="mb-3">
+                                <label for="" class="form-label required">Project</label>
+                                <select  
+                                  id="project_select{{ $itemIndex }}"
+                                  class="form-control project_select @error("itemArray.{$itemIndex}.lq_project_id") is-invalid @enderror"
+                                  wire:model="itemArray.{{ $itemIndex }}.lq_project_id"
+                                  required
+                                  >
+                                  <option value="" selected disabled>
+                                    Select Project
+                                  </option>
+                                  @foreach ($projects as $project)
+                                    <option value="{{ $project->id }}"
+                                      {{ $item['lq_project_id'] == $project->id ? 'selected' : '' }}>
+                                      {{ $project->name }}
+                                    </option>
+                                  @endforeach
+                                </select>
+                                
+                                @error("itemArray.{$itemIndex}.lq_project_id")
+                                  <span class="text-danger" role="alert">
+                                    <small><strong>{{ $message }}</strong></small>
+                                  </span>
+                                @enderror
+                              </div>
+                            </div>
+
+                          @endif
 
                           <div class="col-6">
                             <div class="form-floating mb-3">
@@ -366,7 +430,7 @@
                           @if ($item['lq_mode'] == 'edit' || $item['lq_mode'] == 'create')
                             <div class="p-2">
                               <button 
-                                class="btn btn-icon btn-ghost-success" 
+                                class="btn btn-icon btn-ghost-success save-btn" 
                                 type="submit"
                                 data-bs-toggle="tooltip" 
                                 data-bs-placement="bottom" 
@@ -380,7 +444,7 @@
                           @else
                             <div class="p-2">
                               <button 
-                                class="btn btn-icon btn-ghost-primary" 
+                                class="btn btn-icon btn-ghost-primary edit-btn" 
                                 type="button"
                                 data-bs-toggle="tooltip" 
                                 data-bs-placement="bottom" 
@@ -454,3 +518,64 @@
     </div>
   </div>
 </div>
+
+@script
+  <script>
+    $(".project_select").select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+      placeholder: "Select a Project",
+    });
+
+    // $(document).on('click', '.edit-btn', function(){
+    //   setTimeout(function() {
+    //     $(".project_select").select2({
+    //       dropdownAutoWidth: true,
+    //       width: '100%',
+    //       placeholder: "Select a Project",
+    //     });
+    //   }, 500);
+    // });
+
+    // $(document).on('click', '.add_liquidation_item', function() {
+    //   setTimeout(function() {
+    //     $(".project_select").select2({
+    //       dropdownAutoWidth: true,
+    //       width: '100%',
+    //       placeholder: "Select a Project",
+    //     });
+    //   }, 500);
+
+    // });
+
+    Livewire.on('disable_project_select', function (index) {
+      setTimeout(function() {
+        var item_index = index[0].item_index;
+        $("#project_select" + item_index).prop('disabled', true);
+      }, 500);
+    });
+
+    Livewire.on('populate_project', function (index) {
+
+      setTimeout(function() {
+        var item_index = index[0].item_index;
+        var option_value = index[0].project_id;
+
+        $("#project_select" + item_index).select2({
+          dropdownAutoWidth: true,
+          width: '100%',
+          placeholder: "Select a Project",
+        }).val(option_value).trigger('change');
+
+        $("#project_select" + item_index).on('change', function (e) {
+          let value = $(this).val();
+          Livewire.dispatch('setProject', { item_index: item_index, value: value });
+        });
+
+      }, 500);
+
+    });
+  
+  </script>
+  
+@endscript

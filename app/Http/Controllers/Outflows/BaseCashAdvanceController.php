@@ -476,9 +476,13 @@ class BaseCashAdvanceController extends Controller
         $advanceEntry = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
 
         if ($advanceEntry && $advanceEntry->organization_id == auser()->active_organization_id) {
-            if ($advanceEntry->latestStatus->name != 'uploaded') {
+            if (
+                ($advanceEntry->latestStatus->name != 'uploaded' &&
+                $advanceEntry->latestStatus->name != 'post-liquidated') ||
+                $advanceEntry->paymentRequest->latestStatus->name != 'Closed'
+            ) {
                 return redirect()
-                    ->route($this->getReturnPath('index'))
+                    ->route($this->getReturnPath('show'), $cipher)
                     ->withDanger("Invalid $this->ucModuleSingle access..");
             }
             $breadcrumbs = [

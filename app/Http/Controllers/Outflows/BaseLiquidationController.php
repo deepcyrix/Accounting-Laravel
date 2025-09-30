@@ -120,7 +120,7 @@ class BaseLiquidationController extends Controller
             $status = new StatusFlag([
                 'name' => 'liquidated',
                 'date' => $date,
-                'remarks' => "$this->ucModuleSingle draft $action",
+                'remarks' => "$this->ucModuleSingle liquidated $action",
             ]);
             $module->statusFlags()->save($status);
             // tracelog($module, "draft $action");

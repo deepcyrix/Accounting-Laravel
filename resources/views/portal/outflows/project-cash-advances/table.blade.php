@@ -41,6 +41,9 @@
               @case('uploaded')
                 <span class="badge badge-outline text-orange text-capitalize fw-normal fs-6">Pending Liquidations</span>
                 @break
+              @case('post-liquidated')
+                <span class="badge badge-outline text-primary text-capitalize fw-normal fs-6">Post Liquidation</span>
+                @break
               @case('liquidated')
                 <span class="badge badge-outline text-lime text-capitalize fw-normal fs-6">With Liquidations</span>
                 @break

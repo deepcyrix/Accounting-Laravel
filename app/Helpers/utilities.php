@@ -213,6 +213,7 @@ function listStatuses($model, $entry)
                 'draft' => 'Draft',
                 'submitted' => 'For Approval',
                 'uploaded' => 'Pending Liquidation',
+                'post-liquidated' => 'Post Liquidation',
                 'liquidated' => 'Liquidated',
                 'approved' => 'Closed',
             ];
@@ -222,6 +223,7 @@ function listStatuses($model, $entry)
                 'draft' => 'Draft',
                 'submitted' => 'For Approval',
                 'uploaded' => 'Pending Liquidation',
+                'post-liquidated' => 'Post Liquidation',
                 'liquidated' => 'Liquidated',
                 'approved' => 'Closed',
             ];

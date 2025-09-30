@@ -3,8 +3,10 @@
 namespace App\Livewire\Outflows\ProjectCashAdvance;
 
 use App\Models\MediaFile;
+use App\Models\Project;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\ProjectLiquidation;
+use App\Models\StatusFlag;
 use Livewire\Component;
 use Livewire\Attributes\On;
 use Livewire\WithFileUploads;
@@ -65,6 +67,7 @@ class LiquidationBreakdownInput extends Component
             "itemArray.$index.lq_actual_amt" => 'required|numeric|min:1|max:999999999999999.99',
             "itemArray.$index.lq_supplier" => 'required|string|max:255',
             "itemArray.$index.lq_ref" => 'required|string|max:255',
+            "itemArray.$index.lq_project_id" => 'required|exists:projects,id',
             "itemArray.$index.lq_vat_category" => 'required|in:domestic_purchase_of_goods,domestic_purchase_of_services,purchases_not_qualified_for_input_vat,non_deductible',
             "itemArray.$index.lq_deductibility" => 'required|in:deductible,non_deductible',
             // "itemArray.$index.lq_attachment" => "nullable|required_if:itemArray.$index.lq_mode,create|file|mimes:docx,doc,txt,jpg,jpeg,png,pdf|max:10240",
@@ -114,6 +117,9 @@ class LiquidationBreakdownInput extends Component
             "itemArray.*.lq_ref.required" => "The reference number is required.",
             "itemArray.*.lq_ref.max" => "The reference number must not exceed 255 characters.",
 
+            "itemArray.*.lq_project_id.required" => "Project is required.",
+            "itemArray.*.lq_project_id.exists" => "Project doesn't exist.",
+
             "itemArray.*.lq_vat_category.required" => "The VAT category is required.",
             "itemArray.*.lq_vat_category.in" => "The selected VAT category is invalid.",
 
@@ -151,6 +157,7 @@ class LiquidationBreakdownInput extends Component
                     'lq_actual_amt' => decimy($liquidation->actual_amt),
                     'lq_supplier' => $liquidation->supplier,
                     'lq_ref' => $liquidation->ref_no,
+                    'lq_project_id' => $liquidation->project_id,
                     'lq_vat_category' => $liquidation->vat_category,
                     'lq_deductibility' => $liquidation->deductibility,
                     'lq_attachment_collections' => $liquidation->attachments,
@@ -173,6 +180,7 @@ class LiquidationBreakdownInput extends Component
                     'lq_actual_amt' => null,
                     'lq_supplier' => null,
                     'lq_ref' => null,
+                    'lq_project_id' => $this->projectCashAdvance->project_id,
                     'lq_vat_category' => '',
                     'lq_deductibility' => '',
                     'lq_attachment_collections' => null,
@@ -201,6 +209,7 @@ class LiquidationBreakdownInput extends Component
             'lq_actual_amt' => null,
             'lq_supplier' => null,
             'lq_ref' => null,
+            'lq_project_id' => $this->projectCashAdvance->project_id,
             'lq_vat_category' => '',
             'lq_deductibility' => '',
             'lq_attachment_collections' => null,
@@ -208,6 +217,13 @@ class LiquidationBreakdownInput extends Component
             'lq_document_link' => null,
             'lq_mode' => 'create',
         ];
+
+        $count_index = array_key_last($this->itemArray); 
+
+        $this->dispatch('populate_project', [
+            'item_index' => $count_index,
+            'project_id' => $this->projectCashAdvance->project_id
+        ]);
     }
 
     protected function calculateTotals()
@@ -254,6 +270,10 @@ class LiquidationBreakdownInput extends Component
 
         }
         $this->calculateTotals();
+        $this->dispatch('populate_project', [
+            'item_index' => $index,
+            // 'project_id' => $this->itemArray[$index]['lq_project_id']
+        ]);
     }
 
     public function updatedItemArray()
@@ -265,7 +285,17 @@ class LiquidationBreakdownInput extends Component
     {
         if ($this->itemArray[$index]['lq_mode'] == 'saved') {
             $this->itemArray[$index]['lq_mode'] = 'edit';
+            $this->dispatch('populate_project', [
+                'item_index' => $index,
+                'project_id' => $this->itemArray[$index]['lq_project_id']
+            ]);
         }
+    }
+
+    #[On('setProject')]
+    public function setProject($item_index, $value)
+    {
+        $this->itemArray[$item_index]['lq_project_id'] = $value;
     }
 
     public function storeItem($index)
@@ -292,6 +322,7 @@ class LiquidationBreakdownInput extends Component
             'lq_actual_amt' => decimy($liquidation->actual_amt),
             'lq_supplier' => $liquidation->supplier,
             'lq_ref' => $liquidation->ref_no,
+            'lq_project_id' => $liquidation->project_id,
             'lq_vat_category' => $liquidation->vat_category,
             'lq_deductibility' => $liquidation->deductibility,
             'lq_attachment_collections' => $liquidation->attachments,
@@ -299,8 +330,21 @@ class LiquidationBreakdownInput extends Component
             'lq_document_link' => $liquidation->document_link,
             'lq_mode' => 'saved',
         ];
+        if ($this->projectCashAdvance->liquidations->count() >= 1) {
+            $status = new StatusFlag([
+                'name' => 'post-liquidated',
+                'date' => date('Y-m-d H:i:s'),
+                'remarks' => "Project cash advance post liquidated",
+            ]);
+            $this->projectCashAdvance->statusFlags()->save($status);
+            tracelog($this->projectCashAdvance, 'set to post liquidations');
+            // session()->flash('info', "#{$this->projectCashAdvance->code} has been saved as Post Liquidation!");
+        }
 
         $this->calculateTotals();
+        $this->dispatch('disable_project_select', [
+            'item_index' => $index,
+        ]);
         session()->flash('info', "Liquidation item #{$item['lq_budget_item']} saved!");
     }
     
@@ -326,6 +370,7 @@ class LiquidationBreakdownInput extends Component
             'lq_actual_amt' => decimy($liquidation->actual_amt),
             'lq_supplier' => $liquidation->supplier,
             'lq_ref' => $liquidation->ref_no,
+            'lq_project_id' => $liquidation->project_id,
             'lq_vat_category' => $liquidation->vat_category,
             'lq_deductibility' => $liquidation->deductibility,
             'lq_attachment_collections' => $liquidation->attachments,
@@ -335,12 +380,25 @@ class LiquidationBreakdownInput extends Component
         ];
 
         $this->calculateTotals();
+        $this->dispatch('disable_project_select', [
+            'item_index' => $index,
+        ]);
         session()->flash('info', "Liquidation item #{$item['lq_budget_item']} saved!");
     }
 
     public function render()
     {
-        return view('livewire.outflows.project-cash-advance.liquidation-breakdown-input');
+        $projects = Project::organizationWide()
+            ->select(['id', 'code', 'name'])
+            ->get()
+            ->sortByDesc(function($project) {
+                // Ensures the data ending with 00000 is first
+                return Str::endsWith($project->code, '00000') ? 1 : 0;
+            });;
+
+        return view('livewire.outflows.project-cash-advance.liquidation-breakdown-input', [
+            'projects' => $projects
+        ]);
     }
 
     public function storeLiquidation($item): ProjectLiquidation
@@ -358,6 +416,7 @@ class LiquidationBreakdownInput extends Component
         $liquidation->supplier = $item['lq_supplier'];
         $liquidation->date = $item['lq_date'];
         $liquidation->ref_no = $item['lq_ref'];
+        $liquidation->project_id = $item['lq_project_id'];
         $liquidation->vat_category = $item['lq_vat_category'];
         $liquidation->deductibility = $item['lq_deductibility'];
         $liquidation->actual_amt = $actual_amt;
@@ -427,6 +486,7 @@ class LiquidationBreakdownInput extends Component
         $liquidation->supplier = $item['lq_supplier'];
         $liquidation->date = $item['lq_date'];
         $liquidation->ref_no = $item['lq_ref'];
+        $liquidation->project_id = $item['lq_project_id'];
         $liquidation->vat_category = $item['lq_vat_category'];
         $liquidation->deductibility = $item['lq_deductibility'];
         $liquidation->actual_amt = $actual_amt;
@@ -521,9 +581,11 @@ class LiquidationBreakdownInput extends Component
     {
         $liquidation = ProjectLiquidation::find($item['lq_id']);
         foreach ($liquidation->attachments()->whereType('sf')->get() as $lqsf) {
-            if ($lqsf && sftpFileExists($lqsf->attachment)) {
-                $lqsf->delete();
-                deleteSftpFile($lqsf->attachment);
+            if ($lqsf->attachment != null) {
+                if ($lqsf && sftpFileExists($lqsf->attachment)) {
+                    $lqsf->delete();
+                    deleteSftpFile($lqsf->attachment);
+                }
             }
         }
         $liquidation->delete();

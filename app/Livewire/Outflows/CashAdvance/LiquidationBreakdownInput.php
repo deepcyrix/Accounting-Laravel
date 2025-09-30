@@ -3,6 +3,7 @@
 namespace App\Livewire\Outflows\CashAdvance;
 
 use App\Models\MediaFile;
+use App\Models\StatusFlag;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
 use Livewire\Component;
@@ -299,6 +300,17 @@ class LiquidationBreakdownInput extends Component
             'lq_document_link' => $liquidation->document_link,
             'lq_mode' => 'saved',
         ];
+
+        if ($this->cashAdvance->liquidations->count() >= 1) {
+            $status = new StatusFlag([
+                'name' => 'post-liquidated',
+                'date' => date('Y-m-d H:i:s'),
+                'remarks' => "Project cash advance post liquidated",
+            ]);
+            $this->cashAdvance->statusFlags()->save($status);
+            tracelog($this->cashAdvance, 'set to post liquidations');
+            // session()->flash('info', "#{$this->cashAdvance->code} has been saved as Post Liquidation!");
+        }
 
         $this->calculateTotals();
         session()->flash('info', "Liquidation item #{$item['lq_budget_item']} saved!");
