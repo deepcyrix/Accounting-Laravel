@@ -11,11 +11,11 @@ class ScenarioAnalysisReportPolicy
 
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo('list scenario-analysis');
+        return $user->hasPermissionTo('list scenario-analyses');
     }
 
     public function export(User $user): bool
     {
-        return $user->hasPermissionTo('export scenario-analysis');
+        return $user->hasPermissionTo('export scenario-analyses');
     }
 }

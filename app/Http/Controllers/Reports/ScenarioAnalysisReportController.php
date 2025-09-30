@@ -48,7 +48,7 @@ class ScenarioAnalysisReportController extends Controller
 
     public function index(Request $request)
     {
-        // $this->authorize('view-any', \App\Policies\ScenarioAnalysisReportPolicy::class);
+        $this->authorize('view-any', \App\Policies\ScenarioAnalysisReportPolicy::class);
 
         $data = $this->prepareIndexData($request);
         

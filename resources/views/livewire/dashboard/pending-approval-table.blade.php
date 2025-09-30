@@ -1,3 +1,4 @@
+<div>
 @canany([
   // Outflows
   'approver payment-requests', 
@@ -14,7 +15,6 @@
   'approver progress-billing-invoices',
 ])
 
-<div>
   @if ($entries->count() > 0)
   <div class="card h-100">
     <div class="card-header d-flex justify-content-between align-items-center">
@@ -74,6 +74,7 @@
     </div>
   </div>
   @endif
-</div>
 
 @endcanany
+</div>
+

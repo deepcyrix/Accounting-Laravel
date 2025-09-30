@@ -335,11 +335,11 @@
                         <span class="nav-link-title">Rolling Cashflow Forecast</span>
                       </a>
                     @endcan
-                    {{-- @can('list scenario-analyses') --}}
+                    @can('list scenario-analyses')
                       <a class="dropdown-item {{ activeMenu('portal.scenario-analysis.index') }}" href="{{ route('portal.scenario-analysis.index') }}">
                         <span class="nav-link-title">Scenario Analysis Report</span>
                       </a>
-                    {{-- @endcan --}}
+                    @endcan
                     @can('list cwt-summaries')
                       <a class="dropdown-item {{ activeMenu('portal.cwt-summaries.index') }}" href="{{ route('portal.cwt-summaries.index') }}">
                         <span class="nav-link-title">CWT 2307 Summary</span>
