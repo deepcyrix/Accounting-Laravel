@@ -49,20 +49,20 @@ class PrfStoreRequest extends FormRequest
             'cash_advance_id' => 'required_if:request_type,ca|exists:cash_advances,id',
             'project_cash_advance_id' => 'required_if:request_type,pca|exists:project_cash_advances,id',
 
-            'request_type' => 'required|in:ca,re,pca,ip',
+            'request_type' => 'required|in:ca,re,pca,ip,dr',
             'mop' => 'required|in:chv,wt,cav,pcv,txv',
             'status' => 'required|in:draft,submitted',
 
-            'purpose' => 'required_if:request_type,re,ip',
-            'requestor' => 'required_if:request_type,re,ip',
-            'project_id' => 'required_if:request_type,re,ip,pca|exists:projects,id',
-            'total_amt_breakdown_inp' => 'required_if:request_type,re,ip|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
+            'purpose' => 'required_if:request_type,re,ip,dr',
+            'requestor' => 'required_if:request_type,re,ip,dr',
+            'project_id' => 'required_if:request_type,re,ip,dr,pca|exists:projects,id',
+            'total_amt_breakdown_inp' => 'required_if:request_type,re,ip,dr|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
 
             'request_date' => 'required|date',
             'req_payment_date' => 'required|date',
             'vendor_id' => 'required|exists:vendors,id',
             'pr_item_group' => [
-                'required_if:request_type,re,ip',
+                'required_if:request_type,re,ip,dr',
                 'array',
                 // 'min:1', 
                 new PrfItemRule($this->request_type, $this->status)

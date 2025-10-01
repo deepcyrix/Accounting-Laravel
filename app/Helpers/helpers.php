@@ -237,6 +237,7 @@ function prTypeStr($val)
         'pca' => 'Project Cash Advance (For liquidation)',
         're' => 'Reimbursement',
         'ip' => 'Invoice Payment',
+        'dr' => 'Disbursement Request',
     ];
 
     return $arr[$val];

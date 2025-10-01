@@ -109,6 +109,12 @@
                                       <label for="reid">Reimbursement</label>
                                     </td>
                                   </tr>
+                                  <tr>
+                                    <td class="ps-0">
+                                      <input class="cb-custom me-1" type="radio" id="drid" name="request_type" value="dr" {{ $pr->type == 'dr' ? 'checked' : 'disabled' }} required>
+                                      <label for="drid">Disbursement Request</label>
+                                    </td>
+                                  </tr>
                                 </tbody>
                               </table>
                             </td>
@@ -433,6 +439,9 @@
     }
     else if(document.getElementById('reid').checked){
       $('#reid').click();
+    }
+    else if(document.getElementById('drid').checked){
+      $('#drid').click();
     }
   });
 

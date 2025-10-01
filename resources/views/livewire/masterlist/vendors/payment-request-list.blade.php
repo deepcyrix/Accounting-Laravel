@@ -68,6 +68,9 @@
                   @case('ip')
                     <span class="text-capitalize">Invoice Payment</span>
                     @break
+                  @case('dr')
+                    <span class="text-capitalize">Disbursement Request</span>
+                    @break
                   @default
                     <span class="text-capitalize">None</span>
                 @endswitch

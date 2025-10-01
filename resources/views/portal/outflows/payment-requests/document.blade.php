@@ -76,14 +76,20 @@
                             <span for="pcaid" class="form-check-label">Project Cash Advance (For Liquidation)</span>
                           </label>
                         </div>
-                        <div class="col-6">
+                        <div class="col-auto">
                           <label class="form-check">
                             <input class="form-check-input" type="radio" id="invp" name="request_type" value="ip" {{ $pr->type == 'ip'? 'checked':'disabled' }}>
                             <span for="invp" class="form-check-label">Invoice Payment</span>
                           </label>
-                          <label class="form-check mb-0">
+                          <label class="form-check mb-2">
                             <input class="form-check-input" type="radio" id="reid" name="request_type" value="re" {{ $pr->type == 're'? 'checked':'disabled' }}>
                             <span for="reid" class="form-check-label">Reimbursement</span>
+                          </label>
+                        </div>
+                        <div class="col-6">
+                          <label class="form-check">
+                            <input class="form-check-input" type="radio" id="drp" name="request_type" value="dr" {{ $pr->type == 'dr'? 'checked':'disabled' }}>
+                            <span for="invp" class="form-check-label">Disbursement Request</span>
                           </label>
                         </div>
                       </div>

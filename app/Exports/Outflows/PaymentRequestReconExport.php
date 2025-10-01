@@ -60,6 +60,7 @@ class PaymentRequestReconExport implements FromView, ShouldAutoSize, WithColumnF
             'pca' => 'Project Cash Advance',
             'ip' => 'Invoice Payment',
             're' => 'Reimbursement',
+            'dr' => 'Disbursement Request',
         ];
 
         $mops = [

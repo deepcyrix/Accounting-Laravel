@@ -149,6 +149,20 @@
                                       <label for="reid">Reimbursement</label>
                                     </td>
                                   </tr>
+                                  <tr>
+                                    <td class="ps-0">
+                                      <input 
+                                        class="cb-custom me-1" 
+                                        type="radio" 
+                                        id="drid" 
+                                        name="request_type" 
+                                        value="dr"
+                                        @checked(old('request_type') === 'dr')
+                                        @disabled($caid || $pcaid)
+                                        required>
+                                      <label for="drid">Disbursement Request</label>
+                                    </td>
+                                  </tr>
                                 </tbody>
                               </table>
                             </td>
