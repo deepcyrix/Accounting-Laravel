@@ -14,7 +14,7 @@ class PurgeOldCashAdvance extends Command
      *
      * @var string
      */
-    protected $signature = 'purge:cash-advances {--model=}';
+    protected $signature = 'purge:cash-advances {--model=} {--organization=}';
 
     protected $description = 'Permanently delete BudgetAllocation older than today with related morph data';
 
@@ -31,6 +31,7 @@ class PurgeOldCashAdvance extends Command
     {
         $today = now()->startOfDay();
         $selectedModel = $this->option('model');
+        $organization_id = $this->option('organization');
         $modelsToPurge = [];
 
         // Determine which model(s) to purge
@@ -52,6 +53,9 @@ class PurgeOldCashAdvance extends Command
 
         foreach ($modelsToPurge as $modelClass) {
             $entries = $modelClass::withTrashed()
+                ->when($organization_id, function($query) use($organization_id){
+                    $query->where('organization_id', $organization_id);
+                })
                 ->whereDate('created_at', '<', $today)
                 ->get();
 

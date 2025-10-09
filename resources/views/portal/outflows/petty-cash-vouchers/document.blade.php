@@ -49,18 +49,28 @@
               </tbody>
               <tfoot>
                 @if ($voucher->ewt > 0)
+                  <tr class="text-end" style="border-top: 2px solid #000;">
+                    <td class="text-end fw-bold p-2">Subtotal</td>
+                    <td class="p-2 fw-bold">
+                      <span style="float:right;">{{ monefy($voucher->total_amt, getDocSymbol($voucher)) }}</span>
+                    </td>
+                  </tr>
                   <tr class="text-end">
-                    <td class="p-2"></td>
                     <td class="text-end fw-bold p-2">EWT Amount</td>
                     <td class="p-2">
                       <span style="float:right;">{{ monefy($voucher->ewt, getDocSymbol($voucher)) }}</span>
                     </td>
                   </tr>
                 @endif
-                <tr>
-                  <td class="p-2"></th>
+                <tr style="border-top: 3px double #000;">
                   <td class="text-end fw-bold p-2">TOTAL:</th>
-                  <td class="p-2"><span style="float:right;"><strong>{{ monefy($voucher->total_amt, getDocSymbol($voucher)) }}</strong></span></td>
+                  <td class="p-2"><span style="float:right;">
+                    @if ($voucher->taxCode)
+                      <strong>{{ monefy($voucher->total_lewt, getDocSymbol($voucher)) }}</strong></span>
+                    @else
+                      <strong>{{ monefy($voucher->total_amt, getDocSymbol($voucher)) }}</strong></span>
+                    @endif
+                  </td>
                 </tr>
               </tfoot>
             </table>
@@ -101,6 +111,29 @@
                 </td>
               </tr>
             </table>
+            <!-- VAT Breakdown -->
+            <div class="row">
+              <div class="col-12 col-md-6 order-2 order-md-1">
+                <!-- Blank or Left Placeholder -->
+              </div>
+
+              <div class="col-12 col-md-6 order-1 order-md-2">
+                <div class="table-responsive w-100">
+                  @livewire('outflows.outflow-components.vat-breakdown-output', [
+                    'total_vat_inc' => $voucher->total_vat_inc,
+                    'vat_sales' => $voucher->vatable,
+                    'vat_zero_rated' => $voucher->vatz,
+                    'vat_exempt' => $voucher->vatx,
+                    'non_vat' => $voucher->non_vat,
+                    'total_vat_ex' => $voucher->total_vat_ex,
+                    'vat' => $voucher->vat,
+                    'ewt_amount' => $voucher->ewt,
+                    'total_lewt' => $voucher->total_lewt,
+                    'atc_entry' => $voucher->taxCode?->atc_entry
+                  ])
+                </div>
+              </div>
+            </div>
             @if($voucher->pettyCashItems()->count() > 0)
               <!-- Uploaded File -->
               <div class="row mt-4">

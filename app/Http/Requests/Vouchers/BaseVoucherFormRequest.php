@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Vouchers;
 
 use App\Models\DisbursementSetting;
+use App\Rules\Outflows\VoucherItemRule;
 use App\Rules\TotalAmountExceedsBalance;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -20,8 +21,24 @@ class BaseVoucherFormRequest extends FormRequest
 
     public function prepareForValidation()
     {
+        $cvItemGroup = $this->input('cv_item_group', []);
+        foreach ($cvItemGroup as $index => $item) {
+            if (isset($item["particular_amt"])) {
+                $cvItemGroup[$index]["particular_amt"] = $this->parseMoney($item["particular_amt"]);
+            }
+        }
+
         $this->merge([
+            'cv_item_group' => $cvItemGroup,
             'ewt' => $this->parseMoney($this->input('ewt')),
+            'subtotal_amount' => $this->parseMoney($this->input('subtotal_amount')),
+            'vat_sales' => $this->parseMoney($this->input('vat_sales')),
+            'vat_zero_rated' => $this->parseMoney($this->input('vat_zero_rated')),
+            'vat_exempt' => $this->parseMoney($this->input('vat_exempt')),
+            'non_vat' => $this->parseMoney($this->input('non_vat')),
+            'subtotal_sales' => $this->parseMoney($this->input('subtotal_sales')),
+            'vat' => $this->parseMoney($this->input('vat')),
+            'total_lewt' => $this->parseMoney($this->input('total_lewt')),
         ]);
     }
 
@@ -52,6 +69,13 @@ class BaseVoucherFormRequest extends FormRequest
                 ->where('type', 'dbv')->first()?->amount,
         ];
         $maxDisbursementAmt = $maxAmounts[$voucherType] ?? 999999999999999.99;
+
+
+        // Dynamically resolve the singular route binding name
+        $voucherRouteKey = str_replace('-', '_', \Illuminate\Support\Str::singular($voucherType));
+
+        // Will be either model or ID depending on route binding
+        $voucherFromRoute = $this->route($voucherRouteKey);
 
         switch ($voucherType) {
             case 'cash-vouchers':
@@ -86,7 +110,6 @@ class BaseVoucherFormRequest extends FormRequest
                 break;
         }
 
-        // session()->forget('voucherType');
         $rules = [
             'prid' => 'nullable|exists:payment_requests,id',
             'request_date' => 'required|date',
@@ -97,14 +120,41 @@ class BaseVoucherFormRequest extends FormRequest
                 'required',
                 'regex:/^\d+(\.\d{1,2})?$/',
                 'lte:' . $maxDisbursementAmt,
-                new TotalAmountExceedsBalance($this) // Custom rule added here
+                new TotalAmountExceedsBalance($this, $voucherFromRoute) // Custom rule added here
             ],
             'ewt' => ['nullable', 'regex:/^\d+(\.\d{1,2})?$/','lte:total_amt'],
-            'tax_code_id' => 'nullable|exists:tax_codes,id',
+            'tax_code_id' => [
+                'nullable',
+                'exists:mysql2.tax_codes,id',
+                    function ($attribute, $value, $fail) {
+                        $prid = $this->input('prid');
+                        
+                        if ($prid) {
+                            $paymentRequest = \App\Models\Outflows\PaymentRequest::find($prid);
+                            if ($paymentRequest && $paymentRequest->tax_code_id != $value) {
+                                $fail("The selected ATC does not match the Payment Request’s ATC.");
+                            }
+                        }
+                    },
+            ],
+            'total_lewt' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
 
-            'cv_item_group' => 'required|array|min:1',
-            'cv_item_group.*.particular_item' => 'required|string',
-            'cv_item_group.*.particular_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
+            'cv_item_group' => [
+                'required',
+                'array',
+                'min:1',
+                new VoucherItemRule()
+            ],
+
+            // VAT Breakdown
+            'subtotal_amount' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'vat_sales' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'vat_zero_rated' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'vat_exempt' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'non_vat' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'subtotal_sales' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'vat' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+
         ];
         $rules = array_merge($rules, $additional_rules, getSignatoryRules());
 
@@ -174,7 +224,8 @@ class BaseVoucherFormRequest extends FormRequest
             'request_date.date' => 'Request Date invalid format. (MM/DD/YYYY)',
             'vendor_id.required' => 'Payee field is required.',
             'vendor_id.exists' => 'Payee field does not exists.',
-            'address.required' => 'Address has reach maximum characters.',
+            'address.required' => 'Address is required.',
+            'address.max' => 'Address has reach maximum characters.',
             'total_amt.required' => 'Total Amount field is required.',
             'total_amt.regex' => 'Received payment format is not valid',
             'total_amt.max' => 'Received payment must not exceed hundred trillion digits.',
@@ -183,12 +234,31 @@ class BaseVoucherFormRequest extends FormRequest
             'ewt.lte' => 'The EWT amount must not be greater than the total amount.',
             'tax_code_id.exists' => 'Tax Code does not exists.',
 
-            'cv_item_group.required' => 'At least 1 breakdown item is required.',
-            'cv_item_group.min' => 'At least 1 breakdown item is required.',
-            'cv_item_group.*.particular_item.required' => 'All particular item field must be filled',
-            'cv_item_group.*.particular_amt.required' => 'All particular amount field must be filled',
-            'cv_item_group.*.particular_amt.regex' => 'Particular amount field is invalid. (use XX.XX format)',
-            'cv_item_group.*.particular_amt.max' => 'Particular amount field must not exceed hundred trillion digits.',
+            'subtotal_amount.required' => 'The subtotal amount is required.',
+            'subtotal_amount.numeric' => 'The subtotal amount must be a valid number.',
+            'subtotal_amount.regex' => 'The subtotal amount must be a valid monetary value (up to 2 decimal places).',
+
+            'vat_sales.numeric' => 'The VAT sales must be a valid number.',
+            'vat_sales.regex' => 'The VAT sales must be a valid monetary value (up to 2 decimal places).',
+
+            'vat_zero_rated.numeric' => 'The VAT zero-rated amount must be a valid number.',
+            'vat_zero_rated.regex' => 'The VAT zero-rated amount must be a valid monetary value (up to 2 decimal places).',
+
+            'vat_exempt.numeric' => 'The VAT exempt amount must be a valid number.',
+            'vat_exempt.regex' => 'The VAT exempt amount must be a valid monetary value (up to 2 decimal places).',
+
+            'non_vat.numeric' => 'The non-VAT amount must be a valid number.',
+            'non_vat.regex' => 'The non-VAT amount must be a valid monetary value (up to 2 decimal places).',
+
+            'subtotal_sales.required' => 'The subtotal sales amount is required.',
+            'subtotal_sales.numeric' => 'The subtotal sales amount must be a valid number.',
+            'subtotal_sales.regex' => 'The subtotal sales amount must be a valid monetary value (up to 2 decimal places).',
+
+            'vat.numeric' => 'The VAT amount must be a valid number.',
+            'vat.regex' => 'The VAT amount must be a valid monetary value (up to 2 decimal places).',
+
+            'total_lewt.numeric' => 'The total amount due for withholding tax agent must be a valid number.',
+            'total_lewt.regex' => 'The total amount due for withholding tax agent must be a valid monetary value (up to 2 decimal places).',
         ];
         $messages = array_merge($messages, $additional_rules, getSignatoryRules());
 

@@ -24,6 +24,7 @@ class PettyCashItem extends Model
         'name',
         'amt',
         'uuid',
+        'vat_type',
         'attachment',
         'organization_id',
     ];

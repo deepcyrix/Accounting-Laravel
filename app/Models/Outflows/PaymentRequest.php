@@ -57,6 +57,7 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         'creator_id',
         'request_date',
         'ewt',
+        'total_amt_lewt',
         'ewt_year',
         'ewt_quarter',
         'ewt_period_start',

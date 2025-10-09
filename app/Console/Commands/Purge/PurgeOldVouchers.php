@@ -10,7 +10,7 @@ class PurgeOldVouchers extends Command
     /**
      * The name and signature of the console command.
      */
-    protected $signature = 'purge:vouchers {--model=}';
+    protected $signature = 'purge:vouchers {--model=} {--organization=}';
 
     /**
      * The console command description.
@@ -23,6 +23,7 @@ class PurgeOldVouchers extends Command
     public function handle()
     {
         $today = now()->startOfDay();
+        $organization_id = $this->option('organization');
         $modelMap = [
             'cash' => \App\Models\Outflows\CashVoucher::class,
             'check' => \App\Models\Outflows\CheckVoucher::class,
@@ -49,6 +50,9 @@ class PurgeOldVouchers extends Command
 
         foreach ($modelsToPurge as $modelClass) {
             $entries = $modelClass::withTrashed()
+                ->when($organization_id, function($query) use($organization_id){
+                    $query->where('organization_id', $organization_id);
+                })
                 ->whereDate('created_at', '<', $today)
                 ->get();
 

@@ -28,6 +28,8 @@ class PrfStoreRequest extends FormRequest
         }
         $this->merge([
             'pr_item_group' => $prItemGroup,
+            'ewt' => $this->parseMoney($this->input('ewt')),
+            'total_amt_lewt' => $this->parseMoney($this->input('total_amt_lewt')),
         ]);
     }
 
@@ -45,7 +47,7 @@ class PrfStoreRequest extends FormRequest
     public function rules()
     {
         $rules = [
-            'tax_code_id' => 'required_if:with_form,0|exists:mysql2.tax_codes,id',
+            'tax_code_id' => 'required_if:with_form,yes|exists:mysql2.tax_codes,id',
             'cash_advance_id' => 'required_if:request_type,ca|exists:cash_advances,id',
             'project_cash_advance_id' => 'required_if:request_type,pca|exists:project_cash_advances,id',
 
@@ -70,8 +72,9 @@ class PrfStoreRequest extends FormRequest
 
             'instructions' => 'nullable|string',
             'ewt' => 'nullable|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
-            'ewt_year' => ['nullable', 'digits:4', 'integer', 'min:1900', 'max:' . date('Y')],
-            'ewt_quarter' => ['nullable', 'in:Q1,Q2,Q3,Q4'],
+            'total_amt_lewt' => 'nullable|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
+            // 'ewt_year' => ['nullable', 'digits:4', 'integer', 'min:1900', 'max:' . date('Y')],
+            // 'ewt_quarter' => ['nullable', 'in:Q1,Q2,Q3,Q4'],
         ];
         $rules = array_merge($rules, getSignatoryRules());
 
@@ -103,13 +106,18 @@ class PrfStoreRequest extends FormRequest
             'purpose.required_if' => 'Purpose is required.',
             // 'pr_item_group.min' => 'At least 1 Expense item is required',
             'pr_item_group.required_if' => 'At least 1 Expense item is required',
+            
+            'total_amt_lewt.regex' => 'Total amount less Withheld invalid format. (use XX.XX format)',
+            'total_amt_lewt.max' => 'Total amount less Withheld must not exceed hundred trillion digits',
+
             'ewt.regex' => 'Total Withheld invalid format. (use XX.XX format)',
             'ewt.max' => 'Total Withheld must not exceed hundred trillion digits.',
-            'ewt_year.digits' => 'The year must be a 4-digit number.',
-            'ewt_year.integer' => 'The year must be an integer.',
-            'ewt_year.min' => 'The year must not be earlier than 1900.',
-            'ewt_year.max' => 'The year cannot be in the future.',
-            'ewt_quarter.in' => 'The quarter must be one of Q1, Q2, Q3, or Q4.',
+            
+            // 'ewt_year.digits' => 'The year must be a 4-digit number.',
+            // 'ewt_year.integer' => 'The year must be an integer.',
+            // 'ewt_year.min' => 'The year must not be earlier than 1900.',
+            // 'ewt_year.max' => 'The year cannot be in the future.',
+            // 'ewt_quarter.in' => 'The quarter must be one of Q1, Q2, Q3, or Q4.',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
 

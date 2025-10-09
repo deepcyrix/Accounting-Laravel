@@ -199,36 +199,14 @@
                               @livewire('outflows.payment-request.payment-request-item', ['form_type' => 'edit','payment_request_id' => $pr->id])
                             </td>
                           </tr>
-                          <tr>
-                            <td class="col-4 trlabel ps-2">With BIR Form 2307?</td>
-                            <td class="col-2 trstrong p-1" id="atc_conf">
-                              <div class="row">
-                                <div class="col-4 mx-0 m-1">
-                                  @if($pr->tax_code_id)
-                                    <input type="radio" class="cb-custom me-1" id="birform_yes" name="with_form" value="1" checked><label for="yes" class="me-1">Yes</label>
-                                    <input type="radio" class="cb-custom me-1" id="birform_no" name="with_form" value="0"><label for="no" class="me-4">No</label>
-                                    @else
-                                    <input type="radio" class="cb-custom me-1" id="birform_yes" name="with_form" value="0"><label for="yes" class="me-1">Yes</label>
-                                    <input type="radio" class="cb-custom me-1" id="birform_no" name="with_form" value="1" checked><label for="no" class="me-4">No</label>
-                                  @endif
-                                </div>
-                                <div class="col-8 p-0">
-                                  <div class="form-group row">
-                                    <label class="form-label col-4 col-form-label trline"><i>If <strong class="m-0 p-0">Yes</strong>,&nbsp;</i><strong>ATC:</strong></label>
-                                    <div class="col-5">
-                                      <select size="3" name="tax_code_id" class="calfselect" id="taxcode-selector">
-                                        <option value="" disabled selected>--Select--</option>
-                                        @foreach($taxCodes as $atc)
-                                          <option value="{{ $atc->id }}" {{ isset($pr->taxCode->id) ? ($atc->id == $pr->taxCode->id ? 'selected' : '') : ''}}>{{ $atc->atc_entry }}</option>
-                                        @endforeach
-                                      </select>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </td>
-                          </tr>
-                          <tr id="cwt-information" class="d-none">
+
+                          <!-- With BIR 2307 Form portion --> 
+                          @livewire('outflows.payment-request.atc-breakdown-portion', [
+                            'form_type' => 'edit',
+                            'payment_request_id' => $pr->id,
+                          ])
+
+                          {{-- <tr id="cwt-information" class="d-none">
                             <td class="col-4 trlabel ps-2">Fill up CWT Information</td>
                             <td class="col-2 trstrong p-1">
                               <div class="row mt-2">
@@ -282,7 +260,8 @@
                                 </div>
                               </div>
                             </td>
-                          </tr>
+                          </tr> --}}
+
                           <tr>
                             <td class="col-4 trlabel ps-2">Special Instructions:<br><i class="trnorm">(add bank details, etc.)</i></td>
                             <td class="col-8 p-1">
@@ -380,6 +359,12 @@
 ])
 @include('_partials.jshelpers.currency-format-js')
 
+<script>
+  $(".calfselect").select2({
+    dropdownAutoWidth: true,
+    width: '100%'
+  });
+</script>
 <script type="text/javascript">
   function clearform($flag){
     if($flag){
@@ -413,15 +398,8 @@
   $(document).on("change", "#pca-select", function (e) {
     clearform(1);
     var selectOption = this.options[e.target.selectedIndex].value;
-    console.log('sample');
     Livewire.dispatch('budget_breakdown', {id: selectOption, model_classname: 'ProjectCashAdvance'});
     Livewire.dispatch('fetch_model_project_details', {id: selectOption, model_classname: 'ProjectCashAdvance'});
-  });
-</script>
-<script type="text/javascript">
-  $(".calfselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%'
   });
 </script>
 <script type="text/javascript">
@@ -446,27 +424,6 @@
   });
 
   $(document).ready(function () {
-    function toggleCWTInformation() {
-      if ($('#birform_yes').is(':checked')) {
-        document.getElementById('taxcode-selector').disabled = false;
-        $('#cwt-information').removeClass('d-none');
-        $('#cwt-information input, #cwt-information select').attr('required', true);
-      } else {
-        document.getElementById('taxcode-selector').disabled = true;
-        $('#taxcode-selector').val(null);
-        $('#taxcode-selector').trigger('change');
-        $('#cwt-information').addClass('d-none');
-        $('#cwt-information input, #cwt-information select').removeAttr('required').val('');
-      }
-    }
-
-    // Run on page load to apply correct state
-    toggleCWTInformation();
-
-    // Add event listener to radio buttons
-    $('input[name="with_form"]').change(function () {
-        toggleCWTInformation();
-    });
 
     if(document.getElementById('birform_yes').checked) {
       document.getElementById('taxcode-selector').disabled = false;
@@ -497,6 +454,7 @@
       var selectOption = $('#ca-select').val();
       Livewire.dispatch('budget_breakdown', {id: selectOption, model_classname: 'CashAdvance'});
       Livewire.dispatch('fetch_model_details', {id: selectOption, model_classname: 'CashAdvance'});
+      // Livewire.dispatch('amount-updated', {total: null});
     } else if(document.getElementById('pcaid').checked) {
       clearform(1);
       $('#ca-widget').hide();
@@ -517,6 +475,7 @@
       var selectOption = $('#pca-select').val();
       Livewire.dispatch('budget_breakdown', {id: selectOption, model_classname: 'ProjectCashAdvance'});
       Livewire.dispatch('fetch_model_project_details', {id: selectOption, model_classname: 'ProjectCashAdvance'});
+      // Livewire.dispatch('amount-updated', {total: null});
     } else {
       $('#ca-widget').hide();
       $('#pca-widget').hide();
@@ -532,6 +491,7 @@
       $('#expense-portion').show();
       // $('#expense-portion').prop('disabled', false);
       $("#expense-portion").find("input, button, submit, textarea, select").removeAttr("disabled");
+      // Livewire.dispatch('amount-updated', {total: null});
     }
   });
 </script>

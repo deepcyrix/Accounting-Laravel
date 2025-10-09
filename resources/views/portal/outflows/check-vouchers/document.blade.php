@@ -51,6 +51,12 @@
               </tbody>
               <tfoot>
                 @if ($voucher->ewt > 0)
+                  <tr class="text-end" style="border-top: 2px solid #000;">
+                    <td class="text-end fw-bold p-2">Subtotal</td>
+                    <td class="p-2 fw-bold">
+                      <span style="float:right;">{{ monefy($voucher->total_amt, getDocSymbol($voucher)) }}</span>
+                    </td>
+                  </tr>
                   <tr class="text-end">
                     <td class="text-end fw-bold p-2">EWT Amount</td>
                     <td class="p-2">
@@ -58,9 +64,15 @@
                     </td>
                   </tr>
                 @endif
-                <tr>
+                <tr style="border-top: 3px double #000;">
                   <td class="text-end fw-bold p-2">TOTAL:</th>
-                  <td class="p-2 text-end fw-bold"><span style="float:right;">{{ monefy($voucher->total_amt, getDocSymbol($voucher)) }}</span></td>
+                  <td class="p-2"><span style="float:right;">
+                    @if ($voucher->taxCode)
+                      <strong>{{ monefy($voucher->total_lewt, getDocSymbol($voucher)) }}</strong></span>
+                    @else
+                      <strong>{{ monefy($voucher->total_amt, getDocSymbol($voucher)) }}</strong></span>
+                    @endif
+                  </td>
                 </tr>
               </tfoot>
             </table>
@@ -84,7 +96,13 @@
                     $voucher->receiver
                   )
                     <div class="d-flex flex-column">
-                      <strong class="text-start mb-2">{{ strtoupper(wordify($voucher->total_amt)) }}</strong>
+                      <strong class="text-start mb-2">
+                        @if ($voucher->taxCode)
+                          {{ strtoupper(wordify($voucher->total_lewt)) }}
+                        @else
+                          {{ strtoupper(wordify($voucher->total_amt)) }}
+                        @endif
+                      </strong>
                       <strong class="text-start mb-2">{{ $voucher->bank?->name }}</strong>
                       <strong class="text-start mb-2">{{ $voucher->check_num }}</strong>
                       <strong class="text-start mb-2">{{ date('M d, Y', strtotime($voucher->check_date)) }}</strong>
@@ -95,6 +113,29 @@
                 </div>
               </tr>
             </table>
+            <!-- VAT Breakdown -->
+            <div class="row">
+              <div class="col-12 col-md-6 order-2 order-md-1">
+                <!-- Blank or Left Placeholder -->
+              </div>
+
+              <div class="col-12 col-md-6 order-1 order-md-2">
+                <div class="table-responsive w-100">
+                  @livewire('outflows.outflow-components.vat-breakdown-output', [
+                    'total_vat_inc' => $voucher->total_vat_inc,
+                    'vat_sales' => $voucher->vatable,
+                    'vat_zero_rated' => $voucher->vatz,
+                    'vat_exempt' => $voucher->vatx,
+                    'non_vat' => $voucher->non_vat,
+                    'total_vat_ex' => $voucher->total_vat_ex,
+                    'vat' => $voucher->vat,
+                    'ewt_amount' => $voucher->ewt,
+                    'total_lewt' => $voucher->total_lewt,
+                    'atc_entry' => $voucher->taxCode?->atc_entry
+                  ])
+                </div>
+              </div>
+            </div>
             <!--DOCUMENT STAMP COMPONENT -->
             @if($voucher->approvers)
               @include('_partials.displays.document-stamp', [

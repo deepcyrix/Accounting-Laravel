@@ -194,7 +194,7 @@
                               </thead>
                               <tbody>
                                 @if($pr->projectCashAdvance)
-                                @forelse($pr->projectCashAdvance->liquidations as $lq)
+                                @forelse($pr->projectCashAdvance->projectBudgetItems as $lq)
                                 <tr>
                                   <td>SD{{ $lq->code }}</td>
                                   <td>{{ $lq->budget_item }}</td>
@@ -287,7 +287,36 @@
                       </div>
                     </td>
                   </tr>
-                  @if ($pr->tax_code_id)
+
+                  {{-- @if ($pr->tax_code_id)
+                    <tr class="row">
+                      <td class="col-3"><label class="form-label mb-0"> Withholding Tax Breakdown amount </label></td>
+                      <td class="col">
+                        <div class="row px-3">
+                          <table id="tbl-exp-breakdown" class="w-100">
+                            <tbody>
+                              <tr>
+                                <td>Total Withheld</td>
+                                <td class="text-end">
+                                  <strong>{{ monefy($pr->ewt, getDocSymbol($pr)) }}</strong>
+                                </td>
+                              </tr>
+                              <tr>
+                                <td>Total Amount Less Withheld</td>
+                                <td>
+                                  <div class="total-amt-req text-end">
+                                    <strong>{{ monefy($pr->total_amt_lewt, getDocSymbol($pr)) }}</strong>
+                                  </div>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </td>
+                    </tr>
+                  @endif --}}
+
+                  {{-- @if ($pr->tax_code_id)
                     <tr class="row">
                       <td class="col-3"><label class="form-label mb-0">CWT Information </label></td>
                       <td class="col">
@@ -338,7 +367,8 @@
                         </div>
                       </td>
                     </tr>
-                  @endif
+                  @endif --}}
+
                   <tr class="row">
                     <td class="col-3"><label class="form-label mb-0">Special Instructions:</label></td>
                     <td class="col">{{ $pr->instructions }}</td>

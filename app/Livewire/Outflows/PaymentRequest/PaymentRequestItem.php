@@ -78,6 +78,7 @@ class PaymentRequestItem extends Component
         }
 
         $this->calculateTotals();
+        $this->dispatch('selected_atc', value: $payment_request->tax_code_id);
     }
 
     #[On('addrowDefault')]
@@ -113,6 +114,7 @@ class PaymentRequestItem extends Component
             $total += $item_amount;
         }
         $this->total = $total;
+        $this->dispatch('amount-updated', total: $this->total);
     }
 
     public function updatedItemArray()

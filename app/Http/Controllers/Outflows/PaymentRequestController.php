@@ -149,16 +149,16 @@ class PaymentRequestController extends Controller
             $pr->payee_id = $request->vendor_id;
             $pr->tax_code_id = $request->tax_code_id;
             $pr->project_id = $request->project_id;
-            if ($request->tax_code_id) {
-                $pr->ewt = $request->ewt;
-                $pr->ewt_year = $request->ewt_year;
-                $pr->ewt_quarter = $request->ewt_quarter;
-                if ($request->ewt_period) {
-                    $dateRange = explode(' - ', $request->ewt_period);
-                    $pr->ewt_period_start = Carbon::parse($dateRange[0]);
-                    $pr->ewt_period_end = Carbon::parse($dateRange[1]);
-                }
-            }
+            // if ($request->tax_code_id) {
+            //     $pr->ewt = $request->ewt;
+            //     $pr->ewt_year = $request->ewt_year;
+            //     $pr->ewt_quarter = $request->ewt_quarter;
+            //     if ($request->ewt_period) {
+            //         $dateRange = explode(' - ', $request->ewt_period);
+            //         $pr->ewt_period_start = Carbon::parse($dateRange[0]);
+            //         $pr->ewt_period_end = Carbon::parse($dateRange[1]);
+            //     }
+            // }
             $pr->save();
             createSignatories($pr, $request);
             
@@ -178,6 +178,11 @@ class PaymentRequestController extends Controller
                     $advanceEntry->save();
 
                     $pr->total_amt = $advanceEntry->budget_amt;
+                    // $pr->total_amt_lewt = $advanceEntry->budget_amt;
+                    // if ($request->tax_code_id) {
+                    //     $pr->ewt = $request->ewt;
+                    //     $pr->total_amt_lewt = $request->total_amt_lewt;
+                    // }
                     $pr->purpose = $advanceEntry->purpose;
                     $pr->requestor = $advanceEntry->requestor;
                     $pr->save();
@@ -196,6 +201,11 @@ class PaymentRequestController extends Controller
                     $advanceEntry->save();
 
                     $pr->total_amt = $advanceEntry->budget_amt;
+                    // $pr->total_amt_lewt = $advanceEntry->budget_amt;
+                    // if ($request->tax_code_id) {
+                    //     $pr->ewt = $request->ewt;
+                    //     $pr->total_amt_lewt = $request->total_amt_lewt;
+                    // }
                     $pr->purpose = $advanceEntry->purpose;
                     $pr->requestor = $advanceEntry->requestor;
                     $pr->save();
@@ -242,6 +252,11 @@ class PaymentRequestController extends Controller
                     $pr->requestor = $request->requestor;
                     $pr->purpose = $request->purpose;
                     $pr->total_amt = $request->total_amt_breakdown_inp;
+                    // $pr->total_amt_lewt = $request->total_amt_breakdown_inp;
+                    // if ($request->tax_code_id) {
+                    //     $pr->ewt = $request->ewt;
+                    //     $pr->total_amt_lewt = $request->total_amt_lewt;
+                    // }
                     $pr->save();
 
                     if ($request->request_type == 'ip') {
@@ -437,16 +452,16 @@ class PaymentRequestController extends Controller
             $pr->payee_id = $request->vendor_id;
             $pr->tax_code_id = $request->tax_code_id;
             $pr->project_id = $request->project_id;
-            if ($request->tax_code_id) {
-                $pr->ewt = $request->ewt;
-                $pr->ewt_year = $request->ewt_year;
-                $pr->ewt_quarter = $request->ewt_quarter;
-                if ($request->ewt_period) {
-                    $dateRange = explode(' - ', $request->ewt_period);
-                    $pr->ewt_period_start = Carbon::parse($dateRange[0]);
-                    $pr->ewt_period_end = Carbon::parse($dateRange[1]);
-                }
-            }
+            // if ($request->tax_code_id) {
+            //     $pr->ewt = $request->ewt;
+            //     $pr->ewt_year = $request->ewt_year;
+            //     $pr->ewt_quarter = $request->ewt_quarter;
+            //     if ($request->ewt_period) {
+            //         $dateRange = explode(' - ', $request->ewt_period);
+            //         $pr->ewt_period_start = Carbon::parse($dateRange[0]);
+            //         $pr->ewt_period_end = Carbon::parse($dateRange[1]);
+            //     }
+            // }
             $pr->save();
             createSignatories($pr, $request);
 
@@ -465,6 +480,10 @@ class PaymentRequestController extends Controller
                     $advanceEntry->save();
 
                     $pr->total_amt = $advanceEntry->budget_amt;
+                    // if ($request->tax_code_id) {
+                    //     $pr->ewt = $request->ewt;
+                    //     $pr->total_amt_lewt = $request->total_amt_lewt;
+                    // }
                     $pr->purpose = $advanceEntry->purpose;
                     $pr->requestor = $advanceEntry->requestor;
                     $pr->save();
@@ -482,6 +501,10 @@ class PaymentRequestController extends Controller
                     $advanceEntry->save();
 
                     $pr->total_amt = $advanceEntry->budget_amt;
+                    // if ($request->tax_code_id) {
+                    //     $pr->ewt = $request->ewt;
+                    //     $pr->total_amt_lewt = $request->total_amt_lewt;
+                    // }
                     $pr->purpose = $advanceEntry->purpose;
                     $pr->requestor = $advanceEntry->requestor;
                     $pr->save();
@@ -493,6 +516,10 @@ class PaymentRequestController extends Controller
                     $pr->requestor = $request->requestor;
                     $pr->purpose = $request->purpose;
                     $pr->total_amt = $request->total_amt_breakdown_inp;
+                    // if ($request->tax_code_id) {
+                    //     $pr->ewt = $request->ewt;
+                    //     $pr->total_amt_lewt = $request->total_amt_lewt;
+                    // }
                     $pr->save();
 
                     if ($request->request_type == 'ip') {

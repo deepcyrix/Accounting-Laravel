@@ -10,15 +10,17 @@ class TotalAmountExceedsBalance implements Rule
 {
     protected $request;
     protected $balance;
+    protected $voucherId;
 
     /**
      * Create a new rule instance.
      *
      * @param  mixed  $request
      */
-    public function __construct(Request $request)
+    public function __construct(Request $request, $voucherId = null)
     {
         $this->request = $request; // Store the entire request
+        $this->voucherId = $voucherId;
     }
 
     /**
@@ -38,9 +40,16 @@ class TotalAmountExceedsBalance implements Rule
 
             if ($pr) {
                 $this->balance = $pr->total_amt;
+                $voucher_code = $this->voucherId ? decrypt($this->voucherId) : null;
 
                 if ($pr->relatedVoucher() !== null) {
-                    $this->balance -= $pr->relatedVoucher()?->sum('pivot.amount');
+                    $this->balance -= $pr
+                        ->relatedVoucher()
+                        ->filter(function ($voucher) use ($voucher_code) {
+                            // if we have a code, skip that one, otherwise keep all
+                            return $voucher_code ? $voucher->code !== $voucher_code : true;
+                        })
+                        ?->sum('pivot.amount');
                 }
 
                 return $value <= $this->balance;

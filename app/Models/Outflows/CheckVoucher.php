@@ -15,6 +15,7 @@ use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
 use App\Models\Signatory;
 use App\Models\StatusFlag;
+use App\Models\TaxCode;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -45,6 +46,17 @@ class CheckVoucher extends Model implements ReconTransactionDetails
         'receiver',
         'total_amt',
         'ewt',
+
+        // VAT Breakdown
+        'total_vat_inc',
+        'total_vat_ex',
+        'vat',
+        'vatz',
+        'vatable',
+        'vatx',
+        'non_vat',
+        'total_lewt',
+
         // 'total_debit',
         // 'total_credit',
         'prep',
@@ -142,6 +154,11 @@ class CheckVoucher extends Model implements ReconTransactionDetails
     public function organization()
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function taxCode()
+    {
+        return $this->belongsTo(TaxCode::class);
     }
 
     public function signatories()

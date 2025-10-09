@@ -13,7 +13,7 @@ class PurgeOldPaymentRequest extends Command
      *
      * @var string
      */
-    protected $signature = 'purge:payment-requests';
+    protected $signature = 'purge:payment-requests {--organization=}';
 
     /**
      * The console command description.
@@ -26,52 +26,65 @@ class PurgeOldPaymentRequest extends Command
     public function handle()
     {
         $today = now()->startOfDay();
-        $entries = PaymentRequest::withTrashed()
-            ->whereDate('created_at', '<', $today)
-            ->get();
+        $organization_id = $this->option('organization');
 
         $count = 0;
 
-        foreach ($entries as $entry) {
-            // Update related bank transactions if present
-            if (method_exists($entry, 'bankTransactions')) {
-                foreach ($entry->bankTransactions as $transaction) {
-                    $transaction->update(['recon_status' => 'unreconciled']);
+        $entries = PaymentRequest::withTrashed()
+            ->when($organization_id, function($query) use ($organization_id) {
+                $query->where('organization_id', $organization_id);
+            })
+            ->whereDate('created_at', '<', $today)
+            // ->get();
+            ->chunkById(100, function ($entries) use (&$count) {
+                foreach ($entries as $entry) {
+                    $this->purgeEntry($entry);
+                    $count++;
                 }
-
-                $entry->bankTransactions()->detach();
-            }
-
-            // Remove related Activity logs
-            Activity::where('subject_type', get_class($entry))
-                ->where('subject_id', $entry->id)
-                ->delete();
-
-            // Delete morph relationships
-            $entry->statusFlags()->delete();         // status history
-            $entry->attachments()->delete();         // media files
-            $entry->signatories()->forceDelete();    // signatories
-
-            // Delete HasMany items
-            foreach ($entry->paymentRequestItems()->withTrashed()->get() as $item) {
-                $item->forceDelete();
-            }
-
-            // Detach all ManyToMany vouchers if needed
-            $entry->cashVouchers()->detach();
-            $entry->checkVouchers()->detach();
-            $entry->pettyCashVouchers()->detach();
-            $entry->telexVouchers()->detach();
-            $entry->disbursementVouchers()->detach();
-            $entry->budgetAllocations()->detach();
-
-            // Finally delete the PaymentRequest
-            $entry->forceDelete();
-
-            $count++;
-        }
+            });
 
         $this->info("Purged {$count} PaymentRequest records older than today.");
         return Command::SUCCESS;
+    }
+
+    protected function purgeEntry($entry)
+    {
+        // Prevent circular deletes
+        $entry->unsetRelations();
+
+        // Update related bank transactions if present
+        if (method_exists($entry, 'bankTransactions')) {
+            foreach ($entry->bankTransactions as $transaction) {
+                $transaction->update(['recon_status' => 'unreconciled']);
+            }
+            $entry->bankTransactions()->detach();
+        }
+
+        // Remove related Activity logs
+        Activity::where('subject_type', get_class($entry))
+            ->where('subject_id', $entry->id)
+            ->delete();
+
+        // Delete morph relationships
+        $entry->statusFlags()->delete();
+        $entry->attachments()->delete();
+        $entry->signatories()->forceDelete();
+        $entry->paymentRequestItems()->withTrashed()->forceDelete();
+
+        // Detach all ManyToMany vouchers if needed
+        foreach ([
+            'cashVouchers',
+            'checkVouchers',
+            'pettyCashVouchers',
+            'telexVouchers',
+            'disbursementVouchers',
+            'budgetAllocations',
+        ] as $relation) {
+            if (method_exists($entry, $relation)) {
+                $entry->$relation()->detach();
+            }
+        }
+
+        $entry->forceDelete();
     }
 }

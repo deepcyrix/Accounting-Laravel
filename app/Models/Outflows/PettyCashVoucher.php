@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Models\Vendor;
 use App\Models\Funds\Custodian;
 use App\Models\StatusFlag;
+use App\Models\TaxCode;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -39,6 +40,17 @@ class PettyCashVoucher extends Model
         'organization_id',
         'total_amt',
         'ewt',
+
+        // VAT Breakdown
+        'total_vat_inc',
+        'total_vat_ex',
+        'vat',
+        'vatz',
+        'vatable',
+        'vatx',
+        'non_vat',
+        'total_lewt',
+
         'payee_id',
         'payment_request_id',
         'creator_id',
@@ -118,6 +130,11 @@ class PettyCashVoucher extends Model
     public function organization()
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function taxCode()
+    {
+        return $this->belongsTo(TaxCode::class);
     }
 
     public function categories()

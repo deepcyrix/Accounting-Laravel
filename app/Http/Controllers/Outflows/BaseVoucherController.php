@@ -259,7 +259,20 @@ class BaseVoucherController extends Controller
 
             $voucher->total_amt = $request->total_amt;
             $voucher->ewt = $request->ewt ?? 0;
+            $voucher->tax_code_id = $request->tax_code_id;
             // $voucher->status = $request->status;
+
+            // VAT Breakdown
+            $voucher->total_vat_inc = $request->subtotal_amount;
+            $voucher->vatable = $request->vat_sales;
+            $voucher->vatz = $request->vat_zero_rated;
+            $voucher->vatx = $request->vat_exempt;
+            $voucher->non_vat = $request->non_vat;
+            $voucher->total_vat_ex = $request->subtotal_sales;
+            $voucher->vat = $request->vat;
+            $voucher->total_lewt = $request->total_lewt;
+
+
             $voucher->save();
             $this->setFlags($voucher, $request, '', date('Y-m-d H:i:s'));
             createSignatories($voucher, $request);
@@ -284,12 +297,14 @@ class BaseVoucherController extends Controller
 
             $voucherField = $this->getVoucherField();
             $count = count($request->cv_item_group);
-            for ($i = 0; $i < $count; $i++) {
+
+            foreach ($request->cv_item_group as $item) {
                 $ci = new $this->subModuleClass();
                 $ci->organization_id = $organization->id;
                 $ci->$voucherField = $voucher->id;
-                $ci->name = $request->cv_item_group[$i]['particular_item'];
-                $ci->amt = $request->cv_item_group[$i]['particular_amt'];
+                $ci->name = $item['particular_item'];
+                $ci->amt = $item['particular_amt'];
+                $ci->vat_type = $item['vat_type'];
                 $ci->save();
             }
 
@@ -413,29 +428,23 @@ class BaseVoucherController extends Controller
             if ($this->kbModulePlural == 'petty-cash-vouchers') {
                 $voucher->payor = $request->payment_releaser;
 
-                if($request->released_payment_by === 'custom') {
-                    $voucher->payment_releaser = $request->payment_releaser;
-                    $voucher->released_payment_by = null;
-                } else {
-                    $voucher->payment_releaser = null;
-                    $voucher->released_payment_by = (int) deobfuscate($request->released_payment_by);
-                }
+                $voucher->payment_releaser = $request->payment_releaser;
+                $voucher->released_payment_by = ($request->released_payment_by === 'custom'
+                    && !is_null($request->released_payment_by))
+                    ? null
+                    : deobfuscate($request->released_payment_by);
 
-                if($request->approved_payment_by === 'custom') {
-                    $voucher->payment_approver = $request->payment_approver;
-                    $voucher->approved_payment_by = null;
-                } else {
-                    $voucher->payment_approver = null;
-                    $voucher->approved_payment_by = (int) deobfuscate($request->approved_payment_by);
-                }
+                $voucher->payment_approver = $request->payment_approver;
+                $voucher->approved_payment_by = ($request->approved_payment_by === 'custom'
+                    && !is_null($request->approved_payment_by))
+                    ? null 
+                    : deobfuscate($request->approved_payment_by);
 
-                if($request->received_payment_by === 'custom') {
-                    $voucher->payment_receiver = $request->payment_receiver;
-                    $voucher->received_payment_by = null;
-                } else {
-                    $voucher->payment_receiver = null;
-                    $voucher->received_payment_by = (int) deobfuscate($request->received_payment_by);
-                }
+                $voucher->payment_receiver = $request->payment_receiver;
+                $voucher->received_payment_by = ($request->received_payment_by === 'custom'
+                    && !is_null($request->received_payment_by))
+                    ? null 
+                    : deobfuscate($request->received_payment_by);
             }
 
             if (Schema::hasColumn($voucher->getTable(), 'receiver')) {
@@ -456,9 +465,45 @@ class BaseVoucherController extends Controller
             $voucher->total_amt = $request->total_amt;
             $voucher->ewt = $request->ewt ?? 0;
             // $voucher->status = $request->status;
+            $voucher->tax_code_id = $request->tax_code_id;
+
+            // VAT Breakdown
+            $voucher->total_vat_inc = $request->subtotal_amount;
+            $voucher->vatable = $request->vat_sales;
+            $voucher->vatz = $request->vat_zero_rated;
+            $voucher->vatx = $request->vat_exempt;
+            $voucher->non_vat = $request->non_vat;
+            $voucher->total_vat_ex = $request->subtotal_sales;
+            $voucher->vat = $request->vat;
+            $voucher->total_lewt = $request->total_lewt;
+
+
             $voucher->save();
             $this->setFlags($voucher, $request, '', date('Y-m-d H:i:s'));
             createSignatories($voucher, $request);
+
+            if ($request->prid) {
+                $paymentRequest = PaymentRequest::findOrFail($request->prid);
+                $voucher->paymentRequests()->syncWithoutDetaching([
+                    $request->prid => ['amount' => $voucher->total_amt],
+                ]);
+                if ($paymentRequest->bankTransactions->count() > 0) {
+                    foreach ($paymentRequest->bankTransactions as $bankTransaction) {
+                        $allocatedAmount = min(
+                            $bankTransaction->pivot->allocated_amount,
+                            floatval($voucher->getAmount())
+                        );
+
+                        $voucher->bankTransactions()->updateExistingPivot(
+                            $bankTransaction->id,
+                            [
+                                'outstanding_amount' => $bankTransaction->pivot->outstanding_amount,
+                                'allocated_amount'   => $allocatedAmount,
+                            ]
+                        );
+                    }
+                }
+            }
 
             $voucherField = $this->getVoucherField();
             $count = count($request->cv_item_group);
@@ -473,14 +518,15 @@ class BaseVoucherController extends Controller
             foreach ($itemsToDelete as $item) {
                 $item->forceDelete(); // This will trigger forceDeleting and forceDeleted event
             }
-            for ($i = 0; $i < $count; $i++) {
+            foreach ($request->cv_item_group as $item) {
                 $ci = $this->subModuleClass::updateOrCreate(
-                    ['id' => $request->cv_item_group[$i]['particular_id'] ?? ''],
+                    ['id' => $item['particular_id'] ?? ''],
                     [
                         'organization_id' => $organization->id,
                         $voucherField => $voucher->id,
-                        'name' => $request->cv_item_group[$i]['particular_item'],
-                        'amt' => $request->cv_item_group[$i]['particular_amt'],
+                        'name' => $item['particular_item'],
+                        'amt' => $item['particular_amt'],
+                        'vat_type' => $item['vat_type']
                     ]
                 );
             }
@@ -527,10 +573,15 @@ class BaseVoucherController extends Controller
                 ['name' => "$this->ucModuleSingle Entry details"],
             ];
 
+            $taxCode = $voucher->taxCode?->id ?? null;
+
             $paymentRequests = PaymentRequest::organizationWide()
                 ->where('mop', $this->mop)
                 ->whereHas('latestStatus', function ($query_status) {
                     $query_status->where('name', 'Approved');
+                })
+                ->when($taxCode, function($query) use($taxCode) {
+                    $query->where('tax_code_id', $taxCode);
                 })
                 ->orderBy('created_at','desc')
                 ->get();
@@ -789,6 +840,12 @@ class BaseVoucherController extends Controller
                 ->lockForUpdate()->firstOrFail();
 
         $paymentRequest = PaymentRequest::whereCode(decrypt($request->payment_request))->firstOrFail();
+
+        if ($paymentRequest && $paymentRequest->tax_code_id != $voucher->tax_code_id) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'tax_code_id' => 'The selected Payment Request does not match the Voucher’s ATC.',
+            ]);
+        }
 
         $remaining_balance = $paymentRequest->total_amt - $paymentRequest->relatedVoucher()->sum('pivot.amount');
         

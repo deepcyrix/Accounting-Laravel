@@ -14,6 +14,7 @@ use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
 use App\Models\Signatory;
 use App\Models\StatusFlag;
+use App\Models\TaxCode;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -41,6 +42,17 @@ class Voucher extends Model implements ReconTransactionDetails
         'payee_id',
         'total_amt',
         'ewt',
+
+        // VAT Breakdown
+        'total_vat_inc',
+        'total_vat_ex',
+        'vat',
+        'vatz',
+        'vatable',
+        'vatx',
+        'non_vat',
+        'total_lewt',
+
         'receiver',
         'tax_code_id',
         'creator_id',
@@ -118,6 +130,11 @@ class Voucher extends Model implements ReconTransactionDetails
     public function payee()
     {
         return $this->belongsTo(Vendor::class, 'payee_id');
+    }
+
+    public function taxCode()
+    {
+        return $this->belongsTo(TaxCode::class);
     }
 
     public function currentStatus()

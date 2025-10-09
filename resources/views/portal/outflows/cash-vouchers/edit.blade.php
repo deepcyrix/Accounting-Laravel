@@ -22,7 +22,7 @@
 @section('content')
   <div class="container-fluid px-4">
     <div class="row mb-3">
-      <div class="col-9">
+      <div class="col-lg-9 col-sm-12 mb-2">
         <div class="card">
           <form class="project-repeater needs-validation" novalidate id="cv-form" action="{{ route('portal.cash-vouchers.update', ['voucherType' => 'cash-vouchers', 'cash_voucher' => encrypt($voucher->code)]) }}" method="POST" enctype="multipart/form-data">
             @csrf
@@ -89,91 +89,13 @@
                   </div>
                 </div>
               </div>
-              <div class="row cvitem-repeater repeater">
-                <table data-repeater-list="cv_item_group" class="table table-hover">
-                  <div class="text-end mb-1">
-                    <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus"></i>Add Item</button>
-                  </div>
-                  <thead>
-                    <tr>
-                      <th class="col-md-8">Particulars(Describe nature of transaction):</th>
-                      <th class="col-md-4 text-end">Amount:</th>
-                      <th class="col"></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @foreach($voucher->cashItems as $item)
-                    <tr data-repeater-item>
-                      <input type="hidden" aria-label="Particular Item" name="particular_id" value="{{ $item->id }}">
-                      <td class="p-2">
-                        <input type="text" aria-label="Particular Item" name="particular_item"
-                        class="form-control @error('particular_item') is-invalid @enderror"
-                        placeholder="Particular Item" value="{{ $item->name }}" required>
-                        @include('_partials.validation', [
-                          'invalid' => 'enter item'
-                        ])
-                      </td>
-                      <td class="py-2 ps-2">
-                        <div class="input-group">
-                          <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                            {{ getCurrencySymbol() }}
-                          </span>
-                          <input class="maskedInput form-control particular_amt
-                          @error('particular_amt') is-invalid @enderror text-end input-right-radius"
-                          data-hidden-input="cva" placeholder="Amount"
-                          value="{{ $item->amt }}" step="0.01" style="padding-right:1.5em" oninput="checkZero(this)"/>
-                          <input type="hidden"  class="cva" id="cva" name="particular_amt" required/>
-                          @include('_partials.validation', [
-                            'invalid' => 'enter amount'
-                          ])
-                        </div>
-                      </td>
-                      <td class="py-2">
-                        <button class="btn btn-icon btn-ghost-danger cv-item-delete" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" type="button" data-repeater-delete>
-                          <i class="ti ti-trash icon"></i>
-                        </button>
-                      </td>
-                    </tr>
-                    @endforeach
-                  </tbody>
-                  <tfoot>
-                    <!-- EWT -->
-                    <tr class="align-middle">
-                      <td class="text-end fw-bold">
-                        <span class="me-2">EWT Amount</span>
-                      </td>
-                      <td class="text-end">
-                        <div class="input-group">
-                          <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                            {{ getCurrencySymbol() }}
-                          </span>
-                          <input type="text" name="ewt" id="ewt_amount" class="maskedInput form-control" placeholder="Amount" step="0.01"
-                          value="{{ $voucher->ewt }}">
-                          @include('_partials.validation', [
-                            'invalid' => 'enter amount'
-                          ])
-                        </div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="text-end fw-bold">
-                        <span class="me-2">TOTAL:</span>
-                      </td>
-                      <td class="text-end"style="font-size: 15px;">
-                        @if($pr)
-                          <input type="hidden" name="prid" value="{{ $prid }}">
-                        @endif
-                        <input type="hidden" name="total_amt" id="total_amt" value="{{ $voucher->total_amt }}">
-                        <span id="total_amt_breakdown" class="me-2">
-                          <strong class="text-success">{{ getCurrencySymbol() }} {{ decimy($voucher->total_amt) }}</strong>
-                        </span>
-                        <input type="hidden" name="status" value="draft" id="cv_status">
-                        {{-- <input type="hidden" name="reviewer_id" id="reviewer_inp"> --}}
-                      </td>
-                      <th class="col"></th>
-                    </tr>
-                  </tfoot>
-                </table>
+              <div class="row">
+                @livewire('outflows.outflow-components.particular-item-input', [
+                  'form_type' => 'edit',
+                  'payment_request_id' => $voucher->paymentRequests->isNotEmpty() ? $voucher->paymentRequests->first()?->id : null,
+                  'voucher_id' => $voucher->id,
+                  'modelClass' => get_class($voucher)
+                ])
               </div>
               <div class="row">
                 <div class="col-lg-6 col-sm-12 order-2 order-md-1">
@@ -194,12 +116,26 @@
                   </p>
                 </div>
               </div>
+
+              <!-- VAT Breakdown -->
+              <div class="row">
+                <div class="col-lg-6 col-sm-12 order-2 order-md-1">
+                  <!-- Blank for space -->
+                </div>
+                
+                <div class="col-lg-6 col-sm-12 order-2 order-md-1">
+                  @livewire('outflows.outflow-components.vat-breakdown-input', [
+                    'selected_atc' => $voucher->taxCode?->id
+                  ])
+                </div>
+              </div>
+
               @include('_partials.signatories.create-page')
             </div>
           </form>
         </div>
       </div>
-      <div class="col-lg-3">
+      <div class="col-lg-3 col-sm-12">
         <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
           @include('_partials.error-alert')
           @include('_partials.warning-alert')
@@ -259,69 +195,6 @@
   'entry' => $voucher->id,
   'modelClass' => get_class($voucher)
 ])
-
-  <script type="text/javascript">
-    if ($(".cvitem-repeater").length) {
-      $(".cvitem-repeater").repeater({
-        isFirstItemUndeletable: true,
-        show: function () {
-          $(this).slideDown();
-        },
-        hide: function(deleteElement) {
-          document.getElementById('repeater-delete').addEventListener('click', function(){
-            deleteElement();
-            $( ".particular_amt" ).trigger( "change" );
-          })
-        }
-      });
-    }
-  </script>
-  <script type="text/javascript">
-    var totalAmt = $('#total_amt');
-    var totalText = $('#total_amt_breakdown');
-    var repeater = $(".cvitem-repeater");
-    var ewtInput = $("#ewt_amount");
-
-    function formatCurrency(value) {
-      return new Intl.NumberFormat('en-US', {
-          style: 'currency',
-          currency: 'PHP',
-      }).format(value);
-    }
-
-    function sanitizeNumber(input) {
-        return parseFloat(input.replace(/,/g, '')) || 0;
-    }
-
-    // Recalculate total
-    function recalculateTotal() {
-      let total = 0;
-
-      repeater.find(".cva").each(function () {
-        const rawVal = $(this).val();
-        if (!isNaN(rawVal) && rawVal.length !== 0) {
-            total += parseFloat(rawVal);
-        }
-      });
-
-      // Temporary Remove auto compute of EWT (total - ewt)
-      // const ewt = sanitizeNumber(ewtInput.val());
-      const finalTotal = total;
-
-      totalAmt.val(finalTotal);
-      totalText.html('<strong class="text-success">' + formatCurrency(finalTotal) + '</strong>');
-    }
-
-    // Trigger on change in particular amount fields
-    repeater.on("change", ".particular_amt", function () {
-      recalculateTotal();
-    });
-
-    // Trigger on typing or pasting into EWT Amount field
-    ewtInput.on("input", function () {
-      recalculateTotal();
-    });
-  </script>
   <script type="text/javascript" defer>
     $('#reset-btn').click(function(event) {
       event.preventDefault()

@@ -1,0 +1,238 @@
+<?php
+
+namespace App\Livewire\Outflows\OutflowComponents;
+
+use App\Models\Outflows\PaymentRequest;
+use Livewire\Component;
+use Livewire\Attributes\On;
+
+class ParticularItemInput extends Component
+{
+    public $total = 0;
+
+    public $payment_request_id;
+
+    public $form_type;
+
+    protected array $itemRelations = [
+        \App\Models\Outflows\CashVoucher::class => 'cashItems',
+        \App\Models\Outflows\CheckVoucher::class => 'checkItems',
+        \App\Models\Outflows\PettyCashVoucher::class => 'pettyCashItems',
+        \App\Models\Outflows\TelexVoucher::class => 'telexItems',
+        \App\Models\Outflows\Voucher::class => 'voucherItems',
+        //.. Add more
+    ];
+
+    public function mount(
+        $form_type, 
+        $payment_request_id = null,
+        $voucher_id = null, 
+        $modelClass = null
+    )
+    {
+        $this->form_type = $form_type;
+        $this->payment_request_id = $payment_request_id;
+        if ($cv_item_group = old('cv_item_group')) {
+
+            // Edit Portion
+            if ($voucher_id && $modelClass) {
+                $this->loadItemData(
+                    voucher_id: $voucher_id, 
+                    modelClass: $modelClass,
+                    oldItems: $cv_item_group,
+                );
+            } else {
+                $this->itemArray = $cv_item_group;
+                $this->calculateTotals();
+            }
+            return;
+        }
+        else if ($voucher_id && $modelClass) {
+            $this->loadItemData(voucher_id: $voucher_id, modelClass: $modelClass);
+        }
+        else if ($payment_request_id) {
+            $this->autoFillInputs($payment_request_id);
+        }
+
+        if (!empty($this->itemArray)) {
+            $this->dispatchBreakdownEvent();
+        }
+    }
+
+    public function loadItemData($voucher_id, $modelClass, $oldItems = null)
+    {
+        if (class_exists($modelClass)) {
+            $voucher = $modelClass::findOrFail($voucher_id);
+
+            $relation = $this->itemRelations[$modelClass] ?? null;
+
+            if ($relation && method_exists($voucher, $relation)) {
+                $itemsFromDB = $voucher->$relation()->get();
+            }
+
+            
+            if ($oldItems == null) {
+                $this->itemArray = $itemsFromDB->map(function ($item) use($voucher) {
+                    return [
+                        'particular_id' => $oldItem['particular_id'] ?? $item->id,
+                        'particular_item' => $oldItem['particular_item'] ?? $item->name,
+                        'vat_type' => $oldItem['vat_type'] ?? $item->vat_type,
+                        'particular_amt' => $oldItem['particular_amt'] ?? $item->amt,
+                    ];
+                })->toArray();
+            }
+            else if ($oldItems !== null) {
+                $this->itemArray = collect($oldItems)->map(function ($oldItem, $index) use ($itemsFromDB) {
+                    $fallback = $itemsFromDB->firstWhere('id', $oldItem['particular_id']);
+                    return [
+                        'particular_id' => $oldItem['particular_id'] ?? ($fallback->id ?? null),
+                        'particular_item' => $oldItem['particular_item'] ?? ($fallback->name ?? ''),
+                        'vat_type' => $oldItem['vat_type'] ?? ($fallback->vat_type ?? ''),
+                        'particular_amt' => $oldItem['particular_amt'] ?? ($fallback->amt ?? null),
+                    ];
+                })->toArray();
+            }
+            $this->calculateTotals();
+        }
+    }
+
+    public function autoFillInputs($payment_request_id)
+    {
+        $payment_request = PaymentRequest::with('paymentRequestItems')
+            ->findOrFail($payment_request_id);
+        
+        switch ($payment_request->type) {
+            case 'ca':
+                $itemsFromDB = $payment_request->cashAdvance->cashAdvanceBudgetItems;
+                if (count($itemsFromDB) > 0) {
+                    $itemsFromDB = $payment_request->cashAdvance->cashAdvanceBudgetItems;
+                    $this->itemArray = $itemsFromDB->map(function ($item) use($payment_request) {
+                        return [
+                            'particular_id' => $item->id,
+                            'particular_item' => $item->budget_item,
+                            'vat_type' => '',
+                            'particular_amt' => $item->budget_amt,
+                        ];
+                    })->toArray();
+
+                    $this->calculateTotals();
+                }
+                else {
+                    
+                    $budget_item = $payment_request->cashAdvance->purpose;
+                    $budget_amount = $payment_request->cashAdvance->budget_amt;
+
+                    $this->itemArray = [
+                        [
+                            'particular_id' => null,
+                            'particular_item' => $budget_item,
+                            'vat_type' => '',
+                            'particular_amt' => $budget_amount,
+                        ]
+                    ];
+                }
+                $this->calculateTotals();
+                break;
+            case 'pca':
+                $itemsFromDB = $payment_request->projectCashAdvance->projectBudgetItems;
+                if (count($itemsFromDB) > 0) {
+                    $itemsFromDB = $payment_request->projectCashAdvance->projectBudgetItems;
+                    $this->itemArray = $itemsFromDB->map(function ($item) use($payment_request) {
+                        return [
+                            'particular_id' => $item->id,
+                            'particular_item' => $item->budget_item,
+                            'vat_type' => '',
+                            'particular_amt' => $item->budget_amt,
+                        ];
+                    })->toArray();
+
+                    $this->calculateTotals();
+                }
+                else {
+                    
+                    $budget_item = $payment_request->projectCashAdvance->purpose;
+                    $budget_amount = $payment_request->projectCashAdvance->budget_amt;
+
+                    $this->itemArray = [
+                        [
+                            'particular_id' => null,
+                            'particular_item' => $budget_item,
+                            'vat_type' => '',
+                            'particular_amt' => $budget_amount,
+                        ]
+                    ];
+                }
+                $this->calculateTotals();
+                break;
+            default:
+                $itemsFromDB = $payment_request->paymentRequestItems;
+                $this->itemArray = $itemsFromDB->map(function ($item) use($payment_request) {
+                    return [
+                        'particular_id' => $item->id,
+                        'particular_item' => $item->name,
+                        'vat_type' => '',
+                        'particular_amt' => $item->amt,
+                    ];
+                })->toArray();
+
+                $this->calculateTotals();
+                break;
+        }
+    }
+
+    public array $itemArray = [[
+        'particular_id' => null,
+        'particular_item' => '',
+        'vat_type' => '',
+        'particular_amt' => null,
+    ]];
+
+
+    public function addrowDefault()
+    {
+        // $this->resetValidation();
+        $this->itemArray[] = [
+            'particular_id' => null,
+            'particular_item' => '',
+            'vat_type' => '',
+            'particular_amt' => null,
+        ];
+    }
+
+    #[On('dispatchBreakdownEvent')]
+    public function dispatchBreakdownEvent()
+    {
+        $this->dispatch('vat-item-updated', items: $this->itemArray);
+        $this->dispatch('compute_total_inc', items: $this->itemArray);
+    }
+
+    public function removeItem($index)
+    {
+        unset($this->itemArray[$index]);
+        $this->itemArray = array_values($this->itemArray);
+        $this->calculateTotals();
+        $this->dispatchBreakdownEvent();
+    }
+
+    public function updatedItemArray()
+    {
+        $this->calculateTotals();
+    }
+
+    public function calculateTotals()
+    {
+        $total = 0;
+        foreach ($this->itemArray as $key => $item) {
+            // Remove commas from 'unit_cost' string and convert it to float
+            $item_amount = floatval(str_replace(',', '', $item['particular_amt']));
+            $total += $item_amount;
+        }
+        $this->total = $total;
+    }
+
+
+    public function render()
+    {
+        return view('livewire.outflows.outflow-components.particular-item-input');
+    }
+}

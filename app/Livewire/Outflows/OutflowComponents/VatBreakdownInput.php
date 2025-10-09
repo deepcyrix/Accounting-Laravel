@@ -1,0 +1,129 @@
+<?php
+
+namespace App\Livewire\Outflows\OutflowComponents;
+
+use App\Models\TaxCode;
+use Livewire\Component;
+use Livewire\Attributes\On;
+
+class VatBreakdownInput extends Component
+{
+
+    public $selected_atc = null;
+    public $total_vat_inc = 0;
+    public $vat_sales = 0;
+    public $vat_zero_rated = 0;
+    public $vat_exempt = 0;
+    public $non_vat = 0;
+    public $vat = 0;
+    public $vat_rate = 0.12; // default 12%
+    public $total_vat_ex = 0;
+
+    public $ewt_amount = 0;
+
+    public $total_lewt = 0;
+
+    public function mount($selected_atc = null, $isPaymentRequest = false)
+    {
+        $this->selected_atc = $selected_atc;
+        if ($isPaymentRequest) {
+            $this->dispatch('select2_readonly');
+        }
+    }
+
+    private function parseMoney($value)
+    {
+        // Remove commas and convert to float
+        return $value ? floatval(str_replace(',', '', $value)) : null;
+    }
+
+    #[On('vat-item-updated')]
+    public function recalculateBreakdown($items)
+    {
+        // Reset all fields
+        $this->vat_sales = 0;
+        $this->vat_zero_rated = 0;
+        $this->vat_exempt = 0;
+        $this->non_vat = 0;
+        $this->vat = 0;
+
+        foreach ($items as $item) {
+            $amount = $this->parseMoney($item['particular_amt'] ?? 0);
+            $type = $item['vat_type'] ?? null;
+
+            if (!$type || $amount <= 0) continue;
+
+            switch ($type) {
+                case 'VATable':
+                    $vat_base = $amount / (1 + $this->vat_rate);
+                    $vat_amount = $vat_base * $this->vat_rate;
+                    $this->vat_sales += $vat_base;
+                    $this->vat += $vat_amount;
+                    break;
+
+                case 'VAT Zero_Rated':
+                    $this->vat_zero_rated += $amount;
+                    break;
+
+                case 'VAT Exempt':
+                    $this->vat_exempt += $amount;
+                    break;
+
+                case 'NVS':
+                    $this->non_vat += $amount;
+                    break;
+            }
+        }
+        $this->computeTotalVatEx();
+        $this->dispatch('render_select2');
+    }
+
+    #[On('compute_total_inc')]
+    public function computeTotalVatInc($items)
+    {
+        $this->total_vat_inc = 0;
+        foreach ($items as $item) {
+            $amount = $this->parseMoney($item['particular_amt'] ?? 0);
+            if ($amount <= 0) continue;
+            $this->total_vat_inc += $amount;
+        }
+        $this->computeTotalEwt();
+    }
+
+    #[On('compute_sales')]
+    public function computeTotalVatEx()
+    {
+        $this->total_vat_ex = 0;
+        $this->total_vat_ex = $this->vat_sales + $this->vat_zero_rated + $this->vat_exempt + $this->non_vat;
+        $this->computeTotalEwt();
+    }
+
+    #[On('computeTotalEwt')]
+    public function computeTotalEwt()
+    {
+        $this->total_lewt = 0;
+        $this->ewt_amount = 0;
+        $total_vat_ex = $this->total_vat_ex;
+        $atc_code = $this->selected_atc;
+
+        if (!$atc_code || $total_vat_ex <= 0 ) return;
+
+        $tax_code = TaxCode::find($atc_code);
+        if (!$tax_code) return;
+
+        $this->ewt_amount = $total_vat_ex * $tax_code->decimal_rate;
+        $this->total_lewt = $this->total_vat_inc - $this->ewt_amount;
+    }
+
+
+    public function render()
+    {
+        $taxcodes = TaxCode::all();
+        // $taxcodes->prepend(['id' => 0, 'atc_entry' => 'Select..']);
+        $this->dispatch('render_select2');
+
+        return view('livewire.outflows.outflow-components.vat-breakdown-input', [
+            'taxcodes' => $taxcodes,
+        ]);
+    }
+}
