@@ -19,12 +19,14 @@
           <div class="mb-2">
             <span class="me-1">Project:</span>
             <span class="fw-semibold">
-              <a href="{{ route('portal.projects.show', encrypt($order->project->code)) }}"
-              target="_blank"
-              >
-                <i class="ti ti-external-link"></i>
-                {{ $order->project?->name }}
-              </a>
+              @if ($order->project)
+                <a href="{{ route('portal.projects.show', encrypt($order->project->code)) }}"
+                target="_blank"
+                >
+                  <i class="ti ti-external-link"></i>
+                  {{ $order->project?->name }}
+                </a>
+              @endif
             </span>
           </div>
           <div class="mb-2">

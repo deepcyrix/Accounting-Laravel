@@ -126,16 +126,17 @@ class BaseVoucherFormRequest extends FormRequest
             'tax_code_id' => [
                 'nullable',
                 'exists:mysql2.tax_codes,id',
-                    function ($attribute, $value, $fail) {
-                        $prid = $this->input('prid');
+                    // Restriction for Voucher to have the same ATC code as PRF
+                    // function ($attribute, $value, $fail) {
+                    //     $prid = $this->input('prid');
                         
-                        if ($prid) {
-                            $paymentRequest = \App\Models\Outflows\PaymentRequest::find($prid);
-                            if ($paymentRequest && $paymentRequest->tax_code_id != $value) {
-                                $fail("The selected ATC does not match the Payment Request’s ATC.");
-                            }
-                        }
-                    },
+                    //     if ($prid) {
+                    //         $paymentRequest = \App\Models\Outflows\PaymentRequest::find($prid);
+                    //         if ($paymentRequest && $paymentRequest->tax_code_id != $value) {
+                    //             $fail("The selected ATC does not match the Payment Request’s ATC.");
+                    //         }
+                    //     }
+                    // },
             ],
             'total_lewt' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
 

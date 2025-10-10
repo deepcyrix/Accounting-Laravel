@@ -573,16 +573,16 @@ class BaseVoucherController extends Controller
                 ['name' => "$this->ucModuleSingle Entry details"],
             ];
 
-            $taxCode = $voucher->taxCode?->id ?? null;
+            // $taxCode = $voucher->taxCode?->id ?? null;
 
             $paymentRequests = PaymentRequest::organizationWide()
                 ->where('mop', $this->mop)
                 ->whereHas('latestStatus', function ($query_status) {
                     $query_status->where('name', 'Approved');
                 })
-                ->when($taxCode, function($query) use($taxCode) {
-                    $query->where('tax_code_id', $taxCode);
-                })
+                // ->when($taxCode, function($query) use($taxCode) {
+                //     $query->where('tax_code_id', $taxCode);
+                // })
                 ->orderBy('created_at','desc')
                 ->get();
             if ($voucher->signatories->count() > 0) {
@@ -841,11 +841,12 @@ class BaseVoucherController extends Controller
 
         $paymentRequest = PaymentRequest::whereCode(decrypt($request->payment_request))->firstOrFail();
 
-        if ($paymentRequest && $paymentRequest->tax_code_id != $voucher->tax_code_id) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'tax_code_id' => 'The selected Payment Request does not match the Voucher’s ATC.',
-            ]);
-        }
+        // Restriction for Voucher to Attach PRF w/ different ATC Code
+        // if ($paymentRequest && $paymentRequest->tax_code_id != $voucher->tax_code_id) {
+        //     throw \Illuminate\Validation\ValidationException::withMessages([
+        //         'tax_code_id' => 'The selected Payment Request does not match the Voucher’s ATC.',
+        //     ]);
+        // }
 
         $remaining_balance = $paymentRequest->total_amt - $paymentRequest->relatedVoucher()->sum('pivot.amount');
         

@@ -80,8 +80,8 @@
                 @endforeach
               </select>
               <small class="text-muted form-text text-center w-100">
-                {{-- The Payment Request will only appear as an option when it's been approved and the payment method is {{ $mop }}. --}}
-                Only approved Payment Requests sharing this voucher’s ATC code and {{ $mop }} method will be listed.
+                The Payment Request will only appear as an option when it's been approved and the payment method is {{ $mop }}.
+                {{-- Only approved Payment Requests sharing this voucher’s ATC code and {{ $mop }} method will be listed. --}}
               </small>
             </div>
             @if (isset($isCustomAmount))

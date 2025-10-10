@@ -39,7 +39,7 @@
                 <option value="{{ $taxcode->id }}">{{ $taxcode->atc_entry }}</option>
               @endforeach
             </select>
-            <small class="text-muted d-none" id="selectatc_note">The ATC is set according to the payment request and cannot be changed manually.</small>
+            <small class="text-muted d-none" id="selectatc_note">The ATC is set according to the payment request.</small>
           </div>
         </td>
       </tr>
@@ -87,12 +87,12 @@
   });
 
   function setSelect2Readonly() {
-    $(".selectatc").attr("readonly", "readonly");
-    $(".selectatc").on("select2:opening", function (e) {
-      if ($(this).attr('readonly')) {
-        e.preventDefault();
-      }
-    });
+    // $(".selectatc").attr("readonly", "readonly");
+    // $(".selectatc").on("select2:opening", function (e) {
+    //   if ($(this).attr('readonly')) {
+    //     e.preventDefault();
+    //   }
+    // });
     $('#selectatc_note').removeClass('d-none');
   }
 
