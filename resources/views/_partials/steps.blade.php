@@ -6,13 +6,22 @@
           @php
             $mstat = $model->statusFlags->where('name', $index);
             $currentStatus = $model->currentStatus()->name;
+            $entry = $mstat->first();
           @endphp
           @if($mstat->count())
-            <span href="#" class="step-item {{ $currentStatus == $index? 'active':'' }}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{ $mstat->first()->created_at->format('M d, Y h:i A') }}">
+            <span href="#" class="step-item {{ $currentStatus == $index? 'active':'' }}" 
+              data-bs-toggle="tooltip" 
+              data-bs-placement="bottom" 
+              title="{{ $entry
+                ? ($entry->date
+                    ? \Carbon\Carbon::parse($entry->date)->format('M d, Y')
+                    : $entry->created_at->format('M d, Y h:i A'))
+                : '' }}"
+              >
               {{-- @if($currentStatus == $status)
                 <i class="ti ti-confetti icon"></i>
               @endif --}}
-               {{ ucwords($status) }}
+              {{ ucwords($status) }}
             </span>
           @else
             @if($currentStatus == 'Fully collected')
