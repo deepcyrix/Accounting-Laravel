@@ -10,6 +10,28 @@
         <p>Received from <strong>{{ $receipt->received_from }}</strong> the total amount of <strong>{{ wordify($receipt->amount) }} ({{ monefy($receipt->amount, getDocSymbol($receipt)) }})</strong> Philippine Currency ({{ $receipt->bank->alias ?? '' }} {{ $receipt->branch ?? '' }} #{{ $receipt->reference }}) received on {{ date('M d, Y', strtotime($receipt->received_date)) }} <strong><u>{{ $receipt->terms ? 'representing the payment of '. $receipt->terms : '' }}</u></strong> <u>{{ $receipt->purpose ? ' for '.$receipt->purpose . '.': '' }}</u></p>
       </section>
 
+      @if ($receipt->project)
+        <section id="ar-project" class="pt-3">
+          <p>Project: <b>{{ $receipt->project?->name }}</b> </p>
+          <p>Type: 
+            <b>
+              @switch($receipt->type)
+                @case('guarantee_deposit')
+                  Guarantee Deposit
+                  @break
+              
+                @case('downpayment')
+                  Downpayment
+                  @break
+                @default
+                  None
+              @endswitch
+              
+            </b> 
+          </p>
+        </section>
+      @endif
+
       <section id="ar-receiver" class="pt-3">
         <p>Received by:</p>
         <div class="d-flex">

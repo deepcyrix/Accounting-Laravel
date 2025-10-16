@@ -7,6 +7,7 @@ use App\Models\Core\Category;
 use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
+use App\Models\Project;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
@@ -35,6 +36,8 @@ class AcknowledgementReceipt extends Model
         'received_from',
         'amount',
         'bank_id',
+        'project_id',
+        'type',
         'branch',
         'reference',
         'terms',
@@ -90,6 +93,11 @@ class AcknowledgementReceipt extends Model
         return $this->morphOne(Money::class, 'moneyable');
     }
 
+    public function histories()
+    {
+        return $this->belongsToMany(CollectionHistory::class)->withPivot('amount');
+    }
+
     public function organization()
     {
         return $this->belongsTo(Organization::class);
@@ -98,6 +106,11 @@ class AcknowledgementReceipt extends Model
     public function bank()
     {
         return $this->belongsTo(Bank::class);
+    }
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class);
     }
 
     public function categories()
@@ -147,6 +160,11 @@ class AcknowledgementReceipt extends Model
     public function currentStatus()
     {
         return $this->statusFlags()->latest('id')->first();
+    }
+
+    public function latestStatus()
+    {
+        return $this->morphOne(StatusFlag::class, 'flaggable')->latestOfMany();
     }
 
     /**Start Custom Events here */

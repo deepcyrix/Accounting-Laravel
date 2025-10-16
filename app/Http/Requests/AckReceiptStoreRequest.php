@@ -27,6 +27,8 @@ class AckReceiptStoreRequest extends FormRequest
             'received_from' => 'required|max:255|string',
             'amount' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
             'bank_id' => 'nullable|exists:mysql2.banks,id',
+            'project_id' => 'nullable|exists:projects,id',
+            'type' => 'nullable|required_with:project_id|in:guarantee_deposit,downpayment',
             'branch' => 'nullable|max:255|string',
             'reference' => 'nullable|max:255|string',
             'terms' => 'nullable|required_if:purpose,null|max:2000|string',
@@ -50,6 +52,12 @@ class AckReceiptStoreRequest extends FormRequest
             'amount.regex' => 'Amount invalid format. (use XX.XX format)',
             'amount.max' => 'Amount must not exceed hundred trillion digits.',
             'bank_id.exists' => 'Bank does not exists.',
+
+            'project_id.exists' => 'Project does not exists.',
+
+            'type.required_with' => 'Please select a type when a project is chosen.',
+            'type.in' => 'The selected type must be either Guarantee Deposit or Downpayment.',
+
             'branch.max' => 'Branch field must not exceed :max characters',
             'branch.string' => 'Branch field invalid format',
             'reference.max' => 'Reference field must not exceed :max characters',

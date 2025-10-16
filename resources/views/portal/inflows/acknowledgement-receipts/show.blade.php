@@ -72,6 +72,12 @@
         'model' => $receipt
       ])
 
+      @if ($receipt->histories->count() > 0)
+        @livewire('inflows.acknowledgement-receipt.related-invoice', [
+          'receipt' => $receipt
+        ])
+      @endif
+
       <!-- Attach Category -->
       @livewire('core.category.attach-card', ['module' => $receipt])
 

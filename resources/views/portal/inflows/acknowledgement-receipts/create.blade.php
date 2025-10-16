@@ -41,61 +41,154 @@
       <div class="col-lg-9 mb-3">
         <form class="needs-validation source-item py-sm-1" novalidate id="ar-form" action="{{ route('portal.acknowledgement-receipts.store') }}" method="POST" enctype="multipart/form-data">
           @csrf
-        <div class="card" id="form-printable">
-          <div class="card-body px-4">
-            @include('_partials.displays.org-info', ['organization' => $organization])
-              <p align="center" style="margin:0 50px; ">&nbsp;</p>
-              <section id="doc-title">
-                <h1 class="text-center">ACKNOWLEDGEMENT RECEIPT</h1>
-                <div id="doc-id" class="text-center mb-3">
-                  <strong>AR No.
-                    <span class="text-muted fs-4"><<<span> Auto <span>>></span>
-                  </strong>
+          <div class="card" id="form-printable">
+            <div class="card-body px-4">
+              @include('_partials.displays.org-info', ['organization' => $organization])
+                <p align="center" style="margin:0 50px; ">&nbsp;</p>
+                <section id="doc-title">
+                  <h1 class="text-center">ACKNOWLEDGEMENT RECEIPT</h1>
+                  <div id="doc-id" class="text-center mb-3">
+                    <strong>AR No.
+                      <span class="text-muted fs-4"><<<span> Auto <span>>></span>
+                    </strong>
+                  </div>
+                </section>
+                <p align="center" style="margin:0 50px; ">&nbsp;</p>
+                <div class="container py-3">
+                  <!-- Row: Received From + Amount -->
+                  <div class="row mb-3">
+                    <div class="col-md-6">
+                      <label class="form-label fw-semibold required">Received From</label>
+                      <input type="text" 
+                            name="received_from" 
+                            value="{{ old('received_from') }}" 
+                            placeholder="Enter sender name"
+                            class="form-control" 
+                            required>
+                      @include('_partials.validation', ['invalid' => 'enter where you received from'])
+                    </div>
+
+                    <div class="col-md-6">
+                      <label class="form-label fw-semibold required">Total Amount</label>
+                      <input class="maskedInput form-control" 
+                            id="budget-amount" 
+                            data-hidden-input="amount" 
+                            min="1" 
+                            placeholder="Amount" 
+                            required 
+                            oninput="checkZero(this)" 
+                            step="0.01">
+                      <input type="hidden" id="amount" name="amount" value="{{ old('amount') }}" data-bind='value:amount' />
+                    </div>
+                  </div>
+
+                  <!-- Row: Bank Details -->
+                  <div class="row mb-3">
+                    <div class="col-md-4">
+                      <label class="form-label fw-semibold">Bank</label>
+                      <select name="bank_id" class="form-control selectDrop">
+                        <option value="" disabled selected>Select Bank...</option>
+                        @foreach($banks as $bank)
+                          <option value="{{ $bank->id }}" @selected(old('bank_id') == $bank->id)>
+                            {{ $bank->name }}
+                          </option>
+                        @endforeach
+                      </select>
+                      @include('_partials.validation', ['invalid' => 'select your bank'])
+                    </div>
+
+                    <div class="col-md-4">
+                      <label class="form-label fw-semibold">Branch</label>
+                      <input type="text" name="branch" value="{{ old('branch') }}" placeholder="Bank branch" class="form-control">
+                      @include('_partials.validation', ['invalid' => 'enter bank branch'])
+                    </div>
+
+                    <div class="col-md-4">
+                      <label class="form-label fw-semibold">Reference #</label>
+                      <input type="text" name="reference" value="{{ old('reference') }}" placeholder="Reference number" class="form-control">
+                      @include('_partials.validation', ['invalid' => 'enter reference#'])
+                    </div>
+                  </div>
+
+                  <!-- Row: Date Received -->
+                  <div class="row mb-3">
+                    <div class="col-md-4">
+                      <label class="form-label fw-semibold required">Date Received</label>
+                      <input type="date" name="received_date" value="{{ old('received_date', date('Y-m-d')) }}" class="form-control" required>
+                      @include('_partials.validation', ['invalid' => 'enter the date received'])
+                    </div>
+                  </div>
+
+                  <!-- Row: Payment Info -->
+                  <div class="row mb-3">
+                    <div class="col-md-6">
+                      <label class="form-label fw-semibold required">Terms</label>
+                      <input type="text" name="terms" value="{{ old('terms') }}" placeholder="Write terms..." class="form-control" required>
+                      @include('_partials.validation', ['invalid' => 'enter term'])
+                    </div>
+
+                    <div class="col-md-6">
+                      <label class="form-label fw-semibold required">Purpose</label>
+                      <input type="text" name="purpose" value="{{ old('purpose') }}" placeholder="Write purpose..." class="form-control" required>
+                      @include('_partials.validation', ['invalid' => 'enter your purpose'])
+                    </div>
+                  </div>
+
+                  <!-- Row: Receiver -->
+                  <div class="row mb-3">
+                    <div class="col-md-6">
+                      <label class="form-label fw-semibold required">Received By</label>
+                      <input type="text" name="receiver" value="{{ old('receiver') }}" placeholder="Receiver name" class="form-control" required>
+                      @include('_partials.validation', ['invalid' => 'enter the receiver'])
+                    </div>
+
+                    <div class="col-md-6">
+                      <label class="form-label fw-semibold">Position</label>
+                      <input type="text" name="receiver_position" value="{{ old('receiver_position') }}" placeholder="Position" class="form-control">
+                      @include('_partials.validation', ['invalid' => 'enter position'])
+                    </div>
+                  </div>
+
+                  <!-- Row: Project & Type -->
+                  <div class="row mb-4">
+                    <div class="col-md-6">
+                      <label for="project_id" class="form-label fw-semibold">Project</label>
+                      <select id="project_id" name="project_id" class="form-control select2">
+                        <option value="" disabled selected>Select a Project...</option>
+                        @foreach($projects as $project)
+                          <option value="{{ $project->id }}" @selected(old('project_id') == $project->id)>
+                            {{ $project->name }}
+                          </option>
+                        @endforeach
+                      </select>
+                      @include('_partials.validation', ['invalid' => 'please select a project'])
+                    </div>
+
+                    <div class="col-md-6">
+                      <label for="type" class="form-label fw-semibold">Type</label>
+                      <select id="type" name="type" class="form-control" disabled>
+                        <option value="" disabled selected>Select Type...</option>
+                        <option value="guarantee_deposit" @selected(old('type') == 'guarantee_deposit')>Guarantee Deposit</option>
+                        <option value="downpayment" @selected(old('type') == 'downpayment')>Downpayment</option>
+                      </select>
+                      @include('_partials.validation', ['invalid' => 'please select a type'])
+                    </div>
+                  </div>
+
+                  <font face="Bookman Old Style" size="2">
+                    <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
+                    <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
+                  </font>
+                  <section id="ack-footer">
+                    <p class="pt-2"> Note: This Acknowledgement Receipt can be used as proof of payment. This document is not valid for claim of Input Taxes.</p>
+                  </section>
                 </div>
-              </section>
-              <p align="center" style="margin:0 50px; ">&nbsp;</p>
-              <p align="left" style="margin:0 50px; ">Received from <input type="text" name="received_from" value="{{ old('received_from') }}" placeholder="received from" class="form-control d-inline mb-2" style="width: 40%" required>@include('_partials.validation', ['invalid' => 'enter where you received from',])
-              the total amount of <span>
-                <input class="maskedInput form-control d-inline" id="budget-amount" data-hidden-input="amount" min="1" placeholder="Amount" required oninput="checkZero(this)" style="width: 33%" step="0.01"/>
-                <input type="hidden" id="amount" data-bind='value: amount' name="amount" value="{{ old('amount') }}" />
-                ( <span><select class="form-control mb-2 d-inline selectDrop" name="bank_id" style="width: 38%" required>
-                <option selected value="" disabled>Select Bank...</option>
-                @foreach($banks as $bank)
-                  <option value="{{ $bank->id }}" @selected(old('bank_id') == $bank->id)>{{ $bank->name }}</option>
-                @endforeach
-              </select>@include('_partials.validation', ['invalid' => 'select your bank'])</span> <span><input type="text" value="{{ old('branch') }}" name="branch" placeholder="bank branch" class="form-control  d-inline" style="width: 32%" required>@include('_partials.validation', ['invalid' => 'enter bank branch'])</span> <span># <input type="text" value="{{ old('reference') }}" name="reference" placeholder="reference number" class="form-control  d-inline" style="width: 25%" required>@include('_partials.validation', ['invalid' => 'enter reference#'])</span>) received on <span><input type="date" name="received_date" value="{{ old('received_date', date('Y-m-d')) }}" class="form-control  d-inline" style="width: 15%" required>@include('_partials.validation', ['invalid' => 'enter the date received on'])</span>representing the payment of: </p>
-              <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
-              <p align="left" style="margin-top: 0; margin-bottom: 0; margin-left:75px"> <input type="text" name="terms" value="{{ old('terms') }}" placeholder="Write terms.." class="form-control  d-inline" style="width: 80%" required> @include('_partials.validation', ['invalid' => 'enter term'])</p>
-              <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
-              <p align="left" style="margin:0 50px; ">for <input type="text" name="purpose" value="{{ old('purpose') }}" placeholder="Write purpose.." class="form-control  d-inline" style="width: 80%" required> @include('_partials.validation', ['invalid' => 'enter your purpose'])</p>
-              <p align="left" style="margin:0 50px; ">&nbsp;</p>
-              <p align="left" style="margin:0 50px; ">&nbsp;</p>
-              <p align="left" style="margin:0 50px; ">Received by:</p>
-              <p align="left" style="margin:0 50px; ">&nbsp;</p>
-              <p align="left" style="margin:0 50px; ">_______________________</p>
-              <p align="left" style="margin:0 50px; ">
-                <input type="text" value="{{ old('receiver') }}" name="receiver"  placeholder="receiver" class="form-control  d-inline" style="width: 25%" required>
-                @include('_partials.validation', ['invalid' => 'enter the receiver'])
-              </p>
-              <p align="left" style="margin:0 50px; ">
-                <input type="text" value="{{ old('receiver_position') }}" name="receiver_position" placeholder="position" class="form-control  d-inline" style="width: 25%" required>
-                @include('_partials.validation', ['invalid' => 'enter position'])
-              </p>
-              <p align="left" style="margin:0 50px; ">&nbsp;</p>
-              <p align="left" style="margin:20px 50px; ">Date Received: <input type="date" name="received_date" value="{{ old('received_date', date('Y-m-d')) }}" class="form-control  d-inline" style="width: 15%" required>@include('_partials.validation', ['invalid' => 'enter the date received'])</p>
-              <font face="Bookman Old Style" size="2">
-                <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
-                <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
-              </font>
-              <section id="ack-footer">
-                <p class="pt-2"> Note: This Acknowledgement Receipt can be used as proof of payment. This document is not valid for claim of Input Taxes.</p>
-              </section>
+            </div>
+            <div class="row d-flex justify-content-center text-center px-3">
+              @include('_partials.signatories.create-page')
+            </div>
           </div>
-          <div class="row d-flex justify-content-center text-center px-3">
-            @include('_partials.signatories.create-page')
-          </div>
-        </div>
-        <input type="hidden" name="status" value="Draft" id="status">
+          <input type="hidden" name="status" value="Draft" id="status">
         </form>
       </div>
 
@@ -107,6 +200,16 @@
           @include('_partials.info-alert')
         </div>
         @include('_partials.form-group-buttons', ['hasKnockout' => true, 'submitText' => 'Save as Pending'])
+
+        <div class="card">
+          <div class="card-body">
+            <button type="button" id="preview-btn" class="btn btn-outline-primary w-100 mt-2" data-bs-toggle="modal" data-bs-target="#previewModal">
+              <i class="ti ti-eye me-1"></i> Preview the Document
+            </button>
+          </div>
+        </div>
+        <!-- Livewire Preview Component -->
+        @livewire('inflows.acknowledgement-receipt.document-preview', ['organization' => $organization])
       </div>
     </div>
   </div>
@@ -147,10 +250,41 @@
 ])
 <script type="text/javascript" defer>
   $('.selectDrop').select2({
+    placeholder: 'Select a Bank...',
     dropdownAutoWidth: true,
-    width: '38%',
+    width: 'resolve',
   });
 </script>
+
+<script>
+  $(document).ready(function() {
+    // Initialize Select2 for Project
+    $('#project_id').select2({
+      placeholder: 'Select a Project...',
+      allowClear: true,
+      width: 'resolve'
+    });
+
+    // Initially disable the Type dropdown
+    $('#type').prop('disabled', true);
+
+    // Watch for changes on the Project dropdown
+    $('#project_id').on('change', function() {
+      const hasProject = $(this).val() !== null && $(this).val() !== '';
+
+      if (hasProject) {
+        $('#type').prop('disabled', false); // Enable type
+      } else {
+        $('#type').val('').prop('disabled', true); // Disable type and reset selection
+      }
+    });
+
+    @if(old('project_id'))
+      $('#project_id').trigger('change');
+    @endif
+  });
+</script>
+
 <script type="text/javascript">
 var AckModel = function(amount) {
     var self = this;
@@ -182,5 +316,26 @@ var AckModel = function(amount) {
 @else
   ko.applyBindings(new AckModel());
 @endif
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('preview-btn').addEventListener('click', () => {
+      const data = {
+        received_from: document.querySelector('[name="received_from"]').value,
+        amount: document.querySelector('[name="amount"]').value,
+        reference: document.querySelector('[name="reference"]').value,
+        received_date: document.querySelector('[name="received_date"]').value,
+        receiver: document.querySelector('[name="receiver"]').value,
+        purpose: document.querySelector('[name="purpose"]').value,
+        terms: document.querySelector('[name="terms"]').value,
+        bank: document.querySelector('[name="bank_id"] option:checked')?.textContent || '',
+        branch: document.querySelector('[name="branch"]').value,
+        receiver_position: document.querySelector('[name="receiver_position"]').value
+      };
+
+      Livewire.dispatch('updatePreview', [data]);
+    });
+  });
 </script>
 @endsection

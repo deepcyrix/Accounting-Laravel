@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Inflows;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Invoices\CollectionHistoryStoreRequest;
+use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\CollectionHistory;
 use App\Models\Inflows\Invoice;
 use App\Models\MediaFile;
@@ -32,6 +33,11 @@ class CollectionHistoryController extends Controller
             'other_notes' => $request->other_notes,
             'creator_id' => auser()->id ?? null,
         ]);
+        if ($request->receipt_id) {
+            $receipt = AcknowledgementReceipt::findOrFail($request->receipt_id);
+            $amount_allocate = $request->amount_to_allocate;
+            $receipt->histories()->attach($ch->id, ['amount' => $amount_allocate]);
+        }
         $invoice->histories()->attach($ch->id, ['amount' => $request->amount_paid]);
         $balanceLeft = round(floatval($invoice->balance) - floatval($request->amount_paid), 2);
         $invoice->collection_status = 'partial';
@@ -111,7 +117,14 @@ class CollectionHistoryController extends Controller
     public function destroy(Request $request, $id)
     {
         $invoice = Invoice::whereCode(decrypt($request->cipher))->with('histories')->firstOrFail();
-        $history = CollectionHistory::with('invoice')->findOrFail(decrypt($id));
+        $history = CollectionHistory::with(['invoice', 'acknowledgementReceipts'])->findOrFail(decrypt($id));
+
+        if ($history->acknowledgementReceipts->count() > 0) {
+            foreach ($history->acknowledgementReceipts as $receipt) {
+                $history->acknowledgementReceipts()->detach($receipt);
+            }
+        }
+
         $current_status = $invoice->currentStatus()->name;
         if($current_status == 'Fully collected'){
             $status = $invoice->currentStatus();

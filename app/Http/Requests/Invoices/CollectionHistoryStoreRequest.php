@@ -21,6 +21,7 @@ class CollectionHistoryStoreRequest extends FormRequest
     {
         $this->merge([
             'amount' => $this->parseMoney($this->input('amount')),
+            'amount_to_allocate' => $this->parseMoney($this->input('amount_to_allocate')),
         ]);
     }
 
@@ -40,6 +41,34 @@ class CollectionHistoryStoreRequest extends FormRequest
         return [
             'cipher' => 'required|string',
             'date' => 'required|date',
+            
+            'receipt_id' => 'nullable|exists:acknowledgement_receipts,id',
+            'amount_to_allocate' => [
+                'nullable',
+                'required_with:receipt_id',
+                'numeric',
+                'regex:/^\d+(\.\d{1,2})?$/',
+                function ($attribute, $value, $fail) {
+                    $receiptId = $this->input('receipt_id');
+
+                    if ($receiptId) {
+                        $receipt = \App\Models\Inflows\AcknowledgementReceipt::withSum(
+                            'histories as allocated_sum',
+                            'acknowledgement_receipt_collection_history.amount'
+                        )->find($receiptId);
+
+                        if ($receipt) {
+                            $allocated = $receipt->allocated_sum ?? 0;
+                            $remaining = $receipt->amount - $allocated;
+
+                            if ($value > $remaining) {
+                                $fail("The Amount to Allocate must not exceed the remaining amount of " . number_format($remaining, 2));
+                            }
+                        }
+                    }
+                },
+            ],
+            
             'amount' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'type' => 'required|string|in:'.implode(",", CollectionHistory::ALLOWED_COLLECTIBLE_TYPES),
             'reference' => 'required|string|max:255',
@@ -57,6 +86,12 @@ class CollectionHistoryStoreRequest extends FormRequest
 
             'date.required' => 'The date field is required.',
             'date.date' => 'Please provide a valid date.',
+
+            'receipt_id.exists' => 'The selected acknowledgement receipt is invalid.',
+
+            'amount_to_allocate.required_with' => 'The amount to allocate is required when an acknowledgement receipt is selected.',
+            'amount_to_allocate.numeric' => 'The amount to allocate must be a valid number.',
+            'amount_to_allocate.regex' => 'The amount to allocate must be a valid amount (up to two decimal places).',
 
             'amount.required' => 'The amount field is required.',
             'amount.numeric' => 'The amount must be a number.',

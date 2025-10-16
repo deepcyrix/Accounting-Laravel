@@ -11,6 +11,7 @@ use App\Http\Requests\Core\UploadFileRequest;
 use App\Jobs\ProcessExport;
 use App\Models\Activity;
 use App\Models\Bank;
+use App\Models\Project;
 use App\Models\DefaultSignatory;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\MediaFile;
@@ -96,9 +97,17 @@ class AcknowledgementReceiptController extends Controller
         ];
         $banks = Bank::all();
 
+        $projects = Project::organizationWide()
+            ->select([
+                'id',
+                'code',
+                'name'
+            ])
+            ->get();
+
         return view(
             $this->getReturnPath('create', 1),
-            compact('breadcrumbs', 'organization', 'banks')
+            compact('breadcrumbs', 'organization', 'banks', 'projects')
         );
     }
 
@@ -111,6 +120,8 @@ class AcknowledgementReceiptController extends Controller
             'received_from' => $request->received_from,
             'amount' => $request->amount,
             'bank_id' => $request->bank_id,
+            'project_id' => $request->project_id,
+            'type' => $request->type,
             'branch' => $request->branch,
             'reference' => $request->reference,
             'terms' => $request->terms,
@@ -188,9 +199,17 @@ class AcknowledgementReceiptController extends Controller
 
         $banks = Bank::all();
 
+        $projects = Project::organizationWide()
+            ->select([
+                'id',
+                'code',
+                'name'
+            ])
+            ->get();
+
         return view(
             $this->getReturnPath('edit', 1),
-            compact('breadcrumbs', 'organization', 'receipt', 'banks')
+            compact('breadcrumbs', 'organization', 'receipt', 'banks', 'projects')
         );
     }
 
@@ -212,6 +231,8 @@ class AcknowledgementReceiptController extends Controller
             'received_from' => $request->received_from,
             'amount' => $request->amount,
             'bank_id' => $request->bank_id,
+            'project_id' => $request->project_id,
+            'type' => $request->type,
             'branch' => $request->branch,
             'reference' => $request->reference,
             'terms' => $request->terms,
