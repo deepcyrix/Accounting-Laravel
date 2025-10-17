@@ -92,6 +92,7 @@ class AllocationStoreRequest extends FormRequest
                 'required_unless:frequency,onetime',
                 function ($attribute, $value, $fail) {
                     $frequency = request()->input('frequency');
+                    $weekday = (int) request()->input('weekday');
 
                     if ($frequency === 'onetime') {
                         return; // Bypass validation for 'onetime' frequency
@@ -126,6 +127,33 @@ class AllocationStoreRequest extends FormRequest
                         $fail('Invalid date range format. Not MM/DD/YYYY');
                     } elseif ($startDateObj > $endDateObj) {
                         $fail('Start date must be before the end date.');
+                    }
+
+                    if ($frequency === 'weekly') {
+                        $actualWeekday = (int) $startDateObj->format('N');
+
+                        // Case 1: Start and end are the same day but weekday doesn't match
+                        if ($startDateObj == $endDateObj && $weekday && $weekday !== $actualWeekday) {
+                            return $fail('The selected weekday does not match the date in the range. No entries would be created.');
+                        }
+
+                        // Case 2: Range does not include the selected weekday at all
+                        if ($weekday) {
+                            $coversSelectedWeekday = false;
+                            $current = clone $startDateObj;
+
+                            while ($current <= $endDateObj) {
+                                if ((int) $current->format('N') === (int) $weekday) {
+                                    $coversSelectedWeekday = true;
+                                    break;
+                                }
+                                $current->modify('+1 day');
+                            }
+
+                            if (! $coversSelectedWeekday) {
+                                return $fail('The selected weekday does not occur within the specified date range.');
+                            }
+                        }
                     }
                 },
             ],
