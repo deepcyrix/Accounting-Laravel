@@ -270,7 +270,7 @@ class BudgetAllocationController extends Controller
                 case 'onetime':
                     $parent_period = $this->storePeriod(
                         $request,
-                        $approxDate,
+                        $request->request_date,
                         $approxDate
                     );
                     $this->storeAllocation($request, $approxDate, $parent_period);
@@ -698,11 +698,16 @@ class BudgetAllocationController extends Controller
                 case 'onetime':
                     $parent_period = $this->storePeriod(
                         $request,
-                        $approxDate,
+                        $request->request_date,
                         $approxDate,
                         $cipher
                     );
-                    $this->storeAllocation($request, $approxDate, $parent_period);
+                    $allocation = $this->storeAllocation($request, $approxDate, $parent_period);
+                    
+                    $parent_period->budgetAllocations()
+                        ->whereNotIn('id', [$allocation->id])
+                        ->forceDelete();
+                    
                     $parent_period->grand_total = $parent_period->budgetAllocations()->sum('total_amt');
                     $parent_period->saveQuietly();
 

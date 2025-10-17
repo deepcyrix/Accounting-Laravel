@@ -153,7 +153,13 @@
                         <tr id="approx-date-tr">
                           <td class="col-4 trlabel ps-2">Approximate Date:</td>
                           <td class="col-8 p-1">
-                            <input id="approx-date-input" type="date" class="form-control @error('approx_date') is-invalid @enderror" name="approx_date" required value="{{ old('approx_date', date('Y-m-d')) }}">
+                            <input 
+                              id="approx-date-input" 
+                              type="date" 
+                              class="form-control @error('approx_date') is-invalid @enderror" 
+                              name="approx_date" 
+                              required 
+                              value="{{ old('approx_date', optional($ba->end_date)->format('Y-m-d')) }}">
                             <i><small id="date-small" class="text-muted"></small></i>
                             @include('_partials.validation', [
                               'invalid' => 'enter approximate date'
