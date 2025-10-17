@@ -77,15 +77,15 @@
 @endsection
 
 @section('offcanvas')
-  <div class="modal modal-right fade" id="entity-add" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog">
+  <div class="modal modal-right fade scroll-out" id="entity-add" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable long modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title"><span id="form-title">Add Bank Account</span></h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <form action="" class="needs-validation" id="modal-form" novalidate method="POST" enctype="multipart/form-data">
           <div class="modal-body">
+            <form action="" class="needs-validation" id="modal-form" novalidate method="POST" enctype="multipart/form-data">
             @csrf
             @method('PATCH')
             <div class="row">
@@ -179,6 +179,7 @@
                 </div>
               </div>
             </div>
+            </form>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn flex-grow-1 ms-auto" data-bs-dismiss="modal">
@@ -188,7 +189,6 @@
               Save
             </button>
           </div>
-        </form>
       </div>
     </div>
   </div>
@@ -313,6 +313,13 @@ $(document).ready(function () {
 
   // Trigger on page load in case a currency is already selected
   $('#currency_id').trigger('change');
+});
+
+$(document).ready(function() {
+  $('#form-submit-btn').on('click', function(e) {
+    e.preventDefault();
+    $('#modal-form').submit();
+  });
 });
 </script>
 @endsection
