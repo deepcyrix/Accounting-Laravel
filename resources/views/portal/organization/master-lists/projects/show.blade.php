@@ -743,6 +743,14 @@
               </div>
             </div>
 
+
+            <!-- Entry List Start -->
+            
+            <div class="hr-text fs-3 text-primary">
+              Inflows
+            </div>
+
+            <!-- Progress Billing Invoice -->
             <div class="col-lg-12 mb-3">
               <div class="card mb-3">
                 <div class="card-header d-flex py-2">
@@ -914,34 +922,36 @@
                 </div>
               </div>
             </div>
-            @if($allInvoices->count() > 0)
-            <div class="col-lg-12 mb-3">
-              <div class="card mb-3">
-                <div class="card-header d-flex py-2">
-                  <h3 class="card-title">Billing and Payment Info (Sales and Service)</h3>
-                  <div class="dropdown ms-auto">
-                    <button id="create-dropdown" class="btn btn-sm-new-variation btn-outline-primary ms-auto dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
-                      <i class="ti ti-plus me-1 icon"></i>Create Invoice
-                    </button>
-                    <div class="dropdown-menu dropdown-menu-end">
-                      <a class="dropdown-item" id="quick-create-dropdown" href="{{ route('portal.sales-invoices.create', ['customer_id' => $project->customer_id, 'project_id' => $project->id]) }}">
-                        <i class="ti ti-comet me-2"></i>Sales Invoice
-                      </a>
-                      <a class="dropdown-item" id="full-create-dropdown" href="{{ route('portal.service-invoices.create', ['customer_id' => $project->customer_id, 'project_id' => $project->id]) }}">
-                        <i class="ti ti-list-details me-2"></i>Service Invoice
-                      </a>
-                    </div>
-                  </div>
-                  {{-- <a class="btn btn-sm-new-variation btn-outline-primary ms-auto" type="button" href="{{ route('portal.progress-billing-invoices.create', ['customer_id' => $project->customer_id, 'project_id' => $project->id]) }}">
-                    <i class="ti ti-plus fs-3 me-1"></i> Create Invoice
-                  </a> --}}
-                </div>
-                <div id="tag_container">
-                  @include('portal.organization.master-lists.projects.table-invoice-show')
-                </div>
-              </div>
+
+            <!-- All Invoices (Except Progress Billing) --> 
+            @livewire('masterlist.projects.inflows.all-invoice-card-list', [
+              'project_code' => $project->code
+            ])
+
+            <!-- Acknowledgement Receipts --> 
+            @livewire('masterlist.projects.inflows.acknowledgement-receipt-card-list', [
+              'project_code' => $project->code
+            ])
+
+            <div class="hr-text fs-3 text-danger">
+              Outflows
             </div>
-            @endif
+
+            <!-- Payment Request -->
+            @livewire('masterlist.projects.outflows.payment-request-card-list', [
+              'project_code' => $project->code
+            ])
+
+            <!-- Project Cash Advance -->
+            @livewire('masterlist.projects.outflows.project-cash-advance-card-list', [
+              'project_code' => $project->code
+            ])
+
+            <!-- Budget Allocation -->
+            @livewire('masterlist.projects.outflows.budget-allocation-card-list', [
+              'project_code' => $project->code
+            ])
+
             {{-- <div class="col-lg-12 mb-3">
               @include('_partials.displays.activity-log-detailed', ['activities' => $activities, 'entity' => 'Project'])
             </div> --}}

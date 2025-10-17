@@ -322,17 +322,6 @@ class ProjectController extends Controller
                 ->orderBy('created_at', 'desc')
                 ->get();
 
-        $allInvoices = $project
-            ->invoices()
-            ?->where('category', '!=', 'progress-billing')
-            ->orderBy('code', 'desc')
-            ->paginate(10);
-
-        if ($request->ajax()) {
-            return view('portal.organization.master-lists.projects.table-invoice-show', compact(
-                'allInvoices',
-            ));
-        }
 
         return view('portal.organization.master-lists.projects.show', compact(
             'breadcrumbs',
@@ -342,7 +331,6 @@ class ProjectController extends Controller
             'invoices',
             'customers',
             'termDrafts',
-            'allInvoices',
             'invoicesx',
             'totalPaidVat',
             'totalPaidEx',
