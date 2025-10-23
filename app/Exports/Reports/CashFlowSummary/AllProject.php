@@ -85,7 +85,7 @@ class AllProject implements FromView, ShouldAutoSize, WithColumnFormatting, With
                 $query->where('recon_status', 'reconciled');
             })
             ->whereHas('statusFlags', function ($q) {
-                $q->whereIn('name', ['Closed'])
+                $q->whereIn('name', ['Approved','Closed'])
                     ->where('id', function ($q) {
                         $q->selectRaw('MAX(id)')
                             ->from('status_flags')

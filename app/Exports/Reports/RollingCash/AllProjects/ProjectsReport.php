@@ -68,6 +68,7 @@ class ProjectsReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
         $projects = Project::where('organization_id', $this->organization_id)
             ->with([
                 'invoices',
+                'acknowledgementReceipts',
                 'otherInflows',
                 'paymentRequests',
                 'budgetAllocations',
@@ -201,7 +202,8 @@ class ProjectsReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
                 $outstanding_balance = $project->total_amount_invoice_forecast - ($project->total_paid_invoice_forecast + $project->total_ewt_invoice_forecast);
                 $project->total_invoice_forecast = $outstanding_balance;
                 $project->actual_cash_inflows = $project->total_invoice_actuals + $project->total_other_inflow_actuals;
-                $project->net_flow = $project->actual_cash_inflows - $project->total_payment_request_actuals;
+                $project->actual_disbursements = $project->total_budget_allocation_actuals + $project->total_payment_request_actuals;
+                $project->net_flow = $project->actual_cash_inflows - $project->actual_disbursements;
                 $project->expected_inflows = $project->total_invoice_forecast + $project->total_other_inflow_forecast;
                 $project->expected_outflows = $project->total_budget_allocation_forecast + $project->total_payment_request_forecast;
                 $project->cash_flow_forecast = ($project->net_flow + $project->expected_inflows) - $project->expected_outflows;
@@ -214,7 +216,7 @@ class ProjectsReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
         $grand_total_invoice_actuals = $projects->sum('total_invoice_actuals');
         $grand_total_other_inflow_actuals = $projects->sum('total_other_inflow_actuals');
         $grand_actual_cash_inflows = $projects->sum('actual_cash_inflows');
-        $grand_total_payment_request_actuals = $projects->sum('total_payment_request_actuals');
+        $grand_total_payment_request_actuals = $projects->sum('actual_disbursements');
         $grand_net_flow = $projects->sum('net_flow');
         $grand_expected_inflows = $projects->sum('expected_inflows');
         $grand_expected_outflows = $projects->sum('expected_outflows');

@@ -375,6 +375,44 @@ class Invoice extends Model implements ReconTransactionDetails
         return [];
     }
 
+    public function getAcknowledgementReceipts()
+    {
+        // Eager-load relationships to minimize queries
+        $this->loadMissing('histories.acknowledgementReceipts.project');
+
+        // Flatten all receipts from all histories
+        $receipts = $this->histories
+            ->flatMap(function ($history) {
+                return $history->acknowledgementReceipts->map(function ($receipt) use ($history) {
+                    return [
+                        'id' => $receipt->id,
+                        'code' => $receipt->code,
+                        'amount' => (float) $receipt->pivot->amount, // individual pivot amount
+                        'project' => $receipt->project->name ?? 'N/A',
+                        'history_id' => $history->id,
+                    ];
+                });
+            });
+
+        if ($receipts->isEmpty()) {
+            return [];
+        }
+
+        // Group by AR ID, sum their pivot amounts
+        $grouped = $receipts->groupBy('id')->map(function ($group) {
+            return [
+                'code' => $group->first()['code'],
+                'amount' => $group->sum('amount'),
+                'details' => [
+                    'project' => $group->first()['project'],
+                ],
+            ];
+        });
+
+        return $grouped->values(); // or ->toArray() if you prefer
+    }
+
+
     public function getBankTransactions()
     {
         return $this->bankTransactions()

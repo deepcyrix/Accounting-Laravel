@@ -28,6 +28,7 @@ use App\Models\PaymentTerm;
 use App\Models\Project;
 use App\Models\Vendor;
 use App\Observers\BankingObserver;
+use App\Observers\BankReconObserver;
 use App\Observers\CollectionHistoryObserver;
 use App\Observers\FundObserver;
 use App\Observers\InflowObserver;
@@ -152,8 +153,27 @@ class ObserverServiceProvider extends ServiceProvider
             // ...... more models here
         ];
 
+        $reconModels = [
+            //Outflows
+            PaymentRequest::class,
+            CashVoucher::class,
+            CheckVoucher::class,
+            PettyCashVoucher::class,
+            TelexVoucher::class,
+            Voucher::class,
+            BudgetAllocation::class,
+
+            // Inflows
+            Invoice::class,
+            AcknowledgementReceipt::class,
+        ];
+
         foreach ($models as $model) {
             $model::observe(BankingObserver::class);
+        }
+
+        foreach ($reconModels as $model) {
+            $model::observe(BankReconObserver::class);
         }
     }
 

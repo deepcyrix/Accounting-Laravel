@@ -381,8 +381,39 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         return $this->code;
     }
 
-    public function getAmount() {
-        return floatval($this->total_amt);
+    public function getAmount()
+    {
+        $vouchers = $this->relatedVoucher()
+            ->filter(function ($voucher) {
+                if ($voucher->latestStatus->name == 'uploaded') {
+                    return true;
+                }
+                else if ($voucher->latestStatus->name == 'approved') {
+                    return true;
+                }
+                else {
+                    false;
+                }
+            })
+            ;
+
+        if ($vouchers->isEmpty()) {
+            return 0;
+        }
+
+        $totalNetAmount = $vouchers->sum(function ($voucher) {
+            // Get voucher total (fallback to 0 if not defined)
+            $grossAmount = floatval($voucher->total_amt ?? 0);
+
+            $ewtAmount = floatval($voucher->ewt ?? 0);
+
+            $netAmount = $grossAmount - $ewtAmount;
+
+            return $netAmount;
+        });
+
+        return round($totalNetAmount, 2);
+        // return floatval($this->total_amt);
     }
 
     public function getDetails() 
@@ -399,13 +430,27 @@ class PaymentRequest extends Model implements ReconTransactionDetails
     {
         if ($this->relatedVoucher()->count() > 0){
             return $this->relatedVoucher()
+                ->filter(function($voucher){
+                    if ($voucher->latestStatus->name == 'uploaded') {
+                        return true;
+                    }
+                    else if ($voucher->latestStatus->name == 'approved') {
+                        return true;
+                    }
+                    else {
+                        false;
+                    }
+                })
                 ->map(function($voucher){
+                    $amount = $voucher->total_amt - $voucher?->ewt;
+                    // $allocated_amount = $voucher?->bankTransactions ? format2Dec($voucher?->bankTransactions->sum('pivot.allocated_amount')) : 0;
                     return [
                         'code' => $voucher->code,
-                        'amount' => $voucher->total_amt,
+                        'amount' => $amount,
                         'details' => [
-                            'project' => $voucher->project->name ?? 'N/A',
+                            // 'project' => $voucher->project->name ?? 'N/A',
                             'vendor' => $voucher->payee->entry ?? 'N/A',
+                            // 'Allocated Amount' => $allocated_amount 
                         ],
                     ];
                 })
@@ -414,6 +459,11 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         else {
             return [];
         }
+    }
+
+    public function getAcknowledgementReceipts()
+    {
+        return [];
     }
 
     public function getBankTransactions()

@@ -12,6 +12,7 @@ use App\Jobs\ProcessExport;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
 use App\Models\Core\Category;
+use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
@@ -39,17 +40,15 @@ class RollingCashController extends Controller
             ['name' => 'Rolling Cash Flow Forecast Report for '.$organization->name],
         ];
 
-        session()->forget('reportDate');
-        session()->forget('period');
-        session()->forget('type');
         // report parameters
         $type = 'conso'; //default rolling cash report tab
-        session()->put('type', $type);
         $period = strtolower($request->period ?? 'daily');
-        session()->put('period', $period);
         $reportDate = request()->report_date ?
             date('Y-m-d', strtotime(request()->report_date)) : date('Y-m-d');
-        session()->put('reportDate', $reportDate);
+        $request->merge([
+            'type' => $type,
+            'period' => $period
+        ]);
 
         $titleRange = getTitleRangeRolling($reportDate, $period);
         $rangeBefore = $titleRange['rangeBefore'];
@@ -119,6 +118,25 @@ class RollingCashController extends Controller
 
         $invoicesByDueDate = $invoicesQuery;
         $invoiceTotals = $this->calculateTotalsByDueDateInvoice($invoicesByDueDate, $rangeFromNow);
+
+
+        $receiptsQuery = AcknowledgementReceipt::organizationWide()
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
+            ->whereDoesntHave('project')
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'Pending');
+            })
+            ->where(function ($query) use ($rangeFromNow) {
+                $query->where('received_date', '<=', end($rangeFromNow));
+            })
+            ->orderBy('received_date');
+
+        $receiptsByDueDate = $receiptsQuery;
+        $receiptTotals = $this->calculateTotalsByDueDate($receiptsByDueDate, $rangeFromNow, 'received_date', 'amount');
 
         $otherInflowsQuery = OtherInflow::organizationWide()
             ->with([
@@ -198,12 +216,13 @@ class RollingCashController extends Controller
             $previousBalance = $index === 0 ? $lastBankBalanceTotal : $rollingCashData[$index - 1]['working_capital'];
 
             $invoicesTotal = $invoiceTotals[$date] ?? 0;
+            $receiptsTotal = $receiptTotals[$date] ?? 0;
             $otherInflowsTotal = $otherInflowTotals[$date] ?? 0;
             $paymentRequestsTotal = $paymentRequestTotals[$date] ?? 0;
             $budgetAllocationsTotal = $budgetAllocationTotals[$date] ?? 0;
             // $vatReservesTotal = $vatReserveTotals[$date] ?? 0;
 
-            $expectedAvailableCash = $previousBalance + $invoicesTotal + $otherInflowsTotal;
+            $expectedAvailableCash = $previousBalance + $invoicesTotal + $receiptsTotal + $otherInflowsTotal;
             $expectedDisbursements = $paymentRequestsTotal + $budgetAllocationsTotal;
             $netCashAfterDisbursements = $expectedAvailableCash - $expectedDisbursements;
             $workingCapital = $netCashAfterDisbursements - 0; // minus VAT reserves
@@ -212,6 +231,7 @@ class RollingCashController extends Controller
                 'date' => $date,
                 'previous_balance' => $previousBalance,
                 'invoices' => $invoicesTotal,
+                'receipts' => $receiptsTotal,
                 'other_inflows' => $otherInflowsTotal,
                 'expected_available_cash' => $expectedAvailableCash,
                 'payment_requests' => $paymentRequestsTotal,
@@ -234,6 +254,7 @@ class RollingCashController extends Controller
             'organization',
             // 'bankBalances',
             'invoiceTotals',
+            'receiptTotals',
             'otherInflowTotals',
             'paymentRequestTotals',
             'budgetAllocationTotals',
@@ -319,10 +340,6 @@ class RollingCashController extends Controller
             ['name' => 'Rolling Cash Flow Forecast Report for '.$organization->name],
         ];
 
-        session()->forget('startDate');
-        session()->forget('endDate');
-        session()->forget('dateRanges');
-
         $type = 'projects';
         $request->merge(['type' => $type]);
         $dateView = $request->date_view ?? '1';
@@ -352,9 +369,9 @@ class RollingCashController extends Controller
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-12 months'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
         $dateRanges = generateDateRange($startDate, $endDate);
-        session()->put('startDate', $startDate);
-        session()->put('endDate', $endDate);
-        session()->put('dateRanges', $dateRanges);
+        $request->merge([
+            'dateRanges' => $dateRanges
+        ]);
 
         $encryptedIds = $request->get('categories', []);
 
@@ -370,6 +387,7 @@ class RollingCashController extends Controller
         $projects = Project::organizationWide()
             ->with([
                 'invoices',
+                'acknowledgementReceipts',
                 'otherInflows',
                 'paymentRequests',
                 'budgetAllocations',
@@ -503,7 +521,8 @@ class RollingCashController extends Controller
                 $outstanding_balance = $project->total_amount_invoice_forecast - ($project->total_paid_invoice_forecast + $project->total_ewt_invoice_forecast);
                 $project->total_invoice_forecast = $outstanding_balance;
                 $project->actual_cash_inflows = $project->total_invoice_actuals + $project->total_other_inflow_actuals;
-                $project->net_flow = $project->actual_cash_inflows - $project->total_payment_request_actuals;
+                $project->actual_disbursements = $project->total_budget_allocation_actuals + $project->total_payment_request_actuals;
+                $project->net_flow = $project->actual_cash_inflows - $project->actual_disbursements;
                 $project->expected_inflows = $project->total_invoice_forecast + $project->total_other_inflow_forecast;
                 $project->expected_outflows = $project->total_budget_allocation_forecast + $project->total_payment_request_forecast;
                 $project->cash_flow_forecast = ($project->net_flow + $project->expected_inflows) - $project->expected_outflows;
@@ -520,7 +539,7 @@ class RollingCashController extends Controller
         $grand_total_invoice_actuals = $allProjects->sum('total_invoice_actuals');
         $grand_total_other_inflow_actuals = $allProjects->sum('total_other_inflow_actuals');
         $grand_actual_cash_inflows = $allProjects->sum('actual_cash_inflows');
-        $grand_total_payment_request_actuals = $allProjects->sum('total_payment_request_actuals');
+        $grand_total_payment_request_actuals = $allProjects->sum('actual_disbursements');
         $grand_net_flow = $allProjects->sum('net_flow');
         $grand_expected_inflows = $allProjects->sum('expected_inflows');
         $grand_expected_outflows = $allProjects->sum('expected_outflows');
@@ -987,15 +1006,15 @@ class RollingCashController extends Controller
         $user = auser();
 
         //Session Parameters
-        $reportDate = session()->get('reportDate');
-        $period = session()->get('period');
+        $reportDate = request()->get('reportDate');
+        $period = request()->get('period');
         $type = $request->get('type', 'conso');
         $categories = request()->get('categories');
 
         //Session Parameter for All Projects
         $startDate = request()->get('start_date');
         $endDate = request()->get('end_date');
-        $dateRanges = session()->get('dateRanges');
+        $dateRanges = request()->get('dateRanges');
         $search = request()->get('search', '');
 
         //Session Parameter for Per Project

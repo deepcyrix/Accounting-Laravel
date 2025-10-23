@@ -14,38 +14,43 @@
             <span class="text-muted fw-normal fw-4 text-lowercase">a</span>
           </th>
           <th class="dtheader cursor-pointer text-end">
-            Actual Other Inflows
+            Actual Advance Collections
             <br>
             <span class="text-muted fw-normal fw-4 text-lowercase">b</span>
           </th>
           <th class="dtheader cursor-pointer text-end">
+            Actual Other Inflows
+            <br>
+            <span class="text-muted fw-normal fw-4 text-lowercase">c</span>
+          </th>
+          <th class="dtheader cursor-pointer text-end">
             Actual Cash Inflows
             <br>
-            <span class="text-muted fw-normal fw-4 text-lowercase">c = a + b </span>
+            <span class="text-muted fw-normal fw-4 text-lowercase">d = a + b + c </span>
           </th>
           <th class="dtheader cursor-pointer text-end">
             Actual Disbursements
             <br>
-            <span class="text-muted fw-normal fw-4 text-lowercase">d</span>
+            <span class="text-muted fw-normal fw-4 text-lowercase">e</span>
           </th>
           <th id="grand-totalx" class="dtheader sorter-1 cursor-pointer text-end">
             Net Cash Flow <span class='ms-1 text-green'>+</span>/<span class='text-pink'>(-)</span>
             <br>
-            <span class="text-muted fw-normal fw-4 text-lowercase">Net Cash Flow = c - d </span>
+            <span class="text-muted fw-normal fw-4 text-lowercase">Net Cash Flow = d - e </span>
           </th>
           <th class="dtheader">
             Expected Inflows
             <br>
-            <span class="text-muted fw-normal fw-4 text-lowercase">f</span>
+            <span class="text-muted fw-normal fw-4 text-lowercase">g</span>
           </th>
           <th class="dtheader">
             Expected Outflows
             <br>
-            <span class="text-muted fw-normal fw-4 text-lowercase">g</span></th>
+            <span class="text-muted fw-normal fw-4 text-lowercase">h</span></th>
           <th id="grand-total" class="dtheader sorter-1">
             Cash Flow forecast
             <br>
-            <span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span><br><span class="text-muted fw-normal fw-4 text-lowercase">Cash Flow Forecast (h) = (e + f) - g </span>
+            <span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span><br><span class="text-muted fw-normal fw-4 text-lowercase">Cash Flow Forecast (i) = (f + g) - h </span>
           </th>
         </tr>
       </thead>
@@ -73,6 +78,13 @@
               {{ moneyFormat($actual_invoice_collections[$category->id], true) }}
               <div class="text-primary fs-6">
                 {{ $grand_total_invoice_actuals > 0? decimalToPercent($actual_invoice_collections[$category->id] / $grand_total_invoice_actuals) : decimalToPercent(0) }}
+              </div>
+            </td>
+            <!-- Actual Advance Collections -->
+            <td>
+              {{ moneyFormat($actual_receipts[$category->id], true) }}
+              <div class="text-primary fs-6">
+                {{ $grand_total_receipt_actuals > 0 ? decimalToPercent($actual_receipts[$category->id] / $grand_total_receipt_actuals) : decimalToPercent(0) }}
               </div>
             </td>
             <!-- Actual Other Inflows -->
@@ -167,6 +179,15 @@
             </div>
             <div class="text-primary fs-6">
               {{ $grand_total_invoice_actuals > 0 ? decimalToPercent($grand_total_invoice_actuals / $grand_total_invoice_actuals) : decimalToPercent(0) }}
+            </div>
+          </td>
+          <!-- Actual Advance Collections -->
+          <td class="ar-total fw-bold">
+            <div class="ar-total-amt text-{{ repColor($grand_total_receipt_actuals) }}">
+              {{ moneyFormat($grand_total_receipt_actuals) }}
+            </div>
+            <div class="text-primary fs-6">
+              {{ $grand_total_receipt_actuals > 0 ? decimalToPercent($grand_total_receipt_actuals / $grand_total_receipt_actuals) : decimalToPercent(0) }}
             </div>
           </td>
           <!-- Actual Other Inflows -->

@@ -150,7 +150,13 @@
               @endforeach
             </tr>
             <tr>
-              <th class="text-primary text-start">Other Inflows (Schedule 2)</th>
+              <th class="text-primary text-start">Advance Collections (Schedule 2)</th>
+              @foreach($rollingCashData as $data)
+                <td class="text-end">{{ decimy($data['receipts']) }}</td>
+              @endforeach
+            </tr>
+            <tr>
+              <th class="text-primary text-start">Other Inflows (Schedule 3)</th>
               @foreach($rollingCashData as $data)
                 <td class="text-end">{{ decimy($data['other_inflows']) }}</td>
               @endforeach
@@ -166,13 +172,13 @@
               <th colspan="11"></th>
             </tr>
             <tr>
-              <th class="text-primary text-start">Forecasted Disbursements (Schedule 3)</th>
+              <th class="text-primary text-start">Forecasted Disbursements (Schedule 4)</th>
               @foreach($rollingCashData as $data)
                 <td class="text-end">({{ decimy($data['payment_requests']) }})</td>
               @endforeach
             </tr>
             <tr>
-              <th class="text-primary text-start">Budget Allocations (Schedule 4)</th>
+              <th class="text-primary text-start">Budget Allocations (Schedule 5)</th>
               @foreach($rollingCashData as $data)
                 <td class="text-end">({{ decimy($data['budget_allocations']) }})</td>
               @endforeach
@@ -244,8 +250,19 @@
   </div>
 
   <div class="page-break">
-    <!-- Schedule 2: Other Inflows -->
-    <h3 class="fw-normal" id="sched-2">Schedule 2: Other Inflows</h3>
+    <!-- Schedule 2: Advance Collections -->
+    <h3 class="fw-normal" id="sched-2">Schedule 2: Advance Collections</h3>
+    @livewire('reports.rolling-cash-flow.schedule-acknowledgement-receipt', [
+      'date' => request()->report_date,
+      'endRangeFromNow' => end($rangeFromNow),
+      'isPaginated' => false,
+      'categories' => request()->categories
+    ])
+  </div>
+
+  <div class="page-break">
+    <!-- Schedule 3: Other Inflows -->
+    <h3 class="fw-normal" id="sched-2">Schedule 3: Other Inflows</h3>
     @livewire('reports.rolling-cash-flow.schedule-other-inflows', [
       'date' => request()->report_date,
       'endRangeFromNow' => end($rangeFromNow),
@@ -255,8 +272,8 @@
   </div>
 
   <div class="page-break">
-    <!-- Schedule 3: Forecasted Disbursements -->
-    <h3 class="fw-normal" id="sched-3">Schedule 3: Forecasted Disbursements</h3>
+    <!-- Schedule 4: Forecasted Disbursements -->
+    <h3 class="fw-normal" id="sched-3">Schedule 4: Forecasted Disbursements</h3>
     @livewire('reports.rolling-cash-flow.schedule-payment-request', [
       'date' => request()->report_date,
       'endRangeFromNow' => end($rangeFromNow),
@@ -265,8 +282,8 @@
     ])
   </div>
 
-  <!-- Schedule 4: Budget Allocations -->
-  <h3 class="fw-normal" id="sched-4">Schedule 4: Budget Allocations</h3>
+  <!-- Schedule 5: Budget Allocations -->
+  <h3 class="fw-normal" id="sched-4">Schedule 5: Budget Allocations</h3>
   @livewire('reports.rolling-cash-flow.schedule-budget-allocations', [
     'date' => request()->report_date,
     'endRangeFromNow' => end($rangeFromNow),

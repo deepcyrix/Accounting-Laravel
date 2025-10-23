@@ -14,4 +14,6 @@ interface ReconTransactionDetails
     public function getBankTransactions();
 
     public function getVouchers();
+
+    public function getAcknowledgementReceipts();
 }

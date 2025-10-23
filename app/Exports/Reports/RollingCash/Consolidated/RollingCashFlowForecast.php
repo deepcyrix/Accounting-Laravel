@@ -5,6 +5,7 @@ namespace App\Exports\Reports\RollingCash\Consolidated;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
 use App\Models\Core\Category;
+use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
@@ -107,6 +108,25 @@ class RollingCashFlowForecast implements FromView, ShouldAutoSize, WithColumnFor
         $invoicesByDueDate = $invoicesQuery;
         $invoiceTotals = $this->calculateTotalsByDueDateInvoice($invoicesByDueDate, $rangeFromNow);
 
+        $receiptsQuery = AcknowledgementReceipt::where('organization_id', $this->organization_id)
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
+            ->whereDoesntHave('project')
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'Pending');
+            })
+            ->where(function ($query) use ($rangeFromNow) {
+                $query->where('received_date', '<=', end($rangeFromNow));
+            })
+            ->orderBy('received_date');
+
+        $receiptsByDueDate = $receiptsQuery;
+        $receiptTotals = $this->calculateTotalsByDueDate($receiptsByDueDate, $rangeFromNow, 'received_date', 'amount');
+
+
         $otherInflowsQuery = OtherInflow::where('organization_id', $this->organization_id)
             ->with([
                 'customer',
@@ -185,12 +205,13 @@ class RollingCashFlowForecast implements FromView, ShouldAutoSize, WithColumnFor
             $previousBalance = $index === 0 ? $lastBankBalanceTotal : $rollingCashData[$index - 1]['working_capital'];
 
             $invoicesTotal = $invoiceTotals[$date] ?? 0;
+            $receiptsTotal = $receiptTotals[$date] ?? 0;
             $otherInflowsTotal = $otherInflowTotals[$date] ?? 0;
             $paymentRequestsTotal = $paymentRequestTotals[$date] ?? 0;
             $budgetAllocationsTotal = $budgetAllocationTotals[$date] ?? 0;
             $vatReservesTotal = $vatReserveTotals[$date] ?? 0;
 
-            $expectedAvailableCash = $previousBalance + $invoicesTotal + $otherInflowsTotal;
+            $expectedAvailableCash = $previousBalance + $invoicesTotal + $receiptsTotal + $otherInflowsTotal;
             $expectedDisbursements = $paymentRequestsTotal + $budgetAllocationsTotal;
             $netCashAfterDisbursements = $expectedAvailableCash - $expectedDisbursements;
             $workingCapital = $netCashAfterDisbursements - $vatReservesTotal;
@@ -199,6 +220,7 @@ class RollingCashFlowForecast implements FromView, ShouldAutoSize, WithColumnFor
                 'date' => $date,
                 'previous_balance' => $previousBalance,
                 'invoices' => $invoicesTotal,
+                'receipts' => $receiptsTotal,
                 'other_inflows' => $otherInflowsTotal,
                 'expected_available_cash' => $expectedAvailableCash,
                 'payment_requests' => $paymentRequestsTotal,
@@ -217,6 +239,7 @@ class RollingCashFlowForecast implements FromView, ShouldAutoSize, WithColumnFor
             'rangeFromNow' => $rangeFromNow,
             'bankAccounts' => $bankAccounts,
             'invoiceTotals' => $invoiceTotals,
+            'receiptTotals' => $receiptTotals,
             'otherInflowTotals' => $otherInflowTotals,
             'paymentRequestTotals' => $paymentRequestTotals,
             'budgetAllocationTotals' => $budgetAllocationTotals,

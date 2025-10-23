@@ -44,7 +44,7 @@ class AnticipatedBudgetAllocation implements FromView, ShouldAutoSize, WithColum
 
     public function title(): string
     {
-        return 'Schedule 4: Anticipated Budget Allocation';
+        return 'Schedule 5: Anticipated Budget Allocation';
     }
 
     public function view(): View

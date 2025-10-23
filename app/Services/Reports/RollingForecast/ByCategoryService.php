@@ -2,6 +2,7 @@
 
 namespace App\Services\Reports\RollingForecast;
 
+use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
@@ -45,12 +46,24 @@ class ByCategoryService
             })
             ->get();
 
+        $forecastReceiptQuery = AcknowledgementReceipt::where('organization_id', $organization_id)
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'Pending');
+            })
+            ->where('received_date', '<=', $date)
+            ->get();
+
         // Actual Amounts
         $actualPaymentRequestQuery = PaymentRequest::where('organization_id', $organization_id)
             ->with(['categories', 'bankTransactions'])
             ->whereHas('bankTransactions', fn($q) => $q->where('recon_status', 'reconciled'))
             ->whereHas('latestStatus', fn($q) => $q->where('name', 'Closed'))
             ->where('request_date', '<=', $date)
+            ->get();
+
+        $actualReceiptQuery = AcknowledgementReceipt::where('organization_id', $organization_id)
+            ->with(['categories', 'bankTransactions'])
+            ->whereHas('bankTransactions', fn($q) => $q->where('recon_status', 'reconciled'))
             ->get();
 
         $actualInvoicesQuery = Invoice::where('organization_id', $organization_id)
@@ -118,6 +131,15 @@ class ByCategoryService
                 $inv->categories->pluck('id')->intersect($categoryIds)->isNotEmpty()
             );
 
+            // Acknowledgement Receipts
+            $actualReceipts = $actualReceiptQuery->filter(fn($receipt) =>
+                $receipt->categories->pluck('id')->intersect($categoryIds)->isNotEmpty()
+            )->flatMap(fn($receipt) => $receipt->bankTransactions->where('date', '<=', $date));
+
+            $forecastReceipts = $forecastReceiptQuery->filter(fn ($receipt) =>
+                $receipt->categories->pluck('id')->intersect($categoryIds)->isNotEmpty()
+            );
+
             // Other Inflows
             $actualOtherInflows = $actualOtherInflowQuery->filter(fn($oi) =>
                 $oi->categories->pluck('id')->intersect($categoryIds)->isNotEmpty()
@@ -130,17 +152,18 @@ class ByCategoryService
             // Totals
             //Forecast
             $forecast_invoice_collections[$category->id] = $forecastTotalInvoices->sum('total') - ($forecastPaid->sum('collected_amount') + $forecastEwtInvoices->sum('ewt'));
-            
+            $forecast_receipts[$category->id] = $forecastReceipts->sum('amount');
             $forecast_other_inflows[$category->id] = $forecastOtherInflows->sum('total_expected_amt');
-            $forecast_cash_inflows[$category->id] = $forecast_invoice_collections[$category->id] + $forecast_other_inflows[$category->id];
+            $forecast_cash_inflows[$category->id] = $forecast_invoice_collections[$category->id] + $forecast_receipts[$category->id] + $forecast_other_inflows[$category->id];
             $forecast_payment_request[$category->id] = $forecastPaymentRequests->sum('total_amt');
             $forecast_budget_allocation[$category->id] = $forecastBudgetAllocations->sum('total_amt');
             $forecast_cash_outflows[$category->id] = $forecast_payment_request[$category->id] + $forecast_budget_allocation[$category->id];
 
             //Actual
             $actual_invoice_collections[$category->id] = $actualInvoices->sum('pivot.allocated_amount');
+            $actual_receipts[$category->id] = $actualReceipts->sum('pivot.allocated_amount');
             $actual_other_inflows[$category->id] = $actualOtherInflows->sum('pivot.allocated_amount');
-            $actual_cash_inflows[$category->id] = $actual_invoice_collections[$category->id] + $actual_other_inflows[$category->id];
+            $actual_cash_inflows[$category->id] = $actual_invoice_collections[$category->id] + $actual_receipts[$category->id] + $actual_other_inflows[$category->id];
             $actual_disbursements[$category->id] = $actualPaymentRequests->sum('pivot.allocated_amount');
             $net_cash_flow[$category->id] = $actual_cash_inflows[$category->id] - $actual_disbursements[$category->id];
 
@@ -149,6 +172,7 @@ class ByCategoryService
 
         return [
             'forecast_invoice_collections' => $forecast_invoice_collections,
+            'forecast_receipts' => $forecast_receipts,
             'forecast_other_inflows' => $forecast_other_inflows,
             'forecast_cash_inflows' => $forecast_cash_inflows,
             'forecast_payment_request' => $forecast_payment_request,
@@ -158,6 +182,7 @@ class ByCategoryService
 
 
             'actual_invoice_collections' => $actual_invoice_collections,
+            'actual_receipts' => $actual_receipts,
             'actual_other_inflows' => $actual_other_inflows,
             'actual_cash_inflows' => $actual_cash_inflows,
             'actual_disbursements' => $actual_disbursements,
@@ -165,6 +190,7 @@ class ByCategoryService
 
 
             'grand_total_invoice_actuals' => array_sum($actual_invoice_collections),
+            'grand_total_receipt_actuals' => array_sum($actual_receipts),
             'grand_total_other_inflow_actuals' => array_sum($actual_other_inflows),
             'grand_actual_cash_inflows' => array_sum($actual_cash_inflows),
             'grand_total_payment_request_actuals' => array_sum($actual_disbursements),

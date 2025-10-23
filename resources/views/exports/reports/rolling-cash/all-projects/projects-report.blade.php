@@ -46,14 +46,14 @@
       </td>
       {{-- Actual Disbursements --}}
       <td>
-        @if($project->total_payment_request_actuals > 0)
+        @if($project->actual_disbursements > 0)
           ({{ numReport($project->total_payment_request_actuals) }})
         @else
         {{ numReport(0) }}
         @endif
         &nbsp;
         <div>
-          ({{ $grand_total_payment_request_actuals > 0 ? decimalToPercent($project->total_payment_request_actuals / $grand_total_payment_request_actuals) : decimalToPercent(0) }})
+          ({{ $grand_total_payment_request_actuals > 0 ? decimalToPercent($project->actual_disbursements / $grand_total_payment_request_actuals) : decimalToPercent(0) }})
         </div>
       </td>
       {{-- Net Cash Flow --}}

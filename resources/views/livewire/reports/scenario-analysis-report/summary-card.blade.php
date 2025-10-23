@@ -45,6 +45,12 @@
               @endforeach
             </tr>
             <tr>
+              <th class="text-primary">Advance Collections</th>
+              @foreach($rollingCashData as $data)
+                <td class="text-end">{{ decimy($data['receipts']) }}</td>
+              @endforeach
+            </tr>
+            <tr>
               <th class="text-primary">Other Inflows</th>
               @foreach($rollingCashData as $data)
                 <td class="text-end">{{ decimy($data['other_inflows']) }}</td>

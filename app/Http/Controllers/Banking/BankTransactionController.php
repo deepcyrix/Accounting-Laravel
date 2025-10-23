@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Banking;
 
+use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\CashVoucher;
@@ -553,6 +554,7 @@ class BankTransactionController extends Controller
             $bankTransaction->paymentRequests()->detach();
             $bankTransaction->budgetAllocations()->detach();
             $bankTransaction->invoices()->detach();
+            $bankTransaction->acknowledgementReceipts()->detach();
             $bankTransaction->otherInflows()->detach();
             $bankTransaction->cashVouchers()->detach();
             $bankTransaction->checkVouchers()->detach();
@@ -597,6 +599,7 @@ class BankTransactionController extends Controller
         }
         // Get currently attached
         $currentInvoiceCodes = $bankTransaction->invoices()->pluck('invoices.code')->toArray();
+        $currentReceiptCodes = $bankTransaction->acknowledgementReceipts()->pluck('acknowledgement_receipts.code')->toArray();
         $currentOtherInflowCodes = $bankTransaction->otherInflows()->pluck('other_inflows.code')->toArray();
 
         $currentPaymentRequestCodes = $bankTransaction->paymentRequests()->pluck('payment_requests.code')->toArray();
@@ -613,6 +616,15 @@ class BankTransactionController extends Controller
             $invoiceDetach = Invoice::where('code', $code)->first();
             if ($invoiceDetach) {
                 $bankTransaction->invoices()->detach($invoiceDetach->id);
+            }
+        }
+
+        // Detach acknowledgement receipts that are not in selectedReconcileds
+        $currentReceiptCodes = array_diff($currentReceiptCodes, $selectedCodes);
+        foreach ($currentReceiptCodes as $code) {
+            $receiptDetach = AcknowledgementReceipt::where('code', $code)->first();
+            if ($receiptDetach) {
+                $bankTransaction->acknowledgementReceipts()->detach($receiptDetach->id);
             }
         }
 
@@ -684,9 +696,73 @@ class BankTransactionController extends Controller
             if ($bankTransaction->deposit > 0) {
                 $invoice = Invoice::
                     organizationWide()
+                    ->with('histories', function($query) {
+                        $query->wherehas('acknowledgementReceipts');
+                    })
                     ->where('code', $reconciled->code)
                     ->first();
                 if ($invoice) {
+                    $remainingAmount = $reconciled->allocated_amount;
+                    $arAllocations = []; // store cumulative allocations per AR ID
+
+                    foreach ($invoice->histories as $history) {
+                        $historyAmount = $history->amount;
+
+                        // Determine allocation for this history
+                        $allocatable = max(0, $historyAmount);
+                        $allocatedAmount = min($remainingAmount, $allocatable);
+
+                        $remainingAmount -= $allocatedAmount;
+
+                        // --- AUTO-RECONCILE RELATED ARs ---
+                        foreach ($history->acknowledgementReceipts as $receipt) {
+                            $receiptId = $receipt->id;
+                            $receiptAmount = (float) $receipt->pivot->amount;
+
+                            // Check existing total allocations (exclude current bank transaction)
+                            $arTotalAllocated = $receipt->bankTransactions()
+                                ->wherePivot('bank_transaction_id', '!=', $bankTransaction->id)
+                                ->sum('allocated_amount');
+
+                            // Compute available balance
+                            $availableForThisAR = max(0, $receiptAmount - $arTotalAllocated);
+
+                            // Determine how much of this allocation to apply to this AR
+                            $allocationForThisAR = min($allocatedAmount, $availableForThisAR);
+
+                            // Accumulate allocations per AR (in case AR appears multiple times)
+                            if (!isset($arAllocations[$receiptId])) {
+                                $arAllocations[$receiptId] = [
+                                    'receipt' => $receipt,
+                                    'allocated_amount' => 0,
+                                    'outstanding_amount' => 0,
+                                ];
+                            }
+
+                            $arAllocations[$receiptId]['allocated_amount'] += $allocationForThisAR;
+
+                            // Outstanding after total allocations
+                            $totalAllocated = $arTotalAllocated + $arAllocations[$receiptId]['allocated_amount'];
+                            $arAllocations[$receiptId]['outstanding_amount'] = max(0, $receiptAmount - $totalAllocated);
+                        }
+
+                        // Stop early if fully allocated
+                        if ($remainingAmount <= 0) {
+                            break;
+                        }
+                    }
+
+                    // --- AFTER LOOP: sync all AR allocations ---
+                    foreach ($arAllocations as $data) {
+                        $receipt = $data['receipt'];
+                        $receipt->bankTransactions()->syncWithoutDetaching([
+                            $bankTransaction->id => [
+                                'allocated_amount' => $data['allocated_amount'],
+                                'outstanding_amount' => $data['outstanding_amount'],
+                            ],
+                        ]);
+                    }
+
                     if (!$invoice->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                         $invoice->bankTransactions()->attach(
                             $bankTransaction,
@@ -706,6 +782,31 @@ class BankTransactionController extends Controller
                         );
                     }
                 }
+
+                $receipt = AcknowledgementReceipt::organizationWide()
+                    ->where('code', $reconciled->code)
+                    ->first();
+                if ($receipt) {
+                    if (!$receipt->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                        $receipt->bankTransactions()->attach(
+                            $bankTransaction,
+                            [
+                                'outstanding_amount' => $reconciled->outstanding_balance,
+                                'allocated_amount' => $reconciled->allocated_amount
+                            ]
+                        );
+                    }
+                    else if ($receipt->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                        $receipt->bankTransactions()->updateExistingPivot(
+                            $bankTransaction,
+                            [
+                                'outstanding_amount' => $reconciled->outstanding_balance,
+                                'allocated_amount' => $reconciled->allocated_amount
+                            ]
+                        );
+                    }
+                }
+
                 $otherInflow = OtherInflow::organizationWide()
                     ->where('code', $reconciled->code)
                     ->first();

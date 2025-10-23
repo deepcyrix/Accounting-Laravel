@@ -280,19 +280,19 @@ class BaseVoucherController extends Controller
             if ($request->prid) {
                 $paymentRequest = PaymentRequest::findOrFail($request->prid);
                 $voucher->paymentRequests()->attach($request->prid, ['amount' => $voucher->total_amt]);
-                if ($paymentRequest->bankTransactions->count() > 0) {
-                    foreach ($paymentRequest->bankTransactions as $bankTransaction) {
-                        $allocatedAmount = min($bankTransaction->pivot->allocated_amount, floatval($voucher->getAmount()));
+                // if ($paymentRequest->bankTransactions->count() > 0) {
+                //     foreach ($paymentRequest->bankTransactions as $bankTransaction) {
+                //         $allocatedAmount = min($bankTransaction->pivot->allocated_amount, floatval($voucher->getAmount()));
 
-                        $voucher->bankTransactions()->attach(
-                            $bankTransaction,
-                            [
-                                'outstanding_amount' => $bankTransaction->pivot->outstanding_amount,
-                                'allocated_amount' => $allocatedAmount
-                            ]
-                        );
-                    }
-                }
+                //         $voucher->bankTransactions()->attach(
+                //             $bankTransaction,
+                //             [
+                //                 'outstanding_amount' => $bankTransaction->pivot->outstanding_amount,
+                //                 'allocated_amount' => $allocatedAmount
+                //             ]
+                //         );
+                //     }
+                // }
             }
 
             $voucherField = $this->getVoucherField();
@@ -868,6 +868,30 @@ class BaseVoucherController extends Controller
         }
         if ($voucher->bankTransactions->count() > 0) {
             foreach ($voucher->bankTransactions as $bankTransaction) {
+
+                $existingPivot = $paymentRequest->bankTransactions()
+                    ->where('bank_transactions.id', $bankTransaction->id)
+                    ->where('bank_transactions.bank_recon_id', $bankTransaction->bank_recon_id)
+                    ->first();
+
+                if ($existingPivot) {
+                    // Merge amounts
+                    $currentPivot = $existingPivot->pivot;
+                    $newAllocated = $currentPivot->allocated_amount + $bankTransaction->pivot->allocated_amount;
+                    $newOutstanding = $currentPivot->outstanding_amount + $bankTransaction->pivot->outstanding_amount;
+
+                    // Update the pivot record instead of attaching
+                    $paymentRequest->bankTransactions()->updateExistingPivot(
+                        $bankTransaction->id,
+                        [
+                            'allocated_amount' => $newAllocated,
+                            'outstanding_amount' => $newOutstanding,
+                        ]
+                    );
+
+                    continue;
+                }
+
                 $paymentRequest->bankTransactions()->attach(
                     $bankTransaction,
                     [

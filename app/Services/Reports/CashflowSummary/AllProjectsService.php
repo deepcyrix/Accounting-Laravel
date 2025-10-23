@@ -31,6 +31,25 @@ class AllProjectsService
         return $invoices->sum('pivot.allocated_amount');
     }
 
+    public function getActualAdvanceCollections($project)
+    {
+        $receipts = collect([]);
+        $projectReceipts = $project->acknowledgementReceipts;
+        foreach ($projectReceipts as $key => $receipt) {
+            $transactions = $receipt->bankTransactions;
+
+            if ($transactions->count() > 0) {
+                foreach ($transactions as $transaction) {
+                    // if ($transaction->date->between($startDate, $endDate)) {
+                        $receipt->push($transaction);
+                    // }
+                }
+            }
+        }
+
+        return $receipts->sum('pivot.allocated_amount');
+    }
+
     public function getActualOtherInflow($project)
     {
         $otherInflows = collect([]);

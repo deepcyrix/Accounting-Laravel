@@ -12,6 +12,7 @@ use App\Jobs\ProcessExport;
 use App\Models\Banking\BankTransaction;
 use App\Models\Banking\BankAccount;
 use App\Models\Core\Category;
+use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\CollectionHistory;
 use App\Models\Inflows\OtherInflow;
@@ -43,11 +44,11 @@ class CashflowSummaryController extends Controller
             ['name' => 'Summary Report for '.$organization->name],
         ];
 
-        session()->forget('startDate');
-        session()->forget('endDate');
-        session()->forget('period');
-        session()->forget('perspective');
-        session()->put('perspective', request()->perspective);
+        // session()->forget('startDate');
+        // session()->forget('endDate');
+        // session()->forget('period');
+        // session()->forget('perspective');
+        // session()->put('perspective', request()->perspective);
 
         if ($request->period_range) {
             $periodRange = $request->period_range;
@@ -70,11 +71,11 @@ class CashflowSummaryController extends Controller
         $type = 'conso';
         $request->merge(['type' => $type]);
         $period = $request->period ? strtolower($request->period) : 'daily';
-        session()->put('period', $period);
+        // session()->put('period', $period);
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
-        session()->put('startDate', $startDate);
+        // session()->put('startDate', $startDate);
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
-        session()->put('endDate',$endDate);
+        // session()->put('endDate',$endDate);
 
         $rangeValidators = [
             'daily' => getValidDailyFromRange($startDate, $endDate),
@@ -112,6 +113,20 @@ class CashflowSummaryController extends Controller
                     }
                     
                 });
+            })
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
+            ->get();
+
+        $receiptsQuery = AcknowledgementReceipt::organizationWide()
+            ->with([
+                'bankTransactions'
+            ])
+            ->whereHas('bankTransactions', function ($query) {
+                $query->where('recon_status', 'reconciled');
             })
             ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                 $query->whereHas('categories', function ($q) use ($allCategoryIds) {
@@ -318,6 +333,21 @@ class CashflowSummaryController extends Controller
                     ->pluck('pivot.allocated_amount');
             })->sum();
 
+            $receiptsForRange = $receiptsQuery->filter(function($receipt) use ($range, $timeStampStart, $timeStampEnd){
+                return $receipt->bankTransactions->contains(function ($transaction) use ($range, $timeStampStart, $timeStampEnd) {
+                    return Carbon::parse($transaction->date)
+                        ->between($timeStampStart, $timeStampEnd);
+                });
+            });
+            $receipts = $receiptsForRange;
+            $actual_receipts[$range['end_date']] = $receipts->flatMap(function ($receipt) use ($range, $timeStampStart, $timeStampEnd){
+                return $receipt
+                    ->bankTransactions
+                    ->whereBetween('date', [$timeStampStart, $timeStampEnd])
+                    ->pluck('pivot.allocated_amount');
+            })
+            ->sum();
+
             $otherInflowsForRange = $otherInflowsQuery->filter(function ($inflow) use ($range, $timeStampStart, $timeStampEnd) {
                 return $inflow->bankTransactions->contains(function ($transaction) use ($range, $timeStampStart, $timeStampEnd) {
                     return Carbon::parse($transaction->date)
@@ -333,7 +363,7 @@ class CashflowSummaryController extends Controller
                 })
                 ->sum();
 
-            $sumActualInflows[$range['end_date']] = $actual_invoice_collection[$range['end_date']] + $actual_other_inflows[$range['end_date']];
+            $sumActualInflows[$range['end_date']] = $actual_invoice_collection[$range['end_date']] + $actual_receipts[$range['end_date']] + $actual_other_inflows[$range['end_date']];
 
             $paymentRequestsForRange = collect([]);
             foreach ($preloadPaymentRequests as $paymentRequest) {
@@ -492,6 +522,7 @@ class CashflowSummaryController extends Controller
             'type', 
             'dateRanges', 
             'actual_invoice_collection', 
+            'actual_receipts',
             'actual_other_inflows', 
             'sumActualInflows', 
             'disbursements', 
@@ -522,9 +553,6 @@ class CashflowSummaryController extends Controller
             ['name' => 'Summary Report for '.$organization->name],
         ];
 
-        session()->forget('startDate');
-        session()->forget('endDate');
-
         $type = 'projects';
         $request->merge(['type' => $type]);
         $request->merge([
@@ -540,8 +568,6 @@ class CashflowSummaryController extends Controller
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-12 months'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
         $dateRanges = generateDateRange($startDate, $endDate);
-        session()->put('startDate', $startDate);
-        session()->put('endDate', $endDate);
 
         $encryptedIds = $request->get('categories', []);
 
@@ -582,7 +608,7 @@ class CashflowSummaryController extends Controller
                 $query->where('recon_status', 'reconciled');
             })
             ->whereHas('statusFlags', function ($q) {
-                $q->whereIn('name', ['Closed'])
+                $q->whereIn('name', ['Approved','Closed'])
                     ->where('id', function ($q) {
                         $q->selectRaw('MAX(id)')
                             ->from('status_flags')
@@ -742,6 +768,7 @@ class CashflowSummaryController extends Controller
             date('Y-m-d', strtotime(request()->report_date)) : date('Y-m-d');
 
         $categories = Category::organizationWide()
+            ->with('descendants')
             ->get();
 
         $custom_reports = CustomReport::organizationWide()
@@ -894,11 +921,6 @@ class CashflowSummaryController extends Controller
             ['name' => 'Summary Report for '.$organization->name],
         ];
 
-        session()->forget('startDate');
-        session()->forget('endDate');
-        session()->forget('period');
-        session()->forget('project');
-
         $projects = Project::organizationWide()->get();
         $type = 'detailed';
         $request->merge(['type' => $type]);
@@ -937,11 +959,8 @@ class CashflowSummaryController extends Controller
         }
 
         $period = $request->period ? strtolower($request->period) : 'daily';
-        session()->put('period', $period);
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
-        session()->put('startDate', $startDate);
-        session()->put('endDate', $endDate);
 
         $rangeValidators = [
             'daily' => getValidDailyFromRange($startDate, $endDate),
@@ -1184,12 +1203,12 @@ class CashflowSummaryController extends Controller
         $user = auser();
 
         $type = request()->get('type', 'conso');
-        $period = session()->get('period');
+        $period = request()->get('period');
 
-        $startDate = session()->get('startDate');
-        $endDate = session()->get('endDate');
+        $startDate = request()->get('start_date');
+        $endDate = request()->get('end_date');
         $reportDate = request()->get('reportDate', Carbon::now());
-        $perspective = session()->get('perspective') ?? 'inflows_and_outflow_perspective';
+        $perspective = request()->get('perspective') ?? 'inflows_and_outflow_perspective';
 
         //Session Parameter Detailed
         $project = session()->get('project');
@@ -1240,7 +1259,7 @@ class CashflowSummaryController extends Controller
         ->onQueue('export');
 
         return redirect()
-            ->route($returnRoute)
+            ->route($returnRoute,array_merge(request()->all()))
             ->withInfo('Your Export has begun and will processed in background.');
     }
 

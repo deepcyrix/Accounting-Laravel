@@ -76,9 +76,9 @@
           </td>
           {{-- Actual Disbursements --}}
           <td>
-            {{ moneyFormat($project->total_payment_request_actuals, true) }}
+            {{ moneyFormat($project->actual_disbursements, true) }}
             <div class="text-primary fs-6">
-              {{ $grand_total_payment_request_actuals > 0 ? decimalToPercent($project->total_payment_request_actuals / $grand_total_payment_request_actuals) : decimalToPercent(0) }}
+              {{ $grand_total_payment_request_actuals > 0 ? decimalToPercent($project->actual_disbursements / $grand_total_payment_request_actuals) : decimalToPercent(0) }}
             </div>
           </td>
           {{-- Net Cash Flow --}}

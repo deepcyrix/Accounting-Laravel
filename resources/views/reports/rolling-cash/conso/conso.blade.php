@@ -128,7 +128,13 @@
                   @endforeach
                 </tr>
                 <tr>
-                  <th class="text-primary">Other Inflows (Schedule 2)</th>
+                  <th class="text-primary">Advance Collections (Schedule 2)</th>
+                  @foreach($rollingCashData as $data)
+                    <td class="text-end">{{ decimy($data['receipts']) }}</td>
+                  @endforeach
+                </tr>
+                <tr>
+                  <th class="text-primary">Other Inflows (Schedule 3)</th>
                   @foreach($rollingCashData as $data)
                     <td class="text-end">{{ decimy($data['other_inflows']) }}</td>
                   @endforeach
@@ -145,13 +151,13 @@
                   <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Anticipated Subtractions from Cash</i></span></th>
                 </tr>
                 <tr>
-                  <th class="text-primary">Forecasted Disbursements (Schedule 3)</th>
+                  <th class="text-primary">Forecasted Disbursements (Schedule 4)</th>
                   @foreach($rollingCashData as $data)
                     <td class="text-end">({{ decimy($data['payment_requests']) }})</td>
                   @endforeach
                 </tr>
                 <tr>
-                  <th class="text-primary">Budget Allocations (Schedule 4)</th>
+                  <th class="text-primary">Budget Allocations (Schedule 5)</th>
                   @foreach($rollingCashData as $data)
                     <td class="text-end">({{ decimy($data['budget_allocations']) }})</td>
                   @endforeach
@@ -224,26 +230,35 @@
     ])
     <!-- Schedule 1: Expected Invoice Collections End -->
 
-    <!-- Schedule 2: Expected Other Inflows -->
-    <h3 class="fw-normal" id="sched-2">Schedule 2: Expected Other Inflows</h3>
-    @livewire('reports.rolling-cash-flow.schedule-other-inflows', [
+    <!-- Schedule 2: Expected Advance Collections -->
+    <h3 class="fw-normal" id="sched-2">Schedule 2: Expected Advance Collections</h3>
+    @livewire('reports.rolling-cash-flow.schedule-acknowledgement-receipt', [
       'date' => request()->report_date,
       'endRangeFromNow' => end($rangeFromNow),
       'categories' => request()->categories
     ])
     <!-- Schedule 2: Expected Other Inflows End -->
 
-    <!-- Schedule 3: Anticipated Disbursements -->
-    <h3 class="fw-normal" id="sched-3">Schedule 3: Anticipated Disbursements</h3>
+    <!-- Schedule 3: Expected Other Inflows -->
+    <h3 class="fw-normal" id="sched-2">Schedule 3: Expected Other Inflows</h3>
+    @livewire('reports.rolling-cash-flow.schedule-other-inflows', [
+      'date' => request()->report_date,
+      'endRangeFromNow' => end($rangeFromNow),
+      'categories' => request()->categories
+    ])
+    <!-- Schedule 3: Expected Other Inflows End -->
+
+    <!-- Schedule 4: Anticipated Disbursements -->
+    <h3 class="fw-normal" id="sched-3">Schedule 4: Anticipated Disbursements</h3>
     @livewire('reports.rolling-cash-flow.schedule-payment-request', [
       'date' => request()->report_date,
       'endRangeFromNow' => end($rangeFromNow),
       'categories' => request()->categories
     ])
-    <!-- Schedule 3: Anticipated Disbursements -->
+    <!-- Schedule 4: Anticipated Disbursements -->
 
-    <!-- Schedule 4: Anticipated Budget Allocations -->
-    <h3 class="fw-normal" id="sched-4">Schedule 4: Anticipated Budget Allocations</h3>
+    <!-- Schedule 5: Anticipated Budget Allocations -->
+    <h3 class="fw-normal" id="sched-4">Schedule 5: Anticipated Budget Allocations</h3>
     @livewire('reports.rolling-cash-flow.schedule-budget-allocations', [
       'date' => request()->report_date,
       'endRangeFromNow' => end($rangeFromNow),

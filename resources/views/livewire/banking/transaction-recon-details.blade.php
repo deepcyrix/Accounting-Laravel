@@ -224,6 +224,53 @@
                 </div>
               </div>
 
+              @if (!empty($selectedReconciled['acknowledgement_receipts']))
+                <div class="row mt-1 mb-0">
+                  <div class="accordion p-0">
+                    <div class="accordion-item border-0">
+                      <h2 class="accordion-header" id="heading-matchSection-relVouchers-{{ $selectedReconciled['code'] }}">
+                        <button class="accordion-button px-2 py-0 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#accordion-matchSection-relVouchers-{{ $selectedReconciled['code'] }}" aria-expanded="true">
+                          <div class="badge badge-pill bg-azure d-inline-flex align-items-center mr-2 ">
+                            <i class="ti ti-files icon me-2"></i>
+                              <span>Related Acknowledgement Receipts:</span>
+                          </div>
+                        </button>
+                      </h2>
+                      <div id="accordion-matchSection-relVouchers-{{ $selectedReconciled['code'] }}" class="accordion-collapse collapse">
+                        <div class="accordion-body py-0 px-3">
+                          {{-- Related Something Start --}}
+                            @foreach ($selectedReconciled['acknowledgement_receipts'] as $receipt)
+                              <div class="card bg-azure-lt mt-2">
+                                <div class="card-body ">
+                                  <div class="row">
+                                    <div class="col">
+                                      <span href="#" class="text-body d-block fw-500 fs-3">
+                                        <!-- Code and amount -->
+                                        <a href="#" id="recon-doc-id">
+                                          {{ $receipt['code'] }}
+                                        </a> 
+                                        - ₱{{ format2Dec($receipt['amount']) }}
+                                      </span>
+                                      <!-- Transaction Detatils Start -->
+                                      @foreach ($receipt['details'] as $key => $value)
+                                        @if ($key === 'url')
+                                          @continue
+                                        @endif
+                                        <div class="text-muted">{{ ucfirst($key) }}: {{ $value }}</div>
+                                      @endforeach
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            @endforeach
+                          {{-- Related Something End --}}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              @endif
+
               @if ($selectedReconciled['vouchers'])
               <div class="row mb-1 pe-0">
                 <div class="accordion p-0">
@@ -400,6 +447,52 @@
                 </div>
               </div>
             </div>
+            @if (!empty($reconciled['acknowledgement_receipts']))
+              <div class="row mt-1 mb-2">
+                <div class="accordion p-0">
+                  <div class="accordion-item border-0">
+                    <h2 class="accordion-header" id="heading-matchSection-relVouchers-{{ $reconciled['code'] }}">
+                      <button class="accordion-button px-2 py-0 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#accordion-matchSection-relVouchers-{{ $reconciled['code'] }}" aria-expanded="true">
+                        <div class="badge badge-pill bg-azure d-inline-flex align-items-center mr-2 ">
+                          <i class="ti ti-files icon me-2"></i>
+                            <span>Related Acknowledgement Receipts:</span>
+                        </div>
+                      </button>
+                    </h2>
+                    <div id="accordion-matchSection-relVouchers-{{ $reconciled['code'] }}" class="accordion-collapse collapse">
+                      <div class="accordion-body py-0 px-3">
+                        {{-- Related Something Start --}}
+                          @foreach ($reconciled['acknowledgement_receipts'] as $receipt)
+                            <div class="card bg-azure-lt mt-2">
+                              <div class="card-body ">
+                                <div class="row">
+                                  <div class="col">
+                                    <span href="#" class="text-body d-block fw-500 fs-3">
+                                      <!-- Code and amount -->
+                                      <a href="#" id="recon-doc-id">
+                                        {{ $receipt['code'] }}
+                                      </a> 
+                                      - ₱{{ format2Dec($receipt['amount']) }}
+                                    </span>
+                                    <!-- Transaction Detatils Start -->
+                                    @foreach ($receipt['details'] as $key => $value)
+                                      @if ($key === 'url')
+                                        @continue
+                                      @endif
+                                      <div class="text-muted">{{ ucfirst($key) }}: {{ $value }}</div>
+                                    @endforeach
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          @endforeach
+                        {{-- Related Something End --}}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            @endif
             @if ($reconciled['vouchers'])
             <div class="row mb-1">
               <div class="accordion p-0">
@@ -561,6 +654,16 @@
                     </span>
                   </form>
                 </div>
+                <div class="d-flex justify-content-center align-items-center">
+                  <div wire:loading wire:target="searchMatchTransactions">
+                    <div class="spinner-border text-primary" role="status">
+                      <span class="visually-hidden">Loading...</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div wire:loading.remove wire:target="searchMatchTransactions">
+
                 @forelse ($matchTransactions as $transaction)
                   <div class="list-group-item exact-match border-top">
                     <div class="row">
@@ -589,7 +692,55 @@
                         </button>
                       </div>
                     </div>
-                                
+                    
+                    @if (!empty($transaction['acknowledgement_receipts']))
+                      <div class="row mt-1 mb-0">
+                        <div class="accordion p-0">
+                          <div class="accordion-item border-0">
+                            <h2 class="accordion-header" id="heading-matchSection-relVouchers-{{ $transaction['code'] }}">
+                              <button class="accordion-button px-2 py-0 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#accordion-matchSection-relVouchers-{{ $transaction['code'] }}" aria-expanded="true">
+                                <div class="badge badge-pill bg-azure d-inline-flex align-items-center mr-2 ">
+                                  <i class="ti ti-files icon me-2"></i>
+                                    <span>Related Acknowledgement Receipts:</span>
+                                </div>
+                              </button>
+                            </h2>
+                            <div id="accordion-matchSection-relVouchers-{{ $transaction['code'] }}" class="accordion-collapse collapse">
+                              <div class="accordion-body py-0 px-3">
+                                {{-- Related Something Start --}}
+                                  @foreach ($transaction['acknowledgement_receipts'] as $receipt)
+                                    <div class="card bg-azure-lt mt-2">
+                                      <div class="card-body ">
+                                        <div class="row">
+                                          <div class="col">
+                                            <span href="#" class="text-body d-block fw-500 fs-3">
+                                              <!-- Code and amount -->
+                                              <a href="#" id="recon-doc-id">
+                                                {{ $receipt['code'] }}
+                                              </a> 
+                                              - ₱{{ format2Dec($receipt['amount']) }}
+                                            </span>
+                                            <!-- Transaction Detatils Start -->
+                                            @foreach ($receipt['details'] as $key => $value)
+                                              @if ($key === 'url')
+                                                @continue
+                                              @endif
+                                              <div class="text-muted">{{ ucfirst($key) }}: {{ $value }}</div>
+                                            @endforeach
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  @endforeach
+                                {{-- Related Something End --}}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    @endif
+
+
                     @if ($transaction['vouchers'])
                       <div class="row mt-1 mb-0">
                         <div class="accordion p-0">
@@ -647,7 +798,9 @@
                 @endforelse
                 {{-- Pagination Links --}}
                 <div class="mt-3">
-                  {{ $matchTransactions->links() }} {{-- This will render pagination controls --}}
+                  {!! $matchTransactions->links(data: ['scrollTo' => false]) !!} 
+                  {{-- {{ $matchTransactions->links() }} --}}
+                </div>
                 </div>
               </div>
             </div>
@@ -683,6 +836,14 @@
                     </span>
                   </form>
                 </div>
+                <div class="d-flex justify-content-center align-items-center">
+                  <div wire:loading wire:target="searchTransactions">
+                    <div class="spinner-border text-primary" role="status">
+                      <span class="visually-hidden">Loading...</span>
+                    </div>
+                  </div>
+                </div>
+                <div wire:loading.remove wire:target="searchTransactions">
                 @forelse ($transactions as $transaction)
                   <div class="list-group-item multiple-match border-top">
                     <div class="row">
@@ -711,6 +872,53 @@
                           Select
                         </button>
                       </div>
+
+                      @if (!empty($transaction['acknowledgement_receipts']))
+                        <div class="row mt-1 mb-0">
+                          <div class="accordion p-0">
+                            <div class="accordion-item border-0">
+                              <h2 class="accordion-header" id="heading-matchSection-relVouchers-{{ $transaction['code'] }}">
+                                <button class="accordion-button px-2 py-0 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#accordion-matchSection-relVouchers-{{ $transaction['code'] }}" aria-expanded="true">
+                                  <div class="badge badge-pill bg-azure d-inline-flex align-items-center mr-2 ">
+                                    <i class="ti ti-files icon me-2"></i>
+                                      <span>Related Acknowledgement Receipts:</span>
+                                  </div>
+                                </button>
+                              </h2>
+                              <div id="accordion-matchSection-relVouchers-{{ $transaction['code'] }}" class="accordion-collapse collapse">
+                                <div class="accordion-body py-0 px-3">
+                                  {{-- Related Something Start --}}
+                                    @foreach ($transaction['acknowledgement_receipts'] as $receipt)
+                                      <div class="card bg-azure-lt mt-2">
+                                        <div class="card-body ">
+                                          <div class="row">
+                                            <div class="col">
+                                              <span href="#" class="text-body d-block fw-500 fs-3">
+                                                <!-- Code and amount -->
+                                                <a href="#" id="recon-doc-id">
+                                                  {{ $receipt['code'] }}
+                                                </a> 
+                                                - ₱{{ format2Dec($receipt['amount']) }}
+                                              </span>
+                                              <!-- Transaction Detatils Start -->
+                                              @foreach ($receipt['details'] as $key => $value)
+                                                @if ($key === 'url')
+                                                  @continue
+                                                @endif
+                                                <div class="text-muted">{{ ucfirst($key) }}: {{ $value }}</div>
+                                              @endforeach
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    @endforeach
+                                  {{-- Related Something End --}}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      @endif
 
                       @if ($transaction['vouchers'])
                       <div class="row mt-1 mb-0 pe-0">
@@ -771,7 +979,9 @@
                 @endforelse
                 {{-- Pagination Links --}}
                 <div class="mt-3">
-                  {{ $transactions->links() }} {{-- This will render pagination controls --}}
+                  {!! $transactions->links(data: ['scrollTo' => false]) !!} 
+                  {{-- {{ $transactions->links() }} --}}
+                </div>
                 </div>
               </div>
             </div>
@@ -804,6 +1014,16 @@
             </div>
           </div>
         </div>
+
+        <div class="d-flex justify-content-center align-items-center">
+          <div wire:loading wire:target="searchPartialTransactions">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+        </div>
+
+        <div wire:loading.remove wire:target="searchPartialTransactions">
         @forelse ($partialReconTransactions as $partialReconTransaction)
           <div class="list-group-item bg-yellow-lt multiple-match border-top">
             <div class="row">
@@ -852,6 +1072,53 @@
                 </div>
               </div>
             </div>
+
+            @if (!empty($partialReconTransaction['acknowledgement_receipts']))
+              <div class="row mt-1 mb-0">
+                <div class="accordion p-0">
+                  <div class="accordion-item border-0">
+                    <h2 class="accordion-header" id="heading-matchSection-relVouchers-{{ $partialReconTransaction['code'] }}">
+                      <button class="accordion-button px-2 py-0 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#accordion-matchSection-relVouchers-{{ $partialReconTransaction['code'] }}" aria-expanded="true">
+                        <div class="badge badge-pill bg-azure d-inline-flex align-items-center mr-2 ">
+                          <i class="ti ti-files icon me-2"></i>
+                            <span>Related Acknowledgement Receipts:</span>
+                        </div>
+                      </button>
+                    </h2>
+                    <div id="accordion-matchSection-relVouchers-{{ $partialReconTransaction['code'] }}" class="accordion-collapse collapse">
+                      <div class="accordion-body py-0 px-3">
+                        {{-- Related Something Start --}}
+                          @foreach ($partialReconTransaction['acknowledgement_receipts'] as $receipt)
+                            <div class="card bg-azure-lt mt-2">
+                              <div class="card-body ">
+                                <div class="row">
+                                  <div class="col">
+                                    <span href="#" class="text-body d-block fw-500 fs-3">
+                                      <!-- Code and amount -->
+                                      <a href="#" id="recon-doc-id">
+                                        {{ $receipt['code'] }}
+                                      </a> 
+                                      - ₱{{ format2Dec($receipt['amount']) }}
+                                    </span>
+                                    <!-- Transaction Detatils Start -->
+                                    @foreach ($receipt['details'] as $key => $value)
+                                      @if ($key === 'url')
+                                        @continue
+                                      @endif
+                                      <div class="text-muted">{{ ucfirst($key) }}: {{ $value }}</div>
+                                    @endforeach
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          @endforeach
+                        {{-- Related Something End --}}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            @endif
 
             @if ($partialReconTransaction['vouchers'])
             <div class="row mb-1">
@@ -981,8 +1248,13 @@
         @endforelse
         {{-- Pagination Links --}}
         <div class="mt-3">
-          {{ $partialReconTransactions->links() }} {{-- This will render pagination controls --}}
+          {!! $partialReconTransactions->links(data: ['scrollTo' => false]) !!} 
+          {{-- {{ $partialReconTransactions->links() }} --}}
         </div>
+
+        </div>
+
+        
       </div>
       {{-- PARTIAL RECOND END --}}
     </div>
@@ -1150,7 +1422,7 @@
 
 
 
-
+{{-- Alert Unrecon Modal: Modal for alerting users for Unreconciliation process --}}
 <div class="modal modal-blur fade" id="mdl-unrecon-confirm" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
       <div class="modal-content">
@@ -1190,6 +1462,7 @@
     </div>
   </div>
 @endpush
+{{-- Alert Unrecon Modal End --}}
 
 @push('scripts')
 

@@ -5,6 +5,7 @@ namespace App\Exports\Reports\CashFlowSummary;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
 use App\Models\Core\Category;
+use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
@@ -104,6 +105,20 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
                 })
                 ->get();
 
+        $receiptsQuery = AcknowledgementReceipt::where('organization_id', $this->organization_id)
+            ->with([
+                'bankTransactions'
+            ])
+            ->whereHas('bankTransactions', function ($query) {
+                $query->where('recon_status', 'reconciled');
+            })
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
+            ->get();
+
         $otherInflowsQuery = OtherInflow::where('organization_id', $this->organization_id)
             ->with([
                 'bankTransactions'
@@ -169,7 +184,6 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
             ->whereHas('bankTransactions', function ($query) {
                 $query->where('recon_status', 'reconciled');
             })
-            ->whereIn('status', ['uploaded', 'approved'])
             ->get();
         
         $preloadCheckVouchers = CheckVoucher::where('organization_id', $this->organization_id)
@@ -188,7 +202,6 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
             ->whereHas('bankTransactions', function ($query) {
                 $query->where('recon_status', 'reconciled');
             })
-            ->whereIn('status', ['uploaded', 'approved'])
             ->get();
         
         $preloadTelexVouchers = TelexVoucher::where('organization_id', $this->organization_id)
@@ -207,7 +220,6 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
             ->whereHas('bankTransactions', function ($query) {
                 $query->where('recon_status', 'reconciled');
             })
-            ->whereIn('status', ['uploaded', 'approved'])
             ->get();
 
         $preloadDisbursementVouchers = Voucher::where('organization_id', $this->organization_id)
@@ -226,7 +238,6 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
             ->whereHas('bankTransactions', function ($query) {
                 $query->where('recon_status', 'reconciled');
             })
-            ->whereIn('status', ['uploaded', 'approved'])
             ->get();
 
         $preloadBudgetAllocations = BudgetAllocation::where('organization_id', $this->organization_id)
@@ -294,6 +305,21 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
                     ->pluck('pivot.allocated_amount');
             })->sum();
 
+            $receiptsForRange = $receiptsQuery->filter(function($receipt) use ($range, $timeStampStart, $timeStampEnd){
+                return $receipt->bankTransactions->contains(function ($transaction) use ($range, $timeStampStart, $timeStampEnd) {
+                    return Carbon::parse($transaction->date)
+                        ->between($timeStampStart, $timeStampEnd);
+                });
+            });
+            $receipts = $receiptsForRange;
+            $actual_receipts[$range['end_date']] = $receipts->flatMap(function ($receipt) use ($range, $timeStampStart, $timeStampEnd){
+                return $receipt
+                    ->bankTransactions
+                    ->whereBetween('date', [$timeStampStart, $timeStampEnd])
+                    ->pluck('pivot.allocated_amount');
+            })
+            ->sum();
+
             $otherInflowsForRange = $otherInflowsQuery->filter(function ($inflow) use ($range, $timeStampStart, $timeStampEnd) {
                 return $inflow->bankTransactions->contains(function ($transaction) use ($range, $timeStampStart, $timeStampEnd) {
                     return Carbon::parse($transaction->date)
@@ -309,7 +335,7 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
                 })
                 ->sum();
 
-            $sumActualInflows[$range['end_date']] = $actual_invoice_collection[$range['end_date']] + $actual_other_inflows[$range['end_date']];
+            $sumActualInflows[$range['end_date']] = $actual_invoice_collection[$range['end_date']] + $actual_receipts[$range['end_date']] + $actual_other_inflows[$range['end_date']];
 
             $paymentRequestsForRange = collect([]);
             foreach ($preloadPaymentRequests as $paymentRequest) {
@@ -468,6 +494,7 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
             // 'organization' => $organization,  
             'dateRanges' => $dateRanges, 
             'actual_invoice_collection' => $actual_invoice_collection, 
+            'actual_receipts' => $actual_receipts,
             'actual_other_inflows' => $actual_other_inflows, 
             'sumActualInflows' => $sumActualInflows, 
             'disbursements' => $disbursements, 
@@ -483,13 +510,20 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
     public function columnFormats(): array
     {
         $columns = [];
-        $startColumn = 'B'; // Starting column after the first static column (e.g., "Cash Balance Beginning")
-        $dateRangesCount = count($this->dateRanges); // Ensure $dateRanges is available in your export class
+        $startColumn = 'B'; // Define the starting column
+        $dateRangesCount = count($this->dateRanges); // Ensure $dateRanges is available
+
+        // Convert startColumn letter to index
+        $startIndex = $this->getColumnIndex($startColumn); 
 
         for ($i = 0; $i < $dateRangesCount; $i++) {
-            $column = $this->getColumnFromIndex($i + 1); // +1 because 'B' starts from the second column
+            $column = $this->getColumnFromIndex($startIndex + $i); 
             $columns[$column] = NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1; // 12,000.00
         }
+
+        // Add formatting for an extra column (e.g., totals) after all date range columns
+        $extraColumn = $this->getColumnFromIndex($startIndex + $dateRangesCount);
+        $columns[$extraColumn] = NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1;
 
         return $columns;
     }
@@ -509,5 +543,18 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
             $index = (int)($index / 26);
         }
         return $letters;
+    }
+
+    /**
+     * Helper function to get column index from letter (e.g., "F" → 6).
+     */
+    private function getColumnIndex(string $letter): int
+    {
+        $index = 0;
+        $length = strlen($letter);
+        for ($i = 0; $i < $length; $i++) {
+            $index = $index * 26 + (ord($letter[$i]) - 64);
+        }
+        return $index;
     }
 }

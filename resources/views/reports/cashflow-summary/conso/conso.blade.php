@@ -49,6 +49,12 @@
               @endforeach
             </tr>
             <tr>
+              <th class="text-primary text-start fw-normal">Actual Advance Collections</th>
+              @foreach ($dateRanges as $date)
+                <td>{{ numReport($actual_receipts[$date]) }}</td>
+              @endforeach
+            </tr>
+            <tr>
               <th class="text-primary text-start fw-normal">Actual Other Inflows</th>
               @foreach($dateRanges as $date)
                 <td>{{ numReport($actual_other_inflows[$date]) }}</td>

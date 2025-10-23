@@ -27,6 +27,12 @@
     <tr>
       <th>Other Inflows (Schedule 2)</th>
       @foreach($rollingCashData as $data)
+        <td>{{ $data['receipts'] }}</td>
+      @endforeach
+    </tr>
+    <tr>
+      <th>Other Inflows (Schedule 3)</th>
+      @foreach($rollingCashData as $data)
         <td>{{ $data['other_inflows'] }}</td>
       @endforeach
     </tr>
@@ -40,12 +46,12 @@
       <th colspan="2"><span><i>Anticipated Subtractions from Cash</i></span></th>
     </tr>
     <tr>
-    <th>Forecasted Disbursements (Schedule 3)</th>
+    <th>Forecasted Disbursements (Schedule 4)</th>
       @foreach($rollingCashData as $data)
         <td>{{ -abs($data['payment_requests']) }}</td>
       @endforeach
     <tr>
-      <th>Budget Allocations (Schedule 4)</th>
+      <th>Budget Allocations (Schedule 5)</th>
       @foreach($rollingCashData as $data)
         <td>{{ -abs($data['budget_allocations']) }}</td>
       @endforeach

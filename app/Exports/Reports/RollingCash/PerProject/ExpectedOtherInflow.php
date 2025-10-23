@@ -44,7 +44,7 @@ class ExpectedOtherInflow implements FromView, ShouldAutoSize, WithColumnFormatt
 
     public function title(): string
     {
-        return 'Schedule 2: Expected Other Inflow';
+        return 'Schedule 3: Expected Other Inflow';
     }
 
     public function view(): View

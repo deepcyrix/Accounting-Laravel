@@ -10,6 +10,9 @@
         Actual Invoice Collections
       </th>
       <th>
+        Actual Advance Collections
+      </th>
+      <th>
         Actual Other Inflows
       </th>
       <th>
@@ -45,6 +48,14 @@
           &nbsp;
           <div>
             {{ $grand_total_invoice_actuals > 0? decimalToPercent($actual_invoice_collections[$category->id] / $grand_total_invoice_actuals) : decimalToPercent(0) }}
+          </div>
+        </td>
+        <!-- Actual Advance Collections -->
+        <td>
+          {{ moneyFormat($actual_receipts[$category->id], true) }}
+          &nbsp;
+          <div>
+            {{ $grand_total_receipt_actuals > 0 ? decimalToPercent($actual_receipts[$category->id] / $grand_total_receipt_actuals) : decimalToPercent(0) }}
           </div>
         </td>
         <!-- Actual Other Inflows -->
@@ -147,6 +158,16 @@
         &nbsp;
         <div>
           {{ $grand_total_invoice_actuals > 0 ? decimalToPercent($grand_total_invoice_actuals / $grand_total_invoice_actuals) : decimalToPercent(0) }}
+        </div>
+      </td>
+      <!-- Actual Advance Collections -->
+      <td>
+        <div>
+          {{ moneyFormat($grand_total_receipt_actuals) }}
+        </div>
+        &nbsp;
+        <div>
+          {{ $grand_total_receipt_actuals > 0 ? decimalToPercent($grand_total_receipt_actuals / $grand_total_receipt_actuals) : decimalToPercent(0) }}
         </div>
       </td>
       <!-- Actual Other Inflows -->

@@ -44,7 +44,7 @@ class AnticipatedDisbursement implements FromView, ShouldAutoSize, WithColumnFor
 
     public function title(): string
     {
-        return 'Schedule 3: Anticipated Disbursements';
+        return 'Schedule 4: Anticipated Disbursements';
     }
 
     public function view(): View

@@ -51,6 +51,13 @@ class ConsolidatedReport implements WithMultipleSheets
             $this->categories,
         );
 
+        $sheets['Expected Advance Collections'] = new ExpectedAdvanceCollections(
+            $this->organization_id,
+            $this->reportDate,
+            $this->period,
+            $this->categories,
+        );
+
         $sheets['Expected Other Inflows'] = new ExpectedOtherInflows(
             $this->organization_id,
             $this->reportDate,

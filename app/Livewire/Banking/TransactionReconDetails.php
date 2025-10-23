@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Banking;
 
+use App\Helpers\CollectionHelper;
 use App\Models\Banking\BankTransaction;
+use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
@@ -89,10 +91,17 @@ class TransactionReconDetails extends Component
 
         $decipher = decrypt($this->cipher);
         $this->bank_transaction = BankTransaction::where('code', $decipher)
-            ->with(['paymentRequests', 'budgetAllocations', 'invoices', 'otherInflows'])
+            ->with([
+                'paymentRequests', 
+                'budgetAllocations', 
+                'invoices', 
+                'acknowledgementReceipts',
+                'otherInflows'
+            ])
             ->first();
         $this->setForAllocationAmount();
         if ($this->bank_transaction) {
+            // dump($this->bank_transaction, $this->bank_transaction->acknowledgementReceipts);
             // Merge the related models into a single collection
             $this->reconcileds = $this->reconcileds
                 ->merge($this->bank_transaction->paymentRequests)
@@ -102,6 +111,7 @@ class TransactionReconDetails extends Component
                 ->merge($this->bank_transaction->telexVouchers)
                 ->merge($this->bank_transaction->disbursementVouchers)
                 ->merge($this->bank_transaction->invoices)
+                ->merge($this->bank_transaction->acknowledgementReceipts)
                 ->merge($this->bank_transaction->otherInflows)
                 ->map(function($transaction) {
                     $pivot = $transaction->bankTransactions->where('code', $this->bank_transaction->code)->first();
@@ -113,9 +123,16 @@ class TransactionReconDetails extends Component
                     $partialAllocatedAmount = $totalAllocatedAmount;
                     $outstandingBalance = $transaction->getAmount() - $partialAllocatedAmount;
 
+                    if ($transaction instanceof(\App\Models\Inflows\AcknowledgementReceipt::class)) {
+                        if ($transaction->histories?->count() > 0) {
+                            return false;
+                        }
+                    }
+
                     if ($transaction->paymentRequests?->count() > 0) {
                         return false;
                     }
+
                     return [
                         'code' => $transaction->getCode(),
                         'amount' => $transaction->getAmount(),
@@ -124,6 +141,7 @@ class TransactionReconDetails extends Component
                         // 'outstanding_balance' => $pivot->pivot->outstanding_amount,
                         'outstanding_balance' => $outstandingBalance,
                         'bank_transactions' => $transaction->getBankTransactions(),
+                        'acknowledgement_receipts' => $transaction->getAcknowledgementReceipts(),
                         'vouchers' => $transaction->getVouchers(),
                     ];
                 })
@@ -337,6 +355,7 @@ class TransactionReconDetails extends Component
                     $this->mergedTransactions =
                         $transactions
                         ->merge($this->invoiceNoBanksQuery($this->searchTransactions))
+                        ->merge($this->acknowledgementReceiptNoBanksQuery($this->searchTransactions))
                         ->merge($this->otherInflowNoBanksQuery($this->searchTransactions))
                         ->merge($this->paymentRequestNoBanksQuery($this->searchTransactions))
                         ->merge($this->cashVoucherNoBanksQuery($this->searchTransactions))
@@ -350,6 +369,7 @@ class TransactionReconDetails extends Component
                                 'amount' => $transaction->getAmount(),
                                 'details' => $transaction->getDetails(),
                                 'bank_transactions' => $transaction->getBankTransactions(),
+                                'acknowledgement_receipts' => $transaction->getAcknowledgementReceipts(),
                                 'vouchers' => $transaction->getVouchers(),
                             ];
                         })
@@ -366,6 +386,7 @@ class TransactionReconDetails extends Component
                     $this->mergeMatchTransactions =
                         $transactions
                         ->merge($this->invoiceNoBanksQuery($this->searchMatchTransactions))
+                        ->merge($this->acknowledgementReceiptNoBanksQuery($this->searchMatchTransactions))
                         ->merge($this->otherInflowNoBanksQuery($this->searchMatchTransactions))
                         ->merge($this->paymentRequestNoBanksQuery($this->searchMatchTransactions))
                         ->merge($this->cashVoucherNoBanksQuery($this->searchMatchTransactions))
@@ -379,6 +400,7 @@ class TransactionReconDetails extends Component
                                 'amount' => $transaction->getAmount(),
                                 'details' => $transaction->getDetails(),
                                 'bank_transactions' => $transaction->getBankTransactions(),
+                                'acknowledgement_receipts' => $transaction->getAcknowledgementReceipts(),
                                 'vouchers' => $transaction->getVouchers(),
                             ];
                         })
@@ -394,6 +416,7 @@ class TransactionReconDetails extends Component
 
                     $this->partialTransactions = $transactions
                         ->merge($this->invoiceQuery($this->searchPartialTransactions))
+                        ->merge($this->acknowledgementReceiptQuery($this->searchPartialTransactions))
                         ->merge($this->otherInflowQuery($this->searchPartialTransactions))
                         ->merge($this->paymentRequestQuery($this->searchPartialTransactions))
                         ->merge($this->cashVoucherQuery($this->searchPartialTransactions))
@@ -407,6 +430,7 @@ class TransactionReconDetails extends Component
                                 'amount' => $transaction->getAmount(),
                                 'details' => $transaction->getDetails(),
                                 'bank_transactions' => $transaction->getBankTransactions(),
+                                'acknowledgement_receipts' => $transaction->getAcknowledgementReceipts(),
                                 'vouchers' => $transaction->getVouchers(),
                             ];
                         })
@@ -423,17 +447,14 @@ class TransactionReconDetails extends Component
         }
 
         // First paginator (for $transactions)
-        $transactionsPage = $this->pageTransactions();
-        $transactions = $this->paginateCollection(collection: $this->mergedTransactions, currentPage: $transactionsPage, perPage: 10, pageName: 'transactionsPage');
+        $transactions = CollectionHelper::paginate($this->mergedTransactions, 10, 'transactionsPage');
 
         // Second paginator (for $matchTransactions)
-        $matchTransactionsPage = $this->pageMatchTransactions();
-        $matchTransactions = $this->paginateCollection(collection: $this->mergeMatchTransactions, currentPage: $matchTransactionsPage, perPage: 10, pageName: 'matchTransactionsPage');
+        $matchTransactions = CollectionHelper::paginate($this->mergeMatchTransactions, 10, 'matchTransactionsPage');
 
 
         // third paginator (for $partialReconTransactions)
-        $partialTransactionsPage = $this->pagePartialTransactions();
-        $partialReconTransactions = $this->paginateCollection(collection: $this->partialTransactions, currentPage: $partialTransactionsPage, perPage: 10, pageName: 'partialTransactionsPage');
+        $partialReconTransactions = CollectionHelper::paginate($this->partialTransactions, 10, 'partialTransactionsPage');
 
         return view(
             'livewire.banking.transaction-recon-details',
@@ -446,35 +467,6 @@ class TransactionReconDetails extends Component
         );
     }
 
-    public function pageTransactions()
-    {
-        return LengthAwarePaginator::resolveCurrentPage('transactionsPage');
-    }
-
-    public function pageMatchTransactions()
-    {
-        return LengthAwarePaginator::resolveCurrentPage('matchTransactionsPage');
-    }
-
-    public function pagePartialTransactions()
-    {
-        return LengthAwarePaginator::resolveCurrentPage('partialTransactionsPage');
-    }
-
-    protected function paginateCollection($collection, $currentPage, $perPage = 10, $pageName)
-    {
-        // Slice the collection to get the items for the current page
-        $currentItems = $collection->slice(($currentPage - 1) * $perPage, $perPage)->all();
-
-        // Create the paginator
-        return new LengthAwarePaginator(
-            $currentItems,
-            $collection->count(),
-            $perPage,
-            $currentPage,
-            ['path' => LengthAwarePaginator::resolveCurrentPath(), 'pageName' => $pageName]
-        );
-    }
 
     protected function invoiceNoBanksQuery($search)
     {
@@ -504,6 +496,28 @@ class TransactionReconDetails extends Component
                                     ->whereColumn('flaggable_id', 'invoices.id')
                                     ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
                             });
+                    })
+                    ->get();
+        }
+        else {
+            return collect();
+        }
+    }
+
+    protected function acknowledgementReceiptNoBanksQuery($search)
+    {
+        if ($this->bank_transaction->deposit > 0) {
+            return
+                AcknowledgementReceipt::
+                    organizationWide()
+                    // ->with(['project'])
+                    ->search($search)
+                    ->where(function($query){
+                        $query->doesntHave('bankTransactions');
+                        $query->doesntHave('histories');
+                    })
+                    ->whereHas('latestStatus', function ($query_status) {
+                        $query_status->where('name', 'Received');
                     })
                     ->get();
         }
@@ -548,14 +562,8 @@ class TransactionReconDetails extends Component
                     // ->with(['checkVouchers', 'cashVouchers', 'telexVouchers','disburmentVouchers'])
                     // Filtering less than the bank transaction
                     // ->where('total_amt', '<=', $this->bank_transaction->withdrawal)
-                    ->whereHas('statusFlags', function ($q) {
-                        $q->whereIn('name', ['Approved', 'Closed'])
-                            ->where('id', function ($q) {
-                                $q->selectRaw('MAX(id)')
-                                    ->from('status_flags')
-                                    ->whereColumn('flaggable_id', 'payment_requests.id')
-                                    ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
-                            });
+                    ->whereHas('latestStatus', function ($query_status) {
+                        $query_status->whereIn('name', ['Approved', 'Closed']);
                     })
                     ->get();
         }
@@ -707,6 +715,34 @@ class TransactionReconDetails extends Component
         }
     }
 
+    protected function acknowledgementReceiptQuery($search)
+    {
+        if ($this->bank_transaction->deposit > 0) {
+            return 
+                AcknowledgementReceipt::organizationWide()
+                    // ->with(['customer','project'])
+                    ->search($search)
+                    ->where(function($query){
+                        $query->doesntHave('histories');
+                    })
+                    ->whereHas('bankTransactions')
+                    ->orWhereHas('bankTransactions', function ($subQuery) {
+                        // Include if related to the current bank transaction
+                        $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
+                    })
+                    ->whereHas('latestStatus', function ($query_status) {
+                        $query_status->where('name', 'Received');
+                    })
+                    ->get()
+                    ->filter(function($query){
+                        return $query->bankTransactions->sum('pivot.allocated_amount') !== floatval($query->getAmount());
+                    });
+        }
+        else {
+            return collect();
+        }
+    }
+
     protected function otherInflowQuery($search)
     {
         if ($this->bank_transaction->deposit > 0) {
@@ -749,14 +785,8 @@ class TransactionReconDetails extends Component
                     })
                     // Filtering less than the bank transaction
                     // ->where('total_amt', '<=', $this->bank_transaction->withdrawal)
-                    ->whereHas('statusFlags', function ($q) {
-                        $q->whereIn('name', ['Approved', 'Closed'])
-                            ->where('id', function ($q) {
-                                $q->selectRaw('MAX(id)')
-                                    ->from('status_flags')
-                                    ->whereColumn('flaggable_id', 'payment_requests.id')
-                                    ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
-                            });
+                    ->whereHas('latestStatus', function ($query_status) {
+                        $query_status->whereIn('name', ['Approved', 'Closed']);
                     })
                     ->get()
                     ->filter(function($query){

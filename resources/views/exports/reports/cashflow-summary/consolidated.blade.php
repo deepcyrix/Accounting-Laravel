@@ -42,6 +42,12 @@
       @endforeach
     </tr>
     <tr>
+      <td>Actual Advance Collections</td>
+      @foreach ($dateRanges as $date)
+        <td>{{ $actual_receipts[$date] }}</td>
+      @endforeach
+    </tr>
+    <tr>
       <td>Actual Other Inflows</td>
       @foreach($dateRanges as $date)
         <td>{{ $actual_other_inflows[$date] }}</td>

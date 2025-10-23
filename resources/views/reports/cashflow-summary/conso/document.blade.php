@@ -57,6 +57,7 @@
         </th>
       @endif
       <th class="dtheader">Actual Invoice Collections</th>
+      <th class="dtheader">Actual Advance Collections</th>
       <th class="dtheader">Actual Other Inflows</th>
       <th class="dtheader">Actual Cash Inflows</th>
       <th class="dtheader">Actual Disbursements</th>
@@ -88,9 +89,15 @@
             {{ numReport($beginnings[$date]) }}
           </td>
         @endif
+        <!-- Invoice collection --> 
         <td style="text-align: center">
           {{ numReport($actual_invoice_collection[$date]) }}
         </td>
+        <!-- Advance Collection -->
+        <td style="text-align: center">
+          {{ numReport($actual_receipts[$date]) }}
+        </td>
+        <!-- Actual Other Inflow -->
         <td style="text-align: center">
           {{ numReport($actual_other_inflows[$date]) }}
         </td>

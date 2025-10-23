@@ -2,6 +2,7 @@
 
 namespace App\Models\Banking;
 
+use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\MediaFile;
@@ -300,6 +301,13 @@ class BankTransaction extends Model
                     ->withTimestamps();
     }
 
+    public function acknowledgementReceipts()
+    {
+        return $this->morphedByMany(AcknowledgementReceipt::class, 'transactable')
+                    ->withPivot('outstanding_amount', 'allocated_amount')
+                    ->withTimestamps();
+    }
+
     public function otherInflows()
     {
         return $this->morphedByMany(OtherInflow::class, 'transactable')
@@ -313,6 +321,7 @@ class BankTransaction extends Model
             ->merge($this->paymentRequests)
             ->merge($this->budgetAllocations)
             ->merge($this->invoices)
+            ->merge($this->acknowledgementReceipts)
             ->merge($this->otherInflows)
             ->merge($this->cashVouchers)
             ->merge($this->checkVouchers)

@@ -13,15 +13,15 @@ class CollectionHelper
      * @param  int  $pageSize
      * @return \Illuminate\Pagination\LengthAwarePaginator
      */
-    public static function paginate(Collection $results, $pageSize)
+    public static function paginate(Collection $results, int $pageSize, string $pageName = 'page')
     {
-        $page = Paginator::resolveCurrentPage('page');
+        $page = Paginator::resolveCurrentPage($pageName);
 
         $total = $results->count();
 
         return self::paginator($results->forPage($page, $pageSize), $total, $pageSize, $page, [
             'path' => Paginator::resolveCurrentPath(),
-            'pageName' => 'page',
+            'pageName' => $pageName,
         ]);
     }
 

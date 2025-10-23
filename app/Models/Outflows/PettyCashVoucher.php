@@ -230,19 +230,25 @@ class PettyCashVoucher extends Model
     }
 
     public function getAmount() {
-        return floatval($this->total_amt);
+        $amount = $this->total_amt - $this?->ewt;
+        return floatval($amount);
     }
 
     public function getDetails() 
     {
         return [
             'url' => route(userSide().".petty-cash-vouchers.show", encrypt($this->code)),
-            'project' => $this->project->name ?? 'N/A',
+            // 'project' => $this->project->name ?? 'N/A',
             'vendor' => $this->payee->entry ?? 'N/A',
         ];
     }
 
     public function getVouchers()
+    {
+        return [];
+    }
+
+    public function getAcknowledgementReceipts()
     {
         return [];
     }

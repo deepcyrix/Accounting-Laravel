@@ -4,6 +4,7 @@ namespace App\Livewire\Reports\ScenarioAnalysisReport;
 
 use App\Models\Banking\BankAccount;
 use App\Models\Core\Category;
+use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\Invoice;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Reports\ScenarioReport;
@@ -92,6 +93,43 @@ class SummaryCard extends Component
         }
 
         return $totals;
+    }
+
+    public function acknowledgementReceiptTotal()
+    {
+        $date = $this->date;
+        $period = strtolower($this->period);
+        $titleRange = getTitleRangeRolling($date, $period);
+        $rangeFromNow = $titleRange['rangeFromNow'];
+
+        $encryptedIds = $this->categories ?? [];
+
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
+        $receiptsQuery = AcknowledgementReceipt::organizationWide()
+            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                    $q->whereIn('categories.id', $allCategoryIds);
+                });
+            })
+            ->whereDoesntHave('project')
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'Pending');
+            })
+            ->where(function ($query) use ($rangeFromNow) {
+                $query->where('received_date', '<=', end($rangeFromNow));
+            })
+            ->orderBy('received_date');
+
+        $receiptsByDueDate = $receiptsQuery;
+        $receiptTotals = $this->calculateTotalsByDueDate($receiptsByDueDate, $rangeFromNow, 'received_date', 'amount');
+
+        return $receiptTotals;
     }
 
     public function invoicesTotal()
@@ -261,6 +299,7 @@ class SummaryCard extends Component
         $otherInflowTotals = $this->calculateTotalsByDueDate($inflows, $rangeFromNow, 'expected_date', 'total_expected_amt');
         $budgetAllocationTotals = $this->calculateTotalsByDueDate($allocations, $rangeFromNow, 'approx_date', 'total_amt');
         $invoiceTotals = $this->invoicesTotal();
+        $receiptTotals = $this->acknowledgementReceiptTotal();
         $paymentRequestTotals = $this->paymentRequestsTotal();
         $lastBankBalanceTotal = $this->lastBankBalanceTotal();
 
@@ -269,11 +308,12 @@ class SummaryCard extends Component
             $previousBalance = $index === 0 ? $lastBankBalanceTotal : $rollingCashData[$index - 1]['working_capital'];
             
             $invoicesTotal = $invoiceTotals[$date] ?? 0;
+            $receiptsTotal = $receiptTotals[$date] ?? 0;
             $otherInflowsTotal = $otherInflowTotals[$date] ?? 0;
             $paymentRequestsTotal = $paymentRequestTotals[$date] ?? 0;
             $budgetAllocationsTotal = $budgetAllocationTotals[$date] ?? 0;
 
-            $expectedAvailableCash = $previousBalance + $invoicesTotal + $otherInflowsTotal;
+            $expectedAvailableCash = $previousBalance + $invoicesTotal + $receiptsTotal + $otherInflowsTotal;
             $expectedDisbursements = $paymentRequestsTotal + $budgetAllocationsTotal;
             $netCashAfterDisbursements = $expectedAvailableCash - $expectedDisbursements;
             $workingCapital = $netCashAfterDisbursements - 0; // minus VAT reserves
@@ -282,6 +322,7 @@ class SummaryCard extends Component
                 'date' => $date,
                 'previous_balance' => $previousBalance,
                 'invoices' => $invoicesTotal,
+                'receipts' => $receiptsTotal,
                 'other_inflows' => $otherInflowsTotal,
                 'expected_available_cash' => $expectedAvailableCash,
                 'payment_requests' => $paymentRequestsTotal,

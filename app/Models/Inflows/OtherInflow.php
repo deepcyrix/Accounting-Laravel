@@ -283,6 +283,11 @@ class OtherInflow extends Model implements ReconTransactionDetails
         return [];
     }
 
+    public function getAcknowledgementReceipts()
+    {
+        return [];
+    }
+
     public function getBankTransactions()
     {
         return $this->bankTransactions()
