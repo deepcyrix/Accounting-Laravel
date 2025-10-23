@@ -50,20 +50,20 @@
               <tfoot>
                 @if ($voucher->ewt > 0)
                   <tr class="text-end" style="border-top: 2px solid #000;">
-                    <td class="text-end fw-bold p-2">Subtotal</td>
+                    <td colspan="2" class="text-end fw-bold p-2">Subtotal</td>
                     <td class="p-2 fw-bold">
                       <span style="float:right;">{{ monefy($voucher->total_amt, getDocSymbol($voucher)) }}</span>
                     </td>
                   </tr>
                   <tr class="text-end">
-                    <td class="text-end fw-bold p-2">EWT Amount</td>
+                    <td colspan="2" class="text-end fw-bold p-2">EWT Amount</td>
                     <td class="p-2">
                       <span style="float:right;">{{ monefy($voucher->ewt, getDocSymbol($voucher)) }}</span>
                     </td>
                   </tr>
                 @endif
                 <tr style="border-top: 3px double #000;">
-                  <td class="text-end fw-bold p-2">TOTAL:</th>
+                  <td colspan="2" class="text-end fw-bold p-2">TOTAL:</th>
                   <td class="p-2"><span style="float:right;">
                     @if ($voucher->taxCode)
                       <strong>{{ monefy($voucher->total_lewt, getDocSymbol($voucher)) }}</strong></span>

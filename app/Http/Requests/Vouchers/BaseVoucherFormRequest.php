@@ -93,7 +93,39 @@ class BaseVoucherFormRequest extends FormRequest
                 ];
                 break;
             case 'petty-cash-vouchers':
-                $additional_rules = [];
+                $additional_rules = [
+                    'payment_releaser' => 'required|string|max:255',
+                    'payment_approver' => 'required|string|max:255',
+                    'payment_receiver' => 'required|string|max:255',
+
+                    'released_payment_by' => [
+                        'nullable',
+                        'string',
+                        function ($attribute, $value, $fail) {
+                            if ($value !== 'custom' && !is_null($value) && !is_numeric(deobfuscate($value))) {
+                                $fail("The selected releaser is invalid.");
+                            }
+                        },
+                    ],
+                    'approved_payment_by' => [
+                        'nullable',
+                        'string',
+                        function ($attribute, $value, $fail) {
+                            if ($value !== 'custom' && !is_null($value) && !is_numeric(deobfuscate($value))) {
+                                $fail("The selected approver is invalid.");
+                            }
+                        },
+                    ],
+                    'received_payment_by' => [
+                        'nullable',
+                        'string',
+                        function ($attribute, $value, $fail) {
+                            if ($value !== 'custom' && !is_null($value) && !is_numeric(deobfuscate($value))) {
+                                $fail("The selected receiver is invalid.");
+                            }
+                        },
+                    ],
+                ];
                 break;
             case 'telex-vouchers':
                 $additional_rules = [
@@ -200,7 +232,30 @@ class BaseVoucherFormRequest extends FormRequest
                 ];
                 break;
             case 'petty-cash-vouchers':
-                $additional_rules = [];
+                $additional_rules = [
+                    // --- APPROVER ---
+                    'approved_payment_by.required' => 'Please select the approver under "Approved For Payment By."',
+                    'approved_payment_by.string' => 'The approver selection must be a valid option.',
+                    'payment_approver.required' => 'Please enter the name under "Approved For Payment By."',
+                    'payment_approver.string' => 'The entered approver name must be a valid text.',
+
+                    // --- RELEASER ---
+                    'released_payment_by.required' => 'Please select the custodian under "Released Payment By."',
+                    'released_payment_by.string' => 'The custodian selection must be a valid option.',
+                    'payment_releaser.required' => 'Please enter the name under "Released Payment By."',
+                    'payment_releaser.string' => 'The entered custodian name must be a valid text.',
+
+                    // --- RECEIVER ---
+                    'received_payment_by.required' => 'Please select the receiver under "Received Payment By."',
+                    'received_payment_by.string' => 'The receiver selection must be a valid option.',
+                    'payment_receiver.required' => 'Please enter the name under "Received Payment By."',
+                    'payment_receiver.string' => 'The entered receiver name must be a valid text.',
+
+                    // --- CUSTOM inline closure fallback messages ---
+                    'released_payment_by.invalid' => 'The selected custodian is invalid.',
+                    'approved_payment_by.invalid' => 'The selected approver is invalid.',
+                    'received_payment_by.invalid' => 'The selected receiver is invalid.',
+                ];
                 break;
             case 'telex-vouchers':
                 $additional_rules = [

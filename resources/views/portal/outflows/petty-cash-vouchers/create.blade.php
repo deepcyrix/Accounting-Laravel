@@ -70,7 +70,7 @@
                   <div class="col-lg-4 col-sm-12">
                     <div class="mb-3">
                       <label class="form-label">Approved For Payment By:</label>
-                      <select id="approver-select" class="selectDrop form-select" name="approved_payment_by">
+                      <select id="approver-select" class="selectDrop form-select" name="approved_payment_by" required>
                         <option value="" disabled selected>--Select Approver--</option>
                         @foreach ($approvers as $approver)
                         <option value="{{ obfuscate($approver->id) }}">
@@ -82,13 +82,13 @@
                         @include('_partials.validation', [
                           'invalid' => 'Select approver',
                         ])
-                      <input type="hidden" id="approved_payment_by_text" name="payment_approver" class="form-control mt-2">
+                      <input type="hidden" id="approved_payment_by_text" name="payment_approver" class="form-control mt-2" required>
                     </div>
                   </div>
                   <div class="col-lg-4 col-sm-12">
                     <div class="mb-3">
                       <label class="form-label">Released Payment By: </label>
-                      <select id="custodian-select" class="selectDrop form-select" name="released_payment_by">
+                      <select id="custodian-select" class="selectDrop form-select" name="released_payment_by" required>
                         <option value="" disabled selected>--Select Custodian--</option>
                         @foreach ($custodians as $custodian)
                         <option value="{{ obfuscate($custodian->id) }}">
@@ -106,7 +106,7 @@
                   <div class="col-lg-4 col-sm-12">
                     <div class="mb-3">
                       <label class="form-label">Received Payment By: </label>
-                      <select id="receiver-select" class="selectDrop form-select" name="received_payment_by">
+                      <select id="receiver-select" class="selectDrop form-select" name="received_payment_by" required>
                         <option value="" disabled selected>--Select Receiver--</option>
                         @foreach ($receivers as $receiver)
                         <option value="{{ obfuscate($receiver->id) }}">
@@ -118,7 +118,7 @@
                       @include('_partials.validation', [
                           'invalid' => 'Select received payment by'
                         ])
-                      <input type="hidden" id="received_payment_by_text" class="form-control mt-2" name="payment_receiver">
+                      <input type="hidden" id="received_payment_by_text" class="form-control mt-2" name="payment_receiver" required>
                     </div>
                   </div>
                 </div>

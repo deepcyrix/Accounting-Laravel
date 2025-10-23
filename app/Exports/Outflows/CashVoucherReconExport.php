@@ -36,7 +36,7 @@ class CashVoucherReconExport  implements FromView, ShouldAutoSize, WithColumnFor
     {
         $listedStatus = listStatuses('cash-vouchers', null);
         $advances = CashVoucher::query()
-            ->with('bank_transactions')
+            ->with('bankTransactions')
             ->whereHas('bankTransactions', function($query){
                 $query->where('recon_status', 'reconciled');
             })
