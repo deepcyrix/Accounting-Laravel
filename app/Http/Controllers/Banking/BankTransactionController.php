@@ -550,6 +550,7 @@ class BankTransactionController extends Controller
         $this->authorize('reconcile', $bankTransaction, BankTransaction::class);
 
         DB::transaction(function () use ($bankTransaction) {
+            $bankRecon = $bankTransaction->bankRecon;
             // detach all related entries
             $bankTransaction->paymentRequests()->detach();
             $bankTransaction->budgetAllocations()->detach();
@@ -567,6 +568,7 @@ class BankTransactionController extends Controller
                 'recon_status' => 'unreconciled'
             ]);
 
+            $bankRecon->delete();
             
         });
 

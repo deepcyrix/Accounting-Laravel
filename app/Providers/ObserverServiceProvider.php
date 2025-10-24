@@ -150,6 +150,7 @@ class ObserverServiceProvider extends ServiceProvider
         $models = [
             \App\Models\Banking\BankAccount::class,
             \App\Models\Banking\BankTransaction::class,
+            \App\Models\Banking\BankRecon::class,
             // ...... more models here
         ];
 

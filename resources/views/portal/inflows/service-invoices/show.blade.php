@@ -32,12 +32,17 @@
     </div>
 
     <div class="col-md-12 col-lg-3">
-    <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
-      @include('_partials.error-alert')
-      @include('_partials.warning-alert')
-      @include('_partials.danger-alert')
-      @include('_partials.info-alert')
-    </div>
+      <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
+        @include('_partials.error-alert')
+        @include('_partials.warning-alert')
+        @include('_partials.danger-alert')
+        @include('_partials.info-alert')
+      </div>
+      <div class="col-md-6 col-lg-12">
+        @livewire('banking.bank-recon.recon-list-card',[
+          'model' => $invoice,
+        ])
+      </div>
       <div class="row">
         <div class="col-md-6 col-lg-12">
           @switch($invoice->currentStatus()->name)

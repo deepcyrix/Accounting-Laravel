@@ -50,8 +50,8 @@ class BankRecon extends Model
 
         static::creating(function ($model) {
             DB::transaction(function () use ($model) {
-
-                $baseCode = $model->bankAccount?->bank?->alias.substr(decrypt($model->bankAccount?->account_number), -4).$model->bankAccount?->currency_code;
+                // $baseCode = $model->bankAccount?->bank?->alias.substr(decrypt($model->bankAccount?->account_number), -4).$model->bankAccount?->currency_code;
+                $baseCode = $model->bankAccount?->bank?->alias.substr(decrypt($model->bankAccount?->account_number), -4);
                 // $baseCode = $model->bankTransactions->code;
                 $model->code = generateModelCode(
                     $model, 

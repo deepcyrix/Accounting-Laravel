@@ -44,6 +44,11 @@
       @include('_partials.info-alert')
     </div>
       <div class="col-md-6 col-lg-12">
+        @livewire('banking.bank-recon.recon-list-card',[
+          'model' => $pr,
+        ])
+      </div>
+      <div class="col-md-6 col-lg-12">
         @if($currentStatus->name == 'Closed')
           @if ($pr->review_notes === "Closed Variance" && $currentStatus->remarks === "Closed Variance")
             <div class="card border-0 mb-3">

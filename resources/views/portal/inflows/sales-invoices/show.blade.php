@@ -41,6 +41,11 @@
         @include('_partials.danger-alert')
         @include('_partials.info-alert')
       </div>
+      <div class="col-md-6 col-lg-12">
+        @livewire('banking.bank-recon.recon-list-card',[
+          'model' => $invoice,
+        ])
+      </div>
       <div class="row">
         <div class="col-md-6 col-lg-12">
           @switch($invoice->currentStatus()->name)

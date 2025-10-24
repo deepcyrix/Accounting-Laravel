@@ -61,6 +61,13 @@
           @include('_partials.danger-alert')
           @include('_partials.info-alert')
         </div>
+
+        <div class="col-md-6 col-lg-12">
+          @livewire('banking.bank-recon.recon-list-card',[
+            'model' => $voucher,
+          ])
+        </div>
+
         @if($voucher->latestStatus->name == 'draft')
           @include('_particles.outflows-cta.pr-draft',[
             'entry' => $voucher,

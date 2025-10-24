@@ -38,6 +38,12 @@
         @include('_partials.danger-alert')
         @include('_partials.info-alert')
       </div>
+
+      <div class="col-md-6 col-lg-12">
+        @livewire('banking.bank-recon.recon-list-card',[
+          'model' => $allocation,
+        ])
+      </div>
       <div class="col-md-6 col-lg-12">
 
         {{-- @if($allocation->latestStatus->name == 'Active')

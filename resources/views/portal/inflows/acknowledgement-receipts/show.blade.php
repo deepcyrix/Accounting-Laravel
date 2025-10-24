@@ -42,12 +42,19 @@
       @include('portal.inflows.acknowledgement-receipts.document')
     </div>
     <div class="col-md-12 col-lg-3">
-    <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
+      <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
         @include('_partials.error-alert')
         @include('_partials.warning-alert')
         @include('_partials.danger-alert')
         @include('_partials.info-alert')
       </div>
+
+      <div class="col-md-6 col-lg-12">
+        @livewire('banking.bank-recon.recon-list-card',[
+          'model' => $receipt,
+        ])
+      </div>
+
       @if($receipt->currentStatus()->name == 'Draft')
       <div class="card border-0 mb-3">
         <div class="card-body row m-1">

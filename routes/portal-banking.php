@@ -2,6 +2,7 @@
 
 // use App\Http\Controllers\Banking\BalanceController;
 use App\Http\Controllers\Banking\BankAccountController;
+use App\Http\Controllers\Banking\BankReconController;
 use App\Http\Controllers\Banking\BankTransactionController;
 use Illuminate\Support\Facades\Route;
 
@@ -29,6 +30,8 @@ Route::group([
             Route::post('export', 'export')->name('export');
         });
     Route::resource('bank-accounts', BankAccountController::class)->except(['create', 'show']);
+
+    Route::resource('bank-recons', BankReconController::class)->only(['show']);
 
     Route::controller(BankTransactionController::class)
         ->prefix('bank-transactions')
