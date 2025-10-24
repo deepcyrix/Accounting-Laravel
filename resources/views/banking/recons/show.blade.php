@@ -48,7 +48,7 @@
         <div class="card-body d-flex justify-content-between align-items-center">
           <div>
             <h2 class="mb-0">{{ $bankRecon->code }}</h2>
-            <small class="text-muted">Created on: {{ date('M d Y', strtotime($activity->created_at)) }}</small>
+            <small class="text-muted">Created on: {{ date('M d Y', strtotime($bankRecon?->created_at)) }}</small>
           </div>
           <div>
             <span class="badge bg-success">Reconciled</span>
