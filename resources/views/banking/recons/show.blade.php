@@ -84,7 +84,7 @@
       </div>
 
       <!-- Summary Card -->
-      <div class="card border-0 mb-3 shadow-sm">
+      {{-- <div class="card border-0 mb-3 shadow-sm">
         <div class="card-header">
           <h5 class="mb-0">Reconciliation Summary</h5>
         </div>
@@ -104,7 +104,7 @@
             </div>
           </div>
         </div>
-      </div>
+      </div> --}}
 
       <!-- Transactions Table -->
       <div class="card border-0 mb-3 shadow-sm">
