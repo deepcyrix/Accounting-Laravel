@@ -49,21 +49,25 @@
     }
 </style>
 
+@include('reports.aging-report.ar-layout')
+
 {{-- @foreach ($customers as $rangeIndex => $customer) --}}
   <div class="page-break">
     <h2>{{ $requestCustomer->entry }}</h2>
     {{-- <p>Date Range: {{ $dateRange['start_date'] }} to {{ $dateRange['end_date'] }}</p> --}}
+    <div class="card">
 
-      <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
+    
+      <table class="table card-table table-vcenter text-nowrap">
         <thead>
           <tr>
-            <th>Date Range</th>
-            <th>INVID</th>
-            <th>Invoice Date</th>
-            <th>Customer</th>
-            <th>Due Date</th>
-            <th></th>
-            <th>Collected Amount</th>
+            <th class="dtheader">Date Range</th>
+            <th class="dtheader">INVID</th>
+            <th class="dtheader">Invoice Date</th>
+            <th class="dtheader">Customer</th>
+            <th class="dtheader">Due Date</th>
+            <th class="dtheader"></th>
+            <th class="dtheader">Collected Amount</th>
           </tr>
         </thead>
         <tbody class="text-center">
@@ -108,10 +112,10 @@
               </tr>
           @endforeach
         </tbody>
-        <tfoot>
+        <tfoot class="ar-totals-footer">
           <tr>
             <td colspan="5" style="text-align: right">Grand Total</td>
-            <td colspan="2" style="text-align: center">
+            <td class="ar-total" colspan="2" style="text-align: center">
               <div>
                 {{ numReport($customerTotal) }}
               </div>
@@ -122,6 +126,6 @@
           </tr>
         </tfoot>
       </table>
-    
+    </div>
   </div>
 {{-- @endforeach --}}

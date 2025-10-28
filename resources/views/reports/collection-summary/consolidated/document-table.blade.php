@@ -43,66 +43,73 @@
   .pe-4 {
       padding-right: 4px;
   }
-</style>
+  .page-break {
+    page-break-after: always;
+  }
 
-<table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
-  <thead style="background-color: white">
-    <tr class="text-end">
-      <th class="dtheader" style="text-align: left">Date</th>
-      <th class="dtheader">Sales Invoice Collections</th>
-      <th class="dtheader">Service Invoice Collections</th>
-      <th class="dtheader">Progress Billing Invoice Collections</th>
-    </tr>
-  </thead>
-  <tbody class="text-end">
-    @php
-      $headerFormats = [
-        'daily' => 'M d',
-        'weekly' => 'M d',
-        'monthly' => 'M Y',
-        'quarterly' => 'M Y',
-        'annually' => 'Y'
-    ];
-    @endphp
-    @foreach ($dateRanges as $date)
-      <tr>
-        <td class="text-primary text-start fw-normal" style="text-align: left; font-weight: bold;">
-          {{ date($headerFormats[$period], strtotime($date)) }}
-        </td>
-        <td style="text-align: center">{{ numReport($invoice_collections['sales'][$date]) }}</td>
-        <td style="text-align: center">{{ numReport($invoice_collections['service'][$date]) }}</td>
-        <td style="text-align: center">{{ numReport($invoice_collections['progress-billing'][$date]) }}</td>
+</style>
+@include('reports.aging-report.ar-layout')
+
+<div class="card mb-3 bg-white">
+  <table class="table card-table table-vcenter text-nowrap">
+    <thead style="background-color: white">
+      <tr class="text-end">
+        <th class="dtheader" style="text-align: left">Date</th>
+        <th class="dtheader text-end">Sales Invoice Collections</th>
+        <th class="dtheader text-end">Service Invoice Collections</th>
+        <th class="dtheader text-end">Progress Billing Invoice Collections</th>
       </tr>
-    @endforeach
-  </tbody>
-  <tfoot class="ar-totals-footer text-end">
-    <tr>
-      <th class="subheader fs-5 text-start">
-        Total Collected
-      </th>
-      <th>
-        {{ format2Dec(array_sum($invoice_collections['sales'])) }}
-      </th>
-      <th>
-        {{ format2Dec(array_sum($invoice_collections['service'])) }}
-      </th>
-      <th>
-        {{ format2Dec(array_sum($invoice_collections['progress-billing'])) }}
-      </th>
-    </tr>
-    {{-- <tr>
-      <th class="subheader fs-5 text-start">
-        Actual Invoice Collection
-      </th>
-    </tr>
-    <tr>
-      <th class="subheader fs-5 text-start">
-        Variance 
-        <span class="text-green">Increase </span>/<span class="text-pink"> Decrease</span>
-      </th>
-    </tr> --}}
-  </tfoot>
-</table>
+    </thead>
+    <tbody class="text-end">
+      @php
+        $headerFormats = [
+          'daily' => 'M d',
+          'weekly' => 'M d',
+          'monthly' => 'M Y',
+          'quarterly' => 'M Y',
+          'annually' => 'Y'
+      ];
+      @endphp
+      @foreach ($dateRanges as $date)
+        <tr>
+          <td class="text-primary text-end fw-normal" style="text-align: left; font-weight: bold;">
+            {{ date($headerFormats[$period], strtotime($date)) }}
+          </td>
+          <td style="text-align: right">{{ numReport($invoice_collections['sales'][$date]) }}</td>
+          <td style="text-align: right">{{ numReport($invoice_collections['service'][$date]) }}</td>
+          <td style="text-align: right">{{ numReport($invoice_collections['progress-billing'][$date]) }}</td>
+        </tr>
+      @endforeach
+    </tbody>
+    <tfoot class="ar-totals-footer text-end">
+      <tr class="">
+        <th class="subheader fs-4 text-end">
+          Total Collected
+        </th>
+        <td class="ar-total">
+          {{ format2Dec(array_sum($invoice_collections['sales'])) }}
+        </td>
+        <td class="ar-total">
+          {{ format2Dec(array_sum($invoice_collections['service'])) }}
+        </td>
+        <td class="ar-total">
+          {{ format2Dec(array_sum($invoice_collections['progress-billing'])) }}
+        </td>
+      </tr>
+      {{-- <tr>
+        <th class="subheader fs-5 text-start">
+          Actual Invoice Collection
+        </th>
+      </tr>
+      <tr>
+        <th class="subheader fs-5 text-start">
+          Variance 
+          <span class="text-green">Increase </span>/<span class="text-pink"> Decrease</span>
+        </th>
+      </tr> --}}
+    </tfoot>
+  </table>
+</div>
 
 {{-- <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
   <thead style="background-color: white">

@@ -49,6 +49,9 @@
     }
 </style>
 
+@include('reports.aging-report.ar-layout')
+
+
 @php
   $overallTotal = 0;
 @endphp
@@ -56,16 +59,16 @@
   <div class="page-break">
     <h2>{{ $customer->entry }}</h2>
     {{-- <p>Date Range: {{ $dateRange['start_date'] }} to {{ $dateRange['end_date'] }}</p> --}}
-
-      <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
+    <div class="card mb-3 bg-white">
+      <table class="table card-table table-vcenter text-nowrap">
         <thead>
           <tr>
-            <th>INVID</th>
-            <th>Invoice Date</th>
-            <th>Customer</th>
-            <th></th>
-            <th>Collected Amount</th>
-            <th>Date Range</th>
+            <th class="dtheader">INVID</th>
+            <th class="dtheader">Invoice Date</th>
+            <th class="dtheader">Customer</th>
+            <th class="dtheader"></th>
+            <th class="dtheader text-end">Collected Amount</th>
+            <th class="dtheader">Date Range</th>
           </tr>
         </thead>
         <tbody>
@@ -84,7 +87,7 @@
                 <td>{{ date('M d, Y', strtotime($invoice['inv_date'])) }}</td>
                 <td>{{ $invoice['customer'] }}</td>
                 <td></td>
-                <td style="text-align: center">{{ numReport($invoice['collection_amount'] ?? 0) }}</td>
+                <td style="text-align: right">{{ numReport($invoice['collection_amount'] ?? 0) }}</td>
                 @php
                   $headerFormats = [
                     'daily' => 'M d',
@@ -102,10 +105,10 @@
             @endif
           @endforeach
         </tbody>
-        <tfoot>
+        <tfoot class="ar-totals-footer">
           <tr>
             <td colspan="4" style="text-align: right">Grand Total</td>
-            <td colspan="2" style="text-align: center">
+            <td class="ar-total" colspan="2" style="text-align: center">
               <div>
                 {{ numReport($customerTotal) }}
               </div>
@@ -116,7 +119,7 @@
           </tr>
         </tfoot>
       </table>
-    
+    </div>
   </div>
   @php
     $overallTotal += $customerTotal;
