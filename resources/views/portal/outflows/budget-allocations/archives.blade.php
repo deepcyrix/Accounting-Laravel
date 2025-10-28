@@ -4,6 +4,7 @@
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/components/table-scroll.css')}}">
 
 @endsection
 
@@ -29,6 +30,14 @@
 
 @section('content')
 <div class="container-fluid">
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+    <div id="livewireToast" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body fw-medium"></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
 <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
   @include('_partials.error-alert')
   @include('_partials.warning-alert')
@@ -36,7 +45,9 @@
   @include('_partials.info-alert')
 </div>
   <div id="tag_container">
-    @include('portal.outflows.budget-allocations.new-table')
+    @include('portal.outflows.budget-allocations.new-table', [
+      'isArchive' => true
+    ])
   </div>
 </div>
 @endsection
@@ -86,6 +97,26 @@ message="Do you really want to restore the selected entries?" button="Restore">
 </x-modal.restore>
 
 @include('_partials.modals.delete', ['entity' => 'Budget Allocation'])
+
+<!-- Restore Confirmation Modal (Item) -->
+<div class="modal fade" id="restoreConfirmModal" tabindex="-1" role="dialog" aria-modal="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Confirm Restoration</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to restore this record? This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn me-auto" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirmRestoreBtn">Restore</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 @endsection
 
 @section('offcanvas')
@@ -101,4 +132,27 @@ message="Do you really want to restore the selected entries?" button="Restore">
 @include('_partials.forms.search-js')
 @include('_partials.modals.batch-delete-js')
 @include('_partials.modals.delete-js')
+
+<script>
+  let selectedComponentKey = null;
+  let selectedItemId = null;
+
+  // When restore icon is clicked, store the item id
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('.restore-record')) {
+      selectedComponentKey = e.target.closest('.restore-record').dataset.component_key;
+      selectedItemId = e.target.closest('.restore-record').dataset.itemId;
+    }
+  });
+
+  // When confirmed, dispatch to the specific Livewire component
+  $('#confirmRestoreBtn').on('click', function(e) {
+    if (selectedComponentKey && selectedItemId) {
+      Livewire.dispatch(`restoreRecord.${selectedComponentKey}`, [selectedItemId]);
+      selectedComponentKey = null;
+      selectedItemId = null;
+      $('#restoreConfirmModal').modal('hide');
+    }
+  });
+</script>
 @endsection

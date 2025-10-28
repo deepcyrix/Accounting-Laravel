@@ -46,6 +46,14 @@
 
 @section('content')
 <div class="container-fluid">
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+    <div id="livewireToast" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body fw-medium"></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
 <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
   @include('_partials.error-alert')
   @include('_partials.warning-alert')
@@ -59,14 +67,16 @@
     ['display' => 'Date Range',  'paramName' => 'daterange']
   ], 'includesListedStatus' => true])
   <div id="tag_container">
-    @include('portal.outflows.budget-allocations.new-table')
+    @include('portal.outflows.budget-allocations.new-table', [
+      'isArchive' => false
+    ])
   </div>
 </div>
 @endsection
 
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('portal.budget-allocations.batchDelete')])
-@include('_partials.modals.delete', ['entity' => 'Budget Allocation'])
+@include('_partials.modals.delete', ['entity' => 'Budget Allocation Period'])
 @include('_partials.modals.export', [
   'url' => route(userside(). '.budget-allocations.export', array_merge(request()->all())),
   'modal_id' => 'modal-financial-export',
@@ -78,7 +88,7 @@
 ])
 
 <!-- Delete Confirmation Modal -->
-{{-- <div class="modal fade" id="deleteConfirmModal" tabindex="-1" role="dialog" aria-modal="true">
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" role="dialog" aria-modal="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
@@ -94,7 +104,7 @@
       </div>
     </div>
   </div>
-</div> --}}
+</div>
 
 @endsection
 
@@ -128,26 +138,28 @@
 @include('_partials.amount-masking-js')
 @include('_partials.copy-row-js')
 
-{{-- <script>
-  document.addEventListener('livewire:load', () => {
-    const deleteModal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
-    const confirmBtn = document.getElementById('confirmDeleteBtn');
 
-    // Show modal when Livewire requests it
-    window.addEventListener('show-delete-modal', () => {
-        deleteModal.show();
-    });
+<script>
+  let selectedComponentKey = null;
+  let selectedItemId = null;
 
-    // Hide modal after deletion
-    window.addEventListener('hide-delete-modal', () => {
-        deleteModal.hide();
-    });
-
-    // Handle confirm button click
-    confirmBtn.addEventListener('click', () => {
-        Livewire.dispatch('deleteRecord');
-    });
+  // When delete icon is clicked, store the item id
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('.delete-record')) {
+      selectedComponentKey = e.target.closest('.delete-record').dataset.component_key;
+      selectedItemId = e.target.closest('.delete-record').dataset.itemId;
+    }
   });
-</script> --}}
+
+  // When confirmed, dispatch to the specific Livewire component
+  $('#confirmDeleteBtn').on('click', function(e) {
+    if (selectedComponentKey && selectedItemId) {
+      Livewire.dispatch(`deleteRecord.${selectedComponentKey}`, [selectedItemId]);
+      selectedComponentKey = null;
+      selectedItemId = null;
+      $('#deleteConfirmModal').modal('hide');
+    }
+  });
+</script>
 
 @endsection

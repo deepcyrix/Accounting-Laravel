@@ -547,9 +547,17 @@ class BudgetAllocationController extends Controller
         $search = $request->get('search', '');
 
         $allocations = BudgetAllocationPeriod::organizationWide()
-            ->onlyTrashed()
+            // ->onlyTrashed()
+            ->withTrashed()
             ->sortable()
             ->search($search)
+            ->where(function ($query) {
+                $query->onlyTrashed() // periods that are deleted
+                    ->orWhereHas('budgetAllocations', function ($sub) {
+                        $sub->onlyTrashed(); // periods that have deleted allocations
+                    })
+                    ;
+            })
             ->latest()
             ->paginate(50)
             ->withQueryString();

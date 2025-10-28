@@ -40,7 +40,7 @@
 
                 <input class="form-check-input me-2" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
 
-                @if($item->deleted_at)
+                @if ($isArchive)
                   <span>{{ $item->code }}</span>
                 @else
                   <a href="{{ route('portal.budget-allocations.showPeriod', encrypt($item->code)) }}" class="text-decoration-none">
@@ -218,7 +218,8 @@
                 'item_id' => $item->id,
                 'startDate' => request()->startdate,
                 'endDate' => request()->enddate,
-              ])
+                'isArchive' => $isArchive
+              ], key($item->id))
             </td>
           </tr>
         @empty

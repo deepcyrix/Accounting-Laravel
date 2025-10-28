@@ -28,9 +28,13 @@
           <tr>
             <!-- Code -->
             <td>
-              <a href="{{ route('portal.budget-allocations.show', encrypt($item->code)) }}" target="_blank">
+              @if ($isArchive)
                 {{ $item->code }}
-              </a>
+              @else
+                <a href="{{ route('portal.budget-allocations.show', encrypt($item->code)) }}" target="_blank">
+                  {{ $item->code }}
+                </a>
+              @endif
             </td>
             <!-- Status -->
             <td>
@@ -78,13 +82,23 @@
             <td>{{ $item->processed_date ? date('M d, Y', strtotime($item->processed_date)) : '-'  }}</td>
             <!-- Actions -->
             <td>
-              <a wire:click="confirmDelete({{ $item->id }})"
-                class="text-hover text-decoration-none cursor-pointer">
-                <i class="ti ti-trash"></i>
-              </a>
-              {{-- <a class="delete-record text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#deleteConfirmModal">
-                <i class="ti ti-trash"></i>
-              </a> --}}
+              @if ($isArchive)
+                <a class="restore-record text-hover text-decoration-none cursor-pointer" 
+                  data-bs-toggle="modal" 
+                  data-bs-target="#restoreConfirmModal"
+                  data-component_key="{{ $item_id }}"
+                  data-item-id="{{ $item->id }}">
+                  <i class="ti ti-repeat"></i>
+                </a>
+              @else
+                <a class="delete-record text-hover text-decoration-none cursor-pointer" 
+                  data-bs-toggle="modal" 
+                  data-bs-target="#deleteConfirmModal"
+                  data-component_key="{{ $item_id }}"
+                  data-item-id="{{ $item->id }}">
+                  <i class="ti ti-trash"></i>
+                </a>
+              @endif
             </td> 
           </tr>
         @empty
@@ -97,32 +111,45 @@
       </tbody>
     </table>
   </div>
-
-  <!-- Modal -->
-
-  <!-- Delete Confirmation Modal -->
-    <div class="modal fade @if($showDeleteModal) show d-block @endif" tabindex="-1" style="@if($showDeleteModal) display:block; @endif" aria-modal="true" role="dialog">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">Confirm Deletion</h5>
-            <button type="button" class="btn-close" wire:click="$set('showDeleteModal', false)"></button>
-          </div>
-          <div class="modal-body">
-            <p>Are you sure you want to delete this record? This action cannot be undone.</p>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn me-auto" wire:click="$set('showDeleteModal', false)">Cancel</button>
-            <button type="button" class="btn btn-danger" wire:click="deleteRecord">Delete</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    @if($showDeleteModal)
-      <div class="modal-backdrop fade show"></div>
-    @endif
 </div>
 
 @push('scripts')
+<script>
+  window.addEventListener('notify', event => {
+    const { type, message } = event.detail;
+
+    const toastEl = document.getElementById('livewireToast');
+    const toastBody = toastEl.querySelector('.toast-body');
+
+    // Adjust toast color based on type
+    toastEl.classList.remove('bg-success', 'bg-danger', 'bg-info', 'bg-warning');
+    switch (type) {
+      case 'success':
+        toastEl.classList.add('text-white');
+        toastEl.classList.add('bg-success');
+        break;
+      case 'error':
+        toastEl.classList.add('text-white');
+        toastEl.classList.add('bg-danger');
+        break;
+      case 'info':
+        toastEl.classList.add('text-white');
+        toastEl.classList.add('bg-info');
+        break;
+      case 'warning':
+        toastEl.classList.add('text-white');
+        toastEl.classList.add('bg-warning');
+        break;
+      default:
+        toastEl.classList.add('text-secondary');
+    }
+
+    // Set message and show
+    toastBody.textContent = message;
+
+    const toast = new bootstrap.Toast(toastEl, { delay: 3000 });
+    toast.show();
+  });
+</script>
 @endpush
+

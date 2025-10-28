@@ -16,14 +16,18 @@ class AllocationDropdown extends Component
     public $loaded = false;
 
     public $deleteId = null;
-    public $showDeleteModal = false;
+
+    public $restoreId = null;
+
+    public $isArchive = false;
 
 
-    public function mount($item_id, $startDate = null, $endDate = null)
+    public function mount($item_id, $startDate = null, $endDate = null, $isArchive = false)
     {
         $this->item_id = $item_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
+        $this->isArchive = $isArchive;
     }
 
     #[On('loadBreakdown.{item_id}')]
@@ -37,8 +41,14 @@ class AllocationDropdown extends Component
 
     public function fetchData()
     {
+        $isArchive = $this->isArchive;
         $budgetAllocations = BudgetAllocation::organizationWide()
             // ->withTrashed()
+            ->when($isArchive, function($query) use($isArchive){
+                if ($isArchive) {
+                    $query->onlyTrashed();
+                }
+            })
             ->with([
                 'project',
                 'creator',
@@ -51,13 +61,20 @@ class AllocationDropdown extends Component
         $this->budgetAllocations = $budgetAllocations ?? [];
     }
 
-    public function confirmDelete($id)
+    #[On('deleteRecord.{item_id}')]
+    public function triggerDeleteRecord($value)
     {
-        $this->deleteId = $id;
-        $this->showDeleteModal = true;
+        $this->deleteId = $value;
+        $this->deleteRecord();
     }
 
-    #[On('deleteRecord')]
+    #[On('restoreRecord.{item_id}')]
+    public function triggerRestoreRecord($value)
+    {
+        $this->restoreId = $value;
+        $this->restoreRecord();
+    }
+
     public function deleteRecord()
     {
         if ($this->deleteId) {
@@ -71,12 +88,32 @@ class AllocationDropdown extends Component
             $this->fetchData();
 
             // Reset state
-            $this->showDeleteModal = false;
             $this->deleteId = null;
 
             // Optional success flash or browser event
-            session()->flash('info', 'Record deleted successfully!');
-            // $this->dispatch('notify', type: 'success', message: 'Record deleted successfully.');
+            $this->dispatch('notify', type: 'success', message: 'Record deleted successfully.');
+        }
+    }
+
+    public function restoreRecord()
+    {
+        if ($this->restoreId) {
+            $record = BudgetAllocation::withTrashed()
+                ->where('id',$this->restoreId)
+                ->first();
+
+            if ($record) {
+                $record->restore();
+            }
+
+            // Refresh data
+            $this->fetchData();
+
+            // Reset state
+            $this->restoreId = null;
+
+            // Optional success flash or browser event
+            $this->dispatch('notify', type: 'success', message: 'Record restored successfully.');
         }
     }
 
