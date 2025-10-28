@@ -20,6 +20,7 @@
           <th class="dtheader">Applicable Period</th>
           <th class="dtheader text-center">Total Amount</th>
           <th class="dtheader">Processed Date</th>
+          <th class="dtheader">Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -75,6 +76,16 @@
             <td class="text-center">{{ accting_format($item->total_amt) }}</td>
             <!-- Processed Date -->
             <td>{{ $item->processed_date ? date('M d, Y', strtotime($item->processed_date)) : '-'  }}</td>
+            <!-- Actions -->
+            <td>
+              <a wire:click="confirmDelete({{ $item->id }})"
+                class="text-hover text-decoration-none cursor-pointer">
+                <i class="ti ti-trash"></i>
+              </a>
+              {{-- <a class="delete-record text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#deleteConfirmModal">
+                <i class="ti ti-trash"></i>
+              </a> --}}
+            </td> 
           </tr>
         @empty
           <tr>
@@ -86,4 +97,32 @@
       </tbody>
     </table>
   </div>
+
+  <!-- Modal -->
+
+  <!-- Delete Confirmation Modal -->
+    <div class="modal fade @if($showDeleteModal) show d-block @endif" tabindex="-1" style="@if($showDeleteModal) display:block; @endif" aria-modal="true" role="dialog">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Confirm Deletion</h5>
+            <button type="button" class="btn-close" wire:click="$set('showDeleteModal', false)"></button>
+          </div>
+          <div class="modal-body">
+            <p>Are you sure you want to delete this record? This action cannot be undone.</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn me-auto" wire:click="$set('showDeleteModal', false)">Cancel</button>
+            <button type="button" class="btn btn-danger" wire:click="deleteRecord">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    @if($showDeleteModal)
+      <div class="modal-backdrop fade show"></div>
+    @endif
 </div>
+
+@push('scripts')
+@endpush

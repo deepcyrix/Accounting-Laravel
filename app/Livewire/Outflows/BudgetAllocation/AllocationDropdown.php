@@ -15,6 +15,9 @@ class AllocationDropdown extends Component
     public $budgetAllocations = [];
     public $loaded = false;
 
+    public $deleteId = null;
+    public $showDeleteModal = false;
+
 
     public function mount($item_id, $startDate = null, $endDate = null)
     {
@@ -35,7 +38,7 @@ class AllocationDropdown extends Component
     public function fetchData()
     {
         $budgetAllocations = BudgetAllocation::organizationWide()
-            ->withTrashed()
+            // ->withTrashed()
             ->with([
                 'project',
                 'creator',
@@ -46,6 +49,35 @@ class AllocationDropdown extends Component
             ->get()
             ;
         $this->budgetAllocations = $budgetAllocations ?? [];
+    }
+
+    public function confirmDelete($id)
+    {
+        $this->deleteId = $id;
+        $this->showDeleteModal = true;
+    }
+
+    #[On('deleteRecord')]
+    public function deleteRecord()
+    {
+        if ($this->deleteId) {
+            $record = BudgetAllocation::where('id',$this->deleteId)->first();
+
+            if ($record) {
+                $record->delete();
+            }
+
+            // Refresh data
+            $this->fetchData();
+
+            // Reset state
+            $this->showDeleteModal = false;
+            $this->deleteId = null;
+
+            // Optional success flash or browser event
+            session()->flash('info', 'Record deleted successfully!');
+            // $this->dispatch('notify', type: 'success', message: 'Record deleted successfully.');
+        }
     }
 
     public function render()
