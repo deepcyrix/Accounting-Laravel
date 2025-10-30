@@ -48,22 +48,24 @@
         /* page-break-before: always; */
     }
 </style>
+@include('reports.aging-report.ar-layout')
 
 @foreach ($vendors as $rangeIndex => $vendor)
   <div class="page-break">
     <h2>{{ $vendor->entry }}</h2>
     {{-- <p>Date Range: {{ $dateRange['start_date'] }} to {{ $dateRange['end_date'] }}</p> --}}
+    <div class="card">
 
       <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
         <thead>
           <tr>
-            <th>PRID</th>
-            <th>Request Date</th>
-            <th>Vendor</th>
-            <th>Requested Payment Date</th>
-            <th></th>
-            <th>Voucher Amount</th>
-            <th>Date Range</th>
+            <th class="dtheader">PRID</th>
+            <th class="dtheader">Request Date</th>
+            <th class="dtheader">Vendor</th>
+            <th class="dtheader">Requested Payment Date</th>
+            <th class="dtheader"></th>
+            <th class="dtheader">Voucher Amount</th>
+            <th class="dtheader">Date Range</th>
           </tr>
         </thead>
         <tbody>
@@ -99,6 +101,6 @@
           @endforelse
         </tbody>
       </table>
-    
+    </div>
   </div>
 @endforeach

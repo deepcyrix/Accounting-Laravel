@@ -48,7 +48,7 @@ class ReportCard extends Component
         $categories = Category::organizationWide()
             ->defaultOrder()
             ->with('descendants')
-            ->select(['id', 'code', 'name', 'color', 'parent_id'])
+            // ->select(['id', 'code', 'name', 'color', 'parent_id'])
             ->whereIn('code', $categoryIds)
             ->get()
             ->filter(function ($category) use ($categoryIds) {

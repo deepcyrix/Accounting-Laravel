@@ -4,6 +4,7 @@ namespace App\Exports\Reports\PaymentListing;
 
 use App\Models\Core\Category;
 use App\Models\Outflows\PaymentRequest;
+use App\Services\Reports\PaymentListingReport\ConsolidatedService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\Exportable;
@@ -56,8 +57,6 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
         ];
         // $dateRanges = generateDateRange($startDate, $endDate);
         $validRanges = $rangeValidators[$period];
-        $payment_listings = [];
-        $sum_payment_listings = [];
         $categories = ['cashVouchers', 'checkVouchers', 'pettyCashVouchers', 'telexVouchers', 'disbursementVouchers'];
 
         $encryptedIds = $this->categories ?? [];
@@ -69,61 +68,19 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
             ->unique()
             ->toArray();
 
-        // Pre-build the valid ranges condition
-        $rangeConditions = function ($query) use ($startDate, $endDate) {
-            $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
-            $timeStampEnd = Carbon::createFromFormat('Y-m-d', $endDate)->endOfDay();
-            $query->whereBetween('date', [$timeStampStart, $timeStampEnd]);
-        };
+        $queryService = new ConsolidatedService();
+        $arrayTotals = $queryService->calculate(
+            organization_id: $this->organization_id,
+            allCategoryIds: $allCategoryIds,
+            validRanges: $validRanges,
+            vouchers: $categories, // Vouchers
+            startDate: $startDate,
+            endDate: $endDate,
+        );
 
-        $endOfRanges = [];
-
-        foreach ($categories as $category) {
-            $paymentRequestQuery = PaymentRequest::where('organization_id', $this->organization_id)
-                ->with([$category => $rangeConditions])
-                ->whereHas('latestStatus', function ($query_status) {
-                    $query_status->whereIn('name', ['Approved', 'Closed']);
-                })
-                ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
-                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
-                        $q->whereIn('categories.id', $allCategoryIds);
-                    });
-                })
-                ->get()
-                ;
-            
-            // Process each range
-            foreach ($validRanges as $range) {
-                $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay();
-                $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay();
-
-                $payment_listings[$category][$range['end_date']] = $paymentRequestQuery->flatMap(function ($paymentRequest) use ($category, $timeStampStart, $timeStampEnd) {
-                    return $paymentRequest
-                        ->{$category}
-                        ->whereBetween('date', [$timeStampStart, $timeStampEnd])
-                        ->pluck('pivot.amount');
-                })->sum();
-            }
-        }
-
-        foreach($validRanges as $range){
-            $totalCashVouchers = $payment_listings['cashVouchers'][$range['end_date']];
-            $totalCheckVouchers = $payment_listings['checkVouchers'][$range['end_date']];
-            $totalPettyCashVouchers = $payment_listings['pettyCashVouchers'][$range['end_date']];
-            $totalTelexVouchers = $payment_listings['telexVouchers'][$range['end_date']];
-            $totalDisbursementVouchers = $payment_listings['disbursementVouchers'][$range['end_date']];
-            $sum_payment_listings[$range['end_date']] = $totalCashVouchers + $totalCheckVouchers + $totalPettyCashVouchers + $totalTelexVouchers + $totalDisbursementVouchers;
-
-            array_push($endOfRanges, $range['end_date']);
-        }
-        $dateRanges = $endOfRanges;
-
-        return view('exports.reports.payment-listing.consolidated', [
+        return view('exports.reports.payment-listing.consolidated', array_merge([
             'period' => $period,
-            'dateRanges' => $dateRanges,
-            'payment_listings' => $payment_listings,
-            'sum_payment_listings' => $sum_payment_listings
-        ]);
+        ], $arrayTotals));
     }
 
     public function columnFormats(): array

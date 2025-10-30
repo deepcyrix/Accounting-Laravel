@@ -4,6 +4,7 @@ namespace App\Exports\Reports\PaymentListing;
 
 use App\Models\Core\Category;
 use App\Models\Vendor;
+use App\Services\Reports\PaymentListingReport\PerVendorService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\Exportable;
@@ -134,51 +135,40 @@ class PerVendorReport implements FromView, ShouldAutoSize, WithColumnFormatting,
             })
             ->first();
 
-        $paymentRequests = collect();
-        $payment_listings = [];
+        if ($requestVendor) {
+            $requestVendor->paymentRequests->transform(function ($paymentRequest) {
+                $types = [
+                    'total_check_vouchers' => 'checkVouchers',
+                    'total_cash_vouchers' => 'cashVouchers',
+                    'total_petty_cash_vouchers' => 'pettyCashVouchers',
+                    'total_telex_vouchers' => 'telexVouchers',
+                    'total_disbursement_vouchers' => 'disbursementVouchers',
+                ];
 
-        foreach ($requestVendor->paymentRequests as $paymentRequest) {
-            $payment_listings[$paymentRequest->code] = [];
-
-            foreach ($validRanges as $range) {
-                $timeStampStart = Carbon::parse($range['start_date'])->startOfDay();
-                $timeStampEnd = Carbon::parse($range['end_date'])->endOfDay();
-                
-                $amounts = $paymentRequest->relatedVoucher()
-                    ->whereBetween('date', [$timeStampStart, $timeStampEnd])
-                    ->pluck('pivot.amount');
-            
-                if ($amounts->sum() > 0) {
-                    $payment_listings[$paymentRequest->code][$range['end_date']] = $amounts->sum();
-                    $paymentRequests->push($paymentRequest);
+                foreach ($types as $key => $relation) {
+                    $paymentRequest->$key = $paymentRequest->{$relation}
+                        ->sum(fn($voucher) => ($voucher->pivot->amount ?? 0) - ($voucher->ewt ?? 0));
                 }
-            }
+
+                return $paymentRequest;
+            });
         }
 
-        $totalPaymentRequest = [];
-        foreach ($validRanges as $range) {
-            $timeStampStart = Carbon::parse($range['start_date'])->startOfDay();
-            $timeStampEnd = Carbon::parse($range['end_date'])->endOfDay();
+        $queryService = new PerVendorService();
+        $arrayTotals = $queryService->calculate(
+            organization_id: $this->organization_id,
+            allCategoryIds: $allCategoryIds,
+            validRanges: $validRanges,
+            // vouchers: $categories, // Vouchers
+            vendor: $requestVendor,
+            isPaginated: false
+        );
+        $this->dateRanges = $arrayTotals['dateRanges'];
 
-            $totalPaymentRequest[$range['end_date']] = $paymentRequests
-                ->flatMap(fn($paymentRequest) => 
-                    $paymentRequest->relatedVoucher()
-                        ->whereBetween('date', [$timeStampStart, $timeStampEnd])
-                        ->pluck('pivot.amount')
-                )->sum();
-        }
-
-        $dateRanges = array_map(fn($range) => $range['end_date'], $validRanges);
-        $this->dateRanges = $dateRanges;
-
-        return view('exports.reports.payment-listing.per-vendor', [
+        return view('exports.reports.payment-listing.per-vendor', array_merge([
             'period' => $period,
-            'dateRanges' => $dateRanges, 
-            'payment_listings' => $payment_listings,
-            'paymentRequests' => $paymentRequests,
             'requestVendor' => $requestVendor,
-            'totalPaymentRequest' => $totalPaymentRequest,
-        ]);
+        ], $arrayTotals));
     }
 
     public function columnFormats(): array

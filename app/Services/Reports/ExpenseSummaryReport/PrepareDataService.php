@@ -78,7 +78,7 @@ class PrepareDataService
             foreach (['checkVouchers', 'cashVouchers', 'pettyCashVouchers', 'telexVouchers', 'disbursementVouchers'] as $relation) {
                 foreach ($payment->$relation as $voucher) {
                     $monthKey = Carbon::parse($voucher->date)->format('Y-F');
-                    $groupedValues[$monthKey] = ($groupedValues[$monthKey] ?? 0) + $voucher->pivot->amount;
+                    $groupedValues[$monthKey] = ($groupedValues[$monthKey] ?? 0) + ($voucher->pivot->amount - $voucher->ewt);
                 }
             }
         }
@@ -89,7 +89,7 @@ class PrepareDataService
             foreach (['checkVouchers', 'cashVouchers', 'pettyCashVouchers', 'telexVouchers', 'disbursementVouchers'] as $relation) {
                 foreach ($payment->$relation as $voucher) {
                     $yearKey = Carbon::parse($voucher->date)->format('Y');
-                    $yearlyTotals[$yearKey] = ($yearlyTotals[$yearKey] ?? 0) + $voucher->pivot->amount;
+                    $yearlyTotals[$yearKey] = ($yearlyTotals[$yearKey] ?? 0) + ($voucher->pivot->amount - $voucher->ewt);
                 }
             }
         }
@@ -151,7 +151,7 @@ class PrepareDataService
                     $yearKey = Carbon::parse($voucher->date)->format('Y');
 
                     $totalsByVendorYear[$vendorId][$yearKey] = 
-                        ($totalsByVendorYear[$vendorId][$yearKey] ?? 0) + $voucher->pivot->amount;
+                        ($totalsByVendorYear[$vendorId][$yearKey] ?? 0) + ($voucher->pivot->amount - $voucher->ewt);
                 }
             }
         }
@@ -228,7 +228,7 @@ class PrepareDataService
                         foreach (['checkVouchers', 'cashVouchers', 'pettyCashVouchers', 'telexVouchers', 'disbursementVouchers'] as $relation) {
                             foreach ($payment->$relation as $voucher) {
                                 if (Carbon::parse($voucher->date)->format('Y') == $year) {
-                                    $total += $voucher->pivot->amount;
+                                    $total += ($voucher->pivot->amount - $voucher->ewt);
                                 }
                             }
                         }

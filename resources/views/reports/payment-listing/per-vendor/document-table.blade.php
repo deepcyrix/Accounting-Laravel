@@ -48,21 +48,21 @@
         /* page-break-before: always; */
     }
 </style>
-
+@include('reports.aging-report.ar-layout')
   <div class="page-break">
     <h2>{{ $requestVendor->entry }}</h2>
     {{-- <p>Date Range: {{ $dateRange['start_date'] }} to {{ $dateRange['end_date'] }}</p> --}}
-
+    <div class="card">
       <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
         <thead>
           <tr>
-            <th>Date Range</th>
-            <th>PRID</th>
-            <th>Request Date</th>
-            <th>Vendro</th>
-            <th>Required Payment Date</th>
-            <th></th>
-            <th>Collected Amount</th>
+            <th class="dtheader">Date Range</th>
+            <th class="dtheader">PRID</th>
+            <th class="dtheader">Request Date</th>
+            <th class="dtheader">Vendro</th>
+            <th class="dtheader">Required Payment Date</th>
+            <th class="dtheader"></th>
+            <th class="dtheader">Collected Amount</th>
           </tr>
         </thead>
         <tbody class="text-center">
@@ -84,10 +84,10 @@
                   <td class="text-primary text-start fw-normal" style="text-align: left; font-weight: bold;">
                       {{ date($headerFormats[$period], strtotime($date)) }}
                   </td>
-                  <td>{{ $paymentRequest['code'] }}</td>
-                  <td>{{ date('M d, Y', strtotime($paymentRequest['request_date'])) }}</td>
-                  <td>{{ $paymentRequest['vendor'] }}</td>
-                  <td>{{ date('M d, Y', strtotime($paymentRequest['req_payment_date'])) }}</td>
+                  <td>{{ $paymentRequest->code }}</td>
+                  <td>{{ date('M d, Y', strtotime($paymentRequest->request_date)) }}</td>
+                  <td>{{ $paymentRequest->vendor?->entry }}</td>
+                  <td>{{ date('M d, Y', strtotime($paymentRequest->req_payment_date)) }}</td>
                   <td></td>
                   <td style="text-align: center">
                     <b>{{ numReport($payment_listings[$paymentRequest['code']][$date] ?? 0) }}</b>
@@ -96,4 +96,6 @@
           @endforeach
         </tbody>
       </table>
+    </div>
+      
   </div>

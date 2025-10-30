@@ -4,6 +4,7 @@ namespace App\Exports\Reports\PaymentListing;
 
 use App\Models\Core\Category;
 use App\Models\Outflows\PaymentRequest;
+use App\Services\Reports\PaymentListingReport\DetailedService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\Exportable;
@@ -59,7 +60,6 @@ class DetailedReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
         ];
 
         $validRanges = $rangeValidators[$period];
-        $payment_listings = [];
 
         $endOfRanges = [];
         $categories = $this->select_vouchers ? [$this->select_vouchers] : ['cashVouchers', 'checkVouchers', 'pettyCashVouchers', 'telexVouchers', 'disbursementVouchers'];
@@ -73,120 +73,23 @@ class DetailedReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
             ->unique()
             ->toArray();
 
-        $paymentRequests = collect();  // Initialize the paymentRequests collection
+        $queryService = new DetailedService();
+        $arrayTotals = $queryService->calculate(
+            organization_id: $this->organization_id,
+            allCategoryIds: $allCategoryIds,
+            validRanges: $validRanges,
+            vouchers: $categories, // Vouchers
+            startDate: $startDate,
+            endDate: $endDate,
+        );
 
-        // Iterate over selected voucher types
-        foreach ($categories as $voucherType) {
-            $paymentRequests = $paymentRequests->merge(
-                PaymentRequest::where('organization_id', $this->organization_id)
-                    ->with([
-                        'checkVouchers',
-                        'cashVouchers',
-                        'pettyCashVouchers',
-                        'telexVouchers',
-                        'disbursementVouchers',
-                    ])
-                    ->whereHas($voucherType, function ($query) use ($startDate, $endDate) {
-                        $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
-                        $timeStampEnd = Carbon::createFromFormat('Y-m-d', $endDate)->endOfDay();
-                        $query->whereBetween('date', [$timeStampStart, $timeStampEnd]);
-                    })
-                    ->withSum([
-                        'checkVouchers as total_check_vouchers' => function ($query) use ($validRanges) {
-                            $query->where(function ($q) use ($validRanges) {
-                                foreach ($validRanges as $range) {
-                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
-                                }
-                            });
-                        }
-                    ], 'check_voucher_payment_request.amount')
-                    ->withSum([
-                        'cashVouchers as total_cash_vouchers' => function ($query) use ($validRanges) {
-                            $query->where(function ($q) use ($validRanges) {
-                                foreach ($validRanges as $range) {
-                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
-                                }
-                            });
-                        }
-                    ], 'cash_voucher_payment_request.amount')
-                    ->withSum([
-                        'pettyCashVouchers as total_petty_cash_vouchers' => function ($query) use ($validRanges) {
-                            $query->where(function ($q) use ($validRanges) {
-                                foreach ($validRanges as $range) {
-                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
-                                }
-                            });
-                        }
-                    ], 'payment_request_petty_cash_voucher.amount')
-                    ->withSum([
-                        'telexVouchers as total_telex_vouchers' => function ($query) use ($validRanges) {
-                            $query->where(function ($q) use ($validRanges) {
-                                foreach ($validRanges as $range) {
-                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
-                                }
-                            });
-                        }
-                    ], 'payment_request_telex_voucher.amount')
-                    ->withSum([
-                        'disbursementVouchers as total_disbursement_vouchers' => function ($query) use ($validRanges) {
-                            $query->where(function ($q) use ($validRanges) {
-                                foreach ($validRanges as $range) {
-                                    $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
-                                }
-                            });
-                        }
-                    ], 'payment_request_voucher.amount')
-                    ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
-                        $query->whereHas('categories', function ($q) use ($allCategoryIds) {
-                            $q->whereIn('categories.id', $allCategoryIds);
-                        });
-                    })
-                    ->get()
-            );
-        }
+        $this->dateRanges = $arrayTotals['dateRanges'];
 
-        $allPaymentRequests = $paymentRequests;
-        $totalPaymentRequest = [];
-        foreach($validRanges as $range) {
-            $timeStampStart = Carbon::parse($range['start_date'])->startOfDay();
-            $timeStampEnd = Carbon::parse($range['end_date'])->endOfDay();
-
-            $totalPaymentRequest[$range['end_date']] = $paymentRequests
-                ->flatMap(fn($paymentRequest) => 
-                    $paymentRequest->relatedVoucher()
-                        ->whereBetween('date', [$timeStampStart, $timeStampEnd])
-                        ->pluck('pivot.amount')
-                )->sum();
-        }
-
-        foreach($paymentRequests as $paymentRequest)
-        {
-            $payment_listings[$paymentRequest->code] = [];
-            foreach($validRanges as $range) {
-                $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay();
-                $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay();
-
-                $amounts = $paymentRequest->relatedVoucher()
-                    ->whereBetween('date', [$timeStampStart, $timeStampEnd])
-                    ->pluck('pivot.amount');
-
-                $payment_listings[$paymentRequest->code][$range['end_date']] = $amounts->sum();
-            }
-        }
-        $dateRanges = array_map(fn($range) => $range['end_date'], $validRanges);
-        $this->dateRanges = $dateRanges;
-
-
-        return view('exports.reports.payment-listing.detailed',[
+        return view('exports.reports.payment-listing.detailed', array_merge([
             'period' => $period,
-            'dateRanges' => $dateRanges,
             'validRanges' => $validRanges,
-            'payment_listings' => $payment_listings,
-            'paymentRequests' => $paymentRequests,
             'select_vouchers' => $this->select_vouchers ?? 'All',
-            'totalPaymentRequest' => $totalPaymentRequest,
-            'allPaymentRequests' => $allPaymentRequests,
-        ]);
+        ], $arrayTotals));
     }
 
     public function columnFormats(): array
