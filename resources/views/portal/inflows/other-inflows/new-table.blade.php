@@ -38,11 +38,10 @@
 
                 <input class="form-check-input me-2" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
 
-                @if($item->deleted_at)
+                @if ($isArchive)
                   <span>{{ $item->code }}</span>
                 @else
                   <a href="{{ route('portal.other-inflows.showPeriod', encrypt($item->code)) }}" class="text-decoration-none">
-                    {{-- href="{{ route('portal.other-inflows.show', encrypt($item->code)) }}" --}}
                     {{ $item->code }}
                   </a>
                 @endif
@@ -190,8 +189,8 @@
                 'item_id' => $item->id,
                 'startDate' => request()->startdate,
                 'endDate' => request()->enddate,
-                'with_trashed' => $with_trashed ?? false
-              ])
+                'isArchive' => $isArchive
+              ], key($item->id))
             </td>
           </tr>
         @empty

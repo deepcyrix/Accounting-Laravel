@@ -43,6 +43,14 @@
 
 @section('content')
 <div class="container-fluid">
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+    <div id="livewireToast" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body fw-medium"></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
   <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
     @include('_partials.error-alert')
     @include('_partials.warning-alert')
@@ -56,14 +64,16 @@
     ['display' => 'Date Range',  'paramName' => 'daterange']
   ]])
   <div id="tag_container">
-    @include('portal.inflows.other-inflows.new-table')
+    @include('portal.inflows.other-inflows.new-table', [
+      'isArchive' => false
+    ])
   </div>
 </div>
 @endsection
 
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('portal.other-inflows.batchDelete')])
-@include('_partials.modals.delete', ['entity' => 'Other Inflow'])
+@include('_partials.modals.delete', ['entity' => 'Other Inflow Period'])
 @include('_partials.modals.export', [
   'url' => route(userside(). '.other-inflows.export', array_merge(request()->all())),
   'modal_id' => 'modal-financial-export',
@@ -72,6 +82,25 @@
   'url' => route(userside(). '.other-inflows.exportBankRecon', array_merge(request()->all())),
   'modal_id' => 'modal-recon-export',
 ])
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" role="dialog" aria-modal="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Confirm Deletion</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to delete this record? This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn me-auto" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
 @endsection
 
 @section('offcanvas')
@@ -103,32 +132,25 @@
 @include('_partials.calendar-js')
 @include('_partials.copy-row-js')
 <script>
-  $("#freq-type").select2({
-    placeholder: "Select Frequency",
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-</script>
-<script>
-  $(document).on('change', '#freq-type', function(){
-    var frequency = $('#freq-type').val();
-    if(frequency == 'onetime'){
-      $('#expected-div').show();
-      $('#period-div').hide();
-      $("input[name='expected_date']").prop('required',true);
-      $("input[name='range_date']").prop('required',false);
-    } else {
-      $('#expected-div').hide();
-      $('#period-div').show();
-      $("input[name='expected_date']").prop('required',false);
-      $("input[name='range_date']").prop('required',true);
+  let selectedComponentKey = null;
+  let selectedItemId = null;
+
+  // When delete icon is clicked, store the item id
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('.delete-record')) {
+      selectedComponentKey = e.target.closest('.delete-record').dataset.component_key;
+      selectedItemId = e.target.closest('.delete-record').dataset.itemId;
     }
-  })
-</script>
-<script type="text/javascript">
-  $("#project_id").select2({
-    dropdownAutoWidth: true,
-    width: '100%'
+  });
+
+  // When confirmed, dispatch to the specific Livewire component
+  $('#confirmDeleteBtn').on('click', function(e) {
+    if (selectedComponentKey && selectedItemId) {
+      Livewire.dispatch(`deleteRecord.${selectedComponentKey}`, [selectedItemId]);
+      selectedComponentKey = null;
+      selectedItemId = null;
+      $('#deleteConfirmModal').modal('hide');
+    }
   });
 </script>
 @endsection

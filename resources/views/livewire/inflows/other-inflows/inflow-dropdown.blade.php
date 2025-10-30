@@ -19,6 +19,7 @@
           <th class="dtheader">Applicable Period</th>
           <th class="dtheader text-center">Expected Amount</th>
           <th class="dtheader">Received Date</th>
+          <th class="dtheader">Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -26,9 +27,13 @@
           <tr>
             <!-- Code -->
             <td>
-              <a href="{{ route('portal.other-inflows.show', encrypt($item->code)) }}" target="_blank">
+              @if ($isArchive)
                 {{ $item->code }}
-              </a>
+              @else
+                <a href="{{ route('portal.other-inflows.show', encrypt($item->code)) }}" target="_blank">
+                  {{ $item->code }}
+                </a>
+              @endif
             </td>
             <!-- Status -->
             <td>
@@ -67,6 +72,26 @@
             <td class="text-center">{{ accting_format($item->total_expected_amt) }}</td>
             <!-- Received Date -->
             <td>{{ $item->received_date ? date('M d, Y', strtotime($item->received_date)) : '-'  }}</td>
+            <!-- Actions -->
+            <td>
+              @if ($isArchive)
+                <a class="restore-record text-hover text-decoration-none cursor-pointer" 
+                  data-bs-toggle="modal" 
+                  data-bs-target="#restoreConfirmModal"
+                  data-component_key="{{ $item_id }}"
+                  data-item-id="{{ $item->id }}">
+                  <i class="ti ti-repeat"></i>
+                </a>
+              @else
+                <a class="delete-record text-hover text-decoration-none cursor-pointer" 
+                  data-bs-toggle="modal" 
+                  data-bs-target="#deleteConfirmModal"
+                  data-component_key="{{ $item_id }}"
+                  data-item-id="{{ $item->id }}">
+                  <i class="ti ti-trash"></i>
+                </a>
+              @endif
+            </td> 
           </tr>
         @empty
           <tr>
@@ -79,3 +104,43 @@
     </table>
   </div>
 </div>
+
+@push('scripts')
+<script>
+  window.addEventListener('notify', event => {
+    const { type, message } = event.detail;
+
+    const toastEl = document.getElementById('livewireToast');
+    const toastBody = toastEl.querySelector('.toast-body');
+
+    // Adjust toast color based on type
+    toastEl.classList.remove('bg-success', 'bg-danger', 'bg-info', 'bg-warning');
+    switch (type) {
+      case 'success':
+        toastEl.classList.add('text-white');
+        toastEl.classList.add('bg-success');
+        break;
+      case 'error':
+        toastEl.classList.add('text-white');
+        toastEl.classList.add('bg-danger');
+        break;
+      case 'info':
+        toastEl.classList.add('text-white');
+        toastEl.classList.add('bg-info');
+        break;
+      case 'warning':
+        toastEl.classList.add('text-white');
+        toastEl.classList.add('bg-warning');
+        break;
+      default:
+        toastEl.classList.add('text-secondary');
+    }
+
+    // Set message and show
+    toastBody.textContent = message;
+
+    const toast = new bootstrap.Toast(toastEl, { delay: 3000 });
+    toast.show();
+  });
+</script>
+@endpush

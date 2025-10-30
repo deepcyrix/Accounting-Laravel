@@ -914,9 +914,16 @@ class OtherInflowController extends Controller
         $search = $request->get('search', '');
 
         $otherinflows = OtherInflowPeriod::organizationWide()
-            ->onlyTrashed()
+            // ->onlyTrashed()
             ->search($search)
             ->sortable()
+            ->where(function ($query) {
+                $query->onlyTrashed() // periods that are deleted
+                    ->orWhereHas('otherInflows', function ($sub) {
+                        $sub->onlyTrashed(); // periods that have deleted allocations
+                    })
+                    ;
+            })
             ->latest()
             ->paginate(50)
             ->withQueryString();

@@ -15,15 +15,19 @@ class InflowDropdown extends Component
     public $otherInflows = [];
     public $loaded = false;
 
-    public $with_trashed;
+    public $deleteId = null;
+
+    public $restoreId = null;
+
+    public $isArchive = false;
 
 
-    public function mount($item_id, $startDate = null, $endDate = null, $with_trashed = false)
+    public function mount($item_id, $startDate = null, $endDate = null, $isArchive = false)
     {
         $this->item_id = $item_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
-        $this->with_trashed = $with_trashed;
+        $this->isArchive = $isArchive;
     }
 
     #[On('loadBreakdown.{item_id}')]
@@ -37,37 +41,82 @@ class InflowDropdown extends Component
 
     public function fetchData()
     {
-        if ($this->with_trashed) {
-            $otherinflows = OtherInflow::organizationWide()
-                ->withTrashed()
-                ->with([
-                    'project',
-                    'creator',
-                ])
-                ->where('other_inflow_period_id', $this->item_id)
-                ->sortable()
-                ->orderBy('expected_date')
-                ->get()
-                // ->paginate(50)
-                // ->withQueryString()
-                ;
-        }
-        else {
-            $otherinflows = OtherInflow::organizationWide()
-                ->with([
-                    'project',
-                    'creator',
-                ])
-                ->where('other_inflow_period_id', $this->item_id)
-                ->sortable()
-                ->orderBy('expected_date')
-                ->get()
-                // ->paginate(50)
-                // ->withQueryString()
-                ;
-        }
+        $isArchive = $this->isArchive;
+
+        $otherinflows = OtherInflow::organizationWide()
+            // ->withTrashed()
+            ->when($isArchive, function($query) use($isArchive){
+                if ($isArchive) {
+                    $query->onlyTrashed();
+                }
+            })
+            ->with([
+                'project',
+                'creator',
+            ])
+            ->where('other_inflow_period_id', $this->item_id)
+            ->sortable()
+            ->orderBy('expected_date')
+            ->get()
+            ;
         
         $this->otherInflows = $otherinflows ?? [];
+    }
+
+    #[On('deleteRecord.{item_id}')]
+    public function triggerDeleteRecord($value)
+    {
+        $this->deleteId = $value;
+        $this->deleteRecord();
+    }
+
+    #[On('restoreRecord.{item_id}')]
+    public function triggerRestoreRecord($value)
+    {
+        $this->restoreId = $value;
+        $this->restoreRecord();
+    }
+
+    public function deleteRecord()
+    {
+        if ($this->deleteId) {
+            $record = OtherInflow::where('id',$this->deleteId)->first();
+
+            if ($record) {
+                $record->delete();
+            }
+
+            // Refresh data
+            $this->fetchData();
+
+            // Reset state
+            $this->deleteId = null;
+
+            // Optional success flash or browser event
+            $this->dispatch('notify', type: 'success', message: 'Record deleted successfully.');
+        }
+    }
+
+    public function restoreRecord()
+    {
+        if ($this->restoreId) {
+            $record = OtherInflow::withTrashed()
+                ->where('id',$this->restoreId)
+                ->first();
+
+            if ($record) {
+                $record->restore();
+            }
+
+            // Refresh data
+            $this->fetchData();
+
+            // Reset state
+            $this->restoreId = null;
+
+            // Optional success flash or browser event
+            $this->dispatch('notify', type: 'success', message: 'Record restored successfully.');
+        }
     }
 
 
