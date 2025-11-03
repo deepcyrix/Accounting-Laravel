@@ -54,6 +54,13 @@
       'icon' => 'tag'
     ])
 
+    @include('_partials.sidemenu-item', [
+      'route' => 'portal.chart-accounts.index',
+      'label' => 'Chart Of Accounts',
+      'description' => 'List of all the organization COA setting',
+      'icon' => 'notebook'
+    ])
+
     {{-- @can('list approvers') --}}
       @include('_partials.sidemenu-item', [
         'route' => 'portal.approvers.index',

@@ -290,6 +290,7 @@ function getDocModules($excludeReports = true)
                 'Voucher',
                 'Role',
                 'Category',
+                'Chart Of Account'
             ];
 
             $reportModules = [

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Core\AddressController;
 use App\Http\Controllers\Core\CategoryController;
+use App\Http\Controllers\Core\ChartAccountController;
 use App\Http\Controllers\Core\CustomerController;
 use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Core\ProjectController;
@@ -278,6 +279,19 @@ Route::group([
             
         });
     Route::resource('/categories', CategoryController::class)->only([
+        'index', 
+        'store',
+        'update',
+        'destroy'
+    ]);
+
+    Route::controller(ChartAccountController::class)
+        ->prefix('/chart-accounts')
+        ->name('chart-accounts.')
+        ->group(function () {
+            
+        });
+    Route::resource('/chart-accounts', ChartAccountController::class)->only([
         'index', 
         'store',
         'update',
