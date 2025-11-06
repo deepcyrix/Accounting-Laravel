@@ -97,6 +97,7 @@ class GenerateChartAccountMain extends Command
             //     'description'     => $description,
             //     'parent_id'       => null,
             // ]);
+            ChartAccount::fixTree();
 
             $this->line("✅ Created main category: {$label}");
         }

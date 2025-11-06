@@ -297,4 +297,110 @@ Route::group([
         'update',
         'destroy'
     ]);
+
+    Route::prefix('template')->group(function () {
+        Route::view('/document/list/journal-entries', 'accounting.index')
+            ->name('journal-entries.index');
+
+        Route::view('/document/create/journal-entries', 'accounting.create-form')
+            ->name('journal-entries.create');
+
+        Route::view('/document/show/journal-entries', 'accounting.show-form')
+            ->name('journal-entries.show');
+
+        Route::view('/document/nested-tree/', 'accounting.nested-tree', [
+                'chartOfAccounts' => [
+                    [
+                        'name' => 'Assets',
+                        'children' => [
+                            [
+                                'name' => 'Current Assets',
+                                'children' => [
+                                    [
+                                        'name' => 'Cash and Cash Equivalents',
+                                        'children' => [
+                                            [
+                                                'name' => 'Cash on Hand',
+                                                'children' => [
+                                                    ['name' => 'Petty Cash'],
+                                                    ['name' => 'Revolving Fund'],
+                                                ],
+                                            ],
+                                            [
+                                                'name' => 'Cash in Bank',
+                                                'children' => [
+                                                    [
+                                                        'name' => 'BPI Checking Account',
+                                                        'children' => [
+                                                            ['name' => 'Payroll Account'],
+                                                            ['name' => 'Operating Account'],
+                                                        ],
+                                                    ],
+                                                    ['name' => 'BDO Savings Account'],
+                                                ],
+                                            ],
+                                        ],
+                                    ],
+                                    [
+                                        'name' => 'Accounts Receivable',
+                                        'children' => [
+                                            ['name' => 'Trade Receivables'],
+                                            ['name' => 'Non-trade Receivables'],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                            [
+                                'name' => 'Non-current Assets',
+                                'children' => [
+                                    [
+                                        'name' => 'Property, Plant, and Equipment',
+                                        'children' => [
+                                            ['name' => 'Office Equipment'],
+                                            ['name' => 'Vehicles'],
+                                        ],
+                                    ],
+                                    ['name' => 'Intangible Assets'],
+                                ],
+                            ],
+                        ],
+                    ],
+                    [
+                        'name' => 'Liabilities',
+                        'children' => [
+                            [
+                                'name' => 'Current Liabilities',
+                                'children' => [
+                                    ['name' => 'Accounts Payable'],
+                                    ['name' => 'Accrued Expenses'],
+                                ],
+                            ],
+                            [
+                                'name' => 'Non-current Liabilities',
+                                'children' => [
+                                    ['name' => 'Long-term Loans'],
+                                ],
+                            ],
+                        ],
+                    ],
+                    [
+                        'name' => 'Equity',
+                        'children' => [
+                            ['name' => 'Capital Stock'],
+                            ['name' => 'Retained Earnings'],
+                        ],
+                    ],
+                ],
+            ])
+            ->name('journal-entries.nested');
+
+        Route::view('/document/general-ledger', 'accounting.general-ledger')
+            ->name('general-ledger.index');
+
+        Route::view('/document/trial-balance', 'accounting.trial-balance')
+            ->name('trial-balance.index');
+
+        Route::view('/document/list/coa', 'accounting.sample-coa')
+            ->name('coa.create');
+    });
 });
