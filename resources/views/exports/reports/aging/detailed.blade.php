@@ -4,6 +4,7 @@
       <th>INVID</th>
       <th>Invoice Date</th>
       <th>Customer</th>
+      <th>Project</th>
       <th>Invoice Amount</th>
       <th>Due Date</th>
       <th>Remaining Cash Balance</th>
@@ -36,6 +37,7 @@
       </td>
       <td>{{ date('M d, Y', strtotime($item->inv_date)) }}</td>
       <td>{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>
+      <td>{{ $item->project ? ucwords($item->project?->name) : '-' }}</td>
       <td>{{ $item->adjusted_total }}</td>
       <td>{{ date('M d, Y', strtotime($item->due_date)) }}</td>
       <td>{{ $item->cash_balance }}</td>
@@ -62,7 +64,7 @@
   </tbody>
   <tfoot>
     <tr>
-      <td colspan="3">
+      <td colspan="4">
           <span >Total</span>
       </td>
       <td>

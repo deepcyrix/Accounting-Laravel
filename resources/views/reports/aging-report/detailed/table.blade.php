@@ -8,6 +8,10 @@
           <th class="dtheader">
             <x-sortable-custom column="getEntry" label="Customer" direction="{{ request()->direction }}"></x-sortable-custom>
           </th>
+          <th class="dtheader">
+            {{-- <x-sortable-custom column="getEntry" label="Customer" direction="{{ request()->direction }}"></x-sortable-custom> --}}
+            Project
+          </th>
           <th class="dtheader text-end">@sortablelink('total', 'Invoice Amount')</th>
           <th class="dtheader text-end">@sortablelink('due_date', 'Due Date')</th>
           <th class="dtheader text-end">Remaining Cash Balance</th>
@@ -57,6 +61,8 @@
           <td class="text-start">{{ date('M d, Y', strtotime($item->inv_date)) }}</td>
           <!-- Customer -->
           <td>{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>
+          <!-- Project -->
+          <td>{{ $item->project ? ucwords($item->project?->name) : '-' }}</td>
           <!-- Invoice Amount -->
           <td style="max-width: 300px;" class="text-end">
             {{ numReport($item->adjusted_total) }}

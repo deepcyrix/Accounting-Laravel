@@ -53,6 +53,7 @@
           <th class="dtheader">INVID</th>
           <th class="dtheader text-start">Invoice Date</th>
           <th class="dtheader">Customer</th>
+          <th class="dtheader">Project</th>
           <th class="dtheader text-end">Invoice Amount</th>
           <th class="dtheader text-center">Due Date</th>
           <th class="dtheader text-end col-break">Remaining Cash Balance</th>
@@ -89,6 +90,7 @@
             </td>
             <td class="text-start">{{ date('M d, Y', strtotime($item->inv_date)) }}</td>
             <td>{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>
+            <td>{{ $item->project ? ucwords($item->project?->name) : '-' }}</td>
             <td style="max-width: 300px;" class="text-center">{{ numReport($item->adjusted_total) }}</td>
             <td class="report-mono-col text-center">{{ date('M d, Y', strtotime($item->due_date)) }}</td>
             <td class="text-end report-mono-col">{{ numReport($item->cash_balance) }}</td>
