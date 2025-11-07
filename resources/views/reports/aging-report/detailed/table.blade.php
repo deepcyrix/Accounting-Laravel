@@ -103,7 +103,7 @@
       </tbody>
       <tfoot id="ar-detailed" class="ar-totals-footer text-end">
         <tr>
-          <td colspan="3" class="subheader fs-5 text-end">
+          <td colspan="4" class="subheader fs-5 text-end">
               <span class="pe-4">Total</span>
           </td>
           <!-- Invoice Amount -->
