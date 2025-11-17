@@ -176,6 +176,7 @@ class BudgetAllocationController extends Controller
     {
         // 1. Try to find existing inflow for this expected date
         $ba = BudgetAllocation::where('budget_allocation_period_id', $parent_period->id)
+            ->withTrashed()
             ->where('approx_date', $approxDate->format('Y-m-d'))
             ->first();
 

@@ -214,11 +214,25 @@
           @include('_partials.danger-alert')
           @include('_partials.info-alert')
         </div>
-        @include('_partials.form-group-buttons', [
+        @if ($ba->latestStatus->name == 'Draft')
+          @include('_partials.form-group-buttons', [
+            'removeSubmit' => false
+          ])
+        @endif
+        @if ($ba->latestStatus->name == 'Active')
+          @include('_partials.form-group-buttons', [
+            'removeDraft' => false,
+            'submitText' => 'Set For Approval',
+            'submitIcon' => 'circle-dashed-check',
+            'removeSubmit' => true
+          ])
+        @endif
+        {{-- @include('_partials.form-group-buttons', [
+          'removeDraft' => true,
           'submitText' => 'Set For Approval',
           'submitIcon' => 'circle-dashed-check',
           'removeSubmit' => false
-        ])
+        ]) --}}
       </div>
     </div>
   </div>
@@ -309,7 +323,7 @@
     document.getElementById('prf-form').dispatchEvent(new Event('submit'));
   });
   $('#submit-btn').click(function() {
-    addHiddenInput('status', 'for_approval');
+    addHiddenInput('status', 'active');
     document.getElementById('prf-form').dispatchEvent(new Event('submit'));
   });
   function addHiddenInput(name, value) {

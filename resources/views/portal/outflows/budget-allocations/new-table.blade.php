@@ -133,8 +133,13 @@
                   @endcannot
                 @else
                   @can('update budget-allocations')
-                  <a class="me-1 update-record disabled-tbl-action cursor-not-allowed"><i class="ti ti-edit"></i>
-                  </a>
+                    @if($item->latestStatus?->name !== 'Processed')
+                      <a class="me-1 update-record text-decoration-none cursor-pointer" href="{{ route('portal.budget-allocations.edit', ['id' => encrypt($item->code), 'type' => $item->period]) }}"><i class="ti ti-edit"></i>
+                      </a>
+                    @else
+                      <a class="me-1 update-record disabled-tbl-action cursor-not-allowed"><i class="ti ti-edit"></i>
+                      </a>
+                    @endif
                   @endcan
                   @cannot('update budget-allocations')
                   <a class="me-1 update-record disabled-tbl-action cursor-not-allowed"><i class="ti ti-edit"></i>

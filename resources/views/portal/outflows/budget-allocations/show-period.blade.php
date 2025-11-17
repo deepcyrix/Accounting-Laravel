@@ -58,7 +58,7 @@
             </div>
           @endcannot
         @endif --}}
-        @if($period->latestStatus->name == 'Draft')
+        @if($period->latestStatus->name == 'Draft' || $period->latestStatus->name == 'Active')
           @can('approver budget-allocations')
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
@@ -71,6 +71,7 @@
                     </a>
                   </div>
                 </div>
+                @if ( $period->latestStatus->name != 'Active')
 
                 <div class="col-12">
                   <div class="d-grid gap-2">
@@ -85,6 +86,7 @@
                     </form>
                   </div>
                 </div>
+                @endif
 
               </div>
             </div>
