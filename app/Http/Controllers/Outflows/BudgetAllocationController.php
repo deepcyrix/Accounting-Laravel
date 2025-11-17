@@ -428,7 +428,9 @@ class BudgetAllocationController extends Controller
         $organization = $this->getOrganization();
         $decipher = decrypt($cipher);
         $period = BudgetAllocationPeriod::where('code', $decipher)
-            ->with('budgetAllocations')
+            ->with(['budgetAllocations' => function ($query) {
+                $query->orderBy('approx_date', 'asc'); // or 'desc' if needed
+            }])
             ->firstOrFail();
 
         $breadcrumbs = [
@@ -807,7 +809,7 @@ class BudgetAllocationController extends Controller
                             );
                             $validAllocations[] = $allocation->id;
                         }
-                        $currentDate->addMonth();
+                        $currentDate->addMonthNoOverflow();
                     }
 
                     $parent_period->budgetAllocations()
