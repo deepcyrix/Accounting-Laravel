@@ -90,15 +90,16 @@ class ArcReportController extends Controller
                     });
                 });
             }],'ewt')
-            ->whereHas('invoices', function ($query) use($reportDate, $allCategoryIds) {
-                $query->where('inv_date', '<=', $reportDate);
-                $query->where('category', 'progress-billing');
-                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
-                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
-                        $q->whereIn('categories.id', $allCategoryIds);
-                    });
-                });
-            })
+            ->where('amount', '!=', 0)
+            // ->whereHas('invoices', function ($query) use($reportDate, $allCategoryIds) {
+            //     $query->where('inv_date', '<=', $reportDate);
+            //     $query->where('category', 'progress-billing');
+            //     $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+            //         $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+            //             $q->whereIn('categories.id', $allCategoryIds);
+            //         });
+            //     });
+            // })
             ->search($search)
             ->sortable();
 

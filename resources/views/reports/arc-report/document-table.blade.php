@@ -61,6 +61,7 @@
 @php
   $symbol = getCurrencySymbol();
 @endphp
+@include('reports.aging-report.ar-layout')
 <div class="card mb-3" id="form-printable">
   <div class="table-responsive">
     <table class="table card-table table-vcenter text-nowrap datatable" style="font-size: 15px;">
@@ -74,7 +75,7 @@
           <th class="dtheader text-end">Amount Collected</th>
           <th class="dtheader text-end">AR per Invoice <br />(billed, not yet collected)</th>
           <th class="dtheader text-end">Unbilled Amount Per Contract  <br />(for billing, not yet collected)</th>
-          <th class="dtheader text-end">Percentage of  <br /> Completion</th>
+          <th class="dtheader text-center">Percentage of  <br /> Completion</th>
         </tr>
       </thead>
       <tbody id="entitybody">
