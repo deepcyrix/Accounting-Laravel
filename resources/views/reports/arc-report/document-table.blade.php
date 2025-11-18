@@ -104,7 +104,9 @@
           <td class="text-end">
             {{ numReport(max(0,$project->amount - $project?->invoices?->sum('total'))) }}
           </td>
-          <td class="text-center" style="text-align: center">{{ numReport($projectPercent[$project->id]) }}%</td>
+          <td class="text-center" style="text-align: center">
+            {{ $projectPercent[$project->id] > 0 ? numReport($projectPercent[$project->id]) : 0 }}%
+          </td>
         </tr>
         @empty
         <tr>

@@ -212,7 +212,9 @@
             {{ $project->arc ? date('M j, Y', strtotime($project->arc?->expected_date)) : '' }}
           </td>
           <!-- Percentage -->
-          <td class="text-end">{{ numReport($projectPercent[$project->id]) }}%</td>
+          <td class="text-center" style="text-align: center">
+            {{ $projectPercent[$project->id] > 0 ? numReport($projectPercent[$project->id]) : 0 }}%
+          </td>
           <!-- Remarks -->
           <td>{{ $project->arc?->remarks }}</td>
           <!-- Actions -->
