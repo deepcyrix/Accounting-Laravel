@@ -915,6 +915,7 @@ class OtherInflowController extends Controller
 
         $otherinflows = OtherInflowPeriod::organizationWide()
             // ->onlyTrashed()
+            ->withTrashed()
             ->search($search)
             ->sortable()
             ->where(function ($query) {
@@ -929,7 +930,7 @@ class OtherInflowController extends Controller
             ->withQueryString();
 
         if ($request->ajax()) {
-            return view($this->getReturnPath('table', 1), compact('otherinflows'));
+            return view($this->getReturnPath('new-table', 1), compact('otherinflows'));
         }
 
         return view(
