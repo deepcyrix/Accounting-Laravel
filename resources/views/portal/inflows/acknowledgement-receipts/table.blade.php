@@ -8,7 +8,6 @@
           <th class="dtheader">@sortablelink('received_from','Received From')</th>
           <th class="dtheader">@sortablelink('bank_id','Bank')</th>
           <th class="dtheader">@sortablelink('receiver')</th>
-          <th class="dtheader text-end">@sortablelink('currency')</th>
           <th class="dtheader text-end">@sortablelink('amount')</th>
           <th class="dtheader">@sortablelink('reference')</th>
           <th class="dtheader">@sortablelink('purpose')</th>
@@ -52,9 +51,6 @@
           </td>
           <td style="max-width: 300px;">
             {{ substr($item->receiver, 0, 20).'...' }}
-          </td>
-          <td style="max-width: 50px;" class="text-end">
-            {{ $item->moneyable?->iso_code ?? 'PHP' }}
           </td>
           <td class="text-end">
             {{ accting_format($item->amount) }}

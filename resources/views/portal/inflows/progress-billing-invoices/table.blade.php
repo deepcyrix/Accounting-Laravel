@@ -9,7 +9,6 @@
           <th class="dtheader text-start">Contract Term</th>
           <th class="dtheader text-center">Percentage</th>
           <th class="dtheader">@sortablelink('customer_id','Customer')</th>
-          <th class="dtheader text-end">@sortablelink('currency')</th>
           <th class="dtheader text-end">@sortablelink('total','Amount')</th>
           <th class="dtheader text-end">@sortablelink('balance','Balance')</th>
           <th class="dtheader text-center">Collection Status</th>
@@ -72,9 +71,6 @@
           </td>
           <td>
             {{ $item->customer?->entry ? ucwords($item->customer?->entry) : '-' }}
-          </td>
-          <td style="max-width: 50px;" class="text-end">
-            {{ $item->moneyable?->iso_code ?? 'PHP' }}
           </td>
           <td style="max-width: 300px;" class="text-end">
             {{ accting_format($item->total) }}

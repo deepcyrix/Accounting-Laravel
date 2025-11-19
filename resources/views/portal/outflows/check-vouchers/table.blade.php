@@ -7,7 +7,6 @@
           <th class="dtheader">@sortablelink('code', 'DVCHCK ID')</th>
           <th class="dtheader">@sortablelink('status', 'Status')</th>
           <th class="dtheader">Payee</th>
-          <th class="dtheader text-end">@sortablelink('currency')</th>
           <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt')</th>
           <th class="dtheader">@sortablelink('receiver', 'Receiver')</th>
           <th class="dtheader">PRFID</th>
@@ -48,9 +47,6 @@
           </td>
           <td>
             {{ ucwords($item->payee?->entry) }}
-          </td>
-          <td style="max-width: 50px;" class="text-end">
-            {{ $item->moneyable?->iso_code ?? 'PHP' }}
           </td>
           <td class="text-end">
             {{ accting_format($item->total_amt) }}

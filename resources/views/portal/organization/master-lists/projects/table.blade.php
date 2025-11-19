@@ -5,7 +5,6 @@
         <tr>
           <th class="dtheader"><input class="form-check-input align-middle checkAll me-3 my-0" type="checkbox" aria-label="Select all records">@sortablelink('code')</th>
           <th class="dtheader">@sortablelink('name', 'Project Name')</th>
-          <th class="dtheader text-end">@sortablelink('currency')</th>
           <th class="dtheader text-end">@sortablelink('amount', 'Contract Price')</th>
           <th class="dtheader">Customer</th>
           {{-- <th class="dtheader">Vendors</th> --}}
@@ -26,9 +25,6 @@
             </a>
           </td>
           <td>{{ $record->name }}</td>
-          <td style="max-width: 50px;" class="text-end">
-            {{ $item->moneyable?->iso_code ?? 'PHP' }}
-          </td>
           <td class="text-end">{{ decimy($record->amount) }}</td>
           <td>{{ $record->customer?->entry }}</td>
           {{-- <td>

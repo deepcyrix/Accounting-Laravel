@@ -7,7 +7,6 @@
           <th class="dtheader">@sortablelink('status')</th>
           <th class="dtheader">@sortablelink('requestor', 'Requested By')</th>
           <th class="dtheader">@sortablelink('purpose', 'Purpose')</th>
-          <th class="dtheader text-end">@sortablelink('currency')</th>
           <th class="dtheader text-end">@sortablelink('budget_amt', 'Budget Amount')</th>
           <th class="dtheader text-end">@sortablelink('actual_amt', 'Actual Amount')</th>
           <th class="dtheader text-end">@sortablelink('variance_value', '(over)/under budget')</th>
@@ -58,9 +57,6 @@
           </td>
           <td style="max-width: 300px;">
             {{ substr($item->purpose, 0, 20).'...' }}
-          </td>
-          <td style="max-width: 50px;" class="text-end">
-            {{ $item->moneyable?->iso_code ?? 'PHP' }}
           </td>
           <td class="text-end">
             {{ accting_format($item->budget_amt) }}

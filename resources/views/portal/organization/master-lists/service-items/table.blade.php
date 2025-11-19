@@ -6,7 +6,6 @@
           <th class="dtheader" style="width: 160px"><input class="form-check-input align-middle checkAll my-0" style="margin-right: 15px" type="checkbox" aria-label="Select all serviceItems">@sortablelink('code')</th>
           <th class="dtheader" style="width: 160px">@sortablelink('name')</th>
           {{-- <th class="dtheader">Category</th> --}}
-          <th class="dtheader text-end">@sortablelink('currency')</th>
           <th class="dtheader text-end " style="width: auto">@sortablelink('amount')</th>
           <th class="dtheader" style="width: 100px">@sortablelink('unit')</th>
           <th class="dtheader">@sortablelink('duration')</th>
@@ -28,9 +27,6 @@
             </a>
           </td>
           <td>{{ $item->name }}</td>
-          <td {{-- style="max-width: 50px;" --}} class="text-end">
-            {{ $item->moneyable?->iso_code ?? 'PHP' }}
-          </td>
           <td class="text-end text-nowrap">{{ accting_format($item->amount, getDocSymbol($item)) }}</td>
           <td>{{ $item->unit }}</td>
           <td class="text-end">{{ $item->duration }}</td>
