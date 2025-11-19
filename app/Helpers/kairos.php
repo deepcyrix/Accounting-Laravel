@@ -234,7 +234,7 @@ function humanify($date)
  */
 function aesDate($date, $periodType = 'daily')
 {
-    switch ($periodType) {
+    switch (ucfirst($periodType)) {
         case 'Monthly':
             return date('M Y', strtotime($date));
             break;
@@ -242,6 +242,7 @@ function aesDate($date, $periodType = 'daily')
             return 'Q'.getQuarter($date).' '.date('Y', strtotime($date));
             break;
         case 'Annually':
+        case 'ANNUALLY':
             return date('Y', strtotime($date));
             break;
         default:
