@@ -10,7 +10,7 @@
         <div class="col-md-11 col-11">
           <div class="d-flex flex-row">
             <div class="d-flex flex-column me-1">
-              <input type="text" wire:model.blur="itemArray.{{ $itemIndex }}.budget_item" aria-label="Expense Item" class="form-control @error('budget_item') is-invalid @enderror" placeholder="Expense Item" required>
+              <input type="text" wire:model.live="itemArray.{{ $itemIndex }}.budget_item" aria-label="Expense Item" class="form-control @error('budget_item') is-invalid @enderror" placeholder="Expense Item" required>
               @include('_partials.validation', [
                 'invalid' => 'enter item'
               ])
