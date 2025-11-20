@@ -32,10 +32,6 @@
       text-align: right;
   }
 
-  .ar-total-amt {
-      font-weight: bold;
-  }
-
   .fs-6 {
       font-size: 12px;
   }
@@ -44,7 +40,7 @@
       padding-right: 4px;
   }
 </style>
-
+@include('reports.aging-report.ar-layout')
 <div class="card mb-3" id="form-printable">
   <div class="table-responsive">
     <table class="table card-table table-vcenter text-nowrap datatable">

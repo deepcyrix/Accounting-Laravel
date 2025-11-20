@@ -6,7 +6,6 @@
   }
   tbody > tr > td:first-child { padding-left: 1.6em !important; }
   th.dtheader {color: var(--tblr-primary) !important;}
-  .ar-total-amt { font-weight: 500; }
   .last { padding-right: 0.9em !important }
   tfoot.ar-totals-footer { /*border: 2px solid #e8eef7;*//*border-top:2px solid #e3e6e8;*/
     background: #fbfeff/*#f7faff*//*#f4f7fb*/;}

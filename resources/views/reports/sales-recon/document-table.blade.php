@@ -32,10 +32,6 @@
       text-align: right;
   }
 
-  .ar-total-amt {
-      font-weight: bold;
-  }
-
   .fs-6 {
       font-size: 12px;
   }
@@ -55,6 +51,7 @@
   }
 </style>
 
+@include('reports.aging-report.ar-layout')
 <div class="card mb-3" id="form-printable">
   <div class="table-responsive">
     <table class="table card-table table-vcenter text-nowrap datatable">
@@ -63,12 +60,12 @@
           <th class="dtheader">INVID</th>
           <th class="dtheader text-start">Status</th>
           <th class="dtheader">Customer</th>
-          <th class="dtheader text-end">Invoice Date</th>
-          <th class="dtheader text-end">Due Date</th>
-          <th class="dtheader text-end">CWT (2307)</th>
-          <th class="dtheader text-end">VAT</th>
-          <th class="dtheader text-end">Balance</th>
-          <th class="dtheader text-end">Invoice Amount</th>
+          <th class="dtheader text-center">Invoice Date</th>
+          <th class="dtheader text-center">Due Date</th>
+          <th class="dtheader text-center">CWT (2307)</th>
+          <th class="dtheader text-center">VAT</th>
+          <th class="dtheader text-center">Balance</th>
+          <th class="dtheader text-center">Invoice Amount</th>
           <th class="dtheader text-end">Debit Note</th>
           <th class="dtheader text-end">Collected</th>
           <th id="grand-total" class="dtheader text-end">
@@ -112,15 +109,15 @@
           <!-- Customer -->
           <td>{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>
           <!-- Invoice Date -->
-          <td class="report-mono-col">{{ date('M d, Y', strtotime($item->inv_date)) }}</td>
+          <td class="report-mono-col text-center">{{ date('M d, Y', strtotime($item->inv_date)) }}</td>
           <!-- Due Date -->
-          <td class="report-mono-col">{{ date('M d, Y', strtotime($item->due_date)) }}</td>
+          <td class="report-mono-col text-center">{{ date('M d, Y', strtotime($item->due_date)) }}</td>
           <!-- CWT Receivable(2307) -->
-          <td class="text-end report-mono-col">{{ numReport($item->ewt) }}</td>
+          <td class="text-center report-mono-col">{{ numReport($item->ewt) }}</td>
           <!-- Invoice VAT -->
-          <td class="text-end report-mono-col">{{ numReport($item->vat) }}</td>
+          <td class="text-center report-mono-col">{{ numReport($item->vat) }}</td>
           <!-- Outstanding Amount -->
-          <td class="text-end report-mono-col">{{ numReport($item->balance) }}</td>
+          <td class="text-center report-mono-col">{{ numReport($item->balance) }}</td>
           <!-- Invoice Amount -->
           <td class="text-center" style="max-width: 300px;" class="text-end">{{ numReport(max(0, ($item->adjusted_total - $item->vat))) }}</td>
           <!-- Debit Note -->

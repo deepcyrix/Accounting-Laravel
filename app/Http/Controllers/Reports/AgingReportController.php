@@ -21,7 +21,6 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-use function App\Helpers\paginate;
 
 class AgingReportController extends Controller
 {
@@ -751,6 +750,7 @@ class AgingReportController extends Controller
 
     protected function preparePdf($category = 'detailed')
     {
+        $paperSize = 'A2';
         switch ($category) {
             case 'detailed':
                 $data = $this->prepareDetailedReportData(request(), false);
@@ -759,6 +759,7 @@ class AgingReportController extends Controller
                 $filename = "{$data['organization']->name} Account Receivables Aging Report (Detailed)";
                 $date = date('M d Y', strtotime($data['reportDate']));
                 $view_option = ucfirst(request()->select_invoices) ?? 'All';
+                $paperSize = 'A1';
                 request()->merge([
                     'extra_details' => [
                         "date" => "As of {$date}",
@@ -773,6 +774,7 @@ class AgingReportController extends Controller
                 $reportTitle = "Account Receivables Aging Report (Per Customer)";
                 $filename = "{$data['organization']->name} Account Receivables Aging Report (Per Customer)";
                 $date = date('M d Y', strtotime($data['reportDate']));
+                $paperSize = 'A2';
                 request()->merge([
                     'extra_details' => [
                         "date" => "As of {$date}"
@@ -786,6 +788,7 @@ class AgingReportController extends Controller
                 $filename = "{$data['organization']->name} Account Receivables Aging Report (Detailed)";
                 $date = date('M d Y', strtotime($data['reportDate']));
                 $view_option = ucfirst(request()->select_invoices) ?? 'All';
+                $paperSize = 'A1';
                 request()->merge([
                     'extra_details' => [
                         "date" => "As of {$date}",
@@ -814,7 +817,7 @@ class AgingReportController extends Controller
         $pdf = Pdf::loadHTML($fullHtml);
 
         // Set paper size and orientation if needed
-        $pdf->setPaper('A2', 'landscape');
+        $pdf->setPaper($paperSize, 'landscape');
 
         // Set margins (top, right, bottom, left)
         $pdf->setOptions([

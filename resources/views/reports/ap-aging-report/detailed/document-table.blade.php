@@ -32,10 +32,6 @@
       text-align: right;
   }
 
-  .ar-total-amt {
-      font-weight: bold;
-  }
-
   .fs-6 {
       font-size: 12px;
   }
@@ -44,6 +40,7 @@
       padding-right: 4px;
   }
 </style>
+@include('reports.aging-report.ar-layout')
 
 <div class="card mb-3" id="form-printable">
   <div class="table-responsive">
@@ -53,10 +50,10 @@
           <th class="dtheader">PRID</th>
           <th class="dtheader text-start">Request Date</th>
           <th class="dtheader">Vendor</th>
-          <th class="dtheader text-end">Total Amount</th>
-          <th class="dtheader text-end">Required Payment Date</th>
+          <th class="dtheader text-center">Total Amount</th>
+          <th class="dtheader text-center">Required Payment Date</th>
           {{-- <th class="dtheader text-end">CWT Receivable(2307)</th> --}}
-          <th class="dtheader text-end">Outstanding Amount</th>
+          <th class="dtheader text-center">Outstanding Amount</th>
           <th class="dtheader text-center">Days Outstanding</th>
           <th class="dtheader ar-item text-end">Current</th>
           <th class="dtheader text-end">1-30 Days</th>
@@ -91,11 +88,11 @@
             {{-- Vendor/Payee --}}
             <td>{{ $item->payee ? ucwords($item->payee?->entry) : '-' }}</td>
             {{-- Total Amount --}}
-            <td style="max-width: 300px;" class="text-end">{{ numReport($item->total_amt) }}</td>
+            <td style="max-width: 300px;" class="text-center">{{ numReport($item->total_amt) }}</td>
             {{-- Required Payment Date --}}
             <td class="text-center">{{ date('M d, Y', strtotime($item->req_payment_date)) }}</td>
             {{-- Outstanding Amount --}}
-            <td class="text-end">{{ numReport($amount) }}</td>
+            <td class="text-center">{{ numReport($amount) }}</td>
             {{-- Days Outstanding --}}
             <td class="text-center">{{ isPastDue($item->req_payment_date, request()->reportDate ?? date('Y-m-d')) ? numReport(daysPastDue($item->req_payment_date, request()->reportDate ?? date('Y-m-d'))) : 0 }}</td>
             {{-- Current --}}

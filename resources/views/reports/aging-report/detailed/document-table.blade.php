@@ -32,16 +32,15 @@
       text-align: right;
   }
 
-  .ar-total-amt {
-      font-weight: bold;
-  }
-
   .fs-6 {
       font-size: 12px;
   }
 
   .pe-4 {
       padding-right: 4px;
+  }
+  td, th {
+      white-space: normal !important;
   }
 </style>
 @include('reports.aging-report.ar-layout')
@@ -53,12 +52,11 @@
           <th class="dtheader">INVID</th>
           <th class="dtheader text-start">Invoice Date</th>
           <th class="dtheader">Customer</th>
-          <th class="dtheader">Project</th>
-          <th class="dtheader text-end">Invoice Amount</th>
+          <th class="dtheader text-center">Invoice Amount</th>
           <th class="dtheader text-center">Due Date</th>
-          <th class="dtheader text-end col-break">Remaining Cash Balance</th>
-          <th class="dtheader text-end col-break">CWT Receivable(2307)</th>
-          <th class="dtheader text-end col-break">Outstanding Amount</th>
+          <th class="dtheader text-center col-break">Remaining Cash Balance</th>
+          <th class="dtheader text-center col-break">CWT Receivable(2307)</th>
+          <th class="dtheader text-center col-break">Outstanding Amount</th>
           <th class="dtheader text-center">Days Outstanding</th>
           <th class="dtheader ar-item text-end">Current</th>
           <th class="dtheader text-end">1-30 Days</th>
@@ -90,11 +88,10 @@
             </td>
             <td class="text-start">{{ date('M d, Y', strtotime($item->inv_date)) }}</td>
             <td>{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>
-            <td>{{ $item->project ? ucwords($item->project?->name) : '-' }}</td>
             <td style="max-width: 300px;" class="text-center">{{ numReport($item->adjusted_total) }}</td>
             <td class="report-mono-col text-center">{{ date('M d, Y', strtotime($item->due_date)) }}</td>
-            <td class="text-end report-mono-col">{{ numReport($item->cash_balance) }}</td>
-            <td class="text-end report-mono-col">{{ numReport($item->taxCred) }}</td>
+            <td class="text-center report-mono-col">{{ numReport($item->cash_balance) }}</td>
+            <td class="text-center report-mono-col">{{ numReport($item->taxCred) }}</td>
             <td class="text-center report-mono-col">{{ numReport($item->amount) }}</td>
             <td class="text-center">{{ isPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) ? numReport(daysPastDue($item->due_date, request()->reportDate ?? date('Y-m-d'))) : 0 }}</td>
             <td class="ar-item text-end report-mono-col">{{ $currentDate->lessThanOrEqualTo($dueDate) ? numReport($item->amount) : '' }}</td>
@@ -115,9 +112,9 @@
           </tr>
         @endforelse
       </tbody>
-      <tfoot id="ar-detailed" class="ar-totals-footer text-end">
+      <tfoot id="ar-detailed" class="ar-totals-footer text-center">
         <tr>
-          <td colspan="4" class="subheader fs-5 text-end">
+          <td colspan="3" class="subheader fs-5 text-end">
               <span class="pe-4">Total</span>
           </td>
           <td class="ar-total">
@@ -148,7 +145,7 @@
               </div>
             </td>
           @endforeach
-          <td id="grand-total" class="ar-total">
+          <td id="grand-total" class="ar-total text-end">
             <div class="ar-total-amt last">
               {{ format2Dec($unpaid_amount) }}
             </div>

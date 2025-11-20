@@ -32,10 +32,6 @@
       text-align: right;
   }
 
-  .ar-total-amt {
-      font-weight: bold;
-  }
-
   .fs-6 {
       font-size: 12px;
   }
