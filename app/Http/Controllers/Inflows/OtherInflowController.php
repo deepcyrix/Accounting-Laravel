@@ -92,6 +92,7 @@ class OtherInflowController extends Controller
             ->search($search)
             ->sortable()
             ->statusSort($status, $listedStatus)
+            ->journalEntryFilter($request->has_journal_entry)
             ->latest()
             ->paginate(50)
             ->withQueryString();

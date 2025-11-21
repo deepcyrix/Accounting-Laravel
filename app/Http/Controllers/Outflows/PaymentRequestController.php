@@ -88,6 +88,7 @@ class PaymentRequestController extends Controller
             ])
             ->sortable()
             ->statusSort($status, $listedStatus)
+            ->journalEntryFilter($request->has_journal_entry)
             ->search($search)
             ->latest();
 

@@ -2,11 +2,13 @@
 
 namespace App\Models\Outflows;
 
+use App\Concerns\JournalEntryTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Approvable;
 use App\Models\Bank;
 use App\Models\Banking\BankTransaction;
 use App\Models\Core\Category;
+use App\Models\Core\JournalEntry;
 use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
@@ -33,6 +35,7 @@ class CheckVoucher extends Model implements ReconTransactionDetails
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
+    use JournalEntryTrait;
 
     protected $fillable = [
         'payment_request_id',
@@ -114,7 +117,25 @@ class CheckVoucher extends Model implements ReconTransactionDetails
         'approved_date' => 'datetime',
     ];
 
-    protected $observables = ['approved'];
+    protected $observables = [
+        'approved',
+        'mirrorCategory',
+    ];
+
+    public function getJournalDescriptionAttribute()
+    {
+        return $this->checkItems->first()->name;
+    }
+
+    public function getClassNameAttribute(): string
+    {
+        return 'Check Voucher';
+    }
+
+    public function getRouteLinkAttribute()
+    {
+        return route(userSide().'.check-vouchers.show', encrypt($this->code));
+    }
 
     public function moneyable()
     {
@@ -223,6 +244,11 @@ class CheckVoucher extends Model implements ReconTransactionDetails
     public function approved()
     {
         $this->fireModelEvent('approved');
+    }
+
+    public function mirrorCategory()
+    {
+        $this->fireModelEvent('mirrorCategory');
     }
 
     /**

@@ -4,8 +4,10 @@ use App\Http\Controllers\Core\AddressController;
 use App\Http\Controllers\Core\CategoryController;
 use App\Http\Controllers\Core\ChartAccountController;
 use App\Http\Controllers\Core\CustomerController;
+use App\Http\Controllers\Core\JournalEntryController;
 use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Core\ProjectController;
+use App\Http\Controllers\Core\ReviewController;
 use App\Http\Controllers\Core\VendorController;
 use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\Organization\ApproverController;
@@ -313,101 +315,66 @@ Route::group([
         'destroy'
     ]);
 
+    Route::controller(JournalEntryController::class)
+        ->prefix('/journal-entries')
+        ->name('journal-entries.')
+        ->group(function (){
+
+            Route::get('document/{model}/{id}', 'documentIndex')
+                ->name('documentIndex');
+
+            // Create and Edit
+            Route::get('document/create/{model}/{id}', 'create')
+                ->name('create');
+            Route::post('document/store/{model}/{id}', 'store')
+                ->name('store');
+            Route::get('document/edit/{journal_entry}/{model}/{id}', 'edit')
+                ->name('edit');
+            Route::patch('document/update/{journal_entry}/{model}/{id}', 'update')
+                ->name('update');
+
+            // Profile
+            Route::get('document/show/{journal_entry}/{model}/{id}', 'show')
+                ->name('show');
+            
+            // Process Actions
+            Route::post('document/for-review/{journal_entry}/{model}/{id}', 'forReview')
+                ->name('forReview');
+            Route::post('document/for-posting/{journal_entry}/{model}/{id}', 'forPosting')
+                ->name('forPosting');
+            Route::post('document/posting/{journal_entry}/{model}/{id}', 'posting')
+                ->name('posting');
+
+            Route::post('/document/revert-status/{journal_entry}/{model}/{id}', 'revertStatus')
+                ->name('revertStatus');
+
+            // Delete
+            Route::delete('/document/revert-status/{journal_entry}/{model}/{id}', 'destroy')
+                ->name('destroy');
+        });
+
+    Route::controller(ReviewController::class)
+        ->prefix('/reviews')
+        ->name('reviews.')
+        ->group(function(){
+
+            // Create
+            Route::post('/store/{model}/{id}', 'store')
+                ->name('store');
+
+            // Update
+            Route::patch('/update/{review}/{model}/{id}', 'update')
+                ->name('update');
+
+        });
+
+
     Route::prefix('template')->group(function () {
         Route::view('/document/list/journal-entries', 'accounting.index')
             ->name('journal-entries.index');
 
-        Route::view('/document/create/journal-entries', 'accounting.create-form')
-            ->name('journal-entries.create');
-
-        Route::view('/document/show/journal-entries', 'accounting.show-form')
-            ->name('journal-entries.show');
-
-        Route::view('/document/nested-tree/', 'accounting.nested-tree', [
-                'chartOfAccounts' => [
-                    [
-                        'name' => 'Assets',
-                        'children' => [
-                            [
-                                'name' => 'Current Assets',
-                                'children' => [
-                                    [
-                                        'name' => 'Cash and Cash Equivalents',
-                                        'children' => [
-                                            [
-                                                'name' => 'Cash on Hand',
-                                                'children' => [
-                                                    ['name' => 'Petty Cash'],
-                                                    ['name' => 'Revolving Fund'],
-                                                ],
-                                            ],
-                                            [
-                                                'name' => 'Cash in Bank',
-                                                'children' => [
-                                                    [
-                                                        'name' => 'BPI Checking Account',
-                                                        'children' => [
-                                                            ['name' => 'Payroll Account'],
-                                                            ['name' => 'Operating Account'],
-                                                        ],
-                                                    ],
-                                                    ['name' => 'BDO Savings Account'],
-                                                ],
-                                            ],
-                                        ],
-                                    ],
-                                    [
-                                        'name' => 'Accounts Receivable',
-                                        'children' => [
-                                            ['name' => 'Trade Receivables'],
-                                            ['name' => 'Non-trade Receivables'],
-                                        ],
-                                    ],
-                                ],
-                            ],
-                            [
-                                'name' => 'Non-current Assets',
-                                'children' => [
-                                    [
-                                        'name' => 'Property, Plant, and Equipment',
-                                        'children' => [
-                                            ['name' => 'Office Equipment'],
-                                            ['name' => 'Vehicles'],
-                                        ],
-                                    ],
-                                    ['name' => 'Intangible Assets'],
-                                ],
-                            ],
-                        ],
-                    ],
-                    [
-                        'name' => 'Liabilities',
-                        'children' => [
-                            [
-                                'name' => 'Current Liabilities',
-                                'children' => [
-                                    ['name' => 'Accounts Payable'],
-                                    ['name' => 'Accrued Expenses'],
-                                ],
-                            ],
-                            [
-                                'name' => 'Non-current Liabilities',
-                                'children' => [
-                                    ['name' => 'Long-term Loans'],
-                                ],
-                            ],
-                        ],
-                    ],
-                    [
-                        'name' => 'Equity',
-                        'children' => [
-                            ['name' => 'Capital Stock'],
-                            ['name' => 'Retained Earnings'],
-                        ],
-                    ],
-                ],
-            ])
-            ->name('journal-entries.nested');
+        // Route::view('/document/show/journal-entries', 'accounting.show-form')
+        //     ->name('journal-entries.show');
 
         Route::view('/document/general-ledger', 'accounting.general-ledger')
             ->name('general-ledger.index');

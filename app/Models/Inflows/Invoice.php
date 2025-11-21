@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Concerns\JournalEntryTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Address;
 use App\Models\Approvable;
@@ -12,6 +13,7 @@ use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Banking\BankTransaction;
 use App\Models\Core\Category;
+use App\Models\Core\JournalEntry;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
@@ -32,6 +34,7 @@ use Illuminate\Support\Facades\DB;
 class Invoice extends Model implements ReconTransactionDetails
 {
     use HasFactory, OrganizationTrait, Searchable, SoftDeletes, Sortable, StatusSortable;
+    use JournalEntryTrait;
 
     protected $fillable = [
         'organization_id', 'customer_id', 'sales_order_id', 'code', 'inv_date', 'due_date', 'vatable',
@@ -96,6 +99,20 @@ class Invoice extends Model implements ReconTransactionDetails
         };
     }
 
+    public function getJournalDescriptionAttribute()
+    {
+        return $this->invoiceItems->first()->description;
+    }
+
+    public function getClassNameAttribute(): string
+    {
+        return match($this->category) {
+            'sales' => 'Sales Invoice',
+            'service' => 'Service Invoice',
+            'progress-billing' => 'Progress-Billing',
+        };
+    }
+
     public function getCategoryFolderAttribute(): string
     {
         return match($this->category) {
@@ -137,6 +154,7 @@ class Invoice extends Model implements ReconTransactionDetails
     {
         return $this->morphMany(Approvable::class, 'approvable');
     }
+
 
     public function hasFormFile()
     {
@@ -320,6 +338,7 @@ class Invoice extends Model implements ReconTransactionDetails
     protected $observables = [
         'received',
         'approved',
+        'mirrorCategory',
     ];
 
     public function received()
@@ -330,6 +349,11 @@ class Invoice extends Model implements ReconTransactionDetails
     public function approved()
     {
         $this->fireModelEvent('approved');
+    }
+
+    public function mirrorCategory()
+    {
+        $this->fireModelEvent('mirrorCategory');
     }
 
     public function getTableName()

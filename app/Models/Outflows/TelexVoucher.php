@@ -2,10 +2,12 @@
 
 namespace App\Models\Outflows;
 
+use App\Concerns\JournalEntryTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Approvable;
 use App\Models\Banking\BankTransaction;
 use App\Models\Core\Category;
+use App\Models\Core\JournalEntry;
 use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
@@ -32,6 +34,7 @@ class TelexVoucher extends Model implements ReconTransactionDetails
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
+    use JournalEntryTrait;
 
     protected $fillable = [
         'code',
@@ -82,7 +85,25 @@ class TelexVoucher extends Model implements ReconTransactionDetails
         'approved_date' => 'datetime',
     ];
 
-    protected $observables = ['approved'];
+    protected $observables = [
+        'approved',
+        'mirrorCategory'
+    ];
+
+    public function getJournalDescriptionAttribute()
+    {
+        return $this->telexItems->first()->name;
+    }
+
+    public function getClassNameAttribute(): string
+    {
+        return 'Telex Voucher';
+    }
+
+    public function getRouteLinkAttribute()
+    {
+        return route(userSide().'.telex-vouchers.show', encrypt($this->code));
+    }
 
     public function moneyable()
     {
@@ -188,6 +209,10 @@ class TelexVoucher extends Model implements ReconTransactionDetails
         $this->fireModelEvent('approved');
     }
 
+    public function mirrorCategory()
+    {
+        $this->fireModelEvent('mirrorCategory');
+    }
 
 
     public function hasExistingRelatedToPaymentRequest()

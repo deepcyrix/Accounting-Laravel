@@ -11,7 +11,6 @@
           <th class="dtheader">@sortablelink('customer_id','Customer')</th>
           <th class="dtheader text-end">@sortablelink('total','Amount')</th>
           <th class="dtheader text-end">@sortablelink('balance','Balance')</th>
-          <th class="dtheader text-center">Collection Status</th>
           <th class="dtheader text-center">@sortablelink('due_date','Invoice Date')</th>
           <th class="dtheader text-center">@sortablelink('due_date','Due Date')</th>
           <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
@@ -77,9 +76,6 @@
           </td>
           <td style="max-width: 300px;" class="text-end">
             {{ accting_format($item->balance) }}
-          </td>
-          <td class="text-center">
-            {{ ucfirst($item->collection_status) }}
           </td>
           <td class="text-center">
             {{ date('M d, Y', strtotime($item->inv_date)) }}

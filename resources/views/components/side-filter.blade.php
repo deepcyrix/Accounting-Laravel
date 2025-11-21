@@ -1,6 +1,7 @@
 @props([
   'route' => '',
-  'listedStatus' => null
+  'listedStatus' => null,
+  'hasJournalFilter' => false
 ])
 
 <form action="{{ $route }}" method="GET">
@@ -20,7 +21,7 @@
     </div>
     @if($listedStatus ?? null)
       @if(is_array($listedStatus))
-      <div class="my-2">
+      <div class="my-2 mb-2">
         <label for="statusSort" class="form-label">Status</label>
         <select name="status" class="form-select" id="statusSort">
           <option value="all">All status</option>
@@ -37,6 +38,18 @@
       </div>
       @endif
     @endif
+    @can('list journal-entries')
+    @if ($hasJournalFilter)
+      <div class="my-2">
+        <label for="journalEntryFilter" class="form-label">Journal Entry Status</label>
+        <select name="has_journal_entry" class="form-select" id="journalEntryFilter">
+          <option value="">All Documents</option>
+          <option value="with journal entry" @selected('with journal entry' == request('has_journal_entry'))>With Journal Entry</option>
+          <option value="without journal entry" @selected('without journal entry' == request('has_journal_entry'))>Without Journal Entry</option>
+        </select>
+      </div>
+    @endif
+    @endcan
     <div class="mt-3">
       <button class="btn" type="reset" data-bs-dismiss="offcanvas">
           Dismiss

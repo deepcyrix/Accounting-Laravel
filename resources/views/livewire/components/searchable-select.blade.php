@@ -45,7 +45,14 @@
         @click.outside="open = false"
         x-transition
         class="card mt-1 position-absolute w-100 shadow-sm zindex-10"
-        style="max-height: 250px; overflow-y: auto;"
+        style="
+            top: 100%;
+            left: 0;
+            z-index: 1055; /* Higher than most modals */
+            max-height: 250px;
+            overflow-y: auto;
+            background: white;
+        "
     >
         <div class="card-body p-2">
             <!-- Search Box -->

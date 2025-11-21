@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Models\Core;
+
+use App\Models\Customer;
+use App\Models\Vendor;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+
+class JournalEntryLine extends Model
+{
+    protected $fillable = [
+        'code',
+        'customer_id', 
+        'organization_id',
+        'journal_entry_id',
+        'chart_of_account_id',
+
+        'debit',
+        'credit',
+    ];
+
+    public function journalEntry()
+    {
+        return $this->belongsTo(JournalEntry::class);
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function vendor()
+    {
+        return $this->belongsTo(Vendor::class);
+    }
+
+    public function chartOfAccount()
+    {
+        return $this->belongsTo(ChartAccount::class);
+    }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            DB::transaction(function () use ($model) {
+                $model->code = generateModelCode(
+                    model: $model, 
+                    prefix: 'JEI', 
+                    hasSoftDelete: false,
+                );
+            });
+        });
+    }
+}

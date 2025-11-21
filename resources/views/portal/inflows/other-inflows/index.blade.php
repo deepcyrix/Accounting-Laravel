@@ -61,7 +61,8 @@
   @include('_partials.alert-filter', ['allowedQueryParams' => [
     ['display' => 'Search', 'paramName' => 'search'],
     ['display' => 'Status',      'paramName' => 'status'],
-    ['display' => 'Date Range',  'paramName' => 'daterange']
+    ['display' => 'Date Range',  'paramName' => 'daterange'],
+    ['display' => 'Journal Entry Status',  'paramName' => 'has_journal_entry']
   ]])
   <div id="tag_container">
     @include('portal.inflows.other-inflows.new-table', [
@@ -110,7 +111,11 @@
       <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body">
-    @include('components.side-filter', ['route' => route(userside(). '.other-inflows.index'), 'listedStatus' => $listedStatus])
+    @include('components.side-filter', [
+      'route' => route(userside(). '.other-inflows.index'), 
+      'listedStatus' => $listedStatus,
+      'hasJournalFilter' => true,
+    ])
   </div>
 </div>
 @endsection

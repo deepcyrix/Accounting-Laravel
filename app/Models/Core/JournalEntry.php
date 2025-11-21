@@ -1,0 +1,153 @@
+<?php
+
+namespace App\Models\Core;
+
+use App\Models\Organization;
+use App\Models\Project;
+use App\Models\Scopes\OrganizationTrait;
+use App\Models\StatusFlag;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Facades\DB;
+
+class JournalEntry extends Model
+{
+
+    use OrganizationTrait;
+
+    protected $fillable = [
+        'organization_id',
+        'code',
+
+        'description',
+        'journal_date',
+        'posting_date',
+        'posting_status',
+        'debit_amount',
+        'credit_amount',
+
+        'journable_id',
+        'journable_type',
+    ];
+
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    /**
+     * Polymorphic relation to any document model (Invoice, PaymentRequest, etc.)
+     */
+    public function journable()
+    {
+        return $this->morphTo();
+    }
+
+    public function statusFlags(): MorphMany
+    {
+        return $this->morphMany(StatusFlag::class, 'flaggable');
+    }
+
+    public function categories()
+    {
+        return $this->morphToMany(Category::class, 'categorizable')
+                    ->withTimestamps();
+    }
+
+    public function reviews(): MorphMany
+    {
+        return $this->morphMany(Review::class, 'reviewable');
+    }
+
+    public function currentStatus()
+    {
+        return $this->statusFlags()->latest('id')->first();
+    }
+
+    public function latestForPostingStatus()
+    {
+        return $this->morphOne(StatusFlag::class, 'flaggable')
+            ->where('name', 'For Posting')
+            ->latest();
+    }
+
+    public function latestPostedStatus()
+    {
+        return $this->morphOne(StatusFlag::class, 'flaggable')
+            ->where('name', 'Posted')
+            ->latest();
+    }
+
+    public function latestStatus()
+    {
+        return $this->morphOne(StatusFlag::class, 'flaggable')->latestOfMany();
+    }
+
+    public function lines()
+    {
+        return $this->hasMany(JournalEntryLine::class);
+    }
+
+    public function allReviewersApproved(): bool
+    {
+        // 1. Get all reviews grouped by reviewer
+        $latestReviews = $this->reviews()
+            ->select('id','reviewer_id','decision','reviewed_at')
+            ->orderBy('reviewed_at', 'desc')
+            ->whereIn('decision', ['approved', 'needs_revision'])
+            ->get()
+            ->groupBy('reviewer_id')
+            ->map->first(); // each reviewer → latest review
+
+        // If no reviewers exist, return false
+        if ($latestReviews->count() === 0) {
+            return false;
+        }
+
+        // All latest decisions must be "approved"
+        return $latestReviews->every(function ($review) {
+            return $review->decision === 'approved';
+        });
+    }
+
+
+    /**
+     * Custom Events
+     */
+    protected $observables = [
+        'mirrorSourceDocCategory',
+    ];
+
+    public function mirrorSourceDocCategory()
+    {
+        $this->fireModelEvent('mirrorSourceDocCategory');
+    }
+
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            DB::transaction(function () use ($model) {
+                $model->code = generateModelCode(
+                    model: $model, 
+                    prefix: 'JE', 
+                    hasSoftDelete: false,
+                );
+            });
+        });
+
+        static::created(function ($model){
+            $model->mirrorSourceDocCategory();
+        });
+    }
+
+
+
+}

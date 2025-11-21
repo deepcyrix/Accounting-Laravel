@@ -14,7 +14,8 @@ class StatusFlag extends Model
         'flaggable_id',
         'name',
         'remarks',
-        'date'
+        'date',
+        'creator_id',
     ];
 
     protected $casts = [
@@ -26,6 +27,11 @@ class StatusFlag extends Model
     public function flaggable()
     {
         return $this->morphTo();
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'creator_id');
     }
 
     public static function boot()

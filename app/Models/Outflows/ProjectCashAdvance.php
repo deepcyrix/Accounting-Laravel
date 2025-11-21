@@ -2,8 +2,10 @@
 
 namespace App\Models\Outflows;
 
+use App\Concerns\JournalEntryTrait;
 use App\Models\Approvable;
 use App\Models\Core\Category;
+use App\Models\Core\JournalEntry;
 use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
@@ -29,6 +31,7 @@ class ProjectCashAdvance extends Model
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
+    use JournalEntryTrait;
 
     protected $fillable = [
         'organization_id',
@@ -97,8 +100,24 @@ class ProjectCashAdvance extends Model
 
     protected $observables = [
         'approved',
-        'revertAdvanceStatus'
+        'revertAdvanceStatus',
+        'mirrorCategory',
     ];
+
+    public function getJournalDescriptionAttribute()
+    {
+        return $this->purpose;
+    }
+
+    public function getClassNameAttribute(): string
+    {
+        return 'Project Cash Advance';
+    }
+
+    public function getRouteLinkAttribute()
+    {
+        return route(userSide().'.project-cash-advances.show', encrypt($this->code));
+    }
 
     public function moneyable()
     {
@@ -213,6 +232,11 @@ class ProjectCashAdvance extends Model
     public function revertAdvanceStatus()
     {
         $this->fireModelEvent('revertAdvanceStatus');
+    }
+
+    public function mirrorCategory()
+    {
+        $this->fireModelEvent('mirrorCategory');
     }
 
     public function hasExistingRelatedToPaymentRequest()

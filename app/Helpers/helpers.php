@@ -290,7 +290,8 @@ function getDocModules($excludeReports = true)
                 'Voucher',
                 'Role',
                 'Category',
-                'Chart Of Account'
+                'Chart Of Account',
+                'Journal Entry'
             ];
 
             $reportModules = [
@@ -336,6 +337,7 @@ function getSafePermissions($module)
                 'print',
                 'approver',
                 'reconcile',
+                'review',
             ]);
         })->toArray();
     return $verbs;

@@ -39,6 +39,22 @@
 <div class="container-fluid px-4">
   <div class="row">
     <div class="col-md-12 col-lg-9">
+      @if (
+        $receipt->latestStatus->name !== 'Draft'
+      )
+      <!-- Journal Entry Manage -->
+      <div class="row">
+        <div class="col-12 mb-3">
+          @include('_partials.journal-entry-button',[
+            'url' => route('portal.journal-entries.documentIndex', [
+              'model' => encrypt(\App\Models\Inflows\AcknowledgementReceipt::class), 
+              'id' => encrypt($receipt->code), 
+            ])
+          ])
+        </div>
+      </div>
+      @endif
+
       @include('portal.inflows.acknowledgement-receipts.document')
     </div>
     <div class="col-md-12 col-lg-3">

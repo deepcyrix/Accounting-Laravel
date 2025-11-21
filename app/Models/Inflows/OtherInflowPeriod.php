@@ -3,7 +3,9 @@
 namespace App\Models\Inflows;
 
 use App\Models\Address;
+use App\Concerns\JournalEntryTrait;
 use App\Models\Core\Category;
+use App\Models\Core\JournalEntry;
 use App\Models\Customer;
 use App\Models\Organization;
 use App\Models\Project;
@@ -29,6 +31,7 @@ class OtherInflowPeriod extends Model
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
+    use JournalEntryTrait;
 
     protected $fillable = [
         'organization_id',
@@ -82,11 +85,27 @@ class OtherInflowPeriod extends Model
     protected $observables = [
         'revertStatus',
         'addToScenario',
+        'mirrorCategory',
     ];
 
     public function getPeriodAmountAttribute()
     {
         return $this->otherInflows()->first()?->total_expected_amt ?? 0;
+    }
+
+    public function getJournalDescriptionAttribute()
+    {
+        return $this->description;
+    }
+
+    public function getClassNameAttribute(): string
+    {
+        return 'Other Inflow';
+    }
+
+    public function getRouteLinkAttribute()
+    {
+        return route(userSide().'.other-inflows.showPeriod', encrypt($this->code));
     }
 
     public function customer()
@@ -166,6 +185,11 @@ class OtherInflowPeriod extends Model
     public function addToScenario()
     {
         $this->fireModelEvent('addToScenario');
+    }
+
+    public function mirrorCategory()
+    {
+        $this->fireModelEvent('mirrorCategory');
     }
 
     public static function boot()

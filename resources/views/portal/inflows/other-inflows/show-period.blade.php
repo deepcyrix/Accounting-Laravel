@@ -29,6 +29,22 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
+        @if (
+          // hasReachedStatus('Approved', $invoice, $statuses)
+          $period->latestStatus->name !== 'Draft'
+        )
+        <!-- Journal Entry Manage -->
+        <div class="row">
+          <div class="col-12 mb-3">
+            @include('_partials.journal-entry-button',[
+              'url' => route('portal.journal-entries.documentIndex', [
+                'model' => encrypt(\App\Models\Inflows\OtherInflowPeriod::class), 
+                'id' => encrypt($period->code), 
+              ])
+            ])
+          </div>
+        </div>
+        @endif
         @include('portal.inflows.other-inflows.document-period')
       </div>
 

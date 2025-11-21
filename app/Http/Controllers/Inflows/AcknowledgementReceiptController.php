@@ -71,6 +71,7 @@ class AcknowledgementReceiptController extends Controller
             ])
             ->search($search)
             ->statusSort($status, $listedStatus)
+            ->journalEntryFilter($request->has_journal_entry)
             ->sortable()
             ->latest();
 

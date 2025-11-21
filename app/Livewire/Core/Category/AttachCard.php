@@ -16,11 +16,14 @@ class AttachCard extends Component
     public $attachedCategoryIds = [];
     public $attachedCategories = [];
 
-    public function mount(Model $module)
+    public $isEditable;
+
+    public function mount(Model $module, $isEditable = true)
     {
         $this->module = $module;
         $this->attachedCategories = $module->categories()->get()->toArray();
         $this->attachedCategoryIds = $module->categories()->pluck('categories.id')->toArray();
+        $this->isEditable = $isEditable;
     }
 
     public function render()
@@ -60,6 +63,9 @@ class AttachCard extends Component
         // ✅ Toggle attach/detach
         if ($this->module->categories()->where('categories.id', $categoryId)->exists()) {
             $this->module->categories()->detach($categoryId);
+            if (method_exists($this->module, 'mirrorCategory')) {
+                $this->module->mirrorCategory();
+            }
 
             $this->attachedCategoryIds = array_filter(
                 $this->attachedCategoryIds,
@@ -76,6 +82,9 @@ class AttachCard extends Component
 
         // ✅ No conflicts — proceed with attach
         $this->module->categories()->attach($categoryId);
+        if (method_exists($this->module, 'mirrorCategory')) {
+            $this->module->mirrorCategory();
+        }
         $this->attachedCategoryIds[] = $categoryId;
         $this->attachedCategories[] = $category->toArray();
     }

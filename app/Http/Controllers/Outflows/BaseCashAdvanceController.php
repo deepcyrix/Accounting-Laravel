@@ -110,6 +110,7 @@ class BaseCashAdvanceController extends Controller
             ->sortable()
             ->search($search)
             ->statusSort($status, $listedStatus)
+            ->journalEntryFilter($request->has_journal_entry)
             ->latest();
 
         $advances = setSessionDateRangePaginate($request, 'advances', $advances, 'request_date');

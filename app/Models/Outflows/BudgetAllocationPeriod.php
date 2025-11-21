@@ -2,7 +2,9 @@
 
 namespace App\Models\Outflows;
 
+use App\Concerns\JournalEntryTrait;
 use App\Models\Core\Category;
+use App\Models\Core\JournalEntry;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Reports\ScenarioReport;
@@ -28,6 +30,7 @@ class BudgetAllocationPeriod extends Model
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
+    use JournalEntryTrait;
 
     protected $fillable = [
         'organization_id',
@@ -88,7 +91,23 @@ class BudgetAllocationPeriod extends Model
     protected $observables = [
         'revertStatus',
         'addToScenario',
+        'mirrorCategory'
     ];
+
+    public function getJournalDescriptionAttribute()
+    {
+        return $this->purpose;
+    }
+
+    public function getClassNameAttribute(): string
+    {
+        return 'Budget Allocation';
+    }
+
+    public function getRouteLinkAttribute()
+    {
+        return route(userSide().'.budget-allocations.showPeriod', encrypt($this->code));
+    }
 
     public function getPeriodAmountAttribute()
     {
@@ -167,6 +186,11 @@ class BudgetAllocationPeriod extends Model
     public function addToScenario()
     {
         $this->fireModelEvent('addToScenario');
+    }
+
+    public function mirrorCategory()
+    {
+        $this->fireModelEvent('mirrorCategory');
     }
 
     public static function boot()

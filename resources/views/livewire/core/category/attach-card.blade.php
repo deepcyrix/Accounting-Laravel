@@ -9,6 +9,7 @@
         <div class="d-flex justify-content-between align-items-center mb-2">
           <div class="form-label mb-0">Categories</div>
 
+          @if ($isEditable)
           <!-- Trigger Dropdown via Settings -->
           <div x-data="{ open: false }" class="position-relative">
             <a href="#" @click.prevent="open = !open" class="text-muted">
@@ -51,6 +52,8 @@
               @endcan
             </div>
           </div>
+          @endif
+
         </div>
 
         <!-- Selected Category Pills -->
@@ -60,9 +63,11 @@
               class="badge badge-outline text-capitalize fw-normal fs-5" style="color: {{ $category['color'] }};"
             >
               <span class="me-0 y-1">{{ $category['name'] }}</span>
+              @if ($isEditable)
               <i class="ti ti-x" 
                 wire:click="attachCategory({{ $category['id'] }})"
                 style="cursor: pointer;"></i>
+              @endif
             </span>
           @empty
             <span class="text-muted fs-5">

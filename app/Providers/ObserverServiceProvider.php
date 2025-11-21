@@ -29,6 +29,7 @@ use App\Models\Project;
 use App\Models\Vendor;
 use App\Observers\BankingObserver;
 use App\Observers\BankReconObserver;
+use App\Observers\CategoryTagObserver;
 use App\Observers\CollectionHistoryObserver;
 use App\Observers\FundObserver;
 use App\Observers\InflowObserver;
@@ -62,6 +63,7 @@ class ObserverServiceProvider extends ServiceProvider
         self::registerOutflowObserver();
         self::registerFundObserver();
         self::registerBankingObserver();
+        self::registerCoreObserver();
         self::notifPaymentReceived();
         self::manageOrganization();
         //More Observers here
@@ -102,6 +104,7 @@ class ObserverServiceProvider extends ServiceProvider
 
         foreach ($morphModels as $model) {
             $model::observe(MorphObserver::class);
+            $model::observe(CategoryTagObserver::class);
         }
     }
 
@@ -126,6 +129,7 @@ class ObserverServiceProvider extends ServiceProvider
 
         foreach ($modelsCustom as $model) {
             $model::observe(MorphObserver::class);
+            $model::observe(CategoryTagObserver::class);
         }
     }
 
@@ -175,6 +179,18 @@ class ObserverServiceProvider extends ServiceProvider
 
         foreach ($reconModels as $model) {
             $model::observe(BankReconObserver::class);
+        }
+    }
+
+    private static function registerCoreObserver()
+    {
+        $models = [
+            \App\Models\Core\JournalEntry::class,
+            // ...... more models here
+        ];
+
+        foreach ($models as $model) {
+            $model::observe(CategoryTagObserver::class);
         }
     }
 

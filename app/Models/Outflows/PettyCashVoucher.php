@@ -2,10 +2,12 @@
 
 namespace App\Models\Outflows;
 
+use App\Concerns\JournalEntryTrait;
 use App\Models\Approvable;
 use App\Models\Approver;
 use App\Models\Banking\BankTransaction;
 use App\Models\Core\Category;
+use App\Models\Core\JournalEntry;
 use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
@@ -33,6 +35,7 @@ class PettyCashVoucher extends Model
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
+    use JournalEntryTrait;
 
     protected $fillable = [
         'code',
@@ -90,7 +93,25 @@ class PettyCashVoucher extends Model
         'approved_date' => 'datetime',
     ];
 
-    protected $observables = ['approved'];
+    protected $observables = [
+        'approved',
+        'mirrorCategory',
+    ];
+
+    public function getJournalDescriptionAttribute()
+    {
+        return $this->pettyCashItems->first()->name;
+    }
+
+    public function getClassNameAttribute(): string
+    {
+        return 'Petty Cash Voucher';
+    }
+
+    public function getRouteLinkAttribute()
+    {
+        return route(userSide().'.petty-cash-vouchers.show', encrypt($this->code));
+    }
 
     public function moneyable()
     {
@@ -209,6 +230,11 @@ class PettyCashVoucher extends Model
     public function approved()
     {
         $this->fireModelEvent('approved');
+    }
+
+    public function mirrorCategory()
+    {
+        $this->fireModelEvent('mirrorCategory');
     }
 
 

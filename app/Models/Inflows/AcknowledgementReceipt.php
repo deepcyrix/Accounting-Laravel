@@ -2,10 +2,12 @@
 
 namespace App\Models\Inflows;
 
+use App\Concerns\JournalEntryTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Bank;
 use App\Models\Banking\BankTransaction;
 use App\Models\Core\Category;
+use App\Models\Core\JournalEntry;
 use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
@@ -31,6 +33,7 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
+    use JournalEntryTrait;
 
     protected $fillable = [
         'code',
@@ -88,7 +91,25 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
         'uploaded_date' => 'datetime',
     ];
 
-    protected $observables = ['uploaded'];
+    protected $observables = [
+        'uploaded',
+        'mirrorCategory'
+    ];
+
+    public function getJournalDescriptionAttribute()
+    {
+        return $this->purpose;
+    }
+
+    public function getClassNameAttribute(): string
+    {
+        return 'Acknowledgement Receipt';
+    }
+
+    public function getRouteLinkAttribute()
+    {
+        return route(userSide().'.acknowledgement-receipts.show', encrypt($this->code));
+    }
 
     public function moneyable()
     {
@@ -180,6 +201,11 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
     public function uploaded()
     {
         $this->fireModelEvent('uploaded');
+    }
+
+    public function mirrorCategory()
+    {
+        $this->fireModelEvent('mirrorCategory');
     }
     /**End Custom Events here */
 

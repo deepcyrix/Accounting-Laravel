@@ -2,6 +2,7 @@
 
 namespace App\Models\Outflows;
 
+use App\Concerns\JournalEntryTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Approvable;
 use App\Models\MediaFile;
@@ -10,6 +11,7 @@ use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Banking\BankTransaction;
 use App\Models\Core\Category;
+use App\Models\Core\JournalEntry;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
@@ -40,6 +42,7 @@ class PaymentRequest extends Model implements ReconTransactionDetails
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
+    use JournalEntryTrait;
 
     protected $fillable = [
         'organization_id',
@@ -107,11 +110,6 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         'ewt_period_end' => 'date'
     ];
 
-    protected $observables = [
-        'approved',
-        'revertStatus'
-    ];
-
 
     public function hasFormFile()
     {
@@ -154,6 +152,16 @@ class PaymentRequest extends Model implements ReconTransactionDetails
     public function getFfUuidAttribute()
     {
         return $this->attachments()->whereType('ff')->first()?->uuid;
+    }
+
+    public function getJournalDescriptionAttribute()
+    {
+        return $this->purpose;
+    }
+
+    public function getClassNameAttribute(): string
+    {
+        return 'Payment Request';
     }
 
     public function hasWtFile()
@@ -324,6 +332,12 @@ class PaymentRequest extends Model implements ReconTransactionDetails
 
      // MORPH RELATIONSHIPS END
 
+    protected $observables = [
+        'approved',
+        'revertStatus',
+        'mirrorCategory'
+    ];
+
     public function approved()
     {
         $this->fireModelEvent('approved');
@@ -331,6 +345,11 @@ class PaymentRequest extends Model implements ReconTransactionDetails
     public function revertStatus()
     {
         $this->fireModelEvent('revertStatus');
+    }
+
+    public function mirrorCategory()
+    {
+        $this->fireModelEvent('mirrorCategory');
     }
 
     public function relatedManyToMany()

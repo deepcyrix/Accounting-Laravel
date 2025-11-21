@@ -117,6 +117,7 @@ class BaseInvoiceController extends Controller
             ])
             ->categoryWide($this->getCategory())
             ->statusSort($status, $listedStatus)
+            ->journalEntryFilter($request->has_journal_entry)
             ->search($search)
             ->sortable()
             ->latest();

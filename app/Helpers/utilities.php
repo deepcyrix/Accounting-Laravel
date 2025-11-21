@@ -566,3 +566,36 @@ if (! function_exists('attachVendorToProject')) {
     }
 }
 
+if (! function_exists('hasReachedStatus')) {
+    /**
+     * Determine whether the model has reached or passed a given status
+     * based on the module's status order.
+     *
+     * @param  string  $targetStatus
+     * @param  mixed   $modelInstance  (Invoice, PaymentRequest, etc.)
+     * @param  array  $statuses_array      (same param you pass to listStatuses)
+     * @return bool
+     */
+    function hasReachedStatus(string $targetStatus, $modelInstance, array $statuses_array): bool
+    {
+        // Load the full ordered status list for this module
+        $statuses = $statuses_array;
+
+        // Convert to ordered keys
+        $statusKeys = array_keys($statuses);
+
+        // Determine indexes
+        $targetIndex = array_search($targetStatus, $statusKeys);
+        $currentIndex = array_search($modelInstance->latestStatus->name, $statusKeys);
+
+        // Validate indexes exist
+        if ($targetIndex === false || $currentIndex === false) {
+            return false;
+        }
+
+        // Allow JE only if current >= target
+        return $currentIndex >= $targetIndex;
+    }
+}
+
+

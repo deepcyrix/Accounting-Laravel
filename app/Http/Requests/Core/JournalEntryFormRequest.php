@@ -1,0 +1,100 @@
+<?php
+
+namespace App\Http\Requests\Core;
+
+use App\Rules\Core\JournalLineRule;
+use Illuminate\Foundation\Http\FormRequest;
+
+class JournalEntryFormRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function prepareForValidation()
+    {
+        $journalLine = $this->input('journal_lines', []);
+        foreach ($journalLine as $index => $item) {
+            if (isset($item["debit"])) {
+                $journalLine[$index]["debit"] = $this->parseMoney($item["debit"]);
+            }
+            if (isset($item['credit'])) {
+                $journalLine[$index]["credit"] = $this->parseMoney($item["credit"]);
+            }
+            if ($item['relate_id'] == 'na-selected') {
+                $journalLine[$index]['relate_id'] = null;
+            }
+        }
+
+        $this->merge([
+            'journal_lines' => $journalLine,
+            'total_debit' => $this->parseMoney($this->input('total_debit')),
+            'total_credit' => $this->parseMoney($this->input('total_credit')),
+        ]);
+    }
+
+    private function parseMoney($value)
+    {
+        // Remove commas and convert to float
+        return $value ? floatval(str_replace(',', '', $value)) : null;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'journal_date' => ['required', 'date'],
+            'description' => ['required', 'string'],
+
+            'total_debit' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'total_credit' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+
+            'journal_lines' => [
+                'required',
+                'array',
+                'min:2',
+                new JournalLineRule()
+            ],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'journal_date.required' => 'The journal date is required.',
+            'journal_date.date' => 'Please provide a valid date for the journal entry.',
+
+            'description.required' => 'A description is required for the journal entry.',
+            'description.string' => 'The description must be a valid text.',
+
+            'total_debit.required' => 'The total debit amount is required.',
+            'total_debit.numeric' => 'The total debit must be a valid number.',
+            'total_debit.regex' => 'The total debit must be a valid amount with up to two decimal places.',
+
+            'total_credit.required' => 'The total credit amount is required.',
+            'total_credit.numeric' => 'The total credit must be a valid number.',
+            'total_credit.regex' => 'The total credit must be a valid amount with up to two decimal places.',
+
+            'journal_lines.required' => 'At least two journal lines are required.',
+            'journal_lines.array' => 'The journal lines must be in a valid format.',
+            'journal_lines.min' => 'A journal entry must have at least two lines (one debit and one credit).',
+        ];
+    }
+
+    public function withValidator($validator)
+    {
+        $validator->after(function ($validator) {
+            if ($this->input('total_debit') != $this->input('total_credit')) {
+                $validator->errors()->add('total_credit', 'Total debit and total credit must be equal.');
+            }
+        });
+    }
+}

@@ -111,6 +111,7 @@ class BaseVoucherController extends Controller
             ->sortable()
             ->search($search)
             ->statusSort($status, $listedStatus)
+            ->journalEntryFilter($request->has_journal_entry)
             ->latest();
 
         $vouchers = setSessionDateRangePaginate($request, 'vouchers', $vouchers, 'date');
