@@ -192,6 +192,23 @@
   ])
   @include('_partials.modals.project-create')
   @include('_partials.modals.customer-create-nullable')
+
+  <div class="modal modal-blur fade" id="modal_customer_address_book" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <!-- Header -->
+        <div class="modal-header">
+          <h5 class="modal-title">Select Customer Address</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <!-- Body -->
+        <div class="modal-body">
+          @livewire('core.address.customer-address-modal')
+        </div>
+      </div>
+    </div>
+  </div>
 @endsection
 
 @section('vendor-scripts')

@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Models\Address;
 use App\Models\Core\Category;
 use App\Models\Customer;
 use App\Models\Organization;
@@ -42,6 +43,7 @@ class OtherInflowPeriod extends Model
         'grand_total',
         'description',
         'notes',
+        'address_id',
     ];
 
     protected $sortable = [
@@ -105,6 +107,11 @@ class OtherInflowPeriod extends Model
     public function creator()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function address()
+    {
+        return $this->belongsTo(Address::class, 'address_id');
     }
 
     public function otherInflows()

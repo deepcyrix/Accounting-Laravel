@@ -713,6 +713,9 @@ class BaseInvoiceController extends Controller
 
         $invoice->private_notes = $request->private_notes;
         $invoice->public_notes = $request->public_notes;
+
+        // Address
+        $invoice->address_id = $request->selected_customer_address_id;
         $invoice->save();
 
         if ($invoice->discounts) {

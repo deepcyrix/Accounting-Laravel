@@ -3,6 +3,7 @@
 namespace App\Models\Inflows;
 
 use App\Contracts\ReconTransactionDetails;
+use App\Models\Address;
 use App\Models\Customer;
 use App\Models\MediaFile;
 use App\Models\Money;
@@ -51,6 +52,7 @@ class OtherInflow extends Model implements ReconTransactionDetails
         // 'status',
         'received_date',
         'notes',
+        'address_id',
     ];
 
     protected $sortable = [
@@ -165,6 +167,11 @@ class OtherInflow extends Model implements ReconTransactionDetails
     public function otherInflowPeriod()
     {
         return $this->belongsTo(OtherInflowPeriod::class);
+    }
+
+    public function address()
+    {
+        return $this->belongsTo(Address::class, 'address_id');
     }
 
     /**

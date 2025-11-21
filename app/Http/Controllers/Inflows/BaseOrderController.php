@@ -455,6 +455,9 @@ class BaseOrderController extends Controller
         $order->amount = $request->total_amount;
         $order->customer_id = $request->customer_id;
         $order->project_id = $request->project_id;
+
+        // Address
+        $order->address_id = $request->selected_customer_address_id;
         $order->save();
         createSignatories($order, $request);
 

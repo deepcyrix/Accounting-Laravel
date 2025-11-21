@@ -80,20 +80,26 @@
   function displayCustomerResponse(response) {
     toggleCustomerInfo('#span-tin', 'TIN', response.customer.tin);
     toggleCustomerInfo('#span-email', 'Email', response.customer.email);
-    toggleCustomerInfo('#span-address', 'Address', response.address);
+    toggleCustomerInfo('#span-address', 'Address', response.address, null, response.customer.id);
     toggleCustomerInfo('#span-contact', 'Contact Number', response.customer.contact_num, 'yellow');
   }
 
-  function toggleCustomerInfo(elementId, type, value, color) {
+  function toggleCustomerInfo(elementId, type, value, color, customerId = null) {
     const $spanEl = $(elementId);
     color = color ?? 'pink';
     if (value) {
       $spanEl.text(value);
       $spanEl.removeClass('badge badge-outline text-' + color);
+      if (elementId === '#span-address' && customerId) {
+        $('#customer_address_book_modal_button').attr('data-customer_id', customerId);
+      }
     } else {
       $spanEl.text('No ' + type + ' Found');
       if (!$spanEl.hasClass('badge badge-outline text-' + color)) {
         $spanEl.addClass('badge badge-outline text-' + color);
+      }
+      if (elementId === '#span-address') {
+        $('#customer_address_book_modal_button').removeAttr('data-customer_id');
       }
     }
   }

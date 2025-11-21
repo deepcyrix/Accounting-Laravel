@@ -3,6 +3,7 @@
 namespace App\Models\Inflows;
 
 use App\Contracts\ReconTransactionDetails;
+use App\Models\Address;
 use App\Models\Approvable;
 use App\Models\Customer;
 use App\Models\MediaFile;
@@ -37,6 +38,7 @@ class Invoice extends Model implements ReconTransactionDetails
         'exvat', 'vat', 'vatz', 'vatx', 'wth', 'subtotal', 'subtotal_sales', 'total', 'ewt',
         'partial_payment', 'ptd', 'balance', 'status', 'public_notes', 'private_notes', 'project_id',
         'attachment', 'uploaded_date', 'uuid', 'category',
+        'address_id',
     ];
 
     protected $searchableFields = [
@@ -159,6 +161,11 @@ class Invoice extends Model implements ReconTransactionDetails
     public function organization()
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function address()
+    {
+        return $this->belongsTo(Address::class, 'address_id');
     }
 
     public function signatories()

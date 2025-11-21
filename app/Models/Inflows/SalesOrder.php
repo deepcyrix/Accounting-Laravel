@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Models\Address;
 use App\Models\Core\Category;
 use App\Models\Customer;
 use App\Models\MediaFile;
@@ -39,6 +40,7 @@ class SalesOrder extends Model
         'uuid',
         'creator_id',
         'project_id',
+        'address_id',
     ];
 
     protected $searchableFields = [
@@ -140,6 +142,11 @@ class SalesOrder extends Model
     public function customer()
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    public function address()
+    {
+        return $this->belongsTo(Address::class, 'address_id');
     }
 
     public function attachments()

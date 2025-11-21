@@ -25,6 +25,14 @@
   <div class="mb-1">
     <span class="me-1">Address:</span>
     <span id="span-address" class="badge badge-outline text-pink text-capitalize fw-normal fs-6" data-cy="customer-dropdown-address">No Address Found</span>
+    <a href="#"
+      id="customer_address_book_modal_button"
+      data-bs-toggle="modal"
+      data-bs-target="#modal_customer_address_book"
+      >
+      <i class="ti ti-address-book"></i>
+    </a>
+    <input type="hidden" id="selected_customer_address_id" name="selected_customer_address_id" value="">
   </div>
   <div class="mb-1">
     <span class="me-1">Email:</span>
@@ -35,3 +43,20 @@
     <span id="span-contact" class="badge badge-outline text-yellow text-capitalize fw-normal fs-6" data-cy="customer-dropdown-contact">No Contact Number Found</span>
   </div>
 </div>
+
+@push('scripts')
+  <script>
+    $('#modal_customer_address_book').on('show.bs.modal', function () {
+      const customerId = $('#customer_address_book_modal_button').attr('data-customer_id');
+
+      if (customerId) {
+        // Set it to the hidden input inside the modal
+        $('#modal-customer-id').val(customerId);
+
+        // Trigger Livewire to update based on the new customer_id
+        Livewire.dispatch('setCustomerId', [customerId]);
+      }
+    });
+
+  </script>
+@endpush  

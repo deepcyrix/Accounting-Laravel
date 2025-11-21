@@ -16,46 +16,26 @@
     @endguest
   </p>
   <div class="mb-1">
-    @if($customer?->billingAddress())
+    @if ($customer?->activeAddress())
       <span class="me-1">Address:</span>
       <span id="customer-address1" class="fw-semibold">
-        {{ $customer?->billingAddress()->line }}
+        {{ $invoice->address?->line ?? $customer?->activeAddress()->line }}
       </span>
       {{-- <div id="customer-address2" class="fw-semibold" style="">
-        {{ $customer?->billingAddress()->city . ', ' . $customer?->billingAddress()->region . ', ' . $customer?->billingAddress()->zip . ' ' . $customer?->billingAddress()->country; }}
+        {{ $customer?->primaryAddress()->city . ', ' . $customer?->primaryAddress()->region . ', ' . $customer?->primaryAddress()->zip . ' ' . $customer?->primaryAddress()->country; }}
       </div> --}}
       <div id="customer-address2" class="fw-semibold">
         @php
-            $billingAddress = $customer?->billingAddress();
+            $primaryAddress = $invoice->address ?? $customer?->activeAddress();
             $addressParts = array_filter([
-                $billingAddress?->city,
-                $billingAddress?->region,
-                $billingAddress?->zip,
-                $billingAddress?->country
+                $primaryAddress?->city,
+                $primaryAddress?->region,
+                $primaryAddress?->zip,
+                $primaryAddress?->country
             ]);
             echo implode(', ', $addressParts);
         @endphp
-    </div>
-    @elseif($customer?->primaryAddress())
-    <span class="me-1">Address:</span>
-    <span id="customer-address1" class="fw-semibold">
-      {{ $customer?->primaryAddress()->line }}
-    </span>
-    {{-- <div id="customer-address2" class="fw-semibold" style="">
-      {{ $customer?->primaryAddress()->city . ', ' . $customer?->primaryAddress()->region . ', ' . $customer?->primaryAddress()->zip . ' ' . $customer?->primaryAddress()->country; }}
-    </div> --}}
-    <div id="customer-address2" class="fw-semibold">
-      @php
-          $primaryAddress = $customer?->primaryAddress();
-          $addressParts = array_filter([
-              $primaryAddress?->city,
-              $primaryAddress?->region,
-              $primaryAddress?->zip,
-              $primaryAddress?->country
-          ]);
-          echo implode(', ', $addressParts);
-      @endphp
-  </div>
+      </div>
     @else
     <span id="customer-address1" class="fw-semibold">
       {{-- None --}}

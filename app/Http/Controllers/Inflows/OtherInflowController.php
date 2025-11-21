@@ -194,7 +194,8 @@ class OtherInflowController extends Controller
         $period->description = $request->description;
         $period->notes = $request->notes;
         
-        
+        // Address
+        $period->address_id = $request->selected_customer_address_id;
         $period->save();
         tracelog($period, $log);
         createSignatories($period, $request);
@@ -232,6 +233,8 @@ class OtherInflowController extends Controller
         $ot->notes = $request->notes;
         $ot->other_inflow_period_id = $parent_period->id;
 
+        // Address
+        $ot->address_id = $request->selected_customer_address_id;
         $ot->save();
         tracelog($ot, $log);
         createSignatories($ot, $request);
