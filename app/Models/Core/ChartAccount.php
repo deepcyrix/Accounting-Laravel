@@ -31,6 +31,11 @@ class ChartAccount extends Model
         // 'rgt'
     ];
 
+    public function rootParent(): static
+    {
+        return $this->parent ? $this->parent->rootParent() : $this;
+    }
+
     public function childrens()
     {
         return $this->hasMany(self::class, 'parent_id');
@@ -49,17 +54,29 @@ class ChartAccount extends Model
         return $this->morphTo();
     }
 
+    public function getRootCategoryCode($root_label = null)
+    {
+        $label_name = $this->ancestors()->first()->label_name ?? $root_label;
+
+        return match (strtolower($label_name)) {
+            'asset'     => 1000,
+            'liability' => 2000,
+            'equity'    => 3000,
+            'sales', 
+            'revenue'   => 4000,
+            'expenses'   => 5000,
+            default     => 9999, // fallback category
+        };
+    }
+
     public static function boot()
     {
         parent::boot();
 
         static::creating(function ($model) {
             DB::transaction(function () use ($model) {
-                $model->code = generateModelCode(
-                    model: $model, 
-                    prefix: 'COA', 
-                    hasSoftDelete: false,
-                );
+
+                $model->code = generateChartAccountCode($model);
             });
         });
     }

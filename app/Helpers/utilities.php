@@ -75,7 +75,7 @@ function getSignatoryMessages()
     ];
 }
 
-function generateModelCode($model, string $prefix, bool $hasSoftDelete = false, $extraField = null, $extraFieldValue = null, int $organization_id = null)
+function generateModelCode($model, string $prefix, bool $hasSoftDelete = false, $extraField = null, $extraFieldValue = null, $organization_id = null)
 {
     $baseCode = $prefix.date('ymd');
     
@@ -96,6 +96,34 @@ function generateModelCode($model, string $prefix, bool $hasSoftDelete = false, 
     $num = ($maxIdEntry !== null ? $maxIdEntry : 0) + 1;
     $code = $baseCode.generateShortUUID().str_pad($num, 5, '0', STR_PAD_LEFT);
     return $code;
+}
+
+function generateChartAccountCode($model, $root_label = null, $organization_id = null)
+{
+    $ymd = date('ymd');
+    $short = strtoupper(substr(generateShortUUID(), 0, 3));
+
+    $rootUniform = $model->getRootCategoryCode($root_label);
+
+    $organization = $organization_id ?? auser()?->organization->id;
+
+    $count = $model::where('organization_id', $organization)
+        ->whereHas('ancestors', function ($q) use ($rootUniform) {
+            // match root category through ancestor
+            $q->whereRaw("
+                CASE LOWER(label_name)
+                    WHEN 'asset' THEN 1000
+                    WHEN 'liability' THEN 2000
+                    WHEN 'equity' THEN 3000
+                    WHEN 'sales' THEN 4000
+                    WHEN 'revenue' THEN 4000
+                    WHEN 'expenses' THEN 5000
+                END = ?
+            ", [$rootUniform]);
+        })
+        ->count() + 1;
+
+    return   $rootUniform . $short . str_pad($count, 3, '0', STR_PAD_LEFT);
 }
 
 

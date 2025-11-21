@@ -26,61 +26,24 @@
     </div>
 
     <div class="mb-3">
-      <label class="form-check form-switch">
+      {{-- <label class="form-check form-switch">
         <input 
           class="form-check-input" 
           type="checkbox" 
           wire:model.live="hasParent"
         >
         <span class="form-check-label">Has Parent COA</span>
-      </label>
+      </label> --}}
     </div>
 
     <div class="mb-3">
-      <label class="form-label">Parent COA</label>
+      <label class="form-label required">Parent COA</label>
       @livewire('components.searchable-select', [
         'options' => $chartAccounts,
-        'disabled' => !$hasParent,
+        // 'disabled' => !$hasParent,
         'name' => 'parent_id'
       ])
     </div>
-
-    {{-- <div class="mb-3">
-      <label class="form-label">Parent COA</label>
-      <select class="form-control select2" name="parent_id" id="parent_id" wire:model.blur="parent_id" @disabled(!$hasParent)>
-        <option value="" disabled {{ $parent_id === '' ? 'selected' : '' }}>Select Parent COA</option>
-          @include('livewire.core.chart-account.components.coa-option', [
-            'chartAccounts' => $chartAccounts,
-            'depth' => 0,
-            'selectedParentId' => $parent_id ?? null
-          ])
-      </select>
-    </div> --}}
-
-    {{-- <div class="mb-3">
-      <label class="form-label required">Color</label>
-      <div class="d-flex flex-wrap gap-2">
-        @foreach([
-          '#206bc4', '#4299e1', '#4263eb', '#ae3ec9', '#d6336c',
-          '#d63a3a', '#f76605', '#f59f00', '#74b816', '#2fb444',
-          '#0da678', '#16a2b8', '#616875', '#1f2a3d'
-        ] as $preset)
-          <button 
-            type="button" 
-            class="border-0 rounded-circle" 
-            style="width: 32px; height: 32px; background-color: {{ $preset }};"
-            wire:click="$set('color', '{{ $preset }}')"
-            title="{{ $preset }}"
-          >
-            @if($color === $preset)
-              <span class="visually-hidden">Selected</span>
-            @endif
-          </button>
-        @endforeach
-        <input type="hidden" name="color" value="{{ $color }}">
-      </div>
-      <small class="form-text text-muted">Choose one of the preset colors</small>
-    </div> --}}
   </div>
 </div>
 

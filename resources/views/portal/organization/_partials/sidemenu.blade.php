@@ -42,6 +42,15 @@
         'icon' => 'signature'
       ])
     @endcan
+
+    @can('list chart-of-accounts')
+      @include('_partials.sidemenu-item', [
+        'route' => 'portal.organization.chart-accounts.index',
+        'label' => 'Chart Account Configurations',
+        'description' => 'Setup the leveling depth of Chart of Accounts',
+        'icon' => 'hierarchy-3'
+      ])
+    @endcan
   </div>
 
     {{-- @include('_partials.sidemenu-item', [

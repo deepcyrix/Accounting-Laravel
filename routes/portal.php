@@ -10,6 +10,7 @@ use App\Http\Controllers\Core\VendorController;
 use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\Organization\ApproverController;
 use App\Http\Controllers\Portal\Organization\BankSettingsController;
+use App\Http\Controllers\Portal\Organization\ChartAccountConfiguationController;
 use App\Http\Controllers\Portal\Organization\ContractFileController;
 use App\Http\Controllers\Portal\Organization\ContractTermController;
 use App\Http\Controllers\Portal\Organization\ConversionRateController;
@@ -117,6 +118,20 @@ Route::group([
         Route::get('/users', [OrganizationUserController::class, 'index'])
             ->middleware('guide:manage-org/users')
             ->name('users');
+
+        Route::controller(ChartAccountConfiguationController::class)
+            ->prefix('/chart-accounts')
+            ->name('chart-accounts.')
+            ->group(function () {
+                
+                Route::get('/', 'index')->name('index'); 
+
+                // Create & Update
+                Route::post('/store', 'store')->name('store');
+                Route::patch('/update/{chart_account}', 'update')->name('update');
+
+                Route::delete('/destroy/{chart_account}', 'destroy')->name('destroy');
+            });
     });
 
 

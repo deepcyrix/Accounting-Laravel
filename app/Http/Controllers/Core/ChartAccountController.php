@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Core;
 
+use App\Helpers\CollectionHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\ChartAccountFormRequest;
@@ -23,10 +24,52 @@ class ChartAccountController extends Controller
             ['name' => 'Chart Of Acconunts'],
         ];
         $search = $request->get('search', '');
+        $filter = $request->get('filter'); // Asset, Liability, etc.
+
+         // Fetch root-level parents
+        $roots = ChartAccount::whereIsRoot()
+            ->organizationWide()
+            ->orderBy('_lft')
+            ->get();
+
+        $leaves = ChartAccount::defaultOrder()
+            ->organizationWide()
+            ->search($search)
+            ->whereIsLeaf()
+            ->withDepth() // adds a `depth` attribute to each model in the collection
+            ->get();
+
+        // find the maximum depth among the leaf nodes
+        $maxDepth = $leaves->max('depth');
+
+        $tree = ChartAccount::defaultOrder()
+            ->with([
+                'descendants',
+                'ancestors'
+            ])
+            ->withDepth()
+            ->having('depth', $maxDepth)
+            ->organizationWide()
+            ->search($search)
+            ->get();
+
+        if ($filter) {
+            $tree = collect($tree)->filter(function ($acc) use ($filter) {
+                return optional($acc->ancestors->first())->label_name === $filter;
+            });
+        }
+        $chart_accounts = CollectionHelper::paginate($tree, 25);
 
         return view(
             'portal.organization.master-lists.chart-accounts.index',
-            compact('breadcrumbs','search')
+            [
+                'breadcrumbs' => $breadcrumbs,
+                'search' => $search,
+                'chart_accounts' => $chart_accounts,
+                'filter' => $filter,
+                'roots' => $roots,
+                'maxDepth' => $maxDepth
+            ]
         );
     }
 

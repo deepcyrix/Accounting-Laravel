@@ -14,13 +14,14 @@ class FormInput extends Component
     public $name;
     public $description;
     public $parent_id = "";
-    // public $color = '#206bc4';
 
     public $type = 'create';
-    public $hasParent = false;
+    public $depth;
+    // public $hasParent = false;
 
-    public function mount($id = null)
+    public function mount($id = null, $depth = null)
     {
+        $this->depth = $depth;
         if ($id) {
             $coa = ChartAccount::find(decrypt($id));
             $coas = ChartAccount::defaultOrder()
@@ -32,25 +33,20 @@ class FormInput extends Component
         } else{
             $coas = ChartAccount::defaultOrder()
                     ->organizationWide()
-                    ->get()
-                    ->toTree();
-            $this->chartAccounts = $this->flattenChartAccounts($coas);
+                    ->withDepth()
+                    ->when($this->depth, function($query) use($depth) {
+                        $targetDepth = $depth - 1;
+                        $query->having('depth', $targetDepth);
+                    })
+                    ->get();
+            $include = $depth != null ? false : true;
+            if ($include) {
+                $coas = $coas->toTree();
+            }
+            $this->chartAccounts = $this->flattenChartAccounts(nodes: $coas, includeChildrens: $include);
         }
     }
 
-    #[On('updateParent_id')]
-    public function updatedHasParent($value)
-    {
-        $this->dispatch('render_select2');
-        if ($value == true) {
-            $this->dispatch('enable_parent_select');
-            $this->dispatch('refresh_disable', false);
-        }
-        else {
-            $this->dispatch('disable_parent_select');
-            $this->dispatch('refresh_disable', true);
-        }
-    }
 
     #[On('loadForm')]
     public function typeForm($type, $id = null)
@@ -70,18 +66,15 @@ class FormInput extends Component
             $this->description = $coa->description;
 
             $this->parent_id = $coa->parent_id ?? "";
-            $this->hasParent = !is_null($coa->parent_id);
+            // $this->hasParent = !is_null($coa->parent_id);
             $this->dispatch('refresh_selected', $this->parent_id);
-            $this->dispatch('updateParent_id', $this->hasParent);
-
-            // $this->color = $coa->color;
+            // $this->dispatch('updateParent_id', $this->hasParent);
         }
         else {
             $this->coa_id = null;
             $this->name = null;
             $this->description = null;
             $this->parent_id = "";
-            // $this->color =  '#206bc4';
             $coas = ChartAccount::defaultOrder()
                 ->organizationWide()
                 ->get()
@@ -92,7 +85,7 @@ class FormInput extends Component
         $this->dispatch('render_select2');
     }
 
-    private function flattenChartAccounts($nodes, $prefix = '')
+    private function flattenChartAccounts($nodes, $prefix = '', $includeChildrens = true)
     {
         $result = [];
 
@@ -103,12 +96,12 @@ class FormInput extends Component
             ];
             
 
-            if ($node->children && $node->children->isNotEmpty()) {
+            if ($node->children && $node->children->isNotEmpty() && $includeChildrens) {
                 $childPrefix = $prefix . '— '; // use "—" or "│  " for hierarchy effect
                 $result = array_merge($result, $this->flattenChartAccounts($node->children, $childPrefix));
             }
         }
-        // dump($result);
+
         return $result;
     }
 

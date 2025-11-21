@@ -26,7 +26,7 @@ class ChartAccountFormRequest extends FormRequest
             'description' => ['nullable', 'string'],
             // 'color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'parent_id' => [
-                'nullable', 
+                'required', 
                 'exists:chart_accounts,id'
                 // new DecryptAndCheckIfExists('categories', 'id', 'Parent Category not found.')
             ],
@@ -36,16 +36,17 @@ class ChartAccountFormRequest extends FormRequest
     public function messages()
     {
         return [
-            'name.required' => 'The category name is required.',
-            'name.string' => 'The category name must be a valid text.',
-            'name.max' => 'The category name must not exceed 30 characters.',
+            'name.required' => 'The account name is required.',
+            'name.string' => 'The account name must be a valid text.',
+            'name.max' => 'The account name must not exceed 30 characters.',
 
             'description.string' => 'The description must be a valid text.',
 
             // 'color.required' => 'A color is required for the category.',
             // 'color.regex' => 'The color must be a valid hex code (e.g., #206bc4).',
 
-            'parent_id.exists' => 'The selected parent category does not exist.',
+            'parent_id.required' => 'The selected parent account does not exist.',
+            'parent_id.exists' => 'The selected parent account does not exist.',
         ];
     }
 }
