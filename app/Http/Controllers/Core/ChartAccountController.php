@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers\Core;
 
+use App\Exports\Core\ChartAccount\GeneralLedger;
 use App\Helpers\CollectionHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\ChartAccountFormRequest;
+use App\Jobs\ProcessExport;
 use App\Models\Core\ChartAccount;
+use App\Models\Core\JournalEntryLine;
+use App\Services\Core\ChartAccount\QueryService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -121,6 +126,70 @@ class ChartAccountController extends Controller
             ->withSuccess("Successfully updated chart of account");
     }
 
+    public function show(Request $request, $cipher)
+    {
+        $decipher = decrypt($cipher);
+        $organization = auser()->organization;
+
+        // ==========================================================
+        // Filter Request
+        // ==========================================================
+        if ($request->has('period_range')) {
+            [$start, $end] = explode(' - ', $request->period_range);
+
+            $start = Carbon::parse($start);
+            $end   = Carbon::parse($end);
+        } else {
+            // Default = This Month
+            $start = now()->startOfMonth();
+            $end   = now()->endOfMonth();
+
+            // pre-fill a default set range
+            $request->merge([
+                'period_range' => $start->format('m/d/Y') . ' - ' . $end->format('m/d/Y')
+            ]);
+        }
+
+        $search = $request->search ?? '';
+
+        $account = ChartAccount::where('code', $decipher)
+            ->with([
+                'ancestors',
+                'journalEntryLines' => function($query) {
+                    $query->whereHas('journalEntry', function($journal_query) {
+                        $journal_query->whereHas('latestStatus', function($status_query) {
+                            $status_query->where('name', 'Posted');
+                        });
+                    });
+                },
+            ])
+            ->organizationWide()
+            ->first();
+
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Master List'],
+            ['link' => route('portal.chart-accounts.index'), 'name' => 'Chart Of Acconunts'],
+            ['name' => "General Ledger - {$account->label_name}"]
+        ];
+
+        $prepareQuery = new QueryService();
+        $totals = $prepareQuery->prepareShowData(
+            organization_id: $organization->id,
+            account: $account,
+            startDate: $start,
+            endDate: $end,
+            search: $search,
+        );
+
+        return view('portal.organization.master-lists.chart-accounts.show', array_merge([
+            'breadcrumbs' => $breadcrumbs,
+            'startDate' => $start,
+            'endDate' => $end,
+            'account' => $account,
+        ], $totals));
+    }
+
     /**
      * Remove the specified resource from storage.
      */
@@ -135,4 +204,29 @@ class ChartAccountController extends Controller
             ->route('portal.chart-accounts.index')
             ->withSuccess("Successfully updated chart of account");
     }
+
+    public function export(Request $request, $cipher)
+    {
+        $decipher = decrypt($cipher);
+        $request->validate([
+            'file_name' => 'required|string|max:255', // Define the validation rule
+        ]);
+        $organization = auser()->organization;
+        $user = auser();
+
+        $period_range = request()->get('period_range');
+
+        $search = request()->get('search');
+        
+        $coa = ChartAccount::where('code', $decipher)->firstOrFail();
+
+        ProcessExport::dispatch(new GeneralLedger($organization->id, $cipher, $period_range, $search), $request->file_name, auser(), 'local_public')
+            ->onConnection('redis')
+            ->onQueue('export');
+
+        return redirect()
+            ->route('portal.chart-accounts.show', array_merge(['chart_account' => encrypt($coa->code)], request()->all()))
+            ->withInfo('Your Export has begun and will processed in background.');
+    }
+
 }

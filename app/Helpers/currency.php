@@ -148,14 +148,15 @@ function ucwordsWithHyphens($str)
  * @param  float  $value
  * @return string
  */
-function moneyFormat($value, $isBlank = false): string
+function moneyFormat($value, $isBlank = false, $isDecimal = false): string
 {
     $value = floatval($value);
 
     // Format with commas and two decimals
     $formatted = number_format(abs($value), 0, '.', ',');
-    // dd($formatted, $value < 0 ? "({$formatted})" : ($isBlank && $value == 0 ? '' : $formatted));
-
+    if ($isDecimal) {
+        $formatted = number_format(abs($value), 2, '.', ',');
+    }
 
     return $value < 0 ? "({$formatted})" : ($isBlank && $value == 0 ? '' : $formatted);
 }

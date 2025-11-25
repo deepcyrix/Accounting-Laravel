@@ -106,6 +106,7 @@ class GenerateChartAccountMain extends Command
         }
 
         foreach ($rootOrder as $rootLabel) {
+            $rootData = $starterPack[$rootLabel];
             $children = $rootData['children'] ?? [];
 
              // Check if root already exists

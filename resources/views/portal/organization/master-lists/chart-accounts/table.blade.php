@@ -14,7 +14,9 @@
           <tr>
             <!-- Account Name -->
             <td>
-              <div class="fw-semibold">{{ $acc->label_name }}</div>
+              <a href="{{ route('portal.chart-accounts.show', ['chart_account' => encrypt($acc->code)]) }}">
+                <div class="fw-semibold">{{ $acc->label_name }}</div>
+              </a>
               @php
                 $path = $acc->ancestors->pluck('label_name')->implode(' > ');
               @endphp

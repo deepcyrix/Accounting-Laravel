@@ -46,6 +46,11 @@ class ChartAccount extends Model
         return $this->belongsTo(self::class, 'parent_id');
     }
 
+    public function journalEntryLines()
+    {
+        return $this->hasMany(JournalEntryLine::class, 'chart_of_account_id');
+    }
+
     /**
      * Morph Relationships
      */

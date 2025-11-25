@@ -3,12 +3,16 @@
 namespace App\Models\Core;
 
 use App\Models\Customer;
+use App\Models\Scopes\Searchable;
 use App\Models\Vendor;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 class JournalEntryLine extends Model
 {
+
+    use Searchable;
+
     protected $fillable = [
         'code',
         'customer_id', 
@@ -19,6 +23,14 @@ class JournalEntryLine extends Model
         'debit',
         'credit',
     ];
+
+    protected $searchableFields = [
+        'code',
+        'journalEntry.code',
+        'journalEntry.description',
+        // 'journalEntry.journable.code'
+    ];
+
 
     public function journalEntry()
     {
@@ -37,7 +49,7 @@ class JournalEntryLine extends Model
 
     public function chartOfAccount()
     {
-        return $this->belongsTo(ChartAccount::class);
+        return $this->belongsTo(ChartAccount::class, 'chart_of_account_id');
     }
 
     public static function boot()

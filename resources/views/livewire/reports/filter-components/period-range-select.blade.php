@@ -34,16 +34,34 @@
       const input = $('input[name="{{ $name }}"]');
 
       let defaultRange = input.val()
-        ? input.val().split(' - ')
-        : [moment().subtract(6, 'days').format('MM/DD/YYYY'), moment().format('MM/DD/YYYY')];
+          ? input.val().split(' - ')
+          : [moment().subtract(6, 'days').format('MM/DD/YYYY'), moment().format('MM/DD/YYYY')];
 
-      input.daterangepicker({
-        startDate: moment(defaultRange[0]),
-        endDate: moment(defaultRange[1]),
-        maxSpan: {
-          days: getMaxSpanDays(period)
-        }
-      });
+      // Build ranges passed from Livewire
+      let presetRanges = @json($ranges ?? []);
+
+      /** Convert string function calls into real moment() functions */
+      for (const label in presetRanges) {
+          presetRanges[label] = presetRanges[label].map(expr => eval(expr));
+      }
+
+      if (presetRanges && Object.keys(presetRanges).length > 0)
+      {
+        input.daterangepicker({
+          startDate: moment(defaultRange[0]),
+          endDate: moment(defaultRange[1]),
+          maxSpan: { days: getMaxSpanDays(period) },
+          ranges: presetRanges
+        });
+      }
+      else {
+        input.daterangepicker({
+          startDate: moment(defaultRange[0]),
+          endDate: moment(defaultRange[1]),
+          maxSpan: { days: getMaxSpanDays(period) },
+        });
+      }
+        
     }
 
     document.addEventListener("livewire:init", () => {

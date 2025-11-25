@@ -10,12 +10,14 @@ class PeriodRangeSelect extends Component
     public $name;
     public ?string $selected = null;
     public string $period = 'Daily'; // default
+    public ?array $ranges = null;
 
-    public function mount(string $name = 'period_range', $period = 'Daily')
+    public function mount(string $name = 'period_range', $period = 'Daily', ?array $ranges = null)
     {
         $this->name = $name;
         $this->selected = request()->get($name, '');
         $this->period = request()->get('period', $period);
+        $this->ranges = $ranges;
     }
 
     #[On('periodChanged')]

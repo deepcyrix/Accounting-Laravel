@@ -307,6 +307,10 @@ Route::group([
         ->name('chart-accounts.')
         ->group(function () {
             
+            Route::get('/general-ledger/{chart_account}', 'show')
+                ->name('show');
+
+            Route::post('/export/{chart_account}', 'export')->name('export');
         });
     Route::resource('/chart-accounts', ChartAccountController::class)->only([
         'index', 

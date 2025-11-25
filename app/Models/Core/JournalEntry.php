@@ -30,6 +30,18 @@ class JournalEntry extends Model
         'journable_type',
     ];
 
+    public function getRouteJeidLinkAttribute()
+    {
+        return route(
+            'portal.journal-entries.show',
+            [
+                'journal_entry' => $this,
+                'model' => encrypt(get_class($this->journable)),
+                'id' => encrypt($this->journable->code)
+            ]
+        );
+    }
+
     public function organization()
     {
         return $this->belongsTo(Organization::class);
