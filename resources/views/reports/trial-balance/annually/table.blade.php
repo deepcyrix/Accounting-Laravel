@@ -30,9 +30,9 @@
             <!-- Beginning GL Balance -->
             <td class="text-end">{{ moneyFormat(value:$account->beginning_balance, isDecimal:true) }}</td>
             <!-- Debit -->
-            <td class="text-end">{{ moneyFormat(value: $account->display_debit, isDecimal:true) }}</td>
+            <td class="text-end">{{ moneyFormat(value: $account->debit_sum, isDecimal:true) }}</td>
             <!-- Credit -->
-            <td class="text-end">{{ moneyFormat(value: $account->display_credit, isDecimal:true) }}</td>
+            <td class="text-end">{{ moneyFormat(value: $account->credit_sum, isDecimal:true) }}</td>
             <!-- Endgin GL Balance -->
             <td class="text-end">{{ moneyFormat(value: $account->ending_balance, isDecimal:true) }}</td>
           </tr>
@@ -53,11 +53,11 @@
           <td class="ar-total"></td>
           <!-- Debit -->
           <td class="ar-total">
-            {{ moneyFormat(value: $chart_accounts->sum('display_debit'), isDecimal:true) }}
+            {{ moneyFormat(value: $chart_accounts->sum('debit_sum'), isDecimal:true) }}
           </td>
           <!-- Credit -->
           <td class="ar-total">
-            {{ moneyFormat(value: $chart_accounts->sum('display_credit'), isDecimal:true) }}
+            {{ moneyFormat(value: $chart_accounts->sum('credit_sum'), isDecimal:true) }}
           </td>
           <!-- Ending GL Balance -->
           <td class="ar-total"></td>

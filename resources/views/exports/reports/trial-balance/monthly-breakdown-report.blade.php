@@ -36,9 +36,9 @@
           <!-- Beginning GL Balance -->
           <td>{{ $account->beginning_balance }}</td>
           <!-- Debit -->
-          <td>{{ $account->display_debit }}</td>
+          <td>{{ $account->debit }}</td>
           <!-- Credit -->
-          <td>{{ $account->display_credit }}</td>
+          <td>{{ $account->credit }}</td>
           <!-- Ending GL Balance -->
           <td>{{ $account->ending_balance }}</td>
         </tr>

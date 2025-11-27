@@ -40,9 +40,9 @@
         <!-- Beginning GL Balance -->
         <td>{{ $account->beginning_balance }}</td>
         <!-- Debit -->
-        <td>{{ $account->display_debit }}</td>
+        <td>{{ $account->debit_sum }}</td>
         <!-- Credit -->
-        <td>{{ $account->display_credit }}</td>
+        <td>{{ $account->credit_sum }}</td>
         <!-- Endgin GL Balance -->
         <td>{{ $account->ending_balance }}</td>
       </tr>
@@ -67,11 +67,11 @@
       <td></td>
       <!-- Debit -->
       <td>
-        {{ $chart_accounts->sum('display_debit') }}
+        {{ $chart_accounts->sum('debit_sum') }}
       </td>
       <!-- Credit -->
       <td>
-        {{ $chart_accounts->sum('display_credit') }}
+        {{ $chart_accounts->sum('credit_sum') }}
       </td>
       <!-- Ending GL Balance -->
       <td></td>
