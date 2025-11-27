@@ -347,14 +347,20 @@
                     @endcan
                   </div>
                 @endcanany
-                <div class="dropdown-menu-column">
-                  <div class="topnavheader">
-                    Accounting
-                    <a class="dropdown-item {{ activeMenu('portal.trial-balances.index') }}" href="{{ route('portal.trial-balances.index') }}">
-                      <span class="nav-link-title">Trial Balance</span>
-                    </a>
+                @canany([
+                  'list trial-balances',
+                ])
+                  <div class="dropdown-menu-column">
+                    <div class="topnavheader">
+                      Accounting
+                      @can('list trial-balances')
+                        <a class="dropdown-item {{ activeMenu('portal.trial-balances.index') }}" href="{{ route('portal.trial-balances.index') }}">
+                          <span class="nav-link-title">Trial Balance</span>
+                        </a>
+                      @endcan
+                    </div>
                   </div>
-                </div>
+                @endcanany
               </div>
             </div>
           </li>

@@ -25,6 +25,7 @@ use App\Policies\SalesReconReportPolicy;
 use App\Policies\SalesSummaryReportPolicy;
 use App\Policies\ScenarioAnalysisReportPolicy;
 use App\Policies\ServiceInvoicePolicy;
+use App\Policies\TrialBalancePolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 
@@ -64,6 +65,7 @@ class AuthServiceProvider extends ServiceProvider
         SalesReconReportPolicy::class => SalesReconReportPolicy::class,
         SalesDetailController::class => SalesDetailController::class,
         ScenarioAnalysisReportPolicy::class => ScenarioAnalysisReportPolicy::class,
+        TrialBalancePolicy::class => TrialBalancePolicy::class,
     ];
 
     /**

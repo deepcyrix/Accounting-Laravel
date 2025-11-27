@@ -18,6 +18,7 @@ class TrialBalanceController extends Controller
     
     public function index(Request $request)
     {
+        $this->authorize('view-any', \App\Policies\TrialBalancePolicy::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -68,6 +69,7 @@ class TrialBalanceController extends Controller
 
     public function monthlyBreakdown(Request $request)
     {
+        $this->authorize('view-any', \App\Policies\TrialBalancePolicy::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -108,6 +110,7 @@ class TrialBalanceController extends Controller
 
     public function annually(Request $request)
     {
+        $this->authorize('view-any', \App\Policies\TrialBalancePolicy::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -148,6 +151,7 @@ class TrialBalanceController extends Controller
 
     public function export(Request $request)
     {
+        $this->authorize('export', \App\Policies\TrialBalancePolicy::class);
         $request->validate([
             'file_name' => 'required|string|max:255', // Define the validation rule
         ]);
