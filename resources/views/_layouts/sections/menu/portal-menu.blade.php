@@ -347,6 +347,14 @@
                     @endcan
                   </div>
                 @endcanany
+                <div class="dropdown-menu-column">
+                  <div class="topnavheader">
+                    Accounting
+                    <a class="dropdown-item {{ activeMenu('portal.trial-balances.index') }}" href="{{ route('portal.trial-balances.index') }}">
+                      <span class="nav-link-title">Trial Balance</span>
+                    </a>
+                  </div>
+                </div>
               </div>
             </div>
           </li>

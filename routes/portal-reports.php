@@ -17,6 +17,7 @@ use App\Http\Controllers\Reports\SalesDetailController;
 use App\Http\Controllers\Reports\SalesReconReportController;
 use App\Http\Controllers\Reports\SalesSummaryReportController;
 use App\Http\Controllers\Reports\ScenarioAnalysisReportController;
+use App\Http\Controllers\Reports\TrialBalanceController;
 use Illuminate\Support\Facades\Route;
 
 Route::group([
@@ -289,6 +290,20 @@ Route::group([
             Route::get('/edit/{id}', 'edit')->name('edit');
             Route::patch('/update/{id}', 'update')->name('update');
             Route::delete('/delete/{id}', 'destroy')->name('destroy');
+
+            //Export
+            Route::post('/export', 'export')->name('export');
+            Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
+        });
+
+    Route::controller(TrialBalanceController::class)
+        ->prefix('trial-balances')
+        ->name('trial-balances.')
+        ->group(function(){
+            Route::get('/', 'index')->name('index');
+
+            Route::get('/monthly-breakdown', 'monthlyBreakdown')->name('monthly-breakdown');
+            Route::get('/annually', 'annually')->name('annually');
 
             //Export
             Route::post('/export', 'export')->name('export');

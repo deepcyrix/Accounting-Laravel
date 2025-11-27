@@ -112,10 +112,10 @@
         <div class="d-flex justify-content-between align-items-center">
           <div>
             <h4 class="mb-1">Period: {{ date('F Y', strtotime($startDate)) }}</h4>
-            <div class="text-muted small">Beginning Balance: {{ format2Dec($openingBalance) }}</div>
+            <div class="text-muted small">Beginning Balance: {{ moneyFormat(value: $openingBalance, isDecimal: true) }}</div>
           </div>
           <div class="text-end">
-            <div><strong>Ending Balance:</strong> <span class="text-success fw-bold">{{ format2Dec($endingBalance) }}</span></div>
+            <div><strong>Ending Balance:</strong> <span class="text-success fw-bold">{{ moneyFormat(value: $endingBalance, isDecimal:true) }}</span></div>
             <div class="small text-muted">As of {{ date('F d, Y', strtotime($endDate)) }}</div>
           </div>
         </div>
@@ -153,7 +153,7 @@
                     <td class="text-end">{{ $line->debit ? format2Dec($line->debit) : '—' }}</td>
                     <td class="text-end">{{ $line->credit ? format2Dec($line->credit) : '—' }}</td>
 
-                    <td class="text-end fw-bold">{{ format2Dec($running) }}</td>
+                    <td class="text-end fw-bold">{{ moneyFormat(value: $running, isDecimal: true) }}</td>
                   </tr>
                   @continue
                 @endif

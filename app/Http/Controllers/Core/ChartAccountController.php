@@ -164,7 +164,7 @@ class ChartAccountController extends Controller
                 },
             ])
             ->organizationWide()
-            ->first();
+            ->firstOrFail();
 
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
