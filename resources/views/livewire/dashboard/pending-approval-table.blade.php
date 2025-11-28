@@ -40,11 +40,11 @@
       <table class="table table-hover mb-0">
         <thead>
           <tr>
-            <th class="text-start">Module</th>
-            <th class="text-start">Code</th>
-            <th class="text-start">Amount</th>
-            <th class="text-center">Date Needed</th>
-            <th class="text-center">Date Created</th>
+            <th class="dtheader text-start">Module</th>
+            <th class="dtheader text-start">Code</th>
+            <th class="dtheader text-start">Amount</th>
+            <th class="dtheader text-center">Date Needed</th>
+            <th class="dtheader text-center">Date Created</th>
           </tr>
         </thead>
         <tbody>
@@ -70,7 +70,11 @@
           @endforeach
         </tbody>
       </table>
-      {!! $entries->links() !!}
+      {{-- Pagination Links --}}
+      <div class="mt-3">
+        {!! $entries->links(data: ['scrollTo' => false]) !!} 
+      </div>
+      {{-- {!! $entries->links() !!} --}}
     </div>
   </div>
   @endif

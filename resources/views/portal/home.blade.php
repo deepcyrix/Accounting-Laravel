@@ -6,17 +6,16 @@
   <link href="{{ asset('css/tabler-flags.min.css') }}" rel="stylesheet"/>
   <link href="{{ asset('css/tabler-payments.min.css') }}" rel="stylesheet"/>
   <link href="{{ asset('css/tabler-vendors.min.css') }}" rel="stylesheet"/>
+  <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/components/table-scroll.css')}}">
 @endsection
 
 @section('page-styles')
+  @include('_partials.tables.styles.header-dark')
   <link rel="stylesheet" href="{{ asset('doi/css/styles/interface/contents/avatar.css')}}">
   <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
   <style>
     span.verse {
       font-size: 1.15em;
-    }
-    table.table thead tr th {
-      background: #f4f6fa!important;
     }
     table#ar-overview tr th,
     table#ar-overview tr td {
@@ -98,7 +97,7 @@
               </div>
               
             </div>
-            <div class="col-lg-12 mb-3">
+            {{-- <div class="col-lg-12 mb-3">
               <div class="card">
                 <div class="card-body">
                   <div class="empty">
@@ -112,18 +111,45 @@
                   </div>
                 </div>
               </div>
+            </div> --}}
+          </div>
+        </div>
+
+        @canany([
+          'list journal-entries',
+          'view journal-entries'
+        ])
+          <div class="hr-text fs-3 text-info"> Accounting</div>
+
+          <div class="col-lg-3">
+
+            <div class="row">
+              <!-- My Created Journal Entries -->
+              @livewire('dashboard.user-journal-entry')
+
+            </div>
+            
+          </div>
+
+          <div class="col-lg-9">
+            <div class="row mb-3">
+
+              <div class="row">
+                @canany([
+                  'review journal-entries',
+                  'approver journal-entries',
+                ])
+                  <!-- Pending Table -->
+                  @livewire('dashboard.pending-journal-entry-table')
+                @endcanany
+
+              </div>
+
             </div>
           </div>
-        </div>
-        <div class="col-lg-3">
+        @endcanany
+        
 
-        </div>
-        <div class="col-lg-9">
-          <div class="row mb-3">
-            
-            
-          </div>
-        </div>
       </div>
 
       <div class="row mb-3">

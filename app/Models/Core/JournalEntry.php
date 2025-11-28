@@ -105,9 +105,8 @@ class JournalEntry extends Model
         return $this->hasMany(JournalEntryLine::class);
     }
 
-    public function allReviewersApproved(): bool
+    public function getReviewers()
     {
-        // 1. Get all reviews grouped by reviewer
         $latestReviews = $this->reviews()
             ->select('id','reviewer_id','decision','reviewed_at')
             ->orderBy('reviewed_at', 'desc')
@@ -115,6 +114,14 @@ class JournalEntry extends Model
             ->get()
             ->groupBy('reviewer_id')
             ->map->first(); // each reviewer → latest review
+
+        return $latestReviews;
+    }
+
+    public function allReviewersApproved(): bool
+    {
+        // 1. Get all reviews grouped by reviewer
+        $latestReviews = $this->getReviewers();
 
         // If no reviewers exist, return false
         if ($latestReviews->count() === 0) {

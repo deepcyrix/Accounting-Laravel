@@ -24,10 +24,10 @@
       <table class="table table-hover mb-0">
         <thead>
           <tr>
-            <th class="text-start">Module</th>
-            <th class="text-start">Code</th>
-            <th class="text-start">Amount</th>
-            <th class="text-center">Approved Date</th>
+            <th class="dtheader text-start">Module</th>
+            <th class="dtheader text-start">Code</th>
+            <th class="dtheader text-start">Amount</th>
+            <th class="dtheader text-center">Approved Date</th>
           </tr>
         </thead>
         <tbody>
