@@ -49,7 +49,7 @@ class JournalEntryLine extends Model
 
     public function chartOfAccount()
     {
-        return $this->belongsTo(ChartAccount::class, 'chart_of_account_id');
+        return $this->belongsTo(ChartAccount::class, 'chart_of_account_id')->withTrashed();
     }
 
     public static function boot()

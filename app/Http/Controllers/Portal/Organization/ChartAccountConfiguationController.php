@@ -149,5 +149,81 @@ class ChartAccountConfiguationController extends Controller
             ->withSuccess("Successfully updated chart of account");
     }
 
+    public function archives(Request $request)
+    {
+        $this->authorize('view-any', ChartAccount::class);
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Organization'],
+            ['link' => route('portal.organization.chart-accounts.index'), 'name' => 'Chart Of Account Configurations'],
+            ['name' => 'Archives']
+        ];
+        $search = $request->get('search', '');
+        $filter = $request->get('filter'); // Asset, Liability, etc.
+
+         // Fetch root-level parents
+        $roots = ChartAccount::whereIsRoot()
+            ->organizationWide()
+            ->orderBy('_lft')
+            ->get();
+
+        $tree = ChartAccount::defaultOrder()
+            ->with([
+                'descendants',
+                'ancestors'
+            ])
+            ->onlyTrashed()
+            ->organizationWide()
+            ->search($search)
+            ->get()
+            ->toFlatTree();
+
+
+        if ($filter) {
+            $tree = collect($tree)->filter(function ($acc) use ($filter) {
+                return optional($acc->ancestors->first())->label_name === $filter;
+            });
+        }
+
+        $chart_accounts = CollectionHelper::paginate($tree, 25);
+
+        $maxLevels = 0;
+
+        $chart_accounts->transform(function ($acc) use (&$maxLevels) {
+            $levels = $acc->ancestors->pluck('label_name')->toArray();
+            $levels[] = $acc->label_name; // include self as last level
+
+            $acc->level_columns = $levels;
+
+            $maxLevels = max($maxLevels, count($levels));
+
+            return $acc;
+        });
+
+        return view(
+            'portal.organization.chart-account-configurations.archives',
+            [
+                'breadcrumbs' => $breadcrumbs,
+                'search' => $search,
+                'chart_accounts' => $chart_accounts,
+                'filter' => $filter,
+                'roots' => $roots,
+                'maxLevels' => $maxLevels
+            ]
+        );
+    }
+
+    public function restore(Request $request, $cipher)
+    {
+        $coa = ChartAccount::withTrashed()->findOrFail(decrypt($cipher));
+        $this->authorize('restore', $coa, ChartAccount::class);
+        
+        $coa->restore();
+
+        return redirect()
+            ->route('portal.organization.chart-accounts.archives', array_merge(request()->all()))
+            ->withSuccess("Successfully updated chart of account");
+    }
+
 
 }

@@ -132,7 +132,11 @@ Route::group([
                 Route::post('/store', 'store')->name('store');
                 Route::patch('/update/{chart_account}', 'update')->name('update');
 
+                // Delete & Restore
                 Route::delete('/destroy/{chart_account}', 'destroy')->name('destroy');
+
+                Route::get('archives', 'archives')->name('archives');
+                Route::get('restore/{chart_account}', 'restore')->name('restore');
             });
     });
 
@@ -311,6 +315,10 @@ Route::group([
                 ->name('show');
 
             Route::post('/export/{chart_account}', 'export')->name('export');
+
+            // Delete & Restore
+            Route::get('archives', 'archives')->name('archives');
+            Route::get('restore/{chart_account}', 'restore')->name('restore');
         });
     Route::resource('/chart-accounts', ChartAccountController::class)->only([
         'index', 
@@ -352,9 +360,13 @@ Route::group([
             Route::post('/document/revert-status/{journal_entry}/{model}/{id}', 'revertStatus')
                 ->name('revertStatus');
 
-            // Delete
-            Route::delete('/document/revert-status/{journal_entry}/{model}/{id}', 'destroy')
+            // Delete & Restore
+            Route::delete('/document/destroy/{journal_entry}/{model}/{id}', 'destroy')
                 ->name('destroy');
+            Route::get('/document/restore/{journal_entry}/{model}/{id}', 'restore')
+                ->name('restore');
+            Route::get('/document/archives/{model}/{id}', 'archives')
+                ->name('archives');
         });
 
     Route::controller(ReviewController::class)
@@ -372,21 +384,4 @@ Route::group([
 
         });
 
-
-    Route::prefix('template')->group(function () {
-        Route::view('/document/list/journal-entries', 'accounting.index')
-            ->name('journal-entries.index');
-
-        // Route::view('/document/show/journal-entries', 'accounting.show-form')
-        //     ->name('journal-entries.show');
-
-        Route::view('/document/general-ledger', 'accounting.general-ledger')
-            ->name('general-ledger.index');
-
-        Route::view('/document/trial-balance', 'accounting.trial-balance')
-            ->name('trial-balance.index');
-
-        Route::view('/document/list/coa', 'accounting.sample-coa')
-            ->name('coa.create');
-    });
 });

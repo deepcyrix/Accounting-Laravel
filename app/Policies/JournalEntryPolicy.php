@@ -78,7 +78,7 @@ class JournalEntryPolicy
      */
     public function restore(User $user, JournalEntry $model)
     {
-        return false;
+        return $user->hasPermissionTo('restore journal-entries');
     }
 
     /**

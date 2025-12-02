@@ -51,6 +51,11 @@
                   data-bs-target="#modal-coa-form">
                   <i class="ti ti-plus me-1"></i> Create New Account Group
                 </a>
+                <a href="{{ route('portal.organization.chart-accounts.archives') }}" 
+                  id="archive-btn" 
+                  class="btn btn-outline-primary ms-2">
+                  <i class="ti ti-archive icon mx-0"></i>
+                </a>
               </div>
             </div>
           </div>

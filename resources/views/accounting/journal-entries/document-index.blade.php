@@ -73,116 +73,16 @@
               <i class="ti ti-plus me-1"></i> Create New Journal Entry
             </a>
           @endcan
+          <a href="{{ route('portal.journal-entries.archives', ['model' => encrypt($modelClass), 'id' => encrypt($model->code)]) }}" 
+            id="archive-btn" 
+            class="btn btn-outline-primary ms-2">
+            <i class="ti ti-archive icon mx-0"></i>
+          </a>
         </div>
       </div>
 
       <div class="card-body p-0">
-        <div class="table-responsive">
-          <table class="table table-hover mb-0 align-middle">
-            <thead class="table-light">
-              <tr>
-                <th class="dtheader">#</th>
-                <th class="dtheader">Date</th>
-                <th class="dtheader">JEID</th>
-                <th class="dtheader">Description</th>
-                <th class="dtheader"> Debit Amount</th>
-                <th class="dtheader">Credit Amount</th>
-                <th class="dtheader">Status</th>
-                <th class="dtheader text-center">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              @forelse ($journalEntries as $entry)
-                <tr>
-                  <!-- # -->
-                  <td>
-                    {{ $loop->iteration }}
-                  </td>
-                  <!-- Date -->
-                  <td>
-                    {{ date('F d, Y', strtotime($entry->journal_date)) }}
-                  </td>
-                  <!-- Journal Code -->
-                  <td>
-                    <a 
-                      href="{{ route('portal.journal-entries.show', ['journal_entry' => $entry, 'model' => encrypt($modelClass), 'id' => encrypt($model->code)]) }}"
-                      >
-                      {{ $entry->code }}
-                    </a>
-                  </td>
-                  <!-- Description --> 
-                  <td>
-                    {!!  nl2br($entry->description) !!}
-                  </td>
-                  <!-- Debit Amount --> 
-                  <td>
-                    {{ format2Dec($entry->debit_amount) }}
-                  </td>
-                  <!-- Credit Amount --> 
-                  <td>
-                    {{ format2Dec($entry->credit_amount) }}
-                  </td>
-                  <!-- Status -->
-                  <td>
-                    @switch($entry->latestStatus->name)
-                      @case('Draft')
-                        <span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">Draft</span>
-                        @break
-                      @case('For Review')
-                        <span class="badge badge-outline text-primary text-capitalize fw-normal fs-6">For Review</span>
-                        @break
-                      @case('For Posting')
-                        <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">For Posting</span>
-                        @break
-                      @case('Posted')
-                        <span class="badge badge-outline text-green text-capitalize fw-normal fs-6">Posted</span>
-                        @break
-                      @break
-                      @default
-                        <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
-                    @endswitch
-                  </td>
-                  <!-- Actions -->
-                  <td class="text-center">
-                    @canany(['update journal-entries', 'delete journal-entries'])
-                      <a class="px-0 py-2 text-decoration-none cursor-pointer" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
-                        <i class="ti ti-dots-vertical"></i>
-                      </a>
-                      <ul class="dropdown-menu dropdown-menu-end">
-                        @can('update journal-entries')
-                          <li>
-                            <a class="dropdown-item text-decoration-none" 
-                              href="{{ route('portal.journal-entries.edit', ['journal_entry' => $entry, 'model' => encrypt($modelClass), 'id' => encrypt($model->code)]) }}"
-                              >
-                              <i class="ti ti-edit me-1"></i>Edit
-                            </a>
-                          </li>
-                        @endcan
-                        @can('delete journal-entries')
-                          <li>
-                            <a 
-                              class="dropdown-item text-decoration-none delete-record" 
-                              data-bs-toggle="modal" data-bs-target="#entity-delete"
-                              data-url="{{ route('portal.journal-entries.destroy', ['journal_entry' => $entry, 'model' => encrypt($modelClass), 'id' => encrypt($model->code)]) }}">
-                              <i class="ti ti-trash me-1"></i>Delete
-                            </a>
-                          </li>
-                        @endcan
-                      </ul>
-                    @endcanany
-                  </td>
-
-                </tr>
-              @empty
-                <tr>
-                  <td colspan="12">
-                    @include('_partials.empty-with-add')
-                  </td>
-                </tr>
-              @endforelse
-            </tbody>
-          </table>
-        </div>
+        @include('accounting.journal-entries.table')
       </div>
     </div>
 

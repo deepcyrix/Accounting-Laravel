@@ -26,7 +26,7 @@ class ChartAccountController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Master List'],
-            ['name' => 'Chart Of Acconunts'],
+            ['name' => 'Chart Of Accounts'],
         ];
         $search = $request->get('search', '');
         $filter = $request->get('filter'); // Asset, Liability, etc.
@@ -202,6 +202,81 @@ class ChartAccountController extends Controller
 
         return redirect()
             ->route('portal.chart-accounts.index')
+            ->withSuccess("Successfully updated chart of account");
+    }
+
+
+    public function archives(Request $request)
+    {
+        $this->authorize('delete-any', ChartAccount::class);
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Master List'],
+            ['link' => route('portal.chart-accounts.index'), 'name' => 'Chart Of Accounts'],
+            ['name' => 'Archived Chart Of Accounts']
+        ];
+        $search = $request->get('search', '');
+        $filter = $request->get('filter'); // Asset, Liability, etc.
+
+         // Fetch root-level parents
+        $roots = ChartAccount::whereIsRoot()
+            ->organizationWide()
+            ->orderBy('_lft')
+            ->get();
+
+        $leaves = ChartAccount::defaultOrder()
+            ->organizationWide()
+            ->onlyTrashed()
+            ->search($search)
+            ->whereIsLeaf()
+            ->withDepth() // adds a `depth` attribute to each model in the collection
+            ->get();
+
+        // find the maximum depth among the leaf nodes
+        $maxDepth = $leaves->max('depth');
+
+        $tree = ChartAccount::defaultOrder()
+            ->with([
+                'descendants',
+                'ancestors'
+            ])
+            ->onlyTrashed()
+            ->withDepth()
+            ->having('depth', $maxDepth)
+            ->organizationWide()
+            ->search($search)
+            ->get();
+
+        if ($filter) {
+            $tree = collect($tree)->filter(function ($acc) use ($filter) {
+                return optional($acc->ancestors->first())->label_name === $filter;
+            });
+        }
+
+        $chart_accounts = CollectionHelper::paginate($tree, 25);
+
+        return view(
+            'portal.organization.master-lists.chart-accounts.archives',
+            [
+                'breadcrumbs' => $breadcrumbs,
+                'search' => $search,
+                'chart_accounts' => $chart_accounts,
+                'filter' => $filter,
+                'roots' => $roots,
+                'maxDepth' => $maxDepth
+            ]
+        );
+    }
+
+    public function restore(Request $request, $cipher)
+    {
+        $coa = ChartAccount::withTrashed()->findOrFail(decrypt($cipher));
+        $this->authorize('restore', $coa, ChartAccount::class);
+        
+        $coa->restore();
+
+        return redirect()
+            ->route('portal.chart-accounts.archives', array_merge(request()->all()))
             ->withSuccess("Successfully updated chart of account");
     }
 

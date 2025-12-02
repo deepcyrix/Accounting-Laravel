@@ -387,6 +387,12 @@ class JournalEntryController extends Controller
             ->firstOrFail();
         $this->authorize('delete', $journalEntry, JournalEntry::class);
 
+        if ($journalEntry->latestStatus->name == 'Posted') {
+            throw ValidationException::withMessages([
+                'model' => "Journal Entry cannot be archived if posted."
+            ]);
+        }
+
         $journalEntry->delete();
 
         return redirect()
@@ -395,6 +401,65 @@ class JournalEntryController extends Controller
                     'id' => $cipher
                 ])
                 ->withSuccess("Successfully deleted Journal Entry");
+    }
+
+    public function archives(Request $request, $model, $cipher)
+    {
+        $organization = auser()->organization;
+        $decipher = decrypt($cipher);
+        $modelClass = decrypt($model);
+        $this->authorize('delete-any', JournalEntry::class);
+        if (! class_exists($modelClass)) {
+            throw ValidationException::withMessages([
+                'model' => "Module document does not exists."
+            ]);
+        }
+
+        $model = $modelClass::where('organization_id', $organization->id)
+            ->where('code', $decipher)
+            ->firstOrFail();
+
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Accounting'],
+            ['link' => route('portal.journal-entries.documentIndex', ['model' => encrypt($modelClass), 'id' => encrypt($model->code)]), 'name' => "{$model->code} Journal Entries"],
+            ['name' => 'Archives Journal Entry']
+        ];
+
+        $journalEntries = JournalEntry::where('organization_id', $organization->id)
+            ->onlyTrashed()
+            ->where('journable_type', $modelClass)
+            ->where('journable_id', $model->id)
+            ->get();
+
+
+        return view('accounting.journal-entries.archives', [
+            'breadcrumbs' => $breadcrumbs,
+            'modelClass' => $modelClass,
+            'model' => $model,
+            'journalEntries' => $journalEntries
+        ]);
+    }
+
+    public function restore(Request $request, $journalEntry, $model, $cipher)
+    {
+        $journalEntry = JournalEntry::withTrashed()->findOrFail($journalEntry);
+        $organization = auser()->organization;
+        $decipher = decrypt($cipher);
+        $modelClass = decrypt($model);
+        $model = $modelClass::where('code', $decipher)
+            ->withTrashed()
+            ->firstOrFail();
+        $this->authorize('restore', $journalEntry, JournalEntry::class);
+
+        $journalEntry->restore();
+
+        return redirect()
+                ->route('portal.journal-entries.archives', [
+                    'model' => encrypt($modelClass),
+                    'id' => $cipher
+                ])
+                ->withSuccess("Successfully restored Journal Entry");
     }
 
     public function forReview(Request $request, JournalEntry $journalEntry, $model, $cipher)

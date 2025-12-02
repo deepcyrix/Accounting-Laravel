@@ -6,9 +6,11 @@ use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Kalnoy\Nestedset\NodeTrait;
 use Kyslik\ColumnSortable\Sortable;
+use Illuminate\Validation\ValidationException;
 
 class ChartAccount extends Model
 {
@@ -16,6 +18,7 @@ class ChartAccount extends Model
     use OrganizationTrait;
     use Searchable;
     use Sortable;
+    use SoftDeletes;
     use NodeTrait;
 
     protected $fillable = [
@@ -83,6 +86,26 @@ class ChartAccount extends Model
 
                 $model->code = generateChartAccountCode($model);
             });
+        });
+
+        static::deleting(function($model){
+            if (method_exists($model, 'descendantsAndSelf')) {
+                $ids = $model->descendantsAndSelf()->pluck('id');
+            } else {
+                $ids = $model->descendants()->pluck('id');
+                $ids->push($model->id);
+            }
+
+            $lines = JournalEntryLine::with('journalEntry.latestStatus')
+                ->whereIn('chart_of_account_id', $ids)
+                ->get()
+                ->filter(function ($line) {
+                    return optional($line->journalEntry?->latestStatus)->name === 'Posted';
+                });
+
+            if ($lines->count() > 0) {
+                throw ValidationException::withMessages(['message' => 'Archiving failed: this account/group is referenced in at least one Journal Entry that has already been posted.']);
+            }
         });
     }
 }

@@ -77,7 +77,7 @@ class ChartAccountPolicy
      */
     public function restore(User $user, ChartAccount $model)
     {
-        return false;
+        return $user->hasPermissionTo('restore chart-of-accounts');
     }
 
     /**

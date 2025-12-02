@@ -8,12 +8,14 @@ use App\Models\Scopes\OrganizationTrait;
 use App\Models\StatusFlag;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 
 class JournalEntry extends Model
 {
 
     use OrganizationTrait;
+    use SoftDeletes;
 
     protected $fillable = [
         'organization_id',

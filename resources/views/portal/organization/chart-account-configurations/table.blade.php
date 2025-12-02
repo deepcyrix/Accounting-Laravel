@@ -35,36 +35,55 @@
             <td class="text-center">
 
               @if ($acc->parent_id != null)
-                @canany(['delete chart-of-accounts', 'update chart-of-accounts'])
+
+                @if (!$acc->deleted_at)
+                  @canany(['delete chart-of-accounts', 'update chart-of-accounts'])
+                    <div class="dropdown ms-2">
+                      <a href="#" class="text-muted" data-bs-toggle="dropdown">
+                        <i class="ti ti-dots-vertical icon"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end">
+                        @can('update chart-of-accounts')
+                          <a href="#" 
+                            class="dropdown-item update-record"
+                            data-bs-toggle="modal"
+                            data-bs-target="#modal-coa-form"
+                            data-id="{{ encrypt($acc->id) }}"
+                            data-url="{{ route('portal.organization.chart-accounts.update', encrypt($acc->id)) }}"
+                            >
+                            <i class="ti ti-pencil"></i> Edit
+                          </a>
+                        @endcan
+                        @can('delete chart-of-accounts')
+                          <a href="#"
+                            class="dropdown-item text-danger delete-btn"
+                            data-bs-toggle="modal"
+                            data-bs-target="#entity-delete"
+                            data-url="{{ route('portal.organization.chart-accounts.destroy', encrypt($acc->id)) }}"
+                            >
+                            <i class="ti ti-trash"></i> Delete
+                          </a>
+                        @endcan
+                      </div>
+                    </div>
+                  @endcanany
+                @else
                   <div class="dropdown ms-2">
                     <a href="#" class="text-muted" data-bs-toggle="dropdown">
                       <i class="ti ti-dots-vertical icon"></i>
                     </a>
                     <div class="dropdown-menu dropdown-menu-end">
-                      @can('update chart-of-accounts')
-                        <a href="#" 
-                          class="dropdown-item update-record"
-                          data-bs-toggle="modal"
-                          data-bs-target="#modal-coa-form"
-                          data-id="{{ encrypt($acc->id) }}"
-                          data-url="{{ route('portal.organization.chart-accounts.update', encrypt($acc->id)) }}"
-                          >
-                          <i class="ti ti-pencil"></i> Edit
-                        </a>
-                      @endcan
-                      @can('delete chart-of-accounts')
-                        <a href="#"
-                          class="dropdown-item text-danger delete-btn"
-                          data-bs-toggle="modal"
-                          data-bs-target="#entity-delete"
-                          data-url="{{ route('portal.organization.chart-accounts.destroy', encrypt($acc->id)) }}"
-                          >
-                          <i class="ti ti-trash"></i> Delete
-                        </a>
-                      @endcan
+                      <a 
+                        class="dropdown-item text-decoration-none restore-record" 
+                        data-bs-toggle="modal" 
+                        data-bs-target="#entity-restore"
+                        data-url="{{ route('portal.organization.chart-accounts.restore', encrypt($acc->id)) }}">
+                        <i class="ti ti-repeat me-1"></i>Restore
+                      </a>
                     </div>
                   </div>
-                @endcanany
+                @endif
+                
               @endif
 
             </td>

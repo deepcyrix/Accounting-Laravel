@@ -104,7 +104,21 @@
                         </td>
                         <!-- Account -->
                         <td>
-                          {{ $item->chartOfAccount->label_name }}
+                          @if($item->chartOfAccount)
+                            @if($item->chartOfAccount->trashed())
+                              <span 
+                                class="text-danger" 
+                                data-bs-toggle="tooltip" 
+                                title="This account has been archived"
+                              >
+                                {{ $item->chartOfAccount->label_name }} (Deleted)
+                              </span>
+                            @else
+                              {{ $item->chartOfAccount->label_name }}
+                            @endif
+                          @else
+                            <span class="text-muted">No account</span>
+                          @endif
                         </td>
                         <!-- Customer/Vendor -->
                         <td>
