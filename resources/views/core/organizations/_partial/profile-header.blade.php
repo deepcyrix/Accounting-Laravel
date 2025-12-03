@@ -6,7 +6,8 @@
           <img src="{{ getSftpStaticFile($organization->logo) }}" height="35" alt="{{ ucfirst($organization->name) }}" class="me-2">
           {{ $organization->name }} </a>
         @else
-          <span class="avatar avatar-xs rounded-circle">{{ initials($organization->name) }}</span>
+          {{ $organization->name }}
+          {{-- <span class="avatar avatar-xs rounded-circle">{{ initials($organization->name) }}</span> --}}
         @endif
       </h1>
       <div class="d-flex align-items-center">
