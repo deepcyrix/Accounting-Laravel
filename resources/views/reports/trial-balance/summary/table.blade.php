@@ -20,7 +20,14 @@
             <!-- Account Code -->
             <td class="text-center">
               <a 
-                href="{{ route('portal.chart-accounts.show', array_merge(['period_range' => request()->get('period_range')],['chart_account' => encrypt($account->code)])) }}" 
+                href="{{ 
+                route('portal.chart-accounts.show', 
+                array_merge([
+                    'period_range' => request()->get('period_range'),
+                    'categories' => request()->get('categories')
+                  ],
+                  ['chart_account' => encrypt($account->code)]
+                )) }}" 
                 target="_blank">
                 {{ $account->code }}
               </a>

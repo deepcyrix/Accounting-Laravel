@@ -2,6 +2,7 @@
 
 namespace App\Exports\Reports\TrialBalance;
 
+use App\Models\Core\Category;
 use App\Services\Reports\TrialBalance\QueryService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -17,13 +18,15 @@ class MonthlyBreakdownReport implements FromView, ShouldAutoSize, WithColumnForm
     public $start_year;
     public $has_breakdowns;
     public $maxLevels;
+    public $categories;
 
-    public function __construct($organization_id, $start_year, $has_breakdowns = false)
+    public function __construct($organization_id, $start_year, $has_breakdowns = false, $categories)
     {
         $this->organization_id = $organization_id;
         $this->start_year = $start_year;
         $this->has_breakdowns = $has_breakdowns;
         $this->maxLevels = 0;
+        $this->categories = $categories;
     }
 
     public function title(): string
@@ -41,18 +44,37 @@ class MonthlyBreakdownReport implements FromView, ShouldAutoSize, WithColumnForm
 
         $start = Carbon::create($year, 1, 1)->startOfDay();
         $end   = Carbon::create($year, 12, 31)->endOfDay();
+        
+        $encryptedIds = $this->categories;
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
+        $selectedCategories = Category::whereIn('code', $encryptedIds)
+            ->get()
+            ->map(function($cat){
+                $cat->all_ids = $cat->descendants->pluck('id')->prepend($cat->id);
+                return $cat;
+            });
 
         $prepareQuery = new QueryService();
         $totals = $prepareQuery->prepareMonthlyBreakdownData(
             organization_id: $this->organization_id,
             year: $year,
-            has_breakdowns: $this->has_breakdowns
+            has_breakdowns: $this->has_breakdowns,
+            allCategoryIds: $allCategoryIds,
+            selectedCategories: $selectedCategories
             // isPaginated:false
         );
 
         $this->maxLevels = $totals['maxLevels'];
 
-        return view('exports.reports.trial-balance.monthly-breakdown-report', array_merge([], $totals));
+        return view('exports.reports.trial-balance.monthly-breakdown-report', array_merge([
+            'selectedCategories' => $selectedCategories
+        ], $totals));
     }
 
     private function columnLetter($index)
@@ -70,12 +92,26 @@ class MonthlyBreakdownReport implements FromView, ShouldAutoSize, WithColumnForm
         $creditCol = 6 + $maxLevels;
         $endingCol = 7 + $maxLevels;
 
-        return [
+        $formats = [
             $this->columnLetter($beginCol)  => '#,##0.00;(#,##0.00)',
             $this->columnLetter($debitCol)  => '#,##0.00;(#,##0.00)',
             $this->columnLetter($creditCol) => '#,##0.00;(#,##0.00)',
             $this->columnLetter($endingCol) => '#,##0.00;(#,##0.00)',
         ];
+
+        // First category column comes after endingCol
+        $categoryCol = $endingCol + 1;
+
+        foreach ($this->categories as $category) {
+
+            // Set standard number format
+            $formats[$this->columnLetter($categoryCol)] = '#,##0.00;(#,##0.00)';
+
+            // Move to next column
+            $categoryCol++;
+        }
+
+        return $formats;
 
     }
 }

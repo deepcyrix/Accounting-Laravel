@@ -258,6 +258,9 @@
       ]
     ]
   ])
+  @livewire('reports.filter-components.category-filter', [
+    'isDisablingChild' => true
+  ])
 @endpush
 
 @section('modals')

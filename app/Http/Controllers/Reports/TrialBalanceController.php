@@ -7,6 +7,7 @@ use App\Exports\Reports\TrialBalance\MonthlyBreakdownReport;
 use App\Exports\Reports\TrialBalance\SummaryReport;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
+use App\Models\Core\Category;
 use App\Models\Core\ChartAccount;
 use App\Services\Reports\TrialBalance\QueryService;
 use Carbon\Carbon;
@@ -47,13 +48,20 @@ class TrialBalanceController extends Controller
             ]);
         }
 
-        // $search = $request->search ?? '';
+        $encryptedIds = $request->get('categories', []);
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
 
         $prepareQuery = new QueryService();
         $totals = $prepareQuery->prepareSummaryData(
             organization_id: $organization->id,
             startDate: $start,
             endDate: $end,
+            allCategoryIds: $allCategoryIds,
             isPaginated:true
         );
 
@@ -91,10 +99,19 @@ class TrialBalanceController extends Controller
 
         $prepareQuery = new QueryService();
 
+        $encryptedIds = $request->get('categories', []);
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         $totals = $prepareQuery->prepareMonthlyBreakdownData(
             organization_id: $organization->id,
             year: $year,
-            has_breakdowns:true
+            has_breakdowns:true,
+            allCategoryIds: $allCategoryIds,
             // endDate: $end,
             // isPaginated:false
         );
@@ -134,11 +151,20 @@ class TrialBalanceController extends Controller
             'period_range' => $start->format('m/d/Y') . ' - ' . $end->format('m/d/Y')
         ]);
 
+        $encryptedIds = $request->get('categories', []);
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         $prepareQuery = new QueryService();
         $totals = $prepareQuery->prepareSummaryData(
             organization_id: $organization->id,
             startDate: $start,
             endDate: $end,
+            allCategoryIds: $allCategoryIds,
             isPaginated:true
         );
 
@@ -164,33 +190,54 @@ class TrialBalanceController extends Controller
         $period_range = request()->get('period_range');
         
         $start_year = request()->get('start_year');
+        $categories = request()->get('categories', []);
 
         switch ($type) {
             case 'summary':
                 $has_breakdowns = request()->get('has_breakdowns_excel') ?? false;
                 request()->request->remove('has_breakdowns_excel'); // Resets has_breakdown request
-                $exportClass = new SummaryReport($organization->id, $period_range, $has_breakdowns);
+                $exportClass = new SummaryReport(
+                    $organization->id, 
+                    $period_range, 
+                    $has_breakdowns,
+                    $categories
+                );
                 $returnRoute = "portal.trial-balances.index";
                 break;
             
             case 'monthly-breakdown':
                 $has_breakdowns = request()->get('has_breakdowns_excel') ?? false;
                 request()->request->remove('has_breakdowns_excel'); // Resets has_breakdown request
-                $exportClass = new MonthlyBreakdownReport($organization->id, $start_year, $has_breakdowns);
+                $exportClass = new MonthlyBreakdownReport(
+                    $organization->id, 
+                    $start_year, 
+                    $has_breakdowns,
+                    $categories,
+                );
                 $returnRoute = "portal.trial-balances.monthly-breakdown";
                 break;
 
             case 'annually':
                 $has_breakdowns = request()->get('has_breakdowns_excel') ?? false;
                 request()->request->remove('has_breakdowns_excel'); // Resets has_breakdown request
-                $exportClass = new AnnuallyReport($organization->id, $start_year, $has_breakdowns);
+                $exportClass = new AnnuallyReport(
+                    $organization->id, 
+                    $start_year, 
+                    $has_breakdowns,
+                    $categories,
+                );
                 $returnRoute = "portal.trial-balances.annually";
                 break;
 
             default:
                 $has_breakdowns = request()->get('has_breakdowns_excel') ?? false;
                 request()->request->remove('has_breakdowns_excel'); // Resets has_breakdown request
-                $exportClass = new SummaryReport($organization->id, $period_range, $has_breakdowns);
+                $exportClass = new SummaryReport(
+                    $organization->id, 
+                    $period_range, 
+                    $has_breakdowns,
+                    $categories
+                );
                 $returnRoute = "portal.trial-balances.index";
         }
 

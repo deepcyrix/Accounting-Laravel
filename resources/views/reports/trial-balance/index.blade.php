@@ -178,6 +178,9 @@
       ]
     ])
   @endif
+  @livewire('reports.filter-components.category-filter', [
+    'isDisablingChild' => true
+  ])
 @endpush
 
 @section('offcanvas')

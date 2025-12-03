@@ -13,6 +13,12 @@
       <th>Debit</th>
       <th>Credit</th>
       <th>Ending GL Balance</th>
+
+      <!-- Loop Category name -->
+      @foreach($selectedCategories as $category)
+        <th>{{ $category->name }}</th>
+      @endforeach
+      <!-- Total Category Breakdown -->
     </tr>
   </thead>
   <tbody>
@@ -42,6 +48,15 @@
         <td>{{ $account->credit_sum }}</td>
         <!-- Endgin GL Balance -->
         <td>{{ $account->ending_balance }}</td>
+
+        <!-- Loop Category Amount -->
+          @foreach($selectedCategories as $category)
+            @php
+              $value = $account->category_breakdown[$category->id] ?? 0;
+            @endphp
+            <td>{{ $value }}</td>
+          @endforeach
+        <!-- Total Category Breakdown -->
       </tr>
     @empty
       <tr>

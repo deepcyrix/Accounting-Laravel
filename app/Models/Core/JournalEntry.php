@@ -32,6 +32,10 @@ class JournalEntry extends Model
         'journable_type',
     ];
 
+    protected $casts = [
+        'journal_date' => 'datetime',
+    ];
+
     public function getRouteJeidLinkAttribute()
     {
         return route(

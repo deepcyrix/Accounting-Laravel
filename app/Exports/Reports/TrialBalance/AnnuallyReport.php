@@ -2,6 +2,7 @@
 
 namespace App\Exports\Reports\TrialBalance;
 
+use App\Models\Core\Category;
 use App\Services\Reports\TrialBalance\QueryService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -17,13 +18,15 @@ class AnnuallyReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
     public $start_year;
     public $has_breakdowns;
     public $maxLevels;
+    public $categories;
 
-    public function __construct($organization_id, $start_year, $has_breakdowns = false)
+    public function __construct($organization_id, $start_year, $has_breakdowns = false, $categories)
     {
         $this->organization_id = $organization_id;
         $this->start_year = $start_year;
         $this->has_breakdowns = $has_breakdowns;
         $this->maxLevels = 0;
+        $this->categories = $categories;
     }
 
     public function title(): string
@@ -43,6 +46,19 @@ class AnnuallyReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
         $end   = Carbon::create($year, 12, 31)->endOfDay();
 
         $has_breakdowns = $this->has_breakdowns ?? false;
+        $encryptedIds = $this->categories;
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+        $selectedCategories = Category::whereIn('code', $encryptedIds)
+            ->get()
+            ->map(function($cat){
+                $cat->all_ids = $cat->descendants->pluck('id')->prepend($cat->id);
+                return $cat;
+            });
 
         $prepareQuery = new QueryService();
         $totals = $prepareQuery->prepareSummaryData(
@@ -50,12 +66,15 @@ class AnnuallyReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
             startDate: $start,
             endDate: $end,
             has_breakdowns: $has_breakdowns,
+            allCategoryIds: $allCategoryIds,
+            selectedCategories: $selectedCategories
         );
 
         $this->maxLevels = $totals['maxLevels'];
 
         return view('exports.reports.trial-balance.annually-report', array_merge([
-            'endDate' => $end
+            'endDate' => $end,
+            'selectedCategories' => $selectedCategories
         ], $totals));
     }
 
@@ -74,12 +93,26 @@ class AnnuallyReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
         $creditCol = 6 + $maxLevels;
         $endingCol = 7 + $maxLevels;
 
-        return [
+        $formats = [
             $this->columnLetter($beginCol)  => '#,##0.00;(#,##0.00)',
             $this->columnLetter($debitCol)  => '#,##0.00;(#,##0.00)',
             $this->columnLetter($creditCol) => '#,##0.00;(#,##0.00)',
             $this->columnLetter($endingCol) => '#,##0.00;(#,##0.00)',
         ];
+
+        // First category column comes after endingCol
+        $categoryCol = $endingCol + 1;
+
+        foreach ($this->categories as $category) {
+
+            // Set standard number format
+            $formats[$this->columnLetter($categoryCol)] = '#,##0.00;(#,##0.00)';
+
+            // Move to next column
+            $categoryCol++;
+        }
+
+        return $formats;
 
     }
 }

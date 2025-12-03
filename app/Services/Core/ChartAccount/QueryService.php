@@ -13,7 +13,7 @@ use Carbon\Carbon;
 
 class QueryService
 {
-    public function prepareShowData(int $organization_id, $account, $startDate, $endDate, $search)
+    public function prepareShowData(int $organization_id, $account, $startDate, $endDate, $search, $allCategoryIds = [])
     {
 
         // ==========================================================
@@ -21,9 +21,16 @@ class QueryService
         // ==========================================================
         $opening = JournalEntryLine::where('chart_of_account_id', $account->id)
             ->where('organization_id', $organization_id)
-            ->whereHas('journalEntry.latestStatus', function($q) use($startDate) {
+            ->whereHas('journalEntry.latestStatus', function($q) use($startDate, $allCategoryIds) {
                 $q->where('name', 'Posted');
                 $q->where('journal_date', '<', $startDate);
+            })
+            ->whereHas('journalEntry', function($q) use($allCategoryIds) {
+                $q->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
             })
             // ->whereDate('journal_date', '<', $start)
             ->selectRaw("SUM(debit - credit) as balance")
@@ -39,9 +46,14 @@ class QueryService
                 'journalEntry.journable'
             ])
             ->search($search)
-            ->whereHas('journalEntry', function($query) use ($startDate, $endDate){
+            ->whereHas('journalEntry', function($query) use ($startDate, $endDate,$allCategoryIds){
                 $query->orderBy('journal_date');
                 $query->whereBetween('journal_date', [$startDate, $endDate]);
+                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
+                        $q->whereIn('categories.id', $allCategoryIds);
+                    });
+                });
             })
             ->whereHas('journalEntry.latestStatus', function($q) {
                 $q->where('name', 'Posted');

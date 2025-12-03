@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\ChartAccountFormRequest;
 use App\Jobs\ProcessExport;
+use App\Models\Core\Category;
 use App\Models\Core\ChartAccount;
 use App\Models\Core\JournalEntryLine;
 use App\Services\Core\ChartAccount\QueryService;
@@ -152,6 +153,14 @@ class ChartAccountController extends Controller
 
         $search = $request->search ?? '';
 
+        $encryptedIds = $request->get('categories', []);
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         $account = ChartAccount::where('code', $decipher)
             ->with([
                 'ancestors',
@@ -180,6 +189,7 @@ class ChartAccountController extends Controller
             startDate: $start,
             endDate: $end,
             search: $search,
+            allCategoryIds: $allCategoryIds
         );
 
         return view('portal.organization.master-lists.chart-accounts.show', array_merge([
@@ -294,8 +304,17 @@ class ChartAccountController extends Controller
         $search = request()->get('search');
         
         $coa = ChartAccount::where('code', $decipher)->firstOrFail();
+        $categories = request()->get('categories', []);
 
-        ProcessExport::dispatch(new GeneralLedger($organization->id, $cipher, $period_range, $search), $request->file_name, auser(), 'local_public')
+        $exportClass = new GeneralLedger(
+            $organization->id, 
+            $cipher, 
+            $period_range, 
+            $search,
+            $categories
+        );
+
+        ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 

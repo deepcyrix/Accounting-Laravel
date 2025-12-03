@@ -2,6 +2,7 @@
 
 namespace App\Exports\Core\ChartAccount;
 
+use App\Models\Core\Category;
 use App\Models\Core\ChartAccount;
 use App\Services\Core\ChartAccount\QueryService;
 use Carbon\Carbon;
@@ -19,13 +20,15 @@ class GeneralLedger implements FromView, ShouldAutoSize, WithColumnFormatting, W
     public $cipher;
     public $period_range;
     public $search;
+    public $categories;
 
-    public function __construct($organization_id, $cipher, $period_range, $search)
+    public function __construct($organization_id, $cipher, $period_range, $search, $categories = [])
     {
         $this->organization_id = $organization_id;
         $this->cipher = $cipher;
         $this->period_range = $period_range;
         $this->search = $search;
+        $this->categories = $categories;
     }
 
     public function title(): string
@@ -67,6 +70,14 @@ class GeneralLedger implements FromView, ShouldAutoSize, WithColumnFormatting, W
         }
 
         $search = $this->search ?? '';
+
+        $encryptedIds = $this->categories;
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
         
         $account = ChartAccount::where('code', $decipher)
             ->with([
@@ -89,6 +100,7 @@ class GeneralLedger implements FromView, ShouldAutoSize, WithColumnFormatting, W
             startDate: $start,
             endDate: $end,
             search: $search,
+            allCategoryIds: $allCategoryIds
         );
 
         return view('exports.core.chart-accounts.general-ledger', array_merge([
