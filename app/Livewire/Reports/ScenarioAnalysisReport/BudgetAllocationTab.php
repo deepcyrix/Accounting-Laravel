@@ -104,7 +104,13 @@ class BudgetAllocationTab extends Component
 
         $grand_total = $includedAllocations->sum('total_amt') + $excludedAllocations->sum('total_amt');
 
-        $paginatedAllocationPeriods = CollectionHelper::paginate($periods, 25);
+        if ($this->pdfView == false) {
+            $paginatedAllocationPeriods = CollectionHelper::paginate($periods, 25);
+        }
+        else {
+            $paginatedAllocationPeriods = $periods;
+        }
+        
 
         return view('livewire.reports.scenario-analysis-report.budget-allocation-tab',[
             'scenario' => $scenario,

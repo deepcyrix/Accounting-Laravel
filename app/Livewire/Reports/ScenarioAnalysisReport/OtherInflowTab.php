@@ -112,7 +112,12 @@ class OtherInflowTab extends Component
 
         $grand_total = $includedInflows->sum('total_expected_amt') + $excludedInflows->sum('total_expected_amt');
 
-        $paginatedInflowPeriods = CollectionHelper::paginate($periods, 25);
+        if ($this->pdfView == false) {
+            $paginatedInflowPeriods = CollectionHelper::paginate($periods, 25);
+        }
+        else {
+            $paginatedInflowPeriods = $periods;
+        }
 
         return view(
             'livewire.reports.scenario-analysis-report.other-inflow-tab',

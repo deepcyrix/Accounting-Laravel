@@ -144,7 +144,10 @@
           </tr>
         </tfoot>
       </table>
-      {!! $periods->links(data: ['scrollTo' => false]) !!} 
+      @if ($pdfView == false)
+        {!! $periods->links(data: ['scrollTo' => false]) !!} 
+      @endif
+      
     </div>
   </div>
 
