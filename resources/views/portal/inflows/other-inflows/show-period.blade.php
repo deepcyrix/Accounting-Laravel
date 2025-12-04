@@ -66,7 +66,7 @@
             'entity' => 'Other Inflow'
           ])
         @endif --}}
-        @if($period->latestStatus->name == 'Draft')
+        @if($period->latestStatus->name == 'Draft' || $period->latestStatus->name == 'Active')
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
 
@@ -79,19 +79,21 @@
                 </div>
               </div>
 
-              <div class="col-12">
-                <div class="d-grid gap-2">
-                  <form action="{{ route(userside() .'.other-inflows.submit', ['status' => 'active', 'cipher' => encrypt($period->code)]) }}" method="POST">
-                    @csrf
-                    <div class="d-grid gap-2">
-                      <button type="submit" class="btn btn-outline-primary mb-1">
-                        <i class="ti ti-device-floppy icon"></i> 
-                        <span>Mark as Save</span>
-                      </button>
-                    </div>
-                  </form>
+              @if ( $period->latestStatus->name != 'Active')
+                <div class="col-12">
+                  <div class="d-grid gap-2">
+                    <form action="{{ route(userside() .'.other-inflows.submit', ['status' => 'active', 'cipher' => encrypt($period->code)]) }}" method="POST">
+                      @csrf
+                      <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-outline-primary mb-1">
+                          <i class="ti ti-device-floppy icon"></i> 
+                          <span>Mark as Save</span>
+                        </button>
+                      </div>
+                    </form>
+                  </div>
                 </div>
-              </div>
+              @endif
 
             </div>
           </div>

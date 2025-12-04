@@ -369,7 +369,11 @@ class OtherInflowController extends Controller
                     $selectedDay = $currentDate->day;
 
                     while ($currentDate->lte($endDate)) {
-                        if ($currentDate->day === $selectedDay) {
+                        $targetDate = $currentDate->copy()->day(
+                            min($selectedDay, $currentDate->daysInMonth) // handles months with < 31 days
+                        );
+                        // if ($currentDate->day === $selectedDay) {
+                        if ($targetDate->between($startDate, $endDate)) {
                             $this->storeInflows(
                                 request: $request,
                                 expectedDate: $currentDate, 
@@ -702,7 +706,11 @@ class OtherInflowController extends Controller
                     $selectedDay = $currentDate->day;
                     $validInflows = [];
                     while ($currentDate->lte($endDate)) {
-                        if ($currentDate->day === $selectedDay) {
+                        $targetDate = $currentDate->copy()->day(
+                            min($selectedDay, $currentDate->daysInMonth) // handles months with < 31 days
+                        );
+                        // if ($currentDate->day === $selectedDay) {
+                        if ($targetDate->between($startDate, $endDate)) {
                             $inflow = $this->storeInflows(
                                 request: $request,
                                 expectedDate: $currentDate, 
