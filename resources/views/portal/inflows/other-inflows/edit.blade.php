@@ -171,11 +171,19 @@
           @include('_partials.info-alert')
       </div>
 
-      @include('_partials.form-group-buttons', [
-        'hasKnockout' => false,
-        'submitText' => 'Save',
-        'submitIcon' => 'Send'
-      ])
+      @if ($ot->latestStatus->name == 'Draft')
+        @include('_partials.form-group-buttons', [
+          'removeSubmit' => false
+        ])
+      @endif
+      @if ($ot->latestStatus->name == 'Active')
+        @include('_partials.form-group-buttons', [
+          'removeDraft' => false,
+          'submitText' => 'Set For Approval',
+          'submitIcon' => 'circle-dashed-check',
+          'removeSubmit' => true
+        ])
+      @endif
       </div>
     </div>
   </div>
@@ -289,7 +297,7 @@
     document.getElementById('oi-form').dispatchEvent(new Event('submit'));
   });
   $('#submit-btn').click(function() {
-    addHiddenInput('status', 'for_approval');
+    addHiddenInput('status', 'active');
     document.getElementById('oi-form').dispatchEvent(new Event('submit'));
   });
   function addHiddenInput(name, value) {

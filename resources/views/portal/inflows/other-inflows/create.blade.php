@@ -162,7 +162,7 @@
       @include('_partials.form-group-buttons', [
         'hasKnockout' => false,
         'submitText' => 'Save',
-        'submitIcon' => 'Send'
+        'submitIcon' => 'circle-dashed-check'
       ])
       </div>
     </div>
