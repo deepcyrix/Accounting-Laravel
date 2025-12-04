@@ -162,7 +162,10 @@
 
         <!-- Attach Liquidation all related data closed -->
         @if($advanceEntry->paymentRequest && $advanceEntry->paymentRequest->latestStatus->name == 'Closed')
-          @if($advanceEntry->latestStatus->name == 'uploaded')
+          @if(
+            $advanceEntry->latestStatus->name == 'uploaded' ||
+            $advanceEntry->latestStatus->name == 'post-liquidated'
+          )
             @if(empty($advanceEntry->reimbursement) && empty($advanceEntry->cashReturn))
               <div class="card border-0 mb-3">
                 <div class="card-body row m-1">
