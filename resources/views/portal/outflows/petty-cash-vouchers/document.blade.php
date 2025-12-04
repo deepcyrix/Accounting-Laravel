@@ -9,7 +9,10 @@
                   <div class="col">
                     <strong>{{ strtoupper($voucher->payee?->entry) }}</strong>
                     <label class="form-label">
-                      {{ $voucher->payee?->primaryAddress()?->entry_display }}
+                      @php
+                        $primaryAddress = $voucher->address ?? $customer?->activeAddress();
+                        echo $primaryAddress->entry_display;
+                      @endphp
                     </label>
                   </div>
                 </div>

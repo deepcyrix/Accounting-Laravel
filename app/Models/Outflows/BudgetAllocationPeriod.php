@@ -3,6 +3,7 @@
 namespace App\Models\Outflows;
 
 use App\Concerns\JournalEntryTrait;
+use App\Models\Address;
 use App\Models\Core\Category;
 use App\Models\Core\JournalEntry;
 use App\Models\Organization;
@@ -46,6 +47,7 @@ class BudgetAllocationPeriod extends Model
         'weekday',
         'grand_total',
         'notes',
+        'address_id',
     ];
 
     protected $sortable = [
@@ -128,6 +130,11 @@ class BudgetAllocationPeriod extends Model
     public function organization()
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function address()
+    {
+        return $this->belongsTo(Address::class, 'address_id');
     }
 
     public function creator()

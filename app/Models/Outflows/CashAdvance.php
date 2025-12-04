@@ -3,6 +3,7 @@
 namespace App\Models\Outflows;
 
 use App\Concerns\JournalEntryTrait;
+use App\Models\Address;
 use App\Models\Approvable;
 use App\Models\Core\Category;
 use App\Models\Core\JournalEntry;
@@ -48,6 +49,7 @@ class CashAdvance extends Model
         'variance_value',
         'uploaded_date',
         'approved_date',
+        'address_id',
     ];
 
     protected $searchableFields = ['*'];
@@ -171,6 +173,11 @@ class CashAdvance extends Model
     public function paymentRequest()
     {
         return $this->belongsTo(PaymentRequest::class);
+    }
+
+    public function address()
+    {
+        return $this->belongsTo(Address::class, 'address_id');
     }
 
     public function reimbursement()

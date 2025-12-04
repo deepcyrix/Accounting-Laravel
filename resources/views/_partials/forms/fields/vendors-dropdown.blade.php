@@ -28,6 +28,14 @@
   <div class="mb-1">
     <span class="me-1">Address:</span>
     <span id="span-address" class="badge badge-outline text-pink text-capitalize fw-normal fs-6">No Address Found</span>
+    <a href="#"
+      id="vendor_address_book_modal_button"
+      data-bs-toggle="modal"
+      data-bs-target="#modal_vendor_address_book"
+      >
+      <i class="ti ti-address-book"></i>
+    </a>
+    <input type="hidden" id="selected_vendor_address_id" name="selected_vendor_address_id" value="">
   </div>
   <div class="mb-1">
     <span class="me-1">Email:</span>
@@ -39,3 +47,21 @@
   </div>
 </div>
 @endif
+
+
+@push('scripts')
+  <script>
+    $('#modal_vendor_address_book').on('show.bs.modal', function () {
+      const vendorId = $('#vendor_address_book_modal_button').attr('data-vendor_id');
+
+      if (vendorId) {
+        // Set it to the hidden input inside the modal
+        $('#modal-vendor-id').val(vendorId);
+
+        // Trigger Livewire to update based on the new vendor_id
+        Livewire.dispatch('setVendorId', [vendorId]);
+      }
+    });
+
+  </script>
+@endpush  

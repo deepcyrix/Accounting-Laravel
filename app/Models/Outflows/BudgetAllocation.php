@@ -3,6 +3,7 @@
 namespace App\Models\Outflows;
 
 use App\Contracts\ReconTransactionDetails;
+use App\Models\Address;
 use App\Models\Approvable;
 use App\Models\MediaFile;
 use App\Models\Money;
@@ -53,6 +54,7 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
         'processed_date',
         'total_amt',
         'notes',
+        'address_id',
     ];
 
     protected $searchableFields = [
@@ -124,6 +126,11 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
     public function organization()
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function address()
+    {
+        return $this->belongsTo(Address::class, 'address_id');
     }
 
     public function budgetAllocationPeriod()

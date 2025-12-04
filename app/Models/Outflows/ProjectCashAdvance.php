@@ -3,6 +3,7 @@
 namespace App\Models\Outflows;
 
 use App\Concerns\JournalEntryTrait;
+use App\Models\Address;
 use App\Models\Approvable;
 use App\Models\Core\Category;
 use App\Models\Core\JournalEntry;
@@ -50,6 +51,7 @@ class ProjectCashAdvance extends Model
         'variance_value',
         'uploaded_date',
         'approved_date',
+        'address_id',
     ];
 
     protected $searchableFields = [
@@ -160,6 +162,11 @@ class ProjectCashAdvance extends Model
     public function creator()
     {
         return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    public function address()
+    {
+        return $this->belongsTo(Address::class, 'address_id');
     }
 
     public function organization()

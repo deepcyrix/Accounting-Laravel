@@ -4,6 +4,7 @@ namespace App\Models\Outflows;
 
 use App\Concerns\JournalEntryTrait;
 use App\Contracts\ReconTransactionDetails;
+use App\Models\Address;
 use App\Models\Approvable;
 use App\Models\Banking\BankTransaction;
 use App\Models\Core\Category;
@@ -56,6 +57,7 @@ class CashVoucher extends Model implements ReconTransactionDetails
         'non_vat',
         'total_lewt',
 
+        'address_id',
         'receiver',
         'tax_code_id',
         'creator_id',
@@ -151,6 +153,11 @@ class CashVoucher extends Model implements ReconTransactionDetails
     public function payee()
     {
         return $this->belongsTo(Vendor::class, 'payee_id');
+    }
+
+    public function address()
+    {
+        return $this->belongsTo(Address::class, 'address_id');
     }
 
     public function currentStatus()

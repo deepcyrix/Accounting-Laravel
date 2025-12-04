@@ -78,7 +78,7 @@
   function displayResponse(response) {
     toggleVendorInfo('#span-tin', 'TIN', response.vendor.tin);
     toggleVendorInfo('#span-email', 'Email', response.vendor.email);
-    toggleVendorInfo('#span-address', 'Address', response.address);
+    toggleVendorInfo('#span-address', 'Address', response.address, null, response.vendor.id);
     toggleVendorInfo('#span-contact', 'Contact Number', response.vendor.contact_num, 'yellow');
     if(response.address) {
       if ($('#address-field').length) {
@@ -162,17 +162,23 @@
     });
   }
 
-  function toggleVendorInfo(elementId, type, value, color) {
+  function toggleVendorInfo(elementId, type, value, color, vendorId = null) {
     const $vendorDetails = $('#vendor-details')
     const $spanEl = $(elementId);
     color = color ?? 'pink';
     if (value) {
       $spanEl.text(value);
       $spanEl.removeClass('badge badge-outline text-' + color);
+      if (elementId === '#span-address' && vendorId) {
+        $('#vendor_address_book_modal_button').attr('data-vendor_id', vendorId);
+      }
     } else {
       $spanEl.text('No ' + type + ' Found');
       if (!$spanEl.hasClass('badge badge-outline text-' + color)) {
         $spanEl.addClass('badge badge-outline text-' + color);
+      }
+      if (elementId === '#span-address') {
+        $('#vendor_address_book_modal_button').removeAttr('data-vendor_id');
       }
     }
 

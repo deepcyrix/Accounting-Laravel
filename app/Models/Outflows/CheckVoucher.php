@@ -4,6 +4,7 @@ namespace App\Models\Outflows;
 
 use App\Concerns\JournalEntryTrait;
 use App\Contracts\ReconTransactionDetails;
+use App\Models\Address;
 use App\Models\Approvable;
 use App\Models\Bank;
 use App\Models\Banking\BankTransaction;
@@ -62,6 +63,7 @@ class CheckVoucher extends Model implements ReconTransactionDetails
 
         // 'total_debit',
         // 'total_credit',
+        'address_id',
         'prep',
         'certifier',
         'tax_code_id',
@@ -175,6 +177,11 @@ class CheckVoucher extends Model implements ReconTransactionDetails
     public function organization()
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function address()
+    {
+        return $this->belongsTo(Address::class, 'address_id');
     }
 
     public function taxCode()

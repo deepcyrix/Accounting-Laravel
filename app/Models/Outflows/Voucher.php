@@ -4,6 +4,7 @@ namespace App\Models\Outflows;
 
 use App\Concerns\JournalEntryTrait;
 use App\Contracts\ReconTransactionDetails;
+use App\Models\Address;
 use App\Models\Approvable;
 use App\Models\Banking\BankTransaction;
 use App\Models\Core\Category;
@@ -56,6 +57,7 @@ class Voucher extends Model implements ReconTransactionDetails
         'non_vat',
         'total_lewt',
 
+        'address_id',
         'receiver',
         'tax_code_id',
         'creator_id',
@@ -171,6 +173,11 @@ class Voucher extends Model implements ReconTransactionDetails
     public function organization()
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function address()
+    {
+        return $this->belongsTo(Address::class, 'address_id');
     }
 
     public function signatories()

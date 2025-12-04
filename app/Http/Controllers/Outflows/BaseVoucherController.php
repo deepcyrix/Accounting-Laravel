@@ -273,7 +273,8 @@ class BaseVoucherController extends Controller
             $voucher->vat = $request->vat;
             $voucher->total_lewt = $request->total_lewt;
 
-
+            // Address
+            $voucher->address_id = $request->selected_vendor_address_id;
             $voucher->save();
             $this->setFlags($voucher, $request, '', date('Y-m-d H:i:s'));
             createSignatories($voucher, $request);

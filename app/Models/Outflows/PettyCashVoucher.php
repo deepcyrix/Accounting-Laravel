@@ -3,6 +3,7 @@
 namespace App\Models\Outflows;
 
 use App\Concerns\JournalEntryTrait;
+use App\Models\Address;
 use App\Models\Approvable;
 use App\Models\Approver;
 use App\Models\Banking\BankTransaction;
@@ -56,6 +57,7 @@ class PettyCashVoucher extends Model
 
         'payee_id',
         'payment_request_id',
+        'address_id',
         'creator_id',
         'drafted_date',
         'submitted_date',
@@ -151,6 +153,11 @@ class PettyCashVoucher extends Model
     public function organization()
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function address()
+    {
+        return $this->belongsTo(Address::class, 'address_id');
     }
 
     public function taxCode()

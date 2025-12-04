@@ -4,6 +4,7 @@ namespace App\Models\Outflows;
 
 use App\Concerns\JournalEntryTrait;
 use App\Contracts\ReconTransactionDetails;
+use App\Models\Address;
 use App\Models\Approvable;
 use App\Models\MediaFile;
 use App\Models\Money;
@@ -64,7 +65,8 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         'ewt_year',
         'ewt_quarter',
         'ewt_period_start',
-        'ewt_period_end'
+        'ewt_period_end',
+        'address_id'
     ];
 
     public $sortable = [
@@ -243,6 +245,11 @@ class PaymentRequest extends Model implements ReconTransactionDetails
     public function taxCode()
     {
         return $this->belongsTo(TaxCode::class);
+    }
+
+    public function address()
+    {
+        return $this->belongsTo(Address::class, 'address_id');
     }
 
     public function cashAdvance()
