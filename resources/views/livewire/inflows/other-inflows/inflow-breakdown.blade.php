@@ -10,7 +10,7 @@
         <div class="col-md-11 col-11">
           <div class="input-group row">
             <div class="col-8">
-              <input type="text" wire:model="itemArray.{{ $itemIndex }}.inflow_item" aria-label="Inflow Item" class="form-control @error('inflow_item') is-invalid @enderror" placeholder="Inflow Item" required>
+              <input type="text" wire:model.live="itemArray.{{ $itemIndex }}.inflow_item" aria-label="Inflow Item" class="form-control @error('inflow_item') is-invalid @enderror" placeholder="Inflow Item" required>
               @include('_partials.validation', [
                 'invalid' => 'enter inflow item'
               ])
