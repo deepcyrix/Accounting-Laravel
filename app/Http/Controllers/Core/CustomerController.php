@@ -62,13 +62,14 @@ class CustomerController extends MasterlistController
     {
         $organization = auser()->organization;
         $decipher = decrypt($cipher);
-        $customer = Customer::where('code', $decipher)
+        $customer = Customer::organizationWide()
+            ->where('code', $decipher)
             ->with([
                 'addresses',
                 'projects',
                 'paymentTerm'
             ])
-            ->first();
+            ->firstOrFail();
         $this->authorize('view', $customer, Customer::class);
 
         $breadcrumbs = [

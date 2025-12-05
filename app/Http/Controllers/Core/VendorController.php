@@ -57,7 +57,10 @@ class VendorController extends MasterlistController
     {
         $organization = auser()->organization;
         $decipher = decrypt($cipher);
-        $vendor = Vendor::where('code', $decipher)->first();
+        
+        $vendor = Vendor::organizationWide()
+            ->where('code', $decipher)
+            ->firstOrFail();
         $this->authorize('view', $vendor, Vendor::class);
 
         $paymentRequests = $vendor->paymentRequests()->paginate(10);
