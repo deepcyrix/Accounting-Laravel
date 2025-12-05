@@ -25,8 +25,10 @@ class JournalEntryFormRequest extends FormRequest
             if (isset($item['credit'])) {
                 $journalLine[$index]["credit"] = $this->parseMoney($item["credit"]);
             }
-            if ($item['relate_id'] == 'na-selected') {
-                $journalLine[$index]['relate_id'] = null;
+            if (isset($item['relate_id'])) {
+                if ($item['relate_id'] == 'na-selected') {
+                    $journalLine[$index]['relate_id'] = null;
+                }
             }
         }
 

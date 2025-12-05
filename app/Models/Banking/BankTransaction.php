@@ -2,6 +2,7 @@
 
 namespace App\Models\Banking;
 
+use App\Concerns\JournalEntryTrait;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
@@ -29,6 +30,7 @@ class BankTransaction extends Model
     use Searchable;
     use Sortable;
     use SoftDeletes;
+    use JournalEntryTrait;
 
     protected $fillable = [
         'organization_id',
@@ -189,6 +191,16 @@ class BankTransaction extends Model
             $this->id,
             $this->organization_id
         );
+    }
+
+    public function getJournalDescriptionAttribute()
+    {
+        return $this->desc;
+    }
+
+    public function getRouteLinkAttribute()
+    {
+        return route('portal.bank-transactions.index', encrypt($this->bankAccount->id));
     }
 
     public function getPreviousBalance($date, $bankAccountId, $level, $currentTransactionId,$organization)

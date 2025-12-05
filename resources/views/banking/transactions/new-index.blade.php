@@ -121,6 +121,7 @@
       ['display' => 'With Remarks',      'paramName' => 'with_remarks'],
       // ['display' => 'With Conversion',      'paramName' => 'with_conversion'],
       ['display' => 'With Source Document',      'paramName' => 'with_sourceDoce'],
+      ['display' => 'Journal Entry Status',  'paramName' => 'has_journal_entry']
     ]])
 
 
@@ -492,6 +493,14 @@
           </option>
 	      </select>
 	    </div>
+      <div class="my-2">
+        <label for="journalEntryFilter" class="form-label">Journal Entry Status</label>
+        <select name="has_journal_entry" class="form-select" id="journalEntryFilter">
+          <option value="">All Documents</option>
+          <option value="with journal entry" @selected('with journal entry' == request('has_journal_entry'))>With Journal Entry</option>
+          <option value="without journal entry" @selected('without journal entry' == request('has_journal_entry'))>Without Journal Entry</option>
+        </select>
+      </div>
 	    <hr />
 	    <div class="mb-3">
 	      <div class="form-label">With Remarks</div>

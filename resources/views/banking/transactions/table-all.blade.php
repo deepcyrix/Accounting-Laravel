@@ -68,6 +68,33 @@
                   >
                     {{ $item->desc }}
                   </a>
+
+                  <!-- Journal Entry Manage -->
+                    <a href="{{ 
+                        route('portal.journal-entries.documentIndex', [
+                          'model' => encrypt(\App\Models\Banking\BankTransaction::class),
+                          'id' => encrypt($item->code), 
+                        ]) 
+                      }}"
+                      data-bs-toggle="tooltip" 
+                      data-bs-placement="bottom" 
+                      title="Manage Journal Entry"
+                    >
+                      <i class="ti ti-file-text text-primary me-1"></i>
+                    </a>
+                    
+                    @if ($item->journalEntries->count() > 0)
+
+                      <span class="badge badge-outline text-primary"
+                        data-bs-toggle="tooltip" 
+                        data-bs-placement="bottom" 
+                        title="Journal Entry count"
+                      >
+                        {{ $item->journalEntries->count() }}
+                      </span>
+
+                    @endif
+                    
                 </td>
                 {{-- Reference ID --}}
                 <td class="show-default">
