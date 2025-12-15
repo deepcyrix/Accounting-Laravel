@@ -69,9 +69,9 @@ class NotifyInDueDateCommand extends Command
         $models = [
             //Model => date column, [status column or statusFlags => array of name of the status]
             Invoice::class => ['due_date', ['collection_status' => ['partial', 'unpaid']], 'Please ensure timely payment and feel free to follow up with the client for payment confirmation.'],
-            OtherInflow::class => ['expected_date', ['status' => ['active']], 'Please review and follow up as needed. Thank you.'],
+            OtherInflow::class => ['expected_date', ['statusFlags' => ['Active']], 'Please review and follow up as needed. Thank you.'],
             PaymentRequest::class => ['req_payment_date', ['statusFlags' => ['For Printing', 'Approved','Uploaded PDF', 'WT File Uploaded']], 'Please review and process the payment promptly. Thank you.'],
-            BudgetAllocation::class => ['approx_date', ['status' => ['uploaded', 'submitted', 'processed', 'active']], 'Please review and ensure timely preparations. Thank you.'],
+            BudgetAllocation::class => ['approx_date', ['statusFlags' => ['Active']], 'Please review and ensure timely preparations. Thank you.'],
             // Add more models here as needed
             // also add the models in const for exclution
         ];
