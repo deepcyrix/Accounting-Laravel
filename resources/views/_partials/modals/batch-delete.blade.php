@@ -11,6 +11,7 @@
           <h3>Are you sure?</h3>
           <div class="text-muted">Be careful!<br> Do you really want to remove <b class="idLength text-danger"></b> items?<br> This action can be undone in archive if you have permission.</div>
           <input type="hidden" name="bulkids" id="bulkids" required>
+          <input type="hidden" name="model_type" id="model_type">
         </div>
         <div class="modal-footer">
           <div class="w-100">

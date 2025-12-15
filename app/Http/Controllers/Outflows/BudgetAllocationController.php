@@ -27,6 +27,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Spatie\Browsershot\Browsershot;
 
 class BudgetAllocationController extends Controller
@@ -171,7 +172,7 @@ class BudgetAllocationController extends Controller
         }
 
         return $period;
-    } 
+    }
 
     public function storeAllocation($request, $approxDate, $parent_period, $startDate = null, $endDate = null)
     {
@@ -333,10 +334,10 @@ class BudgetAllocationController extends Controller
                         // if ($currentDate->day === $selectedDay) {
                         if ($targetDate->between($startDate, $endDate)) {
                             $this->storeAllocation(
-                                $request, 
-                                $currentDate, 
+                                $request,
+                                $currentDate,
                                 $parent_period,
-                                $startDate, 
+                                $startDate,
                                 $endDate
                             );
                         }
@@ -411,11 +412,28 @@ class BudgetAllocationController extends Controller
     public function batchDelete(BulkActionsRequest $request)
     {
         $this->authorize('delete-any', $this->moduleClass);
-        $bulkids = explode(',', $request->bulkids);
-        $allocations = BudgetAllocationPeriod::find($bulkids);
-        foreach ($allocations as $ba) {
-            $ba->delete();
-            tracelog($ba, 'deleted');
+        $bulkids = array_filter(explode(',', $request->bulkids));
+        $modelType = $request->get('model_type', 'period');
+
+        if ($modelType === 'allocation') {
+            // Delete BudgetAllocation models
+            $allocations = BudgetAllocation::find($bulkids);
+            foreach ($allocations as $ba) {
+                $ba->delete();
+                tracelog($ba, 'deleted');
+            }
+        } elseif ($modelType === 'mixed') {
+            // Mixed selection of Periods and Allocations is not allowed for batch delete.
+            throw ValidationException::withMessages([
+                'message' => 'Batch delete failed: mixed selection detected. Please select only Budget Allocation Periods OR Budget Allocations, not both.'
+            ]);
+        } else {
+            // Default: delete BudgetAllocationPeriod models
+            $allocations = BudgetAllocationPeriod::find($bulkids);
+            foreach ($allocations as $ba) {
+                $ba->delete();
+                tracelog($ba, 'deleted');
+            }
         }
 
         return redirect()
@@ -715,11 +733,11 @@ class BudgetAllocationController extends Controller
                         $cipher
                     );
                     $allocation = $this->storeAllocation($request, $approxDate, $parent_period);
-                    
+
                     $parent_period->budgetAllocations()
                         ->whereNotIn('id', [$allocation->id])
                         ->forceDelete();
-                    
+
                     $parent_period->grand_total = $parent_period->budgetAllocations()->sum('total_amt');
                     $parent_period->saveQuietly();
 
@@ -763,10 +781,10 @@ class BudgetAllocationController extends Controller
                     while ($currentDate->lte($endDate)) {
                         if ($currentDate->format('N') == $selectedWeekday) {
                             $allocation = $this->storeAllocation(
-                                $request, 
-                                $currentDate, 
-                                $parent_period , 
-                                $startDate, 
+                                $request,
+                                $currentDate,
+                                $parent_period ,
+                                $startDate,
                                 $endDate
                             );
                             $validAllocations[] = $allocation->id;
@@ -792,7 +810,7 @@ class BudgetAllocationController extends Controller
                         $cipher
                     );
                     $selectedDay = $requestDate->day;
-                    
+
                     $validAllocations = [];
                     while ($currentDate->lte($endDate)) {
                         $targetDate = $currentDate->copy()->day(
@@ -802,10 +820,10 @@ class BudgetAllocationController extends Controller
                         // if ($currentDate->day === $selectedDay) {
                         if ($targetDate->between($startDate, $endDate)) {
                             $allocation = $this->storeAllocation(
-                                $request, 
-                                $targetDate, 
+                                $request,
+                                $targetDate,
                                 $parent_period,
-                                $startDate, 
+                                $startDate,
                                 $endDate
                             );
                             $validAllocations[] = $allocation->id;
@@ -909,10 +927,10 @@ class BudgetAllocationController extends Controller
         $status = $request->get('status', '');
 
         $exportClass = new BudgetAllocationExport(
-            $organization->id, 
+            $organization->id,
             $search,
-            $startdate, 
-            $enddate, 
+            $startdate,
+            $enddate,
             $status
         );
 
@@ -937,10 +955,10 @@ class BudgetAllocationController extends Controller
         $status = $request->get('status', '');
 
         $exportClass = new BudgetAllocationReconExport(
-            $organization->id, 
+            $organization->id,
             $search,
-            $startdate, 
-            $enddate, 
+            $startdate,
+            $enddate,
             $status
         );
 
@@ -953,7 +971,7 @@ class BudgetAllocationController extends Controller
             ->withInfo('Your Export has begun and will processed in background.');
     }
 
-    public function attachPrf(AttachPrfRequest $request, $cipher) 
+    public function attachPrf(AttachPrfRequest $request, $cipher)
     {
         $allocation = $this->moduleClass::organizationWide()
                 ->with('bankTransactions')
@@ -992,9 +1010,9 @@ class BudgetAllocationController extends Controller
             ]);
 
             $this->setflags($allocation, $request, '');
-        }   
+        }
 
-        
+
         $allocation->paymentRequests()->attach($paymentRequest->id, [
             'amount' => $request->amount_allocate ?? $allocation->total_amt
         ]);
@@ -1057,8 +1075,8 @@ class BudgetAllocationController extends Controller
 
         $pdfPath = storage_path("app/public/{$data['allocation']->code}.pdf");
 
-        file_put_contents($pdfPath, $data['pdfContent']); 
-        
+        file_put_contents($pdfPath, $data['pdfContent']);
+
         $pdfUrl = asset("storage/{$data['allocation']->code}.pdf");
 
         return view('_partials.functions.pdf-print', compact('pdfUrl'));
@@ -1073,7 +1091,7 @@ class BudgetAllocationController extends Controller
             ]);
             $module->statusFlags()->save($status);
             tracelog($module, "draft $action");
-        } 
+        }
         else if ($request->status == 'active') {
             $status = new StatusFlag([
                 'name' => 'Active',
@@ -1081,7 +1099,7 @@ class BudgetAllocationController extends Controller
             ]);
             $module->statusFlags()->save($status);
             tracelog($module, 'save as active');
-        } 
+        }
         else if ($request->status == 'processed') {
             $status = new StatusFlag([
                 'name' => 'Processed',

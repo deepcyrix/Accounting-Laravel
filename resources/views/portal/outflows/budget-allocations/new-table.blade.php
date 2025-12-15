@@ -1,6 +1,6 @@
 <div class="card">
   <div class="table-responsive table-scroll">
-    <table class="table card-table table-vcenter text-nowrap datatable">
+    <table class="table card-table table-vcenter text-nowrap datatable" data-model="period">
       <thead>
         <tr>
           <th class="dtheader"><input class="form-check-input align-middle checkAll me-3 my-0" type="checkbox" aria-label="Select all records">@sortablelink('code','BAID')</th>

@@ -9,7 +9,7 @@
 
   <!-- Table -->
   <div class="table-responsive table-scroll" wire:loading.remove>
-    <table class="table card-table table-vcenter text-nowrap datatable">
+    <table class="table card-table table-vcenter text-nowrap datatable" data-model="allocation">
       <thead>
         <tr>
           <th class="dtheader"><input class="form-check-input align-middle checkAll me-3 my-0" type="checkbox" aria-label="Select all records">@sortablelink('code','ID')</th>
@@ -28,13 +28,17 @@
           <tr>
             <!-- Code -->
             <td>
-              @if ($isArchive)
-                {{ $item->code }}
-              @else
-                <a href="{{ route('portal.budget-allocations.show', encrypt($item->code)) }}" target="_blank">
+              <div class="d-flex align-items-center">
+              <input class="form-check-input me-2" type="checkbox" aria-label="Select row"
+                value="{{ $item->id }}">
+                @if ($isArchive)
                   {{ $item->code }}
-                </a>
-              @endif
+                @else
+                  <a href="{{ route('portal.budget-allocations.show', encrypt($item->code)) }}" target="_blank">
+                    {{ $item->code }}
+                  </a>
+                @endif
+              </div>
             </td>
             <!-- Status -->
             <td>
@@ -71,7 +75,7 @@
                 {{ date('M d, Y', strtotime($item->start_date)) }} -
                 {{ date('M d, Y', strtotime($item->end_date)) }}
               @elseif ($item->approx_date)
-                {{ date('M d, Y', strtotime($item->approx_date)) }} 
+                {{ date('M d, Y', strtotime($item->approx_date)) }}
               @else
                 <span class="text-muted">No date</span>
               @endif
@@ -83,23 +87,23 @@
             <!-- Actions -->
             <td>
               @if ($isArchive)
-                <a class="restore-record text-hover text-decoration-none cursor-pointer" 
-                  data-bs-toggle="modal" 
+                <a class="restore-record text-hover text-decoration-none cursor-pointer"
+                  data-bs-toggle="modal"
                   data-bs-target="#restoreConfirmModal"
                   data-component_key="{{ $item_id }}"
                   data-item-id="{{ $item->id }}">
                   <i class="ti ti-repeat"></i>
                 </a>
               @else
-                <a class="delete-record text-hover text-decoration-none cursor-pointer" 
-                  data-bs-toggle="modal" 
+                <a class="delete-record text-hover text-decoration-none cursor-pointer"
+                  data-bs-toggle="modal"
                   data-bs-target="#deleteConfirmModal"
                   data-component_key="{{ $item_id }}"
                   data-item-id="{{ $item->id }}">
                   <i class="ti ti-trash"></i>
                 </a>
               @endif
-            </td> 
+            </td>
           </tr>
         @empty
           <tr>

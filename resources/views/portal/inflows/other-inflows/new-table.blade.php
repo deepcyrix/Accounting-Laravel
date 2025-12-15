@@ -1,6 +1,6 @@
 <div class="card">
   <div class="table-responsive table-scroll">
-    <table class="table card-table table-vcenter text-nowrap datatable">
+    <table class="table card-table table-vcenter text-nowrap datatable" data-model="period">
       <thead>
         <tr>
           <th class="dtheader"><input class="form-check-input align-middle checkAll me-3 my-0" type="checkbox" aria-label="Select all records">@sortablelink('code','ID')</th>
@@ -97,7 +97,7 @@
               @if(!$item->deleted_at)
                 <!-- Start of Index Actions -->
                 <span class="text-nowrap">
-                  @if($item->latestStatus?->name == 'Draft')
+                  @if($item->latestStatus?->name == 'Draft' && $isArchive == false)
                     @can('update other-inflows')
                       <a class="me-1 update-recordx text-decoration-none cursor-pointer" href="{{ route('portal.other-inflows.edit', ['cipher' => encrypt($item->code), 'type' => $item->period]) }}"><i class="ti ti-edit"></i>
                       </a>
@@ -117,7 +117,7 @@
                     @endcannot
                   @endif
                   @can('delete other-inflows')
-                    @if($item->latestStatus?->name == 'Received')
+                    @if($item->latestStatus?->name == 'Received' || $isArchive == true)
                       <a class="me-1 delete-record disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
                       </a>
                     @else

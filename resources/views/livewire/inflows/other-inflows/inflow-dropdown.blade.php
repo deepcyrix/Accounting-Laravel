@@ -9,7 +9,7 @@
 
   <!-- Table -->
   <div class="table-responsive table-scroll" wire:loading.remove>
-    <table class="table card-table table-vcenter text-nowrap datatable">
+    <table class="table card-table table-vcenter text-nowrap datatable" data-model="allocation">
       <thead>
         <tr>
           <th class="dtheader"><input class="form-check-input align-middle checkAll me-3 my-0" type="checkbox" aria-label="Select all records">@sortablelink('code','ID')</th>
@@ -27,13 +27,17 @@
           <tr>
             <!-- Code -->
             <td>
-              @if ($isArchive)
-                {{ $item->code }}
-              @else
-                <a href="{{ route('portal.other-inflows.show', encrypt($item->code)) }}" target="_blank">
+              <div class="d-flex align-items-center">
+              <input class="form-check-input me-2" type="checkbox" aria-label="Select row"
+                value="{{ $item->id }}">
+                @if ($isArchive)
                   {{ $item->code }}
-                </a>
-              @endif
+                @else
+                  <a href="{{ route('portal.other-inflows.show', encrypt($item->code)) }}" target="_blank">
+                    {{ $item->code }}
+                  </a>
+                @endif
+              </div>
             </td>
             <!-- Status -->
             <td>

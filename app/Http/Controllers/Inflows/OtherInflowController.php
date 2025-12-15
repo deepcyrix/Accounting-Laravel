@@ -26,6 +26,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Spatie\Browsershot\Browsershot;
 
 class OtherInflowController extends Controller
@@ -151,8 +152,8 @@ class OtherInflowController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
-            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-            ['name' => "Create $frequency $this->ucModulePlural Entry for $organization->name"],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->moduleTitlePlural],
+            ['name' => "Create $frequency $this->moduleTitlePlural Entry for $organization->name"],
         ];
         $signatories = DefaultSignatory::organizationWide()
             ->typeWide($this->kbModulePlural)
@@ -902,10 +903,28 @@ class OtherInflowController extends Controller
     public function batchDelete(BulkActionsRequest $request)
     {
         $this->authorize('delete-any', $this->moduleClass);
-        $bulkids = explode(',', $request->bulkids);
-        $ots = OtherInflowPeriod::find($bulkids);
-        foreach ($ots as $ot) {
-            $ot->delete();
+        $bulkids = array_filter(explode(',', $request->bulkids));
+        $modelType = $request->get('model_type', 'period');
+
+        if ($modelType === 'allocation') {
+            // Delete BudgetAllocation models
+            $allocations = OtherInflow::find($bulkids);
+            foreach ($allocations as $ba) {
+                $ba->delete();
+                tracelog($ba, 'deleted');
+            }
+        } elseif ($modelType === 'mixed') {
+            // Mixed selection of Periods and Allocations is not allowed for batch delete.
+            throw ValidationException::withMessages([
+                'message' => 'Batch delete failed: mixed selection detected. Please select only Other Inflow Periods OR Budget Inflows, not both.'
+            ]);
+        } else {
+            // Default: delete BudgetAllocationPeriod models
+            $allocations = OtherInflowPeriod::find($bulkids);
+            foreach ($allocations as $ba) {
+                $ba->delete();
+                tracelog($ba, 'deleted');
+            }
         }
 
         return redirect()
@@ -920,7 +939,7 @@ class OtherInflowController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
-            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->moduleTitlePlural],
             ['name' => "$this->ucModuleSingle Archives for $organization->name"],
         ];
         $search = $request->get('search', '');
