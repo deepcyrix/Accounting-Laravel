@@ -101,6 +101,7 @@
           dropdownAutoWidth: true,
           width: '100%',
           placeholder: "Select ATC",
+          allowClear: true,
       }).on('change', function (e) {
           // Sync to Livewire
           const value = $(this).val();

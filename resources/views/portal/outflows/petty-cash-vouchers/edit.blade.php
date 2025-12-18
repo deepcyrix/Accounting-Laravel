@@ -164,11 +164,20 @@
             'pr' => $pr
           ])
         @endif
-        @include('_partials.form-group-buttons', [
-          // 'submitText' => 'Save for Printing',
-          // 'submitIcon' => 'printer',
-          'removeSubmit' => false
-        ])
+
+        @if ($voucher->latestStatus->name == 'draft')
+          @include('_partials.form-group-buttons', [
+            'removeSubmit' => false
+          ])
+        @endif
+        @if ($voucher->latestStatus->name == 'submitted')
+          @include('_partials.form-group-buttons', [
+            'removeDraft' => false,
+            'submitText' => 'Set For Approval',
+            'submitIcon' => 'circle-dashed-check',
+            'removeSubmit' => true
+          ])
+        @endif
       </div>
     </div>
   </div>

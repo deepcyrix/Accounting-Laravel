@@ -394,7 +394,7 @@ class BaseVoucherController extends Controller
             ->first();
         $this->authorize('update', $voucher, $this->moduleClass);
 
-        if ($voucher && $voucher->latestStatus->name == 'draft' && $voucher->organization_id == auser()->active_organization_id) {
+        if ($voucher && $voucher->organization_id == auser()->active_organization_id) {
             return view(
                 $this->getReturnPath('edit', 1),
                 compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'banks', 'voucher', 'approvers', 'custodians', 'receivers', 'maxDisbursementAmt')

@@ -10,8 +10,8 @@
                     <strong>{{ strtoupper($voucher->payee?->entry) }}</strong>
                     <label class="form-label">
                       @php
-                        $primaryAddress = $voucher->address ?? $customer?->activeAddress();
-                        echo $primaryAddress->entry_display;
+                        $primaryAddress = $voucher->address ?? $voucher->payee?->activeAddress();
+                        echo $primaryAddress?->entry_display ?? '';
                       @endphp
                     </label>
                   </div>

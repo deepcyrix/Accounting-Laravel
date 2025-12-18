@@ -82,11 +82,12 @@
             'model' => $voucher,
           ])
         </div>
-        @if($voucher->latestStatus->name == 'draft')
+        @if($voucher->latestStatus->name == 'draft' || $voucher->latestStatus->name == 'submitted')
           @include('_particles.outflows-cta.pr-draft',[
             'entry' => $voucher,
             'edit_url' => route('portal.telex-vouchers.edit',$cipher),
-            'submit_url'=> route('portal.telex-vouchers.submit',$cipher)
+            'submit_url'=> route('portal.telex-vouchers.submit',$cipher),
+            'currentStatus' => $voucher->latestStatus->name,
           ])
         @endif
 

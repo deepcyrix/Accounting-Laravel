@@ -80,12 +80,15 @@
             </div>
           @endif
         @endif
-        @if($currentStatus->name == 'Draft')
+        @if(
+          $currentStatus->name == 'Draft'
+          || $currentStatus->name == 'For Printing')
           @include('_particles.cta-draft', [
             'edit_url' => route('portal.payment-requests.edit', $cipher),
             'submit_url' => route('portal.payment-requests.submit', $cipher),
             'entity' => 'Payment Request',
-            'entry' => $pr
+            'entry' => $pr,
+            'currentStatus' => $currentStatus->name,
           ])
         @endif
         @if($currentStatus->name == 'Approved')

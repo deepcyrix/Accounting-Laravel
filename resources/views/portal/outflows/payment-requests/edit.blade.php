@@ -306,11 +306,20 @@
           @include('_partials.danger-alert')
           @include('_partials.info-alert')
         </div>
-        @include('_partials.form-group-buttons', [
-          // 'submitText' => 'Save for Printing',
-          // 'submitIcon' => 'printer'
-          'removeSubmit' => false
-        ])
+
+        @if ($pr->latestStatus->name == 'Draft')
+          @include('_partials.form-group-buttons', [
+            'removeSubmit' => false
+          ])
+        @endif
+        @if ($pr->latestStatus->name == 'For Printing')
+          @include('_partials.form-group-buttons', [
+            'removeDraft' => false,
+            'submitText' => 'Set For Approval',
+            'submitIcon' => 'circle-dashed-check',
+            'removeSubmit' => true
+          ])
+        @endif
       </div>
     </div>
   </div>
