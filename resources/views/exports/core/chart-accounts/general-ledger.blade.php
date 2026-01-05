@@ -23,10 +23,10 @@
           <td>—</td>
           <td>{{ $line->description }}</td>
 
-          <td>{{ $line->debit ? format2Dec($line->debit) : '—' }}</td>
-          <td>{{ $line->credit ? format2Dec($line->credit) : '—' }}</td>
+          <td>{{ $line->debit }}</td>
+          <td>{{ $line->credit }}</td>
 
-          <td>{{ format2Dec($running) }}</td>
+          <td>{{ $running }}</td>
         </tr>
         @continue
       @endif
@@ -34,36 +34,72 @@
       @php
         $running += ($line->debit - $line->credit);
       @endphp
-      <tr>
-        <!-- Date -->
-        <td>
-          {{ date('M d', strtotime($line->journalEntry->journal_date)) }}
-        </td>
-        <!-- JEID -->
-        <td>
-          {{ $line->journalEntry->code }}
-        </td>
-        <!-- Source Document -->
-        <td>
-          {{ $line->journalEntry->journable->code }}
-        </td>
-        <!-- Description -->
-        <td>
-          {!! nl2br($line->journalEntry->description) !!}
-        </td>
-        <!-- Debit -->
-        <td>
-          {{ $line->debit }}
-        </td>
-        <!-- Credit -->
-        <td>
-          {{ $line->credit }}
-        </td>
-        <!-- Running Balance -->
-        <td>
-          {{ $running }}
-        </td>
-      </tr>
+      <!-- Handle Auto-Generated Retained Earnings Entries -->
+      @if (isset($line->is_auto_generated) && $line->is_auto_generated)
+        <tr>
+          <!-- Date -->
+          <td>
+            <span>{{ $line->date }}</span>
+          </td>
+          <!-- JEID -->
+          <td>
+            <span>Auto-Generated</span>
+          </td>
+          <!-- Source Document -->
+          <td>
+            <span>{{ $line->source ?? 'End of Period' }}</span>
+          </td>
+          <!-- Description -->
+          <td>
+            <strong>{{ $line->description }}</strong>
+            <br><small>Reference: {{ $line->reference ?? 'N/A' }}</small>
+          </td>
+          <!-- Debit -->
+          <td>
+            {{ $line->debit }}
+          </td>
+          <!-- Credit -->
+          <td>
+            {{ $line->credit }}
+          </td>
+          <!-- Running Balance -->
+          <td>
+            <strong>{{ $running }}</strong>
+          </td>
+        </tr>
+      @else
+        <!-- Regular Journal Entry -->
+        <tr>
+          <!-- Date -->
+          <td>
+            {{ date('M d Y', strtotime($line->journalEntry->journal_date)) }}
+          </td>
+          <!-- JEID -->
+          <td>
+            {{ $line->journalEntry->code }}
+          </td>
+          <!-- Source Document -->
+          <td>
+            {{ $line->journalEntry->journable->code }}
+          </td>
+          <!-- Description -->
+          <td>
+            {!! nl2br($line->journalEntry->description) !!}
+          </td>
+          <!-- Debit -->
+          <td>
+            {{ $line->debit }}
+          </td>
+          <!-- Credit -->
+          <td>
+            {{ $line->credit }}
+          </td>
+          <!-- Running Balance -->
+          <td>
+            <strong>{{ $running }}</strong>
+          </td>
+        </tr>
+      @endif
     @empty
       <tr>
         <td colspan="10">
@@ -77,11 +113,21 @@
       <td colspan="4">Totals</td>
       <!-- Debit -->
       <td>
-        {{ $entries->where('is_opening', false)->sum('debit') }}
+        @php
+          $openingDebit = $openingBalance > 0 ? $openingBalance : 0;
+          $periodDebit = $entries->where('is_opening', false)->sum('debit');
+          $totalDebit = $openingDebit + $periodDebit;
+        @endphp
+        {{ $totalDebit }}
       </td>
       <!-- Credit -->
       <td>
-        {{ $entries->where('is_opening', false)->sum('credit') }}
+        @php
+          $openingCredit = $openingBalance < 0 ? abs($openingBalance) : 0;
+          $periodCredit = $entries->where('is_opening', false)->sum('credit');
+          $totalCredit = $openingCredit + $periodCredit;
+        @endphp
+        {{ $totalCredit }}
       </td>
       <!-- Balance -->
       <td>

@@ -11,16 +11,26 @@ use Illuminate\Support\Facades\DB;
 
 class QueryService
 {
+    protected $reCalculationService;
+
+    public function __construct()
+    {
+        $this->reCalculationService = new RetainedEarningsCalculationService();
+    }
+
     public function prepareSummaryData(
         int $organization_id,
-        $startDate,
-        $endDate,
+        $reportDate,
         $allCategoryIds = null,
         $has_breakdowns = false,
         $isPaginated = false,
         $selectedCategories = [],
     )
     {
+        // Extract the year from reportDate for year-to-date calculations
+        $reportDateCarbon = Carbon::parse($reportDate);
+        $yearStart = Carbon::create($reportDateCarbon->year, 1, 1)->startOfYear();
+
         $leaves = ChartAccount::defaultOrder()
             ->where('organization_id', $organization_id)
             ->whereIsLeaf()
@@ -40,12 +50,12 @@ class QueryService
             ->having('depth', $maxDepth)
             ->where('organization_id', $organization_id)
             // ============================
-            // BEGINNING DEBIT
+            // BEGINNING DEBIT (Before current year)
             // ============================
-            ->withSum(['journalEntryLines as beginning_debit_sum' => function ($q) use ($startDate, $allCategoryIds) {
-                $q->whereHas('journalEntry', function ($j) use ($startDate, $allCategoryIds) {
+            ->withSum(['journalEntryLines as beginning_debit_sum' => function ($q) use ($yearStart, $allCategoryIds) {
+                $q->whereHas('journalEntry', function ($j) use ($yearStart, $allCategoryIds) {
                     $j->whereHas('latestStatus', fn($s) => $s->where('name', 'Posted'));
-                    $j->where('journal_date', '<', $startDate);
+                    $j->where('journal_date', '<', $yearStart);
                     $j->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                         $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                             $q->whereIn('categories.id', $allCategoryIds);
@@ -56,12 +66,12 @@ class QueryService
             }], 'debit')
 
             // ============================
-            // BEGINNING CREDIT
+            // BEGINNING CREDIT (Before current year)
             // ============================
-            ->withSum(['journalEntryLines as beginning_credit_sum' => function ($q) use ($startDate, $allCategoryIds) {
-                $q->whereHas('journalEntry', function ($j) use ($startDate, $allCategoryIds) {
+            ->withSum(['journalEntryLines as beginning_credit_sum' => function ($q) use ($yearStart, $allCategoryIds) {
+                $q->whereHas('journalEntry', function ($j) use ($yearStart, $allCategoryIds) {
                     $j->whereHas('latestStatus', fn($s) => $s->where('name', 'Posted'));
-                    $j->where('journal_date', '<', $startDate);
+                    $j->where('journal_date', '<', $yearStart);
                     $j->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                         $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                             $q->whereIn('categories.id', $allCategoryIds);
@@ -71,14 +81,15 @@ class QueryService
                 $q->select(DB::raw('COALESCE(SUM(credit), 0)'));
             }], 'credit')
             // ============================
-            // PERIOD DEBIT
+            // PERIOD DEBIT (Year-to-date: Jan 1 to reportDate)
             // ============================
-            ->withSum(['journalEntryLines as debit_sum' => function ($q) use ($startDate, $endDate, $allCategoryIds) {
-                $q->whereHas('journalEntry', function($j) use($startDate, $endDate, $allCategoryIds) {
+            ->withSum(['journalEntryLines as debit_sum' => function ($q) use ($yearStart, $reportDate, $allCategoryIds) {
+                $q->whereHas('journalEntry', function($j) use($yearStart, $reportDate, $allCategoryIds) {
                     $j->whereHas('latestStatus', function($status){
                         $status->where('name', 'Posted');
                     });
-                    $j->whereBetween('journal_date', [$startDate, $endDate]);
+                    $j->where('journal_date', '>=', $yearStart);
+                    $j->where('journal_date', '<=', $reportDate);
                     $j->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                         $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                             $q->whereIn('categories.id', $allCategoryIds);
@@ -88,14 +99,15 @@ class QueryService
                 $q->select(DB::raw('COALESCE(SUM(debit), 0)'));
             }], 'debit')
             // ============================
-            // PERIOD CREDIT
+            // PERIOD CREDIT (Year-to-date: Jan 1 to reportDate)
             // ============================
-            ->withSum(['journalEntryLines as credit_sum' => function ($q) use ($startDate, $endDate, $allCategoryIds) {
-                $q->whereHas('journalEntry', function($j) use($startDate, $endDate, $allCategoryIds) {
+            ->withSum(['journalEntryLines as credit_sum' => function ($q) use ($yearStart, $reportDate, $allCategoryIds) {
+                $q->whereHas('journalEntry', function($j) use($yearStart, $reportDate, $allCategoryIds) {
                     $j->whereHas('latestStatus', function($status){
                         $status->where('name', 'Posted');
                     });
-                    $j->whereBetween('journal_date', [$startDate, $endDate]);
+                    $j->where('journal_date', '>=', $yearStart);
+                    $j->where('journal_date', '<=', $reportDate);
                     $j->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                         $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                             $q->whereIn('categories.id', $allCategoryIds);
@@ -106,11 +118,27 @@ class QueryService
             }], 'credit')
             ->get()
             ->map(function ($account) {
-                $beginning = ($account->beginning_debit_sum ?? 0) - ($account->beginning_credit_sum ?? 0);
-                $account->beginning_balance = $beginning;
-                // Compute ending balance
-                $ending = ($account->debit_sum ?? 0) - ($account->credit_sum ?? 0);
-                $account->ending_balance = $beginning + $ending;
+                // Get root parent to determine account type
+                $rootParent = $account->ancestors()->orderBy('_lft')->first();
+                $rootLabel = strtolower($rootParent->label_name ?? '');
+
+                // Check if this is a temporary account (Sales, Revenue, Expenses)
+                $isTemporaryAccount = in_array($rootLabel, ['sales', 'revenue', 'expenses']);
+
+                // For temporary accounts, beginning balance is always 0
+                if ($isTemporaryAccount) {
+                    $account->beginning_balance = 0;
+                    // Ending balance = only YTD movements (no beginning balance)
+                    $ending = ($account->debit_sum ?? 0) - ($account->credit_sum ?? 0);
+                    $account->ending_balance = $ending;
+                } else {
+                    // For permanent accounts, use normal calculation
+                    $beginning = ($account->beginning_debit_sum ?? 0) - ($account->beginning_credit_sum ?? 0);
+                    $account->beginning_balance = $beginning;
+                    // Compute ending balance
+                    $ending = ($account->debit_sum ?? 0) - ($account->credit_sum ?? 0);
+                    $account->ending_balance = $beginning + $ending;
+                }
 
                 // Allocate debit/credit columns based on ending balance
                 if ($ending > 0) {
@@ -128,52 +156,52 @@ class QueryService
             });
 
         // ============================
-        // CATEGORY BREAKDOWN MAPPING
+        // CATEGORY BREAKDOWN MAPPING (Year-to-date)
         // ============================
-        $chart_accounts = $chart_accounts->map(function ($acc) use ($startDate, $endDate, $selectedCategories) {
+        $chart_accounts = $chart_accounts->map(function ($acc) use ($yearStart, $reportDate, $selectedCategories) {
 
             // ensure we have a clean array for breakdown
             $category_breakdown = [];
 
             foreach ($selectedCategories as $cat) {
 
-                // 1) Compute beginning movements for this category (before startDate)
+                // 1. Compute beginning movements for this category (before current year)
                 $beginning_sum = $acc->journalEntryLines
                     ->where('journalEntry.latestStatus.name', 'Posted')
-                    ->filter(function ($line) use ($cat, $startDate) {
+                    ->filter(function ($line) use ($cat, $yearStart) {
                         $journal = $line->journalEntry;
                         if (! $journal) return false;
 
-                        // posted AND before period start AND category matches
+                        // posted AND before year start AND category matches
                         return
-                            $journal->journal_date < $startDate &&
+                            $journal->journal_date < $yearStart &&
                             $journal->categories->pluck('id')->intersect($cat->all_ids)->isNotEmpty();
                     })
                     ->reduce(function ($carry, $line) {
                         return $carry + ($line->debit - $line->credit);
                     }, 0);
 
-                // 2) Compute movements for this category during the period
+                // 2. Compute movements for this category during the current year (YTD)
                 $period_sum = $acc->journalEntryLines
                     ->where('journalEntry.latestStatus.name', 'Posted')
-                    ->filter(function ($line) use ($cat, $startDate, $endDate) {
+                    ->filter(function ($line) use ($cat, $yearStart, $reportDate) {
                         $journal = $line->journalEntry;
                         if (! $journal) return false;
 
                         return
-                            $journal->journal_date >= $startDate &&
-                            $journal->journal_date <= $endDate &&
+                            $journal->journal_date >= $yearStart &&
+                            $journal->journal_date <= $reportDate &&
                             $journal->categories->pluck('id')->intersect($cat->all_ids)->isNotEmpty();
                     })
                     ->reduce(function ($carry, $line) {
                         return $carry + ($line->debit - $line->credit);
                     }, 0);
 
-                // 3) Category beginning balance should be the beginning_sum
+                // 3. Category beginning balance should be the beginning_sum
                 //    (not the account's global beginning unless you intend that)
                 $category_beginning = $beginning_sum;
 
-                // 4) Category ending = category beginning + period movement
+                // 4. Category ending = category beginning + period movement
                 $category_ending = $category_beginning + $period_sum;
 
                 // store breakdown (you can also keep beginning & period if needed)
@@ -185,9 +213,36 @@ class QueryService
             return $acc;
         });
 
-        $total_debit = $chart_accounts->sum('display_debit');
-        $total_credit = $chart_accounts->sum('display_credit');
-        
+        $total_debit = $chart_accounts->sum('debit_sum');
+        $total_credit = $chart_accounts->sum('credit_sum');
+        // ============================
+        // ADD CALCULATED RETAINED EARNINGS
+        // ============================
+        $calculatedRE = $this->reCalculationService->calculateRetainedEarningsForPeriod(
+            organization_id: $organization_id,
+            reportDate: Carbon::parse($reportDate),
+            allCategoryIds: $allCategoryIds ?? []
+        );
+
+        if ($calculatedRE) {
+            // Check if RE account already exists in the collection
+            $existingREIndex = $chart_accounts->search(function ($acc) {
+                return stripos($acc->label_name, 'retained earnings') !== false;
+            });
+
+            if ($existingREIndex !== false) {
+                // Replace the existing RE account with calculated one
+                $chart_accounts[$existingREIndex] = $calculatedRE;
+            } else {
+                // Add the calculated RE account
+                $chart_accounts->push($calculatedRE);
+            }
+        }
+
+        // Recalculate totals including RE
+        $total_debit = $chart_accounts->sum('debit_sum');
+        $total_credit = $chart_accounts->sum('credit_sum');
+
         if ($isPaginated) {
             $chart_accounts = CollectionHelper::paginate($chart_accounts, 25);
         }
@@ -263,30 +318,42 @@ class QueryService
             // Compute balances per account
             // ======================================================
             $monthlyAccounts = $monthlyAccounts->map(function ($account) use ($periodStart, $periodEnd, $allCategoryIds) {
-                // Beginning balance = entries BEFORE this month
-                $beginningDebit = $account->journalEntryLines
-                    ->where('journalEntry.latestStatus.name', 'Posted')
-                    ->filter(function ($line) use($allCategoryIds) {
-                        if ($allCategoryIds == []) {
-                            return true;
-                        }
-                        return $line->journalEntry->categories->pluck('id')->intersect($allCategoryIds)->isNotEmpty();
-                    })
-                    ->filter(fn ($l) => $l->journalEntry->journal_date < $periodStart)
-                    ->sum('debit');
+                // Get root parent to determine account type
+                $rootParent = $account->ancestors()->orderBy('_lft')->first();
+                $rootLabel = strtolower($rootParent->label_name ?? '');
 
-                $beginningCredit = $account->journalEntryLines
-                    ->where('journalEntry.latestStatus.name', 'Posted')
-                    ->filter(function ($line) use($allCategoryIds) {
-                        if ($allCategoryIds == []) {
-                            return true;
-                        }
-                        return $line->journalEntry->categories->pluck('id')->intersect($allCategoryIds)->isNotEmpty();
-                    })
-                    ->filter(fn ($l) => $l->journalEntry->journal_date < $periodStart)
-                    ->sum('credit');
+                // Check if this is a temporary account (Sales, Revenue, Expenses)
+                $isTemporaryAccount = in_array($rootLabel, ['sales', 'revenue', 'expenses']);
 
-                $beginningBalance = $beginningDebit - $beginningCredit;
+                if ($isTemporaryAccount) {
+                    // For temporary accounts, beginning balance is always 0
+                    $beginningBalance = 0;
+                } else {
+                    // For permanent accounts, calculate beginning balance (before this month)
+                    $beginningDebit = $account->journalEntryLines
+                        ->where('journalEntry.latestStatus.name', 'Posted')
+                        ->filter(function ($line) use($allCategoryIds) {
+                            if ($allCategoryIds == []) {
+                                return true;
+                            }
+                            return $line->journalEntry->categories->pluck('id')->intersect($allCategoryIds)->isNotEmpty();
+                        })
+                        ->filter(fn ($l) => $l->journalEntry->journal_date < $periodStart)
+                        ->sum('debit');
+
+                    $beginningCredit = $account->journalEntryLines
+                        ->where('journalEntry.latestStatus.name', 'Posted')
+                        ->filter(function ($line) use($allCategoryIds) {
+                            if ($allCategoryIds == []) {
+                                return true;
+                            }
+                            return $line->journalEntry->categories->pluck('id')->intersect($allCategoryIds)->isNotEmpty();
+                        })
+                        ->filter(fn ($l) => $l->journalEntry->journal_date < $periodStart)
+                        ->sum('credit');
+
+                    $beginningBalance = $beginningDebit - $beginningCredit;
+                }
 
                 // This month's debit/credit
                 $periodDebit = $account->journalEntryLines
@@ -340,98 +407,40 @@ class QueryService
                 return $account;
             });
 
+            // ===============================
+            // ADD CATEGORY BREAKDOWN LOGIC
+            // ===============================
             $monthlyAccounts = $monthlyAccounts->map(function ($account) use ($periodStart, $periodEnd, $allCategoryIds, $selectedCategories) {
+                // Get root parent to determine account type
+                $rootParent = $account->ancestors()->orderBy('_lft')->first();
+                $rootLabel = strtolower($rootParent->label_name ?? '');
+
+                // Check if this is a temporary account (Sales, Revenue, Expenses)
+                $isTemporaryAccount = in_array($rootLabel, ['sales', 'revenue', 'expenses']);
 
                 // ===============================
-                // EXISTING BEGINNING BALANCE CODE
-                // ===============================
-                $beginningDebit = $account->journalEntryLines
-                    ->where('journalEntry.latestStatus.name', 'Posted')
-                    ->filter(function ($line) use($allCategoryIds) {
-                        if (empty($allCategoryIds)) return true;
-                        return $line->journalEntry->categories->pluck('id')->intersect($allCategoryIds)->isNotEmpty();
-                    })
-                    ->filter(fn ($l) => $l->journalEntry->journal_date < $periodStart)
-                    ->sum('debit');
-
-                $beginningCredit = $account->journalEntryLines
-                    ->where('journalEntry.latestStatus.name', 'Posted')
-                    ->filter(function ($line) use($allCategoryIds) {
-                        if (empty($allCategoryIds)) return true;
-                        return $line->journalEntry->categories->pluck('id')->intersect($allCategoryIds)->isNotEmpty();
-                    })
-                    ->filter(fn ($l) => $l->journalEntry->journal_date < $periodStart)
-                    ->sum('credit');
-
-                $beginningBalance = $beginningDebit - $beginningCredit;
-
-                // ===============================
-                // EXISTING PERIOD MOVEMENT CODE
-                // ===============================
-                $periodDebit = $account->journalEntryLines
-                    ->where('journalEntry.latestStatus.name', 'Posted')
-                    ->filter(function ($line) use($allCategoryIds) {
-                        if (empty($allCategoryIds)) return true;
-                        return $line->journalEntry->categories->pluck('id')->intersect($allCategoryIds)->isNotEmpty();
-                    })
-                    ->filter(fn ($l) =>
-                        $l->journalEntry->journal_date >= $periodStart &&
-                        $l->journalEntry->journal_date <= $periodEnd
-                    )
-                    ->sum('debit');
-
-                $periodCredit = $account->journalEntryLines
-                    ->where('journalEntry.latestStatus.name', 'Posted')
-                    ->filter(function ($line) use($allCategoryIds) {
-                        if (empty($allCategoryIds)) return true;
-                        return $line->journalEntry->categories->pluck('id')->intersect($allCategoryIds)->isNotEmpty();
-                    })
-                    ->filter(fn ($l) =>
-                        $l->journalEntry->journal_date >= $periodStart &&
-                        $l->journalEntry->journal_date <= $periodEnd
-                    )
-                    ->sum('credit');
-
-                $endingBalance = $periodDebit - $periodCredit;
-
-                $account->beginning_balance = $beginningBalance;
-                $account->debit = $periodDebit;
-                $account->credit = $periodCredit;
-                $account->ending_balance = $beginningBalance + $endingBalance;
-
-                // ===============================
-                // DISPLAY COLUMNS
-                // ===============================
-                if ($endingBalance > 0) {
-                    $account->display_debit = $endingBalance;
-                    $account->display_credit = 0;
-                } elseif ($endingBalance < 0) {
-                    $account->display_debit = 0;
-                    $account->display_credit = abs($endingBalance);
-                } else {
-                    $account->display_debit = 0;
-                    $account->display_credit = 0;
-                }
-
-                // ===============================
-                // ⭐ CATEGORY BREAKDOWN (NEW)
+                // ⭐ CATEGORY BREAKDOWN
                 // ===============================
                 $category_breakdown = [];
 
                 foreach ($selectedCategories as $cat) {
+                    if ($isTemporaryAccount) {
+                        // For temporary accounts, only count movements in this month
+                        $category_beginning = 0;
+                    } else {
+                        // For permanent accounts, count movements before this month
+                        $category_beginning = $account->journalEntryLines
+                            ->where('journalEntry.latestStatus.name', 'Posted')
+                            ->filter(function ($line) use ($cat, $periodStart) {
+                                $journal = $line->journalEntry;
+                                if (! $journal) return false;
 
-                    // Category beginning balance (before this month)
-                    $category_beginning = $account->journalEntryLines
-                        ->where('journalEntry.latestStatus.name', 'Posted')
-                        ->filter(function ($line) use ($cat, $periodStart) {
-                            $journal = $line->journalEntry;
-                            if (! $journal) return false;
-
-                            return
-                                $journal->journal_date < $periodStart &&
-                                $journal->categories->pluck('id')->intersect($cat->all_ids)->isNotEmpty();
-                        })
-                        ->reduce(fn ($carry, $line) => $carry + ($line->debit - $line->credit), 0);
+                                return
+                                    $journal->journal_date < $periodStart &&
+                                    $journal->categories->pluck('id')->intersect($cat->all_ids)->isNotEmpty();
+                            })
+                            ->reduce(fn ($carry, $line) => $carry + ($line->debit - $line->credit), 0);
+                    }
 
                     // Category movement inside the month
                     $category_period = $account->journalEntryLines
@@ -470,11 +479,37 @@ class QueryService
                 });
             }
 
+            // ============================
+            // ADD CALCULATED RETAINED EARNINGS FOR THIS MONTH
+            // ============================
+            $monthlyRE = null;
+            if ($month == 12) {
+                // Only calculate RE at year-end
+                $monthlyRE = $this->reCalculationService->calculateRetainedEarningsForPeriod(
+                    organization_id: $organization_id,
+                    reportDate: $periodEnd,
+                    allCategoryIds: $allCategoryIds ?? []
+                );
+
+                if ($monthlyRE) {
+                    // Check if RE already exists in collection
+                    $existingREIndex = $monthlyAccounts->search(function ($acc) {
+                        return stripos($acc->label_name, 'retained earnings') !== false;
+                    });
+
+                    if ($existingREIndex !== false) {
+                        $monthlyAccounts[$existingREIndex] = $monthlyRE;
+                    } else {
+                        $monthlyAccounts->push($monthlyRE);
+                    }
+                }
+            }
+
             $results->push([
                 'month_label' => $monthLabel,
                 'accounts'    => $monthlyAccounts,
-                'total_debit' => $monthlyAccounts->sum('debit'),
-                'total_credit'=> $monthlyAccounts->sum('credit'),
+                'total_debit' => $monthlyAccounts->sum('display_debit'),
+                'total_credit'=> $monthlyAccounts->sum('display_credit'),
             ]);
         }
 

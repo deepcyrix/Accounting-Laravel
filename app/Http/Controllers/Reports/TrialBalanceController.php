@@ -32,21 +32,9 @@ class TrialBalanceController extends Controller
         // ==========================================================
         // Filter Request
         // ==========================================================
-        if ($request->has('period_range')) {
-            [$start, $end] = explode(' - ', $request->period_range);
+        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+        $reportDate = Carbon::parse($reportDate)->endOfDay();
 
-            $start = Carbon::parse($start);
-            $end   = Carbon::parse($end);
-        } else {
-            // Default = This Month
-            $start = now()->startOfMonth();
-            $end   = now()->endOfMonth();
-
-            // pre-fill a default set range
-            $request->merge([
-                'period_range' => $start->format('m/d/Y') . ' - ' . $end->format('m/d/Y')
-            ]);
-        }
 
         $encryptedIds = $request->get('categories', []);
         $allCategoryIds = Category::with('descendants')
@@ -59,8 +47,7 @@ class TrialBalanceController extends Controller
         $prepareQuery = new QueryService();
         $totals = $prepareQuery->prepareSummaryData(
             organization_id: $organization->id,
-            startDate: $start,
-            endDate: $end,
+            reportDate: $reportDate,
             allCategoryIds: $allCategoryIds,
             isPaginated:true
         );
@@ -70,8 +57,7 @@ class TrialBalanceController extends Controller
             'organization' => $organization,
             'breadcrumbs' => $breadcrumbs,
             'type' => $type,
-            'startDate' => $start,
-            'endDate' => $end,
+            'reportDate' => $reportDate,
         ], $totals));
     }
 
@@ -141,6 +127,9 @@ class TrialBalanceController extends Controller
         // ==========================================================
         // Filter Request
         // ==========================================================
+        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+        $reportDate = Carbon::parse($reportDate)->endOfDay();
+
         $startYear = $request->start_year ?? now()->year;
         $year = Carbon::createFromFormat('Y', $startYear)->year;
 
@@ -162,8 +151,7 @@ class TrialBalanceController extends Controller
         $prepareQuery = new QueryService();
         $totals = $prepareQuery->prepareSummaryData(
             organization_id: $organization->id,
-            startDate: $start,
-            endDate: $end,
+            reportDate: $reportDate,
             allCategoryIds: $allCategoryIds,
             isPaginated:true
         );
@@ -188,6 +176,7 @@ class TrialBalanceController extends Controller
         $type = request()->get('type');
 
         $period_range = request()->get('period_range');
+        $reportDate = request()->get('reportDate');
         
         $start_year = request()->get('start_year');
         $categories = request()->get('categories', []);
@@ -198,7 +187,7 @@ class TrialBalanceController extends Controller
                 request()->request->remove('has_breakdowns_excel'); // Resets has_breakdown request
                 $exportClass = new SummaryReport(
                     $organization->id, 
-                    $period_range, 
+                    $reportDate,
                     $has_breakdowns,
                     $categories
                 );
@@ -234,7 +223,7 @@ class TrialBalanceController extends Controller
                 request()->request->remove('has_breakdowns_excel'); // Resets has_breakdown request
                 $exportClass = new SummaryReport(
                     $organization->id, 
-                    $period_range, 
+                    $reportDate,
                     $has_breakdowns,
                     $categories
                 );

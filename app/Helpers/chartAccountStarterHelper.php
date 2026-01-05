@@ -324,15 +324,24 @@ class chartAccountStarterHelper
                     'Capital Stock' => [
                         'description' => 'Owner-contributed capital.',
                         'children' => [
-                            'Common Shares' => 'Common stock.',
-                            'Preferred Shares' => 'Preferred equity.',
+                            'Common Shares' => [
+                                'description' => 'Common stock.',
+                                'children' => [
+                                    'Issued Common Shares' => 'Shares already issued.',
+                                    'Issued Preferred Shares' => 'Preferred issued shares.',
+                                ],
+                            ],
                         ],
                     ],
                     'Retained Earnings' => [
                         'description' => 'Accumulated profit.',
                         'children' => [
-                            'Appropriated RE' => 'Restricted retained earnings.',
-                            'Unappropriated RE' => 'Available for dividends.',
+                            'Retained Earnings' => [
+                                'description' => 'Accumulated profits and reserves.',
+                                'children' => [
+                                    'Retained Earnings' => 'Accumulated profits and reserves.',
+                                ],
+                            ],
                         ],
                     ],
                 ],
@@ -348,8 +357,32 @@ class chartAccountStarterHelper
                     'Operating Revenue' => [
                         'description' => 'Earned from operations.',
                         'children' => [
-                            'Product Sales' => 'Sales of goods.',
-                            'Service Revenue' => 'Income from services.',
+                            'Product Sales' => [
+                                'description' => 'Sales of goods.',
+                                'children' => [
+                                    'Retail Sales' => 'Sales to retail customers.',
+                                    'Wholesale Sales' => 'Bulk sales.',
+                                ],
+                            ],
+                            'Service Revenue' => [
+                                'description' => 'Income from services.',
+                                'children' => [
+                                    'Consulting Income' => 'Professional services.',
+                                    'Service Contracts' => 'Recurring service revenue.',
+                                ],
+                            ],
+                        ],
+                    ],
+                    'Other Revenue' => [
+                        'description' => 'Non-operating revenue.',
+                        'children' => [
+                            'Interest Income' => [
+                                'description' => 'Income from deposits/investments.',
+                                'children' => [
+                                    'Bank Interest' => 'Interest from bank deposits.',
+                                    'Investment Interest' => 'Interest from securities.',
+                                ],
+                            ],
                         ],
                     ],
                 ],
@@ -366,16 +399,58 @@ class chartAccountStarterHelper
                     'Cost of Goods Sold' => [
                         'description' => 'Direct costs.',
                         'children' => [
-                            'Raw Materials Used' => 'Material cost.',
-                            'Direct Labor' => 'Production payroll.',
+                            'Raw Materials Used' => [
+                                'description' => 'Material cost.',
+                                'children' => [
+                                    'Basic Components' => 'Primary raw materials.',
+                                    'Purchased Inputs' => 'Purchased materials.',
+                                ],
+                            ],
+                            'Direct Labor' => [
+                                'description' => 'Production payroll.',
+                                'children' => [
+                                    'Machine Operators' => 'Operators wages.',
+                                    'Assembly Labor' => 'Assembly line labor.',
+                                ],
+                            ],
                         ],
                     ],
 
                     'Operating Expenses' => [
                         'description' => 'Operating costs.',
                         'children' => [
-                            'Salaries' => 'Employee compensation.',
+                            'Salaries' => [
+                                'description' => 'Employee compensation.',
+                                'children' => [
+                                    'Admin Salaries' => 'Back-office salaries.',
+                                    'Sales Salaries' => 'Sales team salaries.',
+                                ],
+                            ],
                             'Utilities' => 'Electricity, water, etc.',
+                        ],
+                    ],
+                    'Administrative Expenses' => [
+                        'description' => 'General and administrative costs.',
+                        'children' => [
+                            'Office Supplies' => [
+                                'description' => 'Paper, ink, tools.',
+                                'children' => [
+                                    'Stationery' => 'Pens, paper.',
+                                    'Printing Supplies' => 'Ink and toner.',
+                                ],
+                            ],
+                        ],
+                    ],
+                    'Finance Costs' => [
+                        'description' => 'Interest expense and related costs.',
+                        'children' => [
+                            'Interest Expense' => [
+                                'description' => 'Interest for borrowings.',
+                                'children' => [
+                                    'Bank Loan Interest' => 'ST interest.',
+                                    'Long-term Loan Interest' => 'LT interest.',
+                                ],
+                            ],
                         ],
                     ],
                 ],
@@ -637,23 +712,15 @@ class chartAccountStarterHelper
                     'Retained Earnings' => [
                         'description' => 'Accumulated profits.',
                         'children' => [
-                            'Appropriated RE' => [
-                                'description' => 'Restricted RE.',
+                            'Retained Earnings' => [
+                                'description' => 'Accumulated profits and reserves.',
                                 'children' => [
-                                    'Plant Expansion Reserve' => [
-                                        'description' => 'Reserved for plant upgrades.',
+                                    'Retained Earnings' => [
+                                        'description' => 'Accumulated profits and reserves.',
                                         'children' => [
-                                            'Machinery Fund' => 'Funds for machinery.',
-                                            'Facility Fund' => 'Funds for building improvements.',
-                                        ],
+                                            'Retained Earnings' => 'Accumulated profits and reserves.',
+                                        ]
                                     ],
-                                ],
-                            ],
-                            'Unappropriated RE' => [
-                                'description' => 'Free for distribution.',
-                                'children' => [
-                                    'Current Year Profit' => 'Net income for current year.',
-                                    'Prior Year Accumulated RE' => 'Brought forward RE.',
                                 ],
                             ],
                         ],
@@ -678,37 +745,17 @@ class chartAccountStarterHelper
                             'Product Sales' => [
                                 'description' => 'Sales of goods.',
                                 'children' => [
-
                                     // LEVEL 4
-                                    'Retail Sales' => [
-                                        'description' => 'Sales to retail customers.',
-                                        'children' => [
-                                            // LEVEL 5
-                                            'In-store Sales' => 'Physical store sales.',
-                                            'Online Sales' => 'E-commerce revenue.',
-                                        ],
-                                    ],
-
-                                    'Wholesale Sales' => [
-                                        'description' => 'Bulk sales.',
-                                        'children' => [
-                                            'Local Wholesale' => 'Local distributor revenue.',
-                                            'International Wholesale' => 'Export sales.',
-                                        ],
-                                    ],
+                                    'Retail Sales' => 'Sales to retail customers.',
+                                    'Wholesale Sales' => 'Bulk sales.',
                                 ],
                             ],
 
                             'Service Income' => [
                                 'description' => 'Revenue from services.',
                                 'children' => [
-                                    'Consulting Income' => [
-                                        'description' => 'Professional consulting services.',
-                                        'children' => [
-                                            'Technical Consulting' => 'Technical expertise.',
-                                            'Business Consulting' => 'Management/finance consulting.',
-                                        ],
-                                    ],
+                                    'Consulting Income' => 'Professional consulting services.',
+                                    'Service Contracts' => 'Recurring service revenue.',
                                 ],
                             ],
                         ],
@@ -737,89 +784,59 @@ class chartAccountStarterHelper
                 'description' => 'Outflows related to generating revenue.',
                 'children' => [
 
-                    // LEVEL 2
                     'Cost of Goods Sold' => [
-                        'description' => 'Direct costs of manufacturing/sales.',
+                        'description' => 'Direct costs.',
                         'children' => [
-
-                            // LEVEL 3
                             'Raw Materials Used' => [
-                                'description' => 'Materials in production.',
+                                'description' => 'Material cost.',
                                 'children' => [
-                                    'Basic Components' => [
-                                        'description' => 'Primary raw materials.',
-                                        'children' => [
-                                            'Material A' => 'Input material.',
-                                            'Material B' => 'Input material.',
-                                        ],
-                                    ],
+                                    'Basic Components' => 'Primary raw materials.',
+                                    'Purchased Inputs' => 'Purchased materials.',
                                 ],
                             ],
-
                             'Direct Labor' => [
-                                'description' => 'Payroll for production workers.',
+                                'description' => 'Production payroll.',
                                 'children' => [
-                                    'Machine Operators' => [
-                                        'description' => 'Operators wages.',
-                                        'children' => [
-                                            'OT Premium' => 'Overtime expense.',
-                                            'Night Differential' => 'Night shift expense.',
-                                        ],
-                                    ],
+                                    'Machine Operators' => 'Operators wages.',
+                                    'Assembly Labor' => 'Assembly line labor.',
                                 ],
                             ],
                         ],
                     ],
 
                     'Operating Expenses' => [
-                        'description' => 'Expenses required for operations.',
+                        'description' => 'Operating costs.',
                         'children' => [
                             'Salaries' => [
                                 'description' => 'Employee compensation.',
                                 'children' => [
-                                    'Admin Salaries' => [
-                                        'description' => 'Back-office salaries.',
-                                        'children' => [
-                                            'HR Salaries' => 'HR payroll.',
-                                            'Accounting Salaries' => 'Accounting payroll.',
-                                        ],
-                                    ],
+                                    'Admin Salaries' => 'Back-office salaries.',
+                                    'Sales Salaries' => 'Sales team salaries.',
                                 ],
                             ],
+                            'Utilities' => 'Electricity, water, etc.',
                         ],
                     ],
-
                     'Administrative Expenses' => [
                         'description' => 'General and administrative costs.',
                         'children' => [
                             'Office Supplies' => [
                                 'description' => 'Paper, ink, tools.',
                                 'children' => [
-                                    'Stationery' => [
-                                        'description' => 'Pens, paper.',
-                                        'children' => [
-                                            'Printing Supplies' => 'Ink and toner.',
-                                            'Office Paper' => 'A4, long bond.',
-                                        ],
-                                    ],
+                                    'Stationery' => 'Pens, paper.',
+                                    'Printing Supplies' => 'Ink and toner.',
                                 ],
                             ],
                         ],
                     ],
-
                     'Finance Costs' => [
                         'description' => 'Interest expense and related costs.',
                         'children' => [
                             'Interest Expense' => [
                                 'description' => 'Interest for borrowings.',
                                 'children' => [
-                                    'Bank Loan Interest' => [
-                                        'description' => 'Interest from bank loans.',
-                                        'children' => [
-                                            'Short-term Loan Interest' => 'ST interest.',
-                                            'Long-term Loan Interest' => 'LT interest.',
-                                        ],
-                                    ],
+                                    'Bank Loan Interest' => 'ST interest.',
+                                    'Long-term Loan Interest' => 'LT interest.',
                                 ],
                             ],
                         ],

@@ -15,15 +15,15 @@ use Maatwebsite\Excel\Concerns\WithTitle;
 class SummaryReport implements FromView, ShouldAutoSize, WithColumnFormatting, WithTitle
 {
     public $organization_id;
-    public $period_range;
+    public $reportDate;
     public $has_breakdowns;
     public $maxLevels;
     public $categories;
 
-    public function __construct($organization_id, $period_range, $has_breakdowns = false, $categories)
+    public function __construct($organization_id, $reportDate, $has_breakdowns = false, $categories)
     {
         $this->organization_id = $organization_id;
-        $this->period_range = $period_range;
+        $this->reportDate = $reportDate;
         $this->has_breakdowns = $has_breakdowns;
         $this->maxLevels = 0;
         $this->categories = $categories;
@@ -39,16 +39,8 @@ class SummaryReport implements FromView, ShouldAutoSize, WithColumnFormatting, W
         // ==========================================================
         // Filter Request
         // ==========================================================
-        if ($this->period_range) {
-            [$start, $end] = explode(' - ', $this->period_range);
-
-            $start = Carbon::parse($start);
-            $end   = Carbon::parse($end);
-        } else {
-            // Default = This Month
-            $start = now()->startOfMonth();
-            $end   = now()->endOfMonth();
-        }
+        $reportDate = $this->reportDate ? date('Y-m-d', strtotime($this->reportDate)) : date('Y-m-d');
+        $reportDate = Carbon::parse($reportDate)->endOfDay();
 
         $has_breakdowns = $this->has_breakdowns ?? false;
         $encryptedIds = $this->categories ?? [];
@@ -69,8 +61,7 @@ class SummaryReport implements FromView, ShouldAutoSize, WithColumnFormatting, W
         $prepareQuery = new QueryService();
         $totals = $prepareQuery->prepareSummaryData(
             organization_id: $this->organization_id,
-            startDate: $start,
-            endDate: $end,
+            reportDate: $reportDate,
             has_breakdowns: $has_breakdowns,
             allCategoryIds: $allCategoryIds,
             selectedCategories: $selectedCategories
@@ -79,8 +70,7 @@ class SummaryReport implements FromView, ShouldAutoSize, WithColumnFormatting, W
         $this->maxLevels = $totals['maxLevels'];
 
         return view('exports.reports.trial-balance.summary-report', array_merge([
-            'startDate' => $start,
-            'endDate' => $end,
+            'reportDate' => $reportDate,
             'selectedCategories' => $selectedCategories
         ],$totals));
     }

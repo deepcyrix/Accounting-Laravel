@@ -60,11 +60,11 @@
           <td class="ar-total"></td>
           <!-- Debit -->
           <td class="ar-total">
-            {{ moneyFormat(value: $chart_accounts->sum('debit_sum'), isDecimal:true) }}
+            {{ moneyFormat(value: $total_debit, isDecimal:true) }}
           </td>
           <!-- Credit -->
           <td class="ar-total">
-            {{ moneyFormat(value: $chart_accounts->sum('credit_sum'), isDecimal:true) }}
+            {{ moneyFormat(value: $total_credit, isDecimal:true) }}
           </td>
           <!-- Ending GL Balance -->
           <td class="ar-total"></td>

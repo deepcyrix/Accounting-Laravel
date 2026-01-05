@@ -105,6 +105,30 @@ class GenerateChartAccountMain extends Command
             $i++;
         }
 
+        // Enforce the exact sibling order for root nodes.
+        // Some nested-set implementations may reorder roots depending on insert behavior,
+        // so we explicitly set _lft/_rgt for each root in the desired sequence and
+        // then rebuild the tree to guarantee the final ordering.
+        $orderIndex = 1;
+        foreach ($rootOrder as $rootLabel) {
+            $rootNode = ChartAccount::where('organization_id', $organizationId)
+                ->where('label_name', $rootLabel)
+                ->whereNull('parent_id')
+                ->first();
+
+            if ($rootNode) {
+                // use spaced values so there's room between nodes for future insertions
+                $rootNode->_lft = $orderIndex * 10;
+                $rootNode->_rgt = ($orderIndex * 10) + 1;
+                $rootNode->saveQuietly();
+            }
+
+            $orderIndex++;
+        }
+
+        // Rebuild nested set indexes to make the ordering take effect.
+        ChartAccount::fixTree();
+
         foreach ($rootOrder as $rootLabel) {
             $rootData = $starterPack[$rootLabel];
             $children = $rootData['children'] ?? [];

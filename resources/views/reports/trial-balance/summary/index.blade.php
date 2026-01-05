@@ -11,8 +11,7 @@
             <div class="report-summary">
               <span>{{ $organization->name }}</span><br>
               <span class="fw-bold">
-                As of: {{ date('F d, Y', strtotime($startDate)) }} -
-                {{ date('F d, Y', strtotime($endDate)) }}
+                As of: {{ date('F d, Y', strtotime($reportDate)) }}
               </span>
             </div>
           </div>

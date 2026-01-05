@@ -1,7 +1,7 @@
 <table>
   <thead>
     <tr>
-      <th>Financial Period</th>
+      <th>Financial Period (As of)</th>
       <th>Account Code</th>
       <th>Account Title</th>
 
@@ -24,10 +24,11 @@
   <tbody>
     @forelse ($chart_accounts as $account)
       <tr>
-        <!-- Financial Period -->
+        <!-- Financial Period (As of) -->
         <td>
-          {{ date('F d, Y', strtotime($startDate)) }} -
-          {{ date('F d, Y', strtotime($endDate)) }}
+          {{ date('F d, Y', strtotime($reportDate->format('Y-m-d'))) }}
+          {{-- {{ date('F d, Y', strtotime($startDate)) }} -
+          {{ date('F d, Y', strtotime($endDate)) }} --}}
         </td>
         <!-- Account Code -->
         <td>

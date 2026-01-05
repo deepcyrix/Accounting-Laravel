@@ -161,43 +161,80 @@
                 @php
                   $running += ($line->debit - $line->credit);
                 @endphp
-                <tr>
-                  <!-- Date -->
-                  <td>
-                    {{ date('M d', strtotime($line->journalEntry->journal_date)) }}
-                  </td>
-                  <!-- JEID -->
-                  <td class="text-start">
-                    <a 
-                      href="{{ $line->journalEntry->route_jeid_link }}"
-                      target="_blank"
-                      >
-                      {{ $line->journalEntry->code }}
-                    </a>
-                  </td>
-                  <!-- Source Document -->
-                  <td class="text-start">
-                    <a href="{{ $line->journalEntry->journable->route_link }}" target="_blank">
-                      {{ $line->journalEntry->journable->code }}
-                    </a>
-                  </td>
-                  <!-- Description -->
-                  <td>
-                    {!! nl2br($line->journalEntry->description) !!}
-                  </td>
-                  <!-- Debit -->
-                  <td class="text-end">
-                    {{ format2Dec($line->debit) }}
-                  </td>
-                  <!-- Credit -->
-                  <td class="text-end">
-                    {{ format2Dec($line->credit) }}
-                  </td>
-                  <!-- Running Balance -->
-                  <td class="text-end">
-                    {{ moneyFormat(value: $running, isDecimal:true) }}
-                  </td>
-                </tr>
+
+                <!-- Handle Auto-Generated Retained Earnings Entries -->
+                @if (isset($line->is_auto_generated) && $line->is_auto_generated)
+                  <tr style="background-color: #f0f8ff; border-left: 3px solid #4a90e2;">
+                    <!-- Date -->
+                    <td>
+                      <span class="badge bg-info">{{ $line->date }}</span>
+                    </td>
+                    <!-- JEID -->
+                    <td class="text-start">
+                      <span class="badge bg-warning">Auto-Generated</span>
+                    </td>
+                    <!-- Source Document -->
+                    <td class="text-start">
+                      <span class="text-muted">{{ $line->source ?? 'End of Period' }}</span>
+                    </td>
+                    <!-- Description -->
+                    <td>
+                      <strong>{{ $line->description }}</strong>
+                      <br><small class="text-muted">Reference: {{ $line->reference ?? 'N/A' }}</small>
+                    </td>
+                    <!-- Debit -->
+                    <td class="text-end">
+                      {{ $line->debit ? format2Dec($line->debit) : '—' }}
+                    </td>
+                    <!-- Credit -->
+                    <td class="text-end">
+                      {{ $line->credit ? format2Dec($line->credit) : '—' }}
+                    </td>
+                    <!-- Running Balance -->
+                    <td class="text-end">
+                      <strong>{{ moneyFormat(value: $running, isDecimal:true) }}</strong>
+                    </td>
+                  </tr>
+                @else
+                  <!-- Regular Journal Entry -->
+                  <tr>
+                    <!-- Date -->
+                    <td>
+                      {{ date('M d Y', strtotime($line->journalEntry->journal_date)) }}
+                    </td>
+                    <!-- JEID -->
+                    <td class="text-start">
+                      <a
+                        href="{{ $line->journalEntry->route_jeid_link }}"
+                        target="_blank"
+                        >
+                        {{ $line->journalEntry->code }}
+                      </a>
+                    </td>
+                    <!-- Source Document -->
+                    <td class="text-start">
+                      <a href="{{ $line->journalEntry->journable->route_link }}" target="_blank">
+                        {{ $line->journalEntry->journable->code }}
+                      </a>
+                    </td>
+                    <!-- Description -->
+                    <td>
+                      {!! nl2br($line->journalEntry->description) !!}
+                    </td>
+                    <!-- Debit -->
+                    <td class="text-end">
+                      {{ format2Dec($line->debit) }}
+                    </td>
+                    <!-- Credit -->
+                    <td class="text-end">
+                      {{ format2Dec($line->credit) }}
+                    </td>
+                    <!-- Running Balance -->
+                    <td class="text-end">
+                      {{ moneyFormat(value: $running, isDecimal:true) }}
+                    </td>
+                  </tr>
+                @endif
               @empty
                 <tr>
                   <td colspan="10">
@@ -210,15 +247,25 @@
               <td colspan="4">Totals</td>
               <!-- Debit -->
               <td class="ar-total">
-                {{ format2Dec($entries->where('is_opening', false)->sum('debit')) }}
+                @php
+                  $openingDebit = $openingBalance > 0 ? $openingBalance : 0;
+                  $periodDebit = $entries->filter(fn($e) => !isset($e->is_opening))->sum('debit');
+                  $totalDebit = $openingDebit + $periodDebit;
+                @endphp
+                {{ format2Dec($totalDebit) }}
               </td>
               <!-- Credit -->
               <td class="ar-total">
-                {{ format2Dec($entries->where('is_opening', false)->sum('credit')) }}
+                @php
+                  $openingCredit = $openingBalance < 0 ? abs($openingBalance) : 0;
+                  $periodCredit = $entries->filter(fn($e) => !isset($e->is_opening))->sum('credit');
+                  $totalCredit = $openingCredit + $periodCredit;
+                @endphp
+                {{ format2Dec($totalCredit) }}
               </td>
               <!-- Balance -->
               <td class="ar-total">
-                {{ moneyFormat(value: $running, isDecimal:true) }}
+                {{ moneyFormat(value: $endingBalance, isDecimal:true) }}
               </td>
             </tfoot>
           </table>
@@ -230,6 +277,13 @@
         <i class="ti ti-info-circle"></i>
         This General Ledger shows all journal entries posted to this account for the selected period, including beginning balance, receipts, disbursements, and adjustments.
       </div>
+
+      @if ($isRetainedEarningsAccount ?? false)
+        <div class="alert alert-primary small mt-2">
+          <i class="ti ti-stars"></i>
+          <strong>Auto-Generated Entries:</strong> This Retained Earnings account includes automatically calculated year-end entries (shown in blue) that transfer the annual net profit or loss to this account. These entries are computed from Sales and Expense accounts and are generated at December 31 of each year.
+        </div>
+      @endif
 
     </div>
   </div>
@@ -256,7 +310,8 @@
         "moment().subtract(1, 'year').startOf('year')",
         "moment().subtract(1, 'year').endOf('year')"
       ]
-    ]
+    ],
+    'period' => 'Yearly'
   ])
   @livewire('reports.filter-components.category-filter', [
     'isDisablingChild' => true

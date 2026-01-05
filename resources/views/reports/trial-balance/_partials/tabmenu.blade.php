@@ -4,7 +4,7 @@
       Summary
     </a>
   </li>
-  <li class="nav-item">
+  {{-- <li class="nav-item">
     <a href="{{ route('portal.trial-balances.monthly-breakdown') }}" class="nav-link nav-link-title {{ $type == 'monthly-breakdown'? 'active':'' }}">
       Monthly Breakdown
     </a>
@@ -13,7 +13,7 @@
     <a href="{{ route('portal.trial-balances.annually') }}" class="nav-link nav-link-title {{ $type == 'annually'? 'active':'' }}">
       Annually
     </a>
-  </li>
+  </li> --}}
   {{-- <li class="nav-item">
     <a href="{{ route('portal.sales-summaries.byCategory') }}" class="nav-link nav-link-title {{ $type == 'by-category'? 'active':'' }}">
       By Category
@@ -29,7 +29,7 @@
     @endif
   </div>
 
-  <div class="tab-pane {{ $type == 'monthly-breakdown'? 'active show':'' }}">
+  {{-- <div class="tab-pane {{ $type == 'monthly-breakdown'? 'active show':'' }}">
     @if($type == 'monthly-breakdown')
       @include('reports.trial-balance.monthly-breakdown.index')
     @endif
@@ -39,7 +39,7 @@
     @if($type == 'annually')
       @include('reports.trial-balance.annually.index')
     @endif
-  </div>
+  </div> --}}
 
   {{-- <div class="tab-pane {{ $type == 'by-category'? 'active show':'' }}">
     @if($type == 'by-category')
