@@ -8,6 +8,8 @@ use App\Http\Controllers\Reports\CashPositionController;
 use App\Http\Controllers\Reports\CollectionSummaryReport;
 use App\Http\Controllers\Reports\CwtSummaryReportController;
 use App\Http\Controllers\Reports\ExpenseSummaryReportController;
+use App\Http\Controllers\Reports\GeneralLedgerController;
+use App\Http\Controllers\Reports\GeneralLedgerSummaryController;
 use App\Http\Controllers\Reports\InHouseSalesTrendController;
 use App\Http\Controllers\Reports\OverpaymentController;
 use App\Http\Controllers\Reports\PaymentListingReportController;
@@ -304,6 +306,17 @@ Route::group([
 
             Route::get('/monthly-breakdown', 'monthlyBreakdown')->name('monthly-breakdown');
             Route::get('/annually', 'annually')->name('annually');
+
+            //Export
+            Route::post('/export', 'export')->name('export');
+            Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
+        });
+
+    Route::controller(GeneralLedgerSummaryController::class)
+        ->prefix('general-ledger-summaries')
+        ->name('general-ledger-summaries.')
+        ->group(function(){
+            Route::get('/', 'index')->name('index');
 
             //Export
             Route::post('/export', 'export')->name('export');

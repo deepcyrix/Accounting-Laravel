@@ -349,6 +349,7 @@
                 @endcanany
                 @canany([
                   'list trial-balances',
+                  'list general-ledger-summaries',
                 ])
                   <div class="dropdown-menu-column">
                     <div class="topnavheader">
@@ -356,6 +357,11 @@
                       @can('list trial-balances')
                         <a class="dropdown-item {{ activeMenu('portal.trial-balances.index') }}" href="{{ route('portal.trial-balances.index') }}">
                           <span class="nav-link-title">Trial Balance</span>
+                        </a>
+                      @endcan
+                      @can('list general-ledger-summaries')
+                        <a class="dropdown-item {{ activeMenu('portal.general-ledger-summaries.index') }}" href="{{ route('portal.general-ledger-summaries.index') }}">
+                          <span class="nav-link-title">General Ledger Summary</span>
                         </a>
                       @endcan
                     </div>

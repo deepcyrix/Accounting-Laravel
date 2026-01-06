@@ -14,6 +14,7 @@ use App\Policies\CashPositionPolicy;
 use App\Policies\CollectionSummaryReportPolicy;
 use App\Policies\CwtSummaryReportPolicy;
 use App\Policies\ExpenseSummaryReportPolicy;
+use App\Policies\GeneralLedgerSummaryPolicy;
 use App\Policies\JobOrderPolicy;
 use App\Policies\OverpaymentPolicy;
 use App\Policies\PaymentListingReportPolicy;
@@ -66,6 +67,7 @@ class AuthServiceProvider extends ServiceProvider
         SalesDetailController::class => SalesDetailController::class,
         ScenarioAnalysisReportPolicy::class => ScenarioAnalysisReportPolicy::class,
         TrialBalancePolicy::class => TrialBalancePolicy::class,
+        GeneralLedgerSummaryPolicy::class => GeneralLedgerSummaryPolicy::class,
     ];
 
     /**

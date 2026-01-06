@@ -309,7 +309,8 @@ function getDocModules($excludeReports = true)
                 'Scenario Analysis',
                 'Sales Summary',
                 'Expense Summary',
-                'Trial Balance'
+                'Trial Balance',
+                'General Ledger Summary'
             ];
 
             // Merge report modules if $excludeReports is false
