@@ -1,0 +1,266 @@
+<?php
+
+namespace App\Services\Core\JournalEntry;
+
+use App\Models\Core\JournalEntry;
+use App\Models\Core\JournalEntryLine;
+use App\Models\StatusFlag;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class JournalEntryService
+{
+    /**
+     * Resolve journable document (optional).
+     */
+    public function resolveDocument(
+        int $organizationId,
+        ?string $encryptedModel,
+        ?string $encryptedCode
+    ): ?object {
+
+        if (! $encryptedModel || ! $encryptedCode) {
+            return null;
+        }
+
+        $modelClass = decrypt($encryptedModel);
+        $code = decrypt($encryptedCode);
+
+        if (! class_exists($modelClass)) {
+            throw ValidationException::withMessages([
+                'model' => 'Module document does not exist.',
+            ]);
+        }
+
+        return $modelClass::where('organization_id', $organizationId)
+            ->where('code', $code)
+            ->firstOrFail();
+    }
+
+    /**
+     * Determine counterparty presence.
+     */
+    public function resolveCounterparties(object $model): array
+    {
+        return [
+            'hasCustomer' =>
+                method_exists($model, 'customer') && $model->customer()->exists(),
+
+            'hasVendor' =>
+                (method_exists($model, 'vendor') && $model->vendor()->exists()) ||
+                (method_exists($model, 'payee') && $model->payee()->exists()),
+        ];
+    }
+
+    public function store(
+        $data,
+        $document = null // optional for manual entry
+    ): JournalEntry
+    {
+        $organization = auser()->organization;
+
+        DB::beginTransaction();
+
+        try {
+            $entry = new JournalEntry();
+            if ($document && method_exists($document, 'project') && $document->project) {
+                $entry->project_id = $document->project->id;
+            }
+
+            $entry->organization_id = $organization->id;
+            $entry->description = $data['description'] ?? null;
+            $entry->journal_date = $data['journal_date'];
+            $entry->debit_amount = $data['total_debit'];
+            $entry->credit_amount = $data['total_credit'];
+            $entry->creator_id = auser()->id;
+
+            // Attach to document if exists, otherwise just save
+            if ($document && method_exists($document, 'journalEntries')) {
+                $document->journalEntries()->save($entry);
+            } else {
+                $entry->save();
+            }
+
+            $hasCustomer = $data['hasCustomer'] ?? false;
+            $hasVendor = $data['hasVendor'] ?? false;
+
+            foreach ($data['journal_lines'] as $item) {
+                $line = new JournalEntryLine();
+                $line->organization_id = $organization->id;
+                $line->journal_entry_id = $entry->id;
+                $line->chart_of_account_id = $item['account_id'];
+
+                // handle relation columns dynamically
+                if ($hasCustomer) {
+                    $line->customer_id = $item['relate_id'] ?? null;
+                }
+                if ($hasVendor) {
+                    $line->vendor_id = $item['relate_id'] ?? null;
+                }
+
+                $line->debit = $item['debit'] ?? 0;
+                $line->credit = $item['credit'] ?? 0;
+                $line->save();
+            }
+
+            // optional: set flags (move logic from controller)
+            if (method_exists($this, 'setFlags')) {
+                $this->setFlags($entry, $data, 'created');
+            }
+
+            DB::commit();
+
+            return $entry;
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+
+    public function update(
+        JournalEntry $journalEntry,
+        array $data,
+        $document = null // optional (manual journal)
+    ): JournalEntry
+    {
+        $organization = auser()->organization;
+
+        DB::beginTransaction();
+
+        try {
+            if ($document && method_exists($document, 'project') && $document->project) {
+                $journalEntry->project_id = $document->project->id;
+            }
+
+            $journalEntry->organization_id = $organization->id;
+            $journalEntry->description     = $data['description'] ?? null;
+            $journalEntry->journal_date    = $data['journal_date'];
+            $journalEntry->debit_amount    = $data['total_debit'];
+            $journalEntry->credit_amount   = $data['total_credit'];
+
+            $journalEntry->save();
+
+            $hasCustomer = $data['hasCustomer'] ?? false;
+            $hasVendor   = $data['hasVendor'] ?? false;
+
+            $existingIds = [];
+
+            foreach ($data['journal_lines'] ?? [] as $item) {
+                $line = JournalEntryLine::updateOrCreate(
+                    [
+                        'id' => $item['particular_id'] ?? null,
+                    ],
+                    [
+                        'organization_id'     => $organization->id,
+                        'journal_entry_id'    => $journalEntry->id,
+                        'chart_of_account_id' => $item['account_id'],
+                        'customer_id'         => $hasCustomer ? ($item['relate_id'] ?? null) : null,
+                        'vendor_id'           => $hasVendor   ? ($item['relate_id'] ?? null) : null,
+                        'debit'               => $item['debit'] ?? 0,
+                        'credit'              => $item['credit'] ?? 0,
+                    ]
+                );
+
+                $existingIds[] = $line->id;
+            }
+
+            // Remove deleted lines
+            JournalEntryLine::where('journal_entry_id', $journalEntry->id)
+                ->whereNotIn('id', $existingIds)
+                ->delete();
+
+            if (method_exists($this, 'setFlags')) {
+                $this->setFlags($journalEntry, $data, 'updated');
+            }
+
+            DB::commit();
+
+            return $journalEntry;
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+
+    public function forReviewing(array $data, JournalEntry $journalEntry)
+    {
+        $this->setFlags($journalEntry, $data, '');
+    }
+
+    public function forPosting(array $data, JournalEntry $journalEntry)
+    {
+        if (!$journalEntry->allReviewersApproved()) {
+            throw ValidationException::withMessages(['error' => 'All Reviewers of this document must approved']);
+        }
+
+        $this->setFlags($journalEntry, $data, '');
+    }
+
+    public function posting(array $data, JournalEntry $journalEntry)
+    {
+        $this->setFlags($journalEntry, $data, '');
+    }
+
+    public function revertStatus(array $data, JournalEntry $journalEntry)
+    {
+        while ($journalEntry->latestStatus && $journalEntry->latestStatus->name !== 'For Review') {
+            $journalEntry->latestStatus->delete();
+
+            // Refresh the relation to get the next latest
+            $journalEntry->unsetRelation('latestStatus');
+            $journalEntry->load('latestStatus');
+        }
+        tracelog($journalEntry, "Journal Entry has been unposted");
+    }
+
+
+    protected function setFlags($module, $request, $action = "")
+    {
+        switch ($request['submit_status']) {
+            case "draft":
+                if(!$module->statusFlags->contains(fn($status) => $status->name === 'Draft')){
+                    $status = new StatusFlag([
+                        'name' => 'Draft',
+                        'remarks' => "Journal Entry draft {$action}",
+                    ]);
+                    $module->statusFlags()->save($status);
+                }
+                tracelog($module, "draft $action");
+                break;
+            case 'For Review':
+                $status = new StatusFlag([
+                    'name' => 'For Review',
+                    'remarks' => "Journal Entry for review {$action}",
+                ]);
+                $module->statusFlags()->save($status);
+
+                tracelog($module, "Journal Entry set as for review $action");
+                break;
+            case 'For Posting':
+                $status = new StatusFlag([
+                    'name' => 'For Posting',
+                    'remarks' => "Journal Entry for posting {$action}",
+                    'creator_id' => auser()->id,
+                ]);
+                $module->statusFlags()->save($status);
+
+                tracelog($module, "Journal Entry set as for posting $action");
+                break;
+            case 'Posting':
+                $status = new StatusFlag([
+                    'name' => 'Posted',
+                    'remarks' => "Journal Entry for review {$action}",
+                    'creator_id' => auser()->id,
+                ]);
+                $module->statusFlags()->save($status);
+
+                tracelog($module, "Journal Entry posted $action");
+                break;
+            default:
+                throw ValidationException::withMessages(['submit_status' => 'Invalid Status']);
+        }
+    }
+}

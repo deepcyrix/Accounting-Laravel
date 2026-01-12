@@ -5,6 +5,7 @@ use App\Http\Controllers\Core\CategoryController;
 use App\Http\Controllers\Core\ChartAccountController;
 use App\Http\Controllers\Core\CustomerController;
 use App\Http\Controllers\Core\JournalEntryController;
+use App\Http\Controllers\Core\ManualJournalEntryController;
 use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Core\ProjectController;
 use App\Http\Controllers\Core\ReviewController;
@@ -326,6 +327,45 @@ Route::group([
         'update',
         'destroy'
     ]);
+
+    Route::controller(ManualJournalEntryController::class)
+        ->prefix('/manual-journals')
+        ->name('manual-journals.')
+        ->group(function (){
+
+            // Create and Edit
+            Route::get('create', 'create')
+                ->name('create');
+            Route::post('store', 'store')
+                ->name('store');
+            Route::get('edit/{journal_entry}', 'edit')
+                ->name('edit');
+            Route::patch('update/{journal_entry}', 'update')
+                ->name('update');
+
+            // Profile
+            Route::get('show/{journal_entry}', 'show')
+                ->name('show');
+            
+            // Process Actions
+            Route::post('for-review/{journal_entry}', 'forReview')
+                ->name('forReview');
+            Route::post('for-posting/{journal_entry}', 'forPosting')
+                ->name('forPosting');
+            Route::post('posting/{journal_entry}', 'posting')
+                ->name('posting');
+
+            Route::post('/revert-status/{journal_entry}', 'revertStatus')
+                ->name('revertStatus');
+
+            // Delete & Restore
+            Route::delete('/destroy/{journal_entry}', 'destroy')
+                ->name('destroy');
+            Route::get('/restore/{journal_entry}', 'restore')
+                ->name('restore');
+            Route::get('/archives', 'archives')
+                ->name('archives');
+        });
 
     Route::controller(JournalEntryController::class)
         ->prefix('/journal-entries')

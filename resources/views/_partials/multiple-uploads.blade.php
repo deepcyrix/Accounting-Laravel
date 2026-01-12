@@ -10,17 +10,15 @@
         <div class="mt-1">
           <div class="form-label">Multiple Upload</div>
         </div>
-        @if(auser()->type == 'deepend')
-        <a href="{{ route(userside() .'.media-files.index', [
-          'folder'=> $folder, 'model'=> class_basename($model),'id' => encrypt($model->code)
-        ]) }}"
+
+        <a href="{{ route(userside() .'.media-files.index', array_merge([
+            'folder'=> $folder, 
+            'model'=> class_basename($model),
+            'id' => encrypt($model->code)]
+            , isset($breadcrumbs) ? ['breadcrumbs' => json_encode($breadcrumbs)] : [])
+          ) }}"
         class="btn btn-outline-primary">Upload</a>
-        @else
-        <a href="{{ route(userside() .'.media-files.index', [
-          'folder'=> $folder, 'model'=> class_basename($model),'id' => encrypt($model->code)
-        ]) }}"
-        class="btn btn-outline-primary">Upload</a>
-        @endif
+
       </div>
       @if($model->hasFormFile() || $model->attachments->count() > 0)
       <div class="text-center">

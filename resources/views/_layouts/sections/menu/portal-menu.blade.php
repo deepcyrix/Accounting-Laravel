@@ -350,6 +350,11 @@
                 @canany([
                   'list trial-balances',
                   'list general-ledger-summaries',
+                  'list sales-journals',
+                  'list cash-receipts-journals',
+                  'list purchase-journals',
+                  'list cash-disbursements-journals',
+                  'list manual-journals',
                 ])
                   <div class="dropdown-menu-column">
                     <div class="topnavheader">
@@ -362,6 +367,31 @@
                       @can('list general-ledger-summaries')
                         <a class="dropdown-item {{ activeMenu('portal.general-ledger-summaries.index') }}" href="{{ route('portal.general-ledger-summaries.index') }}">
                           <span class="nav-link-title">General Ledger Summary</span>
+                        </a>
+                      @endcan
+                      @can('list sales-journals')
+                        <a class="dropdown-item {{ activeMenu('portal.journal-reports.sales') }}" href="{{ route('portal.journal-reports.sales') }}">
+                          <span class="nav-link-title">Sales Journal</span>
+                        </a>
+                      @endcan
+                      @can('list cash-receipt-journals')
+                        <a class="dropdown-item {{ activeMenu('portal.journal-reports.cash-receipts') }}" href="{{ route('portal.journal-reports.cash-receipts') }}">
+                          <span class="nav-link-title">Cash Receipts Journal</span>
+                        </a>
+                      @endcan
+                      @can('list purchase-journals')
+                        <a class="dropdown-item {{ activeMenu('portal.journal-reports.purchases') }}" href="{{ route('portal.journal-reports.purchases') }}">
+                          <span class="nav-link-title">Purchase Journal</span>
+                        </a>
+                      @endcan
+                      @can('list cash-disbursement-journals')
+                        <a class="dropdown-item {{ activeMenu('portal.journal-reports.cash-disbursements') }}" href="{{ route('portal.journal-reports.cash-disbursements') }}">
+                          <span class="nav-link-title">Cash Disbursement Journal</span>
+                        </a>
+                      @endcan
+                      @can('list manual-journals')
+                        <a class="dropdown-item {{ activeMenu('portal.journal-reports.manual') }}" href="{{ route('portal.journal-reports.manual') }}">
+                          <span class="nav-link-title">Manual Journal</span>
                         </a>
                       @endcan
                     </div>

@@ -8,12 +8,11 @@ use App\Http\Controllers\Reports\CashPositionController;
 use App\Http\Controllers\Reports\CollectionSummaryReport;
 use App\Http\Controllers\Reports\CwtSummaryReportController;
 use App\Http\Controllers\Reports\ExpenseSummaryReportController;
-use App\Http\Controllers\Reports\GeneralLedgerController;
 use App\Http\Controllers\Reports\GeneralLedgerSummaryController;
 use App\Http\Controllers\Reports\InHouseSalesTrendController;
+use App\Http\Controllers\Reports\JournalReportController;
 use App\Http\Controllers\Reports\OverpaymentController;
 use App\Http\Controllers\Reports\PaymentListingReportController;
-use App\Http\Controllers\Reports\PerBankCashController;
 use App\Http\Controllers\Reports\RollingCashController;
 use App\Http\Controllers\Reports\SalesDetailController;
 use App\Http\Controllers\Reports\SalesReconReportController;
@@ -319,6 +318,24 @@ Route::group([
             Route::get('/', 'index')->name('index');
 
             //Export
+            Route::post('/export', 'export')->name('export');
+            Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
+        });
+
+    Route::controller(JournalReportController::class)
+        ->prefix('journal-reports')
+        ->name('journal-reports.')
+        ->group(function() {
+            Route::get('/', 'index')->name('index');
+
+            // Index Table lists
+            Route::get('/sales', 'salesJournal')->name('sales');
+            Route::get('/cash-receipts', 'cashReceiptsJournal')->name('cash-receipts');
+            Route::get('/purchases', 'purchasesJournal')->name('purchases');
+            Route::get('/cash-disbursements', 'cashDisbursementsJournal')->name('cash-disbursements');
+            Route::get('/manual', 'manualJournal')->name('manual');
+
+            // Export
             Route::post('/export', 'export')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });

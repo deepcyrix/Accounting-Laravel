@@ -310,7 +310,12 @@ function getDocModules($excludeReports = true)
                 'Sales Summary',
                 'Expense Summary',
                 'Trial Balance',
-                'General Ledger Summary'
+                'General Ledger Summary',
+                'Sales Journal',
+                'Cash Receipts Journal',
+                'Purchase Journal',
+                'Cash Disbursements Journal',
+                'Manual Journal',
             ];
 
             // Merge report modules if $excludeReports is false

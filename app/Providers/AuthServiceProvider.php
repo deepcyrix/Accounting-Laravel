@@ -9,18 +9,23 @@ use App\Policies\ApAgingReportPolicy;
 use App\Policies\ArcReportPolicy;
 use App\Policies\BankAccountPolicy;
 use App\Policies\BankTransactionPolicy;
+use App\Policies\CashDisbursementJournalPolicy;
 use App\Policies\CashFlowSummaryPolicy;
 use App\Policies\CashPositionPolicy;
+use App\Policies\CashReceiptJournalPolicy;
 use App\Policies\CollectionSummaryReportPolicy;
 use App\Policies\CwtSummaryReportPolicy;
 use App\Policies\ExpenseSummaryReportPolicy;
 use App\Policies\GeneralLedgerSummaryPolicy;
 use App\Policies\JobOrderPolicy;
+use App\Policies\ManualJournalPolicy;
 use App\Policies\OverpaymentPolicy;
 use App\Policies\PaymentListingReportPolicy;
 use App\Policies\ProgressBillingInvoicePolicy;
+use App\Policies\PurchaseJournalPolicy;
 use App\Policies\RollingCashPolicy;
 use App\Policies\SalesInvoicePolicy;
+use App\Policies\SalesJournalPolicy;
 use App\Policies\SalesOrderPolicy;
 use App\Policies\SalesReconReportPolicy;
 use App\Policies\SalesSummaryReportPolicy;
@@ -68,6 +73,11 @@ class AuthServiceProvider extends ServiceProvider
         ScenarioAnalysisReportPolicy::class => ScenarioAnalysisReportPolicy::class,
         TrialBalancePolicy::class => TrialBalancePolicy::class,
         GeneralLedgerSummaryPolicy::class => GeneralLedgerSummaryPolicy::class,
+        SalesJournalPolicy::class => SalesJournalPolicy::class,
+        CashReceiptJournalPolicy::class => CashReceiptJournalPolicy::class,
+        PurchaseJournalPolicy::class => PurchaseJournalPolicy::class,
+        CashDisbursementJournalPolicy::class => CashDisbursementJournalPolicy::class,
+        ManualJournalPolicy::class => ManualJournalPolicy::class,
     ];
 
     /**

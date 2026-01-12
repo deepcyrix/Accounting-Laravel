@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 class MediaController extends Controller
 {
-    public function index($folder, $model, $cipher)
+    public function index(Request $request, $folder, $model, $cipher)
     {
         $decipher = decrypt($cipher);
         $modelClass = 'App\\Models\\'.$folder.'\\'.ucfirst($model);
@@ -22,16 +22,25 @@ class MediaController extends Controller
         }
 
         $modelClass = $modelClass::where('code', $decipher)->first();
-        $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Documents'],
-            ['link' => route(userside().'.'.underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.index'), 'name' => snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))],
-            ['link' => route(userside().'.'.underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.show', encrypt($modelClass->code)), 'name' => snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
-            .' Entry for '.snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
-            .' #'.$modelClass->code, ],
-            ['name' => 'Media Upload'],
-        ];
 
+        if ($request->has('breadcrumbs')) {
+            $past_breadcrumbs = json_decode($request->get('breadcrumbs'), true);
+            $breadcrumbs = array_merge($past_breadcrumbs, [
+                ['name' => 'Media Upload'],
+            ]);
+        } else {
+            $breadcrumbs = [
+                ['link' => '/', 'name' => 'Home'],
+                ['name' => 'Documents'],
+                ['link' => route(userside().'.'.underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.index'), 'name' => snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))],
+                ['link' => route(userside().'.'.underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.show', encrypt($modelClass->code)), 'name' => snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
+                .' Entry for '.snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
+                .' #'.$modelClass->code, ],
+                ['name' => 'Media Upload'],
+            ];
+
+        }
+        
         return view('core.uploader', compact('breadcrumbs', 'modelClass', 'folder'));
     }
 

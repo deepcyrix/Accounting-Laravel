@@ -9,7 +9,7 @@
           <th class="dtheader" style="width: 25%">Vendor</th>
         @endif
         {{-- <th class="dtheader" style="width: 20%">Remarks</th> --}}
-        <th class="dtheader" 
+        <th class="dtheader"
           @if ($hasCustomer || $hasVendor)
           style="width: 15%"
           @else
@@ -19,7 +19,7 @@
           Debit
         </th>
         <th class="dtheader"
-          @if ($hasCustomer || $hasVendor) 
+          @if ($hasCustomer || $hasVendor)
           style="width: 15%"
           @else
           style="width: 22.5%"
@@ -56,9 +56,9 @@
           <td>
             @if ($hasVendor)
               <div wire:ignore>
-                <select 
+                <select
                   class="form-select itemselect"
-                  name="journal_lines[{{ $loop->iteration }}][relate_id]" 
+                  name="journal_lines[{{ $loop->iteration }}][relate_id]"
                   required
                   >
                   <option value="" selected disabled>Select Vendor</option>
@@ -68,7 +68,7 @@
                   </option>
                   @foreach ($vendor_options as $option)
                     <option value="{{ $option['value'] }}"
-                      {{ $option['value'] == $item['relate_id'] ? 'selected' : ( $option['value'] == ($model?->payee_id ?? $model->vendor_id) && $item['relate_id'] == null ? 'selected' : '') }}>
+                      {{ $option['value'] == $item['relate_id'] ? 'selected' : ( $option['value'] == ($model?->payee_id ?? $model?->vendor_id) && $item['relate_id'] == null ? 'selected' : '') }}>
                       {{ $option['label'] }}
                     </option>
                   @endforeach
@@ -78,9 +78,9 @@
             @endif
             @if ($hasCustomer)
               <div wire:ignore>
-                <select 
+                <select
                   class="form-select itemselect"
-                  name="journal_lines[{{ $loop->iteration }}][relate_id]" 
+                  name="journal_lines[{{ $loop->iteration }}][relate_id]"
                   required
                   >
                   <option value="" selected disabled>Select Customer</option>
@@ -90,7 +90,7 @@
                   </option>
                   @foreach ($customer_options as $option)
                     <option value="{{ $option['value'] }}"
-                      {{ $option['value'] == $item['relate_id'] ? 'selected' : ( $option['value'] == $model->customer_id && $item['relate_id'] == null ? 'selected' : '') }}>
+                      {{ $option['value'] == $item['relate_id'] ? 'selected' : ( $option['value'] == $model?->customer_id && $item['relate_id'] == null ? 'selected' : '') }}>
                       {{ $option['label'] }}
                     </option>
                   @endforeach
@@ -102,11 +102,11 @@
           @endif
           <!-- Debit -->
           <td>
-            <input 
+            <input
               x-mask:dynamic="$money($input)"
               name="journal_lines[{{ $loop->iteration }}][debit]"
-              class="form-control debit" 
-              placeholder="0.00" 
+              class="form-control debit"
+              placeholder="0.00"
               min="0"
               wire:model.blur="itemArray.{{ $itemIndex }}.debit" value="{{ $item['debit'] }}"
               @if(!empty($item['credit'])) readonly @endif
@@ -115,11 +115,11 @@
           </td>
           <!-- Credit -->
           <td>
-            <input 
+            <input
               x-mask:dynamic="$money($input)"
-              class="form-control credit" 
+              class="form-control credit"
               name="journal_lines[{{ $loop->iteration }}][credit]"
-              placeholder="0.00" 
+              placeholder="0.00"
               min="0"
               wire:model.blur="itemArray.{{ $itemIndex }}.credit" value="{{ $item['credit'] }}"
               @if(!empty($item['debit'])) readonly @endif
@@ -130,7 +130,7 @@
           <td class="text-center">
             {{-- @if (!$loop->first && $loop->iteration != 2) --}}
             @if (count($itemArray) > 2)
-              <a href="#" class="btn btn-outline-danger remove-row" 
+              <a href="#" class="btn btn-outline-danger remove-row"
                 wire:click.prevent="removeItem({{ $itemIndex }})"
                 data-item_index="{{ $itemIndex }}">
                 <i class="ti ti-trash"></i>
@@ -141,7 +141,7 @@
       @endforeach
     </tbody>
 
-    
+
     <tfoot>
       <tr>
         <td colspan="5">
@@ -154,19 +154,19 @@
       <tr class="table-light">
         <td colspan="2" class="text-end total-field">Total:</td>
         <td>
-          <input 
-            class="form-control text-end total-field" 
-            id="totalDebit" 
+          <input
+            class="form-control text-end total-field"
+            id="totalDebit"
             name="total_debit"
-            value="{{ number_format($total_debit, 2, '.', ',') }}" 
+            value="{{ number_format($total_debit, 2, '.', ',') }}"
             readonly>
         </td>
         <td>
-          <input 
-            class="form-control text-end total-field" 
-            id="totalCredit" 
+          <input
+            class="form-control text-end total-field"
+            id="totalCredit"
             name="total_credit"
-            value="{{ number_format($total_credit, 2, '.', ',') }}" 
+            value="{{ number_format($total_credit, 2, '.', ',') }}"
             readonly>
         </td>
         <td></td>

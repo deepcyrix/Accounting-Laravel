@@ -2,9 +2,11 @@
 
 namespace App\Models\Core;
 
+use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Scopes\OrganizationTrait;
+use App\Models\Scopes\Searchable;
 use App\Models\StatusFlag;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -15,6 +17,7 @@ class JournalEntry extends Model
 {
 
     use OrganizationTrait;
+    use Searchable;
     use SoftDeletes;
 
     protected $fillable = [
@@ -36,17 +39,48 @@ class JournalEntry extends Model
         'journal_date' => 'datetime',
     ];
 
+    protected $searchableFields = ['code', 'description', 'journable.code'];
+
+
     public function getRouteJeidLinkAttribute()
     {
-        return route(
-            'portal.journal-entries.show',
-            [
-                'journal_entry' => $this,
-                'model' => encrypt(get_class($this->journable)),
-                'id' => encrypt($this->journable->code)
-            ]
-        );
+        if ($this->journable) {
+            return route(
+                'portal.journal-entries.show',
+                [
+                    'journal_entry' => $this,
+                    'model' => encrypt(get_class($this->journable)),
+                    'id' => encrypt($this->journable->code)
+                ]
+            );
+        } else {
+            return route(
+                'portal.manual-journals.show',
+                [
+                    'journal_entry' => $this,
+                ]
+            );
+        }
+        
     }
+
+    /**
+     * Accessors for counterparty presence
+     */
+    public function getHasCustomerAttribute(): bool
+    {
+        $line = $this->lines()->select('customer_id')->first();
+
+        return $line && !is_null($line->customer_id);
+    }
+
+    public function getHasVendorAttribute(): bool
+    {
+        $line = $this->lines()->select('vendor_id')->first();
+
+        return $line && !is_null($line->vendor_id);
+    }
+
 
     public function organization()
     {
@@ -109,6 +143,26 @@ class JournalEntry extends Model
     public function lines()
     {
         return $this->hasMany(JournalEntryLine::class);
+    }
+
+    public function attachments()
+    {
+        return $this->morphMany(MediaFile::class, 'mediable');
+    }
+
+    public function hasFormFile()
+    {
+        return $this->attachments()->whereType('ff')->exists();
+    }
+
+    public function getFfUuidAttribute()
+    {
+        return $this->attachments()->whereType('ff')->first()?->uuid;
+    }
+
+    public function getTableName()
+    {
+        return $this->category.'_'.$this->getTable();
     }
 
     public function getReviewers()

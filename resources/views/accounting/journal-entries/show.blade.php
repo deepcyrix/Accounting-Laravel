@@ -185,7 +185,7 @@
             <!-- Edit Button --> 
             <div class="col-12">
               <div class="d-grid gap-2">
-                <a href="{{ route('portal.journal-entries.edit', ['journal_entry' => $journalEntry, 'model' => encrypt($modelClass), 'id' => encrypt($model->code)]) }}" 
+                <a href="{{ route('portal.journal-entries.edit', ['journal_entry' => $journalEntry, 'model' => $modelClass, 'id' => encrypt($model->code)]) }}" 
                   class="btn btn-outline-primary mb-1">
                   <i class="ti ti-edit icon"></i> 
                   <span>Edit Entry</span>
@@ -197,7 +197,7 @@
             @if ($journalEntry->latestStatus->name == 'Draft') 
               <!-- Action: Proceed "For Review" -->
               <div class="col-12">
-                <form action="{{ route('portal.journal-entries.forReview', ['journal_entry' => $journalEntry, 'model' => encrypt($modelClass), 'id' => encrypt($model->code), 'submit_status' => 'For Review']) }}" method="POST">
+                <form action="{{ route('portal.journal-entries.forReview', ['journal_entry' => $journalEntry, 'model' => $modelClass, 'id' => encrypt($model->code), 'submit_status' => 'For Review']) }}" method="POST">
                   @csrf
                   <div class="d-grid gap-2">
                     <button type="submit" class="btn btn-outline-info mb-1">
@@ -220,7 +220,7 @@
             @can('review journal-entries')              
             <!-- Action: Proceed "For Posting" -->
             <div class="col-12">
-              <form action="{{ route('portal.journal-entries.forPosting', ['journal_entry' => $journalEntry, 'model' => encrypt($modelClass), 'id' => encrypt($model->code), 'submit_status' => 'For Posting']) }}" method="POST">
+              <form action="{{ route('portal.journal-entries.forPosting', ['journal_entry' => $journalEntry, 'model' => $modelClass, 'id' => encrypt($model->code), 'submit_status' => 'For Posting']) }}" method="POST">
                 @csrf
                 <div class="d-grid gap-2" 
                   data-bs-toggle="tooltip" 
@@ -256,7 +256,7 @@
           @if ($journalEntry->latestStatus->name == 'For Posting')
             <!-- Action: Proceed "Post Entry" -->
             <div class="col-12">
-              <form action="{{ route('portal.journal-entries.posting', ['journal_entry' => $journalEntry, 'model' => encrypt($modelClass), 'id' => encrypt($model->code), 'submit_status' => 'Posting']) }}" method="POST">
+              <form action="{{ route('portal.journal-entries.posting', ['journal_entry' => $journalEntry, 'model' => $modelClass, 'id' => encrypt($model->code), 'submit_status' => 'Posting']) }}" method="POST">
                 @csrf
                 <div class="d-grid gap-2">
                   <button type="submit" class="btn btn-outline-success mb-1">
@@ -268,7 +268,7 @@
             </div>
             <div class="col-12">
               
-              <form action="{{ route('portal.journal-entries.revertStatus', ['journal_entry' => $journalEntry, 'model' => encrypt($modelClass), 'id' => encrypt($model->code), 'submit_status' => 'Revert']) }}" method="POST">
+              <form action="{{ route('portal.journal-entries.revertStatus', ['journal_entry' => $journalEntry, 'model' => $modelClass, 'id' => encrypt($model->code), 'submit_status' => 'Revert']) }}" method="POST">
                 @csrf
                 <div class="d-grid gap-2">
                   <button type="submit" class="btn btn-outline-warning mb-1">
@@ -302,7 +302,7 @@
             <!-- Action: Proceed "Unpost Entry" -->
             <div class="col-12">
 
-              <form action="{{ route('portal.journal-entries.revertStatus', ['journal_entry' => $journalEntry, 'model' => encrypt($modelClass), 'id' => encrypt($model->code), 'submit_status' => 'Revert']) }}" method="POST">
+              <form action="{{ route('portal.journal-entries.revertStatus', ['journal_entry' => $journalEntry, 'model' => $modelClass, 'id' => encrypt($model->code), 'submit_status' => 'Revert']) }}" method="POST">
                 @csrf
                 <div class="d-grid gap-2">
                   <button type="submit" class="btn btn-outline-warning mb-1">

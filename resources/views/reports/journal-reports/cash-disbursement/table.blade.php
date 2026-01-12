@@ -1,0 +1,86 @@
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-vcenter card-table table-hover align-middle">
+      <thead>
+        <tr>
+          <th class="dtheader">Date</th>
+          <th class="dtheader">JEID</th>
+          <th class="dtheader">Source Document</th>
+          <th class="dtheader">Description</th>
+          <th class="dtheader">Debit Amount</th>
+          <th class="dtheader">Credit Amount</th>
+          <th class="dtheader">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @forelse($journals as $journal)
+        <tr>
+          <!-- Date -->
+          <td>
+            <span>{{ $journal->journal_date->format('F d, Y') }}</span>
+          </td>
+          <!-- JEID -->
+          <td>
+            <a href="{{ $journal->route_jeid_link }}" target="_blank">
+              {{ $journal->code }}
+            </a>
+          </td>
+          <!-- Source Document -->
+          <td>
+            @if ($journal->journable)
+              <a href="{{ $journal->journable->route_link }}" target="_blank">
+                {{ $journal->journable->code ?? 'N/A' }}
+              </a>
+            @else
+              <span class="text-muted">-</span>
+            @endif
+          </td>
+          <!-- Description -->
+          <td class="text-wrap text-break" style="max-width: 300px;">
+            <span>{!! nl2br($journal->description) !!}</span>
+          </td>
+          <!-- Debit Amount -->
+          <td class="text-center">
+            <span class="font-semibold">{{ number_format($journal->debit_amount, 2) }}</span>
+          </td>
+          <!-- Credit Amount -->
+          <td class="text-center">
+            <span class="font-semibold">{{ number_format($journal->credit_amount, 2) }}</span>
+          </td>
+          <!-- Status -->
+          <td>
+            @switch($journal->latestStatus->name)
+              @case('Draft')
+                <span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">Draft</span>
+                @break
+              @case('For Review')
+                <span class="badge badge-outline text-primary text-capitalize fw-normal fs-6">For Review</span>
+                @break
+              @case('For Posting')
+                <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">For Posting</span>
+                @break
+              @case('Posted')
+                <span class="badge badge-outline text-green text-capitalize fw-normal fs-6">Posted</span>
+                @break
+              @break
+              @default
+                <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
+            @endswitch
+          </td>
+        </tr>
+        @empty
+        <tr>
+          <td colspan="8" class="text-center text-muted py-4">
+            <i class="ti ti-inbox icon me-2"></i> No journal entries found.
+          </td>
+        </tr>
+        @endforelse
+      </tbody>
+    </table>
+
+    <div class="mt-3 px-2">
+      {!! $journals->appends(request()->input())->render() !!}
+    </div>
+
+  </div>
+</div>

@@ -49,7 +49,7 @@
           <div class="card-header d-flex justify-content-between align-items-center">
             <h3 class="mb-0"><i class="ti ti-file-text me-1"></i> New Journal Entry</h3>
             <a 
-              href="{{ route('portal.journal-entries.documentIndex', ['model' => encrypt($modelClass), 'id' => $cipher]) }}" 
+              href="{{ route('portal.journal-entries.documentIndex', ['model' => $modelClass, 'id' => $cipher]) }}" 
               class="btn btn-outline-secondary">
               <i class="ti ti-arrow-left me-1"></i> Back to Journal Entry List
             </a>
@@ -73,7 +73,7 @@
                 <input type="date" 
                   name="journal_date" 
                   class="form-control" 
-                  value="{{ old('journal_date') ?? ($journalEntry->journal_date ?? date('Y-m-d')) }}"
+                  value="{{ old('journal_date') ?? (isset($journalEntry) ? $journalEntry->journal_date->format('Y-m-d') : date('Y-m-d')) }}"
                   required>
                 @include('_partials.validation', [])
               </div>

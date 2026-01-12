@@ -1,0 +1,424 @@
+@extends('_layouts.portal')
+
+@section('title', 'View Journal Entry')
+
+@section('vendor-styles')
+@include('_partials.tables.styles.header-dark')
+@endsection
+
+@section('page-styles')
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
+@include('_partials.solarform-style')
+<style>
+  .table td, .table th {
+    vertical-align: middle;
+  }
+  .summary-label {
+    font-weight: 600;
+  }
+</style>
+@endsection
+
+@section('content')
+<div class="container-fluid px-4">
+
+  <div class="row">
+    <div class="col-md-12 col-lg-9 mb-3">
+
+      <!-- Status Steps -->
+      <div class="row">
+        <div class="col-12 text-center px-2">
+          @include('_partials.steps', ['statuses' => $statuses, 'model' => $journalEntry])
+        </div> 
+      </div>
+
+
+      <div class="card border-0 mb-3">
+        <div id="form-printable" class="card-body">
+          @include('_partials.displays.org-info', ['organization' => $organization])
+          <!-- Document Header -->
+          <section class="mb-3 card-body">
+            <h3 class="card-title mb-1">Journal Entry: 
+              <span class="text-primary">{{ $journalEntry->code }}</span>
+            </h3>
+            {{-- <small class="text-muted">
+              Linked Document: 
+              <strong><a href="{{ $model->route_link }}">#{{ $model->code }}</a></strong> • 
+              Created on <strong>{{ date('F d Y', strtotime($model->created_at)) }}</strong>
+            </small> --}}
+          </section>
+
+          <!-- Journal Entry Summary -->
+          <section>
+            <div class="row mb-3 card-body">
+              <div class="col-md-6">
+                <label class="form-label summary-label">Description</label>
+                <div class="mb-0">{!! nl2br($journalEntry->description) !!}</div>
+              </div>
+              <div class="col-md-3">
+                <!-- Blank --> 
+              </div>
+              <div class="col-md-3">
+                <label class="form-label summary-label"> Transaction Date</label>
+                <b class="mb-0 text-muted">
+                  {{ date('F d Y', strtotime($journalEntry->journal_date)) }}
+                </b>
+              </div>
+            </div>
+          </section>
+
+          <!-- Journal Entry Lines -->
+          <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h4 class="mb-0"><i class="ti ti-list-details me-2"></i> Entry Breakdown</h4>
+            </div>
+
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                  <thead class="table-light">
+                    <tr>
+                      <th class="dtheader">#</th>
+                      <th class="dtheader">Account</th>
+                      @if ($hasCustomer)
+                        <th class="dtheader">Customer</th>
+                      @endif
+                      @if ($hasVendor)
+                        <th class="dtheader">Vendor</th>
+                      @endif
+                      <th class="dtheader text-end">Debit</th>
+                      <th class="dtheader text-end">Credit</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @foreach ($journalEntry->lines as $item)
+                      <tr>
+                        <!-- # -->
+                        <td>
+                          {{ $loop->iteration }}
+                        </td>
+                        <!-- Account -->
+                        <td>
+                          @if($item->chartOfAccount)
+                            @if($item->chartOfAccount->trashed())
+                              <span 
+                                class="text-danger" 
+                                data-bs-toggle="tooltip" 
+                                title="This account has been archived"
+                              >
+                                {{ $item->chartOfAccount->label_name }} (Deleted)
+                              </span>
+                            @else
+                              {{ $item->chartOfAccount->label_name }}
+                            @endif
+                          @else
+                            <span class="text-muted">No account</span>
+                          @endif
+                        </td>
+                        <!-- Customer/Vendor -->
+                        <td>
+                          @if ($hasCustomer)
+                            {{ isset($item->customer) ? $item->customer->entry : '-' }}
+                          @endif
+                          @if ($hasVendor)
+                            {{ isset($item->vendor) ? $item->vendor->entry : '-' }}
+                          @endif
+                        </td>
+                        <!-- Debit -->
+                        <td class="text-end">
+                          {{ $item->debit != 0 ? format2Dec($item->debit) : '' }}
+                        </td>
+                        <!-- Credit -->
+                        <td class="text-end">
+                          {{ $item->credit != 0 ? format2Dec($item->credit) : '' }}
+                        </td>
+                      </tr>
+                    @endforeach
+                  </tbody>
+                  <tfoot class="table-light">
+                    <tr>
+                      <td colspan="3" class="text-end summary-label">Total:</td>
+                      <td class="text-end summary-label">
+                        {{ format2Dec($journalEntry->debit_amount) }}
+                      </td>
+                      <td class="text-end summary-label">
+                        {{ format2Dec($journalEntry->credit_amount) }}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- Side Cards -->
+    <div class="col-md-12 col-lg-3">
+
+      <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
+        @include('_partials.error-alert')
+        @include('_partials.warning-alert')
+        @include('_partials.danger-alert')
+        @include('_partials.info-alert')
+      </div>
+
+      <!--Actions -->
+      <div class="card mb-3 shadow-sm">
+        <div class="card-body text-center d-flex flex-column justify-content-center align-items-center">
+
+          @canany(['update journal-entries'])
+          @if (
+            $journalEntry->latestStatus->name == 'Draft' ||
+            $journalEntry->latestStatus->name == 'For Review'
+            )
+            @can('update journal-entries')
+            <!-- Edit Button --> 
+            <div class="col-12">
+              <div class="d-grid gap-2">
+                <a href="{{ route('portal.manual-journals.edit', ['journal_entry' => $journalEntry]) }}" 
+                  class="btn btn-outline-primary mb-1">
+                  <i class="ti ti-edit icon"></i> 
+                  <span>Edit Entry</span>
+                </a>
+              </div>
+            </div>
+            @endcan
+
+            @if ($journalEntry->latestStatus->name == 'Draft') 
+              <!-- Action: Proceed "For Review" -->
+              <div class="col-12">
+                <form action="{{ route('portal.manual-journals.forReview', ['journal_entry' => $journalEntry, 'submit_status' => 'For Review']) }}" method="POST">
+                  @csrf
+                  <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-outline-info mb-1">
+                      <i class="ti ti-eye icon"></i> 
+                      <span>For Review</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+            @endif
+
+          @endif
+          @endcanany
+          
+
+          @php 
+            $canProceed = $journalEntry->allReviewersApproved();
+          @endphp
+          @if ($journalEntry->latestStatus->name == 'For Review')
+            @can('review journal-entries')              
+            <!-- Action: Proceed "For Posting" -->
+            <div class="col-12">
+              <form action="{{ route('portal.manual-journals.forPosting', ['journal_entry' => $journalEntry, 'submit_status' => 'For Posting']) }}" method="POST">
+                @csrf
+                <div class="d-grid gap-2" 
+                  data-bs-toggle="tooltip" 
+                  data-bs-placement="bottom" 
+                  title="{{ $canProceed 
+                      ? 'All required reviewers have approved. You may proceed.' 
+                      : 'You cannot proceed: All assigned reviewers must approve this entry before proceeding.' 
+                  }}">
+                  <button 
+                    type="submit" 
+                    class="btn btn-outline-purple mb-1" 
+                    @disabled(!$canProceed)
+                    >
+                    <i class="ti ti-message-2-share icon"></i> 
+                    <span>For Posting</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+            @endcan
+          @endif
+          @cannot('review journal-entries')
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="fs-3 text-primary">
+                  Please wait for this document to be reviewed.
+                </div>
+              </div>
+            </div>
+          @endcannot
+
+          @can('approver journal-entries')
+          @if ($journalEntry->latestStatus->name == 'For Posting')
+            <!-- Action: Proceed "Post Entry" -->
+            <div class="col-12">
+              <form action="{{ route('portal.manual-journals.posting', ['journal_entry' => $journalEntry, 'submit_status' => 'Posting']) }}" method="POST">
+                @csrf
+                <div class="d-grid gap-2">
+                  <button type="submit" class="btn btn-outline-success mb-1">
+                    <i class="ti ti-check icon"></i> 
+                    <span>Post Entry</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+            <div class="col-12">
+              
+              <form action="{{ route('portal.manual-journals.revertStatus', ['journal_entry' => $journalEntry, 'submit_status' => 'Revert']) }}" method="POST">
+                @csrf
+                <div class="d-grid gap-2">
+                  <button type="submit" class="btn btn-outline-warning mb-1">
+                    <i class="ti ti-restore icon"></i> 
+                    <span>Revert to For Review</span>
+                  </button>
+                </div>
+                <span class="text-muted small">
+                  {{-- Unposting this entry will revert to <b>"For Review"</b> status. --}}
+                </span>
+              </form>
+
+            </div>
+          @endif
+          @endcan
+
+          @cannot('approver journal-entries')
+            @if ($journalEntry->latestStatus->name == 'For Posting')
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="fs-3 text-primary">
+                  Please wait for this document to be posted.
+                </div>
+              </div>
+            </div>
+            @endif
+          @endcannot
+          
+          @can('approver journal-entries')
+          @if ($journalEntry->latestStatus->name == 'Posted')
+            <!-- Action: Proceed "Unpost Entry" -->
+            <div class="col-12">
+
+              <form action="{{ route('portal.manual-journals.revertStatus', ['journal_entry' => $journalEntry, 'submit_status' => 'Revert']) }}" method="POST">
+                @csrf
+                <div class="d-grid gap-2">
+                  <button type="submit" class="btn btn-outline-warning mb-1">
+                    <i class="ti ti-restore icon"></i> 
+                    <span>Unpost Entry</span>
+                  </button>
+                </div>
+                <span class="text-muted small">
+                  Unposting this entry will revert to <b>"For Review"</b> status.
+                </span>
+              </form>
+
+            </div>
+          @endif
+          @endcan
+          
+
+        </div>
+      </div>
+
+      <!-- Posting Details -->
+      @if ($journalEntry->latestStatus->name == 'Posted')
+        <div class="card mb-3 border-0 shadow-sm">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="ti ti-file-check me-2"></i>Posting Details</h5>
+          </div>
+          <div class="card-body">
+            <p class="mb-1 fw-semibold">Posted by: <span class="text-primary">{{ $journalEntry->latestPostedStatus->creator->full_name }}</span></p>
+            <p class="text-muted small mb-0">Date Posted: <strong>{{ date('F d Y',strtotime($journalEntry->latestPostedStatus->created_at)) }}</strong></p>
+            <div class="alert alert-success mt-3 mb-0 py-2">
+              <i class="ti ti-checks me-1"></i> This entry has been successfully posted to the ledger.
+            </div>
+          </div>
+        </div>
+      @endif
+      
+
+      <!-- Review Details -->
+      {{-- @if (
+        $journalEntry->latestStatus->name == 'For Posting' ||
+        $journalEntry->latestStatus->name == 'Posted'
+        )
+        <div class="card mb-3 border-0 shadow-sm">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="ti ti-user-check me-2"></i>Reviewed By</h5>
+          </div>
+          <div class="card-body">
+            <p class="mb-1 fw-semibold">{{ $journalEntry->latestForPostingStatus->creator->full_name }}</p>
+            <p class="text-muted small mb-0">
+              Reviewed on <strong>{{ date('F d Y', strtotime($journalEntry->latestForPostingStatus->created_at)) }}</strong>
+            </p>
+            <span class="badge bg-info mt-2">For Posting</span>
+          </div>
+        </div>
+      @endif --}}
+      
+
+      @if ($journalEntry->latestStatus->name != 'Draft')
+        <!-- Review Notes -->
+        @livewire('core.review.reviewer-list',[
+          'reviewableType' => get_class($journalEntry),
+          'reviewableId' => $journalEntry->id,
+          'organizationId' => $journalEntry->organization_id,
+          'enableCreate' => $journalEntry->latestStatus->name != 'For Review' ? false : true
+        ])
+      @endif
+
+      @include('_partials.multiple-uploads', [
+        'folder' => 'Core',
+        'model' => $journalEntry,
+        'breadcrumbs' => $breadcrumbs
+      ])
+      
+
+      <!-- Attach Category -->
+      @livewire('core.category.attach-card', ['module' => $journalEntry, 'isEditable' => false])
+
+      <!-- Document Activity -->
+      @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Journal Entry'])
+
+      <!-- Approval Details -->
+      {{-- <div class="card mb-3 border-0 shadow-sm">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="ti ti-stamp me-2"></i>Approved By</h5>
+        </div>
+        <div class="card-body">
+          <p class="mb-1 fw-semibold">Maria Dela Cruz</p>
+          <p class="text-muted small mb-0">
+            Approved on <strong>November 3, 2025</strong>
+          </p>
+          <span class="badge bg-success mt-2">Approved</span>
+        </div>
+      </div> --}}
+
+    </div>
+
+  </div>
+
+</div>
+@endsection
+
+@section('modals')
+  @livewire('core.review.review-form', [
+    'reviewableType' => get_class($journalEntry),
+    'reviewableId' => $journalEntry->code,
+    'organizationId' => $journalEntry->organization_id
+  ])
+@endsection
+
+
+
+@section('vendor-scripts')
+  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
+@endsection
+
+@section('page-scripts')
+@include('_partials.validation-js')
+
+@endsection
