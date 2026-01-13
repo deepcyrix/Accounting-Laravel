@@ -82,7 +82,7 @@
         @endif
         @if(
           $currentStatus->name == 'Draft'
-          || $currentStatus->name == 'For Printing')
+          || $currentStatus->name == 'For Approval')
           @include('_particles.cta-draft', [
             'edit_url' => route('portal.payment-requests.edit', $cipher),
             'submit_url' => route('portal.payment-requests.submit', $cipher),
@@ -370,7 +370,7 @@
           ])
         @endif
 
-        @if($currentStatus->name == 'For Printing')
+        @if($currentStatus->name == 'For Approval')
           @can('approver payment-requests')
             @include('_partials.forms.file-upload', [
               // 'url' => route('portal.payment-requests.upload', $cipher),

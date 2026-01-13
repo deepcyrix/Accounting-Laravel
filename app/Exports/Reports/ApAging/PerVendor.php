@@ -54,7 +54,7 @@ class PerVendor implements FromView, ShouldAutoSize, WithColumnFormatting
                 'paymentRequests' => function ($query) use ($reportDate, $allCategoryIds){
                     $query->where('organization_id', $this->organization_id);
                     $query->whereHas('latestStatus', function ($query_status) {
-                        $query_status->whereIn('name', ['For Printing', 'Approved']);
+                        $query_status->whereIn('name', ['For Approval', 'Approved']);
                     });
                     $query->where('request_date', '<=', $reportDate->copy());
                     $query->orderBy('req_payment_date');
@@ -68,7 +68,7 @@ class PerVendor implements FromView, ShouldAutoSize, WithColumnFormatting
             ->whereHas('paymentRequests', function ($query) use ($reportDate, $allCategoryIds) {
                 $query->where('organization_id', $this->organization_id);
                 $query->whereHas('latestStatus', function ($query_status) {
-                    $query_status->whereIn('name', ['For Printing', 'Approved']);
+                    $query_status->whereIn('name', ['For Approval', 'Approved']);
                 });
                 $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                     $query->whereHas('categories', function ($q) use ($allCategoryIds) {
@@ -93,7 +93,7 @@ class PerVendor implements FromView, ShouldAutoSize, WithColumnFormatting
             ->where('request_date', '<=', $reportDate->copy())
             ->sortable()
             ->whereHas('latestStatus', function ($query_status) {
-                $query_status->whereIn('name', ['For Printing', 'Approved']);
+                $query_status->whereIn('name', ['For Approval', 'Approved']);
             })
             ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                 $query->whereHas('categories', function ($q) use ($allCategoryIds) {

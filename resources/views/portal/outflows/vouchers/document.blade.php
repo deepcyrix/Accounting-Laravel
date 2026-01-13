@@ -109,7 +109,7 @@
             </div>
             <!-- VAT Breakdown -->
             <div class="row">
-              <div class="col-12 col-md-6 order-2 order-md-1">
+              <div class="col-12 col-md-6">
                 <!-- Blank or Left Placeholder -->
               </div>
 

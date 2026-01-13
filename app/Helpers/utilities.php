@@ -202,11 +202,11 @@ function listStatuses($model, $entry)
             break;
         case 'prf':
             $statuses = [
-                'Draft',
-                'For Printing',
-                'Approved',
-                'Uploaded PDF',
-                'Closed',
+                'Draft' => 'Draft',
+                'For Approval' => 'For Approval',
+                'Approved' => 'Approved',
+                // 'Uploaded PDF' => 'Uploaded PDF',
+                'Closed' => 'Closed',
             ];
             if ($entry?->mop == 'wt') {
                 array_splice($statuses, 3, 0, 'WT File Uploaded');

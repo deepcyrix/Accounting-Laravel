@@ -336,7 +336,7 @@ class PaymentRequestController extends Controller
             $steps = [];
             $statuses = [
                 'Draft' => 'Draft',
-                'For Printing' => 'For Approval',
+                'For Approval' => 'For Approval',
                 'Approved' => 'Approved',
                 'Closed' => 'Closed',
                 // 'Document Reviewed' => 'Doc reviewed',
@@ -604,18 +604,18 @@ class PaymentRequestController extends Controller
 
         if ($pr) {
             $status = new StatusFlag([
-                'name' => 'For Printing',
-                'remarks' => "$this->ucModuleSingle form saved for printing",
+                'name' => 'For Approval',
+                'remarks' => "$this->ucModuleSingle form saved for approval",
             ]);
             $pr->statusFlags()->save($status);
             $pr->save();
-            tracelog($pr, 'saved for printing');
+            tracelog($pr, 'saved for approval');
             Notification::send($pr->creator, new StatusChangedNotification($pr));
         }
 
         return redirect()
             ->route($this->getReturnPath('show'), encrypt($pr->code))
-            ->withSuccess("$this->ucModuleSingle Entry has been submitted for printing.");
+            ->withSuccess("$this->ucModuleSingle Entry has been submitted for approval.");
     }
 
 

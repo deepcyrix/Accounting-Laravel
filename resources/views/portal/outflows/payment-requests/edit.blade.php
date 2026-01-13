@@ -312,7 +312,7 @@
             'removeSubmit' => false
           ])
         @endif
-        @if ($pr->latestStatus->name == 'For Printing')
+        @if ($pr->latestStatus->name == 'For Approval')
           @include('_partials.form-group-buttons', [
             'removeDraft' => false,
             'submitText' => 'Set For Approval',

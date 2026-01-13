@@ -30,7 +30,7 @@
                   @case('Draft')
                     <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">Draft</span>
                     @break
-                  @case('For Printing')
+                  @case('For Approval')
                     <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">For Approval</span>
                     @break
                   @case('Approved')

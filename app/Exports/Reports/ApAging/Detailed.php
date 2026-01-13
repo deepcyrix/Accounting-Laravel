@@ -50,7 +50,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
             ->where('request_date', '<=', $reportDate->copy())
             ->sortable()
             ->whereHas('latestStatus', function ($query_status) {
-                $query_status->whereIn('name', ['For Printing', 'Approved']);
+                $query_status->whereIn('name', ['For Approval', 'Approved']);
             })
             ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                 $query->whereHas('categories', function ($q) use ($allCategoryIds) {
@@ -73,7 +73,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
             ->where('request_date', '<=', $reportDate->copy())
             ->sortable()
             ->whereHas('latestStatus', function ($query_status) {
-                $query_status->whereIn('name', ['For Printing', 'Approved']);
+                $query_status->whereIn('name', ['For Approval', 'Approved']);
             })
             ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                 $query->whereHas('categories', function ($q) use ($allCategoryIds) {

@@ -227,7 +227,7 @@ class PendingApprovalTable extends Component
         switch ($model) {
             case 'Payment Requests':
                 $statuses = [
-                    'For Printing' => 'For Printing',
+                    'For Approval' => 'For Approval',
                     'Approved' => 'Approved',
                 ];
                 break;

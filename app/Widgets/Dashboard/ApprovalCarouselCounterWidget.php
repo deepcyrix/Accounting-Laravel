@@ -189,7 +189,7 @@ class ApprovalCarouselCounterWidget extends AbstractWidget
             // Outflow
             case 'Payment Requests':
                 $statuses = [
-                    'For Printing' => 'For Printing',
+                    'For Approval' => 'For Approval',
                     'Approved' => 'Approved',
                 ];
                 break;

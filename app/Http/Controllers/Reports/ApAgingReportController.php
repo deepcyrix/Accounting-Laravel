@@ -58,7 +58,7 @@ class ApAgingReportController extends Controller
             ->where('request_date', '<=', $reportDate->copy())
             ->sortable()
             ->whereHas('latestStatus', function ($query_status) {
-                $query_status->whereIn('name', ['For Printing', 'Approved']);
+                $query_status->whereIn('name', ['For Approval', 'Approved']);
             })
             ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                 $query->whereHas('categories', function ($q) use ($allCategoryIds) {
@@ -89,7 +89,7 @@ class ApAgingReportController extends Controller
             ->where('request_date', '<=', $reportDate->copy())
             ->sortable()
             ->whereHas('latestStatus', function ($query_status) {
-                $query_status->whereIn('name', ['For Printing', 'Approved']);
+                $query_status->whereIn('name', ['For Approval', 'Approved']);
             })
             ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                 $query->whereHas('categories', function ($q) use ($allCategoryIds) {
@@ -223,7 +223,7 @@ class ApAgingReportController extends Controller
                 'paymentRequests' => function ($query) use ($reportDate, $allCategoryIds){
                     $query->organizationWide();
                     $query->whereHas('latestStatus', function ($query_status) {
-                        $query_status->whereIn('name', ['For Printing', 'Approved']);
+                        $query_status->whereIn('name', ['For Approval', 'Approved']);
                     });
                     $query->where('request_date', '<=', $reportDate->copy());
                     $query->orderBy('req_payment_date');
@@ -237,7 +237,7 @@ class ApAgingReportController extends Controller
             ->whereHas('paymentRequests', function ($query) use ($reportDate, $allCategoryIds) {
                 $query->organizationWide();
                 $query->whereHas('latestStatus', function ($query_status) {
-                    $query_status->whereIn('name', ['For Printing', 'Approved']);
+                    $query_status->whereIn('name', ['For Approval', 'Approved']);
                 });
                 $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                     $query->whereHas('categories', function ($q) use ($allCategoryIds) {
@@ -266,7 +266,7 @@ class ApAgingReportController extends Controller
             ->where('request_date', '<=', $reportDate->copy())
             ->sortable()
             ->whereHas('latestStatus', function ($query_status) {
-                $query_status->whereIn('name', ['For Printing', 'Approved']);
+                $query_status->whereIn('name', ['For Approval', 'Approved']);
             })
             ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                 $query->whereHas('categories', function ($q) use ($allCategoryIds) {

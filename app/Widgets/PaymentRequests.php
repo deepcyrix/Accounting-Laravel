@@ -16,16 +16,16 @@ class PaymentRequests extends AbstractBaseWidget
         $this->model = new PaymentRequest();
         $totalCountBuilder = PaymentRequest::organizationWide();
             // ->count();
-        $totalCount = $this->builderStatusCount($totalCountBuilder, ['Draft', 'For Printing', 'Approved', 'Closed']);
+        $totalCount = $this->builderStatusCount($totalCountBuilder, ['Draft', 'For Approval', 'Approved', 'Closed']);
         $totalAmtBuilder = PaymentRequest::organizationWide();
             // ->sum('total_amt');
-        $totalAmt = $this->builderStatusSum($totalAmtBuilder, ['Draft', 'For Printing', 'Approved', 'Closed']);
+        $totalAmt = $this->builderStatusSum($totalAmtBuilder, ['Draft', 'For Approval', 'Approved', 'Closed']);
 
         $draftCount = $this->queryStatusCount('Draft');
         $draftAmt = $this->queryStatusAmt('Draft');
 
-        $printingCount = $this->queryStatusCount('For Printing');
-        $printingAmt = $this->queryStatusAmt('For Printing');
+        $printingCount = $this->queryStatusCount('For Approval');
+        $printingAmt = $this->queryStatusAmt('For Approval');
 
         $approveCount = $this->queryStatusCount('Approved');
         $approveAmt = $this->queryStatusAmt('Approved');
@@ -62,7 +62,7 @@ class PaymentRequests extends AbstractBaseWidget
                 'header' => 'For Approval',
                 'content' => $this->formatNumber($printingAmt),
                 'subheader' => "{$printingCount} entries",
-                'url' => appendQueryParams(['status' => 'For Printing']),
+                'url' => appendQueryParams(['status' => 'For Approval']),
             ],
             [
                 'icon' => 'ti-file-like',
