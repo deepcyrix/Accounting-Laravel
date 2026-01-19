@@ -2,6 +2,8 @@
 
 namespace App\Models\Outflows;
 
+use App\Concerns\ApprovableTrait;
+use App\Concerns\AssigneeAndReviewTrait;
 use App\Concerns\JournalEntryTrait;
 use App\Models\Address;
 use App\Models\Approvable;
@@ -37,6 +39,8 @@ class PettyCashVoucher extends Model
     use Sortable;
     use StatusSortable;
     use JournalEntryTrait;
+    use AssigneeAndReviewTrait;
+    use ApprovableTrait;
 
     protected $fillable = [
         'code',
@@ -95,10 +99,6 @@ class PettyCashVoucher extends Model
         'approved_date' => 'datetime',
     ];
 
-    protected $observables = [
-        'approved',
-        'mirrorCategory',
-    ];
 
     public function getJournalDescriptionAttribute()
     {
@@ -222,11 +222,6 @@ class PettyCashVoucher extends Model
         return $this->morphMany(MediaFile::class, 'mediable');
     }
 
-    public function approvers()
-    {
-        return $this->morphMany(Approvable::class, 'approvable');
-    }
-
     public function bankTransactions()
     {
         return $this->morphToMany(BankTransaction::class, 'transactable')
@@ -234,9 +229,20 @@ class PettyCashVoucher extends Model
                     ->withTimestamps();
     }
 
+    protected $observables = [
+        'approved',
+        'approvedReview',
+        'mirrorCategory',
+    ];
+
     public function approved()
     {
         $this->fireModelEvent('approved');
+    }
+
+    public function approvedReview()
+    {
+        $this->fireModelEvent('approvedReview');
     }
 
     public function mirrorCategory()

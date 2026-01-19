@@ -3,7 +3,7 @@
 </div>
 
 <!------------------------------- Output Section ----------------------------->
-<section class="signatories-output mt-4 mb-3">
+<section class="signatories-output mt-1 mb-3">
   <div class="row d-flex justify-content-center text-center">
     @foreach($entry->signatories as $signatory)
     <div class="signatory-entry col-4">

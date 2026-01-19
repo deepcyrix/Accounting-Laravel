@@ -2,17 +2,17 @@
 
 namespace App\Models\Outflows;
 
+use App\Concerns\ApprovableTrait;
+use App\Concerns\AssigneeAndReviewTrait;
 use App\Concerns\JournalEntryTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Address;
-use App\Models\Approvable;
 use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Banking\BankTransaction;
 use App\Models\Core\Category;
-use App\Models\Core\JournalEntry;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
@@ -44,6 +44,8 @@ class PaymentRequest extends Model implements ReconTransactionDetails
     use Sortable;
     use StatusSortable;
     use JournalEntryTrait;
+    use AssigneeAndReviewTrait;
+    use ApprovableTrait;
 
     protected $fillable = [
         'organization_id',
@@ -332,15 +334,13 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         return $this->morphMany(MediaFile::class, 'mediable');
     }
 
-    public function approvers()
-    {
-        return $this->morphMany(Approvable::class, 'approvable');
-    }
+
 
      // MORPH RELATIONSHIPS END
 
     protected $observables = [
         'approved',
+        'approvedReview',
         'revertStatus',
         'mirrorCategory'
     ];
@@ -348,6 +348,10 @@ class PaymentRequest extends Model implements ReconTransactionDetails
     public function approved()
     {
         $this->fireModelEvent('approved');
+    }
+    public function approvedReview()
+    {
+        $this->fireModelEvent('approvedReview');
     }
     public function revertStatus()
     {

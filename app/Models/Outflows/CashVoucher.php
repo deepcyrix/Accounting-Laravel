@@ -2,6 +2,8 @@
 
 namespace App\Models\Outflows;
 
+use App\Concerns\ApprovableTrait;
+use App\Concerns\AssigneeAndReviewTrait;
 use App\Concerns\JournalEntryTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Address;
@@ -36,6 +38,8 @@ class CashVoucher extends Model implements ReconTransactionDetails
     use Sortable;
     use StatusSortable;
     use JournalEntryTrait;
+    use AssigneeAndReviewTrait;
+    use ApprovableTrait;
 
     protected $fillable = [
         'code',
@@ -103,11 +107,6 @@ class CashVoucher extends Model implements ReconTransactionDetails
         'submitted_date' => 'datetime',
         'uploaded_date' => 'datetime',
         'approved_date' => 'datetime',
-    ];
-
-    protected $observables = [
-        'approved',
-        'mirrorCategory',
     ];
 
     public function getJournalDescriptionAttribute()
@@ -224,14 +223,21 @@ class CashVoucher extends Model implements ReconTransactionDetails
                     ->withTimestamps();
     }
 
-    public function approvers()
-    {
-        return $this->morphMany(Approvable::class, 'approvable');
-    }
+
+    protected $observables = [
+        'approved',
+        'approvedReview',
+        'mirrorCategory',
+    ];
 
     public function approved()
     {
         $this->fireModelEvent('approved');
+    }
+
+    public function approvedReview()
+    {
+        $this->fireModelEvent('approvedReview');
     }
 
     public function mirrorCategory()

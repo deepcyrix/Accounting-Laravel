@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Core\AddressController;
+use App\Http\Controllers\Core\ApprovableController;
+use App\Http\Controllers\Core\AssigneeController;
 use App\Http\Controllers\Core\CategoryController;
 use App\Http\Controllers\Core\ChartAccountController;
 use App\Http\Controllers\Core\CustomerController;
@@ -417,10 +419,31 @@ Route::group([
             // Create
             Route::post('/store/{model}/{id}', 'store')
                 ->name('store');
+            Route::post('/store/assignee/{model}/{id}', 'storeAssignee')
+                ->name('storeAssignee');
 
             // Update
             Route::patch('/update/{review}/{model}/{id}', 'update')
                 ->name('update');
+
+            // Assign Reviewer
+            Route::post('/assign-reviewer/{model}/{id}', 'assignReviwewer')
+                ->name('assignReviewer');
+
+        });
+
+    Route::controller(AssigneeController::class)
+        ->prefix('/assignees')
+        ->name('assignees.')
+        ->group(function(){
+
+             // Assign Reviewer
+            Route::post('/assign-reviewer/{model}/{id}', 'assignReviewer')
+                ->name('assignReviewer');
+
+            // Assign Approver
+            Route::post('/assign-approver/{model}/{id}', 'assignApprover')
+                ->name('assignApprover');
 
         });
 

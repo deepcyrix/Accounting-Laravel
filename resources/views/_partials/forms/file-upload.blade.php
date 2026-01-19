@@ -59,14 +59,36 @@
     {{-- <div class="hr-text">Or</div> --}}
   @endif
   @if(isset($approveUrl))
-  <div class="card-body row m-1">
-    <form action="{{ $approveUrl }}" method="POST">
-      @csrf
-      <div class="d-grid gap-2">
-        <button type="submit" id="approve-entry-btn" class="btn btn-success mb-1"><i class="ti ti-file-like icon"></i>Mark as Approved</button>
+    @if (isset($canProceed))
+      <div class="card-body row m-1">
+        <form action="{{ $approveUrl }}" method="POST">
+          @csrf
+          <div class="d-grid gap-2">
+            <div class="d-grid gap-2" 
+              data-bs-toggle="tooltip" 
+              data-bs-placement="bottom" 
+              title="{{ $canProceed 
+                  ? 'All required reviewers have approved. You may proceed.' 
+                  : 'You cannot proceed: All assigned reviewers must approve this entry before proceeding.' 
+              }}">
+              <button type="submit" id="approve-entry-btn" class="btn btn-success mb-1"
+                @disabled(!$canProceed)>
+                <i class="ti ti-file-like icon"></i>Mark as Approved
+              </button>
+            </div>
+          </div>
+        </form>
       </div>
-    </form>
-  </div>
+    @else
+      <div class="card-body row m-1">
+        <form action="{{ $approveUrl }}" method="POST">
+          @csrf
+          <div class="d-grid gap-2">
+            <button type="submit" id="approve-entry-btn" class="btn btn-success mb-1"><i class="ti ti-file-like icon"></i>Mark as Approved</button>
+          </div>
+        </form>
+      </div>
+    @endif
   @endif
 </div>
 

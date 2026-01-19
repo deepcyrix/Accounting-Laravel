@@ -30,6 +30,7 @@ class Approvable extends Model
         'date_approved',
         'approvable_type',
         'approvable_id',
+        'type', // e.g., 'approver', 'reviewer', 'endorser', etc.
     ];
 
     public function organization()

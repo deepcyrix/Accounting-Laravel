@@ -119,4 +119,9 @@ class PaymentRequestPolicy
     {
         return $user->hasPermissionTo('approver payment-requests');
     }
+
+    public function review(User $user)
+    {
+        return $user->hasPermissionTo('review payment-requests');
+    }
 }

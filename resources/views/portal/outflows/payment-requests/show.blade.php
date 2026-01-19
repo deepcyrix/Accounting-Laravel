@@ -21,6 +21,25 @@
 
 @section('modals')
   @include('_partials.modals.rename')
+
+  @livewire('core.document-trail.document-trail-form', [
+      'reviewableType' => get_class($pr),
+      'reviewableId' => $pr->code,
+      'organizationId' => $pr->organization_id,
+      'permissionModule' => 'payment-requests',
+  ])
+
+  @livewire('core.document-trail.approver-modal-select', [
+    'reviewableType' => get_class($pr),
+    'reviewableId' => $pr->code,
+    'organizationId' => $pr->organization_id
+  ])
+
+  @livewire('core.document-trail.reviewer-modal-select', [
+    'reviewableType' => get_class($pr),
+    'reviewableId' => $pr->code,
+    'organizationId' => $pr->organization_id
+  ])
 @endsection
 
 @section('content')
@@ -372,12 +391,25 @@
 
         @if($currentStatus->name == 'For Approval')
           @can('approver payment-requests')
-            @include('_partials.forms.file-upload', [
-              // 'url' => route('portal.payment-requests.upload', $cipher),
-              'entity' => 'Payment Request',
-              'approveUrl' => route('portal.payment-requests.approve', $cipher),
-            ])
+            @if ($pr->isAssignedApprover(auser()))
+              @include('_partials.forms.file-upload', [
+                // 'url' => route('portal.payment-requests.upload', $cipher),
+                'entity' => 'Payment Request',
+                'approveUrl' => route('portal.payment-requests.approve', $cipher),
+                'canProceed' => $pr->allApprovedReviewer(),
+              ])
+            @else
+              <div class="card border-0 mb-3">
+                <div class="card-body row m-1">
+                  <div class="fs-3 text-primary">
+                    You are not assigned as an approver for this document.
+                  </div>
+                </div>
+              </div>
+            @endif
+            
           @endcan
+
           @cannot('approver payment-requests')
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
@@ -387,6 +419,17 @@
               </div>
             </div>
           @endcannot
+        @endif
+
+        @if ($currentStatus->name !== 'Draft')
+          <!-- Approver List -->
+          @livewire('core.document-trail.document-trail-list', [
+            'reviewableType' => get_class($pr),
+            'reviewableId' => $pr->id,
+            'organizationId' => $pr->organization_id,
+            'enableCreate' => $pr->latestStatus->name != 'For Approval' ? false : true,
+            'enableRequest' => $pr->latestStatus->name != 'For Approval' ? false : true,
+          ])
         @endif
 
 

@@ -125,7 +125,8 @@
             <!--DOCUMENT STAMP COMPONENT -->
             @if($voucher->approvers)
               @include('_partials.displays.document-stamp', [
-                'entity' => $voucher
+                'entity' => $voucher,
+                'withReviewer' => true,
               ])
             @endif
             <div class="row d-flex justify-content-center text-center">

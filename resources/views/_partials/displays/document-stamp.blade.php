@@ -22,7 +22,7 @@
     .approval-body { padding: 8px 13px; }
     .sign-name {
       font-family: "Comforter", cursive;
-      font-size: 2.45em;
+      font-size: 2.0em;
       font-weight: 200;
     }
     .sign-line {
@@ -33,39 +33,82 @@
     }
     .approval-id {
       font-family: "Martian Mono", monospace;
-      font-size: 1em;
+      font-size: 0.9em;
       font-weight: 400;
     }  
   </style>
 @endpush
 
-<section id="doc-stamp" class="mt-5 ms-3">     
-  <div class="mt-5">
-    <div class="row d-flex justify-content-between">
-      @if($entity->approvers)
-        @foreach($entity->approvers as $approver)
-          <div class="col-auto mb-4">
-            <div class="title-approve text-center fw-bold"><span class="bg-white p-2">APPROVED</span></div>
-            <div class="approval-body">
-              <div><span class="fw-bold">By: </span> 
-                <span class="sign-name">{{ $approver->creator?->full_name }}</span>
+@if (isset($withReviewer) && $withReviewer)
+  <section id="doc-stamp" class="mt-3 ms-3">     
+    <div class="mt-3">
+      <div class="row d-flex justify-content-between">
+        @if($entity->approvers)
+          @foreach($entity->latestApprovals as $approver)
+            <div class="col-auto mb-4">
+              <div class="title-approve text-center fw-bold">
+                <span class="bg-white p-2">
+                  @if ($approver->type == 'reviewer')
+                    REVIEWED
+                  @else
+                    APPROVED
+                  @endif
+                </span>
               </div>
-              <div class="sign-line"></div>
-              @if (isset($approver->position) )
-                <div><span class="fw-bold">Position: </span> 
-                  {{ $approver->position }}
+              <div class="approval-body">
+                <div><span class="fw-bold">By: </span> 
+                  <span class="sign-name">{{ $approver->creator?->full_name }}</span>
                 </div>
-              @endif
-              <div><span class="fw-bold"> Approval ID: </span>
-                <span class="approval-id"> {{ $approver->code }}</span>
-              </div>
-              <div><span class="fw-bold">Date: </span>
-                {{ date('M d, Y H:i A', strtotime($approver->date_approved)) }}
+                <div class="sign-line"></div>
+                {{-- @if (isset($approver->position) )
+                  <div><span class="fw-bold">Position: </span> 
+                    {{ $approver->position }}
+                  </div>
+                @endif --}}
+                <div><span class="fw-bold"> Stamp ID: </span>
+                  <span class="approval-id"> {{ $approver->code }}</span>
+                </div>
+                <div><span class="fw-bold">Date: </span>
+                  {{ date('M d, Y H:i A', strtotime($approver->date_approved)) }}
+                </div>
               </div>
             </div>
-          </div>
-        @endforeach
-      @endif
+          @endforeach
+        @endif
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+@else
+  <section id="doc-stamp" class="mt-3 ms-3">     
+    <div class="mt-3">
+      <div class="row d-flex justify-content-between">
+        @if($entity->approvers)
+          @foreach($entity->approvers as $approver)
+            <div class="col-auto mb-4">
+              <div class="title-approve text-center fw-bold"><span class="bg-white p-2">APPROVED</span></div>
+              <div class="approval-body">
+                <div><span class="fw-bold">By: </span> 
+                  <span class="sign-name">{{ $approver->creator?->full_name }}</span>
+                </div>
+                <div class="sign-line"></div>
+                @if (isset($approver->position) )
+                  <div><span class="fw-bold">Position: </span> 
+                    {{ $approver->position }}
+                  </div>
+                @endif
+                <div><span class="fw-bold"> Stamp ID: </span>
+                  <span class="approval-id"> {{ $approver->code }}</span>
+                </div>
+                <div><span class="fw-bold">Date: </span>
+                  {{ date('M d, Y H:i A', strtotime($approver->date_approved)) }}
+                </div>
+              </div>
+            </div>
+          @endforeach
+        @endif
+      </div>
+    </div>
+  </section>
+@endif
+
+

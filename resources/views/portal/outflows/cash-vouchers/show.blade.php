@@ -38,6 +38,29 @@
 </style>
 @endsection
 
+@section('modals')
+  @include('_partials.modals.rename')
+
+  @livewire('core.document-trail.document-trail-form', [
+      'reviewableType' => get_class($voucher),
+      'reviewableId' => $voucher->code,
+      'organizationId' => $voucher->organization_id,
+      'permissionModule' => 'cash-vouchers',
+  ])
+
+  @livewire('core.document-trail.approver-modal-select', [
+    'reviewableType' => get_class($voucher),
+    'reviewableId' => $voucher->code,
+    'organizationId' => $voucher->organization_id
+  ])
+
+  @livewire('core.document-trail.reviewer-modal-select', [
+    'reviewableType' => get_class($voucher),
+    'reviewableId' => $voucher->code,
+    'organizationId' => $voucher->organization_id
+  ])
+@endsection
+
 @section('content')
 
   <div class="container-fluid px-4">
@@ -93,14 +116,28 @@
           ])
         @endif
 
-        @if($voucher->latestStatus->name == 'submitted')
+        <!-- 'submitted' status is considered as For Approval -->
+        @if($voucher->latestStatus->name == 'submitted') 
           @can('approver cash-vouchers')
-            @include('_partials.forms.file-upload', [
-              // 'url' => (! $voucher->hasFormFile()) ? route(userside(). '.cash-vouchers.upload', $cipher) : null,
-              'entity' => 'Cash Voucher',
-              'approveUrl' => route(userSide().'.cash-vouchers.approve', $cipher),
-            ])
+
+            @if ($voucher->isAssignedApprover(auser()))
+              @include('_partials.forms.file-upload', [
+                'entity' => 'Cash Voucher',
+                'approveUrl' => route('portal.cash-vouchers.approve', $cipher),
+                'canProceed' => $voucher->allApprovedReviewer(),
+              ])
+            @else
+              <div class="card border-0 mb-3">
+                <div class="card-body row m-1">
+                  <div class="fs-3 text-primary">
+                    You are not assigned as an approver for this document.
+                  </div>
+                </div>
+              </div>
+            @endif
+
           @endcan
+
           @cannot('approver cash-vouchers')
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
@@ -110,6 +147,17 @@
               </div>
             </div>
           @endcannot
+        @endif
+
+        @if ($voucher->latestStatus->name !== 'draft')
+          <!-- Approver List -->
+          @livewire('core.document-trail.document-trail-list', [
+            'reviewableType' => get_class($voucher),
+            'reviewableId' => $voucher->id,
+            'organizationId' => $voucher->organization_id,
+            'enableCreate' => $voucher->latestStatus->name != 'submitted' ? false : true,
+            'enableRequest' => $voucher->latestStatus->name != 'submitted' ? false : true,
+          ])
         @endif
 
         {{-- @if($voucher->payment_request_id) --}}

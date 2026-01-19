@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Core\ReviewFormRequest;
+use App\Models\Core\Assignee;
 use App\Models\Core\Review;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class ReviewController extends Controller
 {
@@ -65,5 +67,78 @@ class ReviewController extends Controller
     public function update(ReviewFormRequest $request, $model, $cipher)
     {
 
+    }
+
+    /**
+     * Store assignee (reviewer/approver) for the specified type of process.
+     */
+    public function storeAssignee(ReviewFormRequest $request, $model, $cipher)
+    {
+        $organization = auser()->organization;
+        $decipher = decrypt($cipher);
+        $modelClass = decrypt($model);
+        $model = $modelClass::where('code', $decipher)
+            ->firstOrFail();
+        $user = auser();
+        $this->authorize('review', $model);
+
+
+        if ($request->decision == "reviewed" || $request->decision == "needs_revision") {
+            /**
+             * VALIDATION: Ensure current user is an assigned reviewer
+             */
+            $assignment = Assignee::query()
+                ->where('assigneable_type', $modelClass)
+                ->where('assigneable_id', $model->id)
+                ->where('assignee_id', $user->id)
+                ->when($request->decision == "reviewed", function ($query) {
+                    $query->where('type', 'reviewer');
+                })
+                ->first();
+
+            if (! $assignment) {
+                throw ValidationException::withMessages([
+                    'authorization' => 'You are not assigned to review this document.',
+                ]);
+            }
+        }
+        
+
+        DB::beginTransaction();
+        try {
+
+            $entry = new Review();
+
+            $entry->organization_id = $organization->id;
+            $entry->reviewer_id = $user->id;
+            $entry->creator_id = $user->id;
+
+            $entry->decision = $request->decision;
+            $entry->description = $request->description;
+
+            $entry->reviewed_at = now();
+
+            $model->reviews()->save($entry);
+            if ($request->decision == "reviewed") {
+                // Document Stamp of "Reviewed by {User}" can be implemented here
+                $model->approvedReview();
+            }
+            DB::commit();
+            
+            return redirect($request->headers->get('referer'))
+                ->withSuccess("Review added");
+
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return redirect()
+                // ->route('portal.journal-entries.documentIndex', [
+                //     'model' => encrypt($modelClass),
+                //     'id' => $cipher
+                // ])
+                ->back()
+                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
+        }
     }
 }

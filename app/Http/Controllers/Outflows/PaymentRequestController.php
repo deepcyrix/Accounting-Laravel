@@ -11,6 +11,7 @@ use App\Http\Requests\PaymentRequest\PrfReviewRequest;
 use App\Http\Requests\PaymentRequest\PrfStoreRequest;
 use App\Jobs\ProcessExport;
 use App\Models\Activity;
+use App\Models\Core\Review;
 use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
 use App\Models\Outflows\CashAdvance;
@@ -34,6 +35,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Spatie\Browsershot\Browsershot;
 
 class PaymentRequestController extends Controller
@@ -732,16 +734,41 @@ class PaymentRequestController extends Controller
 
     public function approve($cipher)
     {
+        $organization = $this->getOrganization();
+        $user = auser();
+
         $verb = 'approved';
         $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         $this->authorize('approve', $this->moduleClass);
-        if ($pr) {
-            $status = new StatusFlag([
-                'name' => ucfirst($verb),
+
+        if (! $pr->isAssignedApprover($user)) {
+            throw ValidationException::withMessages([
+                'authorization' => 'You are not assigned to approve this document.',
             ]);
-            $pr->statusFlags()->save($status);
+        }
+
+        if ($pr) {
+            $review = new Review();
+            $review->organization_id = $organization->id;
+            $review->reviewer_id = $user->id;
+            $review->creator_id = $user->id;
+            $review->decision = 'approved';
+            $review->reviewed_at = now();
+
+            $pr->reviews()->save($review);
+
+            if (! $pr->allApproversApproved()) {
+                // Do NOT advance status yet
+            } else {
+                $status = new StatusFlag([
+                    'name' => ucfirst($verb),
+                ]);
+                $pr->statusFlags()->save($status);
+                Notification::send($pr->creator, new StatusChangedNotification($pr));
+            }
+
             $pr->approved(); // Fire event approved for Observer class
-            Notification::send($pr->creator, new StatusChangedNotification($pr));
+            
         }
 
         return redirect()

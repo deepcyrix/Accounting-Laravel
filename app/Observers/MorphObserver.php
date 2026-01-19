@@ -19,32 +19,57 @@ class MorphObserver
      */
     public function approved(Model $model)
     {
+        $this->approvedMethod($model);
+    }
+
+    public function approvedReview(Model $model)
+    {
+        $this->approvedMethod($model, 'reviewer');
+    }
+
+    public function approvedMethod(Model $model, $type = null)
+    {
         $user = auser();
         $position = $user->userPosition?->select('position')->where('organization_id', $model->organization->id)
             ->where('user_id', $user->id)
             ->first()
             ?->position ?? null;
+
         $approver = new Approvable([
             'date_approved' => Carbon::now()->format('Y-m-d H:i:s'),
             'position' => $position ?? null,
             'creator_id' => $user->id,
-            'organization_id' => $model->organization->id
+            'organization_id' => $model->organization->id,
+            'type' => $type ?? 'approver',
         ]);
 
         $model->approvers()->save($approver);
 
         $creator = $approver->creator ?? 1; // 1 is the ID of admin
 
-        activity()
-        ->performedOn($model)
-        ->useLog($model->getTable())
-        ->causedBy($creator->id)
-        ->withProperties([
-            'organization_id' => $model->organization->id,
-            'approval_id' => $approver->code,
-        ])
-        ->log("marked approved");
+        if ($type == 'reviewer') {
+            activity()
+                ->performedOn($model)
+                ->useLog($model->getTable())
+                ->causedBy($creator->id)
+                ->withProperties([
+                    'organization_id' => $model->organization->id,
+                    'review_id' => $approver->code,
+                ])
+                ->log("marked reviewed");
 
+        } else{
+            activity()
+                ->performedOn($model)
+                ->useLog($model->getTable())
+                ->causedBy($creator->id)
+                ->withProperties([
+                    'organization_id' => $model->organization->id,
+                    'approval_id' => $approver->code,
+                ])
+                ->log("marked approved");
+        }
+        
     }
 
     public function addToScenario(Model $model)

@@ -22,7 +22,7 @@ class ReviewFormRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'decision' => 'required|string|in:comment,approved,needs_revision',
+            'decision' => 'required|string|in:comment,approved,needs_revision,reviewed',
             'description' => 'nullable|string',
         ];
     }

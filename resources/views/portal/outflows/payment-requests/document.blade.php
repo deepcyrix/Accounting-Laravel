@@ -566,7 +566,8 @@
           <!--DOCUMENT STAMP COMPONENT -->
           @if($pr->approvers)
             @include('_partials.displays.document-stamp', [
-              'entity' => $pr
+              'entity' => $pr,
+              'withReviewer' => true
             ])
           @endif
 
