@@ -12,6 +12,8 @@ use App\Jobs\ProcessExport;
 use App\Models\Activity;
 use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
+use App\Models\User;
+use App\Models\Core\Review;
 use App\Models\Outflows\CashAdvanceBudgetItem;
 use App\Models\Outflows\Liquidation;
 use App\Models\Outflows\PaymentRequest;
@@ -24,6 +26,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str; 
 use Spatie\Browsershot\Browsershot;
 
@@ -99,6 +102,9 @@ class BaseCashAdvanceController extends Controller
 
         $search = $request->get('search', '');
         $status = $request->get('status', '');
+        $selectedApprover = $request->get('approver_select', '');
+        $selectedReviewer = $request->get('reviewer_select', '');
+
         $advances = $this->moduleClass::organizationWide()
             ->with([
                 'moneyable.currency',
@@ -111,6 +117,14 @@ class BaseCashAdvanceController extends Controller
             ->search($search)
             ->statusSort($status, $listedStatus)
             ->journalEntryFilter($request->has_journal_entry)
+            ->when($selectedApprover, function ($query) use($selectedApprover) {
+                $user = User::findOrFail($selectedApprover);
+                $query->assignedToUser($user, 'approver');
+            })
+            ->when($selectedReviewer, function ($query) use($selectedReviewer) {
+                $user = User::findOrFail($selectedReviewer);
+                $query->assignedToUser($user, 'reviewer');
+            })
             ->latest();
 
         $advances = setSessionDateRangePaginate($request, 'advances', $advances, 'request_date');
@@ -527,19 +541,41 @@ class BaseCashAdvanceController extends Controller
 
     public function approve(Request $request, $cipher)
     {
+        $organization = $this->getOrganization();
+        $user = auser();
+
         $verb = 'approved';
         $advanceEntry = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         $this->authorize('approve', $this->moduleClass);
-        if ($advanceEntry) {
-            // $advanceEntry->status = 'uploaded';
-            $request->merge([
-                'status' => 'uploaded'
+
+        if (! $advanceEntry->isAssignedApprover($user)) {
+            throw ValidationException::withMessages([
+                'authorization' => 'You are not assigned to approve this document.',
             ]);
-            $advanceEntry->uploaded_date = date('Y-m-d H:i:s');
-            $advanceEntry->save();
+        }
+        if ($advanceEntry) {
+            $review = new Review();
+            $review->organization_id = $organization->id;
+            $review->reviewer_id = $user->id;
+            $review->creator_id = $user->id;
+            $review->decision = 'approved';
+            $review->reviewed_at = now();
+
+            $advanceEntry->reviews()->save($review);
+
+            if (! $advanceEntry->allApproversApproved()) {
+                // Do NOT advance status yet
+            } else {
+                $request->merge([
+                    'status' => 'uploaded'
+                ]);
+                $advanceEntry->uploaded_date = date('Y-m-d H:i:s');
+                $advanceEntry->save();
+                $this->setFlags($advanceEntry, $request, 'approved',  $advanceEntry->approve_date);
+                Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
+            }
+            
             $advanceEntry->approved(); // Fire event approved for Observer class
-            $this->setFlags($advanceEntry, $request, 'approved',  $advanceEntry->approve_date);
-            Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
         }
 
         return redirect()
@@ -713,13 +749,20 @@ class BaseCashAdvanceController extends Controller
 
         $status = $request->get('status', '');
 
+        $has_journal_entry = $request->get('has_journal_entry');
+        $selectedApprover = $request->get('approver_select', '');
+        $selectedReviewer = $request->get('reviewer_select', '');
+
         $exportClass = new CashAdvanceExport(
             $organization->id, 
             $search,
             $startdate, 
             $enddate, 
             $this->moduleClass, 
-            $status
+            $status,
+            $has_journal_entry,
+            $selectedApprover,
+            $selectedReviewer,
         );
 
         ProcessExport::dispatch($exportClass, $request->file_name, auth()->user(), 'local_public')

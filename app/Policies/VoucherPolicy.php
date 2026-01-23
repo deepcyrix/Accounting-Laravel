@@ -114,4 +114,9 @@ class VoucherPolicy
     {
         return $user->hasPermissionTo('approver vouchers');
     }
+
+    public function review(User $user)
+    {
+        return $user->hasPermissionTo('review vouchers');
+    }
 }

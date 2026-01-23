@@ -90,6 +90,9 @@
       'route' => route('portal.progress-billing-invoices.index'), 
       'listedStatus' => $listedStatus,
       'hasJournalFilter' => true,
+      'hasApprover' => true,
+      'hasReviewer' => true,
+      'permissionModule' => 'progress-billing-invoices'
     ])
   </div>
 </div>

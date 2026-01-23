@@ -90,6 +90,9 @@
       'route' => route(userside(). '.payment-requests.index'), 
       'listedStatus' => $listedStatus,
       'hasJournalFilter' => true,
+      'hasApprover' => true,
+      'hasReviewer' => true,
+      'permissionModule' => 'payment-requests'
     ])
   </div>
 </div>

@@ -70,6 +70,9 @@
     @include('components.side-filter', [
       'listedStatus' => $listedStatus,
       'hasJournalFilter' => true,
+      'hasApprover' => true,
+      'hasReviewer' => true,
+      'permissionModule' => 'petty-cash-vouchers'
     ])
   </div>
 </div>

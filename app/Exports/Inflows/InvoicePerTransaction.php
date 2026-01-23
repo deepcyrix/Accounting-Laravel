@@ -3,6 +3,7 @@
 namespace App\Exports\Inflows;
 
 use App\Models\Inflows\Invoice;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\FromCollection;
@@ -25,6 +26,10 @@ class InvoicePerTransaction implements FromView, ShouldAutoSize, WithColumnForma
 
     public $status;
 
+    public $has_journal_entry;
+    public $selectedApprover;
+    public $selectedReviewer;
+
     public function __construct(
         $organization_id, 
         $search,
@@ -32,6 +37,9 @@ class InvoicePerTransaction implements FromView, ShouldAutoSize, WithColumnForma
         $endDate, 
         $category,
         $status = null,
+        $has_journal_entry,
+        $selectedApprover,
+        $selectedReviewer
     )
     {
         $this->organization_id = $organization_id;
@@ -40,6 +48,9 @@ class InvoicePerTransaction implements FromView, ShouldAutoSize, WithColumnForma
         $this->endDate = $endDate;
         $this->category = $category;
         $this->status = $status;
+        $this->has_journal_entry = $has_journal_entry;
+        $this->selectedApprover = $selectedApprover;
+        $this->selectedReviewer = $selectedReviewer;
     }
     
     public function view(): View
@@ -55,11 +66,23 @@ class InvoicePerTransaction implements FromView, ShouldAutoSize, WithColumnForma
         }
 
         $listedStatus = listModuleStatuses($module);
+        $selectedApprover = $this->selectedApprover;
+        $selectedReviewer = $this->selectedReviewer;
+
         $invoices = Invoice::query()
             ->where('organization_id', $this->organization_id)
             ->with('invoiceItems')
             ->search($this->search)
             ->statusSort($this->status, $listedStatus)
+            ->journalEntryFilter($this->has_journal_entry)
+            ->when($selectedApprover, function ($query) use($selectedApprover) {
+                $user = User::findOrFail($selectedApprover);
+                $query->assignedToUser($user, 'approver');
+            })
+            ->when($selectedReviewer, function ($query) use($selectedReviewer) {
+                $user = User::findOrFail($selectedReviewer);
+                $query->assignedToUser($user, 'reviewer');
+            })
             ->where('category', $this->category)
             ->latest();
         if ($this->startDate && $this->endDate) {

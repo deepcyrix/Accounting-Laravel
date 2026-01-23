@@ -114,4 +114,9 @@ class TelexVoucherPolicy
     {
         return $user->hasPermissionTo('approver telex-vouchers');
     }
+
+    public function review(User $user)
+    {
+        return $user->hasPermissionTo('review telex-vouchers');
+    }
 }

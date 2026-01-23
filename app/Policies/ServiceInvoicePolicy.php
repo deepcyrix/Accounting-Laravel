@@ -119,4 +119,9 @@ class ServiceInvoicePolicy
     {
         return $user->hasPermissionTo('approver service-invoices');
     }
+
+    public function review(User $user)
+    {
+        return $user->hasPermissionTo('review service-invoices');
+    }
 }

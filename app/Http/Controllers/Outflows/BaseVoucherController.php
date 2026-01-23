@@ -12,6 +12,7 @@ use App\Models\Bank;
 use App\Models\DefaultSignatory;
 use App\Models\DisbursementSetting;
 use App\Models\MediaFile;
+use App\Models\Core\Review;
 use App\Models\Funds\Custodian;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\StatusFlag;
@@ -23,6 +24,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
 use Spatie\Browsershot\Browsershot;
 
@@ -102,6 +104,9 @@ class BaseVoucherController extends Controller
 
         $search = $request->get('search', '');
         $status = $request->get('status', '');
+        $selectedApprover = $request->get('approver_select', '');
+        $selectedReviewer = $request->get('reviewer_select', '');
+
         $vouchers = $this->moduleClass::organizationWide()
             ->with([
                 'moneyable.currency',
@@ -112,6 +117,14 @@ class BaseVoucherController extends Controller
             ->search($search)
             ->statusSort($status, $listedStatus)
             ->journalEntryFilter($request->has_journal_entry)
+            ->when($selectedApprover, function ($query) use($selectedApprover) {
+                $user = User::findOrFail($selectedApprover);
+                $query->assignedToUser($user, 'approver');
+            })
+            ->when($selectedReviewer, function ($query) use($selectedReviewer) {
+                $user = User::findOrFail($selectedReviewer);
+                $query->assignedToUser($user, 'reviewer');
+            })
             ->latest();
 
         $vouchers = setSessionDateRangePaginate($request, 'vouchers', $vouchers, 'date');
@@ -635,18 +648,40 @@ class BaseVoucherController extends Controller
 
     public function approve(Request $request    , $cipher)
     {
+        $organization = $this->getOrganization();
+        $user = auser();
+
         $verb = 'approved';
         $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         $this->authorize('approve', $this->moduleClass);
-        if ($voucher) {
-            // $voucher->status = 'uploaded';
-            $request->merge([
-                'status' => 'uploaded'
+
+        if (! $voucher->isAssignedApprover($user)) {
+            throw ValidationException::withMessages([
+                'authorization' => 'You are not assigned to approve this document.',
             ]);
-            $voucher->save();
-            $this->setFlags($voucher, $request, '', date('Y-m-d H:i:s'));
+        }
+        if ($voucher) {
+            $review = new Review();
+            $review->organization_id = $organization->id;
+            $review->reviewer_id = $user->id;
+            $review->creator_id = $user->id;
+            $review->decision = 'approved';
+            $review->reviewed_at = now();
+
+            $voucher->reviews()->save($review);
+            
+            if (! $voucher->allApproversApproved()) {
+                // Do NOT advance status yet
+            } else {
+                $request->merge([
+                    'status' => 'uploaded'
+                ]);
+                $voucher->save();
+                $this->setFlags($voucher, $request, '', date('Y-m-d H:i:s'));
+                Notification::send($voucher->creator, new StatusChangedNotification($voucher));
+            }
+            
             $voucher->approved(); // Fire event approved for Observer class
-            Notification::send($voucher->creator, new StatusChangedNotification($voucher));
         }
 
         return redirect()

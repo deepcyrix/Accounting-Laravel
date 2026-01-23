@@ -207,7 +207,8 @@
                 <!--DOCUMENT STAMP COMPONENT -->
                 @if($invoice->approvers)
                   @include('_partials.displays.document-stamp', [
-                    'entity' => $invoice
+                    'entity' => $invoice,
+                    'withReviewer' => true
                   ])
                 @endif
               </div>

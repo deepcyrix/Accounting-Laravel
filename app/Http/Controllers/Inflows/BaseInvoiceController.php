@@ -16,6 +16,8 @@ use App\Mail\InvoiceEmail;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
+use App\Models\User;
+use App\Models\Core\Review;
 use App\Models\Inflows\ContractTerm;
 use App\Models\Inflows\Discount;
 use App\Models\Inflows\Downpayment;
@@ -41,6 +43,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Spatie\Browsershot\Browsershot;
 use Throwable;
 
@@ -107,6 +110,8 @@ class BaseInvoiceController extends Controller
         $search = $request->get('search', '');
         $status = $request->get('status', '');
         $is_tax_cert = $request->get('is_tax_cert', '');
+        $selectedApprover = $request->get('approver_select', '');
+        $selectedReviewer = $request->get('reviewer_select', '');
 
         $invoices = $this->moduleClass::organizationWide()
             ->with([
@@ -118,6 +123,14 @@ class BaseInvoiceController extends Controller
             ->categoryWide($this->getCategory())
             ->statusSort($status, $listedStatus)
             ->journalEntryFilter($request->has_journal_entry)
+            ->when($selectedApprover, function ($query) use($selectedApprover) {
+                $user = User::findOrFail($selectedApprover);
+                $query->assignedToUser($user, 'approver');
+            })
+            ->when($selectedReviewer, function ($query) use($selectedReviewer) {
+                $user = User::findOrFail($selectedReviewer);
+                $query->assignedToUser($user, 'reviewer');
+            })
             ->search($search)
             ->sortable()
             ->latest();
@@ -478,16 +491,42 @@ class BaseInvoiceController extends Controller
 
     public function approve($cipher)
     {
+        $organization = $this->getOrganization();
+        $user = auser();
+
         $verb = 'approved';
         $invoice = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         $this->authorize('approve', $this->getCategoryPolicy());
-        if ($invoice) {
-            $status = new StatusFlag([
-                'name' => ucfirst($verb),
+
+        if (! $invoice->isAssignedApprover($user)) {
+            throw ValidationException::withMessages([
+                'authorization' => 'You are not assigned to approve this document.',
             ]);
-            $invoice->statusFlags()->save($status);
+        }
+
+        if ($invoice) {
+            $review = new Review();
+            $review->organization_id = $organization->id;
+            $review->reviewer_id = $user->id;
+            $review->creator_id = $user->id;
+            $review->decision = 'approved';
+            $review->reviewed_at = now();
+
+            $invoice->reviews()->save($review);
+
+            $invoice->reviews()->save($review);
+
+            if (! $invoice->allApproversApproved()) {
+                // Do NOT advance status yet
+            } else {
+                $status = new StatusFlag([
+                    'name' => ucfirst($verb),
+                ]);
+                $invoice->statusFlags()->save($status);
+                Notification::send($invoice->creator, new StatusChangedNotification($invoice));
+            }
+
             $invoice->approved(); // Fire event approved for Observer class
-            Notification::send($invoice->creator, new StatusChangedNotification($invoice));
         }
 
         return redirect()
@@ -1009,6 +1048,10 @@ class BaseInvoiceController extends Controller
         $search = $request->get('search', '');
 
         $status = $request->get('status', '');
+
+        $has_journal_entry = $request->get('has_journal_entry');
+        $selectedApprover = $request->get('approver_select', '');
+        $selectedReviewer = $request->get('reviewer_select', '');
         
         $exportClass = new InvoiceExport(
             $organization->id, 
@@ -1016,7 +1059,10 @@ class BaseInvoiceController extends Controller
             $startdate, 
             $enddate, 
             $this->getCategory(), 
-            $status
+            $status,
+            $has_journal_entry,
+            $selectedApprover,
+            $selectedReviewer,
         );
 
         ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')

@@ -78,7 +78,7 @@
           <!-- Modules Summary Carousel End -->
           <!-- Your Recent Approvals Section Start -->
           <div class="col-lg-12 mb-3">
-            @widget('dashboard.last_approved_entries_widget')
+            {{-- @widget('dashboard.last_approved_entries_widget') --}}
           </div>
           <!-- Your Recent Approvals Section End -->
 
@@ -91,13 +91,17 @@
                 <div class="col-lg-12">
                   <!-- Pending Approval Section -->
                   <div class="col-lg-12 mb-3">
-                    @livewire('dashboard.pending-approval-table')
+                    {{-- @livewire('dashboard.pending-approval-table') --}}
                   </div>
+                </div>
+                <!-- Recent Approvals Section --> 
+                <div class="col-lg-12 mb-3">
+                  @widget('dashboard.last_approved_entries_widget')
                 </div>
               </div>
               
             </div>
-            {{-- <div class="col-lg-12 mb-3">
+            <!-- <div class="col-lg-12 mb-3">
               <div class="card">
                 <div class="card-body">
                   <div class="empty">
@@ -111,9 +115,135 @@
                   </div>
                 </div>
               </div>
-            </div> --}}
+            </div> -->
           </div>
         </div>
+
+        @canany([
+          'list sales-invoices',
+          'list service-invoices',
+          'list progress-billing-invoices'
+        ])
+          <div class="hr-text fs-3 text-success"> Inflows</div>
+
+          <!-- Pending REVIEWER Section -->
+          <div class="col-lg-6">
+            <div class="row">
+              <div class="col-lg-12 mb-3">
+                @livewire('dashboard.pending-approval-table', [
+                  'selectedModules' => [
+                    'sales-invoices',
+                    'service-invoices',
+                    'progress-billing-invoices',
+                  ],
+                  'withAssignTrait' => true,
+                  'pendingType' => 'reviewer'
+                ])
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="col-lg-12">
+              <!-- Pending APPROVAL Section -->
+              <div class="col-lg-12 mb-3">
+                @livewire('dashboard.pending-approval-table', [
+                  'selectedModules' => [
+                    'sales-invoices',
+                    'service-invoices',
+                    'progress-billing-invoices',
+                  ],
+                  'withAssignTrait' => true,
+                  'pendingType' => 'approver'
+                ])
+              </div>
+            </div>
+
+          </div>
+
+          <!-- My Created Documents -->
+          <div class="col-lg-12">
+            <div class="row">
+              <!-- Table -->
+              <div class="col-lg-12 mb-3">
+                <!-- Livewire on Created Documents here -->
+              </div>
+            </div>
+          </div>
+        @endcanany
+
+        @canany([
+          'list payment-requests',
+          'list cash-advances',
+          'list project-cash-advances',
+          'list cash-vouchers',
+          'list check-vouchers',
+          'list petty-cash-vouchers',
+          'list telex-vouchers',
+          'list vouchers',
+        ])
+          <div class="hr-text fs-3 text-danger"> Outflows</div>
+
+
+          <div class="col-lg-6">
+            <div id="overview-widgets" class="row mb-1">
+              <div class="row">
+                <div class="col-lg-12">
+                  <!-- Pending REVIEW Section -->
+                  <div class="col-lg-12 mb-3">
+                    @livewire('dashboard.pending-approval-table', [
+                      'selectedModules' => [
+                        'payment-requests',
+                        'cash-advances',
+                        'project-cash-advances',
+                        'cash-vouchers',
+                        'check-vouchers',
+                        'petty-cash-vouchers',
+                        'telex-vouchers',
+                        'vouchers',
+                      ],
+                      'withAssignTrait' => true,
+                      'pendingType' => 'reviewer'
+                    ])
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="row">
+              <!-- Pending APPROVAL Section -->
+              <div class="col-lg-12 mb-3">
+                @livewire('dashboard.pending-approval-table', [
+                  'selectedModules' => [
+                    'payment-requests',
+                    'cash-advances',
+                    'project-cash-advances',
+                    'cash-vouchers',
+                    'check-vouchers',
+                    'petty-cash-vouchers',
+                    'telex-vouchers',
+                    'vouchers',
+                  ],
+                  'withAssignTrait' => true,
+                  'pendingType' => 'approver'
+                ])
+              </div>
+            </div>
+
+          </div>
+
+          <!-- My Created Documents -->
+          <div class="col-lg-12">
+            <div class="row">
+              <!-- Table -->
+              <div class="col-lg-12 mb-3">
+                <!-- Livewire on Created Documents here -->
+              </div>
+            </div>
+          </div>
+        @endcanany
 
         @canany([
           'list journal-entries',
@@ -128,7 +258,7 @@
               @livewire('dashboard.user-journal-entry')
 
             </div>
-            
+
           </div>
 
           <div class="col-lg-9">
@@ -148,15 +278,15 @@
             </div>
           </div>
         @endcanany
-        
+
 
       </div>
 
       <div class="row mb-3">
-        
-      
-        
-      </div>      
+
+
+
+      </div>
     </div>
   </div>
 @endsection

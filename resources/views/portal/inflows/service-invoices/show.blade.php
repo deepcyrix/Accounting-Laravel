@@ -16,6 +16,29 @@
 </style>
 @endsection
 
+@section('modals')
+  @livewire('core.document-trail.document-trail-form', [
+      'reviewableType' => get_class($invoice),
+      'reviewableId' => $invoice->code,
+      'organizationId' => $invoice->organization_id,
+      'permissionModule' => 'service-invoices',
+  ])
+
+  @livewire('core.document-trail.approver-modal-select', [
+    'reviewableType' => get_class($invoice),
+    'reviewableId' => $invoice->code,
+    'organizationId' => $invoice->organization_id,
+    'permissionModule' => 'service-invoices',
+  ])
+
+  @livewire('core.document-trail.reviewer-modal-select', [
+    'reviewableType' => get_class($invoice),
+    'reviewableId' => $invoice->code,
+    'organizationId' => $invoice->organization_id,
+    'permissionModule' => 'service-invoices',
+  ])
+@endsection
+
 @section('content')
 <div class="container-fluid px-4">
   <div class="row">
@@ -138,6 +161,17 @@
             @break
           @endswitch
         </div>
+
+        @if ($invoice->latestStatus->name !== 'Draft')
+          <!-- Approver List -->
+          @livewire('core.document-trail.document-trail-list', [
+            'reviewableType' => get_class($invoice),
+            'reviewableId' => $invoice->id,
+            'organizationId' => $invoice->organization_id,
+            'enableCreate' => $invoice->latestStatus->name != 'For Approval' ? false : true,
+            'enableRequest' => $invoice->latestStatus->name != 'For Approval' ? false : true,
+          ])
+        @endif
 
         {{-- add cta that will send to customer's email, add email to customer primecc structure --}}
         @if($invoice->sales_order_id)

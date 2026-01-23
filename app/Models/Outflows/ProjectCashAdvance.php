@@ -2,6 +2,8 @@
 
 namespace App\Models\Outflows;
 
+use App\Concerns\ApprovableTrait;
+use App\Concerns\AssigneeAndReviewTrait;
 use App\Concerns\JournalEntryTrait;
 use App\Models\Address;
 use App\Models\Approvable;
@@ -33,6 +35,8 @@ class ProjectCashAdvance extends Model
     use Sortable;
     use StatusSortable;
     use JournalEntryTrait;
+    use AssigneeAndReviewTrait;
+    use ApprovableTrait;
 
     protected $fillable = [
         'organization_id',
@@ -100,11 +104,6 @@ class ProjectCashAdvance extends Model
         'approved_date' => 'datetime',
     ];
 
-    protected $observables = [
-        'approved',
-        'revertAdvanceStatus',
-        'mirrorCategory',
-    ];
 
     public function getJournalDescriptionAttribute()
     {
@@ -226,14 +225,21 @@ class ProjectCashAdvance extends Model
         return $this->morphMany(MediaFile::class, 'mediable');
     }
 
-    public function approvers()
-    {
-        return $this->morphMany(Approvable::class, 'approvable');
-    }
+    protected $observables = [
+        'approved',
+        'approvedReview',
+        'revertAdvanceStatus',
+        'mirrorCategory',
+    ];
 
     public function approved()
     {
         $this->fireModelEvent('approved');
+    }
+
+    public function approvedReview()
+    {
+        $this->fireModelEvent('approvedReview');
     }
 
     public function revertAdvanceStatus()

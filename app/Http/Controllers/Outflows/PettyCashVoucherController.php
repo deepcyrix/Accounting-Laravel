@@ -25,13 +25,19 @@ class PettyCashVoucherController extends BaseVoucherController
         $search = $request->get('search', '');
 
         $status = $request->get('status', '');
+        $has_journal_entry = $request->get('has_journal_entry');
+        $selectedApprover = $request->get('approver_select', '');
+        $selectedReviewer = $request->get('reviewer_select', '');
 
         $exportClass = new PettyCashVoucherExport(
             $organization->id, 
             $search,
             $startdate,
             $enddate, 
-            $status
+            $status,
+            $has_journal_entry,
+            $selectedApprover,
+            $selectedReviewer,
         );
 
         ProcessExport::dispatch($exportClass, $request->file_name, auth()->user(), 'local_public')

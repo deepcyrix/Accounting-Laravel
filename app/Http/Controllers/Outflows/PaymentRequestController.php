@@ -14,6 +14,7 @@ use App\Models\Activity;
 use App\Models\Core\Review;
 use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
+use App\Models\User;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\CashVoucher;
 use App\Models\Outflows\CheckVoucher;
@@ -80,6 +81,9 @@ class PaymentRequestController extends Controller
 
         $search = $request->get('search', '');
         $status = $request->get('status', '');
+        $selectedApprover = $request->get('approver_select', '');
+        $selectedReviewer = $request->get('reviewer_select', '');
+
         $paymentRequests = $this->moduleClass::organizationWide()
             ->with([
                 'moneyable.currency',
@@ -91,6 +95,14 @@ class PaymentRequestController extends Controller
             ->sortable()
             ->statusSort($status, $listedStatus)
             ->journalEntryFilter($request->has_journal_entry)
+            ->when($selectedApprover, function ($query) use($selectedApprover) {
+                $user = User::findOrFail($selectedApprover);
+                $query->assignedToUser($user, 'approver');
+            })
+            ->when($selectedReviewer, function ($query) use($selectedReviewer) {
+                $user = User::findOrFail($selectedReviewer);
+                $query->assignedToUser($user, 'reviewer');
+            })
             ->search($search)
             ->latest();
 
@@ -1016,13 +1028,20 @@ class PaymentRequestController extends Controller
         $search = $request->get('search', '');
 
         $status = $request->get('status', '');
+        $has_journal_entry = $request->get('has_journal_entry');
+        $selectedApprover = $request->get('approver_select', '');
+        $selectedReviewer = $request->get('reviewer_select', '');
+
 
         $exportClass = new PaymentRequestExport(
             $organization->id, 
             $search,
             $startdate, 
             $enddate, 
-            $status
+            $status,
+            $has_journal_entry,
+            $selectedApprover,
+            $selectedReviewer,
         );
 
 

@@ -2,6 +2,8 @@
 
 namespace App\Models\Outflows;
 
+use App\Concerns\ApprovableTrait;
+use App\Concerns\AssigneeAndReviewTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Address;
 use App\Models\Approvable;
@@ -35,6 +37,8 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
+    use AssigneeAndReviewTrait;
+    use ApprovableTrait;
 
     protected $fillable = [
         'organization_id',
@@ -90,6 +94,7 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
 
     protected $observables = [
         'approved', 
+        'approvedReview',
         'revertStatus', 
         'approvedChild', 
         'setCompleted',
@@ -207,6 +212,11 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
     public function approved()
     {
         $this->fireModelEvent('approved');
+    }
+
+    public function approvedReview()
+    {
+        $this->fireModelEvent('approvedReview');
     }
 
     public function setCompleted()

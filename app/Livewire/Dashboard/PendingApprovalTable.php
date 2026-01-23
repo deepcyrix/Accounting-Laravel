@@ -15,13 +15,23 @@ class PendingApprovalTable extends Component
     use WithPagination;
     use WithoutUrlPagination;
 
-    protected $moduleSlug; // e.g. sales-invoices
-    public $moduleTitlePlural; // e.g. Sales Invoices
     public $sortDirection = 'desc'; 
+    public $search = '';
 
-    public function setModuleSlug($label)
+    public $selectedModules;
+
+    public $withAssignTrait;
+    public $pendingType;
+
+    public function mount(
+        $selectedModules = [], 
+        $withAssignTrait = false,
+        $pendingType = null
+    )
     {
-        return strtolower(str_replace(' ', '-', $label)); // e.g. sales-invoices
+        $this->selectedModules = $selectedModules;
+        $this->withAssignTrait = $withAssignTrait;
+        $this->pendingType = $pendingType;
     }
 
     public function updatedSortDirection()
@@ -124,12 +134,19 @@ class PendingApprovalTable extends Component
             ],
         ];
 
-        $modules = array_filter($modules, function ($module) {
-            return auth()->user()->can('approver '.$module['slug']);
+        $selectedModules = collect($this->selectedModules)->values()->all();
+        $permission = $this->pendingType == 'reviewer' ? 'review' : 'approver';
+
+        $modules = array_filter($modules, function ($module) use($permission, $selectedModules) {
+            return
+                auser()->can("{$permission} {$module['slug']}")
+                && in_array($module['slug'], $selectedModules, true);
         });
-    
+
         $merged = collect();
-    
+        $noFilter = collect();
+
+
         foreach ($modules as $module) {
             $label = $module['label'];
             $modelClass = $module['model'];
@@ -138,44 +155,55 @@ class PendingApprovalTable extends Component
             $needed_date = $module['needed_date'];
             $category = isset($module['category']) ? $module['category'] : null;
     
-            // $moduleSlug = $this->setModuleSlug($label);
             if (!class_exists($modelClass)) continue;
     
             $listedStatus = $this->widgetListStatuses($label);
             $pendingStatus = array_key_first($listedStatus);
     
-            $records = $modelClass::organizationWide()
-                ->statusSort($pendingStatus, $listedStatus)
+            $query = $modelClass::organizationWide()
+                ->with('statusFlags')
                 ->when($category, function($query) use ($category){
                     $query->where('category', $category); // Instance of Invoice
                 })
-                ->orderBy('created_at', $this->sortDirection)  // Apply the sorting here
+                ->when(
+                    $this->withAssignTrait && method_exists($modelClass, 'scopeAssignedToUser'),
+                    fn ($q) => $q->assignedToUser(auser(), $this->pendingType)
+                )
+                ->orderBy($needed_date, $this->sortDirection)  // Apply the sorting here
+                ;
+
+            // $noFilter = $noFilter->merge($query->get());
+            // Filters on Builder
+            $records = $query
+                ->search($this->search)
                 ->get()
                 ->map(function ($record) use ($label, $amount_column, $needed_date, $moduleSlug) {
                     return (object) [
                         'module' => $label,
                         'code' => $record->code ?? 'N/A',
                         'amount' => $record->$amount_column,
+                        // raw value for sorting
+                        '_needed_date'  => Carbon::parse($record->$needed_date),
                         'needed_date' => Carbon::parse($record->$needed_date)->format('M d Y'),
                         'created_at' => $record->created_at->format('M d Y'),
                         'url' => $this->getShowUrl($record, $moduleSlug) ?? '#',
                     ];
                 });
-    
+
             $merged = $merged->merge($records);
         }
     
         // Sort merged by created_at desc
-        if ($this->sortDirection === 'desc') {
-            $merged = $merged->sortByDesc('created_at')->values();
-        } else {
-            $merged = $merged->sortBy('created_at')->values();
-        }
+        $merged = $this->sortDirection === 'desc'
+            ? $merged->sortByDesc('_needed_date')->values()
+            : $merged->sortBy('_needed_date')->values();
 
         $entries = CollectionHelper::paginate($merged, 5);
 
         return view('livewire.dashboard.pending-approval-table', [
             'entries' => $entries,
+            // 'wholeEntries' => $noFilter,
+            'permission' => $permission
         ]);
     }
 

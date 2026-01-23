@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Core\ReviewFormRequest;
 use App\Models\Core\Assignee;
 use App\Models\Core\Review;
+use App\Policies\ProgressBillingInvoicePolicy;
+use App\Policies\SalesInvoicePolicy;
+use App\Policies\ServiceInvoicePolicy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -69,6 +72,19 @@ class ReviewController extends Controller
 
     }
 
+    private function getCategoryPolicy($category)
+    {
+        $policyMap = [
+            'sales' => SalesInvoicePolicy::class,
+            'service' => ServiceInvoicePolicy::class,
+            'progress' => ProgressBillingInvoicePolicy::class,
+        ];
+
+        $policyClass = $policyMap[$category] ?? SalesInvoicePolicy::class;
+
+        return $policyClass;
+    }
+
     /**
      * Store assignee (reviewer/approver) for the specified type of process.
      */
@@ -80,7 +96,12 @@ class ReviewController extends Controller
         $model = $modelClass::where('code', $decipher)
             ->firstOrFail();
         $user = auser();
-        $this->authorize('review', $model);
+
+        if(isset($model->category)) {
+            $this->authorize('review', $this->getCategoryPolicy($model->category));
+        } else {
+            $this->authorize('review', $modelClass);
+        }
 
 
         if ($request->decision == "reviewed" || $request->decision == "needs_revision") {

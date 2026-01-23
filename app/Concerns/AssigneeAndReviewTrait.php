@@ -100,4 +100,17 @@ trait AssigneeAndReviewTrait
 
         return $totalAssigned > 0 && $totalAssigned === $totalApproved;
     }
+
+    /**
+     * Scope: only records assigned to the given user (default: current user)
+     */
+    public function scopeAssignedToUser(Builder $query, $user = null, $assigneeType = 'approver'): Builder
+    {
+        $user ??= auser();
+
+        return $query->whereHas('assignees', function ($q) use ($assigneeType, $user) {
+            $q->where('assignee_id', $user->id)
+                ->where('type', "{$assigneeType}");
+        });
+    }
 }

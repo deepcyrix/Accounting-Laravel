@@ -19,6 +19,25 @@
 
 @section('modals')
   @include('_partials.modals.rename')
+
+  @livewire('core.document-trail.document-trail-form', [
+      'reviewableType' => get_class($advanceEntry),
+      'reviewableId' => $advanceEntry->code,
+      'organizationId' => $advanceEntry->organization_id,
+      'permissionModule' => 'cash-advances',
+  ])
+
+  @livewire('core.document-trail.approver-modal-select', [
+    'reviewableType' => get_class($advanceEntry),
+    'reviewableId' => $advanceEntry->code,
+    'organizationId' => $advanceEntry->organization_id
+  ])
+
+  @livewire('core.document-trail.reviewer-modal-select', [
+    'reviewableType' => get_class($advanceEntry),
+    'reviewableId' => $advanceEntry->code,
+    'organizationId' => $advanceEntry->organization_id
+  ])
 @endsection
 
 @section('content')
@@ -143,11 +162,22 @@
 
         @if($advanceEntry->latestStatus->name == 'submitted')
           @can('approver cash-advances')
-            @include('_partials.forms.file-upload', [
-              // 'url' => route('portal.cash-advances.upload', $cipher),
-              'entity' => 'Cash Advance',
-              'approveUrl' => route('portal.cash-advances.approve', $cipher),
-            ])
+            @if ($advanceEntry->isAssignedApprover(auser()))
+              @include('_partials.forms.file-upload', [
+                // 'url' => route('portal.cash-advances.upload', $cipher),
+                'entity' => 'Cash Advance',
+                'approveUrl' => route('portal.cash-advances.approve', $cipher),
+                'canProceed' => $advanceEntry->allApprovedReviewer(),
+              ])
+            @else
+              <div class="card border-0 mb-3">
+                <div class="card-body row m-1">
+                  <div class="fs-3 text-primary">
+                    You are not assigned as an approver for this document.
+                  </div>
+                </div>
+              </div>
+            @endif
           @endcan
           @cannot('approver cash-advances')
             <div class="card border-0 mb-3">
@@ -158,6 +188,17 @@
               </div>
             </div>
           @endcannot
+        @endif
+
+        @if ($advanceEntry->latestStatus->name !== 'Draft')
+          <!-- Approver List -->
+          @livewire('core.document-trail.document-trail-list', [
+            'reviewableType' => get_class($advanceEntry),
+            'reviewableId' => $advanceEntry->id,
+            'organizationId' => $advanceEntry->organization_id,
+            'enableCreate' => $advanceEntry->latestStatus->name != 'submitted' ? false : true,
+            'enableRequest' => $advanceEntry->latestStatus->name != 'submitted' ? false : true,
+          ])
         @endif
 
         <!-- Attach Liquidation all related data closed -->

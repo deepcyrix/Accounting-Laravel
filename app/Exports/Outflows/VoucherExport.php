@@ -3,6 +3,7 @@
 namespace App\Exports\Outflows;
 
 use App\Models\Outflows\Voucher;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\Exportable;
@@ -24,22 +25,38 @@ class VoucherExport implements FromView, ShouldAutoSize, WithColumnFormatting
     public $endDate;
 
     public $status;
+    public $has_journal_entry;
+    public $selectedApprover;
+    public $selectedReviewer;
 
-    public function __construct($organization_id, $search, $startDate, $endDate, $status)
+    public function __construct($organization_id, $search, $startDate, $endDate, $status = null, $has_journal_entry, $selectedApprover, $selectedReviewer)
     {
         $this->organization_id = $organization_id;
         $this->search = $search;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->status = $status;
+        $this->has_journal_entry = $has_journal_entry;
+        $this->selectedApprover = $selectedApprover;
+        $this->selectedReviewer = $selectedReviewer;
     }
 
     public function view(): View
     {
         $listedStatus = listStatuses('cash-vouchers', null);
+        $selectedApprover = $this->selectedApprover;
+        $selectedReviewer = $this->selectedReviewer;
         $advances = Voucher::query()
             ->where('organization_id', $this->organization_id)
             ->statusSort($this->status, $listedStatus)
+            ->when($this->selectedApprover, function ($query) use($selectedApprover) {
+                $user = User::findOrFail($selectedApprover);
+                $query->assignedToUser($user, 'approver');
+            })
+            ->when($selectedReviewer, function ($query) use($selectedReviewer) {
+                $user = User::findOrFail($selectedReviewer);
+                $query->assignedToUser($user, 'reviewer');
+            })
             ->search($this->search)
             ->with('voucherItems')
             ->latest();

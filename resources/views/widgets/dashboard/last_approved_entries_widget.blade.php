@@ -46,7 +46,7 @@
                 {{ $entry->amount }}
               </td>
               <!-- Approved Date -->
-              <td>{{ $entry->approved_date }}</td>
+              <td class="text-center">{{ $entry->approved_date }}</td>
             </tr>
           @endforeach
         </tbody>

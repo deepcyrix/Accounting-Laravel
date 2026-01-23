@@ -251,7 +251,8 @@
           <!--DOCUMENT STAMP COMPONENT -->
           @if($advanceEntry->approvers)
             @include('_partials.displays.document-stamp', [
-              'entity' => $advanceEntry
+              'entity' => $advanceEntry,
+              'withReviewer' => true
             ])
           @endif
 

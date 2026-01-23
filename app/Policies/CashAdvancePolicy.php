@@ -114,4 +114,9 @@ class CashAdvancePolicy
     {
         return $user->hasPermissionTo('approver cash-advances');
     }
+
+    public function review(User $user)
+    {
+        return $user->hasPermissionTo('review cash-advances');
+    }
 }

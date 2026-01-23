@@ -19,12 +19,40 @@
         @break
       @case('For Approval')
         @can('approver service-invoices')
-          <form action="{{ $approval_url }}" method="POST">
-            @csrf
-            <div class="d-grid gap-2">
-              <button type="submit" id="approve-entry-btn" class="btn btn-success mb-1"><i class="ti ti-file-like icon"></i>Mark as Approved</button>
+          @if ($invoice->isAssignedApprover(auser()))
+            @if ($invoice->allApprovedReviewer())
+              <form action="{{ $approval_url }}" method="POST">
+                @csrf
+                <div class="d-grid gap-2"
+                  data-bs-toggle="tooltip" 
+                  data-bs-placement="bottom" 
+                  title="All required reviewers have approved. You may proceed.">
+                  <button type="submit" id="approve-entry-btn" class="btn btn-success mb-1">
+                    <i class="ti ti-file-like icon"></i>
+                    Mark as Approved
+                  </button>
+                </div>
+              </form>
+            @else
+              <div class="d-grid gap-2"
+                data-bs-toggle="tooltip" 
+                data-bs-placement="bottom" 
+                title="You cannot proceed: All assigned reviewers must approve this entry before proceeding.">
+                <button type="submit" id="approve-entry-btn" class="btn btn-success mb-1" disabled>
+                  <i class="ti ti-file-like icon"></i>
+                  Mark as Approved
+                </button>
+              </div>
+            @endif
+          @else
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="fs-3 text-primary">
+                  You are not assigned as an approver for this document.
+                </div>
+              </div>
             </div>
-          </form>
+          @endif
         @endcan
         @cannot('approver service-invoices')
           <div class="fs-3 text-primary mt-2">

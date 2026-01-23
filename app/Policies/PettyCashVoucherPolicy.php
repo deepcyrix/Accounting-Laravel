@@ -114,4 +114,9 @@ class PettyCashVoucherPolicy
     {
         return $user->hasPermissionTo('approver petty-cash-vouchers');
     }
+
+    public function review(User $user)
+    {
+        return $user->hasPermissionTo('review petty-cash-vouchers');
+    }
 }

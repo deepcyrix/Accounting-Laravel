@@ -2,6 +2,8 @@
 
 namespace App\Models\Inflows;
 
+use App\Concerns\ApprovableTrait;
+use App\Concerns\AssigneeAndReviewTrait;
 use App\Concerns\JournalEntryTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Address;
@@ -35,6 +37,8 @@ class Invoice extends Model implements ReconTransactionDetails
 {
     use HasFactory, OrganizationTrait, Searchable, SoftDeletes, Sortable, StatusSortable;
     use JournalEntryTrait;
+    use AssigneeAndReviewTrait;
+    use ApprovableTrait;
 
     protected $fillable = [
         'organization_id', 'customer_id', 'sales_order_id', 'code', 'inv_date', 'due_date', 'vatable',
@@ -148,11 +152,6 @@ class Invoice extends Model implements ReconTransactionDetails
         return $this->morphToMany(Category::class, 'categorizable')
                     // ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
                     ->withTimestamps();
-    }
-
-    public function approvers(): MorphMany
-    {
-        return $this->morphMany(Approvable::class, 'approvable');
     }
 
 
@@ -338,6 +337,7 @@ class Invoice extends Model implements ReconTransactionDetails
     protected $observables = [
         'received',
         'approved',
+        'approvedReview',
         'mirrorCategory',
     ];
 
@@ -349,6 +349,11 @@ class Invoice extends Model implements ReconTransactionDetails
     public function approved()
     {
         $this->fireModelEvent('approved');
+    }
+
+    public function approvedReview()
+    {
+        $this->fireModelEvent('approvedReview');
     }
 
     public function mirrorCategory()

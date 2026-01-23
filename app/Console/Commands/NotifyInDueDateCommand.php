@@ -5,7 +5,12 @@ namespace App\Console\Commands;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
+use App\Models\Outflows\CashVoucher;
+use App\Models\Outflows\CheckVoucher;
 use App\Models\Outflows\PaymentRequest;
+use App\Models\Outflows\PettyCashVoucher;
+use App\Models\Outflows\TelexVoucher;
+use App\Models\Outflows\Voucher;
 use App\Notifications\InvoiceDueNotification;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
@@ -40,24 +45,28 @@ class NotifyInDueDateCommand extends Command
 
     const PROGRESS_BILLING = 'progress-billing';
 
-    protected $signature = 'maxima:due-dates {days : Number of days in due} {--exclude=* : Models to exclude}';
+    protected $signature = 'maxima:due-dates 
+        {days? : Number of days in due}
+        {--exclude=* : Models to exclude}';
 
     protected $description = 'Notify all the models based on the given date';
 
     public function handle()
     {
-        /* VALIDATION */
-        if ($this->validateDayArgument() === Command::FAILURE) {
-            return Command::FAILURE;
-        }
+        $days = $this->argument('days');
 
+        // If not provided, ask interactively
+        if (!$days) {
+            $days = $this->ask('Enter the number of days in due');
+        }
+        /* VALIDATION */
         if ($this->option('exclude')) {
             if ($this->validateExcludeOption() === Command::FAILURE) {
                 return Command::FAILURE;
             }
         }
         /** END OF VALIDATION */
-        $days = $this->argument('days');
+        // $days = $this->argument('days');
         $exclude = $this->option('exclude');
 
         $today = Carbon::today();
@@ -68,9 +77,17 @@ class NotifyInDueDateCommand extends Command
 
         $models = [
             //Model => date column, [status column or statusFlags => array of name of the status]
+            // Inflow Models
             Invoice::class => ['due_date', ['collection_status' => ['partial', 'unpaid']], 'Please ensure timely payment and feel free to follow up with the client for payment confirmation.'],
             OtherInflow::class => ['expected_date', ['statusFlags' => ['Active']], 'Please review and follow up as needed. Thank you.'],
-            PaymentRequest::class => ['req_payment_date', ['statusFlags' => ['For Printing', 'Approved','Uploaded PDF', 'WT File Uploaded']], 'Please review and process the payment promptly. Thank you.'],
+            
+            // Outflow Models
+            PaymentRequest::class => ['req_payment_date', ['statusFlags' => ['For Approval', 'Approved','Uploaded PDF', 'WT File Uploaded']], 'Please review and process the payment promptly. Thank you.'],
+            // CashVoucher::class => ['date', ['statusFlags' => ['submitted', 'uploaded']], 'Please review and process the payment promptly. Thank you.'],
+            // CheckVoucher::class => ['date', ['statusFlags' => ['submitted', 'uploaded']], 'Please review and process the payment promptly. Thank you.'],
+            // PettyCashVoucher::class => ['date', ['statusFlags' => ['submitted', 'uploaded']], 'Please review and process the payment promptly. Thank you.'],
+            // TelexVoucher::class => ['date', ['statusFlags' => ['submitted', 'uploaded']], 'Please review and process the payment promptly. Thank you.'],
+            // Voucher::class => ['date', ['statusFlags' => ['submitted', 'uploaded']], 'Please review and process the payment promptly. Thank you.'],
             BudgetAllocation::class => ['approx_date', ['statusFlags' => ['Active']], 'Please review and ensure timely preparations. Thank you.'],
             // Add more models here as needed
             // also add the models in const for exclution
@@ -80,31 +97,6 @@ class NotifyInDueDateCommand extends Command
             $data = $this->queryData($model, $targetDate, $conditions[0], $conditions[1], $exclude);
             $this->sendNotifications($data, $days, $conditions[2]);
         }
-    }
-
-    private function validateDayArgument(string $key = 'days'): int
-    {
-        $days = $this->argument($key);
-
-        if ($days === null) {
-            $this->error('Argument days is required. Null given');
-
-            return Command::FAILURE;
-        }
-
-        if (! is_numeric($days)) {
-            $this->error("Argument days must be an integer. {$days} given.");
-
-            return Command::FAILURE;
-        }
-
-        if ((int) $days < 0) {
-            $this->error('Day cannot be a negative integer');
-
-            return Command::FAILURE;
-        }
-
-        return Command::SUCCESS;
     }
 
     private function validateExcludeOption(string $key = 'exclude'): int

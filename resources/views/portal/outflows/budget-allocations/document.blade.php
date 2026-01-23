@@ -93,7 +93,8 @@
           <!--DOCUMENT STAMP COMPONENT -->
           @if($allocation->approvers)
             @include('_partials.displays.document-stamp', [
-              'entity' => $allocation
+              'entity' => $allocation,
+              'withReviewer' => true
             ])
           @endif
           <div class="row d-flex justify-content-center">

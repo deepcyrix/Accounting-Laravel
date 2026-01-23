@@ -1,7 +1,10 @@
 @props([
   'route' => '',
   'listedStatus' => null,
-  'hasJournalFilter' => false
+  'hasJournalFilter' => false,
+  'hasApprover' => false,
+  'hasReviewer' => false,
+  'permissionModule' => null,
 ])
 
 <form action="{{ $route }}" method="GET">
@@ -38,6 +41,28 @@
       </div>
       @endif
     @endif
+
+    @if ($hasApprover && $permissionModule)
+      @livewire('components.assignee-user-select', [
+        'label_name' => 'Approver',
+        'name' => 'approver_select',
+        'select_id' => 'approverFilterSelect',
+        'permissionModule' => $permissionModule,
+        'type' => 'approver'
+      ])
+    @endif
+    
+    @if ($hasReviewer && $permissionModule)
+
+      @livewire('components.assignee-user-select', [
+        'label_name' => 'Reviewer',
+        'name' => 'reviewer_select',
+        'select_id' => 'reviewerFilterSelect',
+        'permissionModule' => $permissionModule,
+        'type' => 'review'
+      ])
+    @endif
+
     @can('list journal-entries')
     @if ($hasJournalFilter)
       <div class="my-2">

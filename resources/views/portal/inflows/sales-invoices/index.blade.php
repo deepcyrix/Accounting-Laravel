@@ -93,6 +93,9 @@
       'route' => route('portal.sales-invoices.index'), 
       'listedStatus' => $listedStatus,
       'hasJournalFilter' => true,
+      'hasApprover' => true,
+      'hasReviewer' => true,
+      'permissionModule' => 'sales-invoices'
     ])
   </div>
 </div>

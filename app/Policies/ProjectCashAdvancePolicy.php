@@ -114,4 +114,9 @@ class ProjectCashAdvancePolicy
     {
         return $user->hasPermissionTo('approver project-cash-advances');
     }
+
+    public function review(User $user)
+    {
+        return $user->hasPermissionTo('review project-cash-advances');
+    }
 }

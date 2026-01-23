@@ -119,4 +119,9 @@ class ProgressBillingInvoicePolicy
     {
         return $user->hasPermissionTo('approver progress-billing-invoices');
     }
+
+    public function review(User $user)
+    {
+        return $user->hasPermissionTo('review progress-billing-invoices');
+    }
 }

@@ -114,4 +114,9 @@ class CashVoucherPolicy
     {
         return $user->hasPermissionTo('approver cash-vouchers');
     }
+
+    public function review(User $user)
+    {
+        return $user->hasPermissionTo('review cash-vouchers');
+    }
 }

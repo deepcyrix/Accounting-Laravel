@@ -14,24 +14,29 @@ class ApproverModalSelect extends Component
     public $reviewableId;
     public $organizationId;
     public $isAuthor;
+    public $permissionModule;
 
     protected $rules = [
         
     ];
 
-    public function mount($reviewableType, $reviewableId, $organizationId)
+    public function mount($reviewableType, $reviewableId, $organizationId, $permissionModule = null)
     {
         $this->reviewableType = $reviewableType;
         $this->reviewableId = $reviewableId;
         $this->organizationId = $organizationId;
+        $this->permissionModule = $permissionModule;
     }
 
     protected function approverPermission(): string
     {
-        return 'approver ' . Str::kebab(
-            Str::plural(class_basename($this->reviewableType))
-        );
-
+        if ($this->permissionModule) {
+            return "approver {$this->permissionModule}";
+        } else {
+            return 'approver ' . Str::kebab(
+                Str::plural(class_basename($this->reviewableType))
+            );
+        }
     }
 
     public function render()

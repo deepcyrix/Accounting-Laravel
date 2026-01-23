@@ -87,6 +87,9 @@
     @include('components.side-filter', [
       'listedStatus' => $listedStatus,
       'hasJournalFilter' => true,
+      'hasApprover' => true,
+      'hasReviewer' => true,
+      'permissionModule' => 'cash-advances'
     ])
   </div>
 </div>
