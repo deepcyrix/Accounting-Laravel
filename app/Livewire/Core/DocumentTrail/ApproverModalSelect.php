@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Core\DocumentTrail;
 
+use App\Models\Core\Settings\DefaultAssignee;
 use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +17,7 @@ class ApproverModalSelect extends Component
     public $isAuthor;
     public $permissionModule;
 
+    public array $default_approver = [];
     protected $rules = [
         
     ];
@@ -28,14 +30,33 @@ class ApproverModalSelect extends Component
         $this->permissionModule = $permissionModule;
     }
 
-    protected function approverPermission(): string
+    public function moduleName(): string
     {
         if ($this->permissionModule) {
-            return "approver {$this->permissionModule}";
+            return "{$this->permissionModule}";
         } else {
-            return 'approver ' . Str::kebab(
+            return Str::kebab(
                 Str::plural(class_basename($this->reviewableType))
             );
+        }
+    }
+
+    protected function approverPermission(): string
+    {
+        return "approver {$this->moduleName()}";
+    }
+
+    protected function loadSettings(): void
+    {
+        // Approvers
+        $approver = DefaultAssignee::query()
+            ->where('document_type', $this->moduleName())
+            ->where('type', 'approver')
+            ->first();
+
+        if ($approver) {
+            // $this->reviewerEnabled = $reviewer->enabled;
+            $this->default_approver = $approver->user_ids ?? [];
         }
     }
 
@@ -61,6 +82,7 @@ class ApproverModalSelect extends Component
                 && ! $assignedUserIds->contains($user->id);
         });
 
+        $this->loadSettings();
 
         return view('livewire.core.document-trail.approver-modal-select', [
             'approvers' => $approvers,

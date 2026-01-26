@@ -36,9 +36,18 @@
     @endcan
     @can('view organizations')
       @include('_partials.sidemenu-item', [
-        'route' => 'portal.organization.document-settings.index',
+        'route' => 'portal.organization.assignee-settings.index',
         'label' => 'Review & Approval Settings',
         'description' => 'Setup reviewer and approver for documents',
+        'icon' => 'rubber-stamp'
+      ])
+    @endcan
+
+    @can('view organizations')
+      @include('_partials.sidemenu-item', [
+        'route' => 'portal.organization.document-settings.index',
+        'label' => 'Manual Approval Setting',
+        'description' => 'Manage manual approval and signature rules for printed documents',
         'icon' => 'signature'
       ])
     @endcan

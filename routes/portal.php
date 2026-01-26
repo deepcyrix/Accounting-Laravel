@@ -12,6 +12,7 @@ use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Core\ProjectController;
 use App\Http\Controllers\Core\ReviewController;
 use App\Http\Controllers\Core\VendorController;
+use App\Http\Controllers\Core\Settings\DefaultAssigneeController;
 use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\Organization\ApproverController;
 use App\Http\Controllers\Portal\Organization\BankSettingsController;
@@ -66,6 +67,15 @@ Route::group([
                 Route::get('approved-entries','approvedEntries')->name('approved-entries');
             });
         Route::resource('document-settings', SettingsController::class)->middleware('guide:manage-org/signatories-settings');
+
+        Route::controller(DefaultAssigneeController::class)
+            ->prefix('assignee-settings')
+            ->name('assignee-settings.')
+            ->group(function(){
+                Route::post('saved', 'saved')->name('saved');
+            });
+        Route::resource('assignee-settings', DefaultAssigneeController::class)
+            ->only(['index', 'store', 'update', 'destroy']);
 
         Route::patch('bank-settings/update', [BankSettingsController::class, 'update'])->name('bank-settings.update');
         Route::resource('bank-settings', BankSettingsController::class)
@@ -444,6 +454,10 @@ Route::group([
             // Assign Approver
             Route::post('/assign-approver/{model}/{id}', 'assignApprover')
                 ->name('assignApprover');
+
+            // Remove Assignee
+            Route::post('/remove-assignee/{id}', 'removeAssignee')
+                ->name('removeAssignee');
 
         });
 

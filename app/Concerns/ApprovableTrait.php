@@ -26,9 +26,10 @@ trait ApprovableTrait
             })
             ->orderByRaw("
                 CASE type
-                    WHEN 'reviewer' THEN 1
-                    WHEN 'approver' THEN 2
-                    ELSE 3
+                    WHEN 'preparer' THEN 1
+                    WHEN 'reviewer' THEN 2
+                    WHEN 'approver' THEN 3
+                    ELSE 4
                 END
             ")
             ->orderBy('date_approved', 'desc');

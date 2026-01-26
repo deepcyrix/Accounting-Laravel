@@ -261,72 +261,56 @@ function moduleCategory($module)
  * @param boolean $excludeReports
  * @return object
  */
-function getDocModules($excludeReports = true)
+function getDocModules(array $options = [], $excludeReports = true)
 {
-    $modules = collect(Module::with('verbs')->get())
-        ->filter(function ($value) use ($excludeReports) {
-            $defaultModules = [
-                'Acknowledgment Receipt',
-                'Sales Order',
-                'Job Order',
-                'Sales Invoice',
-                'Service Invoice',
-                'Progress Billing Invoice',
-                'Other Inflow',
-                'Payment Request',
-                'Budget Allocation',
-                'Cash Advance',
-                'Project Cash Advance',
-                'Cash Voucher',
-                'Check Voucher',
-                'Petty Cash Voucher',
-                'Telex Voucher',
-                'Customer',
-                'Vendor',
-                'Service Item',
-                'Product Item',
-                'Project',
-                'Approver',
-                'Voucher',
-                'Role',
-                'Category',
-                'Chart Of Account',
-                'Journal Entry'
-            ];
+    /*
+    |------------------------------------------------------------
+    | Options
+    |------------------------------------------------------------
+    | include_groups => ['transactional']
+    | exclude_groups => ['reports', 'master', 'system']
+    | include        => ['Payment Request']
+    | exclude        => ['Journal Entry']
+     */
 
-            $reportModules = [
-                'Accounts Payable Aging Report',
-                'Aging Report',
-                'Arc Report',
-                'Overpayment',
-                'Cash Position',
-                'Cash Flow Summary',
-                'Rolling Cash Forecast',
-                'Collection Summary',
-                'Payment Listing',
-                'Sales Recon',
-                'Sales Detail',
-                'Scenario Analysis',
-                'Sales Summary',
-                'Expense Summary',
-                'Trial Balance',
-                'General Ledger Summary',
-                'Sales Journal',
-                'Cash Receipts Journal',
-                'Purchase Journal',
-                'Cash Disbursements Journal',
-                'Manual Journal',
-            ];
+    $defaults = [
+        'include_groups' => ['transactional'],
+        'exclude_groups' => [],
+        'include'        => [],
+        'exclude'        => [],
+    ];
 
-            // Merge report modules if $excludeReports is false
-            if (!$excludeReports) {
-                $defaultModules = array_merge($defaultModules, $reportModules);
-            }
+    $options = array_merge($defaults, $options);
 
-            return in_array($value['name'], $defaultModules);
-        });
+    // Resolve group names into module names
+    $groupMap = [
+        'transactional' => \App\Utils\ModuleGroups::TRANSACTIONAL,
+        'master'        => \App\Utils\ModuleGroups::MASTER_DATA,
+        'system'        => \App\Utils\ModuleGroups::SYSTEM,
+        'reports'       => \App\Utils\ModuleGroups::REPORTS,
+    ];
 
-    return $modules;
+    $allowed = collect();
+
+    foreach ($options['include_groups'] as $group) {
+        $allowed = $allowed->merge($groupMap[$group] ?? []);
+    }
+
+    // Add explicit includes
+    $allowed = $allowed->merge($options['include']);
+
+    // Remove excluded groups
+    foreach ($options['exclude_groups'] as $group) {
+        $allowed = $allowed->diff($groupMap[$group] ?? []);
+    }
+
+    // Remove explicit excludes
+    $allowed = $allowed->diff($options['exclude']);
+
+
+    return Module::with('verbs')
+        ->whereIn('name', $allowed->unique()->values())
+        ->get();
 }
 
 function getSafePermissions($module)

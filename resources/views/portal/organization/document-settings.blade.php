@@ -48,7 +48,7 @@
         <div class="card-body">
           <div class="d-flex mb-4">
             <div>
-              <h2 class="mt-1">Review & Approval Settings</h2>
+              <h2 class="mt-1">Manual Approval Setting</h2>
               <p>All information here will be shown in your Organization's Document footer</p>
             </div>
             <div class="ms-auto">

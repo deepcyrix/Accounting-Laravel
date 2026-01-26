@@ -22,7 +22,14 @@ class SettingsController extends Controller
             ['name' => $organization->name],
         ];
 
-        $modules = getDocModules();
+        $modules = getDocModules([
+            'include_groups' => [
+                'transactional',
+            ],
+            'exclude' => [
+                'Journal Entry',
+            ]
+        ]);
         $defaultSignatories = DefaultSignatory::organizationWide()->get()->sortBy('level');
         $approvers = Approver::organizationWide()->get();
 

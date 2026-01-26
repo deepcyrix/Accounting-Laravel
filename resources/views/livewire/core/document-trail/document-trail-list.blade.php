@@ -49,6 +49,7 @@
           @endif
         </div>
 
+      <!-- Listed Down Assigned Users -->
       @forelse ($assignedReviewers as $assignment)
         <div class="d-flex justify-content-between align-items-center mb-2">
           <div>
@@ -64,25 +65,40 @@
                 Not yet notified
               @endif
             </small>
-          </div>
 
-          <div>
+            <br>
             @switch($assignment?->latestReview?->decision)
               @case('approved')
-                <span class="badge bg-success">Approved</span>
+                <span class="badge badge-outline text-success">Approved</span>
                 @break
 
               @case('reviewed')
-                <span class="badge bg-primary">Reviewed</span>
+                <span class="badge badge-outline text-primary">Reviewed</span>
                 @break
 
               @case('needs_revision')
-                <span class="badge bg-danger">Rejected</span>
+                <span class="badge badge-outline text-danger">Rejected</span>
                 @break
 
             @endswitch
-
           </div>
+
+          @if (! $assignment->latestReview)
+            <div>
+              <span class="text-danger"
+                data-bs-toggle="tooltip"
+                data-bs-placement="bottom"
+                title="Remove Reviewer">
+                <span 
+                  data-bs-toggle="modal"
+                  data-bs-target="#removeReviewerModal"
+                  data-url="{{ route('portal.assignees.removeAssignee', $assignment->id) }}">
+                  <i class="ti ti-x"></i>
+                </span>
+                
+              </span>
+            </div>
+          @endif
         </div>
       @empty
         <p class="text-muted mb-0">No reviewers requested.</p>
@@ -111,13 +127,14 @@
         
       </div>
 
+      <!-- Listed Down Assigned Users -->
       @forelse ($assignedApprovers as $assignment)
         <div class="d-flex justify-content-between align-items-center mb-2">
           <div>
             <p class="mb-0 fw-semibold">
               {{ $assignment->assignee->full_name }}
             </p>
-            <small class="text-muted">
+            <small class="text-muted mb-2">
               @if ($assignment->reviewed_at)
                 Reviewed on {{ $assignment->reviewed_at->format('F j, Y g:i A') }}
               @elseif ($assignment->assigned_date)
@@ -126,22 +143,40 @@
                 Not yet notified
               @endif
             </small>
+
+            <br>
+            @switch($assignment?->latestReview?->decision)
+              @case('approved')
+                <span class="badge badge-outline text-success">Approved</span>
+                @break
+
+              @case('reviewed')
+                <span class="badge badge-outline text-primary">Reviewed</span>
+                @break
+
+              @case('needs_revision')
+                <span class="badge badge-outline text-danger">Rejected</span>
+                @break
+
+            @endswitch
           </div>
 
-          @switch($assignment?->latestReview?->decision)
-            @case('approved')
-              <span class="badge bg-success">Approved</span>
-              @break
+          @if (! $assignment->latestReview)
+            <div>
+              <span class="text-danger"
+                data-bs-toggle="tooltip"
+                data-bs-placement="bottom"
+                title="Remove Approver">
 
-            @case('reviewed')
-              <span class="badge bg-primary">Reviewed</span>
-              @break
-
-            @case('needs_revision')
-              <span class="badge bg-danger">Rejected</span>
-              @break
-
-          @endswitch
+                <span 
+                  data-bs-toggle="modal"
+                  data-bs-target="#removeApproverModal"
+                  data-url="{{ route('portal.assignees.removeAssignee', $assignment->id) }}">
+                  <i class="ti ti-x"></i>
+                </span>
+              </span>
+            </div>
+          @endif
         </div>
       @empty
         <p class="text-muted mb-0">No approvers requested.</p>
@@ -167,15 +202,15 @@
           </p>
 
           @if ($review->decision === 'approved')
-            <span class="badge bg-success">Approved</span>
+            <span class="badge badge-outline text-success">Approved</span>
           @elseif ($review->decision === 'needs_revision')
-            <span class="badge bg-warning">Request Revision</span>
+            <span class="badge badge-outline text-warning">Request Revision</span>
           @elseif ($review->decision === 'comment')
-            <span class="badge bg-secondary">Comment</span>
+            <span class="badge badge-outline text-secondary">Comment</span>
           @elseif ($review->decision === 'reviewed')
-            <span class="badge bg-primary">Reviewed</span>
+            <span class="badge badge-outline text-primary">Reviewed</span>
           @else
-            <span class="badge bg-secondary">Pending</span>
+            <span class="badge badge-outline text-secondary">Pending</span>
           @endif
         </div>
       @empty
@@ -185,3 +220,17 @@
 
   </div>
 </div>
+
+@push('modals-push')
+  @livewire('core.document-trail.remove-assignee-modal', [
+    'modalId' => 'removeApproverModal',
+    'type' => 'approver',
+    'entity' => 'Approver'
+  ])
+
+  @livewire('core.document-trail.remove-assignee-modal', [
+    'modalId' => 'removeReviewerModal',
+    'type' => 'reviewer',
+    'entity' => "Reviewer"
+  ])
+@endpush

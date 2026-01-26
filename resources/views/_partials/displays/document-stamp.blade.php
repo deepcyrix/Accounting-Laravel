@@ -48,11 +48,17 @@
             <div class="col-auto mb-4">
               <div class="title-approve text-center fw-bold">
                 <span class="bg-white p-2">
-                  @if ($approver->type == 'reviewer')
-                    REVIEWED
-                  @else
-                    APPROVED
-                  @endif
+                  @switch($approver->type)
+                    @case('reviewer')
+                      REVIEWED
+                      @break
+                    @case('preparer')
+                      PREPARED
+                    @break
+                  
+                    @default
+                      APPROVED
+                  @endswitch
                 </span>
               </div>
               <div class="approval-body">
@@ -65,7 +71,7 @@
                     {{ $approver->position }}
                   </div>
                 @endif --}}
-                <div><span class="fw-bold"> Stamp ID: </span>
+                <div><span class="fw-bold"> SIG ID: </span>
                   <span class="approval-id"> {{ $approver->code }}</span>
                 </div>
                 <div><span class="fw-bold">Date: </span>
@@ -96,7 +102,7 @@
                     {{ $approver->position }}
                   </div>
                 @endif
-                <div><span class="fw-bold"> Stamp ID: </span>
+                <div><span class="fw-bold"> SIG ID: </span>
                   <span class="approval-id"> {{ $approver->code }}</span>
                 </div>
                 <div><span class="fw-bold">Date: </span>

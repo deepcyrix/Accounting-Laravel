@@ -31,7 +31,8 @@
                 <option value="">— Select approver —</option>
 
                 @foreach ($approvers as $user)
-                  <option value="{{ $user->id }}">
+                  <option value="{{ $user->id }}"
+                    @if(in_array($user->id, $default_approver ?? [])) selected @endif>
                     {{ $user->full_name }}
                   </option>
                 @endforeach

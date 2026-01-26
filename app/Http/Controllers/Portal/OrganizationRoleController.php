@@ -59,7 +59,14 @@ class OrganizationRoleController extends Controller
             ['name' => 'Create Role'],
         ];
 
-        $modules = getDocModules(excludeReports: false);
+        $modules = getDocModules([
+            'include_groups' => [
+                'transactional',
+                'master',
+                'system',
+                'reports'
+            ],
+        ]);
         // $safePermissions = getSafePermissions();
 
         // $firstHalfModules = array_slice($modules, 0, floor(count($modules) / 2));
@@ -104,7 +111,14 @@ class OrganizationRoleController extends Controller
             ['name' => 'Edit Role'],
         ];
 
-        $modules = getDocModules(excludeReports: false);
+        $modules = getDocModules([
+            'include_groups' => [
+                'transactional',
+                'master',
+                'system',
+                'reports'
+            ],
+        ]);
         // $safePermissions = getSafePermissions();
 
         $firstHalfModules = $modules->take($modules->count()/2);

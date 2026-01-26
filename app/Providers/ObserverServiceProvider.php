@@ -31,6 +31,7 @@ use App\Observers\BankingObserver;
 use App\Observers\BankReconObserver;
 use App\Observers\CategoryTagObserver;
 use App\Observers\CollectionHistoryObserver;
+use App\Observers\DocumentStampObserver;
 use App\Observers\FundObserver;
 use App\Observers\InflowObserver;
 use App\Observers\MasterlistObserver;
@@ -104,6 +105,7 @@ class ObserverServiceProvider extends ServiceProvider
 
         foreach ($morphModels as $model) {
             $model::observe(MorphObserver::class);
+            $model::observe(DocumentStampObserver::class);
             $model::observe(CategoryTagObserver::class);
         }
     }
@@ -129,6 +131,7 @@ class ObserverServiceProvider extends ServiceProvider
 
         foreach ($modelsCustom as $model) {
             $model::observe(MorphObserver::class);
+            $model::observe(DocumentStampObserver::class);
             $model::observe(CategoryTagObserver::class);
         }
     }

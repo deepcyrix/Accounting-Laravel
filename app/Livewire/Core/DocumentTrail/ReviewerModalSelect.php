@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Core\DocumentTrail;
 
+use App\Models\Core\Settings\DefaultAssignee;
 use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +17,8 @@ class ReviewerModalSelect extends Component
     public $isAuthor;
     public $permissionModule;
 
+    public array $default_reviewers = [];
+
     protected $rules = [
         
     ];
@@ -28,17 +31,34 @@ class ReviewerModalSelect extends Component
         $this->permissionModule = $permissionModule;
     }
 
-    protected function reviewerPermission(): string
+    public function moduleName(): string
     {
-
         if ($this->permissionModule) {
-            return "review {$this->permissionModule}";
+            return "{$this->permissionModule}";
         } else {
-            return 'review ' . Str::kebab(
+            return Str::kebab(
                 Str::plural(class_basename($this->reviewableType))
             );
         }
+    }
 
+    protected function reviewerPermission(): string
+    {
+        return "review {$this->moduleName()}";
+    }
+
+    protected function loadSettings(): void
+    {
+        // Reviewers
+        $reviewer = DefaultAssignee::query()
+            ->where('document_type', $this->moduleName())
+            ->where('type', 'reviewer')
+            ->first();
+
+        if ($reviewer) {
+            // $this->reviewerEnabled = $reviewer->enabled;
+            $this->default_reviewers = $reviewer->user_ids ?? [];
+        }
     }
 
     public function render()
@@ -64,6 +84,7 @@ class ReviewerModalSelect extends Component
                 && ! $assignedUserIds->contains($user->id);
         });
 
+        $this->loadSettings();
 
         return view('livewire.core.document-trail.reviewer-modal-select', [
             'reviewers' => $reviewers,

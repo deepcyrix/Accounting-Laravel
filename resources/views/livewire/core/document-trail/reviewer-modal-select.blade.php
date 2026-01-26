@@ -31,7 +31,8 @@
                 <option value="">— Select reviewer —</option>
 
                 @foreach ($reviewers as $user)
-                  <option value="{{ $user->id }}">
+                  <option value="{{ $user->id }}"
+                    @if(in_array($user->id, $default_reviewers ?? [])) selected @endif>
                     {{ $user->full_name }}
                   </option>
                 @endforeach
