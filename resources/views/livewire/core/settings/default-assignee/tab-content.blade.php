@@ -10,7 +10,7 @@
       <div class="card-body">
 
         <p class="text-muted">
-          Automatically assigned reviewers when a <strong> {{ $documentType }} </strong> is created.
+          Automatically assigned reviewers when this document {{ $documentType }} is created.
         </p>
 
         <div class="mb-3">
@@ -40,6 +40,10 @@
       </div>
 
       <div class="card-body">
+
+        <p class="text-muted mb-3">
+          Configure the minimum and maximum number of reviewers allowed for this document.
+        </p>
         <div class="row mb-3">
           <div class="col-md-4">
             <label class="form-label">Minimum Assignable</label>
@@ -48,6 +52,7 @@
               class="form-control"
               name="reviewer_min_assignable"
               value="{{ $reviewerMinAssignable }}"
+              max="6"
             >
           </div>
 
@@ -58,6 +63,7 @@
               class="form-control"
               name="reviewer_max_assignable"
               value="{{ $reviewerMaxAssignable }}"
+              max="6"
             >
           </div>
 
@@ -133,6 +139,9 @@
       </div>
 
       <div class="card-body">
+        <p class="text-muted mb-3">
+          Configure the minimum and maximum number of approvers allowed for this document.
+        </p>
         <div class="row mb-3">
           <div class="col-md-4">
             <label class="form-label">Minimum Assignable</label>
@@ -141,6 +150,7 @@
               class="form-control"
               name="approver_min_assignable"
               value="{{ $approverMinAssignable }}"
+              max="6"
             >
           </div>
 
@@ -151,6 +161,7 @@
               class="form-control"
               name="approver_max_assignable"
               value="{{ $approverMaxAssignable }}"
+              max="6"
             >
           </div>
 

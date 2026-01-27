@@ -143,6 +143,8 @@ class TabContent extends Component
 
     public function render()
     {
+        $this->loadTabData();
+
         return view('livewire.core.settings.default-assignee.tab-content',[
             'reviewers' => $this->reviewers,
             'approvers' => $this->approvers,

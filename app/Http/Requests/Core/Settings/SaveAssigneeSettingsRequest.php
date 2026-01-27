@@ -54,13 +54,13 @@ class SaveAssigneeSettingsRequest extends FormRequest
             ],
             'approvers.*' => 'integer|exists:mysql2.users,id',
             // Reviewer Policy
-            'reviewer_min_assignable' => 'required|integer|min:1',
-            'reviewer_max_assignable' => 'nullable|integer|gte:reviewer_min_assignable',
+            'reviewer_min_assignable' => 'required|integer|max:6|min:1',
+            'reviewer_max_assignable' => 'nullable|integer|max:6|gte:reviewer_min_assignable',
             // 'reviewer_required_count' => 'nullable|integer|gte:reviewer_min_assignable',
 
             // Approver Policy
-            'approver_min_assignable' => 'required|integer|min:1',
-            'approver_max_assignable' => 'nullable|integer|gte:approver_min_assignable',
+            'approver_min_assignable' => 'required|integer|max:6|min:1',
+            'approver_max_assignable' => 'nullable|integer|max:6|gte:approver_min_assignable',
             // 'approver_required_count' => 'nullable|integer|gte:approver_min_assignable',
         ];
     }
@@ -78,6 +78,7 @@ class SaveAssigneeSettingsRequest extends FormRequest
             'reviewer_min_assignable.required' => 'Reviewer minimum assignable is required.',
             'reviewer_min_assignable.integer'  => 'Reviewer minimum assignable must be a valid number.',
             'reviewer_min_assignable.min'      => 'Reviewer minimum assignable must be at least 1.',
+            'reviewer_min_assignable.max'      => 'Reviewer minimum assignable must be maximum of 6.',
 
             'reviewer_max_assignable.integer'  => 'Reviewer maximum assignable must be a valid number.',
             'reviewer_max_assignable.gte'      => 'Reviewer maximum assignable must be greater than or equal to the reviewer minimum assignable.',
@@ -88,6 +89,7 @@ class SaveAssigneeSettingsRequest extends FormRequest
             'approver_min_assignable.required' => 'Approver minimum assignable is required.',
             'approver_min_assignable.integer'  => 'Approver minimum assignable must be a valid number.',
             'approver_min_assignable.min'      => 'Approver minimum assignable must be at least 1.',
+            'approver_min_assignable.max'      => 'Approver minimum assignable must be maximum of 6.',
 
             'approver_max_assignable.integer'  => 'Approver maximum assignable must be a valid number.',
             'approver_max_assignable.gte'      => 'Approver maximum assignable must be greater than or equal to the approver minimum assignable.',

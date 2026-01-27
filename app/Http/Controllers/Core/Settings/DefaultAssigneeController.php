@@ -6,12 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Core\Settings\SaveAssigneeSettingsRequest;
 use App\Models\Core\Settings\ApprovalPolicy;
 use App\Models\Core\Settings\DefaultAssignee;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class DefaultAssigneeController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $organization = auser()->organization;
         $breadcrumbs = [
@@ -42,6 +43,12 @@ class DefaultAssigneeController extends Controller
                 'label_name' => $labelOverrides[$module->name] ?? $module->name,
             ];
         });
+
+        if (!$request->get('moduleTab')) {
+            $request->merge([
+                'moduleTab' => $mappedModules->first()->slug_name
+            ]);
+        }
 
 
         return view('portal.organization.assignee-settings.index', [
@@ -129,14 +136,16 @@ class DefaultAssigneeController extends Controller
             });
 
             return redirect()
-                ->route('portal.organization.assignee-settings.index')
+                ->to($request->input('previous_url', url()->previous()))
+                // ->route('portal.organization.assignee-settings.index')
                 ->with('success', 'Default Reviewer(s) and Approver(s) settings successfully set.');
 
 
         } catch (\Exception $e) {
 
             return redirect()
-                ->back()
+                // ->back()
+                ->to($request->input('previous_url', url()->previous()))
                 ->withInput()
                 ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
         }

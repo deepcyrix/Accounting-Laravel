@@ -43,11 +43,15 @@
             <div class="col-lg-3 border-end">
               <div class="nav flex-column nav-pills" data-bs-toggle="tabs">
                 @foreach ($modules as $module)
-                  <a class="nav-link tab-button @if ($loop->first) active @endif"
-                    href="#doc-{{ $module->slug_name }}"
-                    data-bs-toggle="tab"
-                    data-module="{{ $module->slug_name }}"
-                    onclick="Livewire.dispatch('tab-activated', { activeModule: '{{ $module->slug_name }}' })"
+                  <a class="nav-link tab-button 
+                    {{-- @if ($loop->first) active @endif --}}
+                    @if (request()->get('moduleTab') == $module->slug_name) active @endif
+                    "
+                    href="{{ route('portal.organization.assignee-settings.index', ['moduleTab' => $module->slug_name]) }}"
+                    {{-- href="#doc-{{ $module->slug_name }}" --}}
+                    {{-- data-bs-toggle="tab" --}}
+                    {{-- data-module="{{ $module->slug_name }}"
+                    onclick="Livewire.dispatch('tab-activated', { activeModule: '{{ $module->slug_name }}' })" --}}
                     >
                     {{ $module->label_name }}
                   </a>
@@ -59,7 +63,7 @@
             <div class="col-lg-9">
 
               <div class="tab-content">
-                @foreach ($modules as $module)
+                {{-- @foreach ($modules as $module)
                   <div
                     class="tab-pane fade @if ($loop->first) active show @endif"
                     id="doc-{{ $module->slug_name }}">
@@ -72,7 +76,19 @@
                     )
                   </div>
 
-                @endforeach
+                @endforeach --}}
+
+                <div
+                  class="tab-pane fade @if (request()->get('moduleTab')) active show @endif"
+                  id="doc-{{ request()->get('moduleTab') }}">
+                  @livewire(
+                    'core.settings.default-assignee.tab-content',
+                    [
+                      'documentType' => request()->get('moduleTab')
+                    ],
+                    key(request()->get('moduleTab'))
+                  )
+                </div>
               </div>
 
           </div>
@@ -91,7 +107,7 @@
 @section('page-scripts')
 {{-- Additional JavaScript if needed --}}
 
-@php
+{{-- @php
   $firstModule = $modules->first();
 @endphp
 
@@ -103,6 +119,6 @@
       });
     });
   </script>
-@endif
+@endif --}}
 
 @endsection
