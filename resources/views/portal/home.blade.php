@@ -167,6 +167,13 @@
               <!-- Table -->
               <div class="col-lg-12 mb-3">
                 <!-- Livewire on Created Documents here -->
+                @livewire('dashboard.created-pending-document', [
+                  'selectedModules' => [
+                    'sales-invoices',
+                    'service-invoices',
+                    'progress-billing-invoices',
+                  ],
+                ])
               </div>
             </div>
           </div>
@@ -240,6 +247,18 @@
               <!-- Table -->
               <div class="col-lg-12 mb-3">
                 <!-- Livewire on Created Documents here -->
+                @livewire('dashboard.created-pending-document', [
+                  'selectedModules' => [
+                    'payment-requests',
+                    'cash-advances',
+                    'project-cash-advances',
+                    'cash-vouchers',
+                    'check-vouchers',
+                    'petty-cash-vouchers',
+                    'telex-vouchers',
+                    'vouchers',
+                  ],
+                ])
               </div>
             </div>
           </div>

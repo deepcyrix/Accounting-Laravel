@@ -113,4 +113,51 @@ trait AssigneeAndReviewTrait
                 ->where('type', "{$assigneeType}");
         });
     }
+
+    /**
+     * Scope: only records where the given user has already reviewed/approved
+     */
+    public function scopeAlreadyActedByUser(Builder $query, $user = null, $actionType = 'approver'): Builder
+    {
+        $user ??= auser();
+
+        // Determine the decision based on action type
+        $decision = $actionType === 'reviewer' ? 'reviewed' : 'approved';
+
+        return $query->whereHas('reviews', function ($q) use ($user, $decision) {
+            $q->where('reviewer_id', $user->id)
+                ->where('decision', $decision)
+                ->whereIn('id', function ($subQuery) {
+                    // Get the latest review per reviewer
+                    $subQuery->selectRaw('MAX(id)')
+                        ->from('reviews')
+                        ->groupBy('reviewer_id');
+                });
+        });
+    }
+
+    /**
+     * Scope: only records where the given user has NOT yet reviewed/approved
+     */
+    public function scopePendingActionByUser(Builder $query, $user = null, $actionType = 'approver'): Builder
+    {
+        $user ??= auser();
+
+        // Determine the decision based on action type
+        $decision = $actionType === 'reviewer' ? 'reviewed' : 'approved';
+
+        return $query->whereHas('assignees', function ($q) use ($actionType, $user) {
+            $q->where('assignee_id', $user->id)
+                ->where('type', "{$actionType}");
+        })
+        ->whereDoesntHave('reviews', function ($q) use ($user, $decision) {
+            $q->where('reviewer_id', $user->id)
+                ->where('decision', $decision)
+                ->whereIn('id', function ($subQuery) {
+                    $subQuery->selectRaw('MAX(id)')
+                        ->from('reviews')
+                        ->groupBy('reviewer_id');
+                });
+        });
+    }
 }

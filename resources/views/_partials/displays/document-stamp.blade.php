@@ -75,7 +75,7 @@
                   <span class="approval-id"> {{ $approver->code }}</span>
                 </div>
                 <div><span class="fw-bold">Date: </span>
-                  {{ date('M d, Y H:i A', strtotime($approver->date_approved)) }}
+                  {{ date('M d, Y h:i A', strtotime($approver->date_approved)) }}
                 </div>
               </div>
             </div>

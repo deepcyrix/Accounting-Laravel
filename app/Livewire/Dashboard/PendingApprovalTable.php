@@ -162,12 +162,17 @@ class PendingApprovalTable extends Component
     
             $query = $modelClass::organizationWide()
                 ->with('statusFlags')
+                ->whereHas('latestStatus', function ($query) use($pendingStatus){
+                    $query->where('name', $pendingStatus);
+                })
                 ->when($category, function($query) use ($category){
                     $query->where('category', $category); // Instance of Invoice
                 })
                 ->when(
-                    $this->withAssignTrait && method_exists($modelClass, 'scopeAssignedToUser'),
-                    fn ($q) => $q->assignedToUser(auser(), $this->pendingType)
+                    $this->withAssignTrait && method_exists($modelClass, 'scopeAssignedToUser'), function($query) {
+                        $query->assignedToUser(auser(), $this->pendingType);
+                        $query->pendingActionByUser(auser(), $this->pendingType);
+                    }
                 )
                 ->orderBy($needed_date, $this->sortDirection)  // Apply the sorting here
                 ;
