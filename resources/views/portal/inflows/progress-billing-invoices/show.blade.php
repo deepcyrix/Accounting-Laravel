@@ -174,6 +174,7 @@
             'organizationId' => $invoice->organization_id,
             'enableCreate' => $invoice->latestStatus->name != 'For Approval' ? false : true,
             'enableRequest' => $invoice->latestStatus->name != 'For Approval' ? false : true,
+            'permissionModule' => 'progress-billing-invoices'
           ])
         @endif
 

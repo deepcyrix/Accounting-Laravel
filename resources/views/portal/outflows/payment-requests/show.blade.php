@@ -393,12 +393,22 @@
           @can('approver payment-requests')
             @if ($pr->isApprovalPolicyEnabled())
               @if ($pr->isAssignedApprover(auser()))
-                @include('_partials.forms.file-upload', [
-                  // 'url' => route('portal.payment-requests.upload', $cipher),
-                  'entity' => 'Payment Request',
-                  'approveUrl' => route('portal.payment-requests.approve', $cipher),
-                  'canProceed' => $pr->allApprovedReviewer(),
-                ])
+                @if ($pr->hasAlreadyActed(auser(), 'approver'))
+                  <div class="card border-0 mb-3 border-success border-2">
+                    <div class="card-body row m-1">
+                      <div class="fs-5 text-success">
+                        <i class="ti ti-check-circle"></i> You have already approved this document.
+                      </div>
+                    </div>
+                  </div>
+                @else
+                  @include('_partials.forms.file-upload', [
+                    // 'url' => route('portal.payment-requests.upload', $cipher),
+                    'entity' => 'Payment Request',
+                    'approveUrl' => route('portal.payment-requests.approve', $cipher),
+                    'canProceed' => $pr->allApprovedReviewer(),
+                  ])
+                @endif
               @else
                 <div class="card border-0 mb-3">
                   <div class="card-body row m-1">
@@ -410,10 +420,20 @@
               @endif
             @else
               {{-- Approval Policy NOT Enabled: Skip assignment check, no canProceed --}}
-              @include('_partials.forms.file-upload', [
-                'entity' => 'Payment Request',
-                'approveUrl' => route('portal.payment-requests.approve', $cipher),
-              ])
+              @if ($voucher->hasAlreadyActed(auser(), 'approver'))
+                <div class="card border-0 mb-3 border-success border-2">
+                  <div class="card-body row m-1">
+                    <div class="fs-5 text-success">
+                      <i class="ti ti-check-circle"></i> You have already approved this document.
+                    </div>
+                  </div>
+                </div>
+              @else
+                @include('_partials.forms.file-upload', [
+                  'entity' => 'Payment Request',
+                  'approveUrl' => route('portal.payment-requests.approve', $cipher),
+                ])
+              @endif
             @endif
             
           @endcan

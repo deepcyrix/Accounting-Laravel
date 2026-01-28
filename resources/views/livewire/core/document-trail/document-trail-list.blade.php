@@ -110,7 +110,10 @@
       
       <div class="d-flex justify-content-between gap-2">
         <h6 class="text-muted mb-2">Approvers</h6>
-        @if ($enableRequest)
+        @if (
+          $enableRequest &&
+          auser()->hasPermissionTo($approverPermission)
+        )
           <span 
             data-bs-toggle="tooltip"
             data-bs-placement="bottom"

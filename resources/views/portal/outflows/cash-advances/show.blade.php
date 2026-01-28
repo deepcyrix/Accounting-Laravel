@@ -165,11 +165,21 @@
             @if ($advanceEntry->isApprovalPolicyEnabled())
               {{-- Approval Policy Enabled: Check assignment and include canProceed --}}
               @if ($advanceEntry->isAssignedApprover(auser()))
-                @include('_partials.forms.file-upload', [
-                  'entity' => 'Cash Advance',
-                  'approveUrl' => route('portal.cash-advances.approve', $cipher),
-                  'canProceed' => $advanceEntry->allApprovedReviewer(),
-                ])
+                @if ($advanceEntry->hasAlreadyActed(auser(), 'approver'))
+                  <div class="card border-0 mb-3 border-success border-2">
+                    <div class="card-body row m-1">
+                      <div class="fs-5 text-success">
+                        <i class="ti ti-check-circle"></i> You have already approved this document.
+                      </div>
+                    </div>
+                  </div>
+                @else
+                  @include('_partials.forms.file-upload', [
+                    'entity' => 'Cash Advance',
+                    'approveUrl' => route('portal.cash-advances.approve', $cipher),
+                    'canProceed' => $advanceEntry->allApprovedReviewer(),
+                  ])
+                @endif
               @else
                 <div class="card border-0 mb-3">
                   <div class="card-body row m-1">
@@ -181,10 +191,20 @@
               @endif
             @else
               {{-- Approval Policy NOT Enabled: Skip assignment check, no canProceed --}}
-              @include('_partials.forms.file-upload', [
-                'entity' => 'Cash Advance',
-                'approveUrl' => route('portal.cash-advances.approve', $cipher),
-              ])
+              @if ($advanceEntry->hasAlreadyActed(auser(), 'approver'))
+                <div class="card border-0 mb-3 border-success border-2">
+                  <div class="card-body row m-1">
+                    <div class="fs-5 text-success">
+                      <i class="ti ti-check-circle"></i> You have already approved this document.
+                    </div>
+                  </div>
+                </div>
+              @else
+                @include('_partials.forms.file-upload', [
+                  'entity' => 'Cash Advance',
+                  'approveUrl' => route('portal.cash-advances.approve', $cipher),
+                ])
+              @endif
             @endif
           @endcan
           @cannot('approver cash-advances')

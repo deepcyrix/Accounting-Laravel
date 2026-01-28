@@ -82,8 +82,8 @@
           <div class="col-12 mb-3">
             @include('_partials.journal-entry-button',[
               'url' => route('portal.journal-entries.documentIndex', [
-                'model' => encrypt(\App\Models\Outflows\PettyCashVoucher::class), 
-                'id' => encrypt($voucher->code), 
+                'model' => encrypt(\App\Models\Outflows\PettyCashVoucher::class),
+                'id' => encrypt($voucher->code),
               ])
             ])
           </div>
@@ -129,11 +129,21 @@
 
             @if ($voucher->isApprovalPolicyEnabled())
               @if ($voucher->isAssignedApprover(auser()))
-                @include('_partials.forms.file-upload', [
-                  'entity' => 'Petty Cash Voucher',
-                  'approveUrl' => route('portal.petty-cash-vouchers.approve', $cipher),
-                  'canProceed' => $voucher->allApprovedReviewer(),
-                ])
+                @if ($voucher->hasAlreadyActed(auser(), 'approver'))
+                  <div class="card border-0 mb-3 border-success border-2">
+                    <div class="card-body row m-1">
+                      <div class="fs-5 text-success">
+                        <i class="ti ti-check-circle"></i> You have already approved this document.
+                      </div>
+                    </div>
+                  </div>
+                @else
+                  @include('_partials.forms.file-upload', [
+                    'entity' => 'Petty Cash Voucher',
+                    'approveUrl' => route('portal.petty-cash-vouchers.approve', $cipher),
+                    'canProceed' => $voucher->allApprovedReviewer(),
+                  ])
+                @endif
               @else
                 <div class="card border-0 mb-3">
                   <div class="card-body row m-1">
@@ -145,10 +155,20 @@
               @endif
             @else
               {{-- Approval Policy NOT Enabled: Skip assignment check, no canProceed --}}
-              @include('_partials.forms.file-upload', [
-                'entity' => 'Petty Cash Voucher',
-                'approveUrl' => route('portal.petty-cash-vouchers.approve', $cipher),
-              ])
+              @if ($voucher->hasAlreadyActed(auser(), 'approver'))
+                <div class="card border-0 mb-3 border-success border-2">
+                  <div class="card-body row m-1">
+                    <div class="fs-5 text-success">
+                      <i class="ti ti-check-circle"></i> You have already approved this document.
+                    </div>
+                  </div>
+                </div>
+              @else
+                @include('_partials.forms.file-upload', [
+                  'entity' => 'Petty Cash Voucher',
+                  'approveUrl' => route('portal.petty-cash-vouchers.approve', $cipher),
+                ])
+              @endif
             @endif
 
           @endcan
@@ -193,12 +213,12 @@
             'prs' => $voucher->paymentRequests
           ])
         @else
-          
+
         @endif
 
         @if(
-            $voucher->latestStatus->name == 'uploaded' || 
-            $voucher->latestStatus->name == 'approved' 
+            $voucher->latestStatus->name == 'uploaded' ||
+            $voucher->latestStatus->name == 'approved'
           )
           @if (floatval($voucher->paymentRequests->sum('pivot.amount')) < floatval($voucher->total_amt))
             @include('_partials.forms.prf-attach', [
@@ -213,7 +233,7 @@
         @endif
 
         @if(
-            $voucher->latestStatus->name == 'uploaded' && 
+            $voucher->latestStatus->name == 'uploaded' &&
             floatval($voucher->paymentRequests->sum('pivot.amount')) == floatval($voucher->total_amt)
           )
             @include('_partials.forms.approve-entry', ['url' => route('portal.petty-cash-vouchers.close', $cipher)])

@@ -4,6 +4,7 @@ namespace App\Livewire\Core\DocumentTrail;
 
 use App\Models\Core\Assignee;
 use App\Models\Core\Review;
+use Illuminate\Support\Str;
 use Livewire\Component;
 
 class DocumentTrailList extends Component
@@ -20,6 +21,7 @@ class DocumentTrailList extends Component
 
     public $enableCreate;
     public $enableRequest;
+    public $permissionModule;
 
     protected $rules = [
         'decision' => 'required|string|in:approved,request_change,rejected',
@@ -31,17 +33,32 @@ class DocumentTrailList extends Component
         $reviewableType, 
         $reviewableId, 
         $organizationId,
-        $enableCreate = true
+        $enableCreate = true,
+        $permissionModule = null
     )
     {
         $this->reviewableType = $reviewableType;
         $this->reviewableId = $reviewableId;
         $this->organizationId = $organizationId;
         $this->enableCreate = $enableCreate;
+        $this->permissionModule = $permissionModule;
+    }
+
+    public function moduleName(): string
+    {
+        if ($this->permissionModule) {
+            return "{$this->permissionModule}";
+        } else {
+            return Str::kebab(
+                Str::plural(class_basename($this->reviewableType))
+            );
+        }
     }
 
     public function render()
     {
+        $approverPermission = "review {$this->moduleName()}";
+
         $reviews = Review::where('reviewable_type', $this->reviewableType)
             ->where('reviewable_id', $this->reviewableId)
             ->latest('reviewed_at')
@@ -60,6 +77,7 @@ class DocumentTrailList extends Component
 
         return view('livewire.core.document-trail.document-trail-list', [
             'reviews' => $reviews,
+            'approverPermission' => $approverPermission
         ]);
     }
 }

@@ -53,7 +53,7 @@ trait AssigneeAndReviewTrait
     public function isApprovalPolicyEnabled(): bool
     {
         $policy = $this->approvalPolicy();
-        
+
         // No policy yet but return default enabled
         if (!$policy) {
             return true;
@@ -96,6 +96,8 @@ trait AssigneeAndReviewTrait
             ->whereIn('id', function ($query) {
                 $query->selectRaw('MAX(id)')
                     ->from('reviews')
+                    ->where('reviewable_id', $this->id)
+                    ->where('reviewable_type', get_class($this))
                     ->groupBy('reviewer_id');
             });
     }
@@ -196,27 +198,60 @@ trait AssigneeAndReviewTrait
     }
 
     /**
-     * Scope: only records where the given user has NOT yet reviewed/approved
+     * Scope: only records where the given user has NOT yet completed their action (approved/reviewed)
+     * Includes records where user hasn't reviewed yet OR requested revision (needs_revision)
      */
     public function scopePendingActionByUser(Builder $query, $user = null, $actionType = 'approver'): Builder
+    {
+        $user ??= auser();
+
+        // Determine the decision based on action type (the "completed" state)
+        $completedDecision = $actionType === 'reviewer' ? 'reviewed' : 'approved';
+
+        return $query->whereHas('assignees', function ($q) use ($actionType, $user) {
+            $q->where('assignee_id', $user->id)
+                ->where('type', "{$actionType}");
+        })
+        ->where(function ($q) use ($user, $completedDecision) {
+            // Either they have no review yet
+            $q->whereDoesntHave('reviews', function ($subQ) use ($user) {
+                $subQ->where('reviewer_id', $user->id);
+            })
+            // Or their latest review is NOT the completed decision (e.g., needs_revision, comment, etc.)
+            ->orWhere(function ($orQ) use ($user, $completedDecision) {
+                $orQ->whereHas('reviews', function ($subQ) use ($user, $completedDecision) {
+                    $subQ->where('reviewer_id', $user->id)
+                        ->where('decision', '!=', $completedDecision)
+                        ->whereIn('id', function ($innerQ) {
+                            $innerQ->selectRaw('MAX(id)')
+                                ->from('reviews')
+                                ->groupBy('reviewer_id');
+                        });
+                });
+            });
+        });
+    }
+
+    /**
+     * Check if a specific user has already acted (approved or reviewed) on this document
+     */
+    public function hasAlreadyActed(User $user = null, $actionType = 'approver'): bool
     {
         $user ??= auser();
 
         // Determine the decision based on action type
         $decision = $actionType === 'reviewer' ? 'reviewed' : 'approved';
 
-        return $query->whereHas('assignees', function ($q) use ($actionType, $user) {
-            $q->where('assignee_id', $user->id)
-                ->where('type', "{$actionType}");
-        })
-        ->whereDoesntHave('reviews', function ($q) use ($user, $decision) {
-            $q->where('reviewer_id', $user->id)
-                ->where('decision', $decision)
-                ->whereIn('id', function ($subQuery) {
-                    $subQuery->selectRaw('MAX(id)')
-                        ->from('reviews')
-                        ->groupBy('reviewer_id');
-                });
-        });
+        return $this->reviews()
+            ->where('reviewer_id', $user->id)
+            ->where('decision', $decision)
+            ->whereIn('id', function ($query) {
+                $query->selectRaw('MAX(id)')
+                    ->from('reviews')
+                    ->where('reviewable_id', $this->id)
+                    ->where('reviewable_type', get_class($this))
+                    ->groupBy('reviewer_id');
+            })
+            ->exists();
     }
 }
