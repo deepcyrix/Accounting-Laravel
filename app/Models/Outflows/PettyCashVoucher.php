@@ -125,6 +125,12 @@ class PettyCashVoucher extends Model
         return $this->attachments()->whereType('ff')->exists();
     }
 
+
+    public function getDocumentTypeAttribute()
+    {
+        return "petty-cash-vouchers";
+    }
+
     public function getFfUuidAttribute()
     {
         return $this->attachments()->whereType('ff')->first()?->uuid;

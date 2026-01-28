@@ -127,20 +127,28 @@
         @if($voucher->latestStatus->name == 'submitted')
           @can('approver petty-cash-vouchers')
 
-            @if ($voucher->isAssignedApprover(auser()))
+            @if ($voucher->isApprovalPolicyEnabled())
+              @if ($voucher->isAssignedApprover(auser()))
+                @include('_partials.forms.file-upload', [
+                  'entity' => 'Petty Cash Voucher',
+                  'approveUrl' => route('portal.petty-cash-vouchers.approve', $cipher),
+                  'canProceed' => $voucher->allApprovedReviewer(),
+                ])
+              @else
+                <div class="card border-0 mb-3">
+                  <div class="card-body row m-1">
+                    <div class="fs-3 text-primary">
+                      You are not assigned as an approver for this document.
+                    </div>
+                  </div>
+                </div>
+              @endif
+            @else
+              {{-- Approval Policy NOT Enabled: Skip assignment check, no canProceed --}}
               @include('_partials.forms.file-upload', [
                 'entity' => 'Petty Cash Voucher',
                 'approveUrl' => route('portal.petty-cash-vouchers.approve', $cipher),
-                'canProceed' => $voucher->allApprovedReviewer(),
               ])
-            @else
-              <div class="card border-0 mb-3">
-                <div class="card-body row m-1">
-                  <div class="fs-3 text-primary">
-                    You are not assigned as an approver for this document.
-                  </div>
-                </div>
-              </div>
             @endif
 
           @endcan
@@ -155,7 +163,7 @@
           @endcannot
         @endif
 
-        @if ($voucher->latestStatus->name !== 'draft')
+        @if ($voucher->latestStatus->name !== 'draft' && $voucher->isApprovalPolicyEnabled())
           <!-- Approver List -->
           @livewire('core.document-trail.document-trail-list', [
             'reviewableType' => get_class($voucher),

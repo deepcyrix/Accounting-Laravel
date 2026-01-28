@@ -178,6 +178,12 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         return $this->attachments()->whereRemarks('wt_doc')->first();
     }
 
+
+    public function getDocumentTypeAttribute()
+    {
+        return "payment-requests";
+    }
+
     public function getWtUuidAttribute()
     {
         return $this->attachments()->whereRemarks('wt_doc')->first()?->uuid;

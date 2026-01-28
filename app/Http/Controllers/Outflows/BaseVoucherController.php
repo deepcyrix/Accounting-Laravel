@@ -655,11 +655,15 @@ class BaseVoucherController extends Controller
         $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         $this->authorize('approve', $this->moduleClass);
 
-        if (! $voucher->isAssignedApprover($user)) {
-            throw ValidationException::withMessages([
-                'authorization' => 'You are not assigned to approve this document.',
-            ]);
+        // If approval policy is enabled, check assignment
+        if ($voucher->isApprovalPolicyEnabled()) {
+            if (! $voucher->isAssignedApprover($user)) {
+                throw ValidationException::withMessages([
+                    'authorization' => 'You are not assigned to approve this document.',
+                ]);
+            }
         }
+
         if ($voucher) {
             $review = new Review();
             $review->organization_id = $organization->id;
@@ -670,16 +674,29 @@ class BaseVoucherController extends Controller
 
             $voucher->reviews()->save($review);
             
-            if (! $voucher->allApproversApproved()) {
-                // Do NOT advance status yet
+            // If approval policy is enabled, check if all approvers approved
+            if ($voucher->isApprovalPolicyEnabled()) {
+                if (! $voucher->allApproversApproved()) {
+                    // Do NOT advance status yet
+                } else {
+                    $request->merge([
+                        'status' => 'uploaded'
+                    ]);
+                    $voucher->save();
+                    $this->setFlags($voucher, $request, '', date('Y-m-d H:i:s'));
+                    Notification::send($voucher->creator, new StatusChangedNotification($voucher));
+                }
             } else {
+                // If policy is not enabled, proceed directly to uploaded status
                 $request->merge([
                     'status' => 'uploaded'
                 ]);
+
                 $voucher->save();
-                $this->setFlags($voucher, $request, '', date('Y-m-d H:i:s'));
+                $this->setFlags($voucher, $request, '',  date('Y-m-d H:i:s'));
                 Notification::send($voucher->creator, new StatusChangedNotification($voucher));
             }
+            
             
             $voucher->approved(); // Fire event approved for Observer class
         }

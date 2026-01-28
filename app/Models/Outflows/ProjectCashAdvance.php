@@ -130,6 +130,11 @@ class ProjectCashAdvance extends Model
         return $this->attachments()->whereType('ff')->exists();
     }
 
+    public function getDocumentTypeAttribute()
+    {
+        return "project-cash-advances";
+    }
+
     public function getCashAdvanceEntryAttribute()
     {
         return $this->code.'<'.$this->requestor.'>: '.$this->purpose;

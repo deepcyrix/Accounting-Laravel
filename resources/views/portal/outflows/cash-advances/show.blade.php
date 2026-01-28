@@ -57,8 +57,8 @@
         <div class="col-12 mb-3">
           @include('_partials.journal-entry-button',[
             'url' => route('portal.journal-entries.documentIndex', [
-              'model' => encrypt(\App\Models\Outflows\CashAdvance::class), 
-              'id' => encrypt($advanceEntry->code), 
+              'model' => encrypt(\App\Models\Outflows\CashAdvance::class),
+              'id' => encrypt($advanceEntry->code),
             ])
           ])
         </div>
@@ -86,7 +86,7 @@
           @include('_particles.outflows-cta.ca-draft', ['side' => 'portal'])
         @endif
 
-        <div class="card border-0 mb-3 
+        <div class="card border-0 mb-3
           @if ($advanceEntry->latestStatus->name == 'submitted' || $advanceEntry->latestStatus->name == 'draft') d-none @endif">
           <div class="card-body row m-1">
             @if($advanceEntry->latestStatus->name == 'liquidated')
@@ -94,7 +94,7 @@
             @elseif ($advanceEntry->latestStatus->name == 'uploaded')
               <label class="form-label">For Liquidation Requirements</label>
             @endif
-            
+
             <!-- Payment Request Indicator Start -->
             @if($advanceEntry->paymentRequest)
               @include('_partials.displays.span-check', ['log' => 'Payment Request exists'])
@@ -109,7 +109,7 @@
               @if ($advanceEntry->latestStatus->name != 'draft')
                 @include('_partials.displays.span-x', ['log' => 'Payment Request does not exist'])
               @endif
-              
+
             @endif
             <!-- Payment Request Indicator End -->
 
@@ -162,21 +162,29 @@
 
         @if($advanceEntry->latestStatus->name == 'submitted')
           @can('approver cash-advances')
-            @if ($advanceEntry->isAssignedApprover(auser()))
-              @include('_partials.forms.file-upload', [
-                // 'url' => route('portal.cash-advances.upload', $cipher),
-                'entity' => 'Cash Advance',
-                'approveUrl' => route('portal.cash-advances.approve', $cipher),
-                'canProceed' => $advanceEntry->allApprovedReviewer(),
-              ])
-            @else
-              <div class="card border-0 mb-3">
-                <div class="card-body row m-1">
-                  <div class="fs-3 text-primary">
-                    You are not assigned as an approver for this document.
+            @if ($advanceEntry->isApprovalPolicyEnabled())
+              {{-- Approval Policy Enabled: Check assignment and include canProceed --}}
+              @if ($advanceEntry->isAssignedApprover(auser()))
+                @include('_partials.forms.file-upload', [
+                  'entity' => 'Cash Advance',
+                  'approveUrl' => route('portal.cash-advances.approve', $cipher),
+                  'canProceed' => $advanceEntry->allApprovedReviewer(),
+                ])
+              @else
+                <div class="card border-0 mb-3">
+                  <div class="card-body row m-1">
+                    <div class="fs-3 text-primary">
+                      You are not assigned as an approver for this document.
+                    </div>
                   </div>
                 </div>
-              </div>
+              @endif
+            @else
+              {{-- Approval Policy NOT Enabled: Skip assignment check, no canProceed --}}
+              @include('_partials.forms.file-upload', [
+                'entity' => 'Cash Advance',
+                'approveUrl' => route('portal.cash-advances.approve', $cipher),
+              ])
             @endif
           @endcan
           @cannot('approver cash-advances')
@@ -190,7 +198,7 @@
           @endcannot
         @endif
 
-        @if ($advanceEntry->latestStatus->name !== 'Draft')
+        @if ($advanceEntry->latestStatus->name !== 'Draft' && $advanceEntry->isApprovalPolicyEnabled())
           <!-- Approver List -->
           @livewire('core.document-trail.document-trail-list', [
             'reviewableType' => get_class($advanceEntry),

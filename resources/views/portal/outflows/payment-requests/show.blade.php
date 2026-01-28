@@ -391,21 +391,29 @@
 
         @if($currentStatus->name == 'For Approval')
           @can('approver payment-requests')
-            @if ($pr->isAssignedApprover(auser()))
-              @include('_partials.forms.file-upload', [
-                // 'url' => route('portal.payment-requests.upload', $cipher),
-                'entity' => 'Payment Request',
-                'approveUrl' => route('portal.payment-requests.approve', $cipher),
-                'canProceed' => $pr->allApprovedReviewer(),
-              ])
-            @else
-              <div class="card border-0 mb-3">
-                <div class="card-body row m-1">
-                  <div class="fs-3 text-primary">
-                    You are not assigned as an approver for this document.
+            @if ($pr->isApprovalPolicyEnabled())
+              @if ($pr->isAssignedApprover(auser()))
+                @include('_partials.forms.file-upload', [
+                  // 'url' => route('portal.payment-requests.upload', $cipher),
+                  'entity' => 'Payment Request',
+                  'approveUrl' => route('portal.payment-requests.approve', $cipher),
+                  'canProceed' => $pr->allApprovedReviewer(),
+                ])
+              @else
+                <div class="card border-0 mb-3">
+                  <div class="card-body row m-1">
+                    <div class="fs-3 text-primary">
+                      You are not assigned as an approver for this document.
+                    </div>
                   </div>
                 </div>
-              </div>
+              @endif
+            @else
+              {{-- Approval Policy NOT Enabled: Skip assignment check, no canProceed --}}
+              @include('_partials.forms.file-upload', [
+                'entity' => 'Payment Request',
+                'approveUrl' => route('portal.payment-requests.approve', $cipher),
+              ])
             @endif
             
           @endcan
@@ -421,7 +429,7 @@
           @endcannot
         @endif
 
-        @if ($currentStatus->name !== 'Draft')
+        @if ($currentStatus->name !== 'Draft' && $pr->isApprovalPolicyEnabled())
           <!-- Approver List -->
           @livewire('core.document-trail.document-trail-list', [
             'reviewableType' => get_class($pr),

@@ -17,6 +17,7 @@ class ApprovalPolicy extends Model
         'required_count',
         'document_type', // e.g payment-request, invoices etc.
         'completion_mode',
+        'is_enabled',
     ];
 
     protected $casts = [

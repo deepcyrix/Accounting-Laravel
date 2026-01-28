@@ -27,7 +27,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Support\Str; 
+use Illuminate\Support\Str;
 use Spatie\Browsershot\Browsershot;
 
 class BaseCashAdvanceController extends Controller
@@ -548,11 +548,15 @@ class BaseCashAdvanceController extends Controller
         $advanceEntry = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         $this->authorize('approve', $this->moduleClass);
 
-        if (! $advanceEntry->isAssignedApprover($user)) {
-            throw ValidationException::withMessages([
-                'authorization' => 'You are not assigned to approve this document.',
-            ]);
+        // If approval policy is enabled, check assignment
+        if ($advanceEntry->isApprovalPolicyEnabled()) {
+            if (! $advanceEntry->isAssignedApprover($user)) {
+                throw ValidationException::withMessages([
+                    'authorization' => 'You are not assigned to approve this document.',
+                ]);
+            }
         }
+
         if ($advanceEntry) {
             $review = new Review();
             $review->organization_id = $organization->id;
@@ -563,9 +567,21 @@ class BaseCashAdvanceController extends Controller
 
             $advanceEntry->reviews()->save($review);
 
-            if (! $advanceEntry->allApproversApproved()) {
-                // Do NOT advance status yet
+            // If approval policy is enabled, check if all approvers approved
+            if ($advanceEntry->isApprovalPolicyEnabled()) {
+                if (! $advanceEntry->allApproversApproved()) {
+                    // Do NOT advance status yet
+                } else {
+                    $request->merge([
+                        'status' => 'uploaded'
+                    ]);
+                    $advanceEntry->uploaded_date = date('Y-m-d H:i:s');
+                    $advanceEntry->save();
+                    $this->setFlags($advanceEntry, $request, 'approved',  $advanceEntry->approve_date);
+                    Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
+                }
             } else {
+                // If policy is not enabled, proceed directly to uploaded status
                 $request->merge([
                     'status' => 'uploaded'
                 ]);
@@ -574,7 +590,7 @@ class BaseCashAdvanceController extends Controller
                 $this->setFlags($advanceEntry, $request, 'approved',  $advanceEntry->approve_date);
                 Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
             }
-            
+
             $advanceEntry->approved(); // Fire event approved for Observer class
         }
 
@@ -754,11 +770,11 @@ class BaseCashAdvanceController extends Controller
         $selectedReviewer = $request->get('reviewer_select', '');
 
         $exportClass = new CashAdvanceExport(
-            $organization->id, 
+            $organization->id,
             $search,
-            $startdate, 
-            $enddate, 
-            $this->moduleClass, 
+            $startdate,
+            $enddate,
+            $this->moduleClass,
             $status,
             $has_journal_entry,
             $selectedApprover,
@@ -809,8 +825,8 @@ class BaseCashAdvanceController extends Controller
 
         $pdfPath = storage_path("app/public/{$data['advanceEntry']->code}.pdf");
 
-        file_put_contents($pdfPath, $data['pdfContent']); 
-        
+        file_put_contents($pdfPath, $data['pdfContent']);
+
         $pdfUrl = asset("storage/{$data['advanceEntry']->code}.pdf");
 
         return view('_partials.functions.pdf-print', compact('pdfUrl'));

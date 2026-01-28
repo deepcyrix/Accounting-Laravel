@@ -160,21 +160,30 @@
 
             @if($advanceEntry->latestStatus->name == 'submitted')
               @can('approver project-cash-advances')
-                @if ($advanceEntry->isAssignedApprover(auser()))
-                  @include('_partials.forms.file-upload', [
-                    // 'url' => route('portal.project-cash-advances.upload', $cipher),
-                    'entity' => 'Project Cash Advance',
-                    'approveUrl' => route('portal.project-cash-advances.approve', $cipher),
-                    'canProceed' => $advanceEntry->allApprovedReviewer(),
-                  ])
-                @else
-                  <div class="card border-0 mb-3">
-                    <div class="card-body row m-1">
-                      <div class="fs-3 text-primary">
-                        You are not assigned as an approver for this document.
+                @if ($advanceEntry->isApprovalPolicyEnabled())
+                  {{-- Approval Policy Enabled: Check assignment and include canProceed --}}
+                  @if ($advanceEntry->isAssignedApprover(auser()))
+                    @include('_partials.forms.file-upload', [
+                      // 'url' => route('portal.project-cash-advances.upload', $cipher),
+                      'entity' => 'Project Cash Advance',
+                      'approveUrl' => route('portal.project-cash-advances.approve', $cipher),
+                      'canProceed' => $advanceEntry->allApprovedReviewer(),
+                    ])
+                  @else
+                    <div class="card border-0 mb-3">
+                      <div class="card-body row m-1">
+                        <div class="fs-3 text-primary">
+                          You are not assigned as an approver for this document.
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  @endif
+                @else
+                  {{-- Approval Policy NOT Enabled: Skip assignment check, no canProceed --}}
+                  @include('_partials.forms.file-upload', [
+                    'entity' => 'Project Cash Advance',
+                    'approveUrl' => route('portal.project-cash-advances.approve', $cipher),
+                  ])
                 @endif
               @endcan
               @cannot('approver project-cash-advances')
@@ -188,7 +197,7 @@
               @endcannot
             @endif
 
-            @if ($advanceEntry->latestStatus->name !== 'Draft')
+            @if ($advanceEntry->latestStatus->name !== 'Draft' && $advanceEntry->isApprovalPolicyEnabled())
               <!-- Approver List -->
               @livewire('core.document-trail.document-trail-list', [
                 'reviewableType' => get_class($advanceEntry),

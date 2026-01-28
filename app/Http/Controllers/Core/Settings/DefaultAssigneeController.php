@@ -65,42 +65,45 @@ class DefaultAssigneeController extends Controller
         try {
             $organization = auser()->organization;
 
-            DB::transaction(function () use ($validated, $organization) {
+            DB::transaction(function () use ($validated, $organization, $request) {
                 $documentType = $validated['documentType'];
 
-                // Save Default Reviewers
-                $reviewer = DefaultAssignee::firstOrCreate(
-                    [
-                        'organization_id' => $organization->id,
-                        'document_type' => $documentType,
-                        'type' => 'reviewer',
-                    ],
-                    [
-                        'creator_id' => auser()->id
-                    ]
-                );
+                if ($request->is_enabled) {
+                    // Save Default Reviewers
+                    $reviewer = DefaultAssignee::firstOrCreate(
+                        [
+                            'organization_id' => $organization->id,
+                            'document_type' => $documentType,
+                            'type' => 'reviewer',
+                        ],
+                        [
+                            'creator_id' => auser()->id
+                        ]
+                    );
 
-                $reviewer->update([
-                    'user_ids' => $validated['reviewers'] ?? [],
-                    'creator_id' => auser()->id,
-                ]);
+                    $reviewer->update([
+                        'user_ids' => $validated['reviewers'] ?? [],
+                        'creator_id' => auser()->id,
+                    ]);
 
-                // Save Default Approvers
-                $approver = DefaultAssignee::firstOrCreate(
-                    [
-                        'organization_id' => $organization->id,
-                        'document_type' => $documentType,
-                        'type' => 'approver',
-                    ],
-                    [
-                        'creator_id' => auser()->id
-                    ]
-                );
+                    // Save Default Approvers
+                    $approver = DefaultAssignee::firstOrCreate(
+                        [
+                            'organization_id' => $organization->id,
+                            'document_type' => $documentType,
+                            'type' => 'approver',
+                        ],
+                        [
+                            'creator_id' => auser()->id
+                        ]
+                    );
 
-                $approver->update([
-                    'user_ids' => $validated['approvers'] ?? [],
-                    'creator_id' => auser()->id,
-                ]);
+                    $approver->update([
+                        'user_ids' => $validated['approvers'] ?? [],
+                        'creator_id' => auser()->id,
+                    ]);
+                }
+                
 
                 // Save Approval Policy
 
@@ -116,6 +119,7 @@ class DefaultAssigneeController extends Controller
                         'max_assignable' => $validated['reviewer_max_assignable'],
                         'required_count' => $validated['reviewer_required_count'] ?? 0,
                         'completion_mode' => $validated['completionMode'] ?? 'all',
+                        'is_enabled' => $request->is_enabled ? true : false,
                     ]
                 );
 
@@ -131,6 +135,7 @@ class DefaultAssigneeController extends Controller
                         'max_assignable' => $validated['approver_max_assignable'],
                         'required_count' => $validated['approver_required_count'] ?? 0,
                         'completion_mode' => $validated['completionMode'] ?? 'all',
+                        'is_enabled' => $request->is_enabled ? true : false,
                     ]
                 );
             });

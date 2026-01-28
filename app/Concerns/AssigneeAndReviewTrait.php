@@ -4,6 +4,7 @@ namespace App\Concerns;
 
 use App\Models\Core\Assignee;
 use App\Models\Core\Review;
+use App\Models\Core\Settings\ApprovalPolicy;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -24,8 +25,66 @@ trait AssigneeAndReviewTrait
     }
 
     /**
-     * Custom Observer events
+     * Get the approval policy for this document
+     * Requires the model to have 'document_type' and 'organization_id' attributes
      */
+    public function approvalPolicy()
+    {
+        // Get the organization ID (from model or current user's organization)
+        $organizationId = $this->organization_id ?? auser()->organization->id;
+
+        // Get the document type from the model
+        $documentType = $this->document_type;
+
+        // If document type is not available, return null
+        if (!$documentType) {
+            return null;
+        }
+
+        return ApprovalPolicy::where('organization_id', $organizationId)
+            ->where('document_type', $documentType)
+            ->first();
+    }
+
+    /**
+     * Check if the approval policy is enabled for this document
+     * default value is true even if no policy yet is created
+     */
+    public function isApprovalPolicyEnabled(): bool
+    {
+        $policy = $this->approvalPolicy();
+        
+        // No policy yet but return default enabled
+        if (!$policy) {
+            return true;
+        }
+
+        return $policy && $policy->is_enabled == true;
+    }
+
+    /**
+     * Get approval policy details (convenience method)
+     */
+    public function getApprovalPolicyStatus(): array
+    {
+        $policy = $this->approvalPolicy();
+
+        if (!$policy) {
+            return [
+                'enabled' => false,
+                'policy' => null,
+                'message' => 'No approval policy configured for this document type.',
+            ];
+        }
+
+        return [
+            'enabled' => $policy->is_enabled,
+            'policy' => $policy,
+            'message' => $policy->is_enabled
+                ? 'Approval policy is active.'
+                : 'Approval policy is disabled.',
+        ];
+    }
 
     /**
      * Get approved reviewers (latest review per reviewer with 'reviewed' decision).

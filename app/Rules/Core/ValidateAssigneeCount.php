@@ -90,7 +90,9 @@ class ValidateAssigneeCount implements ValidationRule
             }
 
             // Check maximum assignable
-            if ($count > $this->requestInput['max_assignable']) {
+            $max = $this->requestInput['max_assignable'];
+            if (!is_null($max) && $max > 0 && $count > $max) {
+            // if ($count > $this->requestInput['max_assignable']) {
                 $fail("You cannot assign more than {$this->requestInput['max_assignable']} {$this->type}(s) according to the policy.");
             }
         } else {

@@ -117,6 +117,12 @@ class TelexVoucher extends Model implements ReconTransactionDetails
         return $this->attachments()->whereType('ff')->exists();
     }
 
+
+    public function getDocumentTypeAttribute()
+    {
+        return "telex-vouchers";
+    }
+
     public function getFfUuidAttribute()
     {
         return $this->attachments()->whereType('ff')->first()?->uuid;

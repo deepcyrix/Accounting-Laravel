@@ -20,8 +20,8 @@ trait ApprovableTrait
             ->whereIn('id', function ($query) {
                 $query->selectRaw('MAX(id)')
                     ->from('approvables')
-                    ->whereColumn('approvable_id', 'approvables.approvable_id')
-                    ->whereColumn('approvable_type', 'approvables.approvable_type')
+                    ->where('approvable_id', $this->id)
+                    ->where('approvable_type', get_class($this))
                     ->groupBy('creator_id');
             })
             ->orderByRaw("

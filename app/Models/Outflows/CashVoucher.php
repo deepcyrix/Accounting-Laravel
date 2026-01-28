@@ -134,6 +134,12 @@ class CashVoucher extends Model implements ReconTransactionDetails
         return $this->attachments()->whereType('ff')->exists();
     }
 
+
+    public function getDocumentTypeAttribute()
+    {
+        return "cash-vouchers";
+    }
+
     public function getFfUuidAttribute()
     {
         return $this->attachments()->whereType('ff')->first()?->uuid;

@@ -125,6 +125,11 @@ class CashAdvance extends Model
         return $this->morphOne(StatusFlag::class, 'flaggable')->latestOfMany();
     }
 
+    public function getDocumentTypeAttribute()
+    {
+        return "cash-advances";
+    }
+
     public function getCashAdvanceEntryAttribute()
     {
         return $this->code.'<'.$this->requestor.'>: '.$this->purpose;

@@ -37,6 +37,8 @@ class TabContent extends Component
     // Tab state
     public bool $isLoaded = false;
 
+    public bool $isEnabled = true;
+
     public function mount(string $documentType)
     {
         $this->documentType = $documentType;
@@ -105,6 +107,10 @@ class TabContent extends Component
             $this->approverCompletionMode = $approverPolicy->completion_mode;
         }
 
+        if ($approverPolicy && $reviewerPolicy) {
+            $this->isEnabled = $approverPolicy->is_enabled;
+        }
+
     }
 
     public function loadTabData(): void
@@ -138,8 +144,6 @@ class TabContent extends Component
             ];
         })->toArray();
     }
-
-
 
     public function render()
     {

@@ -22,14 +22,30 @@ class SaveAssigneeSettingsRequest extends FormRequest
     {
         $documentType = $this->input('documentType');
         $reviewerRequestPolicy = [
-            'min_assignable' => $this->input('reviewer_min_assignable'),
-            'max_assignable' => $this->input('reviewer_max_assignable'),
+            'min_assignable' => $this->input('reviewer_min_assignable') ?? 0,
+            'max_assignable' => $this->input('reviewer_max_assignable') ?? 0,
         ];
 
         $approverRequestPolicy = [
-            'min_assignable' => $this->input('approver_min_assignable'),
-            'max_assignable' => $this->input('approver_max_assignable'),
+            'min_assignable' => $this->input('approver_min_assignable') ?? 0,
+            'max_assignable' => $this->input('approver_max_assignable') ?? 0,
         ];
+
+
+        // Skip validation
+        if (!$this->input('is_enabled')) {
+            return [
+                'documentType' => 'required|string',
+                // Reviewer Policy
+                'reviewer_min_assignable' => 'required|integer|max:6|min:1',
+                'reviewer_max_assignable' => 'nullable|integer|max:6|gte:reviewer_min_assignable',
+
+                // Approver Policy
+                'approver_min_assignable' => 'required|integer|max:6|min:1',
+                'approver_max_assignable' => 'nullable|integer|max:6|gte:approver_min_assignable',
+                // 'approver_required_count' => 'nullable|integer|gte:approver_min_assignable',
+            ];
+        }
 
         return [
             'documentType' => 'required|string',
