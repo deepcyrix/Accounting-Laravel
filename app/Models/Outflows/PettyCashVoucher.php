@@ -5,6 +5,7 @@ namespace App\Models\Outflows;
 use App\Concerns\ApprovableTrait;
 use App\Concerns\AssigneeAndReviewTrait;
 use App\Concerns\JournalEntryTrait;
+use App\Concerns\StatusFlagTrait;
 use App\Models\Address;
 use App\Models\Approvable;
 use App\Models\Approver;
@@ -41,6 +42,7 @@ class PettyCashVoucher extends Model
     use JournalEntryTrait;
     use AssigneeAndReviewTrait;
     use ApprovableTrait;
+    use StatusFlagTrait;
 
     protected $fillable = [
         'code',
@@ -146,16 +148,6 @@ class PettyCashVoucher extends Model
         return '<'.$this->payee?->entry.'>: '.monefy($this->total_amt);
     }
 
-    public function currentStatus()
-    {
-        return $this->statusFlags()->latest('id')->first();
-    }
-
-    public function latestStatus()
-    {
-        return $this->morphOne(StatusFlag::class, 'flaggable')->latestOfMany();
-    }
-
     public function organization()
     {
         return $this->belongsTo(Organization::class);
@@ -181,11 +173,6 @@ class PettyCashVoucher extends Model
     public function signatories()
     {
         return $this->morphMany(Signatory::class, 'signatoryable');
-    }
-
-    public function statusFlags()
-    {
-        return $this->morphMany(StatusFlag::class, 'flaggable');
     }
 
     public function releasedPaymentBy()

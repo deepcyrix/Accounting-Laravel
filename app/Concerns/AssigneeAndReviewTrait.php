@@ -233,6 +233,40 @@ trait AssigneeAndReviewTrait
     }
 
     /**
+     * Scope: only records where ALL assigned reviewers have reviewed
+     */
+    public function scopeAllReviewersApproved(Builder $query): Builder
+    {
+        return $query->whereHas('assignees', function ($q) {
+                $q->where('type', 'reviewer');
+            })
+            ->whereRaw('
+                (
+                    SELECT COUNT(*)
+                    FROM assignees a
+                    WHERE a.assigneable_id = ' . $query->getModel()->getTable() . '.id
+                    AND a.assigneable_type = ?
+                    AND a.type = "reviewer"
+                ) = (
+                    SELECT COUNT(DISTINCT r.reviewer_id)
+                    FROM reviews r
+                    WHERE r.reviewable_id = ' . $query->getModel()->getTable() . '.id
+                    AND r.reviewable_type = ?
+                    AND r.decision = "reviewed"
+                    AND r.id IN (
+                        SELECT MAX(id)
+                        FROM reviews
+                        GROUP BY reviewer_id
+                    )
+                )
+            ', [
+                get_class($query->getModel()),
+                get_class($query->getModel()),
+            ]);
+    }
+
+
+    /**
      * Check if a specific user has already acted (approved or reviewed) on this document
      */
     public function hasAlreadyActed(User $user = null, $actionType = 'approver'): bool

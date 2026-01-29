@@ -67,6 +67,8 @@ class ApproverModalSelect extends Component
             ->with('assignees')
             ->firstOrFail();
 
+        $creatorId = $module->creator_id;
+
         $assignedUserIds = $module->assignees
             ->pluck('assignee_id')
             ->unique();
@@ -77,9 +79,10 @@ class ApproverModalSelect extends Component
         $users = $organization->users; // mysql2
         $permissionName = $this->approverPermission();
 
-        $approvers = $users->filter(function ($user) use ($permissionName, $assignedUserIds) {
+        $approvers = $users->filter(function ($user) use ($permissionName, $assignedUserIds, $creatorId) {
             return $user->hasPermissionTo($permissionName)
-                && ! $assignedUserIds->contains($user->id);
+                && ! $assignedUserIds->contains($user->id)
+                && $user->id !== $creatorId;
         });
 
         $this->loadSettings();

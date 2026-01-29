@@ -2,6 +2,7 @@
 
 namespace App\Models\Core;
 
+use App\Concerns\StatusFlagTrait;
 use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Project;
@@ -19,6 +20,7 @@ class JournalEntry extends Model
     use OrganizationTrait;
     use Searchable;
     use SoftDeletes;
+    use StatusFlagTrait;
 
     protected $fillable = [
         'organization_id',
@@ -100,11 +102,6 @@ class JournalEntry extends Model
         return $this->morphTo();
     }
 
-    public function statusFlags(): MorphMany
-    {
-        return $this->morphMany(StatusFlag::class, 'flaggable');
-    }
-
     public function categories()
     {
         return $this->morphToMany(Category::class, 'categorizable')
@@ -114,11 +111,6 @@ class JournalEntry extends Model
     public function reviews(): MorphMany
     {
         return $this->morphMany(Review::class, 'reviewable');
-    }
-
-    public function currentStatus()
-    {
-        return $this->statusFlags()->latest('id')->first();
     }
 
     public function latestForPostingStatus()
@@ -133,11 +125,6 @@ class JournalEntry extends Model
         return $this->morphOne(StatusFlag::class, 'flaggable')
             ->where('name', 'Posted')
             ->latest();
-    }
-
-    public function latestStatus()
-    {
-        return $this->morphOne(StatusFlag::class, 'flaggable')->latestOfMany();
     }
 
     public function lines()

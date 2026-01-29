@@ -5,6 +5,7 @@ namespace App\Models\Outflows;
 use App\Concerns\ApprovableTrait;
 use App\Concerns\AssigneeAndReviewTrait;
 use App\Concerns\JournalEntryTrait;
+use App\Concerns\StatusFlagTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Address;
 use App\Models\Approvable;
@@ -41,6 +42,7 @@ class CheckVoucher extends Model implements ReconTransactionDetails
     use JournalEntryTrait;
     use AssigneeAndReviewTrait;
     use ApprovableTrait;
+    use StatusFlagTrait;
 
     protected $fillable = [
         'payment_request_id',
@@ -170,15 +172,6 @@ class CheckVoucher extends Model implements ReconTransactionDetails
         return '<'.$this->payee?->entry.'>: '.monefy($this->total_amt);
     }
 
-    public function currentStatus()
-    {
-        return $this->statusFlags()->latest('id')->first();
-    }
-
-    public function latestStatus()
-    {
-        return $this->morphOne(StatusFlag::class, 'flaggable')->latestOfMany();
-    }
 
     public function organization()
     {
@@ -212,11 +205,6 @@ class CheckVoucher extends Model implements ReconTransactionDetails
         return $this->morphToMany(BankTransaction::class, 'transactable')
                     ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
                     ->withTimestamps();
-    }
-
-    public function statusFlags()
-    {
-        return $this->morphMany(StatusFlag::class, 'flaggable');
     }
 
     public function paymentRequests()

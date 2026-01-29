@@ -169,9 +169,14 @@ class PendingApprovalTable extends Component
                     $query->where('category', $category); // Instance of Invoice
                 })
                 ->when(
-                    $this->withAssignTrait && method_exists($modelClass, 'scopeAssignedToUser'), function($query) {
+                    $this->withAssignTrait && method_exists($modelClass, 'scopeAssignedToUser'), function($query, $modelClass) {
                         $query->assignedToUser(auser(), $this->pendingType);
                         $query->pendingActionByUser(auser(), $this->pendingType);
+
+                        // EXTRA RULE: approvers only see docs AFTER reviewers are done
+                        if ($this->pendingType === 'approver') {
+                            $query->allReviewersApproved();
+                        }
                     }
                 )
                 ->orderBy($needed_date, $this->sortDirection)  // Apply the sorting here

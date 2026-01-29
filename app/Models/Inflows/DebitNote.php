@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Concerns\StatusFlagTrait;
 use App\Models\Approvable;
 use App\Models\Organization;
 use App\Models\Scopes\OrganizationTrait;
@@ -19,6 +20,7 @@ class DebitNote extends Model
     use HasFactory, OrganizationTrait, Searchable;
     use SoftDeletes;
     use StatusSortable;
+    use StatusFlagTrait;
 
     protected $fillable = [
         'code',
@@ -70,26 +72,10 @@ class DebitNote extends Model
     /**
      * Morph relationships
      */
-    public function statusFlags(): MorphMany
-    {
-        return $this->morphMany(StatusFlag::class, 'flaggable');
-    }
-
     public function approvers(): MorphMany
     {
         return $this->morphMany(Approvable::class, 'approvable');
     }
-
-    public function currentStatus()
-    {
-        return $this->statusFlags()->latest('id')->first();
-    }
-
-    public function latestStatus()
-    {
-        return $this->morphOne(StatusFlag::class, 'flaggable')->latestOfMany();
-    }
-
     /**
      * Custom Events
      */

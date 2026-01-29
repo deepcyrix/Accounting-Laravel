@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Concerns\StatusFlagTrait;
 use App\Models\Address;
 use App\Models\Core\Category;
 use App\Models\Customer;
@@ -25,6 +26,7 @@ use Illuminate\Support\Facades\DB;
 class SalesOrder extends Model
 {
     use HasFactory, OrganizationTrait, Searchable, SoftDeletes, Sortable, StatusSortable;
+    use StatusFlagTrait;
 
     protected $connection = 'mysql';
 
@@ -118,17 +120,6 @@ class SalesOrder extends Model
                     // ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
                     ->withTimestamps();
     }
-
-    public function statusFlags(): MorphMany
-    {
-        return $this->morphMany(StatusFlag::class, 'flaggable');
-    }
-
-    public function currentStatus()
-    {
-        return $this->statusFlags()->latest('id')->first();
-    }
-
     public function salesOrderItems()
     {
         return $this->hasMany(SalesOrderItem::class);

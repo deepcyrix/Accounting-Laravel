@@ -3,6 +3,7 @@
 namespace App\Models\Outflows;
 
 use App\Concerns\JournalEntryTrait;
+use App\Concerns\StatusFlagTrait;
 use App\Models\Address;
 use App\Models\Core\Category;
 use App\Models\Core\JournalEntry;
@@ -32,6 +33,7 @@ class BudgetAllocationPeriod extends Model
     use Sortable;
     use StatusSortable;
     use JournalEntryTrait;
+    use StatusFlagTrait;
 
     protected $fillable = [
         'organization_id',
@@ -155,20 +157,6 @@ class BudgetAllocationPeriod extends Model
         return $this->morphToMany(Category::class, 'categorizable')
                     // ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
                     ->withTimestamps();
-    }
-    public function statusFlags(): MorphMany
-    {
-        return $this->morphMany(StatusFlag::class, 'flaggable');
-    }
-
-    public function latestStatus()
-    {
-        return $this->morphOne(StatusFlag::class, 'flaggable')->latestOfMany();
-    }
-
-    public function currentStatus()
-    {
-        return $this->statusFlags()->latest('id')->first();
     }
 
     public function signatories()

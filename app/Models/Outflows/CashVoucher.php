@@ -5,6 +5,7 @@ namespace App\Models\Outflows;
 use App\Concerns\ApprovableTrait;
 use App\Concerns\AssigneeAndReviewTrait;
 use App\Concerns\JournalEntryTrait;
+use App\Concerns\StatusFlagTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Address;
 use App\Models\Approvable;
@@ -40,6 +41,7 @@ class CashVoucher extends Model implements ReconTransactionDetails
     use JournalEntryTrait;
     use AssigneeAndReviewTrait;
     use ApprovableTrait;
+    use StatusFlagTrait;
 
     protected $fillable = [
         'code',
@@ -165,16 +167,6 @@ class CashVoucher extends Model implements ReconTransactionDetails
         return $this->belongsTo(Address::class, 'address_id');
     }
 
-    public function currentStatus()
-    {
-        return $this->statusFlags()->latest('id')->first();
-    }
-
-    public function latestStatus()
-    {
-        return $this->morphOne(StatusFlag::class, 'flaggable')->latestOfMany();
-    }
-
     public function organization()
     {
         return $this->belongsTo(Organization::class);
@@ -190,11 +182,6 @@ class CashVoucher extends Model implements ReconTransactionDetails
     public function signatories()
     {
         return $this->morphMany(Signatory::class, 'signatoryable');
-    }
-
-    public function statusFlags()
-    {
-        return $this->morphMany(StatusFlag::class, 'flaggable');
     }
 
     public function creator()

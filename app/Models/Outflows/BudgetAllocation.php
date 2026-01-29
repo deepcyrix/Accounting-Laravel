@@ -4,6 +4,7 @@ namespace App\Models\Outflows;
 
 use App\Concerns\ApprovableTrait;
 use App\Concerns\AssigneeAndReviewTrait;
+use App\Concerns\StatusFlagTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Address;
 use App\Models\Approvable;
@@ -39,6 +40,7 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
     use StatusSortable;
     use AssigneeAndReviewTrait;
     use ApprovableTrait;
+    use StatusFlagTrait;
 
     protected $fillable = [
         'organization_id',
@@ -191,19 +193,6 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
         return $this->morphMany(Approvable::class, 'approvable');
     }
 
-    public function statusFlags(): MorphMany
-    {
-        return $this->morphMany(StatusFlag::class, 'flaggable');
-    }
-
-    public function latestStatus()
-    {
-        return $this->morphOne(StatusFlag::class, 'flaggable')->latestOfMany();
-    }
-    public function currentStatus()
-    {
-        return $this->statusFlags()->latest('id')->first();
-    }
 
 
     /**

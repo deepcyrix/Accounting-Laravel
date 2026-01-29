@@ -5,6 +5,7 @@ namespace App\Models\Outflows;
 use App\Concerns\ApprovableTrait;
 use App\Concerns\AssigneeAndReviewTrait;
 use App\Concerns\JournalEntryTrait;
+use App\Concerns\StatusFlagTrait;
 use App\Models\Address;
 use App\Models\Approvable;
 use App\Models\Core\Category;
@@ -36,6 +37,7 @@ class CashAdvance extends Model
     use JournalEntryTrait;
     use AssigneeAndReviewTrait;
     use ApprovableTrait;
+    use StatusFlagTrait;
 
     protected $fillable = [
         'organization_id',
@@ -115,16 +117,6 @@ class CashAdvance extends Model
         return $this->attachments()->whereType('ff')->exists();
     }
 
-    public function currentStatus()
-    {
-        return $this->statusFlags()->latest('id')->first();
-    }
-
-    public function latestStatus()
-    {
-        return $this->morphOne(StatusFlag::class, 'flaggable')->latestOfMany();
-    }
-
     public function getDocumentTypeAttribute()
     {
         return "cash-advances";
@@ -198,11 +190,6 @@ class CashAdvance extends Model
         return $this->morphToMany(Category::class, 'categorizable')
                     // ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
                     ->withTimestamps();
-    }
-
-    public function statusFlags()
-    {
-        return $this->morphMany(StatusFlag::class, 'flaggable');
     }
 
     public function attachments()

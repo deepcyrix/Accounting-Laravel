@@ -3,6 +3,7 @@
 namespace App\Models\Inflows;
 
 use App\Concerns\JournalEntryTrait;
+use App\Concerns\StatusFlagTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Bank;
 use App\Models\Banking\BankTransaction;
@@ -34,6 +35,7 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
     use Sortable;
     use StatusSortable;
     use JournalEntryTrait;
+    use StatusFlagTrait;
 
     protected $fillable = [
         'code',
@@ -180,21 +182,6 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
     public function creator()
     {
         return $this->belongsTo(User::class, 'creator_id');
-    }
-
-    public function statusFlags(): MorphMany
-    {
-        return $this->morphMany(StatusFlag::class, 'flaggable');
-    }
-
-    public function currentStatus()
-    {
-        return $this->statusFlags()->latest('id')->first();
-    }
-
-    public function latestStatus()
-    {
-        return $this->morphOne(StatusFlag::class, 'flaggable')->latestOfMany();
     }
 
     /**Start Custom Events here */

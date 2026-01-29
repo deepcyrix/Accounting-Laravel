@@ -68,6 +68,7 @@ class ReviewerModalSelect extends Component
             ->where('organization_id', $this->organizationId)
             ->with('assignees')
             ->firstOrFail();
+        $creatorId = $module->creator_id;
 
         $assignedUserIds = $module->assignees
             ->pluck('assignee_id')
@@ -79,9 +80,10 @@ class ReviewerModalSelect extends Component
         $users = $organization->users; // mysql2
         $permissionName = $this->reviewerPermission();
 
-        $reviewers = $users->filter(function ($user) use ($permissionName, $assignedUserIds) {
+        $reviewers = $users->filter(function ($user) use ($permissionName, $assignedUserIds, $creatorId) {
             return $user->hasPermissionTo($permissionName)
-                && ! $assignedUserIds->contains($user->id);
+                && ! $assignedUserIds->contains($user->id)
+                && $user->id !== $creatorId;
         });
 
         $this->loadSettings();

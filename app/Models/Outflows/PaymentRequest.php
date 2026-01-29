@@ -5,6 +5,7 @@ namespace App\Models\Outflows;
 use App\Concerns\ApprovableTrait;
 use App\Concerns\AssigneeAndReviewTrait;
 use App\Concerns\JournalEntryTrait;
+use App\Concerns\StatusFlagTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Address;
 use App\Models\MediaFile;
@@ -43,6 +44,7 @@ class PaymentRequest extends Model implements ReconTransactionDetails
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
+    use StatusFlagTrait;
     use JournalEntryTrait;
     use AssigneeAndReviewTrait;
     use ApprovableTrait;
@@ -235,21 +237,6 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         return $this->hasOne(PaymentBreakdown::class);
     }
 
-    public function currentStatus()
-    {
-        return $this->statusFlags()->latest('id')->first();
-    }
-
-    public function latestStatus()
-    {
-        return $this->morphOne(StatusFlag::class, 'flaggable')->latestOfMany();
-    }
-
-    public function getStatus($name)
-    {
-        return $this->statusFlags()->where('name', $name)->first();
-    }
-
     public function taxCode()
     {
         return $this->belongsTo(TaxCode::class);
@@ -323,11 +310,6 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         return $this->morphToMany(BankTransaction::class, 'transactable')
                     ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
                     ->withTimestamps();
-    }
-
-    public function statusFlags(): MorphMany
-    {
-        return $this->morphMany(StatusFlag::class, 'flaggable');
     }
 
     public function signatories()
