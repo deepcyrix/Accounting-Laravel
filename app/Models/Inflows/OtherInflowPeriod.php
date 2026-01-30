@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Models\Address;
 use App\Concerns\JournalEntryTrait;
@@ -34,6 +35,7 @@ class OtherInflowPeriod extends Model
     use StatusSortable;
     use JournalEntryTrait;
     use StatusFlagTrait;
+    use HasPermissionTrait;
 
     protected $fillable = [
         'organization_id',

@@ -123,6 +123,9 @@ class BaseInvoiceController extends Controller
             ->categoryWide($this->getCategory())
             ->statusSort($status, $listedStatus)
             ->journalEntryFilter($request->has_journal_entry)
+            ->whenUserHasAnyPermission(
+                ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
+            )
             ->when($selectedApprover, function ($query) use($selectedApprover) {
                 $user = User::findOrFail($selectedApprover);
                 $query->assignedToUser($user, 'approver');
@@ -637,6 +640,9 @@ class BaseInvoiceController extends Controller
             ->onlyTrashed()
             ->whereCategory($this->getCategory())
             ->search($search)
+            ->whenUserHasAnyPermission(
+                ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
+            )
             ->sortable()
             ->latest()
             ->paginate(50)

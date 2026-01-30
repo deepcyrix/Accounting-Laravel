@@ -102,6 +102,9 @@ class BaseOrderController extends Controller
             ])
             ->whereCategory($category)
             ->search($search)
+            ->whenUserHasAnyPermission(
+                ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
+            )
             ->sortable()
             ->statusSort($status, $listedStatus)
             ->latest();
@@ -429,6 +432,9 @@ class BaseOrderController extends Controller
             ->onlyTrashed()
             ->whereCategory($this->getCategory())
             ->search($search)
+            ->whenUserHasAnyPermission(
+                ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
+            )
             ->sortable()
             ->latest()
             ->paginate(50)

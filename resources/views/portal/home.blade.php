@@ -49,7 +49,7 @@
           </div>
           <div class="time">
             <h1 class="mb-0">
-              {{ date('h:i A') }}
+              @livewire('current-time')
             </h1>
             <span class="country float-end">Philippines</span>
           </div>

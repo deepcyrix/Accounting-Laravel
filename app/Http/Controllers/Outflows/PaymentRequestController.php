@@ -95,6 +95,9 @@ class PaymentRequestController extends Controller
             ->sortable()
             ->statusSort($status, $listedStatus)
             ->journalEntryFilter($request->has_journal_entry)
+            ->whenUserHasAnyPermission(
+                ['review payment-requests', 'approver payment-requests']
+            )
             ->when($selectedApprover, function ($query) use($selectedApprover) {
                 $user = User::findOrFail($selectedApprover);
                 $query->assignedToUser($user, 'approver');
@@ -176,7 +179,7 @@ class PaymentRequestController extends Controller
             // }
             $pr->save();
             createSignatories($pr, $request);
-            
+
             if ($pr->project) {
                 attachVendorToProject(project: $pr->project, vendorId: $request->vendor_id);
             }
@@ -544,7 +547,7 @@ class PaymentRequestController extends Controller
                     if ($request->mop == 'wt') {
                         tracelog($pr, 'created from wire transfer');
                     }
-                    
+
                     // Get the IDs of the PaymentRequestItem that are included in the request
                     $particularIds = collect($request->pr_item_group)
                         ->pluck('particular_id')
@@ -780,7 +783,7 @@ class PaymentRequestController extends Controller
             }
 
             $pr->approved(); // Fire event approved for Observer class
-            
+
         }
 
         return redirect()
@@ -946,6 +949,9 @@ class PaymentRequestController extends Controller
             ->onlyTrashed()
             ->search($search)
             ->sortable()
+            ->whenUserHasAnyPermission(
+                ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
+            )
             ->latest()
             ->paginate(50)
             ->withQueryString();
@@ -1034,10 +1040,10 @@ class PaymentRequestController extends Controller
 
 
         $exportClass = new PaymentRequestExport(
-            $organization->id, 
+            $organization->id,
             $search,
-            $startdate, 
-            $enddate, 
+            $startdate,
+            $enddate,
             $status,
             $has_journal_entry,
             $selectedApprover,
@@ -1066,10 +1072,10 @@ class PaymentRequestController extends Controller
         $status = $request->get('status', '');
 
         $exportClass = new PaymentRequestReconExport(
-            $organization->id, 
+            $organization->id,
             $search,
-            $startdate, 
-            $enddate, 
+            $startdate,
+            $enddate,
             $status
         );
 
@@ -1132,8 +1138,8 @@ class PaymentRequestController extends Controller
 
         $pdfPath = storage_path("app/public/{$data['pr']->code}.pdf");
 
-        file_put_contents($pdfPath, $data['pdfContent']); 
-        
+        file_put_contents($pdfPath, $data['pdfContent']);
+
         $pdfUrl = asset("storage/{$data['pr']->code}.pdf");
 
         return view('_partials.functions.pdf-print', compact('pdfUrl'));

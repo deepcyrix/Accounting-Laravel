@@ -4,6 +4,7 @@ namespace App\Models\Outflows;
 
 use App\Concerns\ApprovableTrait;
 use App\Concerns\AssigneeAndReviewTrait;
+use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Contracts\ReconTransactionDetails;
@@ -18,7 +19,6 @@ use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
 use App\Models\Signatory;
-use App\Models\StatusFlag;
 use App\Models\TaxCode;
 use App\Models\User;
 use App\Models\Vendor;
@@ -48,6 +48,7 @@ class PaymentRequest extends Model implements ReconTransactionDetails
     use JournalEntryTrait;
     use AssigneeAndReviewTrait;
     use ApprovableTrait;
+    use HasPermissionTrait;
 
     protected $fillable = [
         'organization_id',

@@ -4,6 +4,7 @@ namespace App\Models\Outflows;
 
 use App\Concerns\ApprovableTrait;
 use App\Concerns\AssigneeAndReviewTrait;
+use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Contracts\ReconTransactionDetails;
@@ -42,6 +43,7 @@ class TelexVoucher extends Model implements ReconTransactionDetails
     use AssigneeAndReviewTrait;
     use ApprovableTrait;
     use StatusFlagTrait;
+    use HasPermissionTrait;
 
     protected $fillable = [
         'code',

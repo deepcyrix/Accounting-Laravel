@@ -117,6 +117,9 @@ class BaseVoucherController extends Controller
             ->search($search)
             ->statusSort($status, $listedStatus)
             ->journalEntryFilter($request->has_journal_entry)
+            ->whenUserHasAnyPermission(
+                ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
+            )
             ->when($selectedApprover, function ($query) use($selectedApprover) {
                 $user = User::findOrFail($selectedApprover);
                 $query->assignedToUser($user, 'approver');
@@ -807,6 +810,9 @@ class BaseVoucherController extends Controller
         $vouchers = $this->moduleClass::organizationWide()
             ->onlyTrashed()
             ->search($search)
+            ->whenUserHasAnyPermission(
+                ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
+            )
             ->latest()
             ->paginate(50)
             ->withQueryString();

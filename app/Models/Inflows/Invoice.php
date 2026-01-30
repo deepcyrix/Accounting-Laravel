@@ -4,6 +4,7 @@ namespace App\Models\Inflows;
 
 use App\Concerns\ApprovableTrait;
 use App\Concerns\AssigneeAndReviewTrait;
+use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Contracts\ReconTransactionDetails;
@@ -41,6 +42,7 @@ class Invoice extends Model implements ReconTransactionDetails
     use AssigneeAndReviewTrait;
     use ApprovableTrait;
     use StatusFlagTrait;
+    use HasPermissionTrait;
 
     protected $fillable = [
         'organization_id', 'customer_id', 'sales_order_id', 'code', 'inv_date', 'due_date', 'vatable',

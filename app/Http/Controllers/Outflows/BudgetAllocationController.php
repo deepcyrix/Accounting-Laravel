@@ -83,6 +83,9 @@ class BudgetAllocationController extends Controller
             ->sortable()
             ->statusSort($status, $listedStatus)
             ->journalEntryFilter($request->has_journal_entry)
+            ->whenUserHasAnyPermission(
+                ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
+            )
             ->search($search)
             ->latest();
 
@@ -573,6 +576,9 @@ class BudgetAllocationController extends Controller
             ->withTrashed()
             ->sortable()
             ->search($search)
+            ->whenUserHasAnyPermission(
+                ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
+            )
             ->where(function ($query) {
                 $query->onlyTrashed() // periods that are deleted
                     ->orWhereHas('budgetAllocations', function ($sub) {

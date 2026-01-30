@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Contracts\ReconTransactionDetails;
@@ -36,6 +37,7 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
     use StatusSortable;
     use JournalEntryTrait;
     use StatusFlagTrait;
+    use HasPermissionTrait;
 
     protected $fillable = [
         'code',

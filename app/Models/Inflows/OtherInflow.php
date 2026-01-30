@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Address;
@@ -36,6 +37,7 @@ class OtherInflow extends Model implements ReconTransactionDetails
     use Sortable;
     use StatusSortable;
     use StatusFlagTrait;
+    use HasPermissionTrait;
 
     protected $fillable = [
         'organization_id',

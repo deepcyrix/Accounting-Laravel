@@ -94,6 +94,9 @@ class OtherInflowController extends Controller
             ->sortable()
             ->statusSort($status, $listedStatus)
             ->journalEntryFilter($request->has_journal_entry)
+            ->whenUserHasAnyPermission(
+                ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
+            )
             ->latest()
             ->paginate(50)
             ->withQueryString();
@@ -949,6 +952,9 @@ class OtherInflowController extends Controller
             ->withTrashed()
             ->search($search)
             ->sortable()
+            ->whenUserHasAnyPermission(
+                ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
+            )
             ->where(function ($query) {
                 $query->onlyTrashed() // periods that are deleted
                     ->orWhereHas('otherInflows', function ($sub) {

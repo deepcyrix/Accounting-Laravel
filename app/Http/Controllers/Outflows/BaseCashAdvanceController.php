@@ -60,14 +60,14 @@ class BaseCashAdvanceController extends Controller
 
         $classPrefix = 'App\Models\Outflows\\';
         $requestClassPrefix = 'App\Http\Requests\Advances\\';
-        $this->kbModulePlural = $kbModulePlural;
-        $this->moduleClass = $classPrefix.kebabToPascal($this->kbModulePlural);
+        $this->kbModulePlural = $kbModulePlural; // cash-advances
+        $this->moduleClass = $classPrefix.kebabToPascal($this->kbModulePlural); // App\Models\..
         $this->subModuleClass = $subModuleMap[$this->kbModulePlural];
         $this->quickRequestClass = $quickModuleMap[$this->kbModulePlural];
         $this->moduleRequestClass = $requestClassPrefix.
             kebabToPascal($this->kbModulePlural).'StoreRequest';
-        $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
-        $this->ucModuleSingle = singularize($this->ucModulePlural);
+        $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural)); // Cash Advances
+        $this->ucModuleSingle = singularize($this->ucModulePlural); // Cash Advance
     }
 
     private function getReturnPath($redirect, $isView = false)
@@ -117,6 +117,9 @@ class BaseCashAdvanceController extends Controller
             ->search($search)
             ->statusSort($status, $listedStatus)
             ->journalEntryFilter($request->has_journal_entry)
+            ->whenUserHasAnyPermission(
+                ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
+            )
             ->when($selectedApprover, function ($query) use($selectedApprover) {
                 $user = User::findOrFail($selectedApprover);
                 $query->assignedToUser($user, 'approver');
@@ -670,6 +673,9 @@ class BaseCashAdvanceController extends Controller
         $advances = $this->moduleClass::organizationWide()
             ->onlyTrashed()
             ->search($search)
+            ->whenUserHasAnyPermission(
+                ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
+            )
             ->sortable()
             ->latest()
             ->paginate(50)

@@ -2,6 +2,7 @@
 
 namespace App\Models\Outflows;
 
+use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Models\Address;
@@ -34,6 +35,7 @@ class BudgetAllocationPeriod extends Model
     use StatusSortable;
     use JournalEntryTrait;
     use StatusFlagTrait;
+    use HasPermissionTrait;
 
     protected $fillable = [
         'organization_id',

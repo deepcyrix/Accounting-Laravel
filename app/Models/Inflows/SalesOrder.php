@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Models\Address;
 use App\Models\Core\Category;
@@ -27,6 +28,7 @@ class SalesOrder extends Model
 {
     use HasFactory, OrganizationTrait, Searchable, SoftDeletes, Sortable, StatusSortable;
     use StatusFlagTrait;
+    use HasPermissionTrait;
 
     protected $connection = 'mysql';
 
