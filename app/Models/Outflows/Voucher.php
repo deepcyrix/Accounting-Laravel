@@ -157,6 +157,11 @@ class Voucher extends Model implements ReconTransactionDetails
         return '<'.$this->payee?->entry.'>: '.monefy($this->total_amt);
     }
 
+    public function getPurposeAttribute()
+    {
+        return $this->voucherItems->first()?->name;
+    }
+
     public function payee()
     {
         return $this->belongsTo(Vendor::class, 'payee_id');

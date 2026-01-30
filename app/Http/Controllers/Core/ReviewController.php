@@ -94,17 +94,18 @@ class ReviewController extends Controller
         $decipher = decrypt($cipher);
         $modelClass = decrypt($model);
         $model = $modelClass::where('code', $decipher)
+            ->where('organization_id', $organization->id)
             ->firstOrFail();
         $user = auser();
 
-        if(isset($model->category)) {
-            $this->authorize('review', $this->getCategoryPolicy($model->category));
-        } else {
-            $this->authorize('review', $modelClass);
-        }
-
 
         if ($request->decision == "reviewed" || $request->decision == "needs_revision") {
+
+            if(isset($model->category)) {
+                $this->authorize('review', $this->getCategoryPolicy($model->category));
+            } else {
+                $this->authorize('review', $modelClass);
+            }
             /**
              * VALIDATION: Ensure current user is an assigned reviewer
              */

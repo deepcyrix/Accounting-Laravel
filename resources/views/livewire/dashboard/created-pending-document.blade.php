@@ -1,7 +1,7 @@
 <div>
 @canany([
   // Outflows
-  "{$permission} payment-requests", 
+  "{$permission} payment-requests",
   "{$permission} cash-advances",
   "{$permission} project-cash-advances",
   "{$permission} cash-vouchers",
@@ -31,14 +31,14 @@
         </div>
         <div class="mb-3">
           <label for="search" class="form-label">Search:</label>
-          <input type="text" 
-            wire:model.live="search" 
+          <input type="text"
+            wire:model.live="search"
             id="search" class="form-control form-control-sm w-auto d-inline-block">
         </div>
-        
+
       </div>
 
-      
+
     </div>
     <div class="card-body p-1">
       <!-- Loading Indicator -->
@@ -57,6 +57,7 @@
               <th class="dtheader text-start">Module</th>
               <th class="dtheader text-start">Code</th>
               <th class="dtheader text-start">Amount</th>
+              <th class="dtheader text-start">Description</th>
               <th class="dtheader text-center">Date Needed</th>
               <th class="dtheader text-center">Date Created</th>
             </tr>
@@ -68,13 +69,36 @@
                 <td>{{ $entry->module }}</td>
                 <!--  Entry Name -->
                 <td>
-                  <a href="{{ $entry->url }}" target="_blank">              
+                  <a href="{{ $entry->url }}" target="_blank">
                     {{ $entry->code }}
                   </a>
                 </td>
                 <!-- Amount -->
                 <td>
                   {{ format2Dec($entry->amount) }}
+                </td>
+                <!-- Description -->
+                <td>
+                  <div>
+                    {{ Str::limit($entry->description, 25, '') }}
+                    @if (strlen($entry->description) > 25)
+                      <span 
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="bottom" 
+                        title="View full content"
+                        >
+                        <button 
+                          type="button" 
+                          class="btn btn-link btn-sm p-0" 
+                          data-bs-toggle="modal" 
+                          data-bs-target="#descriptionModal{{ $loop->index }}" 
+                          style="text-decoration: none;"
+                          >
+                          <i class="ti ti-dots"></i>
+                        </button>
+                      </span>
+                    @endif
+                  </div>
                 </td>
                 <!-- Date Needed -->
                 <td class="text-center">{{ $entry->needed_date }}</td>
@@ -91,12 +115,34 @@
           </tbody>
         </table>
       </div>
-      
+
       {{-- Pagination Links --}}
       <div class="mt-3">
-        {!! $entries->links(data: ['scrollTo' => false]) !!} 
+        {!! $entries->links(data: ['scrollTo' => false]) !!}
       </div>
       {{-- {!! $entries->links() !!} --}}
+
+      <!-- Modals for full description -->
+      @foreach ($entries as $entry)
+        @if (strlen($entry->description) > 25)
+          <div class="modal fade" id="descriptionModal{{ $loop->index }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title">Description</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                  {{ $entry->description }}
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        @endif
+      @endforeach
     </div>
   </div>
 

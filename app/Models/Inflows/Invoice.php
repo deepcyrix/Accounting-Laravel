@@ -128,6 +128,11 @@ class Invoice extends Model implements ReconTransactionDetails
         };
     }
 
+    public function getPurposeAttribute()
+    {
+        return $this->invoiceItems->first()?->description;
+    }
+
     private function calculateVat($type)
     {
         $amount = $this->histories?->sum('amount');

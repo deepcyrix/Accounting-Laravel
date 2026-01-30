@@ -40,6 +40,7 @@ class CreatedPendingDocument extends Component
                 'slug'  => 'payment-requests',
                 'model' => \App\Models\Outflows\PaymentRequest::class,
                 'amount_column' => 'total_amt',
+                'description_column' => 'purpose',
                 'needed_date'   => 'req_payment_date',
             ],
             [
@@ -47,6 +48,7 @@ class CreatedPendingDocument extends Component
                 'slug'  => 'cash-advances',
                 'model' => \App\Models\Outflows\CashAdvance::class,
                 'amount_column' => 'budget_amt',
+                'description_column' => 'purpose',
                 'needed_date'   => 'request_date',
             ],
             [
@@ -54,6 +56,7 @@ class CreatedPendingDocument extends Component
                 'slug'  => 'project-cash-advances',
                 'model' => \App\Models\Outflows\ProjectCashAdvance::class,
                 'amount_column' => 'budget_amt',
+                'description_column' => 'purpose',
                 'needed_date'   => 'request_date',
             ],
             [
@@ -61,6 +64,7 @@ class CreatedPendingDocument extends Component
                 'slug'  => 'cash-vouchers',
                 'model' => \App\Models\Outflows\CashVoucher::class,
                 'amount_column' => 'total_amt',
+                'description_column' => 'purpose',
                 'needed_date'   => 'date',
             ],
             [
@@ -68,6 +72,7 @@ class CreatedPendingDocument extends Component
                 'slug'  => 'check-vouchers',
                 'model' => \App\Models\Outflows\CheckVoucher::class,
                 'amount_column' => 'total_amt',
+                'description_column' => 'purpose',
                 'needed_date'   => 'date',
             ],
             [
@@ -75,6 +80,7 @@ class CreatedPendingDocument extends Component
                 'slug'  => 'petty-cash-vouchers',
                 'model' => \App\Models\Outflows\PettyCashVoucher::class,
                 'amount_column' => 'total_amt',
+                'description_column' => 'purpose',
                 'needed_date'   => 'date',
             ],
             [
@@ -82,6 +88,7 @@ class CreatedPendingDocument extends Component
                 'slug'  => 'telex-vouchers',
                 'model' => \App\Models\Outflows\TelexVoucher::class,
                 'amount_column' => 'total_amt',
+                'description_column' => 'purpose',
                 'needed_date'   => 'date',
             ],
             [
@@ -89,6 +96,7 @@ class CreatedPendingDocument extends Component
                 'slug'  => 'vouchers',
                 'model' => \App\Models\Outflows\Voucher::class,
                 'amount_column' => 'total_amt',
+                'description_column' => 'purpose',
                 'needed_date'   => 'date',
             ],
             // Inflows
@@ -99,6 +107,7 @@ class CreatedPendingDocument extends Component
                 'category' => 'sales',
                 'model' => \App\Models\Inflows\Invoice::class,
                 'amount_column' => 'total',
+                'description_column' => 'purpose',
                 'needed_date'   => 'due_date',
             ],
             [
@@ -107,6 +116,7 @@ class CreatedPendingDocument extends Component
                 'category' => 'service',
                 'model' => \App\Models\Inflows\Invoice::class,
                 'amount_column' => 'total',
+                'description_column' => 'purpose',
                 'needed_date'   => 'due_date',
             ],
             [
@@ -115,6 +125,7 @@ class CreatedPendingDocument extends Component
                 'category' => 'progress-billing',
                 'model' => \App\Models\Inflows\Invoice::class,
                 'amount_column' => 'total',
+                'description_column' => 'purpose',
                 'needed_date'   => 'due_date',
             ],
             [
@@ -122,6 +133,7 @@ class CreatedPendingDocument extends Component
                 'slug'  => 'debit-notes',
                 'model' => \App\Models\Inflows\DebitNote::class,
                 'amount_column' => 'total_amount',
+                'description_column' => 'purpose',
                 'needed_date'   => 'date',
             ],
         ];
@@ -142,6 +154,7 @@ class CreatedPendingDocument extends Component
             $modelClass = $module['model'];
             $moduleSlug   = $module['slug'];
             $amount_column = $module['amount_column'];
+            $description_column = $module['description_column'];
             $needed_date = $module['needed_date'];
             $category = isset($module['category']) ? $module['category'] : null;
 
@@ -166,11 +179,12 @@ class CreatedPendingDocument extends Component
             $records = $query
                 ->search($this->search)
                 ->get()
-                ->map(function ($record) use ($label, $amount_column, $needed_date, $moduleSlug) {
+                ->map(function ($record) use ($label, $amount_column, $description_column, $needed_date, $moduleSlug) {
                     return (object) [
                         'module' => $label,
                         'code' => $record->code ?? 'N/A',
                         'amount' => $record->$amount_column,
+                        'description' => $record->$description_column,
                         // raw value for sorting
                         '_needed_date'  => Carbon::parse($record->$needed_date),
                         'needed_date' => Carbon::parse($record->$needed_date)->format('M d Y'),

@@ -52,7 +52,7 @@ class CashVoucher extends Model implements ReconTransactionDetails
         'payee_id',
         'total_amt',
         'ewt',
-        
+
         // VAT Breakdown
         'total_vat_inc',
         'total_vat_ex',
@@ -150,6 +150,11 @@ class CashVoucher extends Model implements ReconTransactionDetails
     public function getVoucherEntryAttribute()
     {
         return $this->code.'<'.$this->payee?->entry.'>: '.monefy($this->total_amt);
+    }
+
+    public function getPurposeAttribute()
+    {
+        return $this->cashItems->first()?->name;
     }
 
     public function getVoucherDetailAttribute()

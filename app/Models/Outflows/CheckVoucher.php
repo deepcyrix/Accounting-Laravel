@@ -172,6 +172,11 @@ class CheckVoucher extends Model implements ReconTransactionDetails
         return '<'.$this->payee?->entry.'>: '.monefy($this->total_amt);
     }
 
+    public function getPurposeAttribute()
+    {
+        return $this->checkItems->first()?->name;
+    }
+
 
     public function organization()
     {

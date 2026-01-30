@@ -148,6 +148,11 @@ class PettyCashVoucher extends Model
         return '<'.$this->payee?->entry.'>: '.monefy($this->total_amt);
     }
 
+    public function getPurposeAttribute()
+    {
+        return $this->pettyCashItems->first()?->name;
+    }
+
     public function organization()
     {
         return $this->belongsTo(Organization::class);
