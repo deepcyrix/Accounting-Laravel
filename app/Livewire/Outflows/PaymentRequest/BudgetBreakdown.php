@@ -39,7 +39,7 @@ class BudgetBreakdown extends Component
                     ->with($relationship)
                     ->first();
             $this->budget_amt = $model->budget_amt;
-            $this->dispatch('amount-updated', total: $this->budget_amt);
+            // $this->dispatch('amount-updated', total: $this->budget_amt);
             $this->items = collect([]);
             if ($relationship && $model?->$relationship) {
                 foreach ($model->$relationship as $item) {
