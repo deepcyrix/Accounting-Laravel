@@ -3,6 +3,7 @@
 namespace App\Livewire\Dashboard;
 
 use App\Helpers\CollectionHelper;
+use App\Models\Core\Settings\ApprovalPolicy;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Route;
 use Livewire\Component;
@@ -43,6 +44,7 @@ class PendingApprovalTable extends Component
     {
 
         $modules = [
+            // Outflows
             [
                 'label' => 'Payment Requests',
                 'slug'  => 'payment-requests',
@@ -144,8 +146,6 @@ class PendingApprovalTable extends Component
         });
 
         $merged = collect();
-        $noFilter = collect();
-
 
         foreach ($modules as $module) {
             $label = $module['label'];
@@ -169,7 +169,10 @@ class PendingApprovalTable extends Component
                     $query->where('category', $category); // Instance of Invoice
                 })
                 ->when(
-                    $this->withAssignTrait && method_exists($modelClass, 'scopeAssignedToUser'), function($query, $modelClass) {
+                    $this->withAssignTrait && 
+                    method_exists($modelClass, 'scopeAssignedToUser') &&
+                    $this->approvalPolicy($moduleSlug) == true
+                    , function($query, $modelClass) {
                         $query->assignedToUser(auser(), $this->pendingType);
                         $query->pendingActionByUser(auser(), $this->pendingType);
 
@@ -344,5 +347,23 @@ class PendingApprovalTable extends Component
         }
         
         return $statuses;
+    }
+
+    protected function approvalPolicy($documentType)
+    {
+        // Get the organization ID (from model or current user's organization)
+        $organizationId = $this->organization_id ?? auser()->organization->id;
+
+
+        $policy = ApprovalPolicy::where('organization_id', $organizationId)
+            ->where('document_type', $documentType)
+            ->first();
+
+        // If document type is not available, return null
+        if (!$documentType) {
+            return null;
+        }
+
+        return $policy->is_enabled == true;
     }
 }
