@@ -208,28 +208,25 @@ trait AssigneeAndReviewTrait
         // Determine the decision based on action type (the "completed" state)
         $completedDecision = $actionType === 'reviewer' ? 'reviewed' : 'approved';
 
-        return $query->whereHas('assignees', function ($q) use ($actionType, $user) {
-            $q->where('assignee_id', $user->id)
-                ->where('type', "{$actionType}");
-        })
-        ->where(function ($q) use ($user, $completedDecision) {
-            // Either they have no review yet
-            $q->whereDoesntHave('reviews', function ($subQ) use ($user) {
-                $subQ->where('reviewer_id', $user->id);
-            })
-            // Or their latest review is NOT the completed decision (e.g., needs_revision, comment, etc.)
-            ->orWhere(function ($orQ) use ($user, $completedDecision) {
-                $orQ->whereHas('reviews', function ($subQ) use ($user, $completedDecision) {
-                    $subQ->where('reviewer_id', $user->id)
-                        ->where('decision', '!=', $completedDecision)
-                        ->whereIn('id', function ($innerQ) {
-                            $innerQ->selectRaw('MAX(id)')
-                                ->from('reviews')
-                                ->groupBy('reviewer_id');
-                        });
+        return $query
+            ->where(function ($q) use ($user, $completedDecision) {
+                // Either they have no review yet
+                $q->whereDoesntHave('reviews', function ($subQ) use ($user) {
+                    $subQ->where('reviewer_id', $user->id);
+                })
+                // Or their latest review is NOT the completed decision (e.g., needs_revision, comment, etc.)
+                ->orWhere(function ($orQ) use ($user, $completedDecision) {
+                    $orQ->whereHas('reviews', function ($subQ) use ($user, $completedDecision) {
+                        $subQ->where('reviewer_id', $user->id)
+                            ->where('decision', '!=', $completedDecision)
+                            ->whereIn('id', function ($innerQ) {
+                                $innerQ->selectRaw('MAX(id)')
+                                    ->from('reviews')
+                                    ->groupBy('reviewer_id');
+                            });
+                    });
                 });
             });
-        });
     }
 
     /**

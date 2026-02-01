@@ -19,7 +19,7 @@ class CurrentTime extends Component
     {
         $timezone = $this->timezone;
         return view('livewire.current-time', [
-            'time' => Carbon::now("$timezone")->format('h:i:s A'),
+            'time' => Carbon::now("$timezone")->format('h:i A'),
         ]);
     }
 }

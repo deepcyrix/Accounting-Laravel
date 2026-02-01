@@ -16,7 +16,7 @@ class PendingApprovalTable extends Component
     use WithPagination;
     use WithoutUrlPagination;
 
-    public $sortDirection = 'desc'; 
+    public $sortDirection = 'desc';
     public $search = '';
 
     public $selectedModules;
@@ -25,7 +25,7 @@ class PendingApprovalTable extends Component
     public $pendingType;
 
     public function mount(
-        $selectedModules = [], 
+        $selectedModules = [],
         $withAssignTrait = false,
         $pendingType = null
     )
@@ -154,12 +154,17 @@ class PendingApprovalTable extends Component
             $amount_column = $module['amount_column'];
             $needed_date = $module['needed_date'];
             $category = isset($module['category']) ? $module['category'] : null;
-    
+
             if (!class_exists($modelClass)) continue;
-    
+
             $listedStatus = $this->widgetListStatuses($label);
             $pendingStatus = array_key_first($listedStatus);
-    
+
+            // Skip if reviewer pending type AND approval policy is disabled
+            if ($this->pendingType === 'reviewer' && $this->approvalPolicy($moduleSlug) == false) {
+                continue;
+            }
+
             $query = $modelClass::organizationWide()
                 ->with('statusFlags')
                 ->whereHas('latestStatus', function ($query) use($pendingStatus){
@@ -168,8 +173,11 @@ class PendingApprovalTable extends Component
                 ->when($category, function($query) use ($category){
                     $query->where('category', $category); // Instance of Invoice
                 })
+                ->when($this->approvalPolicy($moduleSlug) == false, function($query){
+                    $query->pendingActionByUser(auser(), 'reviewer');
+                })
                 ->when(
-                    $this->withAssignTrait && 
+                    $this->withAssignTrait &&
                     method_exists($modelClass, 'scopeAssignedToUser') &&
                     $this->approvalPolicy($moduleSlug) == true
                     , function($query, $modelClass) {
@@ -205,7 +213,7 @@ class PendingApprovalTable extends Component
 
             $merged = $merged->merge($records);
         }
-    
+
         // Sort merged by created_at desc
         $merged = $this->sortDirection === 'desc'
             ? $merged->sortByDesc('_needed_date')->values()
@@ -247,19 +255,19 @@ class PendingApprovalTable extends Component
         $userside = userside();
         $moduleGroup = $moduleSlug;
         $routeName = "$userside.$moduleGroup.$redirect";
-    
+
         if (Route::has($routeName)) {
             $path = route($routeName, $parameters, false); // relative path only
         } else {
             // Fallback if route doesn't exist
             return '#';
         }
-    
+
         if (!empty($query)) {
             $queryString = http_build_query($query);
             return $path . '?' . $queryString;
         }
-    
+
         return $path;
     }
 
@@ -345,7 +353,7 @@ class PendingApprovalTable extends Component
                 ];
                 break;
         }
-        
+
         return $statuses;
     }
 
