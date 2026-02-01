@@ -35,6 +35,7 @@ class LastApprovedEntriesWidget extends AbstractWidget
     public function run()
     {
         $approvables = Approvable::where('creator_id', auser()->id)
+            ->where('type', 'approver')
             ->orderBy('date_approved', 'desc')
             ->take(5)
             ->get()

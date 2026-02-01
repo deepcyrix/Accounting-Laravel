@@ -52,7 +52,6 @@
           <th class="dtheader">Amount</th>
           <th class="dtheader">Approval Date</th>
           <th class="dtheader">Approved By</th>
-          <th class="dtheader">Remarks</th>
         </tr>
       </thead>
       <tbody>
@@ -86,10 +85,6 @@
               @else
                 {{ $record->approved_by }}
               @endif
-            </td>
-            <!-- Remarks -->
-            <td class="text-wrap" style="max-width: 300px;">
-              {{ $record->remarks }}
             </td>
           </tr>
         @empty

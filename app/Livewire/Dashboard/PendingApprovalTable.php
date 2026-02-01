@@ -364,6 +364,6 @@ class PendingApprovalTable extends Component
             return null;
         }
 
-        return $policy->is_enabled == true;
+        return $policy?->is_enabled == true;
     }
 }
