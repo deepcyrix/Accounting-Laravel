@@ -460,7 +460,7 @@ class PaymentRequestController extends Controller
                 ->lockForUpdate()->first();
             $this->authorize('update', $pr, $this->moduleClass);
             $pr->organization_id = $organization->id;
-            $pr->creator_id = auser()->id;
+            // $pr->creator_id = auser()->id;
             $pr->request_date = $request->request_date;
             $pr->mop = $request->mop;
             $pr->type = $request->request_type;
@@ -576,7 +576,11 @@ class PaymentRequestController extends Controller
                     break;
             }
 
-            if ($request->status == 'submitted') {
+            if ($request->status == 'draft') {
+                DB::commit();
+                tracelog($pr, 'updated');
+            }
+            else if ($request->status == 'submitted') {
                 $status = new StatusFlag([
                     'name' => 'For Approval',
                     'remarks' => "$this->ucModuleSingle form updated",

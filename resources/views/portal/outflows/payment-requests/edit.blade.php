@@ -506,16 +506,16 @@
   });
 </script>
   <script type="text/javascript" defer>
-    // $('#draft-btn').click(function() {
-    //   addHiddenInput('status', 'draft');
-    //   var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
-    //   if(total_amt > 0){
-    //     document.getElementById('prf-form').dispatchEvent(new Event('submit'));
-    //   }
-    //   else {
-    //     flashAlert('Total expense amount must be greater than zero.');
-    //   }
-    // });
+    $('#draft-btn').click(function() {
+      addHiddenInput('status', 'draft');
+      var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
+      if(total_amt > 0){
+        document.getElementById('prf-form').dispatchEvent(new Event('submit'));
+      }
+      else {
+        flashAlert('Total expense amount must be greater than zero.');
+      }
+    });
     $('#submit-btn').click(function() {
       addHiddenInput('status', 'submitted');
       var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
