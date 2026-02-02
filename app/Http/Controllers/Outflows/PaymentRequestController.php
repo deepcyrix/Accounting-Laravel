@@ -576,14 +576,14 @@ class PaymentRequestController extends Controller
                     break;
             }
 
-            if ($request->status == 'draft') {
+            if ($request->status == 'submitted') {
                 $status = new StatusFlag([
-                    'name' => 'Draft',
-                    'remarks' => "$this->ucModuleSingle form saved as draft",
+                    'name' => 'For Approval',
+                    'remarks' => "$this->ucModuleSingle form updated",
                 ]);
                 $pr->statusFlags()->save($status);
                 DB::commit();
-                tracelog($pr, 'drafted');
+                tracelog($pr, 'updated');
 
                 return redirect()
                     ->route($this->getReturnPath('show'), encrypt($pr->code))
