@@ -51,6 +51,7 @@ class ReviewerModalSelect extends Component
     {
         // Reviewers
         $reviewer = DefaultAssignee::query()
+            ->where('organization_id', $this->organizationId)
             ->where('document_type', $this->moduleName())
             ->where('type', 'reviewer')
             ->first();

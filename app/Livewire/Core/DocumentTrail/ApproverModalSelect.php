@@ -50,6 +50,7 @@ class ApproverModalSelect extends Component
     {
         // Approvers
         $approver = DefaultAssignee::query()
+            ->where('organization_id', $this->organizationId)
             ->where('document_type', $this->moduleName())
             ->where('type', 'approver')
             ->first();

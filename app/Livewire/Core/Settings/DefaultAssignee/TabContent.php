@@ -59,8 +59,10 @@ class TabContent extends Component
 
     protected function loadSettings(): void
     {
+        $organization = auser()->organization;
         // Reviewers
         $reviewer = DefaultAssignee::query()
+            ->where('organization_id', $organization->id)
             ->where('document_type', $this->documentType)
             ->where('type', 'reviewer')
             ->first();
@@ -72,6 +74,7 @@ class TabContent extends Component
 
         // Approvers
         $approver = DefaultAssignee::query()
+            ->where('organization_id', $organization->id)
             ->where('document_type', $this->documentType)
             ->where('type', 'approver')
             ->first();
@@ -83,6 +86,7 @@ class TabContent extends Component
 
         // Reviewer Approval Policy
         $reviewerPolicy = ApprovalPolicy::query()
+            ->where('organization_id', $organization->id)
             ->where('type', 'reviewer')
             ->where('document_type', $this->documentType)
             ->first();
@@ -96,6 +100,7 @@ class TabContent extends Component
 
         // Approver Approval Policy
         $approverPolicy = ApprovalPolicy::query()
+            ->where('organization_id', $organization->id)
             ->where('type', 'approver')
             ->where('document_type', $this->documentType)
             ->first();
