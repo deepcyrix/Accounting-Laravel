@@ -579,6 +579,10 @@ class PaymentRequestController extends Controller
             if ($request->status == 'draft') {
                 DB::commit();
                 tracelog($pr, 'updated');
+
+                return redirect()
+                    ->route($this->getReturnPath('show'), encrypt($pr->code))
+                    ->withSuccess('');
             }
             else if ($request->status == 'submitted') {
                 $status = new StatusFlag([
