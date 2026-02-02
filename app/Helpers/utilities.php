@@ -126,6 +126,15 @@ function generateChartAccountCode($model, $root_label = null, $organization_id =
     return   $rootUniform . $short . str_pad($count, 3, '0', STR_PAD_LEFT);
 }
 
+function normalizeName($string)
+{
+    // Convert accented chars → ASCII (ñ → n, é → e, etc.)
+    $string = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $string);
+
+    // Remove non-letter characters
+    return preg_replace('/[^A-Za-z]/', '', $string);
+}
+
 
 /**
  * @param  string  $date

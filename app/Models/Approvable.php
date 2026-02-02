@@ -58,8 +58,11 @@ class Approvable extends Model
                 ->where('id', $model->creator_id)
                 ->first();
             if ($user) {
-                $prefix = substr($user->first_name, 0, 1).
-                    substr($user->last_name, 0, 2).
+                $first = normalizeName($user->first_name);
+                $last  = normalizeName($user->last_name);
+
+                $prefix = substr($first, 0, 1).
+                    substr($last, 0, 3).
                     str_pad(date('y', strtotime($model->date_approved)), STR_PAD_LEFT).
                     str_pad(date('m', strtotime($model->date_approved)), STR_PAD_RIGHT);
                     $count = static::where('organization_id', $model->organization_id)
