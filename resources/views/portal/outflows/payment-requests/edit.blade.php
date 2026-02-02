@@ -1,3 +1,4 @@
+
 @extends('_layouts.portal')
 
 @section('title', 'Edit Payment Request')
@@ -206,6 +207,62 @@
                             'payment_request_id' => $pr->id,
                           ])
 
+                          {{-- <tr id="cwt-information" class="d-none">
+                            <td class="col-4 trlabel ps-2">Fill up CWT Information</td>
+                            <td class="col-2 trstrong p-1">
+                              <div class="row mt-2">
+                                <div class="col-2 mt-2">
+                                  <label for="" class="form-label required">Total Withheld</label>
+                                </div>
+                                <div class="col-10 mx-0">
+                                  <input class="maskedInput form-control expense_item_amt input-right-radius" data-hidden-input="totalEwt" placeholder="Amount" step="0.01" required oninput="checkZero(this)" 
+                                  value="{{ $pr->ewt }}"/>
+                                  <input type="hidden"  class="totalEwt" id="totalEwt" name="ewt" required/>
+                                </div>
+                              </div>
+                              <div class="row">
+                                <div class="col-2 mt-2">
+                                  <label for="" class="form-label required">Year</label>
+                                </div>
+                                <div class="col-10 mt-2">
+                                  <select id="select-period" name="ewt_year" class="form-select">
+                                    @php
+                                      $currentYear = now()->year;
+                                      $startYear = $currentYear - 10;
+                                    @endphp
+                                    @for ($year = $currentYear; $year >= $startYear; $year--)
+                                      <option value="{{ $year }}"
+                                      {{ $year == $pr->ewt_year ? 'selected' : '' }}>
+                                        {{ $year }}
+                                      </option>
+                                    @endfor
+                                  </select>
+                                </div>
+                              </div>
+                              <div class="row">
+                                <div class="col-2 mt-2">
+                                  <label for="" class="form-label required">Quarter</label>
+                                </div>
+                                <div class="col-10 mt-2">
+                                  <select id="quarter" name="ewt_quarter" class="form-control">
+                                    <option value="Q1" {{ $pr->ewt_quarter == 'Q1' ? 'selected' : '' }}>1st Quarter (Jan - Mar)</option>
+                                    <option value="Q2" {{ $pr->ewt_quarter == 'Q2' ? 'selected' : '' }}>2nd Quarter (Apr - Jun)</option>
+                                    <option value="Q3" {{ $pr->ewt_quarter == 'Q3' ? 'selected' : '' }}>3rd Quarter (Jul - Sep)</option>
+                                    <option value="Q4" {{ $pr->ewt_quarter == 'Q4' ? 'selected' : '' }}>4th Quarter (Oct - Dec)</option>
+                                  </select>
+                                </div>
+                              </div>
+                              <div class="row mt-2">
+                                <div class="col-2 mt-2">
+                                  <label for="" class="form-label required">Period</label>
+                                </div>
+                                <div class="col-10 mx-0">
+                                  <input type="text" name="ewt_period" class="form-control floating-daterange" id="daterange" autocomplete="off">
+                                </div>
+                              </div>
+                            </td>
+                          </tr> --}}
+
                           <tr>
                             <td class="col-4 trlabel ps-2">Special Instructions:<br><i class="trnorm">(add bank details, etc.)</i></td>
                             <td class="col-8 p-1">
@@ -215,28 +272,19 @@
                               ])
                             </td>
                           </tr>
-
-
-                          @if (!$pr->cashAdvance)
-                            <tr>
-                              <td class="col-4 trlabel ps-2">Project/Client Name:</td>
-                              <td class="col-8 ps-2" id="ca_project_readonly" style="display:none;">
-                                <span id="project_readonly_span"></span>
-                              </td>
-                              <td class="col-8 p-2" id="ca_project_required">
-                                @include('_partials.forms.fields.projects-dropdown', [
-                                  'notDisabled' => true,
-                                  'req' => true,
-                                  'note' => 'The selected Payee will be attached to the Project once this entry is saved.'
-                                ])
-                              </td>
-                            </tr>
-                          @else
-                            <!-- No Project select input -->
-                          @endif
-                          
-
-
+                          <tr>
+                            <td class="col-4 trlabel ps-2">Project/Client Name:</td>
+                            <td class="col-8 ps-2" id="ca_project_readonly" style="display:none;">
+                              <span id="project_readonly_span"></span>
+                            </td>
+                            <td class="col-8 p-2" id="ca_project_required">
+                              @include('_partials.forms.fields.projects-dropdown', [
+                                'notDisabled' => true,
+                                'req' => true,
+                                'note' => 'The selected Payee will be attached to the Project once this entry is saved.'
+                              ])
+                            </td>
+                          </tr>
                           <input type="hidden" name="status" value="draft" id="prf_status">
                           <input type="hidden" value="1" id="ca_selected">
                         </tbody>
@@ -337,7 +385,7 @@
     $('#requestor_readonly_span').text('');
     // $('#purpose_readonly').val('');
     $('#purpose_readonly_span').text('');
-    // $('#budget-total-amt-double').text('');
+    $('#budget-total-amt-double').text('');
     $('#liquid-breakdown').html('');
   }
 </script>
@@ -407,7 +455,6 @@
       $('#ca_purpose_required').hide();
       $('#ca_project_readonly').hide();
       $('#ca_project_required').show();
-      $('#row_project_select_input').hide();
 
       $('#budget-portion').show();
       $('#expense-portion').hide();
@@ -430,7 +477,6 @@
       $('#ca_purpose_required').hide();
       $('#ca_project_readonly').show();
       $('#ca_project_required').hide();
-      $('#row_project_select_input').show();
 
       $('#budget-portion').show();
       $("#expense-portion").find("input, button, submit, textarea, select").attr("disabled", "disabled");
@@ -450,7 +496,6 @@
       $('#ca_purpose_required').show();
       $('#ca_project_readonly').hide();
       $('#ca_project_required').show();
-      $('#row_project_select_input').show();
 
       $('#budget-portion').hide();
       $('#expense-portion').show();
@@ -500,6 +545,46 @@
 
       $('#rename-file-field').val(link.data('filename'));
       $('#atmt-rename-form').attr('action', url);
+    });
+  });
+</script>
+
+
+<script>
+  $(document).ready(function () {
+    function getQuarterRange(year, quarter) {
+        switch (quarter) {
+            case 'Q1': return [moment(`${year}-01-01`), moment(`${year}-03-31`)];
+            case 'Q2': return [moment(`${year}-04-01`), moment(`${year}-06-30`)];
+            case 'Q3': return [moment(`${year}-07-01`), moment(`${year}-09-30`)];
+            case 'Q4': return [moment(`${year}-10-01`), moment(`${year}-12-31`)];
+            default: return [moment(`${year}-01-01`), moment(`${year}-12-31`)];
+        }
+    }
+
+    function updateDateRangePicker() {
+        let selectedYear = $('#select-period').val(); // Get the selected year
+        let selectedQuarter = $('#quarter').val(); // Get the selected quarter
+
+        const [startDate, endDate] = getQuarterRange(selectedYear, selectedQuarter);
+
+        $('#daterange').daterangepicker({
+            startDate: startDate,
+            endDate: endDate,
+            minDate: startDate,
+            maxDate: endDate,
+            locale: {
+                format: 'MM/DD/YYYY'
+            }
+        });
+    }
+
+    // Initialize with the default selected year and Q1
+    updateDateRangePicker();
+
+    // Update date range when quarter or year changes
+    $('#quarter, #select-period').change(function () {
+        updateDateRangePicker();
     });
   });
 </script>
