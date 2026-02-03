@@ -185,9 +185,9 @@ class PendingApprovalTable extends Component
                         $query->pendingActionByUser(auser(), $this->pendingType);
 
                         // EXTRA RULE: approvers only see docs AFTER reviewers are done
-                        if ($this->pendingType === 'approver') {
-                            $query->allReviewersApproved();
-                        }
+                        // if ($this->pendingType === 'approver') {
+                        //     $query->allReviewersApproved();
+                        // }
                     }
                 )
                 ->orderBy($needed_date, $this->sortDirection)  // Apply the sorting here
