@@ -74,7 +74,7 @@
                 {{-- {{ $pri->attachments()->first()->uuid ? route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) : '-' }} --}}
               </td>
               <td>
-                @if ($pri->attachments()->first()->uuid)
+                @if ($pri->attachments()->first()?->uuid)
                   @if ($pri->attachments()->first()->document_link)
                     <a href="{{ $pri->attachments()->first()->document_link }}">
                       {{ $pri->attachments()->first()->document_link }}
@@ -173,7 +173,7 @@
           <td></td> {{-- Budget Purpose --}}
           <td></td> {{-- Breakdown Amount --}}
           <td>
-            @if ($pri->attachments()->first()->uuid)
+            @if ($pri->attachments()->first()?->uuid)
               @if ($pri->attachments()->first()->attachment)
                 <a href="{{ route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) }}">
                   {{ route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) }}
@@ -183,7 +183,7 @@
             {{-- {{ $pri->attachments()->first()->uuid ? route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) : '-' }} --}}
           </td>
           <td>
-            @if ($pri->attachments()->first()->uuid)
+            @if ($pri->attachments()->first()?->uuid)
               @if ($pri->attachments()->first()->document_link)
                 <a href="{{ $pri->attachments()->first()->document_link }}">
                   {{ $pri->attachments()->first()->document_link }}
