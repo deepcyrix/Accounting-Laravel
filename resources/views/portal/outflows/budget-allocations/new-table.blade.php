@@ -238,7 +238,7 @@
     </table>
     </div>
     <div class="px-3">
-      {!! $allocations->render() !!}
+      {!! $allocations->appends(request()->input())->links() !!}
     </div>
 </div>
 

@@ -159,7 +159,7 @@ class BankTransactionController extends Controller
         $transactions = $transactionsQuery->paginate($perPage);
         $transactions->setCollection($transactions->groupBy('viewDate'));
 
-        
+
         if ($request->ajax()) {
             return view('banking.transactions.table-all', ['transactions' => $transactions]);
         }
@@ -167,11 +167,11 @@ class BankTransactionController extends Controller
         return view(
             'banking.transactions.new-index',
             compact(
-                'breadcrumbs', 
-                'organization', 
-                'bankAccounts', 
-                'bankAcct', 
-                'transactions', 
+                'breadcrumbs',
+                'organization',
+                'bankAccounts',
+                'bankAcct',
+                'transactions',
                 'unreconciledTransactionCount',
                 'transactionsQuery',
                 'conversionRate',
@@ -218,7 +218,7 @@ class BankTransactionController extends Controller
                 ->latest()
                 ->first();
             if ($latestEntry == null) {
-                $latestBalance = $bankAcct->opening_balance; 
+                $latestBalance = $bankAcct->opening_balance;
             }
             else{
                 $latestBalance = $latestEntry?->balance;
@@ -283,7 +283,7 @@ class BankTransactionController extends Controller
                 $obfuscateFilename = obfuscate($originalFilename);
                 $combinedName = $originalFilename . '_' . $obfuscateFilename;
                 $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
-                
+
                 $fileName = obfuscate($organization->code). '/bank-sources/ff/'. $basicName;
                 $path = $fileName;
                 storeSftpFile($path, $file);
@@ -363,7 +363,7 @@ class BankTransactionController extends Controller
             $basicName = null;
 
             // $btsd = $bs->attachments()->whereType('ff')->first();
-            
+
             $media = MediaFile::where('uuid', $bs->ff_uuid)->first();
             if (!$media) {
                 $media = new MediaFile();
@@ -552,6 +552,11 @@ class BankTransactionController extends Controller
 
         DB::transaction(function () use ($bankTransaction) {
             $bankRecon = $bankTransaction->bankRecon;
+
+            // Get related entries before detaching
+            $otherInflows = $bankTransaction->otherInflows()->get();
+            $budgetAllocations = $bankTransaction->budgetAllocations()->get();
+
             // detach all related entries
             $bankTransaction->paymentRequests()->detach();
             $bankTransaction->budgetAllocations()->detach();
@@ -563,6 +568,16 @@ class BankTransactionController extends Controller
             $bankTransaction->telexVouchers()->detach();
             $bankTransaction->disbursementVouchers()->detach();
 
+            // Revert status for otherInflows
+            foreach ($otherInflows as $otherInflow) {
+                $otherInflow->revertStatus();
+            }
+
+            // Revert status for budgetAllocations
+            foreach ($budgetAllocations as $budgetAllocation) {
+                $budgetAllocation->revertStatus();
+            }
+
             // clear the bank_recon_id from this transaction
             $bankTransaction->update([
                 'bank_recon_id' => null,
@@ -570,7 +585,7 @@ class BankTransactionController extends Controller
             ]);
 
             $bankRecon->delete();
-            
+
         });
 
         return redirect()
@@ -581,7 +596,7 @@ class BankTransactionController extends Controller
 
     public function reconciled(Request $request, $cipher = null)
     {
-        
+
         $selectedReconcileds = json_decode($request->selectedReconcileds);
         $bankTransaction = BankTransaction::where('code',decrypt($cipher))->firstOrFail();
         $this->authorize('reconcile', $bankTransaction, BankTransaction::class);
@@ -822,6 +837,9 @@ class BankTransactionController extends Controller
                                 'allocated_amount' => $reconciled->allocated_amount
                             ]
                         );
+                        $otherInflow->received_date = $bankTransaction->date;
+                        $otherInflow->saveQuietly();
+                        $otherInflow->setCompleted(); // Observer Event
                     }
                     else if ($otherInflow->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                         $otherInflow->bankTransactions()->updateExistingPivot(
@@ -831,6 +849,9 @@ class BankTransactionController extends Controller
                                 'allocated_amount' => $reconciled->allocated_amount
                             ]
                         );
+                        $otherInflow->received_date = $bankTransaction->date;
+                        $otherInflow->saveQuietly();
+                        $otherInflow->setCompleted(); // Observer Event
                     }
                 }
             }
@@ -910,7 +931,7 @@ class BankTransactionController extends Controller
                                 'allocated_amount' => $reconciled->allocated_amount
                             ]
                         );
-                        $budgetAllocation->processed_date =  date('Y-m-d H:i:s');
+                        $budgetAllocation->processed_date =  $bankTransaction->date;
                         $budgetAllocation->save();
                         $budgetAllocation->setCompleted(); // Observer Event
                     }
@@ -922,7 +943,7 @@ class BankTransactionController extends Controller
                                 'allocated_amount' => $reconciled->allocated_amount
                             ]
                         );
-                        $budgetAllocation->processed_date =  date('Y-m-d H:i:s');
+                        $budgetAllocation->processed_date = $bankTransaction->date;
                         $budgetAllocation->save();
                         $budgetAllocation->setCompleted(); // Observer Event
                     }
@@ -1074,7 +1095,7 @@ class BankTransactionController extends Controller
         $bank_account_id = session('bank_account_id');
 
         $organization = auser()->organization;
-        
+
 
         // Filter Entries
         $search = $request->get('search','');
@@ -1089,8 +1110,8 @@ class BankTransactionController extends Controller
 
 
         $exportClass = new BankTransactionExport(
-            $bank_account_id, 
-            $organization->id, 
+            $bank_account_id,
+            $organization->id,
             $search,
             $transaction_type,
             $startDate,

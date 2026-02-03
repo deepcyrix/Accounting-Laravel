@@ -96,12 +96,11 @@ class InflowObserver
 
     public function revertStatus(Model $model)
     {
-        $status = $model->latestStatus;
-        $second_status = $model->statusFlags()->latest()->skip(1)->first();
-        $status->delete();
-        tracelog($model, "reverted to $second_status->name");
-        if ($model instanceof(\App\Models\Inflows\OtherInflow::class)) {
-            $this->otherInflowPeriodRevert($model);
+        if (!$model instanceof(\App\Models\Inflows\OtherInflow::class)) {
+            $status = $model->latestStatus;
+            $second_status = $model->statusFlags()->latest()->skip(1)->first();
+            $status->delete();
+            tracelog($model, "reverted to $second_status->name");
         }
     }
 

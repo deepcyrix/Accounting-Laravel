@@ -46,12 +46,32 @@
           @include('_partials.danger-alert')
           @include('_partials.info-alert')
         </div>
+
+        @if ($ot->bankTransactions->count() > 0)
+          @include('_particles.related-bank-recons', [
+            'module' => 'other-inflows', 
+            'cipher' => $cipher,
+            'bankTransactions' => $ot->bankTransactions
+          ])
+        @endif
+
         @if($ot->latestStatus->name == 'Active')
-          @include('_partials.forms.file-upload', [
+          {{-- @include('_partials.forms.file-upload', [
               'url' => route('portal.other-inflows.upload', ['status' => 'received', 'cipher' => encrypt($ot->code)]),
               'entity' => 'Other Inflow',
               'hasDate' => true
-            ])
+            ]) --}}
+
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="fs-3 text-primary">
+                Reconcile to a Bank Transaction. <br>
+                <a href="{{ route('portal.bank-transactions.index') }}" target="_blank">
+                  <i class="ti ti-external-link icon"></i> Click Here
+                </a>
+              </div>
+            </div>
+          </div>
         @endif
 
         @if($ot->latestStatus->name == 'Draft')

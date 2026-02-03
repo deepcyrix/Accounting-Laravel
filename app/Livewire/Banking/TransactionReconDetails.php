@@ -540,7 +540,7 @@ class TransactionReconDetails extends Component
                     // ->where('total_expected_amt', '<=', $this->bank_transaction->deposit)
                     // ->where('status', 'received')
                     ->whereHas('latestStatus', function ($query_status) {
-                        $query_status->where('name', 'Received');
+                        $query_status->where('name', 'Active');
                     })
                     ->get();
         }
@@ -759,7 +759,7 @@ class TransactionReconDetails extends Component
                     // ->where('total_expected_amt', '<=', $this->bank_transaction->deposit)
                     // ->where('status', 'received')
                     ->whereHas('latestStatus', function ($query_status) {
-                        $query_status->where('name', 'Received');
+                        $query_status->where('name', 'Active');
                     })
                     ->get()
                     ->filter(function($query){

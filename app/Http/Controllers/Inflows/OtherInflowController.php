@@ -120,10 +120,6 @@ class OtherInflowController extends Controller
         }
 
 
-        if ($request->ajax()) {
-            return view($this->getReturnPath('new-table', 1), compact('otherinflows'));
-        }
-
         return view(
             $this->getReturnPath('index', 1),
             compact('breadcrumbs', 'otherinflows', 'listedStatus')
@@ -837,52 +833,6 @@ class OtherInflowController extends Controller
         return redirect()
             ->route($this->getReturnPath('showPeriod'), encrypt($period->code))
             ->withSuccess("$this->ucModuleSingle Entry has been submitted for printing.");
-    }
-
-    public function upload(UploadFileRequest $request, $cipher)
-    {
-        $request->validate([
-            'transaction_date' => 'required|date',
-        ]);
-
-        /** @var \App\Models\Inflows\OtherInflow $ot */
-        $ot = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
-        if ($ot) {
-
-            $uuid = Str::uuid();
-            $obfusedEntryCode = obfuscate($ot->code);
-            $path = null;
-            $basicName = null;
-            if (request()->hasFile('entity_upload_file')) {
-                $file = request()->file('entity_upload_file');
-                $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-                $obfuscateFilename = obfuscate($originalFilename);
-                $combinedName = $originalFilename . '_' . $obfuscateFilename;
-                $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
-                $filename = obfuscate($ot->organization->code)."/other-inflows/$obfusedEntryCode/ff/".$basicName;
-                $path = $filename;
-                storeSftpFile($path, $file);
-            }
-            $media = new MediaFile([
-                'name' => $basicName ?? "$ot->code - Document Link",
-                'uuid' => $uuid,
-                'document_link' => request()->get('entity_document_link'),
-                'attachment' => $path,
-                'type' => 'ff',
-                'creator_id' => auser()->id,
-            ]);
-            $ot->attachments()->save($media);
-            $ot->received_date = $request->transaction_date;
-            $this->setFlags($ot, $request, 'completed');
-            $ot->saveQuietly();
-            $ot->uploaded();
-            $ot->received();
-            Notification::send($ot->creator, new OtherInflowReceivedNotification($ot));
-        }
-
-        return redirect()
-            ->route($this->getReturnPath('show'), $cipher)
-            ->withSuccess("$this->ucModuleSingle offline file has been uploaded.");
     }
 
     /**

@@ -97,11 +97,30 @@ class MorphObserver
                 $latestInflow = $period->budgetAllocations()->latest('processed_date')->first();
                 $status = new StatusFlag([
                     'name' => 'Processed',
-                    'date' => $latestInflow->received_date,
+                    'date' => $latestInflow->processed_date,
                     'remarks' => "Budget Allocation set as completed",
                 ]);
                 $period->statusFlags()->save($status);
                 tracelog($period, 'set as completed');
+            }
+        }
+
+        if ($model instanceof(\App\Models\Inflows\OtherInflow::class)) {
+            $period = $model->otherInflowPeriod;
+            $allReceived = $period->otherInflows->every(function ($inflow){
+                $status = optional($inflow->latestStatus)->name;
+                return in_array($status, ['Received']);
+            });
+
+            if ($allReceived) {
+                $latestInflow = $period->otherInflows()->latest('received_date')->first();
+                $status = new StatusFlag([
+                    'name' => 'Received',
+                    'date' => $latestInflow->received_date,
+                    'remarks' => "Other Inflow set as completed",
+                ]);
+                $period->statusFlags()->save($status);
+                tracelog($period, "set as completed");
             }
         }
     }
@@ -138,13 +157,23 @@ class MorphObserver
 
     public function setCompleted(Model $model)
     {
-        if ($model->bankTransactions->sum('pivot.allocated_amount') < floatval($model->total_amt)) {
+        if ($model->bankTransactions->sum('pivot.allocated_amount') < floatval($model->getAmount())) {
         
         }
         else {
+            $statusName = '';
+            $date = date('Y-m-d');
+            if ($model instanceof(\App\Models\Outflows\BudgetAllocation::class)) {
+                $statusName = 'Processed';
+                $date = $model->processed_date;
+            }
+            else if ($model instanceof(\App\Models\Inflows\OtherInflow::class)) {
+                $statusName = 'Received';
+                $date = $model->received_date;
+            }
             $status = new StatusFlag([
-                'name' => 'Processed',
-                'date' => $model->processed_date,
+                'name' => "{$statusName}",
+                'date' => $date,
                 'remarks' => "set as completed",
             ]);
             $model->statusFlags()->save($status);

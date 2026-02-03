@@ -203,6 +203,9 @@
       </tbody>
     </table>
   </div>
+  <div class="px-3">
+    {!! $otherinflows->appends(request()->input())->links() !!}
+  </div>
 </div>
 
 @push('scripts')

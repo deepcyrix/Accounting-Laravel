@@ -91,7 +91,10 @@ class BankTransaction extends Model
         'deposit_converted_to_php',
     ];
 
-    protected $observables = ['reconcile'];
+    protected $observables = [
+        'reconcile',
+        'setCompleted',
+    ];
 
     // public function getFormattedDateAttribute()
     // {

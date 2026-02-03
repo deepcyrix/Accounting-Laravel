@@ -91,10 +91,6 @@ class BudgetAllocationController extends Controller
 
         $allocations = setSessionDateRangePaginate($request, 'allocations', $allocations, 'start_date');
 
-        if ($request->ajax()) {
-            return view($this->getReturnPath('new-table', 1), compact('allocations'));
-        }
-
         return view(
             $this->getReturnPath('index', 1),
             compact('breadcrumbs', 'allocations', 'search', 'listedStatus')

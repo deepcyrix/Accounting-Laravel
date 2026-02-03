@@ -95,6 +95,8 @@ class OtherInflow extends Model implements ReconTransactionDetails
         'uploaded',
         'submitted', 
         'received', 
+        'setCompleted',
+        'approvedChild',
         'revertStatus',
         'addToScenario',
     ];
@@ -241,6 +243,16 @@ class OtherInflow extends Model implements ReconTransactionDetails
     public function submitted()
     {
         $this->fireModelEvent('submitted');
+    }
+
+    public function setCompleted()
+    {
+        $this->fireModelEvent('setCompleted');
+    }
+
+    public function approvedChild()
+    {
+        $this->fireModelEvent('approvedChild');
     }
 
     public function revertStatus()
