@@ -51,13 +51,10 @@
                           <span id="project_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_project_required">
-                          @include('_partials.forms.fields.projects-dropdown', [
+                          @livewire('masterlist.projects.component.select-input', [
                             'notDisabled' => true,
                             'req' => true,
                             'note' => 'The selected Payee will be attached to the Project once this entry is saved.'
-                          ])
-                          @include('_partials.validation', [
-                            'invalid' => 'select projects'
                           ])
                         </td>
                       </tr>
@@ -65,7 +62,7 @@
                         <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
                         <td class="col-8 p-1">
                           <div class="position-relative">
-                            @include('_partials.forms.fields.vendors-dropdown')
+                            @livewire('masterlist.vendors.component.select-input')
                             @include('_partials.validation', [
                               'invalid' => 'select vendor'
                             ])
@@ -223,7 +220,6 @@
   <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
   <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
-  @include('_partials.modals.vendor-project-js')
 @endsection
 
 @section('page-scripts')

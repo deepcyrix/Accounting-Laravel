@@ -184,7 +184,9 @@
                               </label>
                             </td>
                             <td class="col-8 p-2">
-                              @include('_partials.forms.fields.vendors-dropdown')
+                              @livewire('masterlist.vendors.component.select-input', [
+                                'defaultValue' => $pr->payee_id
+                              ])
                             </td>
                           </tr>
                           <tr style="display: none;" id="budget-portion">
@@ -278,10 +280,11 @@
                               <span id="project_readonly_span"></span>
                             </td>
                             <td class="col-8 p-2" id="ca_project_required">
-                              @include('_partials.forms.fields.projects-dropdown', [
+                              @livewire('masterlist.projects.component.select-input', [
                                 'notDisabled' => true,
                                 'req' => true,
-                                'note' => 'The selected Payee will be attached to the Project once this entry is saved.'
+                                'note' => 'The selected Payee will be attached to the Project once this entry is saved.',
+                                'defaultValue' => $pr->project_id
                               ])
                             </td>
                           </tr>
@@ -354,7 +357,6 @@
   <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 {{-- @include('_partials.modals.project-create-js') --}}
-  @include('_partials.modals.vendor-project-js')
 @endsection
 
 @section('page-scripts')

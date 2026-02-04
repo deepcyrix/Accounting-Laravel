@@ -52,9 +52,8 @@
                     <div class="form-group row">
                       <label class="form-label col-3">Paid to</label>
                       <div class="col">
-                        @include('_partials.forms.fields.vendors-dropdown', ['isVoucher' => 1])
-                        @include('_partials.validation', [
-                          'invalid' => "enter vendor's name"
+                        @livewire('masterlist.vendors.component.select-input', [
+                          
                         ])
                       </div>
                     </div>
@@ -182,7 +181,6 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
-  @include('_partials.modals.vendor-create-js')
 @endsection
 
 @section('page-scripts')

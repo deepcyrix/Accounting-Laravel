@@ -47,8 +47,9 @@
                           <tr>
                             <td class="col-3 trlabel no-bb ps-2">Project Name:<x-req /></td>
                             <td class="col-9 p-1 no-bb">
-                              @include('_partials.forms.fields.projects-dropdown', [
-                                'notDisabled' => true
+                              @livewire('masterlist.projects.component.select-input', [
+                                'notDisabled' => true,
+                                'req' => true,
                               ])
                             </td>
                           </tr>
@@ -149,7 +150,6 @@
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
-  @include('_partials.modals.vendor-project-js')
 @endsection
 
 @section('page-scripts')
