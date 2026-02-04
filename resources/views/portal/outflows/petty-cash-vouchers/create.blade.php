@@ -35,6 +35,7 @@
                       <label class="form-label col-2">TO</label>
                       <div class="col">
                         @livewire('masterlist.vendors.component.select-input', [
+                          'defaultValue' => isset($pr) ? $pr->payee_id : null,
                           'is_detail_show' => true
                         ])
                       </div>

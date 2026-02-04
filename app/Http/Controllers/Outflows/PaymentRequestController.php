@@ -755,7 +755,7 @@ class PaymentRequestController extends Controller
         }
     }
 
-    public function approve($cipher)
+    public function approve(Request $request, $cipher)
     {
         $organization = $this->getOrganization();
         $user = auser();
@@ -764,10 +764,13 @@ class PaymentRequestController extends Controller
         $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         $this->authorize('approve', $this->moduleClass);
 
-        if (! $pr->isAssignedApprover($user)) {
-            throw ValidationException::withMessages([
-                'authorization' => 'You are not assigned to approve this document.',
-            ]);
+        // If approval policy is enabled, check assignment
+        if ($pr->isApprovalPolicyEnabled()) {
+            if (! $pr->isAssignedApprover($user)) {
+                throw ValidationException::withMessages([
+                    'authorization' => 'You are not assigned to approve this document.',
+                ]);
+            }
         }
 
         if ($pr) {
@@ -780,17 +783,25 @@ class PaymentRequestController extends Controller
 
             $pr->reviews()->save($review);
 
-            if (! $pr->allApproversApproved()) {
-                // Do NOT advance status yet
+            // If approval policy is enabled, check if all approvers approved
+            if ($pr->isApprovalPolicyEnabled()) {
+                if (! $pr->allApproversApproved()) {
+                    // Do NOT advance status yet
+                } else {
+                    $status = new StatusFlag([
+                        'name' => ucfirst($verb),
+                    ]);
+                    $pr->statusFlags()->save($status);
+                    Notification::send($pr->creator, new StatusChangedNotification($pr));
+                }
             } else {
+                // If policy is not enabled, proceed directly to uploaded status
                 $status = new StatusFlag([
                     'name' => ucfirst($verb),
                 ]);
                 $pr->statusFlags()->save($status);
                 Notification::send($pr->creator, new StatusChangedNotification($pr));
             }
-
-            $pr->approved(); // Fire event approved for Observer class
 
         }
 

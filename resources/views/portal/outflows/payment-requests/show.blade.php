@@ -420,7 +420,7 @@
               @endif
             @else
               {{-- Approval Policy NOT Enabled: Skip assignment check, no canProceed --}}
-              @if ($voucher->hasAlreadyActed(auser(), 'approver'))
+              @if ($pr->hasAlreadyActed(auser(), 'approver'))
                 <div class="card border-0 mb-3 border-success border-2">
                   <div class="card-body row m-1">
                     <div class="fs-5 text-success">

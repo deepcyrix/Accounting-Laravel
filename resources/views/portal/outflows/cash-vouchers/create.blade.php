@@ -54,7 +54,7 @@
                       <label class="form-label col-3">Paid to</label>
                       <div class="col">
                         @livewire('masterlist.vendors.component.select-input', [
-                          
+                          'defaultValue' => isset($pr) ? $pr->payee_id : null
                         ])
                       </div>
                     </div>
