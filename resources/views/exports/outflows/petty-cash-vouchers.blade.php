@@ -49,7 +49,13 @@
           <td>{{ $row->paymentRequest ? $row->paymentRequest->code : null }}</td>
           <td>{{ $row->payee?->entry }}</td>
           <td>{{ $row->payor }}</td>
-          <td>{{ $row->total_amt }}</td>
+          <td>
+            @if ($row->ewt_amount > 0 || $row->total_lewt > 0)
+              {{ $row->total_lewt }}
+            @else
+              {{ $row->total_amt }}
+            @endif
+          </td>
           <td>{{ $cvi->name }}</td>
           <td>{{ $cvi->amt }}</td>
           <td>
@@ -73,7 +79,7 @@
           </td>
           {{-- Approver --}}
           @php
-            $approver = $row->approvers->first();
+            $approver = $row->approvers->where('type', 'approver')->first();
           @endphp
           @if($approver)
             <td>{{ $approver->creator?->full_name }}</td>

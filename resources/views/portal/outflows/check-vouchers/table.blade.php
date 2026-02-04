@@ -50,7 +50,11 @@
             {{ ucwords($item->payee?->entry) }}
           </td>
           <td class="text-end">
-            {{ accting_format($item->total_amt) }}
+            @if ($item->ewt_amount > 0 || $item->total_lewt > 0)
+              {{ accting_format($item->total_lewt) }}
+            @else
+              {{ accting_format($item->total_amt) }}
+            @endif
           </td>
           <td>
             {{ ucwords($item->received_from) }}

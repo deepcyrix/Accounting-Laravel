@@ -49,7 +49,13 @@
           <td>{{ $row->date ? date('m/d/Y', strtotime($row->date)) : null }}</td>
           <td>{{ $row->paymentRequest ? $row->paymentRequest->code : null }}</td>
           <td>{{ $row->payee?->entry }}</td>
-          <td>{{ $row->total_amt }}</td>
+          <td>
+            @if ($row->ewt_amount > 0 || $row->total_lewt > 0)
+              {{ $row->total_lewt }}
+            @else
+              {{ $row->total_amt }}
+            @endif
+          </td>
           <td>{{ $row->check_num }}</td>
           <td>{{ $row->check_date ? date('m/d/Y', strtotime($row->check_date)) : null }}</td>
           <td>{{ $row->bank_id ? $row->bank->name : null }}</td>
@@ -58,7 +64,7 @@
           <td>{{ $cvi->amt }}</td>
           {{-- Approver --}}
           @php
-            $approver = $row->approvers->first();
+            $approver = $row->approvers->where('type', 'approver')->first();
           @endphp
           @if($approver)
             <td>{{ $approver->creator?->full_name }}</td>
