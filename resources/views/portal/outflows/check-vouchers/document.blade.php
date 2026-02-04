@@ -93,6 +93,7 @@
                     <label class="form-label">Bank:</label>
                     <label class="form-label">Check No.:</label>
                     <label class="form-label">Check Date:</label>
+                    <label class="form-label me-3">Received Payment From:</label>
                     <label class="form-label me-3">Received Payment By:</label>
                   </div>
                   @if (
@@ -112,6 +113,13 @@
                       <strong class="text-start mb-2">{{ $voucher->bank?->name }}</strong>
                       <strong class="text-start mb-2">{{ $voucher->check_num }}</strong>
                       <strong class="text-start mb-2">{{ date('M d, Y', strtotime($voucher->check_date)) }}</strong>
+                      <strong class="text-start mb-2">
+                        @if ($voucher->received_from)
+                          {{ strtoupper($voucher->received_from) }}
+                        @else
+                          {{ strtoupper($organization->name) }}
+                        @endif
+                      </strong>
                       <strong class="text-start mb-2">{{ strtoupper($voucher->receiver) }}</strong>
                     </div>
                   @endif

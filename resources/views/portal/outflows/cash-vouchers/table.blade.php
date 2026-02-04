@@ -8,6 +8,7 @@
           <th class="dtheader">@sortablelink('status', 'Status')</th>
           <th class="dtheader">Payee</th>
           <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt')</th>
+          <th class="dtheader">@sortablelink('received_from', 'Received From')</th>
           <th class="dtheader">@sortablelink('receiver', 'Receiver')</th>
           <th class="dtheader">PRFID</th>
           <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
@@ -50,6 +51,9 @@
           </td>
           <td class="text-end">
             {{ accting_format($item->total_amt) }}
+          </td>
+          <td>
+            {{ ucwords($item->received_from) }}
           </td>
           <td>
             {{ ucwords($item->receiver) }}

@@ -96,6 +96,13 @@
                 </div>
                 <div class="row">
                   <div class="col-lg-6 col-sm-12 order-2 order-md-1">
+                    <p>
+                      Received From <i class="text-muted fs-6">(Optional)</i>
+                      <input type="text" name="received_from" value="{{ old('received_from') }}" class="form-control form-control-sm d-inline" style="width: 75%">
+                      @include('_partials.validation', [
+                        'invalid' => 'enter received from'
+                      ])
+                    </p>
                   </div>
                   <div class="col-lg-6 col-sm-12 order-1 order-md-2">
                     <p>

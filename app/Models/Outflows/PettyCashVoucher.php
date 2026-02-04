@@ -77,6 +77,7 @@ class PettyCashVoucher extends Model
         'payment_releaser',
         'payment_approver',
         'payment_receiver',
+        'received_from',
     ];      
 
     protected $searchableFields = [
@@ -91,6 +92,7 @@ class PettyCashVoucher extends Model
         'payment_releaser',
         'payment_approver',
         'payment_receiver',
+        'received_from',
     ];
 
     protected $table = 'petty_cash_vouchers';

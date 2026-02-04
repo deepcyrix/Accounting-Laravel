@@ -75,6 +75,13 @@
                 {{-- <div class="form-label mb-2">Distribution of Account:</div> --}}
                 <div class="row">
                   <div class="col-lg-6 col-sm-12">
+                    <div class="mb-3">
+                      <label class="form-label">Received From <i class="text-muted fs-6">(Optional)</i></label>
+                      <input type="text" value="{{ $voucher->received_from }}" class="form-control" name="received_from">
+                      @include('_partials.validation', [
+                          'invalid' => 'enter received from'
+                      ])
+                    </div>
                   </div>
                   <div class="col-lg-6 col-sm-12">
                     {{-- <div class="form-group mb-1 row">

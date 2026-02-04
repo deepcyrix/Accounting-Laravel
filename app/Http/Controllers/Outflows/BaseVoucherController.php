@@ -245,6 +245,10 @@ class BaseVoucherController extends Controller
                 $voucher->receiver = $request->receiver;
             }
 
+            if (Schema::hasColumn($voucher->getTable(), 'received_from')) {
+                $voucher->received_from = $request->received_from;
+            }
+
             if ($request->address) {
                 $voucher->address = $request->address;
             }
@@ -467,6 +471,10 @@ class BaseVoucherController extends Controller
 
             if (Schema::hasColumn($voucher->getTable(), 'receiver')) {
                 $voucher->receiver = $request->receiver;
+            }
+
+            if (Schema::hasColumn($voucher->getTable(), 'received_from')) {
+                $voucher->received_from = $request->received_from;
             }
 
             if ($request->address) {

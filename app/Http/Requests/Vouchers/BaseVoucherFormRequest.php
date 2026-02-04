@@ -81,11 +81,13 @@ class BaseVoucherFormRequest extends FormRequest
             case 'cash-vouchers':
                 $additional_rules = [
                     'receiver' => 'required|max:255|string',
+                    'received_from' => 'nullable|max:255|string',
                 ];
                 break;
             case 'check-vouchers':
                 $additional_rules = [
                     'receiver' => 'nullable|required_if:status,submitted|max:255|string',
+                    'received_from' => 'nullable|max:255|string',
                     'bank_id' => 'nullable|required_if:status,submitted|exists:mysql2.banks,id',
                     'check_num' => 'nullable|required_if:status,submitted|max:25|string',
                     'check_date' => 'nullable|required_if:status,submitted|date',
@@ -130,11 +132,13 @@ class BaseVoucherFormRequest extends FormRequest
             case 'telex-vouchers':
                 $additional_rules = [
                     'receiver' => 'required|max:255|string',
+                    'received_from' => 'nullable|max:255|string',
                 ];
                 break;
             case 'vouchers':
                 $additional_rules = [
                     'receiver' => 'required|max:255|string',
+                    'received_from' => 'nullable|max:255|string',
                 ];
                 break;
             default:
@@ -217,12 +221,17 @@ class BaseVoucherFormRequest extends FormRequest
                 $additional_rules = [
                     'receiver.required' => 'Receiver is required.',
                     'receiver.max' => 'Receiver has reach maximum characters.',
+
+                    'received_from.max' => 'Recevied From has reach maximum characters.',
                 ];
                 break;
             case 'check-vouchers':
                 $additional_rules = [
                     'receiver.required_if' => 'Receiver is required before setting to For Approval.',
                     'receiver.max' => 'Receiver has reach maximum characters.',
+
+                    'received_from.max' => 'Recevied From has reach maximum characters.',
+
                     'bank_id.exists' => 'Bank does not exists.',
                     'bank_id.required_if' => 'Bank field is required before setting to For Approval.',
                     'check_num.required_if' => 'Check Number is required before setting to For Approval.',
@@ -261,12 +270,16 @@ class BaseVoucherFormRequest extends FormRequest
                 $additional_rules = [
                     'receiver.required' => 'Receiver is required.',
                     'receiver.max' => 'Receiver has reach maximum characters.',
+
+                    'received_from.max' => 'Recevied From has reach maximum characters.',
                 ];
                 break;
             case 'vouchers':
                 $additional_rules = [
                     'receiver.required' => 'Receiver is required.',
                     'receiver.max' => 'Receiver has reach maximum characters.',
+
+                    'received_from.max' => 'Recevied From has reach maximum characters.',
                 ];
                 break;
             default:

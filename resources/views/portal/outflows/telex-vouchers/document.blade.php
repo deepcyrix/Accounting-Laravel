@@ -84,7 +84,13 @@
         <div class="col-7">
           <p>
               RECEIVED from
-              <strong>{{ strtoupper($organization->name) }}</strong>
+              <strong>
+                @if ($voucher->received_from)
+                  {{ strtoupper($voucher->received_from) }}
+                @else
+                  {{ strtoupper($organization->name) }}
+                @endif
+              </strong>
               the amount of
               @if ($voucher->taxCode)
                 <strong>{{ strtoupper(wordify($voucher->total_lewt)) }} ONLY</strong>

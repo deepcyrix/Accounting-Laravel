@@ -67,6 +67,7 @@ class Voucher extends Model implements ReconTransactionDetails
 
         'address_id',
         'receiver',
+        'received_from',
         'tax_code_id',
         'creator_id',
         'drafted_date',
@@ -84,6 +85,7 @@ class Voucher extends Model implements ReconTransactionDetails
         'payee_id',
         'total_amt',
         'receiver',
+        'received_from',
         'tax_code_id',
         'creator_id',
         'drafted_date',
@@ -101,6 +103,7 @@ class Voucher extends Model implements ReconTransactionDetails
         'payee.company_name',
         'total_amt',
         'receiver',
+        'received_from',
     ];
 
     protected $table = 'vouchers';

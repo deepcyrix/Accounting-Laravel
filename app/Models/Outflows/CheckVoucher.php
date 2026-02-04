@@ -56,6 +56,7 @@ class CheckVoucher extends Model implements ReconTransactionDetails
         'check_num',
         'check_date',
         'receiver',
+        'received_from',
         'total_amt',
         'ewt',
 
@@ -92,6 +93,7 @@ class CheckVoucher extends Model implements ReconTransactionDetails
         'check_num',
         'check_date',
         'receiver',
+        'received_from',
         'total_amt',
         // 'total_debit',
         // 'total_credit',
@@ -114,6 +116,7 @@ class CheckVoucher extends Model implements ReconTransactionDetails
         'payee.company_name',
         'total_amt',
         'receiver',
+        'received_from',
     ];
 
     protected $table = 'check_vouchers';
