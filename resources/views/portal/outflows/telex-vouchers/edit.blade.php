@@ -108,11 +108,11 @@
                   </div>
                   <div class="col-lg-6 col-sm-12 order-1 order-md-2">
                     <p>
-                        RECEIVED from
+                        Received Payment By
                         <input type="text" name="receiver" class="form-control form-control-sm d-inline"
                         style="width: 75%" value="{{ $voucher->receiver }}" required>
                         @include('_partials.validation', [
-                          'invalid' => "enter received from"
+                          'invalid' => "enter received by"
                         ])
                         in full payment of amount describe above.
                     </p>

@@ -99,7 +99,7 @@
                   </div>
                   <div class="col-lg-6 col-sm-12 order-1 order-md-2">
                     <p>
-                        RECEIVED from
+                        Received Payment By
                         <input type="text" name="receiver" value="{{ old('receiver') }}" class="form-control form-control-sm d-inline" style="width: 75%" required>
                         @include('_partials.validation', [
                           'invalid' => 'enter where you received'
