@@ -53,7 +53,7 @@
             {{ accting_format($item->total_amt) }}
           </td>
           <td>
-            {{ ucwords($item->receiver) }}
+            {{ ucwords($item->received_from) }}
           </td>
           <td>
             {{ ucwords($item->receiver) }}
