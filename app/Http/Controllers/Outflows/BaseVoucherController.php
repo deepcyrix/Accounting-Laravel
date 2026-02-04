@@ -440,7 +440,7 @@ class BaseVoucherController extends Controller
             // $voucher->payment_request_id = $request->prid ?? null;
 
             $voucher->organization_id = $organization->id;
-            $voucher->creator_id = auser()->id;
+            // $voucher->creator_id = auser()->id;
             $voucher->date = $request->request_date;
 
             if ($request->payor) {
