@@ -501,11 +501,14 @@ class BaseInvoiceController extends Controller
         $invoice = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         $this->authorize('approve', $this->getCategoryPolicy());
 
-        if (! $invoice->isAssignedApprover($user)) {
-            throw ValidationException::withMessages([
-                'authorization' => 'You are not assigned to approve this document.',
-            ]);
+        if ($invoice->isApprovalPolicyEnabled()) {
+            if (! $invoice->isAssignedApprover($user)) {
+                throw ValidationException::withMessages([
+                    'authorization' => 'You are not assigned to approve this document.',
+                ]);
+            }
         }
+        
 
         if ($invoice) {
             $review = new Review();
@@ -519,8 +522,16 @@ class BaseInvoiceController extends Controller
 
             $invoice->reviews()->save($review);
 
-            if (! $invoice->allApproversApproved()) {
-                // Do NOT advance status yet
+            if ($invoice->isApprovalPolicyEnabled()) {
+                if (! $invoice->allApproversApproved()) {
+                    // Do NOT advance status yet
+                } else {
+                    $status = new StatusFlag([
+                        'name' => ucfirst($verb),
+                    ]);
+                    $invoice->statusFlags()->save($status);
+                    Notification::send($invoice->creator, new StatusChangedNotification($invoice));
+                }
             } else {
                 $status = new StatusFlag([
                     'name' => ucfirst($verb),
@@ -528,6 +539,7 @@ class BaseInvoiceController extends Controller
                 $invoice->statusFlags()->save($status);
                 Notification::send($invoice->creator, new StatusChangedNotification($invoice));
             }
+            
 
             $invoice->approved(); // Fire event approved for Observer class
         }

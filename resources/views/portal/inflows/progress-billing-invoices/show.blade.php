@@ -166,7 +166,7 @@
           @endswitch
         </div>
 
-        @if ($invoice->latestStatus->name !== 'Draft')
+        @if ($invoice->latestStatus->name !== 'Draft' && $invoice->isApprovalPolicyEnabled())
           <!-- Approver List -->
           @livewire('core.document-trail.document-trail-list', [
             'reviewableType' => get_class($invoice),

@@ -135,6 +135,15 @@ class Invoice extends Model implements ReconTransactionDetails
         return $this->invoiceItems->first()?->description;
     }
 
+    public function getDocumentTypeAttribute()
+    {
+        return match($this->category) {
+            'sales' => 'sales-invoices',
+            'service' => 'service-invoices',
+            'progress-billing' => 'progress-billing-invoices',
+        };
+    }
+
     private function calculateVat($type)
     {
         $amount = $this->histories?->sum('amount');
