@@ -71,8 +71,9 @@
     }
     initSelect2();
   </script>
-  <script>
-    @if ($form_type == 'create')
+
+  @if ($form_type == 'create')
+    <script>
       document.addEventListener('livewire:initialized', function () {
         const defaultValue = $('.vendorselect').val();
         if (defaultValue) {
@@ -81,7 +82,10 @@
           });
         }
       });
-    @endif
+    </script>
+  @endif
+
+  <script>
 
     $(".vendorselect").on('select2:select', function(e) {
       let value = $(this).val();
