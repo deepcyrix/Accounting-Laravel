@@ -72,6 +72,17 @@
     initSelect2();
   </script>
   <script>
+    @if ($form_type == 'create')
+      document.addEventListener('livewire:initialized', function () {
+        const defaultValue = $('.vendorselect').val();
+        if (defaultValue) {
+          Livewire.dispatch('fetchVendor', {
+            vendor_id: defaultValue
+          });
+        }
+      });
+    @endif
+
     $(".vendorselect").on('select2:select', function(e) {
       let value = $(this).val();
       Livewire.dispatch('fetchVendor', {vendor_id: value});

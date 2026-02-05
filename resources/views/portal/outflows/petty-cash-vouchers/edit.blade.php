@@ -37,7 +37,8 @@
                         <div class="col">
                           @livewire('masterlist.vendors.component.select-input', [
                             'is_detail_show' => true,
-                            'defaultValue' => $voucher->id
+                            'defaultValue' => $voucher->id,
+                            'form_type' => 'edit'
                           ])
                         </div>
                       </div>

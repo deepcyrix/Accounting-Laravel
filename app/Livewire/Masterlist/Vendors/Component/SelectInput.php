@@ -8,14 +8,16 @@ use Livewire\Component;
 
 class SelectInput extends Component
 {
+    public $form_type;
     public $is_detail_show;
     public $defaultValue;
 
     public $vendorId;
 
-    public function mount($is_detail_show = false, $defaultValue = null) {
+    public function mount($form_type = 'create', $is_detail_show = false, $defaultValue = null) {
         $this->is_detail_show = $is_detail_show;
         $this->defaultValue = $defaultValue;
+        $this->form_type = $form_type;
     }
 
     #[On('fetchVendor')]
