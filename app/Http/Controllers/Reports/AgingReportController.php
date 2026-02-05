@@ -44,7 +44,7 @@ class AgingReportController extends Controller
         session()->forget('reportDate');
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         session()->put('reportDate', $reportDate);
-        $reportDate = Carbon::parse($reportDate)->endOfDay();
+        $reportDate = Carbon::parse($reportDate);
 
         $search = $request->get('search', '');
         session()->forget('category');

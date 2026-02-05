@@ -94,11 +94,11 @@
             <td class="text-center report-mono-col">{{ numReport($item->taxCred) }}</td>
             <td class="text-center report-mono-col">{{ numReport($item->amount) }}</td>
             <td class="text-center">{{ isPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) ? numReport(daysPastDue($item->due_date, request()->reportDate ?? date('Y-m-d'))) : 0 }}</td>
-            <td class="ar-item text-end report-mono-col">{{ $currentDate->lessThanOrEqualTo($dueDate) ? numReport($item->amount) : '' }}</td>
-            <td class="text-end report-mono-col">{{ $before30 ? numReport($item->amount) : '' }}</td>
-            <td class="text-end report-mono-col">{{ $overdue30 ? numReport($item->amount) : '' }}</td>
-            <td class="text-end report-mono-col">{{ $overdue60 ? numReport($item->amount) : '' }}</td>
-            <td class="text-end report-mono-col">{{ $overdue90 ? numReport($item->amount) : '' }}</td>
+            <td class="ar-item text-center report-mono-col">{{ $currentDate->lessThanOrEqualTo($dueDate) ? numReport($item->amount) : '' }}</td>
+            <td class="text-center report-mono-col">{{ $before30 ? numReport($item->amount) : '' }}</td>
+            <td class="text-center report-mono-col">{{ $overdue30 ? numReport($item->amount) : '' }}</td>
+            <td class="text-center report-mono-col">{{ $overdue60 ? numReport($item->amount) : '' }}</td>
+            <td class="text-center report-mono-col">{{ $overdue90 ? numReport($item->amount) : '' }}</td>
             <td id="grand-total" class="text-end report-mono-col">
               <div class="ar-total-amt">{{ format2Dec($item->amount) }}</div>
               <div class="text-primary fs-6">{{ $item->amount > 0 ? number_format(($item->amount / $unpaid_amount) * 100, 2) : 0 }}%</div>
