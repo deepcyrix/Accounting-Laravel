@@ -110,7 +110,7 @@ class Customer extends Model
         if ($companyName !== '') {
             return $companyName;
         } else {
-            $fullName = $this->first_name ? trim("{$this->first_name} {$this->last_name}") : '';
+            $fullName = $this->first_name ? trim("{$this->first_name} {$this->middle_name} {$this->last_name}") : '';
 
             return $fullName !== '' ? $fullName : null;
         }
