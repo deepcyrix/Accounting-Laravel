@@ -187,6 +187,11 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         return "payment-requests";
     }
 
+    public function getStatusAfterReviewAttribute()
+    {
+        return "For Approval";
+    }
+
     public function getWtUuidAttribute()
     {
         return $this->attachments()->whereRemarks('wt_doc')->first()?->uuid;

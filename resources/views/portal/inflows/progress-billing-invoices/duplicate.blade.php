@@ -364,6 +364,7 @@
         [
           'hasKnockout' => true,
           'hasDirectEmail' => true,
+          'removeSubmit' => false
         ]
       )
 

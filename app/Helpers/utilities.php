@@ -212,6 +212,7 @@ function listStatuses($model, $entry)
         case 'prf':
             $statuses = [
                 'Draft' => 'Draft',
+                'For Review' => 'For Review',
                 'For Approval' => 'For Approval',
                 'Approved' => 'Approved',
                 // 'Uploaded PDF' => 'Uploaded PDF',
@@ -246,64 +247,42 @@ function listStatuses($model, $entry)
             ];
             break;
         case 'cash-advances':
-            $statuses = [
-                'draft' => 'Draft',
-                'submitted' => 'For Approval',
-                'uploaded' => 'Pending Liquidation',
-                'post-liquidated' => 'Post Liquidation',
-                'liquidated' => 'Liquidated',
-                'approved' => 'Closed',
-            ];
-            break;
         case 'project-cash-advances':
             $statuses = [
                 'draft' => 'Draft',
+                'review' => 'For Review',
                 'submitted' => 'For Approval',
                 'uploaded' => 'Pending Liquidation',
                 'post-liquidated' => 'Post Liquidation',
                 'liquidated' => 'Liquidated',
                 'approved' => 'Closed',
             ];
+
+            if ($entry) {
+                if (! method_exists($entry, 'isApprovalPolicyEnabled') || ! $entry->isApprovalPolicyEnabled()) {
+                    unset($statuses['review']);
+                }
+            }
             break;
         case 'cash-vouchers':
-            $statuses = [
-                'draft' => 'Draft',
-                'submitted' => 'For Approval',
-                'uploaded' => 'Approved',
-                'approved' => 'Closed',
-            ];
-            break;
         case 'check-vouchers':
-            $statuses = [
-                'draft' => 'Draft',
-                'submitted' => 'For Approval',
-                'uploaded' => 'Approved',
-                'approved' => 'Closed',
-            ];
-            break;
         case 'petty-cash-vouchers':
-            $statuses = [
-                'draft' => 'Draft',
-                'submitted' => 'For Approval',
-                'uploaded' => 'Approved',
-                'approved' => 'Closed',
-            ];
-            break;
         case 'telex-vouchers':
-            $statuses = [
-                'draft' => 'Draft',
-                'submitted' => 'For Approval',
-                'uploaded' => 'Approved',
-                'approved' => 'Closed',
-            ];
-            break;
         case 'vouchers':
+
             $statuses = [
-                'draft' => 'Draft',
+                'draft'     => 'Draft',
+                'review'    => 'For Review',
                 'submitted' => 'For Approval',
-                'uploaded' => 'Approved',
-                'approved' => 'Closed',
+                'uploaded'  => 'Approved',
+                'approved'  => 'Closed',
             ];
+            if ($entry) {
+                if (! method_exists($entry, 'isApprovalPolicyEnabled') || ! $entry->isApprovalPolicyEnabled()) {
+                    unset($statuses['review']);
+                }
+            }
+            
             break;
         case 'budget-allocations':
             $statuses = [
@@ -329,6 +308,7 @@ function listStatuses($model, $entry)
         default:
             $statuses = [
                 'Draft' => 'Draft',
+                'For Review' => 'For Review',
                 'For Approval' => 'For Approval',
                 'Approved' => 'Approved',
                 'Sent to client' => 'Sent to client',
@@ -384,6 +364,7 @@ function listModuleStatuses($model)
         default:
             $statuses = [
                 'Draft',
+                'For Review',
                 'For Approval',
                 'Approved',
                 'Sent to client',

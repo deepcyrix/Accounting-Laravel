@@ -139,6 +139,11 @@ class ProjectCashAdvance extends Model
         return "project-cash-advances";
     }
 
+    public function getStatusAfterReviewAttribute()
+    {
+        return "submitted";
+    }
+
     public function getCashAdvanceEntryAttribute()
     {
         return $this->code.'<'.$this->requestor.'>: '.$this->purpose;

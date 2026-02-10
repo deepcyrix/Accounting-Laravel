@@ -110,16 +110,17 @@
       </div>
 
       <div class="col-lg-3">
-<div class="alert-container d-flex justify-content-end p-0" id="alert-con">
-  @include('_partials.error-alert')
-  @include('_partials.warning-alert')
-  @include('_partials.danger-alert')
-  @include('_partials.info-alert')
-</div>
+        <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+          @include('_partials.error-alert')
+          @include('_partials.warning-alert')
+          @include('_partials.danger-alert')
+          @include('_partials.info-alert')
+        </div>
 
         @include('_partials.form-group-buttons', [
           'submitText' => 'Set For Approval',
-          'submitIcon' => 'circle-dashed-check'
+          'submitIcon' => 'circle-dashed-check',
+          'removeSubmit' => false
         ])
       </div>
     </div>

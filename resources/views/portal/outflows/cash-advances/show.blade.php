@@ -82,8 +82,17 @@
         @include('_partials.info-alert')
       </div>
       <div class="col-md-6 col-lg-12">
-        @if($advanceEntry->latestStatus->name == 'draft')
-          @include('_particles.outflows-cta.ca-draft', ['side' => 'portal'])
+        @if(
+          $advanceEntry->latestStatus->name == 'draft' ||
+          $advanceEntry->latestStatus->name == 'review' ||
+          $advanceEntry->latestStatus->name == 'submitted'
+          )
+          @include('_particles.outflows-cta.ca-draft', [
+            'side' => 'portal',
+            'entry' => $advanceEntry,
+            'currentStatus' => $advanceEntry->latestStatus->name,
+            'button_label' => $advanceEntry->isApprovalPolicyEnabled() ? 'Set For Review' : ' Set For Approval'
+          ])
         @endif
 
         <div class="card border-0 mb-3
@@ -106,7 +115,8 @@
                 @include('_particles.outflows-cta.ca-switcher', ['ca' => $advanceEntry])
               @endif
             @else
-              @if ($advanceEntry->latestStatus->name != 'draft')
+              @if (in_array($advanceEntry->latestStatus->name, ['uploaded', 'post-liquidated', 'liquidated', 'approved'], true))
+              {{-- @if ($advanceEntry->latestStatus->name != 'draft' || $advanceEntry->latestStatus->name != 'review') --}}
                 @include('_partials.displays.span-x', ['log' => 'Payment Request does not exist'])
               @endif
 
@@ -218,14 +228,14 @@
           @endcannot
         @endif
 
-        @if ($advanceEntry->latestStatus->name !== 'Draft' && $advanceEntry->isApprovalPolicyEnabled())
+        @if ($advanceEntry->latestStatus->name !== 'draft' && $advanceEntry->isApprovalPolicyEnabled())
           <!-- Approver List -->
           @livewire('core.document-trail.document-trail-list', [
             'reviewableType' => get_class($advanceEntry),
             'reviewableId' => $advanceEntry->id,
             'organizationId' => $advanceEntry->organization_id,
-            'enableCreate' => $advanceEntry->latestStatus->name != 'submitted' ? false : true,
-            'enableRequest' => $advanceEntry->latestStatus->name != 'submitted' ? false : true,
+            'enableCreate' => $advanceEntry->allowsApprovalActions(['review', 'submitted']),
+            'enableRequest' => $advanceEntry->allowsApprovalActions(['review', 'submitted']),
           ])
         @endif
 

@@ -31,6 +31,15 @@ class TelexVoucher extends AbstractBaseWidget
                 $query_status->where('name', 'draft');
             })->sum('total_amt');
 
+        $reviewCount = OutflowsTelexVoucher::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'review');
+            })->count();
+        $reviewAmt = OutflowsTelexVoucher::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'review');
+            })->sum('total_amt');
+
         $submittedCount = OutflowsTelexVoucher::organizationWide()
             ->whereHas('latestStatus', function ($query_status) {
                 $query_status->where('name', 'submitted');
@@ -74,6 +83,14 @@ class TelexVoucher extends AbstractBaseWidget
                 'content' => $this->formatNumber($draftAmt),
                 'subheader' => "{$draftCount} entries",
                 'url' => appendQueryParams(['status' => 'draft']),
+            ],
+            [
+                'icon' => 'ti-file-arrow-right',
+                'iconbg' => 'bg-primary-lt',
+                'header' => 'For Review',
+                'content' => $this->formatNumber($reviewAmt),
+                'subheader' => "{$reviewCount} entries",
+                'url' => appendQueryParams(['status' => 'review']),
             ],
             [
                 'icon' => 'ti-file-alert',

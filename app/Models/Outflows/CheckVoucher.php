@@ -162,6 +162,12 @@ class CheckVoucher extends Model implements ReconTransactionDetails
         return "check-vouchers";
     }
 
+    public function getStatusAfterReviewAttribute()
+    {
+        return "submitted";
+    }
+
+
     public function getFfUuidAttribute()
     {
         return $this->attachments()->whereType('ff')->first()?->uuid;

@@ -86,6 +86,7 @@
         <div class="col-md-6 col-lg-12">
           @switch($invoice->currentStatus()->name)
             @case('Draft')
+            @case('For Review')
             @case('For Approval')
               @include('_particles.inflows-cta.progress-billing-draft', [
                 'invoice' => $invoice,
@@ -172,8 +173,8 @@
             'reviewableType' => get_class($invoice),
             'reviewableId' => $invoice->id,
             'organizationId' => $invoice->organization_id,
-            'enableCreate' => $invoice->latestStatus->name != 'For Approval' ? false : true,
-            'enableRequest' => $invoice->latestStatus->name != 'For Approval' ? false : true,
+            'enableCreate' => $invoice->allowsApprovalActions(['For Review', 'For Approval']),
+            'enableRequest' => $invoice->allowsApprovalActions(['For Review', 'For Approval']),
             'permissionModule' => 'progress-billing-invoices'
           ])
         @endif

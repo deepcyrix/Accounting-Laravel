@@ -32,6 +32,15 @@ class CashAdvances extends AbstractBaseWidget
                 $query_status->where('name', 'draft');
             })->sum('budget_amt');
 
+        $reviewCount = CashAdvance::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'review');
+            })->count();
+        $reviewAmt = CashAdvance::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'review');
+            })->sum('budget_amt');
+
         $submittedCount = CashAdvance::organizationWide()
             ->whereHas('latestStatus', function ($query_status) {
                 $query_status->where('name', 'submitted');
@@ -92,6 +101,14 @@ class CashAdvances extends AbstractBaseWidget
                 'content' => $this->formatNumber($draftAmt),
                 'subheader' => "{$draftCount} entries",
                 'url' => appendQueryParams(['status' => 'draft']),
+            ],
+            [
+                'icon' => 'ti-file-arrow-right',
+                'iconbg' => 'bg-primary-lt',
+                'header' => 'For Review',
+                'content' => $this->formatNumber($reviewAmt),
+                'subheader' => "{$reviewCount} entries",
+                'url' => appendQueryParams(['status' => 'review']),
             ],
             [
                 'icon' => 'ti-file-alert',

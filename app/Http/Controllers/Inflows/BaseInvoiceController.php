@@ -348,7 +348,7 @@ class BaseInvoiceController extends Controller
 
             $this->storeInvoice($invoice, $request);
             createSignatories($invoice, $request);
-            $this->setFlags($invoice, $request, 'updated');
+            // $this->setFlags($invoice, $request, 'updated');
             $this->updateItemsAndBreakdowns($invoice, $request);
             $this->updateDownpayments($invoice, $request);
             // Triggers direct email invoice
@@ -479,12 +479,21 @@ class BaseInvoiceController extends Controller
         $invoice = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         $this->authorize('update', [$this->getCategoryPolicy(), $invoice]);
         if ($invoice) {
-            $status = new StatusFlag([
-                'name' => ucfirst('For Approval'),
-            ]);
-            $invoice->statusFlags()->save($status);
-            tracelog($invoice, "updated for approval");
-            Notification::send($invoice->creator, new StatusChangedNotification($invoice));
+            if ($invoice->isApprovalPolicyEnabled()) {
+                $status = new StatusFlag([
+                    'name' => ucfirst('For Review'),
+                ]);
+                $invoice->statusFlags()->save($status);
+                tracelog($invoice, "updated for review");
+                Notification::send($invoice->creator, new StatusChangedNotification($invoice));
+            } else {
+                $status = new StatusFlag([
+                    'name' => ucfirst('For Approval'),
+                ]);
+                $invoice->statusFlags()->save($status);
+                tracelog($invoice, "updated for approval");
+                Notification::send($invoice->creator, new StatusChangedNotification($invoice));
+            }
         }
 
         return redirect()

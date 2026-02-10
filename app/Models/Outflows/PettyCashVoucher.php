@@ -137,6 +137,12 @@ class PettyCashVoucher extends Model
         return "petty-cash-vouchers";
     }
 
+    public function getStatusAfterReviewAttribute()
+    {
+        return "submitted";
+    }
+
+
     public function getFfUuidAttribute()
     {
         return $this->attachments()->whereType('ff')->first()?->uuid;

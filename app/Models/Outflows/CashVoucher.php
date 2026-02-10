@@ -147,6 +147,11 @@ class CashVoucher extends Model implements ReconTransactionDetails
         return "cash-vouchers";
     }
 
+    public function getStatusAfterReviewAttribute()
+    {
+        return "submitted";
+    }
+
     public function getFfUuidAttribute()
     {
         return $this->attachments()->whereType('ff')->first()?->uuid;

@@ -144,6 +144,11 @@ class Invoice extends Model implements ReconTransactionDetails
         };
     }
 
+    public function getStatusAfterReviewAttribute()
+    {
+        return "For Approval";
+    }
+
     private function calculateVat($type)
     {
         $amount = $this->histories?->sum('amount');

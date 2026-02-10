@@ -196,7 +196,18 @@ class BaseVoucherController extends Controller
 
         return view(
             $this->getReturnPath('create', 1),
-            compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'banks', 'approvers', 'custodians', 'receivers', 'maxDisbursementAmt')
+            compact(
+                'breadcrumbs', 
+                'organization', 
+                'payees', 
+                'prid', 
+                'pr', 
+                'banks', 
+                'approvers', 
+                'custodians', 
+                'receivers', 
+                'maxDisbursementAmt'
+            )
         );
     }
 
@@ -335,9 +346,9 @@ class BaseVoucherController extends Controller
                 $voucher->save();
                 tracelog($voucher, 'drafted');
             } else {
-                $voucher->submitted_date = date('Y-m-d H:i:s');
-                $voucher->save();
-                tracelog($voucher, 'submitted');
+                // $voucher->submitted_date = date('Y-m-d H:i:s');
+                // $voucher->save();
+                tracelog($voucher, 'review');
             }
             DB::commit();
             $status_msg = [
@@ -505,7 +516,7 @@ class BaseVoucherController extends Controller
 
 
             $voucher->save();
-            $this->setFlags($voucher, $request, '', date('Y-m-d H:i:s'));
+            // $this->setFlags($voucher, $request, '', date('Y-m-d H:i:s'));
             createSignatories($voucher, $request);
 
             if ($request->prid) {
@@ -769,15 +780,25 @@ class BaseVoucherController extends Controller
                 }
             }
 
-            // $voucher->status = 'submitted';
-            $request->merge([
-                'status' => 'submitted'
-            ]);
-            $voucher->submitted_date = date('Y-m-d H:i:s');
-            $voucher->save();
-            $this->setFlags($voucher, $request, '', date('Y-m-d H:i:s'));
-            tracelog($voucher, 'submitted');
-            Notification::send($voucher->creator, new StatusChangedNotification($voucher));
+            // Review process is enabled
+            if ($voucher->isApprovalPolicyEnabled()) {
+                $request->merge([
+                    'status' => 'review'
+                ]);
+                $this->setFlags($voucher, $request, '', date('Y-m-d H:i:s'));
+                tracelog($voucher, 'set for review');
+                Notification::send($voucher->creator, new StatusChangedNotification($voucher));
+            }
+            else {
+                $request->merge([
+                    'status' => 'submitted'
+                ]);
+                $voucher->submitted_date = date('Y-m-d H:i:s');
+                $voucher->save();
+                $this->setFlags($voucher, $request, '', date('Y-m-d H:i:s'));
+                tracelog($voucher, 'approved');
+                Notification::send($voucher->creator, new StatusChangedNotification($voucher));
+            }
         }
 
         return redirect()
@@ -1027,6 +1048,12 @@ class BaseVoucherController extends Controller
             ]);
             $module->statusFlags()->save($status);
             // tracelog($module, "draft $action");
+        } else if ($request->status == 'review') {
+            $status = new StatusFlag([
+                'name' => 'review',
+                'date' => $date,
+            ]);
+            $module->statusFlags()->save($status);
         } else if ($request->status == 'submitted') {
             $status = new StatusFlag([
                 'name' => 'submitted',

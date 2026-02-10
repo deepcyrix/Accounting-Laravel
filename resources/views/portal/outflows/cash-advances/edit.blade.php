@@ -177,10 +177,30 @@
           @include('_partials.info-alert')
         </div>
 
-        @include('_partials.form-group-buttons', [
-          'submitText' => 'Set For Approval',
-          'submitIcon' => 'circle-dashed-check'
-        ])
+        @if ($advanceEntry->latestStatus->name == 'draft')
+          @include('_partials.form-group-buttons', [
+            'submitText' => 'Set For Approval',
+            'submitIcon' => 'circle-dashed-check'
+          ])
+        @endif
+
+        @if ($advanceEntry->latestStatus->name == 'review' && $advanceEntry->isApprovalPolicyEnabled())
+          @include('_partials.form-group-buttons', [
+            'removeDraft' => false,
+            'submitText' => 'Update for Review',
+            'submitIcon' => 'circle-dashed-check',
+            'removeSubmit' => true
+          ])
+        @endif
+
+        @if ($advanceEntry->latestStatus->name == 'submitted')
+          @include('_partials.form-group-buttons', [
+            'removeDraft' => false,
+            'submitText' => 'Update For Approval',
+            'submitIcon' => 'circle-dashed-check',
+            'removeSubmit' => true
+          ])
+        @endif
       </div>
     </div>
   </div>

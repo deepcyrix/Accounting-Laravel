@@ -100,14 +100,16 @@
           @endif
         @endif
         @if(
-          $currentStatus->name == 'Draft'
-          || $currentStatus->name == 'For Approval')
+          $currentStatus->name == 'Draft' || 
+          $currentStatus->name == 'For Review' ||
+          $currentStatus->name == 'For Approval')
           @include('_particles.cta-draft', [
             'edit_url' => route('portal.payment-requests.edit', $cipher),
             'submit_url' => route('portal.payment-requests.submit', $cipher),
             'entity' => 'Payment Request',
             'entry' => $pr,
             'currentStatus' => $currentStatus->name,
+            'button_label' => $pr->isApprovalPolicyEnabled() ? 'Set For Review' : ' Set For Approval'
           ])
         @endif
         @if($currentStatus->name == 'Approved')
@@ -455,8 +457,8 @@
             'reviewableType' => get_class($pr),
             'reviewableId' => $pr->id,
             'organizationId' => $pr->organization_id,
-            'enableCreate' => $pr->latestStatus->name != 'For Approval' ? false : true,
-            'enableRequest' => $pr->latestStatus->name != 'For Approval' ? false : true,
+            'enableCreate' => $pr->allowsApprovalActions(['For Review', 'For Approval']),
+            'enableRequest' => $pr->allowsApprovalActions(['For Review', 'For Approval']),
           ])
         @endif
 

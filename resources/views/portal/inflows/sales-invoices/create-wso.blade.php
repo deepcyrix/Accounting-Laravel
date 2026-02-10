@@ -348,6 +348,7 @@
           // 'hasDirectEmail' => true,
           'submitText' => 'Set For Approval',
           'submitIcon' => 'circle-dashed-check',
+          'removeSubmit' => false
         ]
       )
 

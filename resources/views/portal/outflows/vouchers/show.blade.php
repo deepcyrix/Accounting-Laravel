@@ -108,7 +108,11 @@
           ])
         </div>
 
-        @if($voucher->latestStatus->name == 'draft' || $voucher->latestStatus->name == 'submitted')
+        @if(
+          $voucher->latestStatus->name == 'draft' || 
+          $voucher->latestStatus->name == 'review' ||
+          $voucher->latestStatus->name == 'submitted'
+        )
           @include('_particles.outflows-cta.pr-draft',[
             'entry' => $voucher,
             'edit_url' => route('portal.vouchers.edit',$cipher),
@@ -184,8 +188,8 @@
             'reviewableType' => get_class($voucher),
             'reviewableId' => $voucher->id,
             'organizationId' => $voucher->organization_id,
-            'enableCreate' => $voucher->latestStatus->name != 'submitted' ? false : true,
-            'enableRequest' => $voucher->latestStatus->name != 'submitted' ? false : true,
+            'enableCreate' => $voucher->allowsApprovalActions(['review', 'submitted']),
+            'enableRequest' => $voucher->allowsApprovalActions(['review', 'submitted']),
           ])
         @endif
 

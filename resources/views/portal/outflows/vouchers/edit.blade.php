@@ -156,6 +156,14 @@
             'removeSubmit' => false
           ])
         @endif
+        @if ($voucher->latestStatus->name == 'review' && $voucher->isApprovalPolicyEnabled())
+          @include('_partials.form-group-buttons', [
+            'removeDraft' => false,
+            'submitText' => 'Update for Review',
+            'submitIcon' => 'circle-dashed-check',
+            'removeSubmit' => true
+          ])
+        @endif
         @if ($voucher->latestStatus->name == 'submitted')
           @include('_partials.form-group-buttons', [
             'removeDraft' => false,

@@ -367,7 +367,7 @@ class BaseCashAdvanceController extends Controller
             $projects = Project::all();
         }
 
-        if ($advanceEntry && $advanceEntry->latestStatus->name == 'draft' && $advanceEntry->organization_id == auser()->active_organization_id) {
+        if ($advanceEntry && $advanceEntry->organization_id == auser()->active_organization_id) {
             return view(
                 $this->getReturnPath('edit', 1),
                 compact('breadcrumbs', 'organization', 'advanceEntry', 'cipher', 'projects')
@@ -422,13 +422,13 @@ class BaseCashAdvanceController extends Controller
             if ($advanceEntry->status == 'draft') {
                 $advanceEntry->drafted_date = date('Y-m-d H:i:s');
                 $advanceEntry->save();
-                $this->setFlags($advanceEntry, $request, 'updated',  $advanceEntry->drafted_date);
+                // $this->setFlags($advanceEntry, $request, 'updated',  $advanceEntry->drafted_date);
                 tracelog($advanceEntry, 'drafted');
             } else {
                 $advanceEntry->submitted_date = date('Y-m-d H:i:s');
                 $advanceEntry->save();
-                $this->setFlags($advanceEntry, $request, 'updated',  $advanceEntry->submitted_date);
-                Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
+                // $this->setFlags($advanceEntry, $request, 'updated',  $advanceEntry->submitted_date);
+                // Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
                 tracelog($advanceEntry, 'submitted');
             }
             DB::commit();
@@ -472,14 +472,22 @@ class BaseCashAdvanceController extends Controller
     {
         $advanceEntry = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($advanceEntry) {
-            // $advanceEntry->status = 'submitted';
-            $request->merge([
-                'status' => 'submitted'
-            ]);
-            $advanceEntry->submitted_date = date('Y-m-d H:i:s');
-            $advanceEntry->save();
-            $this->setFlags($advanceEntry, $request, 'submitted',  $advanceEntry->submitted_date);
-            tracelog($advanceEntry, 'submitted');
+            // Review process is enabled
+            if ($advanceEntry->isApprovalPolicyEnabled()) {
+                $request->merge([
+                    'status' => 'review'
+                ]);
+                tracelog($advanceEntry, 'reviewed');
+                $this->setFlags($advanceEntry, $request, 'reviewed',  $advanceEntry->submitted_date);
+            } else {
+                $request->merge([
+                    'status' => 'submitted'
+                ]);
+                $advanceEntry->submitted_date = date('Y-m-d H:i:s');
+                $advanceEntry->save();
+                tracelog($advanceEntry, 'submitted');
+                $this->setFlags($advanceEntry, $request, 'submitted',  $advanceEntry->submitted_date);
+            }
             Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
         }
 
@@ -848,6 +856,13 @@ class BaseCashAdvanceController extends Controller
             ]);
             $module->statusFlags()->save($status);
             // tracelog($module, "draft $action");
+        } else if ($request->status == 'review') {
+            $status = new StatusFlag([
+                'name' => 'review',
+                'date' => $date,
+                'remarks' => "$this->ucModuleSingle review $action",
+            ]);
+            $module->statusFlags()->save($status);
         }
         else if ($request->status == 'submitted') {
             $status = new StatusFlag([

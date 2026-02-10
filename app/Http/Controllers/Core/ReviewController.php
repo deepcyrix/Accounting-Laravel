@@ -144,6 +144,9 @@ class ReviewController extends Controller
             if ($request->decision == "reviewed") {
                 // Document Stamp of "Reviewed by {User}" can be implemented here
                 $model->approvedReview();
+                if ($model->allApprovedReviewer()) {
+                    $model->advanceStatus("{$model->status_after_review}");
+                }
             }
             DB::commit();
             

@@ -338,14 +338,39 @@
         @include('_partials.danger-alert')
         @include('_partials.info-alert')
       </div>
-      @include('_partials.form-group-buttons', 
+      {{-- @include('_partials.form-group-buttons', 
         [
           'hasKnockout' => true,
           // 'hasDirectEmail' => true,
           'submitText' => 'Set For Approval',
           'submitIcon' => 'circle-dashed-check',
         ]
-      )
+      ) --}}
+
+
+      @if ($invoice->latestStatus->name == 'Draft')
+        @include('_partials.form-group-buttons', [
+          'hasKnockout' => true,
+          'removeSubmit' => false
+        ])
+      @endif
+      @if ($invoice->latestStatus->name == 'For Approval')
+        @include('_partials.form-group-buttons', [
+          'hasKnockout' => true,
+          'removeDraft' => false,
+          'submitText' => 'Set For Approval',
+          'submitIcon' => 'circle-dashed-check',
+          'removeSubmit' => true
+        ])
+      @elseif($invoice->latestStatus->name == 'For Review' && $invoice->isApprovalPolicyEnabled())
+        @include('_partials.form-group-buttons', [
+          'hasKnockout' => true,
+          'removeDraft' => false,
+          'submitText' => 'Set For Review',
+          'submitIcon' => 'circle-dashed-check',
+          'removeSubmit' => true
+        ])
+      @endif
 
       {{-- !! This is the email-invoice feature component !! --}}
       @include('_partials.components.email-invoice-form', 

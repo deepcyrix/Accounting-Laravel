@@ -24,6 +24,17 @@ class CashVoucher extends AbstractBaseWidget
             })
             ->sum('total_amt');
 
+        $reviewCount = OutflowsCashVoucher::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'review');
+            })
+            ->count();
+        $reviewAmt = OutflowsCashVoucher::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'review');
+            })
+            ->sum('total_amt');
+
         $submittedCount = OutflowsCashVoucher::organizationWide()
             ->whereHas('latestStatus', function ($query_status) {
                 $query_status->where('name', 'submitted');
@@ -73,6 +84,14 @@ class CashVoucher extends AbstractBaseWidget
                 'content' => $this->formatNumber($draftAmt),
                 'subheader' => "{$draftCount} entries",
                 'url' => appendQueryParams(['status' => 'draft']),
+            ],
+            [
+                'icon' => 'ti-file-arrow-right',
+                'iconbg' => 'bg-primary-lt',
+                'header' => 'For Review',
+                'content' => $this->formatNumber($reviewAmt),
+                'subheader' => "{$reviewCount} entries",
+                'url' => appendQueryParams(['status' => 'review']),
             ],
             [
                 'icon' => 'ti-file-alert',

@@ -2,10 +2,10 @@
 
 namespace App\Concerns;
 
-use App\Livewire\Notification\Notification;
 use App\Models\StatusFlag;
 use App\Notifications\StatusChangedNotification;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Facades\Notification;
 
 trait StatusFlagTrait
 {
@@ -29,10 +29,15 @@ trait StatusFlagTrait
         return $this->statusFlags()->where('name', $name)->first();
     }
 
+    public function allowsApprovalActions(array $statuses): bool
+    {
+        return in_array($this->latestStatus->name, $statuses);
+    }
+
     public function advanceStatus($status_name = 'default')
     {
         $status = new StatusFlag([
-            'name' => ucfirst($status_name),
+            'name' => $status_name,
         ]);
         $this->statusFlags()->save($status);
         Notification::send($this->creator, new StatusChangedNotification($this));

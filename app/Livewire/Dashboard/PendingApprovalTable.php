@@ -158,7 +158,10 @@ class PendingApprovalTable extends Component
             if (!class_exists($modelClass)) continue;
 
             $listedStatus = $this->widgetListStatuses($label);
-            $pendingStatus = array_key_first($listedStatus);
+            $keys = array_keys($listedStatus);
+            $pendingStatus = $this->pendingType === 'reviewer'
+                ? $keys[0] ?? null
+                : $keys[1] ?? null;
 
             // Skip if reviewer pending type AND approval policy is disabled
             if ($this->pendingType === 'reviewer' && $this->approvalPolicy($moduleSlug) == false) {
@@ -276,66 +279,77 @@ class PendingApprovalTable extends Component
         switch ($model) {
             case 'Payment Requests':
                 $statuses = [
+                    'For Review' => 'For Review',
                     'For Approval' => 'For Approval',
                     'Approved' => 'Approved',
                 ];
                 break;
             case 'Cash Advances':
                 $statuses = [
+                    'review' => 'review',
                     'submitted' => 'submitted',
                     'uploaded' => 'uploaded',
                 ];
                 break;
                 case 'Project Cash Advances':
                 $statuses = [
+                    'review' => 'review',
                     'submitted' => 'submitted',
                     'uploaded' => 'uploaded',
                 ];
                 break;
                 case 'Cash Vouchers':
                 $statuses = [
+                    'review' => 'review',
                     'submitted' => 'submitted',
                     'uploaded' => 'uploaded',
                 ];
                 break;
             case 'Check Vouchers':
                 $statuses = [
+                    'review' => 'review',
                     'submitted' => 'submitted',
                     'uploaded' => 'uploaded',
                 ];
                 break;
             case 'Petty Cash Vouchers':
                 $statuses = [
+                    'review' => 'review',
                     'submitted' => 'submitted',
                     'uploaded' => 'uploaded',
                 ];
                 break;
             case 'Telex Vouchers':
                 $statuses = [
+                    'review' => 'review',
                     'submitted' => 'submitted',
                     'uploaded' => 'uploaded',
                 ];
                 break;
             case 'Disbursement Vouchers':
                 $statuses = [
+                    'review' => 'review',
                     'submitted' => 'submitted',
                     'uploaded' => 'uploaded',
                 ];
                 break;
             case 'Sales Invoices':
                 $statuses = [
+                    'For Review' => 'For Review',
                     'For Approval' => 'For Approval',
                     'Approve' => 'Approved',
                 ];
                 break;
             case 'Service Invoices':
                 $statuses = [
+                    'For Review' => 'For Review',
                     'For Approval' => 'For Approval',
                     'Approve' => 'Approved',
                 ];
                 break;
             case 'Progress Billing':
                 $statuses = [
+                    'For Review' => 'For Review',
                     'For Approval' => 'For Approval',
                     'Approve' => 'Approved',
                 ];
@@ -368,8 +382,8 @@ class PendingApprovalTable extends Component
             ->first();
 
         // If document type is not available, return null
-        if (!$documentType) {
-            return null;
+        if (!$policy) {
+            return true;
         }
 
         return $policy?->is_enabled == true;

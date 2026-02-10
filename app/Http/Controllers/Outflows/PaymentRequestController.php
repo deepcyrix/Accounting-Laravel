@@ -351,13 +351,20 @@ class PaymentRequestController extends Controller
 
             //Preparing statuses for step progress display
             $steps = [];
+
             $statuses = [
                 'Draft' => 'Draft',
+            ];
+
+            // Include only if approval policy is enabled
+            if ($pr->isApprovalPolicyEnabled()) {
+                $statuses['For Review'] = 'For Review';
+            }
+
+            $statuses += [
                 'For Approval' => 'For Approval',
                 'Approved' => 'Approved',
                 'Closed' => 'Closed',
-                // 'Document Reviewed' => 'Doc reviewed',
-                // 'EWT File Uploaded' => 'With EWT File',
             ];
 
             foreach ($statuses as $status => $display) {
@@ -584,13 +591,31 @@ class PaymentRequestController extends Controller
                     ->route($this->getReturnPath('show'), encrypt($pr->code))
                     ->withSuccess('');
             }
-            else if ($request->status == 'submitted') {
-                $status = new StatusFlag([
-                    'name' => 'For Approval',
-                    'remarks' => "$this->ucModuleSingle form updated",
-                ]);
-                $pr->statusFlags()->save($status);
+
+            // Review process is enabled
+            else if ($pr->isApprovalPolicyEnabled() && $pr->latestStatus?->name == 'For Review') {
+                // $status = new StatusFlag([
+                //     'name' => 'For Review',
+                //     'remarks' => "$this->ucModuleSingle form updated",
+                // ]);
+                // $pr->statusFlags()->save($status);
+                $status = $pr->latestStatus;
                 DB::commit();
+                tracelog($pr, 'updated');
+
+                return redirect()
+                    ->route($this->getReturnPath('show'), encrypt($pr->code))
+                    ->withSuccess($status->remarks);
+            }
+            
+            else if ($request->status == 'submitted') {
+                // $status = new StatusFlag([
+                //     'name' => 'For Approval',
+                //     'remarks' => "$this->ucModuleSingle form updated",
+                // ]);
+                // $pr->statusFlags()->save($status);
+                DB::commit();
+                $status = $pr->latestStatus->name;
                 tracelog($pr, 'updated');
 
                 return redirect()
@@ -628,10 +653,20 @@ class PaymentRequestController extends Controller
         }
 
         if ($pr) {
-            $status = new StatusFlag([
-                'name' => 'For Approval',
-                'remarks' => "$this->ucModuleSingle form saved for approval",
-            ]);
+            // Review process is enabled
+            if ($pr->isApprovalPolicyEnabled()) {
+                $status = new StatusFlag([
+                    'name' => 'For Review',
+                    'remarks' => "$this->ucModuleSingle form saved for review",
+                ]);
+            }
+            else {
+                $status = new StatusFlag([
+                    'name' => 'For Approval',
+                    'remarks' => "$this->ucModuleSingle form saved for review",
+                ]);
+            }
+            
             $pr->statusFlags()->save($status);
             $pr->save();
             tracelog($pr, 'saved for approval');

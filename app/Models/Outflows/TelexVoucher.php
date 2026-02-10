@@ -129,6 +129,12 @@ class TelexVoucher extends Model implements ReconTransactionDetails
         return "telex-vouchers";
     }
 
+    public function getStatusAfterReviewAttribute()
+    {
+        return "submitted";
+    }
+
+
     public function getFfUuidAttribute()
     {
         return $this->attachments()->whereType('ff')->first()?->uuid;

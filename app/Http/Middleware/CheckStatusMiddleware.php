@@ -20,7 +20,7 @@ class CheckStatusMiddleware
 
         $record = \App\Models\Inflows\Invoice::whereCode(decrypt($id))->first(); // find the record by its ID
 
-        $editableStatuses = ['Draft', 'For Approval'];
+        $editableStatuses = ['Draft', 'For Review', 'For Approval'];
         if (
             ! in_array($record->currentStatus()->name, $editableStatuses)
         ) {

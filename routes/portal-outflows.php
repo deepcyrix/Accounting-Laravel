@@ -155,6 +155,7 @@ Route::group([
         ->middleware('guide:outflows/payment-requests')
         ->group(function () {
             //Action Route
+            // Set For Approval Status
             Route::post('{cipher}/submit', 'submit')->name('submit');
             Route::post('{cipher}/approve', 'approve')->name('approve');
             Route::post('{cipher}/close', 'close')->name('close');

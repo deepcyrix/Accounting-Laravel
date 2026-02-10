@@ -16,13 +16,16 @@ class PaymentRequests extends AbstractBaseWidget
         $this->model = new PaymentRequest();
         $totalCountBuilder = PaymentRequest::organizationWide();
             // ->count();
-        $totalCount = $this->builderStatusCount($totalCountBuilder, ['Draft', 'For Approval', 'Approved', 'Closed']);
+        $totalCount = $this->builderStatusCount($totalCountBuilder, ['Draft', 'For Review', 'For Approval', 'Approved', 'Closed']);
         $totalAmtBuilder = PaymentRequest::organizationWide();
             // ->sum('total_amt');
-        $totalAmt = $this->builderStatusSum($totalAmtBuilder, ['Draft', 'For Approval', 'Approved', 'Closed']);
+        $totalAmt = $this->builderStatusSum($totalAmtBuilder, ['Draft', 'For Review', 'For Approval', 'Approved', 'Closed']);
 
         $draftCount = $this->queryStatusCount('Draft');
         $draftAmt = $this->queryStatusAmt('Draft');
+
+        $reviewCount = $this->queryStatusCount('For Review');
+        $reviewAmt = $this->queryStatusAmt('For Review');
 
         $printingCount = $this->queryStatusCount('For Approval');
         $printingAmt = $this->queryStatusAmt('For Approval');
@@ -55,6 +58,14 @@ class PaymentRequests extends AbstractBaseWidget
                 'content' => $this->formatNumber($draftAmt),
                 'subheader' => "{$draftCount} entries",
                 'url' => appendQueryParams(['status' => 'Draft']),
+            ],
+            [
+                'icon' => 'ti-file-arrow-right',
+                'iconbg' => 'bg-primary-lt',
+                'header' => 'For Review',
+                'content' => $this->formatNumber($reviewAmt),
+                'subheader' => "{$reviewCount} entries",
+                'url' => appendQueryParams(['status' => 'For Review']),
             ],
             [
                 'icon' => 'ti-file-alert',

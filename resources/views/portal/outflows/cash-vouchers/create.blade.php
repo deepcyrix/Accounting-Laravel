@@ -151,7 +151,8 @@
         @endif
         @include('_partials.form-group-buttons', [
           'submitText' => 'Set For Approval',
-          'submitIcon' => 'circle-dashed-check'
+          'submitIcon' => 'circle-dashed-check',
+          'removeSubmit' => false
         ])
       </div>
     </div>
