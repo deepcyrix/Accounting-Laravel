@@ -610,6 +610,88 @@ class BaseCashAdvanceController extends Controller
             ->withSuccess("$this->ucModuleSingle entry has been $verb.");
     }
 
+    public function batchApprove(BulkActionsRequest $request)
+    {
+        $this->authorize('approve', $this->moduleClass);
+        $bulkids = explode(',', $request->bulkids);
+        $advanceEntries = $this->moduleClass::find($bulkids);
+
+        $approvedCount = 0;
+        $invalidStatusCount = 0;
+        $notAssignedCount = 0;
+        $user = auser();
+
+        foreach ($advanceEntries as $advanceEntry) {
+
+            // Check if document status is "submitted"
+            if ($advanceEntry->latestStatus->name !== 'submitted') {
+                $invalidStatusCount++;
+                continue; // Skip this document
+            }
+
+            // Check if approval policy is enabled and user is not assigned approver
+            if ($advanceEntry->isApprovalPolicyEnabled()) {
+                if (! $advanceEntry->isAssignedApprover($user)) {
+                    $notAssignedCount++;
+                    continue; // Skip this document
+                }
+            }
+
+            $review = new Review();
+            $review->organization_id = $advanceEntry->organization_id;
+            $review->reviewer_id = $user->id;
+            $review->creator_id = $user->id;
+            $review->decision = 'approved';
+            $review->reviewed_at = now();
+
+            $advanceEntry->reviews()->save($review);
+
+            // If approval policy is enabled, check if all approvers approved
+            if ($advanceEntry->isApprovalPolicyEnabled()) {
+                if (! $advanceEntry->allApproversApproved()) {
+                    // Do NOT advance status yet
+                } else {
+                    $request->merge([
+                        'status' => 'uploaded'
+                    ]);
+                    $advanceEntry->uploaded_date = date('Y-m-d H:i:s');
+                    $advanceEntry->save();
+                    $this->setFlags($advanceEntry, $request, 'approved',  $advanceEntry->approve_date);
+                    Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
+                }
+            } else {
+                // If policy is not enabled, proceed directly to approved status
+                $request->merge([
+                    'status' => 'uploaded'
+                ]);
+                $advanceEntry->uploaded_date = date('Y-m-d H:i:s');
+                $advanceEntry->save();
+                $this->setFlags($advanceEntry, $request, 'approved',  $advanceEntry->approve_date);
+                Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
+            }
+
+            $approvedCount++;
+            $advanceEntry->approved();
+        }
+
+        $message = "$this->ucModuleSingle entries approved: $approvedCount";
+        $skippedDetails = [];
+        if ($invalidStatusCount > 0) {
+            $skippedDetails[] = "$invalidStatusCount (invalid status)";
+        }
+        if ($notAssignedCount > 0) {
+            $skippedDetails[] = "$notAssignedCount (not assigned approver)";
+        }
+        if (!empty($skippedDetails)) {
+            $message .= ", skipped: " . implode(", ", $skippedDetails);
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('index'), array_merge(request()->all()))
+            ->withInfo($message);
+
+    }
+
     public function destroy($id)
     {
         $advanceEntry = $this->moduleClass::organizationWide()

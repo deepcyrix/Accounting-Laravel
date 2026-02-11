@@ -25,8 +25,11 @@
         New
       </a>
       @endcan
-      @canany(['delete petty-cash-vouchers','export petty-cash-vouchers'])
-      @include('_partials.drop-actions', ['xlxs' => '#entity-export'])
+      @canany(['delete petty-cash-vouchers','export petty-cash-vouchers', 'approver petty-cash-vouchers'])
+      @include('_partials.drop-actions', [
+        'can_approve' => auth()->user()->hasPermissionTo('approver petty-cash-vouchers'),
+        'xlxs' => '#entity-export'
+      ])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
@@ -79,6 +82,14 @@
 @endsection
 
 @section('modals')
+
+<x-modal.bulk-action id="batch-approve" bulkids="bulkids" color="success" icon="ti ti-fingerprint"
+message="Do you really want to approve the selected entries?" button="Approve">
+  <form id="bulk-approve-form" action="{{ route('portal.petty-cash-vouchers.batchApprove', array_merge(request()->all())) }}"
+    method="POST" enctype="multipart/form-data">
+    @csrf
+</x-modal.bulk-action>
+
 @include('_partials.modals.batch-delete', ['url' => route('portal.petty-cash-vouchers.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Petty Cash Voucher'])
 @include('_partials.modals.export', ['url' => route(userside(). '.petty-cash-vouchers.export', array_merge(request()->all()))])

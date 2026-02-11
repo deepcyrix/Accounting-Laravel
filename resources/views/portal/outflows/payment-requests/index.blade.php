@@ -26,9 +26,10 @@
         New
       </a>
       @endcan
-      @canany(['delete payment-requests','export payment-requests'])
+      @canany(['delete payment-requests','export payment-requests', 'approver-payment-requests'])
       @include('_partials.drop-actions', [
         // 'xlxs' => '#entity-export',
+        'can_approve' => auth()->user()->hasPermissionTo('approver payment-requests'),
         'financial_export' => '#modal-financial-export',
         'recon_export' => '#modal-recon-export',
       ])
@@ -57,7 +58,8 @@
     ['display' => 'Search', 'paramName' => 'search'],
     ['display' => 'Status',      'paramName' => 'status'],
     ['display' => 'Date Range',  'paramName' => 'daterange'],
-    ['display' => 'Journal Entry Status',  'paramName' => 'has_journal_entry']
+    ['display' => 'Journal Entry Status',  'paramName' => 'has_journal_entry'],
+    ['display' => 'Has Voucher',  'paramName' => 'has_voucher']
   ]])
   <div id="tag_container">
     @include('portal.outflows.payment-requests.table')
@@ -66,6 +68,15 @@
 @endsection
 
 @section('modals')
+
+<x-modal.bulk-action id="batch-approve" bulkids="bulkids" color="success" icon="ti ti-fingerprint"
+message="Do you really want to approve the selected entries?" button="Approve">
+  <form id="bulk-approve-form" action="{{ route('portal.payment-requests.batchApprove', array_merge(request()->all())) }}"
+    method="POST" enctype="multipart/form-data">
+    @csrf
+</x-modal.bulk-action>
+
+
 @include('_partials.modals.batch-delete', ['url' => route('portal.payment-requests.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Payment Request'])
 @include('_partials.modals.export', [
@@ -89,6 +100,7 @@
     @include('components.side-filter', [
       'route' => route(userside(). '.payment-requests.index'), 
       'listedStatus' => $listedStatus,
+      'hasVoucher' => true,
       'hasJournalFilter' => true,
       'hasApprover' => true,
       'hasReviewer' => true,

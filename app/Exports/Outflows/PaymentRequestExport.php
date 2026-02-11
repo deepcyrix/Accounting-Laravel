@@ -28,8 +28,9 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
     public $has_journal_entry;
     public $selectedApprover;
     public $selectedReviewer;
+    public $has_voucher;
 
-    public function __construct($organization_id, $search, $startDate, $endDate, $status = null, $has_journal_entry, $selectedApprover, $selectedReviewer)
+    public function __construct($organization_id, $search, $startDate, $endDate, $status = null, $has_journal_entry, $selectedApprover, $selectedReviewer, $has_voucher = null)
     {
         $this->organization_id = $organization_id;
         $this->search = $search;
@@ -39,6 +40,7 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
         $this->has_journal_entry = $has_journal_entry;
         $this->selectedApprover = $selectedApprover;
         $this->selectedReviewer = $selectedReviewer;
+        $this->has_voucher = $has_voucher;
     }
 
     public function view(): View
@@ -46,8 +48,17 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
         $listedStatus = listStatuses('prf', null);
         $selectedApprover = $this->selectedApprover;
         $selectedReviewer = $this->selectedReviewer;
+        $has_voucher = $this->has_voucher;
+
         $paymentRequests = PaymentRequest::query()
             ->where('organization_id', $this->organization_id)
+            ->when($has_voucher, function ($query) use ($has_voucher) {
+                if ($has_voucher === 'with voucher') {
+                    $query->hasRelatedVoucher();
+                } else {
+                    $query->doesntHaveRelatedVoucher();
+                }
+            })
             ->statusSort($this->status, $listedStatus)
             ->journalEntryFilter($this->has_journal_entry)
             ->when($this->selectedApprover, function ($query) use($selectedApprover) {

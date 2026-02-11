@@ -23,7 +23,12 @@
       @can('create project-cash-advances')
       @include('_particles.pca-multi-new', ['side' => 'portal'])
       @endcan
-      @canany(['delete project-cash-advances','export project-cash-advances'])
+      @canany(['delete project-cash-advances','export project-cash-advances', 'approver project-cash-advances'])
+      @include('_partials.drop-actions', [
+        'can_approve' => auth()->user()->hasPermissionTo('approver project-cash-advances'),
+        'xlxs' => '#entity-export'
+      ])
+      @endcanany
       @include('_partials.drop-actions', ['xlxs' => '#entity-export'])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
@@ -59,6 +64,14 @@
 @endsection
 
 @section('modals')
+
+<x-modal.bulk-action id="batch-approve" bulkids="bulkids" color="success" icon="ti ti-fingerprint"
+message="Do you really want to approve the selected entries?" button="Approve">
+  <form id="bulk-approve-form" action="{{ route('portal.project-cash-advances.batchApprove', array_merge(request()->all())) }}"
+    method="POST" enctype="multipart/form-data">
+    @csrf
+</x-modal.bulk-action>
+
 @include('_partials.modals.batch-delete', ['url' => route('portal.project-cash-advances.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Project Cash Advance'])
 @include('_partials.modals.export', ['url' => route(userside(). '.project-cash-advances.export', array_merge(request()->all()))])

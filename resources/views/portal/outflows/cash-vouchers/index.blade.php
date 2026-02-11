@@ -25,8 +25,9 @@
         New
       </a>
       @endcan
-      @canany(['delete cash-vouchers','export cash-vouchers'])
+      @canany(['delete cash-vouchers','export cash-vouchers', 'approver cash-vouchers'])
         @include('_partials.drop-actions', [
+          'can_approve' => auth()->user()->hasPermissionTo('approver cash-vouchers'),
           'financial_export' => '#modal-financial-export',
           'recon_export' => '#modal-recon-export',
         ])
@@ -64,6 +65,14 @@
 @endsection
 
 @section('modals')
+
+<x-modal.bulk-action id="batch-approve" bulkids="bulkids" color="success" icon="ti ti-fingerprint"
+message="Do you really want to approve the selected entries?" button="Approve">
+  <form id="bulk-approve-form" action="{{ route('portal.cash-vouchers.batchApprove', array_merge(request()->all())) }}"
+    method="POST" enctype="multipart/form-data">
+    @csrf
+</x-modal.bulk-action>
+
 @include('_partials.modals.batch-delete', ['url' => route('portal.cash-vouchers.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Cash Voucher'])
 @include('_partials.modals.export', [

@@ -728,6 +728,84 @@ class BaseVoucherController extends Controller
             ->withSuccess("$this->ucModuleSingle entry has been $verb.");
     }
 
+    public function batchApprove(BulkActionsRequest $request)
+    {
+        $this->authorize('approve', $this->moduleClass);
+        $bulkids = explode(',', $request->bulkids);
+        $vouchers = $this->moduleClass::find($bulkids);
+
+        $approvedCount = 0;
+        $invalidStatusCount = 0;
+        $notAssignedCount = 0;
+        $user = auser();
+
+        foreach ($vouchers as $voucher) {
+
+            // Check if document status is "submitted"
+            if ($voucher->latestStatus->name !== 'submitted') {
+                $invalidStatusCount++;
+                continue; // Skip this document
+            }
+
+            // Check if approval policy is enabled and user is not assigned approver
+            if ($voucher->isApprovalPolicyEnabled()) {
+                if (! $voucher->isAssignedApprover($user)) {
+                    $notAssignedCount++;
+                    continue; // Skip this document
+                }
+            }
+
+            $review = new Review();
+            $review->organization_id = $voucher->organization_id;
+            $review->reviewer_id = $user->id;
+            $review->creator_id = $user->id;
+            $review->decision = 'approved';
+            $review->reviewed_at = now();
+
+            $voucher->reviews()->save($review);
+
+            // If approval policy is enabled, check if all approvers approved
+            if ($voucher->isApprovalPolicyEnabled()) {
+                if (! $voucher->allApproversApproved()) {
+                    // Do NOT advance status yet
+                } else {
+                    $status = new StatusFlag([
+                        'name' => 'uploaded',
+                    ]);
+                    $voucher->statusFlags()->save($status);
+                    Notification::send($voucher->creator, new StatusChangedNotification($voucher));
+                }
+            } else {
+                // If policy is not enabled, proceed directly to approved status
+                $status = new StatusFlag([
+                    'name' => 'uploaded',
+                ]);
+                $voucher->statusFlags()->save($status);
+                Notification::send($voucher->creator, new StatusChangedNotification($voucher));
+            }
+
+            $approvedCount++;
+            $voucher->approved();
+        }
+
+        $message = "$this->ucModuleSingle entries approved: $approvedCount";
+        $skippedDetails = [];
+        if ($invalidStatusCount > 0) {
+            $skippedDetails[] = "$invalidStatusCount (invalid status)";
+        }
+        if ($notAssignedCount > 0) {
+            $skippedDetails[] = "$notAssignedCount (not assigned approver)";
+        }
+        if (!empty($skippedDetails)) {
+            $message .= ", skipped: " . implode(", ", $skippedDetails);
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('index'), array_merge(request()->all()))
+            ->withInfo($message);
+
+    }
+
     public function close(Request $request, $cipher)
     {
         $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();

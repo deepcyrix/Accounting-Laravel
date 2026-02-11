@@ -22,6 +22,7 @@ use App\Models\Signatory;
 use App\Models\TaxCode;
 use App\Models\User;
 use App\Models\Vendor;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -374,6 +375,28 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         }
 
         return collect([]);
+    }
+
+    public function scopeHasRelatedVoucher(Builder $query)
+    {
+        return $query->where(function ($q) {
+            $q->whereHas('checkVouchers')
+            ->orWhereHas('cashVouchers')
+            ->orWhereHas('pettyCashVouchers')
+            ->orWhereHas('telexVouchers')
+            ->orWhereHas('disbursementVouchers');
+        });
+    }
+
+    public function scopeDoesntHaveRelatedVoucher(Builder $query)
+    {
+        return $query->where(function ($q) {
+            $q->whereDoesntHave('checkVouchers')
+            ->whereDoesntHave('cashVouchers')
+            ->whereDoesntHave('pettyCashVouchers')
+            ->whereDoesntHave('telexVouchers')
+            ->whereDoesntHave('disbursementVouchers');
+        });
     }
 
     public function relatedVoucher()

@@ -73,6 +73,7 @@ Route::group([
             Route::post('{cipher}/submit', 'submit')->name('submit');
             // Route::post('{cipher}/upload', 'upload')->name('upload');
             Route::post('{cipher}/approve', 'approve')->name('approve');
+            Route::post('batch-approve', 'batchApprove')->name('batchApprove');
             Route::post('{cipher}/close', 'close')->name('close');
             Route::get('{uuid}/attachment', 'retrieve')->name('retrieve');
             Route::get('{cipher}/attach-liquidation', 'liquidize')->name('liquidize');
@@ -117,6 +118,7 @@ Route::group([
             Route::post('{cipher}/submit', 'submit')->name('submit');
             // Route::post('{cipher}/upload', 'upload')->name('upload');
             Route::post('{cipher}/approve', 'approve')->name('approve');
+            Route::post('batch-approve', 'batchApprove')->name('batchApprove');
             Route::post('{cipher}/close', 'close')->name('close');
             // Route::get('{uuid}/attachment', [ProjectCashAdvanceController::class, 'retrieve'])->name('retrieve');
             Route::get('{cipher}/attach-liquidation', 'liquidize')->name('liquidize');
@@ -158,6 +160,7 @@ Route::group([
             // Set For Approval Status
             Route::post('{cipher}/submit', 'submit')->name('submit');
             Route::post('{cipher}/approve', 'approve')->name('approve');
+            Route::post('batch-approve', 'batchApprove')->name('batchApprove');
             Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/review', 'review')->name('review');
             Route::post('{cipher}/release', 'release')->name('release');
@@ -191,6 +194,7 @@ Route::group([
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/attach-payment-request', 'attachPrf')->name('attachPrf');
             Route::post('{cipher}/approve', 'approve')->name('approve');
+            Route::post('batch-approve', 'batchApprove')->name('batchApprove');
             Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/submit', 'submit')->name('submit');
 
@@ -215,6 +219,7 @@ Route::group([
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/attach-payment-request', 'attachPrf')->name('attachPrf');
             Route::post('{cipher}/approve', 'approve')->name('approve');
+            Route::post('batch-approve', 'batchApprove')->name('batchApprove');
             Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/submit', 'submit')->name('submit');
 
@@ -239,6 +244,7 @@ Route::group([
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/attach-payment-request', 'attachPrf')->name('attachPrf');
             Route::post('{cipher}/approve', 'approve')->name('approve');
+            Route::post('batch-approve', 'batchApprove')->name('batchApprove');
             Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/submit', 'submit')->name('submit');
 
@@ -263,6 +269,7 @@ Route::group([
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/attach-payment-request', 'attachPrf')->name('attachPrf');
             Route::post('{cipher}/approve', 'approve')->name('approve');
+            Route::post('batch-approve', 'batchApprove')->name('batchApprove');
             Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/submit', 'submit')->name('submit');
 
@@ -287,6 +294,7 @@ Route::group([
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/attach-payment-request', 'attachPrf')->name('attachPrf');
             Route::post('{cipher}/approve', 'approve')->name('approve');
+            Route::post('batch-approve', 'batchApprove')->name('batchApprove');
             Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/submit', 'submit')->name('submit');
 

@@ -1,6 +1,7 @@
 @props([
   'route' => '',
   'listedStatus' => null,
+  'hasVoucher' => false,
   'hasJournalFilter' => false,
   'hasApprover' => false,
   'hasReviewer' => false,
@@ -40,6 +41,17 @@
         </select>
       </div>
       @endif
+    @endif
+
+    @if ($hasVoucher)
+      <div class="my-2">
+        <label for="voucherFilter" class="form-label">Voucher Status</label>
+        <select name="has_voucher" class="form-select" id="voucherFilter">
+          <option value="">All Documents</option>
+          <option value="with voucher" @selected('with voucher' == request('has_voucher'))>With Voucher</option>
+          <option value="without voucher" @selected('without voucher' == request('has_voucher'))>Without Voucher</option>
+        </select>
+      </div>
     @endif
 
     @if ($hasApprover && $permissionModule)

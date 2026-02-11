@@ -83,6 +83,7 @@ class PaymentRequestController extends Controller
         $status = $request->get('status', '');
         $selectedApprover = $request->get('approver_select', '');
         $selectedReviewer = $request->get('reviewer_select', '');
+        $has_voucher = $request->get('has_voucher', '');
 
         $paymentRequests = $this->moduleClass::organizationWide()
             ->with([
@@ -94,6 +95,13 @@ class PaymentRequestController extends Controller
             ])
             ->sortable()
             ->statusSort($status, $listedStatus)
+            ->when($has_voucher, function ($query) use ($request) {
+                if ($request->get('has_voucher') === 'with voucher') {
+                    $query->hasRelatedVoucher();
+                } else {
+                    $query->doesntHaveRelatedVoucher();
+                }
+            })
             ->journalEntryFilter($request->has_journal_entry)
             ->whenUserHasAnyPermission(
                 ['review payment-requests', 'approver payment-requests']
@@ -607,7 +615,7 @@ class PaymentRequestController extends Controller
                     ->route($this->getReturnPath('show'), encrypt($pr->code))
                     ->withSuccess($status->remarks);
             }
-            
+
             else if ($request->status == 'submitted') {
                 // $status = new StatusFlag([
                 //     'name' => 'For Approval',
@@ -666,7 +674,7 @@ class PaymentRequestController extends Controller
                     'remarks' => "$this->ucModuleSingle form saved for review",
                 ]);
             }
-            
+
             $pr->statusFlags()->save($status);
             $pr->save();
             tracelog($pr, 'saved for approval');
@@ -838,11 +846,91 @@ class PaymentRequestController extends Controller
                 Notification::send($pr->creator, new StatusChangedNotification($pr));
             }
 
+            $pr->approved();
+
         }
 
         return redirect()
             ->route($this->getReturnPath('show'), $cipher)
             ->withSuccess("$this->ucModuleSingle entry has been $verb.");
+    }
+
+    public function batchApprove(BulkActionsRequest $request)
+    {
+        $this->authorize('approve', $this->moduleClass);
+        $bulkids = explode(',', $request->bulkids);
+        $paymentRequests = $this->moduleClass::find($bulkids);
+
+        $approvedCount = 0;
+        $invalidStatusCount = 0;
+        $notAssignedCount = 0;
+        $user = auser();
+
+        foreach ($paymentRequests as $pr) {
+
+            // Check if document status is "For Approval"
+            if ($pr->latestStatus->name !== 'For Approval') {
+                $invalidStatusCount++;
+                continue; // Skip this document
+            }
+
+            // Check if approval policy is enabled and user is not assigned approver
+            if ($pr->isApprovalPolicyEnabled()) {
+                if (! $pr->isAssignedApprover($user)) {
+                    $notAssignedCount++;
+                    continue; // Skip this document
+                }
+            }
+
+            $review = new Review();
+            $review->organization_id = $pr->organization_id;
+            $review->reviewer_id = $user->id;
+            $review->creator_id = $user->id;
+            $review->decision = 'approved';
+            $review->reviewed_at = now();
+
+            $pr->reviews()->save($review);
+
+            // If approval policy is enabled, check if all approvers approved
+            if ($pr->isApprovalPolicyEnabled()) {
+                if (! $pr->allApproversApproved()) {
+                    // Do NOT advance status yet
+                } else {
+                    $status = new StatusFlag([
+                        'name' => 'Approved',
+                    ]);
+                    $pr->statusFlags()->save($status);
+                    Notification::send($pr->creator, new StatusChangedNotification($pr));
+                }
+            } else {
+                // If policy is not enabled, proceed directly to approved status
+                $status = new StatusFlag([
+                    'name' => 'Approved',
+                ]);
+                $pr->statusFlags()->save($status);
+                Notification::send($pr->creator, new StatusChangedNotification($pr));
+            }
+
+            $approvedCount++;
+            $pr->approved();
+        }
+
+        $message = "$this->ucModuleSingle entries approved: $approvedCount";
+        $skippedDetails = [];
+        if ($invalidStatusCount > 0) {
+            $skippedDetails[] = "$invalidStatusCount (invalid status)";
+        }
+        if ($notAssignedCount > 0) {
+            $skippedDetails[] = "$notAssignedCount (not assigned approver)";
+        }
+        if (!empty($skippedDetails)) {
+            $message .= ", skipped: " . implode(", ", $skippedDetails);
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('index'), array_merge(request()->all()))
+            ->withInfo($message);
+
     }
 
     public function close($cipher)
@@ -1091,6 +1179,7 @@ class PaymentRequestController extends Controller
         $has_journal_entry = $request->get('has_journal_entry');
         $selectedApprover = $request->get('approver_select', '');
         $selectedReviewer = $request->get('reviewer_select', '');
+        $has_voucher = $request->get('has_voucher', '');
 
 
         $exportClass = new PaymentRequestExport(
@@ -1102,6 +1191,7 @@ class PaymentRequestController extends Controller
             $has_journal_entry,
             $selectedApprover,
             $selectedReviewer,
+            $has_voucher
         );
 
 
