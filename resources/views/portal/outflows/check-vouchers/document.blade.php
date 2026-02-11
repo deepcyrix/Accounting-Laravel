@@ -87,44 +87,58 @@
               <tr>
                 <td class="block p-2">
                 </td>
-                <div class="d-flex">
-                  <div class="d-flex flex-column">
-                    <label class="form-label">PESOS:</label>
-                    <label class="form-label">Bank:</label>
-                    <label class="form-label">Check No.:</label>
-                    <label class="form-label">Check Date:</label>
-                    <label class="form-label me-3">Received Payment From:</label>
-                    <label class="form-label me-3">Received Payment By:</label>
-                  </div>
-                  @if (
-                    $voucher->bank?->name &&
-                    $voucher->check_num &&
-                    $voucher->check_num && 
-                    $voucher->receiver
-                  )
-                    <div class="d-flex flex-column">
-                      <strong class="text-start mb-2">
+                <table class="table table-borderless mb-0" style="width: auto;">
+                  <tbody>
+                    <tr>
+                      <td class="fw-bold pe-4 align-top py-1">PESOS:</td>
+                      <td class="fw-bold text-uppercase py-1">
                         @if ($voucher->taxCode)
-                          {{ strtoupper(wordify($voucher->total_lewt)) }}
+                          {{ wordify($voucher->total_lewt) }}
                         @else
-                          {{ strtoupper(wordify($voucher->total_amt)) }}
+                          {{ wordify($voucher->total_amt) }}
                         @endif
-                      </strong>
-                      <strong class="text-start mb-2">{{ $voucher->bank?->name }}</strong>
-                      <strong class="text-start mb-2">{{ $voucher->check_num }}</strong>
-                      <strong class="text-start mb-2">{{ date('M d, Y', strtotime($voucher->check_date)) }}</strong>
-                      <strong class="text-start mb-2">
-                        @if ($voucher->received_from)
-                          {{ strtoupper($voucher->received_from) }}
-                        @else
-                          {{ strtoupper($organization->name) }}
-                        @endif
-                      </strong>
-                      <strong class="text-start mb-2">{{ strtoupper($voucher->receiver) }}</strong>
-                    </div>
-                  @endif
-                  
-                </div>
+                      </td>
+                    </tr>
+
+                    <tr>
+                      <td class="fw-bold pe-4 py-1">Bank:</td>
+                      <td class="fw-bold py-1">
+                        {{ $voucher->bank?->name ?? '' }}
+                      </td>
+                    </tr>
+
+                    <tr>
+                      <td class="fw-bold pe-4 py-1">Check No.:</td>
+                      <td class="fw-bold py-1">
+                        {{ $voucher->check_num ?? '' }}
+                      </td>
+                    </tr>
+
+                    <tr>
+                      <td class="fw-bold pe-4 py-1">Check Date:</td>
+                      <td class="fw-bold py-1">
+                        {{ $voucher->check_date
+                            ? date('M d, Y', strtotime($voucher->check_date))
+                            : '' }}
+                      </td>
+                    </tr>
+
+                    <tr>
+                      <td class="fw-bold pe-4 py-1">Received Payment From:</td>
+                      <td class="fw-bold text-uppercase py-1">
+                        {{ $voucher->received_from ?? $organization->name }}
+                      </td>
+                    </tr>
+
+                    <tr>
+                      <td class="fw-bold pe-4 py-1">Received Payment By:</td>
+                      <td class="fw-bold text-uppercase py-1">
+                        {{ $voucher->receiver ?? '' }}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+
               </tr>
             </table>
             <!-- VAT Breakdown -->
