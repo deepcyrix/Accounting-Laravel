@@ -285,4 +285,40 @@ trait AssigneeAndReviewTrait
             })
             ->exists();
     }
+
+    /**
+     * Scope: only records that have at least one reviewer or approver assigned
+     * @param $assigneeType 'reviewer', 'approver', or 'both' (default: 'both')
+     */
+    public function scopeHasReviewerOrApprover(Builder $query, $assigneeType = 'both'): Builder
+    {
+        return $query->whereHas('assignees', function ($q) use ($assigneeType) {
+            if ($assigneeType === 'both') {
+                $q->where(function ($subQ) {
+                    $subQ->where('type', 'reviewer')
+                        ->orWhere('type', 'approver');
+                });
+            } else {
+                $q->where('type', $assigneeType);
+            }
+        });
+    }
+
+    /**
+     * Scope: only records that do NOT have any reviewer or approver assigned
+     * @param $assigneeType 'reviewer', 'approver', or 'both' (default: 'both')
+     */
+    public function scopeDoesntHaveReviewerOrApprover(Builder $query, $assigneeType = 'both'): Builder
+    {
+        return $query->whereDoesntHave('assignees', function ($q) use ($assigneeType) {
+            if ($assigneeType === 'both') {
+                $q->where(function ($subQ) {
+                    $subQ->where('type', 'reviewer')
+                        ->orWhere('type', 'approver');
+                });
+            } else {
+                $q->where('type', $assigneeType);
+            }
+        });
+    }
 }

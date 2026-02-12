@@ -104,6 +104,8 @@ class BaseCashAdvanceController extends Controller
         $status = $request->get('status', '');
         $selectedApprover = $request->get('approver_select', '');
         $selectedReviewer = $request->get('reviewer_select', '');
+        $has_reviewer = $request->get('has_reviewer', '');
+        $has_approver = $request->get('has_approver', '');
 
         $advances = $this->moduleClass::organizationWide()
             ->with([
@@ -116,6 +118,20 @@ class BaseCashAdvanceController extends Controller
             ->sortable()
             ->search($search)
             ->statusSort($status, $listedStatus)
+            ->when($has_reviewer, function ($query) use ($request) {
+                if ($request->get('has_reviewer') === 'with reviewer') {
+                    $query->hasReviewerOrApprover('reviewer');
+                } else {
+                    $query->doesntHaveReviewerOrApprover('reviewer');
+                }
+            })
+            ->when($has_approver, function ($query) use ($request) {
+                if ($request->get('has_approver') === 'with approver') {
+                    $query->hasReviewerOrApprover('approver');
+                } else {
+                    $query->doesntHaveReviewerOrApprover('approver');
+                }
+            })
             ->journalEntryFilter($request->has_journal_entry)
             ->whenUserHasAnyPermission(
                 ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]

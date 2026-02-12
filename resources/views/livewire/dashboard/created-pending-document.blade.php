@@ -57,6 +57,7 @@
               <th class="dtheader text-start">Module</th>
               <th class="dtheader text-start">Code</th>
               <th class="dtheader text-start">Amount</th>
+              {{-- <th class="dtheader text-start">Review Status</th> --}}
               <th class="dtheader text-start">Description</th>
               <th class="dtheader text-center">Date Needed</th>
               <th class="dtheader text-center">Date Created</th>
@@ -77,14 +78,40 @@
                 <td>
                   {{ format2Dec($entry->amount) }}
                 </td>
+                <!-- Review Status -->
+                {{-- <td>
+                  <div class="d-flex flex-column gap-2">
+                    <!-- Status Badge -->
+                    @if ($entry->review_status['has_rejection'])
+                      <span class="badge badge-outline text-danger">Rejected</span>
+                    @else
+                      <span class="badge badge-outline text-info">{{ $entry->review_status['status'] }}</span>
+                    @endif
+
+                    <!-- Reviewers/Approvers Info -->
+                    <small class="text-muted">
+                      @if ($entry->review_status['has_reviewers'] > 0)
+                        <span class="d-block"><i class="ti ti-eye"></i> {{ $entry->review_status['has_reviewers'] }} reviewer(s)</span>
+                      @else
+                        <span class="d-block text-danger"><i class="ti ti-alert-triangle"></i> No reviewer(s)</span>
+                      @endif
+
+                      @if ($entry->review_status['needs_approval'] && $entry->review_status['has_approvers'] > 0)
+                        <span class="d-block">✓ {{ $entry->review_status['has_approvers'] }} approver(s)</span>
+                      @elseif ($entry->review_status['needs_approval'])
+                        <span class="d-block text-danger"><i class="ti ti-alert-triangle"></i> No approver(s)</span>
+                      @endif
+                    </small>
+                  </div>
+                </td> --}}
                 <!-- Description -->
                 <td>
                   <div>
                     {{ Str::limit($entry->description, 25, '') }}
                     @if (strlen($entry->description) > 25)
-                      <span 
+                      <span
                         data-bs-toggle="tooltip"
-                        data-bs-placement="bottom" 
+                        data-bs-placement="bottom"
                         title="View full content"
                         >
                         <button 

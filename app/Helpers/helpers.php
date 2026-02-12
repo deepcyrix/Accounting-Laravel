@@ -790,3 +790,27 @@ function quote()
 
     ])->random();
 }
+
+
+
+/**
+ * Check if approval policy is enabled for a specific document type
+ * @param string $documentType The document type to check (e.g., 'payment-requests')
+ * @param int|null $organizationId The organization ID (defaults to current user's organization)
+ * @return bool Returns true if policy is enabled or doesn't exist (default behavior), false if disabled
+ */
+function isApprovalPolicyEnabledForDocType(string $documentType, ?int $organizationId = null): bool
+{
+    $organizationId ??= auser()->organization->id;
+
+    $policy = \App\Models\Core\Settings\ApprovalPolicy::where('organization_id', $organizationId)
+        ->where('document_type', $documentType)
+        ->first();
+
+    // If no policy exists, return true (default enabled)
+    if (!$policy) {
+        return true;
+    }
+
+    return $policy->is_enabled;
+}

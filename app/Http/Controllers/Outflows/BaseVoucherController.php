@@ -106,6 +106,8 @@ class BaseVoucherController extends Controller
         $status = $request->get('status', '');
         $selectedApprover = $request->get('approver_select', '');
         $selectedReviewer = $request->get('reviewer_select', '');
+        $has_reviewer = $request->get('has_reviewer', '');
+        $has_approver = $request->get('has_approver', '');
 
         $vouchers = $this->moduleClass::organizationWide()
             ->with([
@@ -120,8 +122,23 @@ class BaseVoucherController extends Controller
             ->whenUserHasAnyPermission(
                 ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
             )
+            ->when($has_reviewer, function ($query) use ($request) {
+                if ($request->get('has_reviewer') === 'with reviewer') {
+                    $query->hasReviewerOrApprover('reviewer');
+                } else {
+                    $query->doesntHaveReviewerOrApprover('reviewer');
+                }
+            })
+            ->when($has_approver, function ($query) use ($request) {
+                if ($request->get('has_approver') === 'with approver') {
+                    $query->hasReviewerOrApprover('approver');
+                } else {
+                    $query->doesntHaveReviewerOrApprover('approver');
+                }
+            })
             ->when($selectedApprover, function ($query) use($selectedApprover) {
                 $user = User::findOrFail($selectedApprover);
+                dump($user);
                 $query->assignedToUser($user, 'approver');
             })
             ->when($selectedReviewer, function ($query) use($selectedReviewer) {

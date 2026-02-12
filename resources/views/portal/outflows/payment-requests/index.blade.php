@@ -59,7 +59,9 @@
     ['display' => 'Status',      'paramName' => 'status'],
     ['display' => 'Date Range',  'paramName' => 'daterange'],
     ['display' => 'Journal Entry Status',  'paramName' => 'has_journal_entry'],
-    ['display' => 'Has Voucher',  'paramName' => 'has_voucher']
+    ['display' => 'Has Voucher',  'paramName' => 'has_voucher'],
+    ['display' => 'Has Approver',  'paramName' => 'has_approver'],
+    ['display' => 'Has Reviewer',  'paramName' => 'has_reviewer'],
   ]])
   <div id="tag_container">
     @include('portal.outflows.payment-requests.table')
@@ -102,8 +104,8 @@ message="Do you really want to approve the selected entries?" button="Approve">
       'listedStatus' => $listedStatus,
       'hasVoucher' => true,
       'hasJournalFilter' => true,
-      'hasApprover' => true,
-      'hasReviewer' => true,
+      'hasApprover' => isApprovalPolicyEnabledForDocType('payment-requests') ?? true,
+      'hasReviewer' => isApprovalPolicyEnabledForDocType('payment-requests') ?? true,
       'permissionModule' => 'payment-requests'
     ])
   </div>

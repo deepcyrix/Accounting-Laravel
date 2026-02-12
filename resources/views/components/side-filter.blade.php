@@ -54,6 +54,29 @@
       </div>
     @endif
 
+    @if ($hasReviewer && isApprovalPolicyEnabledForDocType($permissionModule))
+      <div class="my-2">
+        <label for="approverFilter" class="form-label">Approver Status</label>
+        <select name="has_approver" class="form-select" id="approverFilter">
+          <option value="">All Documents</option>
+          <option value="with approver" @selected('with approver' == request('has_approver'))>With Approver</option>
+          <option value="without approver" @selected('without approver' == request('has_approver'))>Without Approver</option>
+        </select>
+      </div>
+    @endif
+
+    @if ($hasReviewer && isApprovalPolicyEnabledForDocType($permissionModule))
+      <div class="my-2">
+        <label for="reviewerFilter" class="form-label">Reviewer Status</label>
+        <select name="has_reviewer" class="form-select" id="reviewerFilter">
+          <option value="">All Documents</option>
+          <option value="with reviewer" @selected('with reviewer' == request('has_reviewer'))>With Reviewer</option>
+          <option value="without reviewer" @selected('without reviewer' == request('has_reviewer'))>Without Reviewer</option>
+        </select>
+      </div>
+    @endif
+    
+
     @if ($hasApprover && $permissionModule)
       @livewire('components.assignee-user-select', [
         'label_name' => 'Approver',

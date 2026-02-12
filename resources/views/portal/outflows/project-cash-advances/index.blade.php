@@ -55,7 +55,10 @@
     ['display' => 'Search', 'paramName' => 'search'],
     ['display' => 'Status',      'paramName' => 'status'],
     ['display' => 'Date Range',  'paramName' => 'daterange'],
-    ['display' => 'Journal Entry Status',  'paramName' => 'has_journal_entry']
+    ['display' => 'Journal Entry Status',  'paramName' => 'has_journal_entry'],
+    ['display' => 'Has Voucher',  'paramName' => 'has_voucher'],
+    ['display' => 'Has Approver',  'paramName' => 'has_approver'],
+    ['display' => 'Has Reviewer',  'paramName' => 'has_reviewer'],
   ], 'includesListedStatus' => true])
   <div id="tag_container">
     @include('portal.outflows.project-cash-advances.table')
@@ -87,8 +90,8 @@ message="Do you really want to approve the selected entries?" button="Approve">
     @include('components.side-filter', [
       'listedStatus' => $listedStatus,
       'hasJournalFilter' => true,
-      'hasApprover' => true,
-      'hasReviewer' => true,
+      'hasApprover' => isApprovalPolicyEnabledForDocType('project-cash-advances') ?? true,
+      'hasReviewer' => isApprovalPolicyEnabledForDocType('project-cash-advances') ?? true,
       'permissionModule' => 'project-cash-advances'
     ])
   </div>

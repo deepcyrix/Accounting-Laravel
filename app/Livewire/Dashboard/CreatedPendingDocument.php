@@ -15,13 +15,13 @@ class CreatedPendingDocument extends Component
     use WithPagination;
     use WithoutUrlPagination;
 
-    public $sortDirection = 'desc'; 
+    public $sortDirection = 'desc';
     public $search = '';
 
     public $selectedModules;
 
     public function mount(
-        $selectedModules = [], 
+        $selectedModules = [],
     )
     {
         $this->selectedModules = $selectedModules;
@@ -161,12 +161,12 @@ class CreatedPendingDocument extends Component
             if (!class_exists($modelClass)) continue;
 
             $listedStatus = $this->widgetListStatuses($label);
-            $pendingStatus = array_key_first($listedStatus);
+            $pendingStatuses = array_slice(array_keys($listedStatus), 0, 2);
 
             $query = $modelClass::organizationWide()
                 ->with('statusFlags')
-                ->whereHas('latestStatus', function ($query) use($pendingStatus){
-                    $query->where('name', $pendingStatus);
+                ->whereHas('latestStatus', function ($query) use ($pendingStatuses) {
+                    $query->whereIn('name', $pendingStatuses);
                 })
                 ->when($category, function($query) use ($category){
                     $query->where('category', $category); // Instance of Invoice
@@ -180,6 +180,7 @@ class CreatedPendingDocument extends Component
                 ->search($this->search)
                 ->get()
                 ->map(function ($record) use ($label, $amount_column, $description_column, $needed_date, $moduleSlug) {
+                    // $reviewStatus = $this->getReviewStatus($record);
                     return (object) [
                         'module' => $label,
                         'code' => $record->code ?? 'N/A',
@@ -190,6 +191,7 @@ class CreatedPendingDocument extends Component
                         'needed_date' => Carbon::parse($record->$needed_date)->format('M d Y'),
                         'created_at' => $record->created_at->format('M d Y'),
                         'url' => $this->getShowUrl($record, $moduleSlug) ?? '#',
+                        // 'review_status' => $reviewStatus,
                     ];
                 });
 
@@ -236,20 +238,43 @@ class CreatedPendingDocument extends Component
         $userside = userside();
         $moduleGroup = $moduleSlug;
         $routeName = "$userside.$moduleGroup.$redirect";
-    
+
         if (Route::has($routeName)) {
             $path = route($routeName, $parameters, false); // relative path only
         } else {
             // Fallback if route doesn't exist
             return '#';
         }
-    
+
         if (!empty($query)) {
             $queryString = http_build_query($query);
             return $path . '?' . $queryString;
         }
-    
+
         return $path;
+    }
+
+    private function getReviewStatus($record)
+    {
+        $status = $record->latestStatus->name ?? 'Unknown';
+        $hasReviewers = $record->assignees->where('type', 'reviewer')->count();
+        $hasApprovers = $record->assignees->where('type', 'approver')->count();
+
+        // Check if any review is rejected
+        $hasRejection = $record->reviews()
+            ->where('decision', 'needs_revision')
+            ->exists();
+
+        // Check if has approval policy enabled
+        $isApprovalPolicyEnabled = $record->isApprovalPolicyEnabled();
+
+        return [
+            'status' => $status,
+            'has_reviewers' => $hasReviewers,
+            'has_approvers' => $hasApprovers,
+            'has_rejection' => $hasRejection,
+            'needs_approval' => $isApprovalPolicyEnabled,
+        ];
     }
 
     protected function widgetListStatuses($model)
@@ -257,66 +282,77 @@ class CreatedPendingDocument extends Component
         switch ($model) {
             case 'Payment Requests':
                 $statuses = [
+                    'For Review' => 'For Review',
                     'For Approval' => 'For Approval',
                     'Approved' => 'Approved',
                 ];
                 break;
             case 'Cash Advances':
                 $statuses = [
+                    'review' => 'review',
                     'submitted' => 'submitted',
                     'uploaded' => 'uploaded',
                 ];
                 break;
                 case 'Project Cash Advances':
                 $statuses = [
+                    'review' => 'review',
                     'submitted' => 'submitted',
                     'uploaded' => 'uploaded',
                 ];
                 break;
                 case 'Cash Vouchers':
                 $statuses = [
+                    'review' => 'review',
                     'submitted' => 'submitted',
                     'uploaded' => 'uploaded',
                 ];
                 break;
             case 'Check Vouchers':
                 $statuses = [
+                    'review' => 'review',
                     'submitted' => 'submitted',
                     'uploaded' => 'uploaded',
                 ];
                 break;
             case 'Petty Cash Vouchers':
                 $statuses = [
+                    'review' => 'review',
                     'submitted' => 'submitted',
                     'uploaded' => 'uploaded',
                 ];
                 break;
             case 'Telex Vouchers':
                 $statuses = [
+                    'review' => 'review',
                     'submitted' => 'submitted',
                     'uploaded' => 'uploaded',
                 ];
                 break;
             case 'Disbursement Vouchers':
                 $statuses = [
+                    'review' => 'review',
                     'submitted' => 'submitted',
                     'uploaded' => 'uploaded',
                 ];
                 break;
             case 'Sales Invoices':
                 $statuses = [
+                    'For Review' => 'For Review',
                     'For Approval' => 'For Approval',
                     'Approve' => 'Approved',
                 ];
                 break;
             case 'Service Invoices':
                 $statuses = [
+                    'For Review' => 'For Review',
                     'For Approval' => 'For Approval',
                     'Approve' => 'Approved',
                 ];
                 break;
             case 'Progress Billing':
                 $statuses = [
+                    'For Review' => 'For Review',
                     'For Approval' => 'For Approval',
                     'Approve' => 'Approved',
                 ];
@@ -334,7 +370,7 @@ class CreatedPendingDocument extends Component
                 ];
                 break;
         }
-        
+
         return $statuses;
     }
 }

@@ -84,6 +84,8 @@ class PaymentRequestController extends Controller
         $selectedApprover = $request->get('approver_select', '');
         $selectedReviewer = $request->get('reviewer_select', '');
         $has_voucher = $request->get('has_voucher', '');
+        $has_reviewer = $request->get('has_reviewer', '');
+        $has_approver = $request->get('has_approver', '');
 
         $paymentRequests = $this->moduleClass::organizationWide()
             ->with([
@@ -100,6 +102,20 @@ class PaymentRequestController extends Controller
                     $query->hasRelatedVoucher();
                 } else {
                     $query->doesntHaveRelatedVoucher();
+                }
+            })
+            ->when($has_reviewer, function ($query) use ($request) {
+                if ($request->get('has_reviewer') === 'with reviewer') {
+                    $query->hasReviewerOrApprover('reviewer');
+                } else {
+                    $query->doesntHaveReviewerOrApprover('reviewer');
+                }
+            })
+            ->when($has_approver, function ($query) use ($request) {
+                if ($request->get('has_approver') === 'with approver') {
+                    $query->hasReviewerOrApprover('approver');
+                } else {
+                    $query->doesntHaveReviewerOrApprover('approver');
                 }
             })
             ->journalEntryFilter($request->has_journal_entry)
