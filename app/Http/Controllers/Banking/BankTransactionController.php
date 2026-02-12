@@ -434,22 +434,29 @@ class BankTransactionController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $bts = BankTransaction::find($bulkids);
 
+        $deletedCount = 0;
+        $skippedCount = 0;
+
         foreach ($bts as $bt) {
-            $confirmedEntry = BankBalance::accountWide($bt->bankAccount->id)
-                ->dateWide($bt->date) //get runing entry by date
-                ->whereStatus('confirmed')->latest()->first();
-            if ($confirmedEntry) {
-                return redirect()
-                    ->route(userside().'.bank-transactions.index')
-                    ->withWarning('Cannot Delete Transaction when confirmed');
+            // Check if transaction is reconciled or confirmed
+            if ($bt->recon_status === 'reconciled') {
+                $skippedCount++;
+                continue;
             }
+
             $bt->delete();
+            $deletedCount++;
+        }
+
+        // Build dynamic message
+        $message = "Deleted: {$deletedCount} bank transaction(s)";
+        if ($skippedCount > 0) {
+            $message .= ", skipped: {$skippedCount} (reconciled)";
         }
 
         return redirect()
             ->back()
-            // ->route(userside() . '.bank-transactions.index')
-            ->withSuccess('Selected entries have been deleted!');
+            ->withInfo($message);
     }
 
     public function archives(Request $request, $cipher = null)

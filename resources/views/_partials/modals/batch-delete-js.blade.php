@@ -5,7 +5,7 @@
     // Gather all checked row checkboxes on the page (scoped per-table via data-model)
     var ids = [];
     var models = {};
-    $('input.form-check-input:checked').each(function() {
+    $('input:checkbox.form-check-input:checked').each(function() {
       var $inp = $(this);
       var val = $inp.val();
       if (val === undefined) return; // skip if no value

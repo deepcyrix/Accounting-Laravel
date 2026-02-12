@@ -68,11 +68,11 @@
             <th class="show-default text-end bg-white text-primary ">Running Balance</th>
             <th class="show-all d-none text-end bg-white text-primary">Variance</th>
             @if ($iso_code !== 'PHP')
-                <th class="show-all d-none text-end bg-white text-primary ">Conversion Rate</th>
-                <th class="show-all d-none text-end bg-white text-primary ">PHP Withdrawal</th>
-                <th class="show-all d-none text-end bg-white text-primary ">PHP Deposit</th>
-                <th class="show-all d-none text-end bg-white text-primary ">PHP Running Balance</th>
-              @endif
+              <th class="show-all d-none text-end bg-white text-primary ">Conversion Rate</th>
+              <th class="show-all d-none text-end bg-white text-primary ">PHP Withdrawal</th>
+              <th class="show-all d-none text-end bg-white text-primary ">PHP Deposit</th>
+              <th class="show-all d-none text-end bg-white text-primary ">PHP Running Balance</th>
+            @endif
             <th class="show-default bg-white text-primary">Remarks</th>
             {{-- <th class="show-default bg-white text-primary">Data Source</th> --}}
             <th class="show-default bg-white text-primary">Recon Status</th>
@@ -259,7 +259,8 @@
           @endforelse
           @if ($transactions->count() > 0)
             <tr>
-              <td class="show-default"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all record"></td>
+              <td></td>
+              {{-- <td class="show-default"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all record"></td> --}}
               <td class="show-all d-none"><a href="#"></a></td>
               <td class="show-default">{{ date('M d, Y', strtotime($bankAcct->opening_date)) }}</td>
               <td class="show-default">Opening Balance:</td>

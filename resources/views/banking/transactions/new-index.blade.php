@@ -73,6 +73,13 @@
           <i class="ti ti-paperclip icon mx-0"></i>
         </a>
       </span>
+
+      @canAny(['delete bank-transactions'])
+        @include('_partials.drop-actions', [
+          // 'xlxs' => '#entity-export'
+        ])
+      @endcan
+
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
       <a id="archive-btn" href="{{ route(userside().'.bank-transactions.archives', encrypt($bankAcct->id)) }}" class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-placement="left" title="Go to Archived List">
@@ -176,14 +183,18 @@
 	    </div>
 		</div>
 		<div class="tab-content">
-			@include('banking.transactions.table-all')
-      @include('banking.transactions.table-unrecon')
+      @if (request()->get('tab') !== 'unreconciledTransactions')
+        @include('banking.transactions.table-all')
+      @else
+        @include('banking.transactions.table-unrecon')
+      @endif
+
 		</div>
 	</div>
 @endsection
 
 @section('modals')
-
+@include('_partials.modals.batch-delete', ['url' => route(userside() . '.bank-transactions.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Bank Transaction'])
 
 {{-- Record Opening Balance Modal Start  --}}

@@ -241,7 +241,8 @@
           @endforelse
           @if ($transactions->count() > 0)
             <tr>
-              <td class="show-default"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all record"></td>
+              {{-- <td class="show-default"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all record"></td> --}}
+              <td></td>
               <td class="show-all d-none"><a href="#"></a></td>
               <td class="show-default">{{ date('M d, Y', strtotime($bankAcct->opening_date)) }}</td>
               <td class="show-default">Opening Balance:</td>
