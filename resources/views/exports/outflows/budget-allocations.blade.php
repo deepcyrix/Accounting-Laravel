@@ -27,15 +27,18 @@
         <tr>
           <td>{{ $row->code }}</td>
           <td>{{ $row->organization->name }}</td>
-          @switch($row->status)
-            @case('draft')
+          @switch($row->latestStatus?->name)
+            @case('Draft')
               <td>Draft</td>
               @break
-            @case('processed')
+            @case('Processed')
               <td>Completed</td>
               @break
-            @case('active')
+            @case('Active')
               <td>Ongoing</td>
+              @break
+            @case('Payment Request Initiated')
+              <td>Payment Request Initiated</td>
               @break
             @default
               <td>None</td>
