@@ -42,6 +42,7 @@ class BudgetAllocationExport implements FromView, ShouldAutoSize, WithColumnForm
             ->statusSort($this->status, $listedStatus)
             ->search($this->search)
             ->with('allocationItems')
+            ->orderBy('approx_date', 'asc')
             ->latest();
         if ($this->startDate && $this->endDate) {
             $advances = $advances->whereBetween('approx_date', [$this->startDate, $this->endDate]);
