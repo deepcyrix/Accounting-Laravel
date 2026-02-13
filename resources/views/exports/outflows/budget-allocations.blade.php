@@ -43,7 +43,7 @@
             @default
               <td>None</td>
           @endswitch
-          <td>{{ $row->request_date ? date('m/d/Y', strtotime($row->request_date)) : null }}</td>
+          <td>{{ $row->approx_date ? date('m/d/Y', strtotime($row->approx_date)) : null }}</td>
           <td>{{ $row->requestor }}</td>
           <td>{{ $row->purpose }}</td>
           <td>{{ $row->payee?->entry ?? '-' }}</td>

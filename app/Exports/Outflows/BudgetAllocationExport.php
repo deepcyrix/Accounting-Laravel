@@ -44,7 +44,7 @@ class BudgetAllocationExport implements FromView, ShouldAutoSize, WithColumnForm
             ->with('allocationItems')
             ->latest();
         if ($this->startDate && $this->endDate) {
-            $advances = $advances->whereBetween('request_date', [$this->startDate, $this->endDate]);
+            $advances = $advances->whereBetween('approx_date', [$this->startDate, $this->endDate]);
         } 
 
         $startDate = $this->startDate;

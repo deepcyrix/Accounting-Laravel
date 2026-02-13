@@ -105,6 +105,13 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
         'addToScenario',
     ];
 
+    protected $casts = [
+        'request_date' => 'date',
+        'start_date' => 'date',
+        'end_date' => 'date',
+        'approx_date' => 'date',
+    ];
+
     public function moneyable()
     {
         return $this->morphOne(Money::class, 'moneyable');
