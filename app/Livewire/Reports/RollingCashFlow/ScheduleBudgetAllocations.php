@@ -66,17 +66,17 @@ class ScheduleBudgetAllocations extends Component
                 $query->where('approx_date', '<=', $rangeFromNow);
             })
             ->orderBy('approx_date')
-            ->get()
             ;
 
-        $total_amount = $queryBudgetAllocations->sum('total_amt');
+        // $total_amount = $queryBudgetAllocations->sum('total_amt');
         if ($this->isPaginated) {
-            $budgetAllocations = CollectionHelper::paginate($queryBudgetAllocations, 50);
+            $total_amount = $queryBudgetAllocations->sum('total_amt');
+            $budgetAllocations = CollectionHelper::paginate($queryBudgetAllocations->get(), 50);
         }
         else {
-            $budgetAllocations = $queryBudgetAllocations;
+            $total_amount = $queryBudgetAllocations->sum('total_amt');
+            $budgetAllocations = $queryBudgetAllocations->get()->take(150);
         }
-        
 
         return view('livewire.reports.rolling-cash-flow.schedule-budget-allocations', [
             'budgetAllocations' => $budgetAllocations,
