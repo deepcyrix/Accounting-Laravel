@@ -123,7 +123,14 @@
                             <tr id="approx-date-tr">
                               <td class="col-4 trlabel ps-2" style="border: none;">Expected Date:</td>
                               <td class="col-8 p-2" style="border: none;">
-                                <input id="approx-date-input" type="date" class="form-control @error('expected_date') is-invalid @enderror" name="expected_date" required value="{{ old('expected_date') ?? ($ot->expected_date ?? date('Y-m-d')) }}">
+                                <input 
+                                  id="approx-date-input" 
+                                  type="date" 
+                                  class="form-control 
+                                  @error('expected_date') is-invalid @enderror" 
+                                  name="expected_date" 
+                                  required 
+                                  value="{{ old('expected_date', optional($ot->end_date)->format('Y-m-d')) }}">
                                 <i><small id="date-small" class="text-muted"></small></i>
                                 @error('expected_date')
                                   <span class="invalid-feedback" role="alert">

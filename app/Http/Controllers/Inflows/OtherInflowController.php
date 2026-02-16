@@ -94,9 +94,9 @@ class OtherInflowController extends Controller
             ->sortable()
             ->statusSort($status, $listedStatus)
             ->journalEntryFilter($request->has_journal_entry)
-            ->whenUserHasAnyPermission(
-                ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
-            )
+            // ->whenUserHasAnyPermission(
+            //     ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
+            // )
             ->latest()
             ->paginate(50)
             ->withQueryString();
@@ -618,6 +618,10 @@ class OtherInflowController extends Controller
                 $expectedDate = $startDate;
             }
 
+            if (! empty($request->expected_date)) {
+                $expectedDate = Carbon::parse($request->expected_date);
+            }
+
             switch ($request->type) {
                 case 'onetime':
                     $parent_period = $this->storePeriod(
@@ -626,7 +630,12 @@ class OtherInflowController extends Controller
                         $expectedDate,
                         $cipher
                     );
-                    $this->storeInflows(request: $request, expectedDate: $request->expected_date, parent_period: $parent_period);
+                    $otherInflow = $this->storeInflows(request: $request, expectedDate: $expectedDate, parent_period: $parent_period);
+
+                    $parent_period->otherInflows()
+                        ->whereNotIn('id', [$otherInflow->id])
+                        ->forceDelete();
+
                     $parent_period->grand_total = $parent_period->otherInflows()->sum('total_expected_amt');
                     $parent_period->saveQuietly();
                     break;
