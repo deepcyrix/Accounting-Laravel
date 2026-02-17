@@ -435,11 +435,6 @@ Route::group([
             // Update
             Route::patch('/update/{review}/{model}/{id}', 'update')
                 ->name('update');
-
-            // Assign Reviewer
-            Route::post('/assign-reviewer/{model}/{id}', 'assignReviwewer')
-                ->name('assignReviewer');
-
         });
 
     Route::controller(AssigneeController::class)

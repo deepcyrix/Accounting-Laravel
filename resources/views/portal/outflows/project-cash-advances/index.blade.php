@@ -28,7 +28,7 @@
         'can_approve' => auth()->user()->hasPermissionTo('approver project-cash-advances'),
         'xlxs' => '#entity-export'
       ])
-      @endcanany
+      @startcanany
       @include('_partials.drop-actions', ['xlxs' => '#entity-export'])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>

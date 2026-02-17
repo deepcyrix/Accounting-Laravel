@@ -31,7 +31,7 @@
                   case 'due':
                   case 'danger':
                     $bgColor = 'bg-pink';
-                    break;
+                    break; 
                   case 'announcement':
                   case 'primary':
                     $bgColor = 'bg-blue';
@@ -42,6 +42,10 @@
                   case 'reminder':
                   case 'warning':
                     $bgColor = 'bg-yellow';
+                    break;
+                  case 'assignment':
+                  case 'primary':
+                    $bgColor ="bg-purple";
                     break;
                   default:
                     $bgColor = 'bg-primary';
