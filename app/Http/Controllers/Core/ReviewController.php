@@ -101,11 +101,11 @@ class ReviewController extends Controller
 
         if ($request->decision == "reviewed" || $request->decision == "needs_revision") {
 
-            if(isset($model->category)) {
-                $this->authorize('review', $this->getCategoryPolicy($model->category));
-            } else {
-                $this->authorize('review', $modelClass);
-            }
+            // if(isset($model->category)) {
+            //     $this->authorize('review', $this->getCategoryPolicy($model->category));
+            // } else {
+            //     $this->authorize('review', $modelClass);
+            // }
             /**
              * VALIDATION: Ensure current user is an assigned reviewer
              */

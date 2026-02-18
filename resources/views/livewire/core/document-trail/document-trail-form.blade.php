@@ -68,14 +68,18 @@
                     name="decision" 
                     value="needs_revision" 
                     @disabled($isAuthor)
-                    @disabled(!auser()->hasPermissionTo("review {$this->permissionModule}"))
+                    @disabled(!auser()->hasPermissionTo("review {$this->permissionModule}") && !auser()->hasPermissionTo("approver {$this->permissionModule}"))
                     required>
                   <div>
                     <div class="fw-semibold text-warning">Request Changes</div>
                     <div class="text-muted small">
                       @if ($isAuthor)
                         You cannot request changes on your own submission since this action is reserved for other reviewers.
-                      @elseif (!auser()->hasPermissionTo("review {$this->permissionModule}"))
+                      @elseif (
+                        !auser()->hasPermissionTo("review {$this->permissionModule}") 
+                        &&
+                        !auser()->hasPermissionTo("approver {$this->permissionModule}")
+                      )
                         You cannot request changes
                       @else
                         Suggest revisions before final approval.
