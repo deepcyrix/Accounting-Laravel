@@ -63,6 +63,7 @@ class JournalEntryService
         DB::beginTransaction();
 
         try {
+
             $entry = new JournalEntry();
             if ($document && method_exists($document, 'project') && $document->project) {
                 $entry->project_id = $document->project->id;
@@ -115,9 +116,19 @@ class JournalEntryService
 
         } catch (\Exception $e) {
             DB::rollBack();
-            throw $e;
+
+            \Illuminate\Support\Facades\Log::error("Error Creating Journal Entry {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString(),
+                'user_id' => auser()->id,
+                'organization_id' => $organization->id
+            ]);
+
+            throw new \Exception(
+                "Journal entry could not be saved. No changes were made. " .
+                "Please contact your system administrator if the issue continues."
+            );
         }
-    }
+}
 
     public function update(
         JournalEntry $journalEntry,
@@ -130,6 +141,7 @@ class JournalEntryService
         DB::beginTransaction();
 
         try {
+
             if ($document && method_exists($document, 'project') && $document->project) {
                 $journalEntry->project_id = $document->project->id;
             }
@@ -181,9 +193,20 @@ class JournalEntryService
 
         } catch (\Exception $e) {
             DB::rollBack();
-            throw $e;
+
+            \Illuminate\Support\Facades\Log::error("Error Updating Journal Entry {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString(),
+                'user_id' => auser()->id,
+                'journal_entry_id' => $journalEntry->id,
+                'organization_id' => $organization->id
+            ]);
+
+            throw new \Exception(
+                "Journal entry could not be updated. No changes were made. " .
+                "Please contact your system administrator if the issue continues."
+            );
         }
-    }
+}
 
     public function forReviewing(array $data, JournalEntry $journalEntry)
     {

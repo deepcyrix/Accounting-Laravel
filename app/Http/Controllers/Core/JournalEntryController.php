@@ -114,18 +114,23 @@ class JournalEntryController extends Controller
     public function store(JournalEntryFormRequest $request, $modelClass, $cipher)
     {
         $this->authorize('create', JournalEntry::class);
+
         $document = $this->formService->resolveDocument(
             auser()->organization->id,
             $modelClass,
             $cipher
         );
 
-        // DB::beginTransaction();
+        DB::beginTransaction();
+
         try {
             $entry = $this->formService->store(array_merge($request->all(), [
                 'hasCustomer' => method_exists($document, 'customer') && $document->customer()->exists(),
-                'hasVendor' => (method_exists($document, 'vendor') && $document->vendor()->exists()) || (method_exists($document, 'payee') && $document->payee()->exists()),
+                'hasVendor' => (method_exists($document, 'vendor') && $document->vendor()->exists()) 
+                    || (method_exists($document, 'payee') && $document->payee()->exists()),
             ]), $document);
+
+            DB::commit();
 
             return redirect()
                 ->route('portal.journal-entries.documentIndex', [
@@ -133,15 +138,22 @@ class JournalEntryController extends Controller
                     'id' => $cipher
                 ])
                 ->withSuccess("Successfully created Journal Entry");
+
         } catch(\Exception $e) {
+
             DB::rollBack();
+
+            \Illuminate\Support\Facades\Log::error(
+                "Error Creating Journal Entry {$e->getMessage()}",
+                ['stack' => $e->getTraceAsString()]
+            );
 
             return redirect()
                 ->route('portal.journal-entries.documentIndex', [
                     'model' => $modelClass,
                     'id' => $cipher
                 ])
-                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
+                ->withDanger('Something went wrong while creating the Journal Entry. Please try again.');
         }
     }
 
@@ -272,14 +284,18 @@ class JournalEntryController extends Controller
             
         } catch(\Exception $e) {
 
+            \Illuminate\Support\Facades\Log::error(
+                "Error Updating Journal Entry {$e->getMessage()}",
+                ['stack' => $e->getTraceAsString()]
+            );
+
             return redirect()
                 ->route('portal.journal-entries.documentIndex', [
                     'model' => $modelClass,
                     'id' => $cipher
                 ])
-                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
+                ->withDanger('Something went wrong while updating the Journal Entry. Please try again.');
         }
-
 
     }
 

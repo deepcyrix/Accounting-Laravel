@@ -57,7 +57,9 @@ class ServiceItemController extends Controller
     public function store(ServiceItemStoreRequest $request)
     {
         DB::beginTransaction();
+
         try {
+
             $serviceItem = new ServiceItem();
             $serviceItem->organization_id = auser()->active_organization_id;
             $serviceItem->name = $request->name;
@@ -96,20 +98,30 @@ class ServiceItemController extends Controller
                     ->route('portal.service-items.index')
                     ->withSuccess('Service Item and Breakdowns saved successfully!');
             }
-        } catch (Exception $e) {
-            DB::rollBack();
+        } catch (\Exception $e) {
+        DB::rollBack();
 
-            if ($request->project_cipher) {
-                return redirect()
-                    ->route('portal.projects.show', $request->project_cipher)
-                    ->withDanger('Service Item not saved..');
-            } else {
-                return redirect()
-                    ->route('portal.service-items.index')
-                    ->withDanger('Service Item not saved..');
-            }
+        \Illuminate\Support\Facades\Log::error("Error Creating Service Item {$e->getMessage()}", [
+            'stack' => $e->getTraceAsString()
+        ]);
+
+        if ($request->project_cipher) {
+            return redirect()
+                ->route('portal.projects.show', $request->project_cipher)
+                ->withDanger(
+                    "Service Item could not be saved. No changes were made. 
+                    Please contact your system administrator if the issue continues."
+                );
+        } else {
+            return redirect()
+                ->route('portal.service-items.index')
+                ->withDanger(
+                    "Service Item could not be saved. No changes were made. 
+                    Please contact your system administrator if the issue continues."
+                );
         }
     }
+}
 
     public function edit($id)
     {
@@ -128,7 +140,9 @@ class ServiceItemController extends Controller
         }
 
         DB::beginTransaction();
+
         try {
+
             $serviceItem->organization_id = auser()->active_organization_id;
             $serviceItem->name = $request->name;
             $serviceItem->description = $request->description;
@@ -165,21 +179,30 @@ class ServiceItemController extends Controller
                     ->route('portal.service-items.index')
                     ->withSuccess('Service Item and Breakdowns saved successfully!');
             }
-        } catch (Exception $e) {
-            throw $e;
-            DB::rollBack();
+        } catch (\Exception $e) {
+        DB::rollBack();
 
-            if ($request->project_cipher) {
-                return redirect()
-                    ->route('portal.projects.show', $request->project_cipher)
-                    ->withDanger('Service Item not saved..');
-            } else {
-                return redirect()
-                    ->route('portal.service-items.index')
-                    ->withDanger('Service Item not saved..');
-            }
+        \Illuminate\Support\Facades\Log::error("Error Updating Service Item {$e->getMessage()}", [
+            'stack' => $e->getTraceAsString()
+        ]);
+
+        if ($request->project_cipher) {
+            return redirect()
+                ->route('portal.projects.show', $request->project_cipher)
+                ->withDanger(
+                    "Service Item could not be updated. No changes were made. 
+                    Please contact your system administrator if the issue continues."
+                );
+        } else {
+            return redirect()
+                ->route('portal.service-items.index')
+                ->withDanger(
+                    "Service Item could not be updated. No changes were made. 
+                    Please contact your system administrator if the issue continues."
+                );
         }
     }
+}
 
     public function destroy($id)
     {

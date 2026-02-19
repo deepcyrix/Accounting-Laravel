@@ -148,7 +148,9 @@ class InvitationController extends Controller
         $invitation = Invitation::whereEmail($request->email)->first();
         if ($invitation) {
             DB::beginTransaction();
+
             try {
+
                 $user = User::create([
                     'first_name' => $invitation->first_name ?? $request->first_name,
                     'last_name' => $invitation->last_name ?? $request->last_name,
@@ -199,11 +201,17 @@ class InvitationController extends Controller
                 return redirect()->route('login')
                     ->withSuccess('Profile Completed successfully! You can now login.');
             } catch (\Throwable $e) {
-                DB::rollback();
+                DB::rollBack();
+
+                \Illuminate\Support\Facades\Log::error(
+                    "Error Completing Invitation {$e->getMessage()}",
+                    ['stack' => $e->getTraceAsString()]
+                );
 
                 return redirect()->route('login')
-                    ->withDanger($e.'Something went wrong. Please try again.');
+                    ->withDanger('Something went wrong while completing your profile. Please try again. If the issue continues, please contact your system administrator.');
             }
+
         }
     }
 }

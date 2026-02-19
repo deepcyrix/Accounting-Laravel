@@ -30,8 +30,8 @@ class ReviewController extends Controller
         $this->authorize('review', $model);
 
         DB::beginTransaction();
-        try {
 
+        try {
             $entry = new Review();
 
             $entry->organization_id = $organization->id;
@@ -53,15 +53,16 @@ class ReviewController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
 
-            return redirect()
-                // ->route('portal.journal-entries.documentIndex', [
-                //     'model' => encrypt($modelClass),
-                //     'id' => $cipher
-                // ])
-                ->back()
-                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
-        }
+            \Illuminate\Support\Facades\Log::error(
+                "Error Creating Review {$e->getMessage()}",
+                ['stack' => $e->getTraceAsString()]
+            );
 
+            return redirect()
+                ->back()
+                ->withDanger('Something went wrong while adding the review. Please try again. If the issue continues, please contact your system administrator.');
+        }
+        
     }
 
     /**
@@ -127,8 +128,8 @@ class ReviewController extends Controller
         
 
         DB::beginTransaction();
+        
         try {
-
             $entry = new Review();
 
             $entry->organization_id = $organization->id;
@@ -157,13 +158,15 @@ class ReviewController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
 
+            \Illuminate\Support\Facades\Log::error(
+                "Error Processing Review Assignee {$e->getMessage()}",
+                ['stack' => $e->getTraceAsString()]
+            );
+
             return redirect()
-                // ->route('portal.journal-entries.documentIndex', [
-                //     'model' => encrypt($modelClass),
-                //     'id' => $cipher
-                // ])
                 ->back()
-                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
+                ->withDanger('Something went wrong while processing the review. Please try again. If the issue continues, please contact your system administrator.');
         }
+
     }
 }

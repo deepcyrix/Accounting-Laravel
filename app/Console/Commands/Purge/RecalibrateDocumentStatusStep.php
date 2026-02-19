@@ -114,11 +114,12 @@ class RecalibrateDocumentStatusStep extends Command
             $this->info("Skipped: {$skippedCount} document(s)");
 
             return Command::SUCCESS;
-        } catch (\Exception $e) {
-            DB::rollback();
+        } catch (\Throwable $e) {
+                DB::rollback();
             $this->error("An error occurred: {$e->getMessage()}");
             $this->error("Stack trace: {$e->getTraceAsString()}");
             return Command::FAILURE;
         }
+
     }
 }

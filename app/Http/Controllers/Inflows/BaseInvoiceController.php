@@ -250,6 +250,7 @@ class BaseInvoiceController extends Controller
 
         DB::beginTransaction();
         try {
+
             $invoice = new $this->moduleClass();
             $invoice->category = $this->getCategory();
             if ($this->getCategory() == 'progress-billing') {
@@ -283,11 +284,20 @@ class BaseInvoiceController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
 
+            \Illuminate\Support\Facades\Log::error("Error Creating Payment Request {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString()
+            ]);
+
+            report($e);
+
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
-        }
+                ->withDanger(
+            "$this->ucModuleSingle could not be saved. No changes were made. 
+            Please contact your system administrator if the issue continues."
+        );
     }
+}
 
     public function edit($cipher)
     {
@@ -341,7 +351,9 @@ class BaseInvoiceController extends Controller
         }
 
         DB::beginTransaction();
+
         try {
+
             $invoice = $this->moduleClass::whereCode(decrypt($cipher))
                 ->lockForUpdate()->first();
             $this->authorize('update', [$this->getCategoryPolicy(), $invoice]);
@@ -368,10 +380,17 @@ class BaseInvoiceController extends Controller
                 ->withSuccess("$this->ucModuleSingle saved!");
         } catch (\Exception $e) {
             DB::rollback();
+        
+            \Illuminate\Support\Facades\Log::error("Error Creating Payment Request {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString()
+            ]);
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
+                ->withDanger(
+                "$this->ucModuleSingle could not be updated. 
+                Please contact your system administrator if the issue continues."
+            );
         }
     }
 
@@ -1268,6 +1287,7 @@ class BaseInvoiceController extends Controller
             'bcc_email' => ['nullable','array',new MultipleEmailArrayRule('BCC')],
         ],$messages);
         DB::beginTransaction();
+    
         try{
             $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
                 ->whereCode(decrypt($cipher))
@@ -1330,12 +1350,17 @@ class BaseInvoiceController extends Controller
                 ->withSuccess('Successfully Sent to Client.');
         } catch (\Exception $e) {
             DB::rollBack();
-
+            
+            \Illuminate\Support\Facades\Log::error("Error Creating Payment Request {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString()
+            ]);
             return redirect()
                 ->route($this->getReturnPath('show'), $cipher)
-                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
+                ->withDanger(
+                "The email could not be sent. 
+                Please contact your system administrator if the issue continues."
+            );
         }
-        
     }
 
     /**

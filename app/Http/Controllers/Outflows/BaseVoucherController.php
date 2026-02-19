@@ -233,7 +233,9 @@ class BaseVoucherController extends Controller
         // $request->validate((new $this->moduleRequestClass())->rules($request), (new $this->moduleRequestClass())->messages());
         $this->authorize('create', $this->moduleClass);
         DB::beginTransaction();
+
         try {
+
             $organization = $this->getOrganization();
             $voucher = new $this->moduleClass();
 
@@ -379,10 +381,17 @@ class BaseVoucherController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
 
+            \Illuminate\Support\Facades\Log::error(
+                "Voucher Store Transaction Error: {$e->getMessage()}",
+                ['stack' => $e->getTraceAsString()]
+            );
+            report($e);
+
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
+                ->withDanger("Something went wrong while creating the entry. No changes were saved. Please contact your system administrator.");
         }
+
     }
 
     public function edit(Request $request, $cipher)
@@ -459,6 +468,7 @@ class BaseVoucherController extends Controller
         session(['voucherType' => $this->kbModulePlural]);
         // $request->validate((new $this->moduleRequestClass())->rules($request), (new $this->moduleRequestClass())->messages());
         DB::beginTransaction();
+
         try {
             $organization = $this->getOrganization();
             $voucher = $this->moduleClass::organizationWide()
@@ -606,10 +616,17 @@ class BaseVoucherController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
 
+            \Illuminate\Support\Facades\Log::error(
+                "Voucher Update Transaction Error: {$e->getMessage()}",
+                ['stack' => $e->getTraceAsString()]
+            );
+            report($e);
+
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
+                ->withDanger("Something went wrong while updating the entry. No changes were saved. Please contact your system administrator.");
         }
+
     }
 
     public function show($cipher)

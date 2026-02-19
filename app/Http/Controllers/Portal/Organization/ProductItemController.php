@@ -56,7 +56,9 @@ class ProductItemController extends Controller
     public function store(ProductItemStoreRequest $request)
     {
         DB::beginTransaction();
+
         try {
+
             $productItem = new ProductItem();
             $productItem->organization_id = auser()->active_organization_id;
             $productItem->name = $request->name;
@@ -95,20 +97,30 @@ class ProductItemController extends Controller
                     ->route('portal.product-items.index')
                     ->withSuccess('Product Item and Breakdowns saved successfully!');
             }
-        } catch (Exception $e) {
-            DB::rollBack();
+        } catch (\Exception $e) {
+        DB::rollBack();
 
-            if ($request->project_cipher) {
-                return redirect()
-                    ->route('portal.projects.show', $request->project_cipher)
-                    ->withDanger('Product Item not saved..');
-            } else {
-                return redirect()
-                    ->route('portal.product-items.index')
-                    ->withDanger('Product Item not saved..');
-            }
+        \Illuminate\Support\Facades\Log::error("Error Creating Product Item {$e->getMessage()}", [
+            'stack' => $e->getTraceAsString()
+        ]);
+
+        if ($request->project_cipher) {
+            return redirect()
+                ->route('portal.projects.show', $request->project_cipher)
+                ->withDanger(
+                    "Product Item could not be saved. No changes were made. 
+                    Please contact your system administrator if the issue continues."
+                );
+        } else {
+            return redirect()
+                ->route('portal.product-items.index')
+                ->withDanger(
+                    "Product Item could not be saved. No changes were made. 
+                    Please contact your system administrator if the issue continues."
+                );
         }
     }
+}
 
     public function edit($id)
     {
@@ -128,7 +140,9 @@ class ProductItemController extends Controller
         }
 
         DB::beginTransaction();
+
         try {
+
             $productItem->organization_id = auser()->active_organization_id;
             $productItem->name = $request->name;
             $productItem->description = $request->description;
@@ -165,21 +179,30 @@ class ProductItemController extends Controller
                     ->route('portal.product-items.index')
                     ->withSuccess('Product Item and Breakdowns saved successfully!');
             }
-        } catch (Exception $e) {
-            throw $e;
-            DB::rollBack();
+        } catch (\Exception $e) {
+        DB::rollBack();
 
-            if ($request->project_cipher) {
-                return redirect()
-                    ->route('portal.projects.show', $request->project_cipher)
-                    ->withDanger('Product Item not saved..');
-            } else {
-                return redirect()
-                    ->route('portal.product-items.index')
-                    ->withDanger('Product Item not saved..');
-            }
+        \Illuminate\Support\Facades\Log::error("Error Updating Product Item {$e->getMessage()}", [
+            'stack' => $e->getTraceAsString()
+        ]);
+
+        if ($request->project_cipher) {
+            return redirect()
+                ->route('portal.projects.show', $request->project_cipher)
+                ->withDanger(
+                    "Product Item could not be updated. No changes were made. 
+                    Please contact your system administrator if the issue continues."
+                );
+        } else {
+            return redirect()
+                ->route('portal.product-items.index')
+                ->withDanger(
+                    "Product Item could not be updated. No changes were made. 
+                    Please contact your system administrator if the issue continues."
+                );
         }
     }
+}
 
     public function destroy($id)
     {

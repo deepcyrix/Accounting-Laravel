@@ -284,6 +284,7 @@ class OtherInflowController extends Controller
         }
 
         DB::beginTransaction();
+
         try {
             // Check if expected_date is within range_date if provided
             $startDate = null;
@@ -440,13 +441,20 @@ class OtherInflowController extends Controller
             return redirect()
                 ->route($this->getReturnPath('showPeriod'), encrypt($parent_period->code))
                 ->withSuccess("$this->ucModuleSingle entries created!");
-        } catch (\Exception $e) {
+        } catch (\Exception $e){
             DB::rollback();
+
+            \Illuminate\Support\Facades\Log::error(
+                "OtherInflow Store Transaction Error: {$e->getMessage()}",
+                ['stack' => $e->getTraceAsString()]
+            );
+            report($e);
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
+                ->withDanger("Something went wrong while creating the entries. No changes were saved. Please contact your system administrator.");
         }
+
     }
 
 
@@ -604,8 +612,8 @@ class OtherInflowController extends Controller
         }
 
         DB::beginTransaction();
-        try {
 
+        try {
             // Check if expected_date is within range_date if provided
             $startDate = null;
             $endDate = null;
@@ -820,10 +828,17 @@ class OtherInflowController extends Controller
         } catch (\Exception $e){
             DB::rollback();
 
+            \Illuminate\Support\Facades\Log::error(
+                "OtherInflow Update Transaction Error: {$e->getMessage()}",
+                ['stack' => $e->getTraceAsString()]
+            );
+            report($e);
+
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
+                ->withDanger("Something went wrong while updating the entries. No changes were saved. Please contact your system administrator.");
         }
+
     }
 
     public function submit(Request $request, $cipher)

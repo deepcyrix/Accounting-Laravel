@@ -19,6 +19,7 @@ class ContractFileController extends Controller
         $organization = auser()->organization;
         DB::beginTransaction();
         try {
+
             $project = Project::where('code', decrypt($request->project_cipher))
                 ->lockForUpdate()->first();
             $cf = ContractFile::create([
@@ -63,14 +64,21 @@ class ContractFileController extends Controller
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
                 ->withSuccess('Contract file added!');
-        } catch (\Throwable $e) {
-            DB::rollback();
+        } catch (\Exception $e) {
+        DB::rollBack();
 
-            return redirect()
-                ->route('portal.projects.show', $request->project_cipher)
-                ->withDanger($e.'Something went wrong. Please try again.');
-        }
+        \Illuminate\Support\Facades\Log::error("Error Creating Contract File {$e->getMessage()}", [
+            'stack' => $e->getTraceAsString()
+        ]);
+
+        return redirect()
+            ->route('portal.projects.show', $request->project_cipher)
+            ->withDanger(
+                "Contract file could not be added. No changes were made. 
+                Please contact your system administrator if the issue continues."
+            );
     }
+}
 
     public function edit($id)
     {
@@ -90,7 +98,9 @@ class ContractFileController extends Controller
         $organization = auser()->organization;
         $project = Project::where('code', decrypt($request->project_cipher))->first();
         DB::beginTransaction();
+
         try {
+
             $cf = ContractFile::find($id);
             $cf->type = $request->doc_type;
             $cf->contract_date = $request->contract_date;
@@ -137,19 +147,28 @@ class ContractFileController extends Controller
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
                 ->withSuccess('Contract file updated!');
-        } catch (\Throwable $e) {
-            DB::rollback();
+        } catch (\Exception $e) {
+        DB::rollBack();
 
-            return redirect()
-                ->route('portal.projects.show', $request->project_cipher)
-                ->withDanger($e.'Something went wrong. Please try again.');
-        }
+        \Illuminate\Support\Facades\Log::error("Error Updating Contract File {$e->getMessage()}", [
+            'stack' => $e->getTraceAsString()
+        ]);
+
+        return redirect()
+            ->route('portal.projects.show', $request->project_cipher)
+            ->withDanger(
+                "Contract file could not be updated. No changes were made. 
+                Please contact your system administrator if the issue continues."
+            );
     }
+}
 
     public function destroy($id)
     {
         DB::beginTransaction();
+        
         try {
+
             $contractFile = ContractFile::findOrFail($id);
             $projectCipher = encrypt($contractFile->project->code);
             $contractFile->attachments()->delete();
@@ -160,12 +179,19 @@ class ContractFileController extends Controller
             return redirect()
                 ->route('portal.projects.show', $projectCipher)
                 ->withSuccess('Contract File Deleted');
-        } catch (QueryException $e) {
-            DB::rollBack();
+        } catch (\Exception $e) {
+        DB::rollBack();
 
-            return redirect()
-                ->back()
-                ->withDanger($e.'Something went wrong. Please try again.');
-        }
+        \Illuminate\Support\Facades\Log::error("Error Deleting Contract File {$e->getMessage()}", [
+            'stack' => $e->getTraceAsString()
+        ]);
+
+        return redirect()
+            ->back()
+            ->withDanger(
+                "Contract file could not be deleted. No changes were made. 
+                Please contact your system administrator if the issue continues."
+            );
+         }   
     }
 }

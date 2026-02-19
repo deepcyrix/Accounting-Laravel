@@ -798,6 +798,7 @@ class CashflowSummaryController extends Controller
     public function store(CashflowSummaryFormRequest $request)
     {
         DB::beginTransaction();
+
         $organization = auser()->organization;
         $reports = CustomReport::organizationWide()
             ->where('slug', 'cashflow-summary')
@@ -811,6 +812,7 @@ class CashflowSummaryController extends Controller
         }
 
         try{
+
             $custom_report = new CustomReport;
             $custom_report->organization_id = $organization->id;
             $custom_report->name = "Cashflow Summary";
@@ -833,14 +835,21 @@ class CashflowSummaryController extends Controller
             return redirect()
                 ->route('portal.cashflow.by-category')
                 ->withSuccess('Successfully created a report.');
-        } catch(\Exception $e) {
-            DB::rollBack();
-            return redirect()
-                ->route('portal.cashflow.by-category')
-                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
-        }
+        } catch (\Exception $e) {
+        DB::rollBack();
 
+        \Illuminate\Support\Facades\Log::error("Error Creating Cashflow Summary Report {$e->getMessage()}", [
+            'stack' => $e->getTraceAsString()
+        ]);
+
+        return redirect()
+            ->route('portal.cashflow.by-category')
+            ->withDanger(
+                "Report could not be saved. No changes were made. 
+                Please contact your system administrator if the issue continues."
+            );
     }
+}
 
     public function edit($id)
     {
@@ -858,9 +867,11 @@ class CashflowSummaryController extends Controller
     public function update(CashflowSummaryFormRequest $request, $id)
     {
         DB::beginTransaction();
+
         $organization = auser()->organization;
 
         try{
+
             $cipher = decrypt($id);
             $custom_report = CustomReport::findOrFail($cipher);
             $custom_report->organization_id = $organization->id;
@@ -884,13 +895,21 @@ class CashflowSummaryController extends Controller
             return redirect()
                 ->route('portal.cashflow.by-category')
                 ->withSuccess('Successfully created a report.');
-        } catch(\Exception $e) {
-            DB::rollBack();
-            return redirect()
-                ->route('portal.cashflow.by-category')
-                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
-        }
+        } catch (\Exception $e) {
+        DB::rollBack();
+
+        \Illuminate\Support\Facades\Log::error("Error Updating Cashflow Summary Report {$e->getMessage()}", [
+            'stack' => $e->getTraceAsString()
+        ]);
+
+        return redirect()
+            ->route('portal.cashflow.by-category')
+            ->withDanger(
+                "Report could not be updated. No changes were made. 
+                Please contact your system administrator if the issue continues."
+            );
     }
+}
 
     
     public function destroy($id)

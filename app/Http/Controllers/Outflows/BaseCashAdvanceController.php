@@ -212,6 +212,7 @@ class BaseCashAdvanceController extends Controller
         $request->validate((new $this->quickRequestClass())->rules(), (new $this->moduleRequestClass())->messages());
         $this->authorize('create', $this->moduleClass);
         DB::beginTransaction();
+
         try {
             $organization = $this->getOrganization();
             $advanceEntry = new $this->moduleClass();
@@ -252,10 +253,17 @@ class BaseCashAdvanceController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
 
+            \Illuminate\Support\Facades\Log::error(
+                "QuickStore Transaction Error: {$e->getMessage()}",
+                ['stack' => $e->getTraceAsString()]
+            );
+            report($e);
+
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
+                ->withDanger("Something went wrong while creating the entry. No changes were saved. Please contact your system administrator.");
         }
+
     }
 
     public function store(Request $request)
@@ -263,6 +271,7 @@ class BaseCashAdvanceController extends Controller
         $request->validate((new $this->moduleRequestClass())->rules(), (new $this->moduleRequestClass())->messages());
         $this->authorize('create', $this->moduleClass);
         DB::beginTransaction();
+     
         try {
             $organization = $this->getOrganization();
             $advanceEntry = new $this->moduleClass();
@@ -312,9 +321,17 @@ class BaseCashAdvanceController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
+            \Illuminate\Support\Facades\Log::error(
+                "Store Transaction Error: {$e->getMessage()}",
+                ['stack' => $e->getTraceAsString()]
+            );
+            report($e);
+
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger("Something went wrong while creating the entry. No changes were saved. Please contact your system administrator.");
         }
+
     }
 
     public function show(Request $request, $cipher)
@@ -399,6 +416,7 @@ class BaseCashAdvanceController extends Controller
     {
         $request->validate((new $this->moduleRequestClass())->rules(), (new $this->moduleRequestClass())->messages());
         DB::beginTransaction();
+
         try {
             $organization = $this->getOrganization();
             $advanceEntry = $this->moduleClass::organizationWide()
@@ -460,10 +478,17 @@ class BaseCashAdvanceController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
 
+            \Illuminate\Support\Facades\Log::error(
+                "Update Transaction Error: {$e->getMessage()}",
+                ['stack' => $e->getTraceAsString()]
+            );
+            report($e);
+
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
+                ->withDanger("Something went wrong while updating the entry. No changes were saved. Please contact your system administrator.");
         }
+
     }
 
     public function link(Request $request, $cipher)

@@ -246,7 +246,9 @@ class BudgetAllocationController extends Controller
         }
 
         DB::beginTransaction();
+        
         try {
+
             // Check if request_date is within range_date if provided
             $startDate = null;
             $endDate = null;
@@ -389,10 +391,17 @@ class BudgetAllocationController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
 
+            \Illuminate\Support\Facades\Log::error(
+                "Budget Allocation Store Transaction Error: {$e->getMessage()}",
+                ['stack' => $e->getTraceAsString()]
+            );
+            report($e);
+
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
+                ->withDanger("Something went wrong while creating the entry. No changes were saved. Please contact your system administrator.");
         }
+
     }
 
     public function destroy($id)
@@ -704,7 +713,9 @@ class BudgetAllocationController extends Controller
         }
 
         DB::beginTransaction();
+        
         try {
+
             // Check if request_date is within range_date if provided
             $startDate = null;
             $endDate = null;
@@ -903,10 +914,17 @@ class BudgetAllocationController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
 
+            \Illuminate\Support\Facades\Log::error(
+                "Budget Allocation Update Transaction Error: {$e->getMessage()}",
+                ['stack' => $e->getTraceAsString()]
+            );
+            report($e);
+
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
+                ->withDanger("Something went wrong while updating the entry. No changes were saved. Please contact your system administrator.");
         }
+
     }
 
     public function removeItem($id)

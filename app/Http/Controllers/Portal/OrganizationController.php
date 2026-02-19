@@ -154,8 +154,9 @@ class OrganizationController extends Controller
         $this->authorize('update', $organization);
 
         $address = $organization->addresses->where('type', 'primary')->first();
-        DB::beginTransaction();
+
         try {
+
             $profileData = [
                 'tin' => $request->tin,
                 'website' => $request->website,
@@ -204,13 +205,19 @@ class OrganizationController extends Controller
             }
 
             DB::commit();
-        } catch (QueryException $exception) {
-            DB::rollBack();
-            Log::error($exception->getMessage());
+        } catch (\Exception $e) {
+        DB::rollBack();
 
-            return redirect()->route('portal.organization.index')->with('danger', $exception->getMessage().'Something went wrong please try again');
-        }
+        \Illuminate\Support\Facades\Log::error("Error Updating Organization {$e->getMessage()}", [
+            'stack' => $e->getTraceAsString()
+        ]);
 
-        return redirect()->route('portal.organization.index')->withSuccess('Organization updated successfully');
+        return redirect()
+            ->route('portal.organization.index')
+            ->withDanger(
+                "Organization could not be updated. No changes were made. 
+                Please contact your system administrator if the issue continues."
+            );
+        }   
     }
 }

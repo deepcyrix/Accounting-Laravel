@@ -34,6 +34,7 @@ class DuplicateOrganization extends Command
     public function handle()
     {
         DB::beginTransaction();
+        
         try {
             $originalCode = $this->argument('originalCode');
             $includeRolesAndUsers = $this->argument('includeUsers');
@@ -143,6 +144,8 @@ class DuplicateOrganization extends Command
         } catch (\Exception $e) {
             DB::rollback();
             $this->error('Something went wrong: '.$e);
+
+            $this->error('Process failed. Please contact the system administrator.');
         }
     }
 }

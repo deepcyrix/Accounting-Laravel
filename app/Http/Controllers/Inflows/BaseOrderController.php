@@ -153,6 +153,7 @@ class BaseOrderController extends Controller
         }
 
         DB::beginTransaction();
+
         try {
             $order = new SalesOrder();
             $order->category = $this->getCategory();
@@ -163,12 +164,18 @@ class BaseOrderController extends Controller
                 ->route($this->getReturnPath('show'), encrypt($order->code))
                 ->withSuccess("$this->ucModuleSingle entry saved!");
         } catch (\Exception $e) {
-            DB::rollback();
+            DB::rollBack();
+
+            \Illuminate\Support\Facades\Log::error(
+                "Error Creating {$this->ucModuleSingle} {$e->getMessage()}",
+                ['stack' => $e->getTraceAsString()]
+            );
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
+                ->withDanger("Something went wrong while saving the {$this->ucModuleSingle}. Please try again. If the issue continues, please contact your system administrator.");
         }
+
     }
 
     public function destroy($id)
@@ -219,6 +226,7 @@ class BaseOrderController extends Controller
         }
 
         DB::beginTransaction();
+
         try {
             $decipher = decrypt($cipher);
             $order = $this->moduleClass::organizationWide()
@@ -232,12 +240,18 @@ class BaseOrderController extends Controller
                 ->route($this->getReturnPath('show'), encrypt($order->code))
                 ->withSuccess("$this->ucModuleSingle entry updated!");
         } catch (\Exception $e) {
-            DB::rollback();
+            DB::rollBack();
+
+            \Illuminate\Support\Facades\Log::error(
+                "Error Updating {$this->ucModuleSingle} {$e->getMessage()}",
+                ['stack' => $e->getTraceAsString()]
+            );
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
+                ->withDanger("Something went wrong while updating the {$this->ucModuleSingle}. Please try again. If the issue continues, please contact your system administrator.");
         }
+
     }
 
     public function show(Request $request, $cipher)

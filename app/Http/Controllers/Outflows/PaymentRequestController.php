@@ -179,7 +179,9 @@ class PaymentRequestController extends Controller
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         DB::beginTransaction();
+
         try {
+
             $pr = new PaymentRequest();
             $pr->organization_id = $organization->id;
             $pr->creator_id = auser()->id;
@@ -344,9 +346,16 @@ class PaymentRequestController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
 
+            \Illuminate\Support\Facades\Log::error("Error Creating Payment Request {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString()
+            ]);
+
             return redirect()
-                ->back()
-                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
+                ->route($this->getReturnPath('index'))
+                ->withDanger(
+                    "$this->ucModuleSingle could not be saved. No changes were made. 
+                    Please contact your system administrator if the issue continues."
+                );
         }
     }
 
@@ -484,7 +493,9 @@ class PaymentRequestController extends Controller
     public function update(PrfStoreRequest $request, $cipher)
     {
         DB::beginTransaction();
+        
         try {
+
             $organization = $this->getOrganization();
             $pr = $this->moduleClass::organizationWide()
                 ->where('code', decrypt($cipher))
@@ -656,9 +667,16 @@ class PaymentRequestController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
 
+            \Illuminate\Support\Facades\Log::error("Error Updating Payment Request {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString()
+            ]);
+
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
+                ->withDanger(
+                    "$this->ucModuleSingle could not be updated. 
+                    Please contact your system administrator if the issue continues."
+                );
         }
     }
 
@@ -710,7 +728,9 @@ class PaymentRequestController extends Controller
         ]);
 
         DB::beginTransaction();
+
         try {
+
             $pr = $this->moduleClass::whereCode(decrypt($cipher))
                 ->lockForUpdate()->firstOrFail();
             if ($pr) {
@@ -753,9 +773,16 @@ class PaymentRequestController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
 
+            \Illuminate\Support\Facades\Log::error("Error Uploading WT File for Payment Request {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString()
+            ]);
+
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
+                ->withDanger(
+                    "WT file could not be uploaded. 
+                    Please contact your system administrator if the issue continues."
+                );
         }
     }
 
@@ -766,7 +793,9 @@ class PaymentRequestController extends Controller
         ]);
 
         DB::beginTransaction();
+
         try {
+
             $pr = $this->moduleClass::whereCode(decrypt($cipher))
                 ->lockForUpdate()->firstOrFail();
             if ($pr) {
@@ -809,8 +838,16 @@ class PaymentRequestController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
+            \Illuminate\Support\Facades\Log::error("Error Uploading EWT File for Payment Request {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString()
+            ]);
+
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger(
+                    "EWT file could not be uploaded. 
+                    Please contact your system administrator if the issue continues."
+                );
         }
     }
 

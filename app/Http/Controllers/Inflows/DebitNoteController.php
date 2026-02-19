@@ -67,6 +67,7 @@ class DebitNoteController extends Controller
     {
         // $this->authorize('create', $this->getCategoryPolicy());
         DB::beginTransaction();
+
         $invoice = Invoice::findOrFail(decrypt($invoice_id));
         $category = "$invoice->category-invoices";
         $this->setModuleName($category);
@@ -96,10 +97,21 @@ class DebitNoteController extends Controller
 
         } catch(\Exception $e) {
             DB::rollBack();
+
+            \Illuminate\Support\Facades\Log::error(
+                "Error Creating Debit Note {$e->getMessage()}",
+                [
+                    'invoice_id' => $invoice->id ?? null,
+                    'user_id' => auser()->id ?? null,
+                    'stack' => $e->getTraceAsString()
+                ]
+            );
+
             return redirect()
                 ->route($this->getReturnPath('show'), encrypt($invoice->code))
-                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
+                ->withDanger("Something went wrong while saving the {$this->moduleLowercaseSingular}. Please try again. If the issue continues, please contact your system administrator.");
         }
+
     }
 
     protected function storeItems($debit_note, $request)
@@ -246,6 +258,7 @@ class DebitNoteController extends Controller
     public function update(DebitNoteStoreRequest $request, $invoice_id, $debit_note_code)
     {
         DB::beginTransaction();
+
         $invoice = Invoice::findOrFail(decrypt($invoice_id));
         $category = "$invoice->category-invoices";
         $this->setModuleName($category);
@@ -275,11 +288,22 @@ class DebitNoteController extends Controller
 
         } catch(\Exception $e) {
             DB::rollBack();
-            
+
+            \Illuminate\Support\Facades\Log::error(
+                "Error Updating Debit Note {$e->getMessage()}",
+                [
+                    'invoice_id' => $invoice->id ?? null,
+                    'debit_note_code' => $debit_note_code ?? null,
+                    'user_id' => auser()->id ?? null,
+                    'stack' => $e->getTraceAsString()
+                ]
+            );
+
             return redirect()
-                ->route('portal.debit-notes.edit', ['invoice' => encrypt($invoice->id),'debit_note' => encrypt($debit_note->code)])
-                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
+                ->route($this->getReturnPath('show'), encrypt($invoice->code))
+                ->withDanger("Something went wrong while updating the {$this->moduleLowercaseSingular}. Please try again. If the issue continues, please contact your system administrator.");
         }
+
     }
 
     public function forApproval(Request $request, $invoice_code, $debit_note_code)

@@ -54,7 +54,9 @@ class ApproverController extends MasterListController
             'remarks' => 'nullable|string|max:255',
         ]);
         DB::beginTransaction();
+
         try {
+
             $approver = new Approver();
             $approver->organization_id = auser()->active_organization_id;
             $approver->name = $request->name;
@@ -71,14 +73,27 @@ class ApproverController extends MasterListController
             return redirect()
                 ->route('portal.approvers.index')
                 ->withSuccess('Approver saved successfully!');
-        } catch (\Throwable $e) {
-            DB::rollBack();
+        } catch (\Exception $e) {
+        DB::rollBack();
 
-            return redirect()
-                ->route('portal.approvers.index')
-                ->withDanger('Approver not saved..');
+        \Illuminate\Support\Facades\Log::error("Error Creating Approver {$e->getMessage()}", [
+            'stack' => $e->getTraceAsString()
+        ]);
+
+        if ($request->ajax()) {
+            return response()->json([
+                'message' => 'Approver could not be saved. Please contact your system administrator.'
+            ], 500);
         }
+
+        return redirect()
+            ->route('portal.approvers.index')
+            ->withDanger(
+                "Approver could not be saved. No changes were made. 
+                Please contact your system administrator if the issue continues."
+            );
     }
+}
 
     public function show(Request $request, $cipher)
     {
@@ -118,7 +133,9 @@ class ApproverController extends MasterListController
             'remarks' => 'nullable|string|max:255',
         ]);
         DB::beginTransaction();
+
         try {
+
             $approver = Approver::findOrFail(decrypt($id));
             $this->authorize('update', $approver);
             $approver->organization_id = auser()->active_organization_id;
@@ -132,14 +149,21 @@ class ApproverController extends MasterListController
             return redirect()
                 ->route('portal.approvers.index')
                 ->withSuccess('Approver saved successfully!');
-        } catch (\Throwable $e) {
-            DB::rollBack();
+        } catch (\Exception $e) {
+        DB::rollBack();
 
-            return redirect()
-                ->route('portal.approvers.index')
-                ->withDanger('Approver not saved..');
-        }
+        \Illuminate\Support\Facades\Log::error("Error Updating Approver {$e->getMessage()}", [
+            'stack' => $e->getTraceAsString()
+        ]);
+
+        return redirect()
+            ->route('portal.approvers.index')
+            ->withDanger(
+                "Approver could not be updated. No changes were made. 
+                Please contact your system administrator if the issue continues."
+            );
     }
+}
 
     public function batchDelete(BulkActionsRequest $request)
     {

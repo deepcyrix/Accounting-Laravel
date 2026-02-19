@@ -58,6 +58,7 @@ class ScenarioAnalysisReportController extends Controller
     public function store(ScenarioReportStoreRequest $request)
     {
         DB::beginTransaction();
+
         $organization = auser()->organization;
         $scenarios = ScenarioReport::organizationWide()->get();
 
@@ -68,6 +69,7 @@ class ScenarioAnalysisReportController extends Controller
                 ->withWarning('Maximum Scenarios has been reached.');
         }
         try {
+
             $scenario = new ScenarioReport;
             $scenario->organization_id = $organization->id;
             $scenario->name = $request->name;
@@ -105,13 +107,22 @@ class ScenarioAnalysisReportController extends Controller
             return redirect()
                 ->route('portal.scenario-analysis.index')
                 ->withSuccess('Successfully created a scenario.');
-        } catch(\Exception $e) {
+        } catch (\Exception $e) {
             DB::rollBack();
+
+            \Illuminate\Support\Facades\Log::error("Error Creating Scenario Analysis Report {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString()
+            ]);
+
             return redirect()
                 ->route('portal.scenario-analysis.index')
-                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
+                ->withDanger(
+                    "Scenario could not be saved. No changes were made. 
+                    Please contact your system administrator if the issue continues."
+                );
         }
-    }
+}
+
 
     public function edit($id)
     {
@@ -127,8 +138,10 @@ class ScenarioAnalysisReportController extends Controller
     public function update(ScenarioReportStoreRequest $request, $id)
     {
         DB::beginTransaction();
+
         $organization = auser()->organization;
         try {
+
             $cipher = decrypt($id);
             $scenario = ScenarioReport::findOrFail($cipher);
             $scenario->name = $request->name;
@@ -139,13 +152,21 @@ class ScenarioAnalysisReportController extends Controller
             return redirect()
                 ->route('portal.scenario-analysis.index')
                 ->withSuccess('Successfully updated a scenario.');
-        }  catch(\Exception $e) {
+        } catch (\Exception $e) {
             DB::rollBack();
+
+            \Illuminate\Support\Facades\Log::error("Error Updating Scenario Analysis Report {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString()
+            ]);
+
             return redirect()
                 ->route('portal.scenario-analysis.index')
-                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
+                ->withDanger(
+                    "Scenario could not be updated. No changes were made. 
+                    Please contact your system administrator if the issue continues."
+                );
         }
-    }
+}
 
     public function destroy($id)
     {

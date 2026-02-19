@@ -358,6 +358,7 @@ class FundTransactionController extends Controller
         ]);
 
         DB::beginTransaction();
+
         try {
             $group = date('Y-m-d', strtotime($request->group_date));
             $bt = FundTransaction::where('fund_account_id', $id)
@@ -396,10 +397,19 @@ class FundTransactionController extends Controller
                 return response()->json(['status' => 'success']);
             }
         } catch (\Exception $e) {
-            DB::rollback();
+            DB::rollBack();
 
-            return response()->json($e);
+            \Illuminate\Support\Facades\Log::error(
+                "Error Uploading Fund Statement {$e->getMessage()}",
+                ['stack' => $e->getTraceAsString()]
+            );
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Something went wrong while uploading the fund statement. Please try again. If the issue continues, please contact your system administrator.'
+            ], 500);
         }
+
     }
 
     public function multipleUpload(Request $request, $id)
@@ -411,6 +421,7 @@ class FundTransactionController extends Controller
         ]);
 
         DB::beginTransaction();
+        
         try {
             $ranges = explode(' - ', $request->group_date2);
             $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
@@ -458,10 +469,19 @@ class FundTransactionController extends Controller
 
             return response()->json(['status' => 'success']);
         } catch (\Exception $e) {
-            DB::rollback();
+            DB::rollBack();
 
-            return response()->json($e);
+            \Illuminate\Support\Facades\Log::error(
+                "Error Processing Multiple Fund Statement Upload {$e->getMessage()}",
+                ['stack' => $e->getTraceAsString()]
+            );
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Something went wrong while processing the fund statement upload. Please try again. If the issue continues, please contact your system administrator.'
+            ], 500);
         }
+
     }
 
     public function fetchBalanceHistory(Request $request)

@@ -664,6 +664,7 @@ class RollingCashController extends Controller
     public function store(RollingCashflowForecastRequest $request)
     {
         DB::beginTransaction();
+
         $organization = auser()->organization;
         $reports = CustomReport::organizationWide()
             ->where('slug', 'rolling-cashflow-forecast')
@@ -677,6 +678,7 @@ class RollingCashController extends Controller
         }
 
         try{
+
             $custom_report = new CustomReport;
             $custom_report->organization_id = $organization->id;
             $custom_report->name = "Rolling Cashflow Forecast";
@@ -699,14 +701,21 @@ class RollingCashController extends Controller
             return redirect()
                 ->route('portal.rolling-cashflow.by-category')
                 ->withSuccess('Successfully created a report.');
-        } catch(\Exception $e) {
-            DB::rollBack();
-            return redirect()
-                ->route('portal.rolling-cashflow.by-category')
-                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
-        }
+        } catch (\Exception $e) {
+        DB::rollBack();
 
+        \Illuminate\Support\Facades\Log::error("Error Creating Rolling Cashflow Report {$e->getMessage()}", [
+            'stack' => $e->getTraceAsString()
+        ]);
+
+        return redirect()
+            ->route('portal.rolling-cashflow.by-category')
+            ->withDanger(
+                "Report could not be saved. No changes were made. 
+                Please contact your system administrator if the issue continues."
+            );
     }
+}
 
     public function edit($id)
     {
@@ -724,9 +733,11 @@ class RollingCashController extends Controller
     public function update(RollingCashflowForecastRequest $request, $id)
     {
         DB::beginTransaction();
+
         $organization = auser()->organization;
 
         try{
+
             $cipher = decrypt($id);
             $custom_report = CustomReport::findOrFail($cipher);
             $custom_report->organization_id = $organization->id;
@@ -750,13 +761,21 @@ class RollingCashController extends Controller
             return redirect()
                 ->route('portal.rolling-cashflow.by-category')
                 ->withSuccess('Successfully created a report.');
-        } catch(\Exception $e) {
-            DB::rollBack();
-            return redirect()
-                ->route('portal.rolling-cashflow.by-category')
-                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
-        }
+        } catch (\Exception $e) {
+        DB::rollBack();
+
+        \Illuminate\Support\Facades\Log::error("Error Updating Rolling Cashflow Report {$e->getMessage()}", [
+            'stack' => $e->getTraceAsString()
+        ]);
+
+        return redirect()
+            ->route('portal.rolling-cashflow.by-category')
+            ->withDanger(
+                "Report could not be updated. No changes were made. 
+                Please contact your system administrator if the issue continues."
+            );
     }
+}
 
     
     public function destroy($id)

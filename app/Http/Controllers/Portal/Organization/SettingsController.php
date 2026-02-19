@@ -62,20 +62,29 @@ class SettingsController extends Controller
 
         $lastLevel = DefaultSignatory::organizationWide()->where('document_type', $request->document_type)->max('level') ?? 0;
         DB::beginTransaction();
+
         try {
+
             $this->createSignatory($request, $lastLevel);
 
             DB::commit();
 
             return redirect()->route('portal.organization.document-settings.index')
                 ->withSuccess('Document settings saved successfully!');
-        } catch (Exception $e) {
-            DB::rollBack();
+        } catch (\Exception $e) {
+        DB::rollBack();
 
-            return redirect()->route('portal.organization.document-settings.index')
-                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
-        }
+        \Illuminate\Support\Facades\Log::error("Error Creating Document Signatory {$e->getMessage()}", [
+            'stack' => $e->getTraceAsString()
+        ]);
+
+        return redirect()->route('portal.organization.document-settings.index')
+            ->withDanger(
+                "Document settings could not be saved. No changes were made. 
+                Please contact your system administrator if the issue continues."
+            );
     }
+}
 
     public function edit($id)
     {
@@ -95,7 +104,9 @@ class SettingsController extends Controller
         ]);
 
         DB::beginTransaction();
+
         try {
+
             $signatory = DefaultSignatory::query()->findOrFail(decrypt($id));
             $lastLevel = DefaultSignatory::organizationWide()->where('document_type', $request->document_type)->max('level');
 
@@ -136,19 +147,29 @@ class SettingsController extends Controller
 
             return redirect()->route('portal.organization.document-settings.index')
                 ->withSuccess('Document settings updated successfully!');
-        } catch (Exception $e) {
-            DB::rollBack();
+        } catch (\Exception $e) {
+        DB::rollBack();
 
-            return redirect()->route('portal.organization.document-settings.index')
-                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
-        }
+        \Illuminate\Support\Facades\Log::error("Error Updating Document Signatory {$e->getMessage()}", [
+            'stack' => $e->getTraceAsString()
+        ]);
+
+        return redirect()->route('portal.organization.document-settings.index')
+            ->withDanger(
+                "Document settings could not be updated. No changes were made. 
+                Please contact your system administrator if the issue continues."
+            );
     }
+}
+
 
     public function destroy($id)
     {
         $entry = DefaultSignatory::query()->findOrFail(decrypt($id));
         DB::beginTransaction();
+
         try {
+
             $documentType = $entry->document_type;
             $entry->delete();
 
@@ -166,13 +187,20 @@ class SettingsController extends Controller
 
             return redirect()->route('portal.organization.document-settings.index')
                 ->withSuccess('Document settings saved successfully!');
-        } catch (Exception $e) {
-            DB::rollBack();
+        } catch (\Exception $e) {
+        DB::rollBack();
 
-            return redirect()->route('portal.organization.document-settings.index')
-                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
-        }
+        \Illuminate\Support\Facades\Log::error("Error Deleting Document Signatory {$e->getMessage()}", [
+            'stack' => $e->getTraceAsString()
+        ]);
+
+        return redirect()->route('portal.organization.document-settings.index')
+            ->withDanger(
+                "Document settings could not be deleted. No changes were made. 
+                Please contact your system administrator if the issue continues."
+            );
     }
+}
 
     protected function createSignatory(Request $request, $lastLevel)
     {

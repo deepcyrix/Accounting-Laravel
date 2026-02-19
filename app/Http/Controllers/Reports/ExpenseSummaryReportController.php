@@ -149,6 +149,7 @@ class ExpenseSummaryReportController extends Controller
     public function store(ExpenseSummaryFormRequest $request)
     {
         DB::beginTransaction();
+
         $organization = auser()->organization;
         $reports = CustomReport::organizationWide()
             ->where('slug', 'expense-summary')
@@ -162,6 +163,7 @@ class ExpenseSummaryReportController extends Controller
         }
 
         try{
+
             $custom_report = new CustomReport;
             $custom_report->organization_id = $organization->id;
             $custom_report->name = "Expense Summary";
@@ -184,14 +186,21 @@ class ExpenseSummaryReportController extends Controller
             return redirect()
                 ->route('portal.expense-summaries.byCategory')
                 ->withSuccess('Successfully created a report.');
-        } catch(\Exception $e) {
-            DB::rollBack();
-            return redirect()
-                ->route('portal.expense-summaries.byCategory')
-                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
-        }
+        } catch (\Exception $e) {
+        DB::rollBack();
 
+        \Illuminate\Support\Facades\Log::error("Error Creating Expense Summary Report {$e->getMessage()}", [
+            'stack' => $e->getTraceAsString()
+        ]);
+
+        return redirect()
+            ->route('portal.expense-summaries.byCategory')
+            ->withDanger(
+                "Report could not be saved. No changes were made. 
+                Please contact your system administrator if the issue continues."
+            );
     }
+}
 
     public function edit($id)
     {
@@ -209,9 +218,11 @@ class ExpenseSummaryReportController extends Controller
     public function update(ExpenseSummaryFormRequest $request, $id)
     {
         DB::beginTransaction();
+
         $organization = auser()->organization;
 
         try{
+
             $cipher = decrypt($id);
             $custom_report = CustomReport::findOrFail($cipher);
             $custom_report->organization_id = $organization->id;
@@ -235,13 +246,21 @@ class ExpenseSummaryReportController extends Controller
             return redirect()
                 ->route('portal.expense-summaries.byCategory')
                 ->withSuccess('Successfully created a report.');
-        } catch(\Exception $e) {
-            DB::rollBack();
-            return redirect()
-                ->route('portal.expense-summaries.byCategory')
-                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
-        }
+        } catch (\Exception $e) {
+        DB::rollBack();
+
+        \Illuminate\Support\Facades\Log::error("Error Updating Expense Summary Report {$e->getMessage()}", [
+            'stack' => $e->getTraceAsString()
+        ]);
+
+        return redirect()
+            ->route('portal.expense-summaries.byCategory')
+            ->withDanger(
+                "Report could not be updated. No changes were made. 
+                Please contact your system administrator if the issue continues."
+            );
     }
+}
 
     
     public function destroy($id)
