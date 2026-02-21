@@ -114,8 +114,9 @@ class BaseRefundController extends Controller
 
                     $file = request()->file('attachment');
                     $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                    $cleanFilename = Str::slug($originalFilename);
                     $obfuscateFilename = obfuscate($entry->code);
-                    $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                    $combinedName = $cleanFilename . '_' . $obfuscateFilename;
                     $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
                     
                     $parentFolder =  isset($entry->parent_folder) ? $entry->parent_folder : '';
@@ -201,8 +202,9 @@ class BaseRefundController extends Controller
 
                         $file = request()->file('attachment');
                         $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                        $cleanFilename = Str::slug($originalFilename);
                         $obfuscateFilename = obfuscate($entry->code);
-                        $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                        $combinedName = $cleanFilename . '_' . $obfuscateFilename;
                         $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
                         
                         $parentFolder =  isset($entry->parent_folder) ? $entry->parent_folder : '';

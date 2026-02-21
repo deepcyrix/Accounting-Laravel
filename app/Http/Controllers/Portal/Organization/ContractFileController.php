@@ -39,8 +39,9 @@ class ContractFileController extends Controller
                 $file = request()->file('contract_file');
                 
                 $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                $cleanFilename = Str::slug($originalFilename);
                 $obfuscateFilename = obfuscate($originalFilename);
-                $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                $combinedName = $cleanFilename . '_' . $obfuscateFilename;
                 $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
                 
                 // Structure: Organization code / Model Parent Folder / Parent Code / Current Model Folder / Current Code / sf
@@ -125,8 +126,9 @@ class ContractFileController extends Controller
                     $file = request()->file('contract_file');
 
                     $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                    $cleanFilename = Str::slug($originalFilename);
                     $obfuscateFilename = obfuscate($originalFilename);
-                    $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                    $combinedName = $cleanFilename . '_' . $obfuscateFilename;
                     $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
                     
                     // Structure: Organization code / Model Parent Folder / Parent Code / Current Model Folder / Current Code / sf

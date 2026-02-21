@@ -399,8 +399,9 @@ class LiquidationBreakdownInput extends Component
 
             $file = $item['lq_attachment'];
             $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+            $cleanFilename = Str::slug($originalFilename);
             $obfuscateFilename = obfuscate($liquidation->code);
-            $combinedName = $originalFilename . '_' . $obfuscateFilename;
+            $combinedName = $cleanFilename . '_' . $obfuscateFilename;
             $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
             
             // Structure: Organization code / Model Parent Folder / Parent Code / Current Model Folder / Current Code / sf
@@ -470,8 +471,9 @@ class LiquidationBreakdownInput extends Component
 
                 $file = $item['lq_attachment'];
                 $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                $cleanFilename = Str::slug($originalFilename);
                 $obfuscateFilename = obfuscate($liquidation->code);
-                $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                $combinedName = $cleanFilename . '_' . $obfuscateFilename;
                 $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
 
                 // Structure: Organization code / Model Parent Folder / Parent Code / Current Model Folder / Current Code / sf
@@ -501,8 +503,9 @@ class LiquidationBreakdownInput extends Component
 
                 $file = $item['lq_attachment'];
                 $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                $cleanFilename = Str::slug($originalFilename);
                 $obfuscateFilename = obfuscate($liquidation->code);
-                $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                $combinedName = $cleanFilename . '_' . $obfuscateFilename;
                 $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
                 
                 // Structure: Organization code / Model Parent Folder / Parent Code / Current Model Folder / Current Code / sf

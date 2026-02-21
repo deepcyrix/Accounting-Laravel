@@ -89,8 +89,9 @@ class ItemUploadFile extends Component
 
             $file = $this->attachment;
             $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+            $cleanFilename = Str::slug($originalFilename);
             $obfuscateFilename = obfuscate($pettyCashItem->code);
-            $combinedName = $originalFilename . '_' . $obfuscateFilename;
+            $combinedName = $cleanFilename . '_' . $obfuscateFilename;
             $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
             
             // Structure: Organization code / Model Parent Folder / Parent Code / Current Model Folder / Current Code / sf

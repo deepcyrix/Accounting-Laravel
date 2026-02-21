@@ -304,8 +304,9 @@ class AcknowledgementReceiptController extends Controller
             if (request()->hasFile('entity_upload_file')) {
                 $file = request()->file('entity_upload_file');
                 $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                $cleanFilename = Str::slug($originalFilename);
                 $obfuscateFilename = obfuscate($originalFilename);
-                $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                $combinedName = $cleanFilename . '_' . $obfuscateFilename;
                 $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
                 $filename = obfuscate($receipt->organization->code)."/$this->kbModulePlural/$obfusedEntryCode/ff/".$basicName;
                 $path = $filename;
