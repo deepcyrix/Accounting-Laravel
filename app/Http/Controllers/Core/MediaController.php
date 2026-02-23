@@ -97,8 +97,9 @@ class MediaController extends Controller
             }
 
             $basicName = filePrefix($request->name).$file->getClientOriginalExtension();
+            $cleanFilename = Str::slug($basicName);
             $directoryPath = obfuscate($organization->code).'/'.pascalToKebab($model).'/'.obfuscate($modelClass->code);
-            $path = $directoryPath.'/'.$basicName;
+            $path = $directoryPath.'/'.$cleanFilename;
             storeSftpFile($path, $file);
 
             $media = new MediaFile([
@@ -151,7 +152,8 @@ class MediaController extends Controller
 
             $originalFilename = $request->name;
             $obfuscateFilename = obfuscate($originalFilename);
-            $combinedName = $originalFilename . '_' . $obfuscateFilename;
+            $cleanFilename = Str::slug($originalFilename);
+            $combinedName = $cleanFilename . '_' . $obfuscateFilename;
             $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
             $directoryPath = obfuscate($organization->code).'/'.pascalToKebab($model).'/'.obfuscate($modelClass->code);
             $path = $directoryPath.'/'.$basicName;
