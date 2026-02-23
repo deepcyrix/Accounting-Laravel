@@ -83,6 +83,7 @@ class BudgetAllocationPeriod extends Model
         'grand_total',
         'period',
         'grand_total',
+        'notes',
         // 'creator.first_name',
         // 'creator.last_name',
     ];
