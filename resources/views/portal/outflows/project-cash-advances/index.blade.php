@@ -24,19 +24,17 @@
       @include('_particles.pca-multi-new', ['side' => 'portal'])
       @endcan
       @canany(['delete project-cash-advances','export project-cash-advances', 'approver project-cash-advances'])
-      @include('_partials.drop-actions', [
-        'can_approve' => auth()->user()->hasPermissionTo('approver project-cash-advances'),
-        'xlxs' => '#entity-export'
-      ])
-      @startcanany
-      @include('_partials.drop-actions', ['xlxs' => '#entity-export'])
-      @endcanany
-      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
-      </a>
-      @canany(['delete project-cash-advances','restore project-cash-advances','permanent-delete project-cash-advances'])
-      <a id="archive-btn" href="{{ route('portal.project-cash-advances.archives') }}" class="btn btn-outline-primary">
-        <i class="ti ti-archive icon mx-0"></i>
-      </a>
+        @include('_partials.drop-actions', [
+          'can_approve' => auth()->user()->hasPermissionTo('approver project-cash-advances'),
+          'xlxs' => '#entity-export'
+        ])
+        <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
+        </a>
+        @canany(['delete project-cash-advances','restore project-cash-advances','permanent-delete project-cash-advances'])
+        <a id="archive-btn" href="{{ route('portal.project-cash-advances.archives') }}" class="btn btn-outline-primary">
+          <i class="ti ti-archive icon mx-0"></i>
+        </a>
+        @endcanany
       @endcanany
     </div>
   </div>
