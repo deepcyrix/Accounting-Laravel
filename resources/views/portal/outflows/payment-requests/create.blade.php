@@ -422,8 +422,8 @@
     }
     $('#requestor_readonly_span').text('');
     $('#purpose_readonly_span').text('');
-    // $('#budget-total-amt-double').text('');
-    // $('#liquid-breakdown').html('');
+    $('#budget-total-amt-double').text('');
+    $('#liquid-breakdown').html('');
   }
 </script>
 <script type="text/javascript">

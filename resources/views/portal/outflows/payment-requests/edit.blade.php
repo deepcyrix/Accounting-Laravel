@@ -395,7 +395,7 @@
     // $('#purpose_readonly').val('');
     $('#purpose_readonly_span').text('');
     // $('#budget-total-amt-double').text('');
-    // $('#liquid-breakdown').html('');
+    $('#liquid-breakdown').html('');
   }
 </script>
 <script type="text/javascript">
