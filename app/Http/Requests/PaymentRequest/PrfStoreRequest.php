@@ -55,8 +55,8 @@ class PrfStoreRequest extends FormRequest
             'mop' => 'required|in:chv,wt,cav,pcv,txv',
             'status' => 'required|in:draft,submitted',
 
-            'purpose' => 'required_if:request_type,re,ip,dr',
-            'requestor' => 'required_if:request_type,re,ip,dr',
+            'purpose' => 'required_if:request_type,re,ip,dr|max:255|string',
+            'requestor' => 'required_if:request_type,re,ip,dr|max:255',
             'project_id' => 'required_if:request_type,re,ip,dr,pca|exists:projects,id',
             'total_amt_breakdown_inp' => 'required_if:request_type,re,ip,dr|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
 
@@ -103,7 +103,13 @@ class PrfStoreRequest extends FormRequest
             'project_cash_advance_id.required_if' => 'Project Cash Advance Entry is required when payment request type is project cash advance.',
             'project_cash_advance_id.exists' => 'Project Cash Advance Entry does not exists.',
             'requestor.required_if' => 'Requested By is required.',
+            'requestor.max' => 'Requestor field must not exceed :max characters.',
+            'requestor.string' => 'Requestor must be a valid text value.',
+
             'purpose.required_if' => 'Purpose is required.',
+            'purpose.max' => 'Purpose field must not exceed :max characters.',
+            'purpose.string' => 'Purpose must be a valid text value.',
+
             // 'pr_item_group.min' => 'At least 1 Expense item is required',
             'pr_item_group.required_if' => 'At least 1 Expense item is required',
             
