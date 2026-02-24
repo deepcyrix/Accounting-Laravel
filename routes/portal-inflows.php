@@ -99,6 +99,7 @@ Route::group([
             //Approve
             Route::post('/save-for-approval/{invoice}', 'forApproval')->name('for-approval');
             Route::post('/approve/{invoice}', 'approve')->name('approve');
+            Route::post('batch-approve', 'batchApprove')->name('batchApprove');
 
             //Process
             Route::post('/{cipher}/submit', [SalesInvoiceController::class, 'submit'])->name('submit');
@@ -158,6 +159,7 @@ Route::group([
             //Approve
             Route::post('/save-for-approval/{invoice}', 'forApproval')->name('for-approval');
             Route::post('/approve/{invoice}', 'approve')->name('approve');
+            Route::post('batch-approve', 'batchApprove')->name('batchApprove');
 
             //Process
             Route::post('/{cipher}/submit', 'submit')->name('submit');
@@ -218,6 +220,7 @@ Route::group([
             //Approve
             Route::post('/save-for-approval/{invoice}', 'forApproval')->name('for-approval');
             Route::post('/approve/{invoice}', 'approve')->name('approve');
+            Route::post('batch-approve', 'batchApprove')->name('batchApprove');
 
             //Process
             Route::post('/{cipher}/submit', 'submit')->name('submit');

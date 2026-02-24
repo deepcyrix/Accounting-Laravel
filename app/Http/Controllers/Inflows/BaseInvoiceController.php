@@ -577,6 +577,86 @@ class BaseInvoiceController extends Controller
             ->withSuccess("$this->ucModuleSingle entry has been $verb.");
     }
 
+    public function batchApprove(BulkActionsRequest $request)
+    {
+        $this->authorize('approve', $this->getCategoryPolicy());
+        $bulkids = explode(',', $request->bulkids);
+        $invoices = $this->moduleClass::find($bulkids);
+
+        
+
+        $approvedCount = 0;
+        $invalidStatusCount = 0;
+        $notAssignedCount = 0;
+        $user = auser();
+
+        foreach ($invoices as $invoice) {
+
+            // Check if document status is "For Approval"
+            if ($invoice->latestStatus->name !== 'For Approval') {
+                $invalidStatusCount++;
+                continue; // Skip this document
+            }
+
+            // Check if approval policy is enabled and user is not assigned approver
+            if ($invoice->isApprovalPolicyEnabled()) {
+                if (! $invoice->isAssignedApprover($user)) {
+                    $notAssignedCount++;
+                    continue; // Skip this document
+                }
+            }
+
+            $review = new Review();
+            $review->organization_id = $invoice->organization_id;
+            $review->reviewer_id = $user->id;
+            $review->creator_id = $user->id;
+            $review->decision = 'approved';
+            $review->reviewed_at = now();
+
+            $invoice->reviews()->save($review);
+
+            // If approval policy is enabled, check if all approvers approved
+            if ($invoice->isApprovalPolicyEnabled()) {
+                if (! $invoice->allApproversApproved()) {
+                    // Do NOT advance status yet
+                } else {
+                    $status = new StatusFlag([
+                        'name' => 'Approved',
+                    ]);
+                    $invoice->statusFlags()->save($status);
+                    Notification::send($invoice->creator, new StatusChangedNotification($invoice));
+                }
+            } else {
+                // If policy is not enabled, proceed directly to approved status
+                $status = new StatusFlag([
+                    'name' => 'Approved',
+                ]);
+                $invoice->statusFlags()->save($status);
+                Notification::send($invoice->creator, new StatusChangedNotification($invoice));
+            }
+
+            $approvedCount++;
+            $invoice->approved();
+        }
+
+        $message = "$this->ucModuleSingle entries approved: $approvedCount";
+        $skippedDetails = [];
+        if ($invalidStatusCount > 0) {
+            $skippedDetails[] = "$invalidStatusCount (invalid status)";
+        }
+        if ($notAssignedCount > 0) {
+            $skippedDetails[] = "$notAssignedCount (not assigned approver)";
+        }
+        if (!empty($skippedDetails)) {
+            $message .= ", skipped: " . implode(", ", $skippedDetails);
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('index'), array_merge(request()->all()))
+            ->withInfo($message);
+
+    }
+
     public function submit($cipher)
     {
         $invoice = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();

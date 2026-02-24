@@ -26,9 +26,10 @@
         New
       </a>
       @endcan
-      @canany(['delete progress-billing-invoices','export progress-billing-invoices'])
+      @canany(['delete progress-billing-invoices','export progress-billing-invoices', 'approver progress-billing-invoices'])
       @include('_partials.drop-actions', [
         // 'xlxs' => '#entity-export',
+        'can_approve' => auth()->user()->hasPermissionTo('approver progress-billing-invoices'),
         'financial_export' => '#modal-financial-export',
         'recon_export' => '#modal-recon-export',
       ])
@@ -67,6 +68,12 @@
 @endsection
 
 @section('modals')
+<x-modal.bulk-action id="batch-approve" bulkids="bulkids" color="success" icon="ti ti-fingerprint"
+message="Do you really want to approve the selected entries?" button="Approve">
+  <form id="bulk-approve-form" action="{{ route('portal.progress-billing-invoices.batchApprove', array_merge(request()->all())) }}"
+    method="POST" enctype="multipart/form-data">
+    @csrf
+</x-modal.bulk-action>
 @include('_partials.modals.batch-delete', ['url' => route('portal.progress-billing-invoices.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Progress Billing Invoice'])
 @include('_partials.modals.export', [

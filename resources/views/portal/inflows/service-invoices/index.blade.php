@@ -26,9 +26,10 @@
         New
       </a>
       @endcan
-      @canany(['delete service-invoices','export service-invoices'])
+      @canany(['delete service-invoices','export service-invoices', 'approver service-invoices'])
       @include('_partials.drop-actions', [
         // 'xlxs' => '#entity-export'
+        'can_approve' => auth()->user()->hasPermissionTo('approver service-invoices'),
         'financial_export' => '#modal-financial-export',
         'recon_export' => '#modal-recon-export',
       ])
@@ -66,6 +67,12 @@
 @endsection
 
 @section('modals')
+<x-modal.bulk-action id="batch-approve" bulkids="bulkids" color="success" icon="ti ti-fingerprint"
+message="Do you really want to approve the selected entries?" button="Approve">
+  <form id="bulk-approve-form" action="{{ route('portal.service-invoices.batchApprove', array_merge(request()->all())) }}"
+    method="POST" enctype="multipart/form-data">
+    @csrf
+</x-modal.bulk-action>
 @include('_partials.modals.batch-delete', ['url' => route('portal.service-invoices.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Service Invoice'])
 @include('_partials.modals.export', [
