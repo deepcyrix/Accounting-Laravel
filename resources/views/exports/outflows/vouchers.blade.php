@@ -6,9 +6,19 @@
         <th>Status</th>
         <th>Date</th>
         <th>Address</th>
-        <th>PRID</th>
+        {{-- <th>PRID</th> --}}
         <th>Payee</th>
+        <th>Subtotal Amount</th>
+        <th>VAT Sales</th>
+        <th>VAT Zero-Rated</th>
+        <th>VAT Exempt</th>
+        <th>Non VAT</th>
+        <th>Subtotal Sales</th>
+        <th>VAT</th>
+        <th>Total VAT Inclusive</th>
+        <th>Less: Withholding Tax</th>
         <th>Total Amount Requested</th>
+
         <th>Receiver</th>
         <th>CAV Item Name</th>
         <th>CAV Item Amount</th>
@@ -31,8 +41,27 @@
           <td>{{ $row->status }}</td>
           <td>{{ $row->date ? date('m/d/Y', strtotime($row->date)) : null }}</td>
           <td>{{ $row->address }}</td>
-          <td>{{ $row->paymentRequest ? $row->paymentRequest->code : null }}</td>
+          {{-- <td>{{ $row->paymentRequest ? $row->paymentRequest->code : null }}</td> --}}
           <td>{{ $row->payee?->entry ?? '-' }}</td>
+          <!-- Subtotal Amount -->
+          <td>{{ $row->total_vat_inc }}</td>
+          <!-- VAT Sales -->
+          <td>{{ $row->vatable }}</td>
+          <!-- VAT Zero-Rated -->
+          <td>{{ $row->vatz }}</td>
+          <!-- VAT Exempt -->
+          <td>{{ $row->vatx }}</td>
+          <!-- Non VAT -->
+          <td>{{ $row->non_vat }}</td>
+          <!-- Subtotal Sales -->
+          <td>{{ $row->total_vat_ex }}</td>
+          <!-- VAT -->
+          <td>{{ $row->vat }}</td>
+          <!-- Total VAT Inclusive -->
+          <td>{{ $row->total_vat_inc }}</td>
+          <!-- Less: Withholding Tax -->
+          <td>{{ $row->ewt }}</td>
+          <!-- Total Amount Requested -->
           <td>
             @if ($row->ewt_amount > 0 || $row->total_lewt > 0)
               {{ $row->total_lewt }}
