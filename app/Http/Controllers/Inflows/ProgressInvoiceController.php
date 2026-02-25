@@ -67,7 +67,6 @@ class ProgressInvoiceController extends BaseInvoiceController
             ['name' => "Update $this->ucModuleSingle for $organization->name"],
         ];
 
-        $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
         $orders = SalesOrder::organizationWide()->get();
         $taxcodes = TaxCode::all();
@@ -75,7 +74,7 @@ class ProgressInvoiceController extends BaseInvoiceController
 
         return view(
             $this->getReturnPath('edit', 1),
-            compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects', 'invoice')
+            compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'projects', 'invoice')
         );
     }
 

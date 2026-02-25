@@ -49,7 +49,12 @@
                             <td class="col-3 trlabel no-bb ps-2" style="border:none">Project:</td>
                             <td class="col-9 p-1 no-bb" style="border:none">
                               <div class="position-relative">
-                                @include('_partials.forms.fields.projects-dropdown', ['note' => "Please select a customer before choosing a project."])
+                                @livewire('masterlist.projects.component.select-input', [
+                                  'notDisabled' => true,
+                                  'req' => true,
+                                  'defaultValue' => $order->project_id
+                                  // 'note' => 
+                                ])
                                 <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                                   <div class="spinner-border" role="status"></div>
                                 </div>
@@ -60,7 +65,10 @@
                             <td class="col-3 trlabel no-bb ps-2" style="border:none">Customer:<x-req /></td>
                             <td class="col-9 p-1 no-bb" style="border:none">
                               <div class="position-relative">
-                                @include('_partials.forms.fields.customers-dropdown')
+                                @livewire('masterlist.customers.component.select-input', [
+                                  'is_detail_show' => true,
+                                  'defaultValue' => $order->customer_id
+                                ])
                                 <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                                   <div class="spinner-border" role="status"></div>
                                 </div>
@@ -133,8 +141,8 @@
     'submitBtnLabel' => 'Exit without saving',
     'center' => true
   ])
-  @include('_partials.modals.project-create')
-  @include('_partials.modals.customer-create-nullable')
+  {{-- @include('_partials.modals.project-create')
+  @include('_partials.modals.customer-create-nullable') --}}
 
   <div class="modal modal-blur fade" id="modal_customer_address_book" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
@@ -159,7 +167,6 @@
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
-  @include('_partials.modals.customer-project-js')
   @include('_partials.amount-masking-repeater-js')
 @endsection
 

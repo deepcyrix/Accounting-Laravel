@@ -78,7 +78,7 @@ function getSignatoryMessages()
 function generateModelCode($model, string $prefix, bool $hasSoftDelete = false, $extraField = null, $extraFieldValue = null, $organization_id = null)
 {
     $baseCode = $prefix.date('ymd');
-    
+
     $organization = $organization_id ?? auser()->organization->id;
     $query = $model::whereYear('created_at', '=', date('Y'))->where('organization_id', $organization)->lockForUpdate();
 
@@ -229,7 +229,7 @@ function listStatuses($model, $entry)
                     }
                 }
             }
-            
+
             break;
         case 'acknowledgement-receipts':
             $statuses = [
@@ -282,7 +282,7 @@ function listStatuses($model, $entry)
                     unset($statuses['review']);
                 }
             }
-            
+
             break;
         case 'budget-allocations':
             $statuses = [
@@ -552,6 +552,24 @@ if (! function_exists('attachVendorToProject')) {
         // Avoid duplicates
         if (! $project->vendors()->where('vendor_id', $vendorId)->exists()) {
             $project->vendors()->attach($vendorId);
+        }
+    }
+}
+
+if (! function_exists('attachCustomerToProject')) {
+    /**
+     * Attach a customer to a project if not already attached.
+     *
+     * @param  \App\Models\Project  $project
+     * @param  int|string  $customerId
+     * @param  bool  $isProgressBilling
+     * @return void
+     */
+    function attachCustomerToProject($project, $customerId, bool $isProgressBilling = false): void
+    {
+        // Avoid duplicates
+        if (! $project->customers()->where('customer_id', $customerId)->exists()) {
+            $project->customers()->attach($customerId, ['is_progress_billing' => $isProgressBilling]);
         }
     }
 }

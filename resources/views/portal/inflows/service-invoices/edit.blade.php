@@ -57,7 +57,10 @@
                     <h4>Invoice To: </h4>
                       </div>
                   <div class="col-md-8">
-                    @include('_partials.forms.fields.customers-dropdown')
+                    @livewire('masterlist.customers.component.select-input', [
+                      'is_detail_show' => true,
+                      'defaultValue' => $invoice->customer_id
+                    ])
                   </div>
                 </div>
                 <div class="col-md-6">
@@ -96,7 +99,11 @@
                       <span class="fw-normal">Project:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      @include('_partials.forms.fields.projects-dropdown', ['note' => "Please select a customer before choosing a project."])
+                      @livewire('masterlist.projects.component.select-input', [
+                          'notDisabled' => true,
+                          'req' => true,
+                          'defaultValue' => $invoice->project_id
+                        ])
                     </dd>
                   </dl>
                 </div>
@@ -118,7 +125,10 @@
                   </thead>
                   <tbody id="body-lines" data-bind="foreach: lines">
                     <td>
-                      <select name="item" class="serviceselect form-select form-control mt-1" data-bind="value: item" required>
+                      <select name="item" class="serviceselect form-select form-control mt-1"
+                        {{-- data-bind="value: item"  --}}
+                        data-bind="options: availableItems, optionsText: 'text', optionsValue: 'id', value: item"
+                        required>
                         <option value="" disabled>Select Item</option>
                       </select>
                       @include('_partials.validation', [
@@ -382,8 +392,8 @@
     'submitBtnLabel' => 'Exit without saving',
     'center' => true
   ])
-  @include('_partials.modals.project-create')
-  @include('_partials.modals.customer-create-nullable')
+  {{-- @include('_partials.modals.project-create')
+  @include('_partials.modals.customer-create-nullable') --}}
 
   <div class="modal modal-blur fade" id="modal_customer_address_book" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
@@ -410,7 +420,6 @@
 <script src="https://cdn.ckeditor.com/ckeditor5/41.1.0/classic/ckeditor.js"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.service-items')
-  @include('_partials.modals.customer-project-js')
 @endsection
 
 @section('page-scripts')
@@ -422,6 +431,14 @@
   'modelClass' => get_class($invoice)
 ])
 {{-- @include('_partials.forms.fields.basic-ckeditor', ['field_id' => 'public-notes-editor']) --}}
+<script>
+
+  $(document).ready(function (){
+    if ($('.serviceselect').length > 0 ) {
+      getServiceItems();
+    }
+  });
+</script>
 {{-- ckeditor5 --}}
 <script>
   ClassicEditor
@@ -527,6 +544,7 @@ var ItemLine = function(rootViewModel,invItem) {
   self.item = ko.observable(invItem ? invItem.item : '');
   self.itemText = ko.observable(invItem? invItem.item:'');
   self.availableItems = ko.observableArray([]);
+  self.isExistingItem = invItem ? true : false;  // Track if this is existing data
   self.triggerSub = true;
   // Load available items via AJAX
   $.ajax({
@@ -553,10 +571,14 @@ var ItemLine = function(rootViewModel,invItem) {
           self.itemText(data.itemText);
           self.description(data.description);
           self.vat_type(data.vat_type);
-          self.quantity(data.quantity);
+          // self.quantity(data.quantity);
           self.displayCost(data.amount);
           $('.display_cost').trigger('input');
           self.breakdowns.removeAll();
+          // Only update quantity if this is a new item, not when editing existing
+          if (!self.isExistingItem) {
+            self.quantity(data.quantity);
+          }
           if (data.breakdowns && data.breakdowns.length > 0) {
             data.breakdowns.forEach(function (breakdown) {
               var newBreakdown = new ItemBreakdown();

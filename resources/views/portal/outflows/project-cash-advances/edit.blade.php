@@ -232,7 +232,7 @@
     'submitBtnLabel' => 'Exit without saving',
     'center' => true
   ])
-  @include('_partials.modals.project-create')
+  {{-- @include('_partials.modals.project-create') --}}
 @endsection
 
 @section('vendor-scripts')

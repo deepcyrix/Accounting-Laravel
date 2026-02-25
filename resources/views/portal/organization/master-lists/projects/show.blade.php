@@ -142,6 +142,8 @@
             @endif
           </div>
           <div class="row mb-3">
+
+            <!-- PROJECT INFO CARD -->
             <div class="col-lg-3 mb-4">
               <div id="proj-info" class="card">
                 <div class="d-flex mb-1">
@@ -205,241 +207,87 @@
                 </div>
               </div>
             </div>
-            <div class="col-lg-9 mb-4 border-1">
-              <div id="contract-info" class="card">
-                <div class="row">
-                  <div class="col py-3 ps-3 pe-1">
-                    <h3>Contract Info</h3>
-                    <div class="mb-2">
-                      <table>
-                        <tr data-bs-toggle="tooltip" data-bs-placement="top" title="Customer">
-                          <td><i class="ti ti-user-star icon text-muted me-3"></i></td>
-                          <td>
-                            @if($project->customer)
-                              <span class="fs-3">{{ $project->customer?->entry }}</span>
-                            @else
-                              <p class="disabled-tbl-action"><i>Customer Name</i></p>
-                            @endif
-                          </td>
-                        </tr>
-                      </table>
+
+            <!-- CONTRACT INFO CARD -->
+            @if ($project->has_progress_billing)
+              <div class="col-lg-9 mb-4 border-1">
+                @livewire('masterlist.projects.component.contract-info-card', [
+                  'project_code' => $project->code
+                ])
+                {{-- @include('portal.organization.master-lists.projects._partials.contract_info_card') --}}
+              </div>
+            @else
+              <div class="col-lg-9 mb-4">
+                <div class="card">
+                    <div class="card-body text-muted text-center py-5">
+                        <i class="ti ti-info-circle fs-1 mb-2"></i>
+                        <div class="fs-4">No Progress Billing</div>
+                        <div>This project does not require contract progress tracking.</div>
                     </div>
-                    <div class="mb-2">
-                      <div id="proj-id" class="mb-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Date">
-                        <i class="ti ti-calendar icon text-muted me-3"></i>{{ date('M d, Y', strtotime($project->contract_date ?? '')) }}
-                        @if($project->amended_date)
-                        <span class="text-muted fs-5">(Amended on {{ date('M d, Y', strtotime($project->amended_date ?? '')) }})</span>
-                        @endif
-                      </div>
-                    </div>
-                    <div class="mb-2">
-                      <table>
-                        <tr>
-                          <td><i class="ti ti-calendar-event icon text-muted me-3"></i></td>
-                          <td>
-                            <div class="row">
-                              <div class="col-auto me-1">
-                                <div class="fs-5 mb-1">Start Date</div>
-                                <div>
-                                  {!! $project->start_date ?? '<div class="text-center"><span class="disabled-tbl-action"><i>-</i></span></div>' !!}
-                                </div>
-                              </div>
-                              <div class="col-auto me-3">
-                                <div class="fs-5 mb-1">Expected Completion Date</div>
-                                <div>
-                                  {!! $project->completion_date ?? '<div class="text-center"><span class="disabled-tbl-action"><i>-</i></span></div>' !!}
-                                </div>
-                              </div>
-                            </div>
-                          </td>
-                        </tr>
-                      </table>
-                    </div>
-                    <div class="mb-2">
-                      <table>
-                        <tr class="valign-top" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Signatories">
-                          <td><i class="ti ti-writing-sign icon text-muted me-3"></i></td>
-                          <td>
-                            <table>
-                              <tr class="valign-top">
-                                <td><span class="label-secondary me-2">Client:</span></td>
-                                <td>
-                                  <i>{!! $project->sig_client?? '<span class="disabled-tbl-action">Contract Signatory</span>' !!}</i>
-                                </td>
-                              </tr>
-                              <tr class="valign-top">
-                                <td><span class="label-secondary me-2">Contractor:</span></td>
-                                <td>
-                                  <i>{!! $project->sig_contractors ?? '<span class="disabled-tbl-action">Contract Signatory</span>' !!}</i>
-                                </td>
-                              </tr>
-                            </table>
-                          </td>
-                        </tr>
-                      </table>
-                    </div>
-                    <div class="mb-2">
-                      <div class="mb-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Tax Type">
-                        <span class="badge badge-outline text-muted text-capitalize fs-6 me-3">Tax</span>
-                        {{-- {!! $project->tax_type ?? '<span class="disabled-tbl-action"><i>Tax Type</i></span>' !!} --}}
-                        @switch($project?->tax_type)
-                          @case('vatz')
-                            VAT-Zero Rated
-                            @break
-                          @case('vatx')
-                            VAT-Exempt
-                            @break
-                          @case('vat')
-                            VAT-Sales
-                            @break
-                          @case('non-vat')
-                            Non-VAT
-                            @break
-                          @default
-                          <span class="disabled-tbl-action"><i>Tax Type</i></span>
-                        @endswitch
-                      </div>
-                    </div>
+                </div>
+              </div>
+            @endif
+            
+
+            <!-- CUSTOMERS -->
+            @if (!$project->has_progress_billing)
+              <div class="col-lg-6 mb-3">
+                <div class="card overflow-auto" style="max-height: 285px; height: 285px;">
+                  <div class="card-header d-flex py-2">
+                    <h3 class="card-title">Customers</h3>
                   </div>
-                  <div class="col-7 ps-1 pt-1 pe-1">
-                    {{-- @php
-                      $percentOfValue = ($project->invoices?->sum('ptd') / $project->amount ?? '0') * 100;
-                      $progressClass = 'bg-muted';
-                      if ($percentOfValue > 0 && $percentOfValue <= 30) {
-                          $progressClass = 'bg-orange';
-                      } elseif ($percentOfValue > 30 && $percentOfValue <= 60) {
-                          $progressClass = 'bg-yellow';
-                      } elseif ($percentOfValue > 60 && $percentOfValue < 100) {
-                          $progressClass = 'bg-cyan';
-                      } elseif ($percentOfValue >= 100) {
-                          $progressClass = 'bg-green';
-                      }
-                    @endphp --}}
-                    @php
-                      $percentOfValue = 0;
-                      $denominator = $project->amount ?? 1; // Set a default denominator if $project->amount is not set
-
-                      if ($project->invoices->isNotEmpty() && $denominator != 0) {
-                          $percentOfValue = ( $invoicesx->sum('total') / $denominator) * 100;
-                      }
-
-                      $progressClass = 'bg-muted';
-
-                      if ($percentOfValue > 0 && $percentOfValue <= 30) {
-                          $progressClass = 'bg-orange';
-                      } elseif ($percentOfValue > 30 && $percentOfValue <= 60) {
-                          $progressClass = 'bg-yellow';
-                      } elseif ($percentOfValue > 60 && $percentOfValue < 100) {
-                          $progressClass = 'bg-cyan';
-                      } elseif ($percentOfValue >= 100) {
-                          $progressClass = 'bg-green';
-                      }
-                    @endphp
-
-                    <div class="row mb-3">
-                      <div class="col pt-3">
-                        <div class="fs-5 mb-1">Project Completion</div>
-                        <div class="d-flex d-inline align-items-center">
-                          <div class="progress progress-xs">
-                            <div class="progress-bar {{ $progressClass }}" style="width:{{ format2Dec($percentOfValue) }}%"></div>
-                          </div>
-                          {{-- <div class="ms-2">30%</div> --}}
-                          <div class="ms-2">{{ numReport($percentOfValue) }}%</div>
-                        </div>
-                      </div>
-                      <div class="col-auto text-end pb-0 mb-0 pt-0 pe-2">
-                        <div class="dropdown">
-                          <a href="#" class="btn btn-ghost-primary px-1 mb-0" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="ti ti-dots-vertical fs-2"></i>
-                          </a>
-                          <div class="dropdown-menu dropdown-menu-end">
-                            <a href="#" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modal-edit-contract"><i class="ti ti-pencil icon me-2"></i>Edit</a>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="contract-summary pt-2 mb-3">
-                      <div class="d-flex px-3">
-                        <span class=" mb-1">Total Contract Price <span class=
-                          "text-muted fs-6"><i>(ex. VAT) </i></span>: </span>
-                        <span class="fs-3 ms-auto text-end">{{ monefy($project->exvat ?? '0', getDocSymbol($project)) }}</span>
-
-                        {{-- ====== If empty: Default to 0% =======--}}
-                      </div>
-                      <div class="d-flex px-3">
-                        <span class="mb-1">Total Billed:</span>
-                        <span class="fs-3 ms-auto text-end">
-                          {{ monefy($invoicesx->sum('total'), getDocSymbol($project)) }}
-                        </span>
-
-                        {{-- ======
-                        * Default is 0%
-                        * Based from Invoiced Item, to derive the amount: total the invoiced amounts =======--}}
-                      </div>
-                      <div class="d-flex px-3">
-                        <span class="mb-1">Total Paid:</span>
-                        <span class="fs-3 ms-auto text-end">
-                          {{ monefy($invoicesx->sum('ptd'), getDocSymbol($project)) }}
-                        </span>
-
-                        {{-- ======
-                        * Default is 0%
-                        * Total the paid amounts =======--}}
-                      </div>
-
-                      <div class="table-responsive mt-1">
-                        <table class="table card-table table-vcenter text-nowrap border rounded">
-                          <thead>
-                            <tr>
-                              <th class="dtheader"></th>
-                              <th class="dtheader text-end py-1">Amount Ex. VAT</th>
-                              <th class="dtheader text-end py-1">VAT</th>
-                              <th class="dtheader text-end py-1">Total</th>
-                            </tr>
-                          </thead>
-                          <tbody class="fs-5">
-                            <tr>
-                              <td class="py-1">Contract Price</td>
-                              <td class="text-end py-1">{{ format2Dec($project->exvat) ?? '0' }}</td>
-                              <td class="text-end py-1">{{ format2Dec($project->vat) ?? '0' }}</td>
-                              <td class="text-end py-1">{{ format2Dec($project->amount) ?? '0' }}</td>
-                            </tr>
-                            <tr>
-                              <td class="py-1">Billed</td>
-                              <td class="text-end py-1">
-                                {{ format2Dec($invoicesx->sum('subtotal_sales')) }}
+                  <div class="card mb-2">
+                    <div class="table-responsive">
+                      <table class="table card-table table-vcenter">
+                        <thead>
+                          <tr>
+                            <th class="dtheader">Name</th>
+                            <th class="dtheader text-center">Action</th>
+                          </tr>
+                          <tbody>
+                            @forelse ($project->customers as $customer)
+                              <tr>
+                                <!-- Code -->
+                                <td>
+                                  <a 
+                                    href="{{ route('portal.customers.show', encrypt($customer->code)) }}" 
+                                    target="_blank"
+                                    data-bs-toggle="tooltip" data-bs-placement="top" title="{{ $customer->code }}">
+                                    {{ $customer  ->entry }}
+                                  </a>
+                                </td>
+                                <td class="text-center">
+                                  <span class="text-nowrap">
+                                    <a class="me-1 update-term text-decoration-none text-danger cursor-pointer" 
+                                      {{-- data-id="" 
+                                      data-bs-toggle="modal" 
+                                      data-bs-target="#modal-remove-vendor"  --}}
+                                      role="button"
+                                      data-bs-placement="top" 
+                                      title="Remove Customer [Under Maintenance]"
+                                      disabled>
+                                      <i class="ti ti-x"></i>
+                                    </a>
+                                  </span>
+                                </td>
+                              </tr>
+                            @empty
+                              <td colspan="3">
+                                @include('portal.organization.master-lists.projects.empty-table')
                               </td>
-                              <td class="text-end py-1">
-                                {{ format2Dec($invoicesx->sum('vat')) }}
-                              </td>
-                              <td class="text-end py-1">
-                                {{ format2Dec($invoicesx->sum('total')) }}
-                              </td>
-                            </tr>
-                            <tr>
-                              <td class="py-1">Paid</td>
-                              <td class="text-end py-1">
-                                {{ format2Dec(round($totalPaidEx,2)) }}
-                              </td>
-                              <td class="text-end py-1">
-                                {{ format2Dec(round($totalPaidVat,2)) }}
-                              </td>
-                              <td class="text-end py-1">
-                                {{ format2Dec($invoicesx->sum('ptd')) }}
-                              </td>
-                            </tr>
+                            @endforelse
                           </tbody>
-                        </table>
-                      </div>
+                        </thead>
+                      </table>
                     </div>
-                  </div>
-                  <div class="col-auto ps-0">
                   </div>
                 </div>
               </div>
-            </div>
-            <div class="col-lg-4 mb-3">
+            @endif
+
+
+            <!-- VENDORS -->
+            <div class="@if(!$project->has_progress_billing) col-lg-6 @else col-lg-4 @endif mb-3">
               <div class="card overflow-auto" style="max-height: 285px; height: 285px;">
                 <div class="card-header d-flex py-2">
                   <h3 class="card-title">Vendors</h3>
@@ -499,7 +347,8 @@
               </div>
             </div>
 
-            <div class="col-lg-8 mb-3">
+            <!-- CONTRACT FILES -->
+            <div class="@if(!$project->has_progress_billing) col-lg-12 @else col-lg-8 @endif mb-3">
               <div class="card mb-3">
                 <div class="card-header d-flex py-2">
                   <h3 class="card-title">Contract Files</h3>
@@ -600,148 +449,156 @@
               </div>
             </div>
 
-            <div class="col-lg-6 mb-3">
-              <div class="card mb-3">
-                <div class="card-header d-flex py-2">
-                  <h3 class="card-title">Contract Payment Terms</h3>
-                  <button class="btn btn-sm-new-variation btn-outline-primary ms-auto store-term" type="button" data-bs-toggle="modal" data-bs-target="#modal-edit-terms">
-                    <i class="ti ti-plus fs-3 me-1"></i> Add Term
-                  </button>
-                </div>
-                <div class="table-scroll">
-                  <table class="table card-table table-responsive table-vcenter">
-                    <thead>
-                      <tr>
-                        <th class="dtheader">Term</th>
-                        <th class="dtheader text-end">Percentage</th>
-                        {{-- <th class="dtheader">Currency</th> --}}
-                        <th class="dtheader text-end">Amount</th>
-                        <th class="dtheader text-center">Target Billing Date</th>
-                        {{-- <th class="dtheader">Contract File</th> --}}
-                        <th class="dtheader text-center">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody class="entitybody">
-                      @forelse ($project->terms as $term)
+            @if ($project->has_progress_billing)
+              <!-- CONTRACT TERMS -->
+              <div class="col-lg-6 mb-3">
+                <div class="card mb-3">
+                  <div class="card-header d-flex py-2">
+                    <h3 class="card-title">Contract Payment Terms</h3>
+                    <button class="btn btn-sm-new-variation btn-outline-primary ms-auto store-term" type="button" data-bs-toggle="modal" data-bs-target="#modal-edit-terms">
+                      <i class="ti ti-plus fs-3 me-1"></i> Add Term
+                    </button>
+                  </div>
+                  <div class="table-scroll">
+                    <table class="table card-table table-responsive table-vcenter">
+                      <thead>
                         <tr>
-                          <td class="td-term">{{ $term->term }}</td>
-                          <td class="text-end">{{ $term->percentage }}%</td>
+                          <th class="dtheader">Term</th>
+                          <th class="dtheader text-end">Percentage</th>
+                          {{-- <th class="dtheader">Currency</th> --}}
+                          <th class="dtheader text-end">Amount</th>
+                          <th class="dtheader text-center">Target Billing Date</th>
+                          {{-- <th class="dtheader">Contract File</th> --}}
+                          <th class="dtheader text-center">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody class="entitybody">
+                        @forelse ($project->terms as $term)
+                          <tr>
+                            <td class="td-term">{{ $term->term }}</td>
+                            <td class="text-end">{{ $term->percentage }}%</td>
+                            {{-- <td style="max-width: 50px;" class="text-end">
+                              {{ $term->moneyable?->iso_code ?? 'PHP' }}
+                            </td> --}}
+                            <td style="max-width: 300px;" class="text-end">
+                              {{ accting_format($term->amount) }}
+                            </td>
+                            <td class="text-center">{{ date('M Y', strtotime($term->target_date)) }}</td>
+                            <td class="text-center">
+                              <span class="text-nowrap">
+                                <a class="me-1 update-term text-decoration-none cursor-pointer" data-id="{{ $term->id }}" data-bs-toggle="modal" data-bs-target="#modal-edit-terms" role="button">
+                                  <i class="ti ti-edit"></i>
+                                </a>
+                                @if($term->invoice)
+                                  <a class="text-hover disabled-tbl-action cursor-not-allowed"
+                                  data-bs-toggle="tooltip" data-bs-placement="top" 
+                                  title="Unable to Delete: This item has associated invoices, preventing its removal.">
+                                    <i class="ti ti-trash"></i>
+                                  </a>
+                                @else
+                                  <a class="text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.contract-terms.destroy', $term->id) }}"><i class="ti ti-trash"></i>
+                                  </a>
+                                @endif
+                              </span>
+                            </td>
+                          </tr>
+                        @empty
+                          <tr>
+                            <td colspan="6">
+                              @include('portal.organization.master-lists.projects.empty-table')
+                            </td>
+                          </tr>
+                        @endforelse
+                      </tbody>
+                      @if($project->terms->count() > 0)
+                      <tfoot>
+                        <tr>
+                          <th></th>
+                          <th></th>
+                          @php
+                            $totalPercent = $project->terms()->sum('percentage');
+                            $colorSum = $totalPercent == 0? 'muted' : ($totalPercent > 0 && $totalPercent < 100? 'yellow' : 'green');
+                          @endphp
+                          <th class="text-{{ $colorSum }} text-end">{{ decimy($project->terms()->sum('percentage')) }}%</th>
+                          <th class="text-{{ $colorSum }} text-end">{{ monefy($project->terms()->sum('amount'), getDocSymbol($project)) }}</th>
+                          <th colspan="2"></th>
+                        </tr>
+                      </tfoot>
+                      @endif
+                    </table>
+                  </div>
+                </div>
+              </div>
+            @endif
+            
+            @if ($project->has_progress_billing)
+              <!-- CONTRACT ITEM/SERVICE -->
+              <div class="col-lg-6 mb-3">
+                <div class="card mb-3">
+                  <div class="card-header d-flex py-2">
+                    <h3 class="card-title">Contract Item/Service</h3>
+                    <button class="btn btn-sm-new-variation btn-outline-primary ms-auto store-service" type="button" data-bs-toggle="modal" data-bs-target="#modal-edit-service">
+                      <i class="ti ti-plus fs-3 me-1"></i> Line
+                    </button>
+                  </div>
+                  <table class="table card-table">
+                    <thead>
+                        <tr>
+                          <th class="dtheader">Item</th>
+                          <th class="dtheader">Description</th>
+                          {{-- <th class="dtheader">Currency</th> --}}
+                          <th class="dtheader text-end">Amt/Quantity</th>
+                          <th class="dtheader text-center">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody id="entitybody">
+                        @forelse($project->serviceItems as $serviceItem)
+                        <tr>
+                          <td>{{ $serviceItem->name }}</td>
+                          <td>
+                            <div class="fw-bold">{{ $serviceItem->description }}</div>
+                            <ul>
+                              @foreach($serviceItem->breakdowns as $breakdown)
+                              <li>{{ $breakdown->description }}</li>
+                              @endforeach
+                            </ul>
+                          </td>
                           {{-- <td style="max-width: 50px;" class="text-end">
-                            {{ $term->moneyable?->iso_code ?? 'PHP' }}
+                            {{ $serviceItem->moneyable?->iso_code ?? 'PHP' }}
                           </td> --}}
                           <td style="max-width: 300px;" class="text-end">
-                            {{ accting_format($term->amount) }}
+                            <div class="text-end">
+                              {{ accting_format($serviceItem->amount) }}
+                            </div>
+                            <ul>
+                              @foreach($serviceItem->breakdowns as $breakdown)
+                              <li>{{ $breakdown->qty }}</li>
+                              @endforeach
+                            </ul>
                           </td>
-                          <td class="text-center">{{ date('M Y', strtotime($term->target_date)) }}</td>
                           <td class="text-center">
                             <span class="text-nowrap">
-                              <a class="me-1 update-term text-decoration-none cursor-pointer" data-id="{{ $term->id }}" data-bs-toggle="modal" data-bs-target="#modal-edit-terms" role="button">
+                              <a class="me-1 update-service text-decoration-none cursor-pointer" data-id="{{ $serviceItem->id }}"data-bs-toggle="modal" data-bs-target="#modal-edit-service" role="button">
                                 <i class="ti ti-edit"></i>
                               </a>
-                              @if($term->invoice)
-                                <a class="text-hover disabled-tbl-action cursor-not-allowed"
-                                data-bs-toggle="tooltip" data-bs-placement="top" 
-                                title="Unable to Delete: This item has associated invoices, preventing its removal.">
-                                  <i class="ti ti-trash"></i>
-                                </a>
-                              @else
-                                <a class="text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.contract-terms.destroy', $term->id) }}"><i class="ti ti-trash"></i>
-                                </a>
-                              @endif
+                              <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.service-items.destroy', $serviceItem->id) }}"><i class="ti ti-trash"></i>
+                              </a>
                             </span>
                           </td>
                         </tr>
-                      @empty
+                        @empty
                         <tr>
-                          <td colspan="6">
+                          <td colspan="5">
                             @include('portal.organization.master-lists.projects.empty-table')
                           </td>
                         </tr>
-                      @endforelse
-                    </tbody>
-                    @if($project->terms->count() > 0)
-                    <tfoot>
-                      <tr>
-                        <th></th>
-                        <th></th>
-                        @php
-                          $totalPercent = $project->terms()->sum('percentage');
-                          $colorSum = $totalPercent == 0? 'muted' : ($totalPercent > 0 && $totalPercent < 100? 'yellow' : 'green');
-                        @endphp
-                        <th class="text-{{ $colorSum }} text-end">{{ decimy($project->terms()->sum('percentage')) }}%</th>
-                        <th class="text-{{ $colorSum }} text-end">{{ monefy($project->terms()->sum('amount'), getDocSymbol($project)) }}</th>
-                        <th colspan="2"></th>
-                      </tr>
-                    </tfoot>
-                    @endif
+                        @endforelse
+                      </tbody>
                   </table>
                 </div>
               </div>
-            </div>
-            <div class="col-lg-6 mb-3">
-              <div class="card mb-3">
-                <div class="card-header d-flex py-2">
-                  <h3 class="card-title">Contract Item/Service</h3>
-                  <button class="btn btn-sm-new-variation btn-outline-primary ms-auto store-service" type="button" data-bs-toggle="modal" data-bs-target="#modal-edit-service">
-                    <i class="ti ti-plus fs-3 me-1"></i> Line
-                  </button>
-                </div>
-                <table class="table card-table">
-                  <thead>
-                      <tr>
-                        <th class="dtheader">Item</th>
-                        <th class="dtheader">Description</th>
-                        {{-- <th class="dtheader">Currency</th> --}}
-                        <th class="dtheader text-end">Amt/Quantity</th>
-                        <th class="dtheader text-center">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody id="entitybody">
-                      @forelse($project->serviceItems as $serviceItem)
-                      <tr>
-                        <td>{{ $serviceItem->name }}</td>
-                        <td>
-                          <div class="fw-bold">{{ $serviceItem->description }}</div>
-                          <ul>
-                            @foreach($serviceItem->breakdowns as $breakdown)
-                            <li>{{ $breakdown->description }}</li>
-                            @endforeach
-                          </ul>
-                        </td>
-                        {{-- <td style="max-width: 50px;" class="text-end">
-                          {{ $serviceItem->moneyable?->iso_code ?? 'PHP' }}
-                        </td> --}}
-                        <td style="max-width: 300px;" class="text-end">
-                          <div class="text-end">
-                            {{ accting_format($serviceItem->amount) }}
-                          </div>
-                          <ul>
-                            @foreach($serviceItem->breakdowns as $breakdown)
-                            <li>{{ $breakdown->qty }}</li>
-                            @endforeach
-                          </ul>
-                        </td>
-                        <td class="text-center">
-                          <span class="text-nowrap">
-                            <a class="me-1 update-service text-decoration-none cursor-pointer" data-id="{{ $serviceItem->id }}"data-bs-toggle="modal" data-bs-target="#modal-edit-service" role="button">
-                              <i class="ti ti-edit"></i>
-                            </a>
-                            <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.service-items.destroy', $serviceItem->id) }}"><i class="ti ti-trash"></i>
-                            </a>
-                          </span>
-                        </td>
-                      </tr>
-                      @empty
-                      <tr>
-                        <td colspan="5">
-                          @include('portal.organization.master-lists.projects.empty-table')
-                        </td>
-                      </tr>
-                      @endforelse
-                    </tbody>
-                </table>
-              </div>
-            </div>
+            @endif
+            
 
 
             <!-- Entry List Start -->
@@ -750,178 +607,12 @@
               Inflows
             </div>
 
-            <!-- Progress Billing Invoice -->
-            <div class="col-lg-12 mb-3">
-              <div class="card mb-3">
-                <div class="card-header d-flex py-2">
-                  <h3 class="card-title">Billing and Payment Info (Progress Billing)</h3>
-                  <a class="btn btn-sm-new-variation btn-outline-primary text-decoration-none ms-auto" type="button" href="{{ route('portal.progress-billing-invoices.create', ['customer_id' => encrypt($project->customer_id), 'project_id' => encrypt($project->id)]) }}">
-                    <i class="ti ti-plus fs-3 me-1"></i> Create Invoice
-                  </a>
-                </div>
-
-                <div class="table-responsive">
-                  <table id="tbl-billing-payment" class="table card-table text-nowrap table-bordered">
-                    <thead>
-                      <tr>
-                        <th rowspan="2" class="dtheader w-1"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-                        <th rowspan="2" class="dtheader text-end align-middle" >Contract Term %</th>
-                        <th rowspan="2" class="dtheader text-end align-middle">Amount</th>
-                        <th colspan="3" class="dtheader text-center">Billing</th>
-                        <th colspan="4" class="dtheader text-center">Payment</th>
-                      </tr>
-                      <tr class="sub-tblheader">
-                        <th>INVID</th>
-                        <th>Invoice Date</th>
-                        <th>Invoice Due Date</th>
-                        <th>Invoice Status</th>
-                        <th class="text-end">Paid to Date</th>
-                        <th class="text-end">Outstanding Balance</th>
-                        <th class="text-center">Aging Days</th>
-                      </tr>
-                    </thead>
-                    <tbody id="entitybody">
-                      @php
-                        $totalPercent = 0;
-                        $totalAmount = 0;
-                        $totalPtd = 0;
-                        $totalOb = 0;
-                      @endphp
-                      @forelse ($termDrafts->where('status','!=','Draft') as $term)
-                        @php
-                          $totalPercent += $term['term']->percentage;
-                          $totalAmount += $term['term']->amount;
-                          $totalPtd += $term['invoice']?->ptd;
-                          $totalOb += $term['invoice']?->balance;
-                        @endphp
-                        <tr>
-                          <td></td>
-                          <td class="text-end">
-                            <div>
-                              {{$term['term']->term}} : {{$term['term']->percentage}}%
-                            </div>
-                            {{-- <span class="text-primary truncate-toggle">read more</span> --}}
-                          </td>
-                          <td class="text-end">{{ format2Dec($term['term']->amount) }}</td>
-                          <td><a href="{{ route(userside().'.progress-billing-invoices.show',encrypt($term['invoice']?->code)) }}" target="_blank">{{ $term['invoice']?->code }}</a></td>
-                          <td class="text-center">{{ date('M d, Y', strtotime($term['invoice']?->inv_date)) }}</td>
-                          <td class="text-center">{{ date('M d, Y', strtotime($term['invoice']?->due_date)) }}</td>
-                          <td>
-                            @switch($term['status'])
-                              @case('Sent to client')
-                                <span class="badge badge-outline text-success text-capitalize fw-normal fs-6">Sent to client</span>
-                                @break
-                              @case('Partially collected')
-                                <span class="badge badge-outline text-primary text-capitalize fw-normal fs-6">Partially collected</span>
-                                @break
-                              @case('Fully collected')
-                                <span class="badge badge-outline text-warning text-capitalize fw-normal fs-6">{{ $term['invoice']->tax_code_id? 'Tax Certificate Receivable': 'Fully collected'}}</span>
-                                @break
-                              @case('Tax certificate on-hand')
-                                <span class="badge badge-outline text-warning text-capitalize fw-normal fs-6">Tax certificate on-hand</span>
-                                @break
-                              @default
-                                <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">Draft</span>
-                            @endswitch
-                            {{-- <span class="badge badge-outline text-success text-capitalize fw-normal fs-6">
-                              {{ $term['status'] }}
-                            </span> --}}
-                          </td>
-                          <td class="text-end">
-                            {{ format2Dec($term['invoice']?->ptd) }}
-                          </td>
-                          <td class="text-end">{{ format2Dec($term['invoice']?->balance) }}</td>
-                          <td class="text-center">
-                            @if ($term['status'] == 'Fully collected' || $term['status'] == 'Tax certificate on-hand')
-                              <span class="badge badge-link bg-green-lt text-capitalize fw-normal fs-6">Fully Paid</span>
-                            @else
-                              {{ daysPastDue($term['invoice']?->due_date, date('Y-m-d')) ?? 0 }}
-                            @endif
-                          </td>
-                        </tr>
-                      @empty
-                        <tr>
-                          <td colspan="10">
-                            @include('portal.organization.master-lists.projects.empty-table')
-                          </td>
-                        </tr>
-                      @endforelse
-
-                      {{-- ====== If empty: =======
-                      <tr>
-                        <td colspan="10">
-                          @include('portal.organization.master-lists.projects.empty-table')
-                        </td>
-                      </tr>
-                       ====== If empty end ==== --}}
-                    </tbody>
-                    <tbody class="total-billed">
-                      @php
-                        $textClass = 'text-muted';
-                        if ($totalPercent == 0) {
-                            $textClass = 'text-muted';
-                        } elseif ($totalPercent > 0.01 && $totalPercent <= 99.99) {
-                            $textClass = 'text-yellow';
-                        }
-                        elseif ($totalPercent >= 100) {
-                            $textClass = 'text-green';
-                        }
-                      @endphp
-                      <tr>
-                        <th></th>
-                        <th class="{{ $textClass }} text-end">{{ $totalPercent }}%</th>
-                        <th class="{{ $textClass }} text-end">{{ format2Dec($totalAmount) }}</th>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th class="text-muted text-end">{{ format2Dec($totalPtd) }}</th>
-                        <th class="text-muted text-end pe-2">{{ format2Dec($totalOb) }}</th>
-                        <th></th>
-                      </tr>
-                    </tbody>
-
-                    {{-- ====== !!! NOTES NOTES NOTES !!!
-                        *
-                        * For Billing and Info totals color coding (tbody with class="total-billed" above),
-                        * Applied to Contract Term% and Amount columns:
-                        *
-                        * Default: 0.00% (text-muted)
-                        *
-                        * 0.01-99.99% or any value above 0.00 and below 100.00 (text-yellow)
-                        *
-                        * 100% (text-green)
-                        *
-                      ====== NOTES end ==== --}}
-                    <tbody class="draft-section">
-                      @foreach($termDrafts->where('status','Draft') as $term)
-                      <tr>
-                        <td></td>
-                        <td class="text-end">
-                            <div>
-                              {{$term['term']->term}} : {{$term['term']->percentage}}%
-                            </div>
-                            {{-- <span class="text-primary truncate-toggle">read more</span> --}}
-                        </td>
-                        <td class="text-muted text-end">{{ format2dec($term['term']->amount) }} </td>
-                        <td><a href="{{ route(userside().'.progress-billing-invoices.show',encrypt($term['invoice']?->code)) }}" target="_blank">{{ $term['invoice']?->code }}</a></td>
-                        <td class="text-muted text-center">{{ date('M d, Y', strtotime($term['invoice']?->inv_date)) }}</td>
-                        <td class="text-muted text-center">{{ date('M d, Y', strtotime($term['invoice']?->due_date)) }}</td>
-                        <td><span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">{{ $term['status'] }}</span></td>
-                        <td class="text-end"><span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6">Unbilled</span>
-                        </td>
-                        <td class="text-end">
-                          <span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6">Unbilled</span>
-                        </td>
-                        <td class="text-center">
-                          <span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6">Unbilled</span>
-                        </td>
-                      </tr>
-                      @endforeach
-                  </table>
-                </div>
-              </div>
-            </div>
+            @if ($project->has_progress_billing)
+              <!-- Progress Billing Invoice -->
+              @livewire('masterlist.projects.inflows.progress-billing-invoice-card-list', [
+                'project_code' => $project->code
+              ])
+            @endif
 
             <!-- All Invoices (Except Progress Billing) --> 
             @livewire('masterlist.projects.inflows.all-invoice-card-list', [
@@ -972,6 +663,7 @@
     <div class="text-muted">Do you really want to remove this <b>Vendor</b>? All related data will also be deleted.</div>
   </div>
 </x-modal.form> --}}
+  <!-- PROJECT INFO MODAL -->
   <div class="modal modal-blur fade" id="modal-edit-project" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
       <div class="modal-content">
@@ -1035,157 +727,10 @@
     </div>
   </div>
 
-  <div class="modal modal-blur fade" id="modal-edit-contract" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Edit Contract Info</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <form action="{{ route('portal.projects.update', $cipher) }}" method="POST" enctype="multipart/form-data">
-          @csrf
-          @method('PATCH')
-        <input type="hidden" name="source" value="contract">
-        <div class="modal-body row">
-          <div class="col-12">
-            <div class="row">
-              <div class="col-6">
-                <div class="mb-3">
-                  <label class="form-label">Customer</label>
-                  <div class="col-12 mb-3">
-                    <select class="customer-select" name="customer_id">
-                      @foreach($customers as $customer)
-                      <option value="{{ $customer->id }}" {{ $project->customer_id == $customer->id? 'selected':'' }}>{{ $customer?->entry }}</option>
-                      @endforeach
-                    </select>
-                  </div>
-                </div>
-              </div>
-              <div class="col-6">
-                <div class="mb-3 ps-1">
-                  <label class="form-label">Tax Type</label>
-                  <select class="form-select" name="tax_type">
-                    <option value="non-vat"
-                    {{ $project->tax_type == "non-vat" ? 'selected' : ''}}>
-                      NON-VAT
-                    </option>
-                    <option value="vat"
-                    {{ $project->tax_type == "vat" ? 'selected' : ''}}>
-                      VAT-Sales
-                    </option>
-                    <option value="vatz"
-                    {{ $project->tax_type == "vatz" ? 'selected' : ''}}>
-                      VAT-Zero Rated
-                    </option>
-                    <option value="vatx"
-                    {{ $project->tax_type == "vatx" ? 'selected' : ''}}>
-                      VAT-Exempt
-                    </option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-12">
-            <div class="row">
-              <div class="col-6">
-                <div class="mb-3">
-                  <label class="form-label">Total Contract Price <span class=
-                    "text-muted fs-5"><i>VAT-exclusive</i></span></label>
-                  <input class="maskedInput form-control" data-hidden-input="projectAmt" value="{{ $project->exvat }}" />
-                  <input type="hidden" id="projectAmt" name="exvat" />
-                </div>
-              </div>
-              <div class="col-6">
-                <div class="mb-3">
-                  <label class="form-label">VAT Amount</label>
-                  <input class="maskedInput form-control" data-hidden-input="vatAmt" value="{{ $project->vat }}" placeholder="0.00" min="0" />
-                  <input type="hidden" id="vatAmt" name="vat" />
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-12">
-            <div class="row">
-              <div class="col-6">
-                <div class="mb-3">
-                  <label class="form-label">Start Date</label>
-                  <div class="input-icon">
-                    <span class="input-icon-addon">
-                      <i class="ti ti-calendar icon"></i>
-                    </span>
-                    <input class="form-control" type="date" name="start_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ $project->start_date ?? date('Y-m-d') }}"/>
-                  </div>
-                </div>
-              </div>
-              <div class="col-6">
-                <div class="mb-3">
-                  <label class="form-label">Expected Completion Date</label>
-                  <div class="input-icon">
-                    <span class="input-icon-addon">
-                      <i class="ti ti-calendar icon"></i>
-                    </span>
-                    <input class="form-control" type="date" name="completion_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ $project->completion_date ?? date('Y-m-d') }}"/>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-12">
-            <div class="row">
-              <div class="col-6">
-                <div class="mb-3">
-                  <label class="form-label">Contract Date</label>
-                  <div class="input-icon">
-                    <span class="input-icon-addon">
-                      <i class="ti ti-calendar icon"></i>
-                    </span>
-                    <input class="form-control" type="date" name="contract_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ $project->contract_date ?? date('Y-m-d') }}"/>
-                  </div>
-                </div>
-              </div>
-              <div class="col-6">
-                <div class="mb-3">
-                  <label class="form-label">Amended Date</label>
-                  <div class="input-icon">
-                    <span class="input-icon-addon">
-                      <i class="ti ti-calendar icon"></i>
-                    </span>
-                    <input class="form-control" type="date" name="amended_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ $project->amended_date ?? '' }}"/>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-12 mt-3">
-            <label class="form-label">Signatories</label>
-            <div class="">
-              <div class="mb-3">
-                <label class="form-label">Client</label>
-                <input type="text" class="form-control" name="sig_client" placeholder="Client Signatories" value="{{ $project->sig_client }}">
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Contractors</label>
-                <select class="form-control" name="sig_contractors[]" id="sig-client-tag" placeholder="Contractor Signatories" multiple>
-                  @if($project->sig_contractors)
-                    @foreach(explode(',', $project->sig_contractors) as $contractor)
-                    <option value="{{ $contractor }}" selected>{{ $contractor }}</option>
-                    @endforeach
-                  @endif
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn ms-auto" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save</button>
-        </div>
-        </form>
-      </div>
-    </div>
-  </div>
+  <!-- CONTRACT INFO MODAL -->
+  
 
+  <!-- CONTRACT FILES MODAL -->
   <div class="modal modal-right fade" id="modal-edit-files" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
@@ -1273,6 +818,7 @@
     </div>
   </div>
 
+  <!-- CONTRACT TERMS MODAL -->
   <div class="modal modal-right fade" id="modal-edit-terms" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
@@ -1318,6 +864,8 @@
       </div>
     </div>
   </div>
+
+
   <div class="modal modal-right large fade" id="modal-edit-service" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
@@ -1657,25 +1205,10 @@
   }
 </script>
 <script>
-  $('.customer-select').select2({
-    dropdownParent: $('#modal-edit-contract'),
-    width: '100%'
-  });
   $('#proj-type-tag').select2({
     placeholder: 'Categories Tag',
     dropdownParent: $('#modal-edit-project'),
     width: '100%'
-  });
-  $('#sig-client-tag').select2({
-    dropdownParent: $('#modal-edit-contract'),
-    width: '100%',
-    tags: true,
-    placeholder: 'Contractors',
-    language: {
-      noResults: function (params) {
-        return "Type in Contractors then press enter";
-      }
-    }
   });
   $('#service_item_field').select2({
     dropdownParent: $('#modal-edit-breakdowns'),

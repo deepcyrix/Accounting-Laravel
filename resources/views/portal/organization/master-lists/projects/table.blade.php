@@ -6,8 +6,7 @@
           <th class="dtheader"><input class="form-check-input align-middle checkAll me-3 my-0" type="checkbox" aria-label="Select all records">@sortablelink('code')</th>
           <th class="dtheader">@sortablelink('name', 'Project Name')</th>
           <th class="dtheader text-end">@sortablelink('amount', 'Contract Price')</th>
-          <th class="dtheader">Customer</th>
-          {{-- <th class="dtheader">Vendors</th> --}}
+          <th class="dtheader">Has Progress Billing</th>
           <th class="dtheader">@sortablelink('status')</th>
           <th class="dtheader">@sortablelink('remarks')</th>
           <th class="dtheader">Active Status</th>
@@ -26,12 +25,14 @@
           </td>
           <td>{{ $record->name }}</td>
           <td class="text-end">{{ decimy($record->amount) }}</td>
-          <td>{{ $record->customer?->entry }}</td>
-          {{-- <td>
-            @foreach($record->vendors as $vendor)
-              <div class="badge bg-primary">{{ $vendor->entry }}</div>
-            @endforeach
-          </td> --}}
+          <!-- Has Progress Billing -->
+          <td>
+            <div class="text-center">
+              <span class="badge badge-outline text-nowrap text-{{ $record->has_progress_billing? 'green':'muted' }} text-capitalize fw-normal fs-6">
+                {{ $record->has_progress_billing? 'Yes':'No' }}
+              </span>
+            </div>
+          </td>
           <td>{{ kebabToWords($record->status) }}</td>
           <td>{{ $record->remarks }}</td>
           <td>

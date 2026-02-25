@@ -54,7 +54,11 @@
                     <h4>Invoice To: </h4>
                       </div>
                   <div class="col-md-8">
-                    @include('_partials.forms.fields.customers-dropdown')
+                    @livewire('masterlist.customers.component.select-input', [
+                      'is_detail_show' => true,
+                      'for_progress_billing' => true,
+                      'defaultValue' => $invoice->customer_id,
+                    ])
                   </div>
                 </div>
                 <div class="col-md-6">
@@ -90,7 +94,13 @@
                       <span class="fw-normal">Project:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="row">
+                      @livewire('masterlist.projects.component.select-input', [
+                        'notDisabled' => true,
+                        'req' => true,
+                        'is_customer_dependent' => true,
+                        'defaultValue' => $invoice->project_id,
+                      ])
+                      {{-- <div class="row">
                         <div class="col-12" id="project-dd">
                           <select id="project-select" class="projectselect col-" data-progress='true' name="project_id" required readonly>
                             <option value="" disabled selected>--Select--</option>
@@ -103,7 +113,7 @@
                           Can't find the project?<br><a href="#" data-bs-toggle="modal" data-bs-target="#project-create-modal" id="project-create">Click Here</a> to create.
                           <a href="#" id="term-add" class="d-none">Add Term? <i class="ti ti-external-link"></i></a>
                         </p>
-                      </div>
+                      </div> --}}
                       {{-- <input type="hidden" name="project_id" id="project_id" value="{{ $invoice->project_id }}">
                       {{ $invoice->project->name }} --}}
                     </dd>
@@ -397,8 +407,8 @@
     'submitBtnLabel' => 'Exit without saving',
     'center' => true
   ])
-  @include('_partials.modals.customer-create-nullable')
-  @include('_partials.modals.project-create')
+  {{-- @include('_partials.modals.customer-create-nullable')
+  @include('_partials.modals.project-create') --}}
 
   <div class="modal modal-blur fade" id="modal_customer_address_book" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
@@ -426,9 +436,7 @@
 <script src="https://cdn.ckeditor.com/ckeditor5/41.1.0/classic/ckeditor.js"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
   @include('_partials.service-items')
-  @include('_partials.modals.customer-project-js')
   @include('_partials.modals.project-term-js')
-  {{-- @include('_partials.modals.term-amount-js') --}}
 @endsection
 
 @section('page-scripts')
@@ -710,6 +718,14 @@
       return rtn;
     });
 
+  self.NVSTotal = ko.computed(function(){
+    var rtn = 0;
+      if(self.vat_type() == 'NVS'){
+        rtn = self.unit_cost();
+      }
+    return rtn;
+  });
+
   var nLine = {
     item : invItem ? invItem.item : '',
     itemId : invItem ? invItem.itemId : '',
@@ -911,6 +927,12 @@
       else{ // 'percent'
         $.each(self.lines(), function() { vat += this.vatTotal()});
       }
+      return vat.toFixed(2);
+    });
+
+    self.NVS = ko.pureComputed(function() {
+      var vat = 0;
+      $.each(self.lines(), function() { vat += parseFloat(this.NVSTotal())});
       return vat.toFixed(2);
     });
 

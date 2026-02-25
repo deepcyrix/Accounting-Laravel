@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Deep\ProjectStoreRequest;
 use App\Http\Requests\Deep\ProjectUpdateRequest;
+use App\Http\Requests\Masterlist\ProjectProfileRequest;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\MediaFile;
@@ -114,15 +115,13 @@ class ProjectController extends Controller
         $this->authorize('create', Project::class);
         $request->validate([
             'name' => 'required|string',
-            'customer_id' => 'nullable|numeric|exists:customers,id',
-            'vendors' => 'nullable|array|min:1',
+            'has_progress_billing' => 'required|boolean',
             'remarks' => 'nullable|string',
         ]);
 
         $project = Project::create([
             'name' => $request->name,
-            'customer_id' => $request->customer_id,
-            // 'vendor_id' => $request->vendor_id,
+            'has_progress_billing' => $request->has_progress_billing,
             'remarks' => $request->remarks,
         ]);
         $project->vendors()->attach($request->vendors);
@@ -135,8 +134,7 @@ class ProjectController extends Controller
     {
         $request->validate([
             'name' => 'required|string',
-            'customer_id' => 'nullable|numeric|exists:customers,id',
-            'vendors' => 'nullable|array|min:1',
+            'has_progress_billing' => 'required|boolean',
             'remarks' => 'nullable|string',
         ]);
 
@@ -144,13 +142,10 @@ class ProjectController extends Controller
         $original = $project->getOriginal(); // For Activity log old property
         $this->authorize('update', $project, Project::class);
         if ($project) {
-            $project->vendors()->detach();
             $project->name = $request->name;
-            $project->customer_id = $request->customer_id;
-            // $project->vendor_id = $request->vendor_id;
+            $project->has_progress_billing = $request->has_progress_billing;
             $project->remarks = $request->remarks;
             $project->save();
-            $project->vendors()->attach($request->vendors);
 
             return redirect()
                 ->route('portal.projects.index')
@@ -162,29 +157,8 @@ class ProjectController extends Controller
         }
     }
 
-    public function update(Request $request, $cipher)
+    public function update(ProjectProfileRequest $request, $cipher)
     {
-        $request->validate([
-            'source' => 'required|string|in:info,contract',
-            'name' => 'required_if:source,info|string',
-            'status' => 'nullable|string|in:not-started,in-progress,on-hold,completed,cancelled',
-            'lead' => 'nullable|string',
-            'location' => 'nullable|string',
-            'description' => 'nullable|string',
-            'categories' => 'nullable|array|min:1',
-            'customer_id' => 'required_if:source,contract|numeric|exists:customers,id',
-            // 'amount' => 'required_if:source,contract|numeric|regex:/^\d+(\.\d{1,2})?$/',
-            'exvat' => 'nullable|numeric',
-            'vat' => 'nullable|numeric',
-            'start_date' => 'nullable|date',
-            'completion_date' => 'nullable|date',
-            'contract_date' => 'nullable|date',
-            'amended_date' => 'nullable|date',
-            'tax_type' => 'nullable|string|in:non-vat,vat,vatz,vatx',
-            'sig_client' => 'nullable|string',
-            'sig_contractors' => 'nullable|array|min:1',
-        ]);
-
         $project = Project::whereCode(decrypt($cipher))->firstOrFail();
         $original = $project->getOriginal(); // For Activity log old property
         if ($request->source == 'info') {
@@ -195,7 +169,11 @@ class ProjectController extends Controller
             $project->description = $request->description;
             $project->category = $request->categories ? implode(', ', $request->categories) : null;
         } else {
+            // All about Customer
+            $project->customers()->detach($project->customer?->id);
             $project->customer_id = $request->customer_id;
+            attachCustomerToProject(project: $project, customerId: $request->customer_id, isProgressBilling: true);
+
             $project->exvat = $request->exvat ?? 0;
             $project->vat = $request->vat ?? 0;
             $project->amount = floatval($request->exvat ?? 0) + floatval($request->vat ?? 0);
@@ -262,37 +240,15 @@ class ProjectController extends Controller
             ->with([
                 'invoices',
                 'vendors',
+                'customers',
             ])
             ->firstOrFail();
         $this->authorize('view', $project, Project::class);
-        $invoices = $project->invoices()?->categoryWide('progress-billing')->paginate(10);
-        $invoicesx = $project->invoices()?->categoryWide('progress-billing')->get();
-        if ($invoices) {
-            $invoices->setCollection($invoices->groupBy('project'));
-        }
 
-        $totalPaidEx = 0;
-        $totalPaidVat = 0;
-        foreach ($invoicesx as $invoice) {
-            if ($invoice->vat != 0) {
-                $amount = $invoice->histories?->sum('amount');
-                $result = $amount * (12 / 112);
-            } else {
-                $result = $invoice->vat;
-            }
-            $totalPaidVat += $result;
-
-            if ($invoice->vat != 0) {
-                $amount = $invoice->histories?->sum('amount');
-                $vat = $amount * (12 / 112);
-                $result = $amount - $vat;
-            } else {
-                $result = $invoice->ptd;
-            }
-            $totalPaidEx += $result;
-        }
-
-        $customers = Customer::organizationWide()->get();
+        $customers = Customer::select('id', 'code', 'first_name', 'last_name', 'company_name')
+            ->organizationWide()
+            ->get();
+        $customers = collect([]);
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Master List'],
@@ -300,22 +256,6 @@ class ProjectController extends Controller
             ['link' => route('portal.projects.index'), 'name' => 'Projects'],
             ['name' => $project->name],
         ];
-
-        //Preloaded for Billing and Payment
-        $termDrafts = collect([]);
-        $terms = $project->terms->filter(function($term) {
-            return $term->invoice()->exists();
-        });
-        foreach ($terms as $term) {
-            $invoice = $term->invoice;
-            $status = $invoice?->currentStatus()->name;
-            $record = [
-                'invoice' => $invoice,
-                'term' => $term,
-                'status' => $status,
-            ];
-            $termDrafts->push($record);
-        }
 
         $activities = Activity::where('subject_type', Project::class)
                 ->where('subject_id', $project->id)
@@ -328,12 +268,7 @@ class ProjectController extends Controller
             'organization',
             'cipher',
             'project',
-            'invoices',
             'customers',
-            'termDrafts',
-            'invoicesx',
-            'totalPaidVat',
-            'totalPaidEx',
             'activities'
         ));
     }
@@ -346,9 +281,9 @@ class ProjectController extends Controller
      */
     public function edit($id)
     {
-        $si = Project::with(['customer','vendors'])->find($id);
+        $project = Project::findOrFail($id);
 
-        return response()->json($si);
+        return response()->json($project);
     }
 
     public function destroy($id)

@@ -266,6 +266,9 @@ class BaseInvoiceController extends Controller
             $this->setFlags($invoice, $request, 'created');
             $this->storeItemsAndBreakdowns($invoice, $request);
             $this->storeDownpayments($invoice, $request);
+
+            attachCustomerToProject(project: $invoice->project, customerId: $request->customer_id);
+
             // Triggers direct email invoice
             if($request->invStatus == 'direct'){
                 $originalString = $request->subject;
@@ -303,8 +306,9 @@ class BaseInvoiceController extends Controller
     {
         $organization = $this->getOrganization();
         $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
+            ->where('organization_id', $organization->id)
             ->whereCode(decrypt($cipher))
-            ->first();
+            ->firstOrFail();
         $this->authorize('update', [$this->getCategoryPolicy(), $invoice]);
 
         $breadcrumbs = [
@@ -314,7 +318,7 @@ class BaseInvoiceController extends Controller
             ['name' => "Update $this->ucModuleSingle for $organization->name"],
         ];
 
-        $customers = Customer::organizationWide()->get();
+        // $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
         $orders = SalesOrder::organizationWide()->get();
         $taxcodes = Taxcode::all();
@@ -322,7 +326,7 @@ class BaseInvoiceController extends Controller
 
         return view(
             $this->getReturnPath('edit', 1),
-            compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects', 'invoice')
+            compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'projects', 'invoice')
         );
     }
 
@@ -363,6 +367,9 @@ class BaseInvoiceController extends Controller
             // $this->setFlags($invoice, $request, 'updated');
             $this->updateItemsAndBreakdowns($invoice, $request);
             $this->updateDownpayments($invoice, $request);
+            
+            attachCustomerToProject(project: $invoice->project, customerId: $request->customer_id);
+
             // Triggers direct email invoice
             if($request->invStatus == 'direct'){
                 $originalString = $request->subject;
@@ -1145,7 +1152,6 @@ class BaseInvoiceController extends Controller
             ['name' => "Update $this->ucModuleSingle for $organization->name"],
         ];
 
-        $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
         $orders = SalesOrder::organizationWide()->get();
         $taxcodes = Taxcode::all();
@@ -1158,7 +1164,6 @@ class BaseInvoiceController extends Controller
                 'organization',
                 'orders',
                 'taxcodes',
-                'customers',
                 'projects',
                 'invoice'
             )

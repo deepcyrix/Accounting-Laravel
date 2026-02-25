@@ -56,13 +56,19 @@
                           <tr>
                             <td class="col-4 trlabel ps-2" style="border: none;">Project/Client Name:</td>
                             <td class="col-8 p-2" id="ca_project_required" style="border: none;">
-                              @include('_partials.forms.fields.projects-dropdown', ['note' => "Please select a customer before choosing a project."])
+                              @livewire('masterlist.projects.component.select-input', [
+                                'notDisabled' => true,
+                                'req' => true,
+                                // 'note' => 
+                              ])
                             </td>
                           </tr>
                           <tr>
                             <td class="col-4 trlabel ps-2" style="border: none;">Customer Name:</td>
                             <td class="col-8 p-2" style="border: none;">
-                              @include('_partials.forms.fields.customers-dropdown')
+                              @livewire('masterlist.customers.component.select-input', [
+                                'is_detail_show' => true,
+                              ])
                             </td>
                           </tr>
                           <tr>
@@ -190,8 +196,8 @@
     'submitBtnLabel' => 'Exit without saving',
     'center' => true
   ])
-  @include('_partials.modals.project-create')
-  @include('_partials.modals.customer-create-nullable')
+  {{-- @include('_partials.modals.project-create')
+  @include('_partials.modals.customer-create-nullable') --}}
 
   <div class="modal modal-blur fade" id="modal_customer_address_book" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
@@ -217,7 +223,6 @@
   <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
   <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
-  @include('_partials.modals.customer-project-js')
   @include('_partials.amount-masking-repeater-js')
 @endsection
 

@@ -55,7 +55,10 @@
                     <h4>Invoice To: </h4>
                   </div>
                   <div class="col-md-8">
-                    @include('_partials.forms.fields.customers-dropdown')
+                    @livewire('masterlist.customers.component.select-input', [
+                      'is_detail_show' => true
+                    ])
+                    {{-- @include('_partials.forms.fields.customers-dropdown') --}}
                   </div>
                 </div>
                 <div class="col-md-6">
@@ -97,7 +100,11 @@
                       <span class="fw-normal">Project:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      @include('_partials.forms.fields.projects-dropdown', ['note' => "Please select a customer before choosing a project."])
+                      @livewire('masterlist.projects.component.select-input', [
+                        'notDisabled' => true,
+                        'req' => true,
+                      ])
+                      {{-- @include('_partials.forms.fields.projects-dropdown', ['note' => "Please select a customer before choosing a project."]) --}}
                     </dd>
                   </dl>
                 </div>
@@ -440,8 +447,8 @@
     'submitBtnLabel' => 'Exit without saving',
     'center' => true
   ])
-  @include('_partials.modals.project-create')
-  @include('_partials.modals.customer-create-nullable')
+  {{-- @include('_partials.modals.project-create')
+  @include('_partials.modals.customer-create-nullable') --}}
 
   <div class="modal modal-blur fade" id="modal_customer_address_book" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
@@ -470,7 +477,6 @@
   @can('list product-items')
   @include('_partials.product-items')
   @endcan
-  @include('_partials.modals.customer-project-js')
 @endsection
 
 @section('page-scripts')

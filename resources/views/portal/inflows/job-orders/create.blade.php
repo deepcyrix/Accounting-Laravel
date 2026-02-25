@@ -48,7 +48,11 @@
                             <td class="col-3 trlabel no-bb ps-2" style="border:none">Project:</td>
                             <td class="col-9 p-1 no-bb" style="border:none">
                               <div class="position-relative">
-                                @include('_partials.forms.fields.projects-dropdown', ['note' => "Please select a customer before choosing a project."])
+                                @livewire('masterlist.projects.component.select-input', [
+                                  'notDisabled' => true,
+                                  'req' => true,
+                                  // 'note' => 
+                                ])
                                 <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                                   <div class="spinner-border" role="status"></div>
                                 </div>
@@ -59,7 +63,9 @@
                             <td class="col-3 trlabel no-bb ps-2" style="border:none">Customer:<x-req /></td>
                             <td class="col-9 p-1 no-bb" style="border:none">
                               <div class="position-relative">
-                                @include('_partials.forms.fields.customers-dropdown')
+                                @livewire('masterlist.customers.component.select-input', [
+                                  'is_detail_show' => true,
+                                ])
                                 <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                                   <div class="spinner-border" role="status"></div>
                                 </div>
@@ -233,8 +239,8 @@
     'submitBtnLabel' => 'Exit without saving',
     'center' => true
   ])
-  @include('_partials.modals.project-create')
-  @include('_partials.modals.customer-create-nullable')
+  {{-- @include('_partials.modals.project-create')
+  @include('_partials.modals.customer-create-nullable') --}}
 
   <div class="modal modal-blur fade" id="modal_customer_address_book" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
@@ -261,7 +267,6 @@
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.amount-masking-repeater-js')
   @include('_partials.order-service-items')
-  @include('_partials.modals.customer-project-js')
 @endsection
 
 @section('page-scripts')
@@ -272,6 +277,12 @@
 ])
 
 @include('_partials.jshelpers.currency-format-js')
+
+<script>
+  $(document).ready(function (){
+    getServiceItems();
+  });
+</script>
 
 <script type="text/javascript">
   $(document).ready(function () {

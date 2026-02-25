@@ -49,7 +49,12 @@
                             <td class="col-3 trlabel no-bb ps-2">Project:</td>
                             <td class="col-9 p-1 no-bb">
                               <div class="position-relative">
-                                @include('_partials.forms.fields.projects-dropdown', ['note' => "Please select a customer before choosing a project."])
+                                @livewire('masterlist.projects.component.select-input', [
+                                  'notDisabled' => true,
+                                  'req' => true,
+                                  'defaultValue' => $order->project_id
+                                  // 'note' =>
+                                ])
                                 <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                                   <div class="spinner-border" role="status"></div>
                                 </div>
@@ -60,7 +65,10 @@
                             <td class="col-3 trlabel no-bb ps-2">Customer:<x-req /></td>
                             <td class="col-9 p-1 no-bb">
                               <div class="position-relative">
-                                @include('_partials.forms.fields.customers-dropdown')
+                                @livewire('masterlist.customers.component.select-input', [
+                                  'is_detail_show' => true,
+                                  'defaultValue' => $order->customer_id
+                                ])
                                 <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                                   <div class="spinner-border" role="status"></div>
                                 </div>
@@ -111,7 +119,10 @@
                         </thead>
                         <tbody data-bind='foreach: lines'>
                           <td>
-                            <select name="item" class="orderservices form-select form-control mt-1" data-bind='value: item' required>
+                            <select name="item" class="orderservices form-select form-control mt-1"
+                              {{-- data-bind='value: item'  --}}
+                              data-bind="options: availableItems, optionsText: 'text', optionsValue: 'id', value: item"
+                              required>
                               <option value="" disabled>Select Item</option>
                             </select>
                             {{-- <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" name="item" value="{{ old('item') }}" placeholder="Enter item name.." required> --}}
@@ -231,8 +242,8 @@
     'submitBtnLabel' => 'Exit without saving',
     'center' => true
   ])
-  @include('_partials.modals.project-create')
-  @include('_partials.modals.customer-create-nullable')
+  {{-- @include('_partials.modals.project-create')
+  @include('_partials.modals.customer-create-nullable') --}}
 
   <div class="modal modal-blur fade" id="modal_customer_address_book" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
@@ -258,8 +269,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.order-service-items')
-  @include('_partials.modals.project-create-js')
-  @include('_partials.modals.customer-project-js')
+  {{-- @include('_partials.modals.project-create-js') --}}
 @endsection
 
 @section('page-scripts')
@@ -272,6 +282,13 @@
 ])
 
 @include('_partials.jshelpers.currency-format-js')
+
+<script>
+  $(document).ready(function (){
+    getServiceItems();
+  });
+</script>
+
 <script type="text/javascript">
   $(document).ready(function () {
     $('.orderservices').select2({
@@ -326,6 +343,7 @@ var ItemLine = function(soItem) {
   self.item = ko.observable(soItem ? soItem.item : '');
   self.itemText = ko.observable(soItem? soItem.item:'');
   self.availableItems = ko.observableArray([]);
+  self.isExistingItem = soItem ? true : false;  // Track if this is existing data
   self.triggerSub = true;
   // Load available items via AJAX
   $.ajax({
@@ -354,7 +372,10 @@ var ItemLine = function(soItem) {
           self.itemText(data.itemText);
           self.description(data.description);
           self.breakdowns.removeAll();
-          self.quantity(data.quantity);
+          // Only update quantity if this is a new item, not when editing existing
+          if (!self.isExistingItem) {
+            self.quantity(data.quantity);
+          }
           self.displayCost(data.amount);
           $('.display_cost').trigger('input');
           if (data.breakdowns && data.breakdowns.length > 0) {

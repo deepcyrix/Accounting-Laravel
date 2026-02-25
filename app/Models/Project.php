@@ -35,7 +35,7 @@ class Project extends Model
 
     protected $fillable = [
         'organization_id',
-        'customer_id',
+        // 'customer_id',
         // 'vendor_id',
         'code',
         'name',
@@ -49,6 +49,7 @@ class Project extends Model
         'sig_client',
         'sig_contractors',
         'exvat',
+        'has_progress_billing',
     ];
 
     protected $sortable = [
@@ -76,10 +77,10 @@ class Project extends Model
         'remarks',
         'amount',
         'tax_type',
-        'customer.first_name',
-        'customer.middle_name',
-        'customer.last_name',
-        'customer.company_name',
+        // 'customer.first_name',
+        // 'customer.middle_name',
+        // 'customer.last_name',
+        // 'customer.company_name',
         // 'vendor.first_name',
         // 'vendor.middle_name',
         // 'vendor.last_name',
@@ -162,6 +163,11 @@ class Project extends Model
     public function organization()
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function customers()
+    {
+        return $this->belongsToMany(Customer::class)->withPivot('is_progress_billing');
     }
 
     public function customer()

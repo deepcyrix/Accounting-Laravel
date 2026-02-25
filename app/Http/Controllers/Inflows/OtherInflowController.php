@@ -157,7 +157,6 @@ class OtherInflowController extends Controller
         $signatories = DefaultSignatory::organizationWide()
             ->typeWide($this->kbModulePlural)
             ->get()->sortBy('level');
-        $projects = Project::organizationWide()->get();
 
         request()->merge([
             'type' => $type
@@ -165,7 +164,7 @@ class OtherInflowController extends Controller
 
         return view(
             $this->getReturnPath('create', 1),
-            compact('breadcrumbs', 'organization', 'projects', 'signatories')
+            compact('breadcrumbs', 'organization', 'signatories')
         );
     }
 
@@ -201,6 +200,10 @@ class OtherInflowController extends Controller
         tracelog($period, $log);
         createSignatories($period, $request);
         $this->setFlags($period, $request, $log);
+
+        if ($period->project_id) {
+            attachCustomerToProject(project: $period->project, customerId: $request->customer_id);
+        }
 
         return $period;
     }
@@ -583,16 +586,13 @@ class OtherInflowController extends Controller
             ['name' => "Edit $this->moduleTitleSingular Entry for $organization->name #$ot->code"],
         ];
 
-        $customers = Customer::organizationWide()->get();
-        $projects = Project::organizationWide()->get();
-
         request()->merge([
             'type' => $type
         ]);
 
         return view(
             $this->getReturnPath('edit', 1),
-            compact('breadcrumbs', 'organization', 'projects', 'ot', 'customers')
+            compact('breadcrumbs', 'organization', 'ot')
         );
     }
 

@@ -89,17 +89,6 @@
                 @canany(['delete projects', 'export projects'])
                   @include('_partials.drop-actions', [])
                 @endcanany
-                {{-- Filter Feature buttons commented out START--}}
-                {{-- <a id="show-filter-btn" class="btn btn-outline-primary ms-2">
-                  <i class="ti ti-filter icon"></i>
-                  Show filter
-                </a>
-
-                <a id="hide-filter-btn" class="btn btn-outline-primary ms-2 d-none">
-                  <i class="ti ti-filter-off icon"></i>
-                  Hide filter
-                </a> --}}
-                {{-- Filter Feature buttons commented out END--}}
               </div>
             </div>
           </div>
@@ -107,132 +96,6 @@
           <div id="masterlist-stats" class="row mb-1">
             @widget('masterlist.project')
           </div>
-
-          {{-- Filter Feature commented out START--}}
-          <!-- <div id="masterlist-stats" class="row mb-1">
-            <div class="col-sm-6 col-lg-2 mb-2">
-              <a href="#" class="card card-sm p-0">
-                <div class="card-body p-2">
-                  <div class="row align-items-center">
-                    <div class="col-auto ps-2">
-                      <span class="avatar avatar-xs fs-3 bg-primary-lt"><i class="ti ti-users"></i></span>
-                    </div>
-                    <div class="col">
-                      <div class="fw-bold fs-4">120 <span class="subheader">Projects</span></div>
-                    </div>
-                  </div>
-                </div>
-              </a>
-            </div>
-            <div class="col-sm-6 col-lg-2 mb-2">
-              <a href="#" class="card card-sm p-0">
-                <div class="card-body p-2">
-                  <div class="row align-items-center">
-                    <div class="col-auto ps-2">
-                      <span class="avatar avatar-xs fs-3 bg-green-lt"><i class="ti ti-check"></i></span>
-                    </div>
-                    <div class="col">
-                      <div class="fw-bold fs-4">80 <span class="subheader">Active</span></div>
-                    </div>
-                  </div>
-                </div>
-              </a>
-            </div>
-            <div class="col-sm-6 col-lg-2 mb-2">
-              <a href="#" class="card card-sm p-0">
-                <div class="card-body p-2">
-                  <div class="row align-items-center">
-                    <div class="col-auto ps-2">
-                      <span class="avatar avatar-xs fs-3 bg-pink-lt"><i class="ti ti-plug-off"></i></span>
-                    </div>
-                    <div class="col">
-                      <div class="fw-bold fs-4">40 <span class="subheader">Deactivated</span></div>
-                    </div>
-                  </div>
-                </div>
-              </a>
-            </div>
-          </div>
-          <div id="masterlist-filter" class="card mb-3 border-primary d-none">
-            <div class="card-body pb-2">
-              <div class="subheader mb-2">Filter</div>
-              <form action="#" >
-                <div class="row mb-2 ms-1">
-                  <div class="col-3">
-                    <select class="dynamic-filter tblr-input-round" name="filter-field">
-                      <option value="1">Project Name</option>
-                      <option value="2">Project Lead</option>
-                      <option value="3">Customer</option>
-                      <option value="4">Vendor</option>
-                      <option value="5">Contract File</option>
-                      <option value="6">Location</option>
-                      <option value="7">Start Date</option>
-                      <option value="8">Expected Completion Date</option>
-                      <option value="9">Currency</option>
-                      <option value="10">Tax Type</option>
-                      <option value="11">Tags</option>
-                    </select>
-                  </div>
-
-                  <div class="col-2">
-                    <select class="dynamic-filter condition-select tblr-input-round" name="filter-condition">
-                      <option value="has value">has value{{--  (Dropdown values) --}}</option>
-                      <option value="contains">contains{{--  (Text-input) --}}</option>
-                      <option value="equals">equals{{--  (Text-input) --}}</option>
-                      <option value="is greater than">is greater than{{--  (Number-input) --}}</option>
-                      <option value="is less than">is less than{{--  (Number-input) --}}</option>
-                      <option value="is between">is between{{--  (Number-input/Date input) --}}</option>
-                      <option value="is empty">is empty</option>
-                      <option value="is not empty">is not empty</option>
-                    </select>
-                  </div>
-                  <div class="col-3 dynamic-input-group" data-condition="has value">
-                    <select class="dynamic-filter tblr-input-round" name="filter-vals" multiple>
-                      <option value="1">None Uploaded</option>
-                      <option value="2">Agreement</option>
-                      <option value="3">Amendment</option>
-                      <option value="4">Addendum</option>
-                    </select>
-                  </div>
-                  {{-- contains --}}
-                  <div class="col-3 dynamic-input-group d-none" data-condition="contains">
-                    <input type="text" class="form-control" placeholder="Enter partial text">
-                  </div>
-
-                  {{-- equals --}}
-                  <div class="col-3 dynamic-input-group d-none" data-condition="equals">
-                    <input type="text" class="form-control" placeholder="Enter exact match">
-                  </div>
-
-                  {{-- greater/less than number data --}}
-                  <div class="col-3 dynamic-input-group d-none" data-condition="is greater than">
-                    <input type="number" class="form-control" placeholder="Enter number">
-                  </div>
-                  <div class="col-3 dynamic-input-group d-none" data-condition="is less than">
-                    <input type="number" class="form-control" placeholder="Enter number">
-                  </div>
-
-                  {{-- is between: number data --}}
-                  <div class="col-6 d-flex d-inline align-items-center dynamic-input-group d-none" data-condition="is between">
-                    <input type="number" class="form-control" placeholder="Start value">
-                    <span class="px-2">and</span>
-                    <input type="number" class="form-control" placeholder="End value">
-                  </div>
-
-                  {{-- is between: date data --}}
-                  <div class="col-4 d-flex d-inline align-items-center dynamic-input-group d-none">
-                    <input type="text" name="filter-date" class="form-control" />
-                  </div>
-                  <div class="dynamic-input-group col-auto d-none" data-condition="is empty"></div>
-                  <div class="dynamic-input-group col-auto d-none" data-condition="is not empty"></div>
-                  <div class="row mt-2 mb-1">
-                    <div class="col-auto"><button class="btn btn-primary" type="submit">Apply Filter</button></div>
-                  </div>
-                </div>
-              </form>
-            </div>
-          </div> -->
-          {{-- Filter Feature commented out START--}}
 
           <div id="tag_container">
             @include('portal.organization.master-lists.projects.table')
@@ -260,35 +123,19 @@
         @csrf
         <div class="modal-body">
           <div class="row">
-            <div class="col-12 mb-3" id="for-customer">
-              <label for="customer_id" class="form-label required">For Customer</label>
-              <select name="customer_id" class="form-select customerselect" id="customer_id" required>
-                <option value=""></option>
-                @foreach(auser()->organization?->customers as $customer)
-                  <option value="{{ $customer->id }}">{{ $customer?->entry }}</option>
-                @endforeach
-              </select>
-              @include('_partials.validation', [
-                'invalid' => 'select Customer'
-              ])
-            </div>
-            {{-- <div class="col-12 mb-3" id="for-vendor">
-              <label for="vendor_id" class="form-label">For Disbursement</label>
-              <select name="vendors[]" class="form-select customerselect" multiple id="vendor_id">
-                @foreach(auser()->organization?->vendors as $vendor)
-                  <option value="{{ $vendor->id }}">{{ $vendor?->entry }}</option>
-                @endforeach
-              </select>
-              @include('_partials.validation', [
-                'invalid' => 'select Vendor'
-              ])
-            </div> --}}
             <div class="col-12 mb-3">
               <label for="project-name" class="form-label required">Name</label>
               <input type="text" name="name" id="project-name" class="form-control" placeholder="Name" required>
               @include('_partials.validation', [
                   'invalid' => 'enter name'
                 ])
+            </div>
+            <div class="col-12 mb-3">
+              <label for="has_progress_billing">Has Progress Billing</label>
+              <select name="has_progress_billing" id="has_progress_billing" class="form-select">
+                <option value="0" selected>No</option>
+                <option value="1">Yes</option>
+              </select>
             </div>
             <div class="col-12 mb-3">
               <label class="form-label">Remarks <span class="text-small">(Optional)</span></label>
@@ -404,30 +251,7 @@
 @include('_partials.forms.search-js')
 @include('_partials.modals.batch-delete-js')
 @include('_partials.modals.delete-js')
-<script>
-  $(".dynamic-filter").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    placeholder: "Select Field"
-  });
-</script>{{--
-<script>
-  $(".dynamic-filter-tags").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    placeholder: "Select Field",
-    tag
-  });
-</script> --}}
-<script type="text/javascript">
-  $('.customerselect').select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    placeholder: "Select",
-    // allowClear: true,
-    dropdownParent: $('#project-create-modal')
-  });
-</script>
+
 <script>
 
   $(document).on('click', '.store-record', function () {
@@ -447,7 +271,6 @@
       .prop('checked', false)
       .prop('selected', false);
 
-    $('.customerselect').val('').trigger('change');
   });
 
   $(document).on('click', '.project-edit', function () {
@@ -455,17 +278,8 @@
       var cipher = $(this).data('cipher');
       $("#vendor_id").val(null).trigger('change');
       $.get(route('portal.projects.edit', id), function (data) {
-        if(data.customer){
-          $('#type').val('customer').trigger('change');
-          $('#customer_id').val(data.customer.id).trigger('change');
-        }
-
-        if(data.vendors){
-          $.each(data.vendors, function(index,vendor){
-            $("#vendor_id option[value='"+ vendor.id +"']").prop("selected", true).trigger('change');
-          });
-        }
         $('#project-name').val(data.name)
+        $('#has_progress_billing').val(data.has_progress_billing)
         $('#remarks').val(data.remarks)
       })
       $('#project-submit-btn').html('Update Project')
@@ -485,29 +299,6 @@
   //   window.location.reload();
   // });
 </script>
-<script>
-  $(document).ready(function() {
-    $('#type').change(function() {
-        var selectedOption = $(this).val();
-        $('.customerselect').val('').trigger('change');
-        if (selectedOption === 'vendor') {
-            $('#for-vendor').show();
-            $('#for-customer').hide();
-            $('#vendor_id').prop('disabled',false)
-            $('#customer_id').prop('disabled',true)
-        } else if (selectedOption === 'customer') {
-            $('#for-vendor').hide();
-            $('#for-customer').show();
-            $('#customer_id').prop('disabled',false)
-            $('#vendor_id').prop('disabled',true)
-        } else {
-            $('#for-vendor').hide();
-            $('#for-customer').hide();
-        }
-    });
-  });
-
-</script>
 <script type="text/javascript">
   $('#entity-deactivate').on('show.bs.modal', function(e) {
     var link = $(e.relatedTarget),
@@ -524,48 +315,4 @@
     $('#entity-activate-form').attr('action', url);
   });
 </script>
-<script>
-  $(function() {
-    $('input[name="filter-date"]').daterangepicker({ startDate: moment(), endDate: moment().add(7, 'day')});
-  });
-</script>
-
-{{-- Filter Scripts Commented out --}}
-{{-- <script type="text/javascript">
-  $(document).ready(function() {
-  $('#show-filter-btn').on('click', function() {
-    $('#masterlist-filter').removeClass('d-none');
-    $(this).addClass('d-none');
-    $('#hide-filter-btn').removeClass('d-none');
-  });
-
-  $('#hide-filter-btn').on('click', function() {
-    $('#masterlist-filter').addClass('d-none');
-    $(this).addClass('d-none');
-    $('#show-filter-btn').removeClass('d-none');
-  });
-});
-</script>
-<script type="text/javascript">
-$(document).ready(function() {
-  // For handling of condition dropdown change
-  $('.condition-select').on('change', function() {
-    var selectedCondition = $(this).val();  // Get the selected condition value
-    console.log('Selected condition:', selectedCondition); // For debugging
-
-    // Hide all input groups
-    $('.dynamic-input-group').addClass('d-none');
-
-    // Show the relevant input group
-    $('.dynamic-input-group[data-condition="' + selectedCondition + '"]').removeClass('d-none');
-  });
-
-  // Initialize the visibility of the condition fields based on the selected value
-  var initialCondition = $('.condition-select').val();  // Get the initial selected condition
-  $('.dynamic-input-group[data-condition="' + initialCondition + '"]').removeClass('d-none');  // Show the corresponding field
-});
-
-</script> --}}
-
-{{-- Filter Scripts Commented out --}}
 @endsection

@@ -102,9 +102,9 @@ class BaseOrderController extends Controller
             ])
             ->whereCategory($category)
             ->search($search)
-            ->whenUserHasAnyPermission(
-                ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
-            )
+            // ->whenUserHasAnyPermission(
+            //     ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
+            // )
             ->sortable()
             ->statusSort($status, $listedStatus)
             ->latest();
@@ -131,13 +131,12 @@ class BaseOrderController extends Controller
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Create $this->ucModuleSingle Entry for $organization->name"],
         ];
-        $projects = Project::organizationWide()->get();
 
         // return view('portal.inflows.sales-orders.create')
         // return view('portal.inflows.job-orders.create')
         return view(
             $this->getReturnPath('create', 1),
-            compact('breadcrumbs', 'organization', 'projects')
+            compact('breadcrumbs', 'organization')
         );
     }
 
@@ -158,6 +157,7 @@ class BaseOrderController extends Controller
             $order = new SalesOrder();
             $order->category = $this->getCategory();
             $this->storeOrder($order, $request);
+            attachCustomerToProject(project: $order->project, customerId: $request->customer_id);
             DB::commit();
 
             return redirect()
@@ -207,12 +207,9 @@ class BaseOrderController extends Controller
             ['name' => "Edit $this->ucModuleSingle Entry for $organization->name #$order->code"],
         ];
 
-        $customers = Customer::organizationWide()->get();
-        $projects = Project::organizationWide()->get();
-
         return view(
             $this->getReturnPath('edit', 1),
-            compact('breadcrumbs', 'organization', 'order', 'customers', 'projects')
+            compact('breadcrumbs', 'organization', 'order')
         );
     }
 
@@ -234,6 +231,7 @@ class BaseOrderController extends Controller
                 ->lockForUpdate()->first();
             $this->authorize('update', $order, $this->getCategoryPolicy());
             $this->updateOrder($order, $request);
+            attachCustomerToProject(project: $order->project, customerId: $request->customer_id);
             DB::commit();
 
             return redirect()

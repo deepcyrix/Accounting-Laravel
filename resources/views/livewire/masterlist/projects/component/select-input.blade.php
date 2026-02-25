@@ -32,6 +32,38 @@
 </div>
 
 @push('scripts')
+  <!-- PROGRESS BILLING SCRIPTS START -->
+  @if ($is_customer_dependent)
+    <script>
+      $(".projectselect").on('select2:select', function(e) {
+        let value = $(this).val();
+        Livewire.dispatch('fetchProject', {project_id: value});
+      });
+
+      document.addEventListener('livewire:init', function () {
+        var projElmt = $('#project-select');
+        
+        Livewire.on('render_select2', function() {
+          projElmt.select2({
+            dropdownAutoWidth: true,
+            width: '100%',
+            placeholder: "Select Project",
+          });
+        });
+
+        Livewire.on('project_amount', function(data) {
+          $(".projectselect").trigger('change');
+          getServiceItems(data.id);
+          $('#project_amt').val(data.amount);
+          $('#project_amt').change();
+          $('.project_amt').val(data.amount);
+          $('.project_amt').change();
+        });
+      });
+    </script>
+  @endif
+  <!-- PROGRESS BILLING SCRIPTS END -->
+
   <script>
     var projElmt = $('#project-select');
     projElmt.select2({
