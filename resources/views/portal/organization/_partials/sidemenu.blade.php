@@ -92,6 +92,12 @@
       'description' => 'List of all approved entries',
       'icon' => 'circle-dashed-check'
     ])
+    @include('_partials.sidemenu-item', [
+      'route' => 'portal.organization.reviewed-entries',
+      'label' => 'Reviewed Entries',
+      'description' => 'List of all reviewed entries',
+      'icon' => 'eye-check'
+    ])
   </div>
   <hr>
   <h4 class="subheader d-none d-md-block mt-4">User Management</h4>

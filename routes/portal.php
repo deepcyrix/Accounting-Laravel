@@ -45,7 +45,7 @@ Route::group([
     Route::post('/upload-icon', [ProfileController::class, 'uploadIcon'])->name('uploadIcon');
 
     Route::group(['prefix' => 'organization', 'as' => 'organization.'], function () {
-        
+
         Route::controller(OrganizationController::class)
             ->group(function () {
                 Route::get('/', 'index')
@@ -59,15 +59,16 @@ Route::group([
                     // ->middleware('comingsoon')
                     ->name('show');
             });
-        
+
         Route::controller(OrganizationLogController::class)
             ->prefix('logs')
             ->group(function(){
                 Route::get('activity-log', 'index')->name('activity-logs');
                 Route::get('approved-entries','approvedEntries')->name('approved-entries');
+                Route::get('reviewed-entries','reviewedEntries')->name('reviewed-entries');
             });
         Route::resource('document-settings', SettingsController::class)->middleware('guide:manage-org/signatories-settings');
-
+        
         Route::controller(DefaultAssigneeController::class)
             ->prefix('assignee-settings')
             ->name('assignee-settings.')
@@ -138,8 +139,8 @@ Route::group([
             ->prefix('/chart-accounts')
             ->name('chart-accounts.')
             ->group(function () {
-                
-                Route::get('/', 'index')->name('index'); 
+
+                Route::get('/', 'index')->name('index');
 
                 // Create & Update
                 Route::post('/store', 'store')->name('store');
@@ -310,10 +311,10 @@ Route::group([
         ->prefix('/categories')
         ->name('categories.')
         ->group(function () {
-            
+
         });
     Route::resource('/categories', CategoryController::class)->only([
-        'index', 
+        'index',
         'store',
         'update',
         'destroy'
@@ -323,7 +324,7 @@ Route::group([
         ->prefix('/chart-accounts')
         ->name('chart-accounts.')
         ->group(function () {
-            
+
             Route::get('/general-ledger/{chart_account}', 'show')
                 ->name('show');
 
@@ -334,7 +335,7 @@ Route::group([
             Route::get('restore/{chart_account}', 'restore')->name('restore');
         });
     Route::resource('/chart-accounts', ChartAccountController::class)->only([
-        'index', 
+        'index',
         'store',
         'update',
         'destroy'
@@ -358,7 +359,7 @@ Route::group([
             // Profile
             Route::get('show/{journal_entry}', 'show')
                 ->name('show');
-            
+
             // Process Actions
             Route::post('for-review/{journal_entry}', 'forReview')
                 ->name('forReview');
@@ -400,7 +401,7 @@ Route::group([
             // Profile
             Route::get('document/show/{journal_entry}/{model}/{id}', 'show')
                 ->name('show');
-            
+
             // Process Actions
             Route::post('document/for-review/{journal_entry}/{model}/{id}', 'forReview')
                 ->name('forReview');

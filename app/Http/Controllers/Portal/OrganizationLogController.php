@@ -41,4 +41,21 @@ class OrganizationLogController extends Controller
             'organization'
         ));
     }
+
+    public function reviewedEntries()
+    {
+        $this->authorize('view-any', Organization::class);
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Organization'],
+            ['name' => $organization->name],
+            ['name' => 'Reviewed Entries']
+        ];
+
+        return view('portal.organization.reviewed-entries.index', compact(
+            'breadcrumbs',
+            'organization'
+        ));
+    }
 }

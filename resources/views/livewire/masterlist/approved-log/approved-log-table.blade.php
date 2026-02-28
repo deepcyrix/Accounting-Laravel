@@ -17,17 +17,17 @@
       <label class="form-label">From Date</label>
       <input type="date" class="form-control" wire:model="startDate" wire:change="resetEndDate">
     </div>
-  
+
     <div class="col-md-3">
       <label class="form-label">To Date</label>
-      <input 
-        type="date" 
-        class="form-control" 
-        wire:model="endDate" 
+      <input
+        type="date"
+        class="form-control"
+        wire:model="endDate"
         min="{{ $startDate }}"
       >
     </div>
-  
+
 
     <div class="col-md-2 text-end">
       <button type="submit" class="btn btn-primary w-100">Filter</button>
@@ -96,7 +96,7 @@
         @endforelse
       </tbody>
     </table>
-    {!! $records->links(data: ['scrollTo' => false]) !!}            
+    {!! $records->links(data: ['scrollTo' => false]) !!}
   </div>
   <!-- Approval Summary Table End -->
 </div>

@@ -399,7 +399,7 @@ class Invoice extends Model implements ReconTransactionDetails
         return floatval($amount);
     }
 
-    public function getDetails() 
+    public function getDetails()
     {
         $categoryMap = [
             'sales' => 'sales-invoices',
@@ -490,8 +490,8 @@ class Invoice extends Model implements ReconTransactionDetails
                     'progress-billing' => 'PBI',
                 ];
                 $model->code = generateModelCode(
-                    $model, 
-                    $categoryMap[$model->category], 
+                    $model,
+                    $categoryMap[$model->category],
                     true,
                     'category',
                     $model->category
@@ -521,11 +521,11 @@ class Invoice extends Model implements ReconTransactionDetails
             foreach ($model->debitNotes as $entry) {
                 $entry->delete();
             }
-    
+
             foreach ($model->signatories as $entry) {
                 $entry->forceDelete();
             }
-    
+
             foreach ($model->statusFlags as $entry) {
                 $entry->delete();
             }

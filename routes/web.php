@@ -60,6 +60,7 @@ Route::group(['prefix' => 'account', 'as' => 'account.', 'middleware' => ['auth'
     //Activity Log
     Route::get('/settings/activity-logs', [ProfileController::class, 'activityLogs'])->name('activityLogs');
     Route::get('/logs/approved-entries', [ProfileController::class, 'approvedEntries'])->name('approvedEntries');
+    Route::get('/logs/reviewed-entries', [ProfileController::class, 'reviewedEntries'])->name('reviewedEntries');
 
     Route::post('devices/logout/all', [DeviceController::class, 'logoutAllDevices'])
         ->name('devices.logoutAll');

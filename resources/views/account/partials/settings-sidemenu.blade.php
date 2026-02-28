@@ -73,6 +73,23 @@
         </div>
       </div>
     </a>
+    <a href="{{ route('account.reviewedEntries') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ activeMenu('account.reviewedEntries') }}">
+      <div class="row">
+        <div class="col-auto">
+          <div class="sw-9 sh-10 d-inline-block d-flex justify-content-center align-items-center">
+            <i class="ti ti-eye-check icon text-primary"></i> <!-- Eye check icon for reviews -->
+          </div>
+        </div>
+        <div class="col">
+          <div class="d-flex flex-column ps-0 pt-0 pb-0 h-100 justify-content-center d-none d-md-block">
+            <div class="d-flex flex-column">
+              <div class="text-alternate">Reviewed Entries</div>
+              <div class="text-small text-muted">A list of entries you've reviewed.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </a>
   </div>
   <hr>
   <h4 class="subheader d-none d-md-block mt-4">Experience</h4>

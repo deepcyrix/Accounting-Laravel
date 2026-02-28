@@ -89,6 +89,23 @@ class ProfileController extends Controller
         ));
     }
 
+    public function reviewedEntries()
+    {
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Account Logs'],
+            ['name' => 'Reviewed Entries'],
+        ];
+
+        $user = User::with('approvables')
+            ->findOrFail(auser()->id);
+
+        return view('account.reviewed_entries', compact(
+            'breadcrumbs',
+        ));
+    }
+
     public function recovery()
     {
         return view('auth.two-factor-auth.recovery-code');
