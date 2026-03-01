@@ -102,7 +102,7 @@
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       @livewire('masterlist.projects.component.select-input', [
                         'notDisabled' => true,
-                        'req' => true,
+                        'req' => false,
                       ])
                       {{-- @include('_partials.forms.fields.projects-dropdown', ['note' => "Please select a customer before choosing a project."]) --}}
                     </dd>

@@ -267,7 +267,9 @@ class BaseInvoiceController extends Controller
             $this->storeItemsAndBreakdowns($invoice, $request);
             $this->storeDownpayments($invoice, $request);
 
-            attachCustomerToProject(project: $invoice->project, customerId: $request->customer_id);
+            if ($invoice->project) {
+                attachCustomerToProject(project: $invoice->project, customerId: $request->customer_id);
+            }
 
             // Triggers direct email invoice
             if($request->invStatus == 'direct'){
@@ -367,8 +369,10 @@ class BaseInvoiceController extends Controller
             // $this->setFlags($invoice, $request, 'updated');
             $this->updateItemsAndBreakdowns($invoice, $request);
             $this->updateDownpayments($invoice, $request);
-            
-            attachCustomerToProject(project: $invoice->project, customerId: $request->customer_id);
+
+            if ($invoice->project) {
+                attachCustomerToProject(project: $invoice->project, customerId: $request->customer_id);
+            }
 
             // Triggers direct email invoice
             if($request->invStatus == 'direct'){

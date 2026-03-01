@@ -1,7 +1,7 @@
 <div>
   <div class="row">
     <div class="col-12" id="project-dd">
-      <select id="project-select" class="projectselect form-select col" name="project_id" {{ isset($req) ? 'required' : '' }} data-cy="project-dropdown-select" 
+      <select id="project-select" class="projectselect form-select col" name="project_id" @if(isset($req)) {{ $req == true ? 'required' : '' }} @endif data-cy="project-dropdown-select" 
       {{ isset($notDisabled) ? '' : 'disabled' }}>
         <option value="" disabled selected>--Select--</option>
         @foreach ($options as $option)
