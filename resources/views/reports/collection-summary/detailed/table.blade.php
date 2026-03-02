@@ -32,88 +32,64 @@
   <thead style="background-color: white">
     <tr class="text-end">
       <th class="dtheader text-start">INVID</th>
-      <th class="dtheader">Invoice Date</th>
+      <th class="dtheader text-center">Collection Date</th>
+      <th class="dtheader text-center">Invoice Date</th>
       <th class="dtheader text-center">Customer</th>
       <th class="dtheader text-center">Project</th>
-      <th class="dtheader ar-item"></th>
-      @php
-        $headerFormats = [
-          'daily' => 'M d',
-          'weekly' => 'M d',
-          'monthly' => 'M Y',
-          'quarterly' => 'M Y',
-          'annually' => 'Y'
-      ];
-      @endphp
-      @foreach($dateRanges as $date)
-        <th class="dtheader">
-          {{ date($headerFormats[$period], strtotime($date)) }}
-        </th>
-      @endforeach
-      <th id="grand-total" class="dtheader text-end">
-        Grand Total
-      </th>
+      <th class="dtheader" id="grand-total">Collected Amount</th>
     </tr>
-  </thead>
-  <tbody class="text-end">
-    @forelse ($invoices as $invoice)
-      <tr>
-          {{-- INVID --}}
-          <td class="text-start">
-            <a class="show-record" href="{{ route(userside().".{$invoice->category}-invoices.show", encrypt($invoice->code)) }}">
-              {{ $invoice->code }}
+    <tbody class="text-body">
+      @forelse ($invoices as $invoice)
+        <tr>
+          <!-- INVID -->
+          <td>
+            <a class="show-record" target="_blank" href="{{ route(userside().".{$invoice['invoice']->category}-invoices.show", encrypt($invoice['invoice']->code)) }}">
+              {{ $invoice['invoice']->code }}
             </a>
           </td>
-          {{-- Invoice Date --}}
-          <td>{{ date('M d, Y', strtotime($invoice->inv_date)) }}</td>
-          {{-- Customer --}}
-          <td class="text-center">{{ $invoice->customer?->entry }}</td>
-          {{-- Project --}}
-          <td class="text-center">{{ $invoice->project?->name }}</td>
-          {{-- Blank --}}
-          <td></td>
-          {{-- Date Range --}}
-          @foreach($dateRanges as $date)
-              <td>{{ numReport($invoice_collections[$invoice->code][$date] ?? 0) }}</td>
-          @endforeach
-          {{-- Grand Total --}}
+          <!-- Collection Date -->
+          <td class="text-center">{{ date('M d Y', strtotime($invoice['collection']->date)) }}</td>
+          <!-- Invoice Date -->
+          <td class="text-center">{{ date('M d Y', strtotime($invoice['invoice']->inv_date)) }}</td>
+          <!-- Customer -->
+          <td>{{ $invoice['invoice']->customer?->entry }}</td>
+          <!-- Project -->
+          <td>{{ $invoice['invoice']->project?->name }}</td>
+          <!-- Total -->
           <td id="grand-total" class="text-end report-mono-col">
             <div class="ar-total-amt">
-              {{ numReport($invoice->grand_total) }}
+              {{ moneyFormat(value: $invoice['collection_amount'], isDecimal: true) }}
             </div>
             <div class="text-primary fs-6">
-              {{ $invoice->grand_total > 0 ? round(($invoice->grand_total / $allInvoices->pluck('grand_total')->sum()) * 100, 2) : 0 }}%
+              {{ $invoice['collection_amount'] > 0 ? round(($invoice['collection_amount'] / $allInvoices->sum('collection_amount')) * 100, 2) : 0 }}%
             </div>
           </td>
-      </tr>
-    @empty
-      <tr>
-        <td colspan="{{ count($dateRanges) +  5}}" class="text-center">
-          @include('_partials.empty-state')
-        </td>
-      </tr>
-    @endforelse
+        </tr>
+      @empty
+        <tr>
+          <td colspan="10">
+            @include('_partials.empty-state')
+          </td>
+        </tr>
+      @endforelse
+      
+    </tbody>
 
-  </tbody>
-  <tfoot id="ar-detailed" class="ar-totals-footer text-end">
-    <tr>
-      <th colspan="5" class="subheader fs-5 text-end">
-        Total Collected
-      </th>
-      @foreach($dateRanges as $index => $date)
-        <td class="ar-total fw-bold">
-          {{ numReport($totalCollections[$date]) }}
+    <tfoot id="ar-detailed" class="ar-totals-footer text-end">
+      <tr>
+        <td colspan="5" class="subheader fs-5 text-end">
+          Total Collected
         </td>
-      @endforeach
-      <td id="grand-total" class="ar-total">
-        <div class="ar-total-amt last fw-bold">
-          {{ numReport($allInvoices->pluck('grand_total')->sum()) }}
-        </div>
-        <div class="text-primary last fs-6">
-          {{ $allInvoices->pluck('grand_total')->sum() > 0 ? round(($invoices->pluck('grand_total')->sum() / $allInvoices->pluck('grand_total')->sum()) * 100, 2) : 0 }}%
-        </div>
-      </td>
-    </tr>
-  </tfoot>
+        <td id="grand-total" class="ar-total">
+          <div class="ar-total-amt last fw-bold">
+            {{ moneyFormat(value: $allInvoices->sum('collection_amount'), isDecimal: true) }}
+          </div>
+          <div class="text-primary last fs-6">
+            {{ $allInvoices->sum('collection_amount') > 0 ? round(($allInvoices->sum('collection_amount') / $allInvoices->sum('collection_amount')) * 100, 2) : 0 }}%
+          </div>
+        </td>
+      </tr>
+    </tfoot>
+  </thead>
 </table>
 <div class="px-3">{!! $invoices->appends(request()->input())->render() !!}</div>

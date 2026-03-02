@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Livewire\Reports\CollectionSummary\PerCustomer;
+
+use App\Models\Customer;
+use App\Services\Reports\CollectionSummary\QueryService;
+use Livewire\Component;
+use Livewire\WithoutUrlPagination;
+use Livewire\WithPagination;
+
+class Table extends Component
+{
+    use WithPagination;
+    use WithoutUrlPagination;
+
+    public $customer_id;
+    public $organization_id;
+    public $category;
+    public $isPaginated;
+    public $startDate;
+    public $endDate;
+    public $allCategoryIds;
+
+
+    public function mount(
+        $customer_id,
+        $organization_id,
+        // $category,
+        $isPaginated = false,
+        $startDate,
+        $endDate,
+        $allCategoryIds,
+    )
+    {
+        $this->customer_id = $customer_id;
+        $this->organization_id = $organization_id;
+        // $this->category = $category;
+        $this->isPaginated = $isPaginated;
+        $this->startDate = $startDate;
+        $this->endDate = $endDate;
+        $this->allCategoryIds = $allCategoryIds;
+    }
+
+
+    public function render()
+    {
+        $customer = Customer::organizationWide()
+            ->where('id', $this->customer_id)
+            ->whereHas('invoices')
+            ->first()
+            ;
+
+        $prepareQuery = new QueryService();
+        $summaryData = $prepareQuery->preparePerCustomerData(
+            organization_id: $this->organization_id,
+            customer: $customer,
+            isPaginated: $this->isPaginated,
+            startDate: $this->startDate,
+            endDate: $this->endDate,
+            allCategoryIds: $this->allCategoryIds
+        );
+
+        return view('livewire.reports.collection-summary.per-customer.table', array_merge([
+            'customer' => $customer,
+        ], $summaryData));
+    }
+}

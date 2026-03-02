@@ -13,10 +13,13 @@ class CustomerSelect extends Component
 
     public $requestCustomer;
 
-    public function mount(string $name = 'customer', $requestCustomer)
+    public $clearable;
+
+    public function mount(string $name = 'customer', $requestCustomer = null, $clearable = false)
     {
         $this->name = $name;
         $this->requestCustomer = $requestCustomer;
+        $this->clearable = $clearable;
     }
 
     public function render()

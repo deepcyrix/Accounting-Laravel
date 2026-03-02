@@ -4,6 +4,7 @@ namespace App\Exports\Reports\CollectionSummary;
 
 use App\Models\Core\Category;
 use App\Models\Customer;
+use App\Services\Reports\CollectionSummary\QueryService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\Exportable;
@@ -25,43 +26,32 @@ class PerCustomerReport implements FromView, ShouldAutoSize, WithColumnFormattin
 
     public $dateRanges;
 
-    public $customer;
+    public $customer_code;
 
     public $categories;
 
-    public function __construct($organization_id, $startDate, $endDate, $period, $customer, $categories)
+    public function __construct($organization_id, $startDate, $endDate, $period, $customer_code, $categories)
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->period = $period;
-        $this->customer = $customer;
+        $this->customer_code = $customer_code;
         $this->categories = $categories;
     }
 
     public function title(): string
     {
-        $customer = Customer::findOrFail($this->customer);
-        return "{$customer->entry} Collection Summary Report";
+        return "Collection Summary Per Customer Report";
     }
 
     public function view(): View
     {
-        $period = $this->period ? strtolower($this->period) : 'daily';
         $startDate = date('Y-m-d', strtotime($this->startDate ?? '-6 days'));
         $endDate = date('Y-m-d', strtotime($this->endDate ?? 'now'));
+        $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
+        $timeStampEnd = Carbon::createFromFormat('Y-m-d', $endDate)->endOfDay();
 
-        $rangeValidators = [
-            'daily' => getValidDailyFromRange($startDate, $endDate),
-            'weekly' => getValidWeeksFromRange($startDate, $endDate),
-            'monthly' => getValidMonthsFromRange($startDate, $endDate),
-            'quarterly' => getValidQuartersFromRange($startDate, $endDate),
-            'annually' => getValidYearsFromRange($startDate, $endDate),
-        ];
-        // $dateRanges = generateDateRange($startDate, $endDate);
-        $validRanges = $rangeValidators[$period];
-
-        $endOfRanges = [];
         $encryptedIds = $this->categories ?? [];
 
         $allCategoryIds = Category::with('descendants')
@@ -71,124 +61,61 @@ class PerCustomerReport implements FromView, ShouldAutoSize, WithColumnFormattin
             ->unique()
             ->toArray();
 
-        $customer_id = $this->customer ?? '';
-        $requestCustomer = Customer::where('organization_id', $this->organization_id)
-            ->with([
-                'invoices' => function ($query) use ($validRanges, $allCategoryIds) {
-                    $query->withSum(['histories as grand_total' => function ($query) use ($validRanges) {
-                        $query->where(function ($q) use ($validRanges) {
-                            foreach ($validRanges as $range) {
-                                $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
-                            }
-                        });
-                    }], 'collection_history_invoice.amount');
-                    $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
-                        $query->whereHas('categories', function ($q) use ($allCategoryIds) {
-                            $q->whereIn('categories.id', $allCategoryIds);
-                        });
-                    });
-                },
+        $customer_code = $this->customer_code ?? '';
+        $customers = Customer::select([
+                'id',
+                'code',
+                'organization_id',
+                'first_name',
+                'last_name',
+                'company_name'
             ])
-            ->whereHas('invoices')
-            ->when($customer_id, function ($query, $customer_id) {
-                $query->whereId($customer_id);
+            ->where('organization_id', $this->organization_id)
+            ->when($customer_code, function($query) use ($customer_code){
+                $query->where('code', $customer_code);
             })
-            ->first();
+            ->whereHas('invoices', function($query) use ($timeStampStart, $timeStampEnd){
+                $query->whereHas('histories', function($sub_query) use($timeStampStart, $timeStampEnd) {
+                    $sub_query->whereBetween('date', [$timeStampStart, $timeStampEnd]);
+                });
+            })
+            ->get()
+            ->sortBy('entry');
 
-        $invoices = collect();
-        $invoice_collections = [];
+        $prepareQuery = new QueryService();
+        $allInvoices = collect();
 
-        foreach ($requestCustomer->invoices as $invoice) {
-            $invoice_collections[$invoice->code] = [];
+        foreach ($customers as $customer) {
+            $summaryData = $prepareQuery->preparePerCustomerData(
+                organization_id: $this->organization_id,
+                customer: $customer,
+                isPaginated: false,
+                startDate: $startDate,
+                endDate: $endDate,
+                allCategoryIds: $allCategoryIds
+            );
 
-            foreach ($validRanges as $range) {
-                $timeStampStart = Carbon::parse($range['start_date'])->startOfDay();
-                $timeStampEnd = Carbon::parse($range['end_date'])->endOfDay();
-
-                $amounts = $invoice->histories
-                    ->whereBetween('date', [$timeStampStart, $timeStampEnd])
-                    ->pluck('pivot.amount');
-
-                if ($amounts->sum() > 0) {
-                    $invoice_collections[$invoice->code][$range['end_date']] = $amounts->sum();
-                    $invoices->push($invoice);
-                }
+            // Iterate through each invoice's collection history
+            foreach ($summaryData['invoices'] as $invoiceData) {
+                $allInvoices->push([
+                    'invoice' => $invoiceData['invoice'],
+                    'collection' => $invoiceData['collection'],
+                    'collection_amount' => $invoiceData['collection_amount'],
+                    'customer' => $customer->entry
+                ]);
             }
         }
 
-        $totalCollections = [];
-
-        foreach ($validRanges as $range) {
-            $timeStampStart = Carbon::parse($range['start_date'])->startOfDay();
-            $timeStampEnd = Carbon::parse($range['end_date'])->endOfDay();
-        
-            // Sum all invoice amounts for this range
-            $totalCollections[$range['end_date']] = $invoices
-                ->flatMap(fn($invoice) => 
-                    $invoice->histories
-                        ->whereBetween('date', [$timeStampStart, $timeStampEnd])
-                        ->pluck('pivot.amount')
-                )->sum();
-        }
-
-        $dateRanges = array_map(fn($range) => $range['end_date'], $validRanges);
-        $this->dateRanges = $dateRanges;
-
         return view('exports.reports.collection-summary.per-customer', [
-            'period' => $period,
-            'dateRanges' => $dateRanges, 
-            'invoice_collections' => $invoice_collections,
-            'invoices' => $invoices,
-            'requestCustomer' => $requestCustomer,
-            'totalCollections' => $totalCollections,
+            'invoices' => $allInvoices,
+            'allInvoices' => $allInvoices,
         ]);
     }
 
     public function columnFormats(): array
     {
-        $columns = [];
-        $startColumn = 'F'; // Define the starting column
-        $dateRangesCount = count($this->dateRanges); // Ensure $dateRanges is available
-
-        // Convert startColumn letter to index
-        $startIndex = $this->getColumnIndex($startColumn); 
-
-        for ($i = 0; $i < $dateRangesCount; $i++) {
-            $column = $this->getColumnFromIndex($startIndex + $i); 
-            $columns[$column] = NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1; // 12,000.00
-        }
-
-        // Add formatting for an extra column (e.g., totals) after all date range columns
-        $extraColumn = $this->getColumnFromIndex($startIndex + $dateRangesCount);
-        $columns[$extraColumn] = NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1;
-
-        return $columns;
-    }
-
-    /**
-     * Helper function to get column letter from index.
-     */
-    private function getColumnFromIndex(int $index): string
-    {
-        $letters = '';
-        while ($index > 0) {
-            $index--;
-            $letters = chr(65 + ($index % 26)) . $letters;
-            $index = (int)($index / 26);
-        }
-        return $letters;
-    }
-
-    /**
-     * Helper function to get column index from letter (e.g., "F" → 6).
-     */
-    private function getColumnIndex(string $letter): int
-    {
-        $index = 0;
-        $length = strlen($letter);
-        for ($i = 0; $i < $length; $i++) {
-            $index = $index * 26 + (ord($letter[$i]) - 64);
-        }
-        return $index;
+        return [
+            'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
+        ];
     }
 }

@@ -184,7 +184,7 @@
       </div>
     </div>
     @include('reports._partials.report-footer')
-    <div class="content-wrapper" id="content">
+    <div class="content-wrapper" id="content" style="margin-top: 2em">
       @include($documentView)
     </div>
   </body>

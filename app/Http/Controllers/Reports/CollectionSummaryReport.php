@@ -13,6 +13,7 @@ use App\Models\Core\Category;
 use App\Models\Inflows\Invoice;
 use App\Policies\CollectionSummaryReportPolicy;
 use App\Rules\DecryptAndCheckIfExists;
+use App\Services\Reports\CollectionSummary\QueryService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -152,6 +153,9 @@ class CollectionSummaryReport extends Controller
             ['name' => 'Collection Summary Report for '.$organization->name],
         ];
 
+        // ==========================================================
+        // Filter Request
+        // ==========================================================
         if ($request->period_range) {
             $periodRange = $request->period_range;
             $dateRange = explode(' - ', $periodRange);
@@ -176,23 +180,7 @@ class CollectionSummaryReport extends Controller
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
 
-        $rangeValidators = [
-            'daily' => getValidDailyFromRange($startDate, $endDate),
-            'weekly' => getValidWeeksFromRange($startDate, $endDate),
-            'monthly' => getValidMonthsFromRange($startDate, $endDate),
-            'quarterly' => getValidQuartersFromRange($startDate, $endDate),
-            'annually' => getValidYearsFromRange($startDate, $endDate),
-        ];
-        // $dateRanges = generateDateRange($startDate, $endDate);
-        $validRanges = $rangeValidators[$period];
-        $endOfRanges = [];
-
-        $invoice_collections = [];
-        $sum_invoice_collections = [];
-        $category = $request->get('select_invoices', '');
-        // $categories = ['sales', 'service', 'progress-billing'];
         $encryptedIds = $request->get('categories', []);
-
         $allCategoryIds = Category::with('descendants')
             ->whereIn('code', $encryptedIds)
             ->get()
@@ -200,247 +188,25 @@ class CollectionSummaryReport extends Controller
             ->unique()
             ->toArray();
 
-        // Pre-build the valid ranges condition
-        $rangeConditions = function ($query) use ($startDate, $endDate) {
-            $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
-            $timeStampEnd = Carbon::createFromFormat('Y-m-d', $endDate)->endOfDay();
-            $query->whereBetween('date', [$timeStampStart, $timeStampEnd]);
-        };
-
-        $query = Invoice::organizationWide()
-                ->when($category, function ($query, $category) {
-                    return $query->where('category', $category);
-                })
-                ->with([
-                    'histories' => $rangeConditions,
-                    'customer'
-                ]) // Eager-load filtered histories
-                ->whereHas('histories', $rangeConditions) // Filter invoices with matching histories
-                ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
-                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
-                        $q->whereIn('categories.id', $allCategoryIds);
-                    });
-                })
-                ->withSum([
-                    'histories as grand_total' => function ($query) use ($rangeConditions) {
-                        $query->where($rangeConditions);
-                    }
-                ], 'collection_history_invoice.amount')
-                // ->paginate(25)
-                ->orderBy('grand_total','desc')
-                ;
-        $totalCollections = [];
-
-        $allInvoices = $query->get();
-
-        $invoices = $isPaginated
-            ? $query->paginate(25)->withQueryString()
-            : $query->get();
-
-        foreach ($validRanges as $range) {
-            $timeStampStart = Carbon::parse($range['start_date'])->startOfDay();
-            $timeStampEnd = Carbon::parse($range['end_date'])->endOfDay();
-        
-            // Sum all invoice amounts for this range
-            $totalCollections[$range['end_date']] = $allInvoices
-                ->flatMap(fn($invoice) => 
-                    $invoice->histories
-                        ->whereBetween('date', [$timeStampStart, $timeStampEnd])
-                        ->pluck('pivot.amount')
-                )->sum();
-        }
-
-        // Process each invoice and its associated histories
-        foreach ($invoices as $invoice) {
-            $invoice_collections[$invoice->code] = [];
-            
-            foreach ($validRanges as $range) {
-                $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay()->format('Y-m-d');
-                $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay()->format('Y-m-d');
-
-                // Extract amounts for the given date range
-                $amounts = $invoice->histories
-                    ->whereBetween('date', [$timeStampStart, $timeStampEnd])
-                    ->pluck('pivot.amount');
-
-                // Store the sum of amounts for this invoice and date range
-                $invoice_collections[$invoice->code][$range['end_date']] = $amounts->sum();
-            }
-        }
-
-        // Extract date ranges for the Blade view
-        $dateRanges = array_map(fn($range) => $range['end_date'], $validRanges);
-
-        return compact(
-            'organization',
-            'breadcrumbs',
-            'type',
-            'period',
-            'dateRanges',
-            'validRanges',
-            'invoice_collections',
-            'invoices',
-            'totalCollections',
-            'allInvoices',
+        $prepareQuery = new QueryService();
+        $summaryData = $prepareQuery->prepareDetailedData(
+            organization_id: $organization->id,
+            category: $request->get('category',''),
+            isPaginated: $isPaginated,
+            startDate: $startDate,
+            endDate: $endDate,
+            allCategoryIds: $allCategoryIds
         );
+
+
+        return array_merge([
+            'organization' => $organization,
+            'breadcrumbs' => $breadcrumbs,
+            'type' => $type,
+            'period' => $period,
+        ], $summaryData);
     }
 
-
-    //Customer based
-    public function prepareDetailedCustomerData(Request $request, $isPaginated = true)
-    {
-        $organization = auser()->organization;
-        $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Reports'],
-            ['name' => 'Summary Report for '.$organization->name],
-        ];
-
-        if ($request->period_range) {
-            $periodRange = $request->period_range;
-            $dateRange = explode(' - ', $periodRange);
-
-            if (! $dateRange[1]) {
-                session()->flash('error', 'Invalid date range!'.json_encode($dateRange));
-            } else {
-                $request->merge([
-                    'start_date' => $dateRange[0],
-                    'end_date' => $dateRange[1],
-                ]);
-                $request->validate([
-                    'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
-                    'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
-                ]);
-            }
-        }
-
-        $type = 'detailed';
-        $request->merge(['type'=>$type]);
-        $period = $request->period ? strtolower($request->period) : 'daily';
-        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
-        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
-
-        $rangeValidators = [
-            'daily' => getValidDailyFromRange($startDate, $endDate),
-            'weekly' => getValidWeeksFromRange($startDate, $endDate),
-            'monthly' => getValidMonthsFromRange($startDate, $endDate),
-            'quarterly' => getValidQuartersFromRange($startDate, $endDate),
-            'annually' => getValidYearsFromRange($startDate, $endDate),
-        ];
-        // $dateRanges = generateDateRange($startDate, $endDate);
-        $validRanges = $rangeValidators[$period];
-        $endOfRanges = [];
-
-        $category = $request->get('select_invoices', '');
-        $encryptedIds = $request->get('categories', []);
-
-        $allCategoryIds = Category::with('descendants')
-            ->whereIn('code', $encryptedIds)
-            ->get()
-            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
-            ->unique()
-            ->toArray();
-
-        // Pre-build the valid ranges condition
-        $rangeConditions = function ($query) use ($startDate, $endDate) {
-            $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
-            $timeStampEnd = Carbon::createFromFormat('Y-m-d', $endDate)->endOfDay();
-            $query->whereBetween('date', [$timeStampStart, $timeStampEnd]);
-        };
-
-        $query = Customer::organizationWide()
-            ->with(['invoices.histories' => function ($query) {
-                $query->withPivot('amount'); // Ensure the pivot data is available
-            }, 'invoices' => function ($query) use($category, $rangeConditions, $allCategoryIds) {
-                $query->when($category, function ($query, $category) {
-                    return $query->where('category', $category);
-                });
-                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
-                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
-                        $q->whereIn('categories.id', $allCategoryIds);
-                    });
-                });
-            }])
-            ->whereHas('invoices', function($query) use($category, $rangeConditions, $allCategoryIds){
-                $query->when($category, function ($query, $category) {
-                    return $query->where('category', $category);
-                });
-                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
-                    $query->whereHas('categories', function ($q) use ($allCategoryIds) {
-                        $q->whereIn('categories.id', $allCategoryIds);
-                    });
-                });
-            })
-            ->whereHas('invoices.histories', function ($query) use ($startDate, $endDate, $category) {
-                $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
-                $timeStampEnd = Carbon::createFromFormat('Y-m-d', $endDate)->endOfDay();
-                $query->whereBetween('date', [$timeStampStart, $timeStampEnd]);
-                $query->when($category, function ($query, $category) {
-                    return $query->where('category', $category);
-                });
-            });
-        
-        $customers = $isPaginated
-            ? $query->paginate(25)->withQueryString()
-            : $query->get();
-
-        $invoices = collect([]);
-
-        // Process each invoice and its associated histories
-        foreach ($customers as $customer) {
-            foreach ($customer->invoices as $invoice) {
-                foreach ($validRanges as $range) {
-                    $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay();
-                    $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay();
-        
-                    // Filter histories for the given date range and extract amounts
-                    $amounts = $invoice->histories
-                        ->whereBetween('date', [$timeStampStart, $timeStampEnd])
-                        ->pluck('pivot.amount');
-        
-                    if($amounts->sum() > 0) {
-                        // Store the sum of amounts for this invoice and date range
-                        $record = [
-                            'code' => $invoice->code,
-                            'inv_date' => $invoice->inv_date,
-                            'customer' => $customer->entry,
-                            'due_date' => $invoice->due_date,
-                            'collection_amount' => $amounts->sum(),
-                            'date_range' => $range['end_date'],
-                            'customer_code' => $customer->code, // Identifier
-                        ];
-                        $invoices->push($record);
-                    }
-                }
-            }
-        }
-        $invoices = $invoices->sortByDesc('collection_amount')->values();
-        $customerTotals = [];
-        foreach ($customers as $customer) {
-            $customerTotals[$customer->id] = $invoices
-                ->where('customer_code', $customer->code)
-                ->sum('collection_amount');
-        }
-        $customers = $customers->sortByDesc(function($customer) use ($customerTotals) {
-            return $customerTotals[$customer->id] ?? 0;
-        })->values();
-
-        // Extract date ranges for the Blade view
-        $dateRanges = array_map(fn($range) => $range['end_date'], $validRanges);
-
-        return compact(
-            'organization',
-            'breadcrumbs',
-            'type',
-            'period',
-            'dateRanges',
-            'validRanges',
-            // 'invoice_collections',
-            'customers',
-            'invoices',
-            'customerTotals'
-        );
-    }
 
     public function detailed(Request $request)
     {
@@ -466,6 +232,9 @@ class CollectionSummaryReport extends Controller
             ['name' => 'Summary Report for '.$organization->name],
         ];
 
+        // ==========================================================
+        // Filter Request
+        // ==========================================================
         if ($request->period_range) {
             $periodRange = $request->period_range;
             $dateRange = explode(' - ', $periodRange);
@@ -489,16 +258,9 @@ class CollectionSummaryReport extends Controller
         $period = $request->period ? strtolower($request->period) : 'daily';
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
+        $timeStampEnd = Carbon::createFromFormat('Y-m-d', $endDate)->endOfDay();
 
-        $rangeValidators = [
-            'daily' => getValidDailyFromRange($startDate, $endDate),
-            'weekly' => getValidWeeksFromRange($startDate, $endDate),
-            'monthly' => getValidMonthsFromRange($startDate, $endDate),
-            'quarterly' => getValidQuartersFromRange($startDate, $endDate),
-            'annually' => getValidYearsFromRange($startDate, $endDate),
-        ];
-        $validRanges = $rangeValidators[$period];
-        $endOfRanges = [];
         $encryptedIds = $request->get('categories', []);
 
         $allCategoryIds = Category::with('descendants')
@@ -507,6 +269,16 @@ class CollectionSummaryReport extends Controller
             ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
+
+        $customer_code = $request->customer_code ? decrypt($request->customer_code) : '';
+        if ($customer_code) {
+            $requestCustomer = Customer::organizationWide()
+                ->where('code', $customer_code)
+                ->first();
+        } else {
+            $requestCustomer = null;
+        }
+        
 
         $customers = Customer::select([
                 'id',
@@ -517,108 +289,30 @@ class CollectionSummaryReport extends Controller
                 'company_name'
             ])
             ->organizationWide()
-            ->whereHas('invoices')
-            ->get();
-
-        $customer_code = $request->customer_code !== null ? decrypt($request->customer_code) : null;
-        $requestCustomer = Customer::organizationWide()
-            ->with([
-                'invoices' => function ($query) use ($validRanges, $allCategoryIds) {
-                    $query->withSum(['histories as grand_total' => function ($query) use ($validRanges) {
-                        $query->where(function ($q) use ($validRanges) {
-                            foreach ($validRanges as $range) {
-                                $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
-                            }
-                        });
-                    }], 'collection_history_invoice.amount');
-                    $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
-                        $query->whereHas('categories', function ($q) use ($allCategoryIds) {
-                            $q->whereIn('categories.id', $allCategoryIds);
-                        });
-                    });
-                },
-            ])
-            ->whereHas('invoices')
-            ->when($customer_code, function ($query, $customer_code) {
-                $query->whereCode($customer_code);
+            ->when($request->customer_code, function($query) use ($customer_code){
+                $query->where('code', $customer_code);
             })
-            ->first();
-        if (!$requestCustomer) {
-            return redirect()->route('portal.customers.index')
-                ->withDanger("No Customers Found.");
-        }
+            ->whereHas('invoices', function($query) use ($timeStampStart, $timeStampEnd){
+                $query->whereHas('histories', function($sub_query) use($timeStampStart, $timeStampEnd) {
+                    $sub_query->whereBetween('date', [$timeStampStart, $timeStampEnd]);
+                });
+            })
+            ->get()
+            ->sortBy('entry');
 
-        $request->merge(['customer'=> $requestCustomer]);
 
-        $invoices = collect();
-        $invoice_collections = [];
+        return [
+            'organization' => $organization,
+            'breadcrumbs' => $breadcrumbs,
+            'type' => $type,
+            'period' => $period,
+            'customers' => $customers,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'allCategoryIds' => $allCategoryIds,
+            'requestCustomer' => $requestCustomer
+        ];
 
-        foreach ($requestCustomer->invoices as $invoice) {
-            $invoice_collections[$invoice->code] = [];
-
-            foreach ($validRanges as $range) {
-                $timeStampStart = Carbon::parse($range['start_date'])->startOfDay();
-                $timeStampEnd = Carbon::parse($range['end_date'])->endOfDay();
-
-                $amounts = $invoice->histories
-                    ->whereBetween('date', [$timeStampStart, $timeStampEnd])
-                    ->pluck('pivot.amount');
-
-                if ($amounts->sum() > 0) {
-                    $invoice_collections[$invoice->code][$range['end_date']] = $amounts->sum();
-                    if ($isPaginated == false) {
-                        $record = [
-                            'code' => $invoice->code,
-                            'inv_date' => $invoice->inv_date,
-                            'customer' => $requestCustomer->entry,
-                            'due_date' => $invoice->due_date,
-                            'collection_amount' => $amounts->sum(),
-                            'date_range' => $range['end_date'],
-                            'customer_code' => $requestCustomer->code, // Identifier
-                        ];
-                        $invoices->push($record);
-                    }
-                    else{
-                        $invoices->push($invoice);
-                    }
-                }
-            }
-        }
-
-        
-
-        $totalCollections = [];
-        if ($isPaginated == true) {
-            foreach ($validRanges as $range) {
-                $timeStampStart = Carbon::parse($range['start_date'])->startOfDay();
-                $timeStampEnd = Carbon::parse($range['end_date'])->endOfDay();
-            
-                // Sum all invoice amounts for this range
-                $totalCollections[$range['end_date']] = $invoices
-                    ->flatMap(fn($invoice) => 
-                        $invoice->histories
-                            ->whereBetween('date', [$timeStampStart, $timeStampEnd])
-                            ->pluck('pivot.amount')
-                    )->sum();
-            }
-            $invoices = CollectionHelper::paginate($invoices, 25);
-        }
-
-        $dateRanges = array_map(fn($range) => $range['end_date'], $validRanges);
-
-        return compact(
-        'organization',
-            'breadcrumbs',
-            'type',
-            'period',
-            'dateRanges',
-            'validRanges',
-            'invoices',
-            'invoice_collections',
-            'customers',
-            'requestCustomer',
-            'totalCollections'
-        );
     }
 
     public function perCustomer(Request $request)
@@ -644,11 +338,12 @@ class CollectionSummaryReport extends Controller
 
         $type = $request->type ?? 'consolidated';
         $period = $request->period;
+        $category = $request->category; // Invoice Category
 
         $startDate = $request->start_date;
         $endDate = $request->end_date;
 
-        $customer = $request->customer;
+        $customer_code = $request->customer_code;
 
         $categories = $request->categories ?? [];
 
@@ -658,11 +353,11 @@ class CollectionSummaryReport extends Controller
                 $returnRoute = 'portal.collection-summaries.index';
                 break;
             case 'detailed':
-                $exportClass = new DetailedReport($organization->id,$startDate,$endDate, $period, $categories);
+                $exportClass = new DetailedReport($organization->id,$startDate,$endDate, $period, $category, $categories);
                 $returnRoute = 'portal.collection-summaries.detailed';
                 break;
             case 'per-customer':
-                $exportClass = new PerCustomerReport($organization->id, $startDate, $endDate, $period, $customer, $categories);
+                $exportClass = new PerCustomerReport($organization->id, $startDate, $endDate, $period, $customer_code, $categories);
                 $returnRoute = 'portal.collection-summaries.perCustomer';
                 break;
             default:
@@ -705,7 +400,7 @@ class CollectionSummaryReport extends Controller
                 ]);
                 break;
             case 'detailed':
-                $data = $this->prepareDetailedCustomerData(request(), false);
+                $data = $this->prepareDetailedData(request(), false);
                 $documentView = "reports.collection-summary.detailed.document-table";
                 $reportTitle = "Collection Summary Report (Detailed)";
                 $filename = "{$data['organization']->name} Collection Summary Report (Detailed)";
@@ -714,7 +409,6 @@ class CollectionSummaryReport extends Controller
                 request()->merge([
                     'extra_details' => [
                         "date_range" => "$start_date - $end_date",
-                        "period" => "({$period})",
                         "invoice view" => "View Invoice: {$view_option}",
                     ]
                 ]);
@@ -726,8 +420,8 @@ class CollectionSummaryReport extends Controller
                     return $data;  // If it's a redirect, proceed with it
                 }
                 $documentView = "reports.collection-summary.per-customer.document-table";
-                $reportTitle = "{$data['requestCustomer']->entry} Collection Summary Report";
-                $filename = "{$data['requestCustomer']->entry} Collection Summary Report";
+                $reportTitle = "Collection Summary Report (Per Customer)";
+                $filename = "{$data['organization']->name} Collection Summary Report (Per Customer)";
                 $period = ucfirst($data['period']);
                 request()->merge([
                     'extra_details' => [
@@ -787,7 +481,7 @@ class CollectionSummaryReport extends Controller
 
     public function generatePdf(Request $request)
     {
-        $data = $this->preparePdf($request->category);
+        $data = $this->preparePdf($request->type);
         // Check if $data is an instance of RedirectResponse
         if ($data instanceof \Illuminate\Http\RedirectResponse) {
             return $data;  // If it's a redirect, proceed with it

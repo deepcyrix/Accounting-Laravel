@@ -2,27 +2,11 @@
   <thead>
     <tr>
       <th>INVID</th>
+      <th>Collection Date</th>
       <th>Invoice Date</th>
       <th>Customer</th>
       <th>Project</th>
-      <th></th>
-      @php
-        $headerFormats = [
-          'daily' => 'M d',
-          'weekly' => 'M d',
-          'monthly' => 'M Y',
-          'quarterly' => 'M Y',
-          'annually' => 'Y'
-      ];
-      @endphp
-      @foreach($dateRanges as $date)
-        <th>
-          {{ date($headerFormats[$period], strtotime($date)) }}
-        </th>
-      @endforeach
-      <th>
-        Grand Total
-      </th>
+      <th>Collected Amount</th>
       <th>
         Percentage
       </th>
@@ -33,29 +17,25 @@
       <tr>
           {{-- INVID --}}
           <td>
-            {{ $invoice->code }}
+            {{ $invoice['invoice']->code }}
           </td>
+          <!-- Collection Date -->
+          <td>{{ date('M d Y', strtotime($invoice['collection']->date)) }}</td>
           {{-- Invoice Date --}}
-          <td>{{ date('M d, Y', strtotime($invoice->inv_date)) }}</td>
+          <td>{{ date('M d, Y', strtotime($invoice['invoice']->inv_date)) }}</td>
           {{-- Customer --}}
-          <td class="text-center">{{ $invoice->customer?->entry }}</td>
+          <td>{{ $invoice['invoice']->customer?->entry }}</td>
           {{-- Project --}}
-          <td class="text-center">{{ $invoice->project?->name }}</td>
-          {{-- Blank --}}
-          <td></td>
-          {{-- Date Range --}}
-          @foreach($dateRanges as $date)
-              <td>{{ $invoice_collections[$invoice->code][$date] ?? 0 }}</td>
-          @endforeach
-          {{-- Grand Total --}}
+          <td>{{ $invoice['invoice']->project?->name }}</td>
+          {{-- Collected Amount --}}
           <td>
             <div>
-              {{ $invoice->grand_total }}
+              {{ $invoice['collection_amount'] }}
             </div>
           </td>
           <!-- Percentage -->
           <td>
-            {{ round(($invoice->grand_total / $invoices->pluck('grand_total')->sum()) * 100, 2) }}%
+            {{ round(($invoice['collection_amount'] / $allInvoices->sum('collection_amount')) * 100, 2) }}%
           </td>
       </tr>
     @endforeach
@@ -66,13 +46,8 @@
       <th colspan="5" style="text-align: end">
         Total Collected
       </th>
-      @foreach($dateRanges as $index => $date)
-        <td>
-          {{ $totalCollections[$date] }}
-        </td>
-      @endforeach
       <td>
-        {{ $invoices->pluck('grand_total')->sum() }}
+        {{ $allInvoices->sum('collection_amount') }}
       </td>
     </tr>
   </tfoot>

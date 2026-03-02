@@ -5,7 +5,7 @@
       <option disabled selected>Select Customer..</option>
       @foreach ($customers as $customer)
         <option value="{{ encrypt($customer->code) }}"
-          {{ $requestCustomer?->code === $customer->code ? 'selected' : '' }}
+          {{ isset($requestCustomer) ? ($requestCustomer?->code === $customer->code ? 'selected' : '') : '' }}
         >
           {{ $customer->entry }}
         </option>
@@ -22,6 +22,7 @@
     width: '100%',
     placeholder: "Select Customer..",
     dropdownParent: $('#filtercanvas'),
+    allowClear: {{ $clearable }},
   });
 </script>
 @endscript

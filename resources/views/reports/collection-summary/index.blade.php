@@ -62,7 +62,7 @@
       <a class="dropdown-item" data-bs-target="#entity-export" data-bs-toggle="modal">
         <i class="ti ti-file-type-xls icon me-2"></i> Excel
       </a>
-      <a class="dropdown-item" href="{{ route('portal.collection-summaries.generatePdf', array_merge(request()->all(), ['category' => $type])) }}" target="_blank">
+      <a class="dropdown-item" href="{{ route('portal.collection-summaries.generatePdf', array_merge(request()->all(), [])) }}" target="_blank">
         <i class="ti ti-file-type-pdf icon me-2"></i> PDF
       </a>
     </div>
@@ -96,18 +96,24 @@
     @livewire('reports.filter-components.invoice-to-view-select')
   @endif
   @if($type == 'per-customer')
-    @livewire('reports.filter-components.customer-select', ['name' => 'customer_code', 'requestCustomer' => $requestCustomer])
+    @livewire('reports.filter-components.customer-select', [
+      'name' => 'customer_code', 
+      'requestCustomer' => request()->get('customer_code') ? $requestCustomer : null,
+      'clearable' => true
+    ])
   @endif
-  @livewire('reports.filter-components.period-select', [
-    'name' => 'period',
-    'options' => [
-      'Daily' => 'Daily', 
-      'Weekly' => 'Weekly', 
-      'Monthly' => 'Monthly', 
-      'Quarterly' => 'Quarterly', 
-      'Annually' => 'Annually'
-    ]
-  ])
+  @if ($type == 'consolidated')
+    @livewire('reports.filter-components.period-select', [
+      'name' => 'period',
+      'options' => [
+        'Daily' => 'Daily', 
+        'Weekly' => 'Weekly', 
+        'Monthly' => 'Monthly', 
+        'Quarterly' => 'Quarterly', 
+        'Annually' => 'Annually'
+      ]
+    ])
+  @endif
   @livewire('reports.filter-components.period-range-select', ['name' => 'period_range'])
   @livewire('reports.filter-components.category-filter')
 @endpush
