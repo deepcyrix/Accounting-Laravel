@@ -76,10 +76,8 @@
 
             <div class="row">
               <div class="col-5">
-                {{-- <div class="mb-3">
-                  <input type="text" class="form-control form-control-sm">
-                  <label class="form-label text-center">Approver</label>
-                </div> --}}
+                <label for="" class="fw-bold">Remarks:</label><br>
+                {!! nl2br($voucher->remarks) !!}
               </div>
               <div class="col-7">
                 <p>

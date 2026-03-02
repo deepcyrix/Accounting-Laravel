@@ -79,6 +79,10 @@
                           'invalid' => 'enter received from'
                       ])
                     </div>
+                    <div class="mb-3">
+                      <label class="form-label">Remarks <i class="text-muted fs-6">(Optional)</i></label>
+                      <textarea name="remarks" class="form-control" id="" cols="30" rows="10"></textarea>
+                    </div>
                   </div>
                   <div class="col-lg-6 col-sm-12">
                     {{-- <div class="form-group mb-1 row">

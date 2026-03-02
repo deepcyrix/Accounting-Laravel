@@ -59,6 +59,7 @@ class CheckVoucher extends Model implements ReconTransactionDetails
         'received_from',
         'total_amt',
         'ewt',
+        'remarks',
 
         // VAT Breakdown
         'total_vat_inc',

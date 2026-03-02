@@ -54,6 +54,7 @@ class TelexVoucher extends Model implements ReconTransactionDetails
         'payee_id',
         'total_amt',
         'ewt',
+        'remarks',
 
         // VAT Breakdown
         'total_vat_inc',

@@ -87,57 +87,68 @@
               <tr>
                 <td class="block p-2">
                 </td>
-                <table class="table table-borderless mb-0" style="width: auto;">
-                  <tbody>
-                    <tr>
-                      <td class="fw-bold pe-4 align-top py-1">PESOS:</td>
-                      <td class="fw-bold text-uppercase py-1">
-                        @if ($voucher->taxCode)
-                          {{ wordify($voucher->total_lewt) }}
-                        @else
-                          {{ wordify($voucher->total_amt) }}
-                        @endif
-                      </td>
-                    </tr>
+                <td>
+                  <table class="table table-borderless mb-0" style="width: auto;">
+                    <tbody>
+                      <tr>
+                        <td class="fw-bold pe-4 align-top py-1">PESOS:</td>
+                        <td class="fw-bold text-uppercase py-1">
+                          @if ($voucher->taxCode)
+                            {{ wordify($voucher->total_lewt) }}
+                          @else
+                            {{ wordify($voucher->total_amt) }}
+                          @endif
+                        </td>
+                      </tr>
 
-                    <tr>
-                      <td class="fw-bold pe-4 py-1">Bank:</td>
-                      <td class="fw-bold py-1">
-                        {{ $voucher->bank?->name ?? '' }}
-                      </td>
-                    </tr>
+                      <tr>
+                        <td class="fw-bold pe-4 py-1">Bank:</td>
+                        <td class="fw-bold py-1">
+                          {{ $voucher->bank?->name ?? '' }}
+                        </td>
+                      </tr>
 
-                    <tr>
-                      <td class="fw-bold pe-4 py-1">Check No.:</td>
-                      <td class="fw-bold py-1">
-                        {{ $voucher->check_num ?? '' }}
-                      </td>
-                    </tr>
+                      <tr>
+                        <td class="fw-bold pe-4 py-1">Check No.:</td>
+                        <td class="fw-bold py-1">
+                          {{ $voucher->check_num ?? '' }}
+                        </td>
+                      </tr>
 
-                    <tr>
-                      <td class="fw-bold pe-4 py-1">Check Date:</td>
-                      <td class="fw-bold py-1">
-                        {{ $voucher->check_date
-                            ? date('M d, Y', strtotime($voucher->check_date))
-                            : '' }}
-                      </td>
-                    </tr>
+                      <tr>
+                        <td class="fw-bold pe-4 py-1">Check Date:</td>
+                        <td class="fw-bold py-1">
+                          {{ $voucher->check_date
+                              ? date('M d, Y', strtotime($voucher->check_date))
+                              : '' }}
+                        </td>
+                      </tr>
 
-                    <tr>
-                      <td class="fw-bold pe-4 py-1">Received Payment From:</td>
-                      <td class="fw-bold text-uppercase py-1">
-                        {{ $voucher->received_from ?? $organization->name }}
-                      </td>
-                    </tr>
+                      <tr>
+                        <td class="fw-bold pe-4 py-1">Received Payment From:</td>
+                        <td class="fw-bold text-uppercase py-1">
+                          {{ $voucher->received_from ?? $organization->name }}
+                        </td>
+                      </tr>
 
-                    <tr>
-                      <td class="fw-bold pe-4 py-1">Received Payment By:</td>
-                      <td class="fw-bold text-uppercase py-1">
-                        {{ $voucher->receiver ?? '' }}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+                      <tr>
+                        <td class="fw-bold pe-4 py-1">Received Payment By:</td>
+                        <td class="fw-bold text-uppercase py-1">
+                          {{ $voucher->receiver ?? '' }}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </td>
+                
+                <td>
+                  <table>
+                    <tbody>
+                      <label for="" class="fw-bold">Remarks:</label><br>
+                      {!! nl2br($voucher->remarks) !!}
+                    </tbody>
+                  </table>
+                </td>
 
               </tr>
             </table>

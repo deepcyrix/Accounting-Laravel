@@ -117,6 +117,8 @@
             <div class="row">
               <div class="col-12 col-md-6">
                 <!-- Blank or Left Placeholder -->
+                <label for="" class="fw-bold">Remarks:</label><br>
+                {!! nl2br($voucher->remarks) !!}
               </div>
 
               <div class="col-12 col-md-6 order-1 order-md-2">

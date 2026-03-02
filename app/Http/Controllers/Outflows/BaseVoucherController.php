@@ -310,6 +310,7 @@ class BaseVoucherController extends Controller
 
             $voucher->total_amt = $request->total_amt;
             $voucher->ewt = $request->ewt ?? 0;
+            $voucher->remarks = $request->remarks;
             $voucher->tax_code_id = $request->tax_code_id;
             // $voucher->status = $request->status;
 
@@ -528,7 +529,7 @@ class BaseVoucherController extends Controller
 
             $voucher->total_amt = $request->total_amt;
             $voucher->ewt = $request->ewt ?? 0;
-            // $voucher->status = $request->status;
+            $voucher->remarks = $request->remarks;
             $voucher->tax_code_id = $request->tax_code_id;
 
             // VAT Breakdown

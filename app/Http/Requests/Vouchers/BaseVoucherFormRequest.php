@@ -159,6 +159,7 @@ class BaseVoucherFormRequest extends FormRequest
                 new TotalAmountExceedsBalance($this, $voucherFromRoute) // Custom rule added here
             ],
             'ewt' => ['nullable', 'regex:/^\d+(\.\d{1,2})?$/','lte:total_amt'],
+            'remarks' => ['nullable', 'string'],
             'tax_code_id' => [
                 'nullable',
                 'exists:mysql2.tax_codes,id',

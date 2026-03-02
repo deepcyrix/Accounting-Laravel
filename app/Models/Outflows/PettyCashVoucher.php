@@ -52,6 +52,7 @@ class PettyCashVoucher extends Model
         'organization_id',
         'total_amt',
         'ewt',
+        'remarks',
 
         // VAT Breakdown
         'total_vat_inc',
