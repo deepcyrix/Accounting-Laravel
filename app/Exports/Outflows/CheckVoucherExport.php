@@ -92,8 +92,9 @@ class CheckVoucherExport implements FromView, ShouldAutoSize, WithColumnFormatti
             'N' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
             'O' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
             'P' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
-            'Q' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
-            'V' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
+            'Q' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
+            'R' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
+            'W' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
         ];
     }
 }

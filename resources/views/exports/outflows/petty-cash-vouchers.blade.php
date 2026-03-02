@@ -16,6 +16,7 @@
         <th>Subtotal Sales</th>
         <th>VAT</th>
         <th>Total VAT Inclusive</th>
+        <th>ATC Code</th>
         <th>Less: Withholding Tax</th>
         <th>Total Amount</th>
         <th>PCV Item Name</th>
@@ -73,6 +74,8 @@
           <td>{{ $row->vat }}</td>
           <!-- Total VAT Inclusive -->
           <td>{{ $row->total_vat_inc }}</td>
+          <!-- ATC Code -->
+          <td>{{ $row->taxCode?->atc_entry }}</td>
           <!-- Less: Withholding Tax -->
           <td>{{ $row->ewt }}</td>
           <!-- Total Amount -->
