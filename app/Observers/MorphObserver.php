@@ -7,19 +7,22 @@ use App\Models\Reports\ScenarioReport;
 use App\Models\StatusFlag;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Log;
 
 class MorphObserver
 {
-    
+
     /**
      * Handle the model "approved" event.
      * This is a custom event set in model.
      *
      * @return void
      */
+
     public function approved(Model $model)
     {
-        $this->approvedMethod($model);
+        $this->approvedMethod($model, 'approver');
+        handleReviewNotification($model, 'approved', 'approved');
     }
 
     public function approvedReview(Model $model)
@@ -69,9 +72,8 @@ class MorphObserver
                 ])
                 ->log("marked approved");
         }
-        
-    }
 
+    }
     public function addToScenario(Model $model)
     {
         $scenarios = ScenarioReport::organizationWide()
@@ -158,7 +160,7 @@ class MorphObserver
     public function setCompleted(Model $model)
     {
         if ($model->bankTransactions->sum('pivot.allocated_amount') < floatval($model->getAmount())) {
-        
+
         }
         else {
             $statusName = '';
@@ -180,7 +182,7 @@ class MorphObserver
             tracelog($model, 'set as completed');
             $model->approvedChild();
         }
-        
+
     }
 
 }

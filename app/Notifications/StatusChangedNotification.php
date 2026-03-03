@@ -94,7 +94,7 @@ class StatusChangedNotification extends Notification
             'title' => "Your {$this->entity->code} entry has changed status.",
             'message' => 'The entry #'.$this->entity->code.' status has been changed into '.$this->entity->currentStatus()->name.' by '.$user->full_name,
             'link' => $url_build,
-            'organization' => $user->active_organization_id,
+            'organization' => $this->entity->organization_id ?? null,
             'uuid' => $user->uuid,
         ];
     }

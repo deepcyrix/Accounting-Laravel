@@ -45,10 +45,18 @@
                     break;
                   case 'assignment':
                   case 'primary':
-                    $bgColor ="bg-purple";
+                    $bgColor ="bg-purple";  
+                    break;
+                  case 'review':
+                  case 'info':
+                    $bgColor = 'bg-cyan';
+                    break;
+                  case 'approval':
+                  case 'info':
+                    $bgColor = 'bg-orange';
                     break;
                   default:
-                    $bgColor = 'bg-primary';
+                    $bgColor = 'bg-teal';
                     break;
                   }
                 }

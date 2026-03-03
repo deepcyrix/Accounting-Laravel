@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\Module;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -813,4 +815,46 @@ function isApprovalPolicyEnabledForDocType(string $documentType, ?int $organizat
     }
 
     return $policy->is_enabled;
+}
+
+function handleReviewNotification(Model $model, string $type, string $reviewDecision) 
+{
+    $user = auser();
+    $creator = $model->creator ?? $user;
+
+    $usersToNotify = collect();
+
+    if ($model->organization) {
+        $usersToNotify = $model->organization->users()
+            ->where('users.id', '!=', $user->id)
+            ->get();
+    }
+
+    if ($creator && $creator->id != $user->id) {
+        $usersToNotify->push($creator);
+    }
+
+    if (method_exists($model, 'assignees')) {
+        $model->assignees()
+            ->whereIn('type', ['reviewer', 'approver'])
+            ->where('assignee_id', '!=', $user->id)
+            ->get()
+            ->each(fn($a) => $usersToNotify->push($a->assignee));
+    }
+
+    foreach ($usersToNotify->unique('id') as $notifyUser) {
+        try {
+            if ($type === 'reviewing') {
+                $notifyUser->notify(
+                    new \App\Notifications\DocumentReviewNotification($model,  $reviewDecision)
+                );
+            } else {
+                $notifyUser->notify(
+                    new \App\Notifications\DocumentApprovedNotification($model)
+                );
+            }
+        } catch (\Exception $e) {
+            Log::error("Failed to send notification to user {$notifyUser->id}: ".$e->getMessage());
+        }
+    }
 }

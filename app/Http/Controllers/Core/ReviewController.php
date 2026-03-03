@@ -12,6 +12,9 @@ use App\Policies\ServiceInvoicePolicy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Notifications\DocumentReviewNotification;
+use Illuminate\Support\Facades\Notification;
+use App\Models\User;
 
 class ReviewController extends Controller
 {
@@ -45,7 +48,7 @@ class ReviewController extends Controller
 
             $model->reviews()->save($entry);
             DB::commit();
-            
+
             return redirect($request->headers->get('referer'))
                 ->withSuccess("Review added");
 
@@ -62,7 +65,7 @@ class ReviewController extends Controller
                 ->back()
                 ->withDanger('Something went wrong while adding the review. Please try again. If the issue continues, please contact your system administrator.');
         }
-        
+
     }
 
     /**
@@ -149,6 +152,8 @@ class ReviewController extends Controller
                     $model->advanceStatus("{$model->status_after_review}");
                 }
             }
+            // Trigger Notification
+            handleReviewNotification($model, 'reviewing', $request->decision);
             DB::commit();
             
             return redirect($request->headers->get('referer'))
