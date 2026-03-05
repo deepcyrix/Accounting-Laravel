@@ -43,14 +43,14 @@
               <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
           @endswitch
           </td>
-          <td style="max-width: 300px;">
-            {{ substr($item->received_from, 0, 20).'...' }}
+          <td style="max-width: 300px;" class="wrap-requestor">
+            {{ucwords($item->received_from)}}
           </td>
           <td>
             {{ isset($item->bank) ? $item->bank->name : '' }}
           </td>
-          <td style="max-width: 300px;">
-            {{ substr($item->receiver, 0, 20).'...' }}
+          <td style="max-width: 300px;" class="wrap-requestor">
+            {{ ucwords($item->receiver) }}
           </td>
           <td class="text-end">
             {{ accting_format($item->amount) }}
@@ -58,8 +58,8 @@
           <td>
             {{ $item->reference }}
           </td>
-          <td style="max-width: 300px;">
-            {{ substr($item->purpose, 0, 20).'...' }}
+          <td style="max-width: 300px;" class="wrap-requestor">
+            {{ ($item->purpose)}}
           </td>
           <td>
             {{ date('M d, Y', strtotime($item->received_date)) }}
@@ -128,7 +128,7 @@
               <!--Start of Archive Actions -->
               <span class="text-nowrap">
                 @can('permanent-delete acknowledgment-receipts')
-                <a class="me-1 delete-record text-decoration-none cursor-pointer" 
+                <a class="me-1 delete-record text-decoration-none cursor-pointer"
                   data-url="{{ route('portal.acknowledgement-receipts.forceDelete', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">

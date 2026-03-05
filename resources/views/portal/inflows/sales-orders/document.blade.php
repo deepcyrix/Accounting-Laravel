@@ -1,3 +1,65 @@
+@push('styles')
+  <style>
+  .table-responsive {
+      overflow-x: hidden !important;
+  }
+
+  #doc-items-list {
+      width: 100%;
+      table-layout: fixed;
+  }
+
+  #doc-items-list th,
+  #doc-items-list td {
+      vertical-align: top;
+      padding: 6px 8px;
+  }
+
+  #doc-items-list th:nth-child(1),
+  #doc-items-list td:nth-child(1) {
+      width: 18%;
+  }
+
+  #doc-items-list th:nth-child(2),
+  #doc-items-list td:nth-child(2) {
+      width: 40%;
+      white-space: normal;
+      word-break: break-word;
+      overflow-wrap: break-word;
+  }
+
+  #doc-items-list th:nth-child(3),
+  #doc-items-list td:nth-child(3) {
+      width: 12%;
+  }
+
+  #doc-items-list th:nth-child(4),
+  #doc-items-list td:nth-child(4) {
+      width: 15%;
+  }
+
+  #doc-items-list td:nth-child(5) {
+      width: 15%;
+      position: relative;
+      left: -20px
+  }
+
+  #doc-header > .d-flex {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+
+    #doc-header > .d-flex > div:first-child {
+        width: 55%;
+    }
+
+    #doc-header > .d-flex > div:last-child {
+        width: 40%;
+        margin-left: 5%;
+    }
+  </style>
+@endpush
 <div id="salesorder-doc" class="doc-preview card border-0 mb-3">
   <div id="form-printable" class="card-body">
     @include('_partials.displays.org-info', ['organization' => $organization])

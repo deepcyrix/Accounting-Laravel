@@ -1,3 +1,16 @@
+@push('styles')
+  <style>
+      .wrap-requestor {
+      white-space: normal !important;
+      word-break: break-word;
+      min-width: 280px;
+      }
+      .datatable {
+          width: 100%;
+      }
+
+  </style>
+@endpush
 <div class="card mb-3" id="form-printable">
   <div class="table-responsive">
     <table class="table card-table table-vcenter text-nowrap datatable">
@@ -54,7 +67,7 @@
             {{-- Request Date --}}
             <td class="text-start">{{ date('M d, Y', strtotime($item->request_date)) }}</td>
             {{-- Vendor/Payee --}}
-            <td>{{ $item->payee ? ucwords($item->payee?->entry) : '-' }}</td>
+            <td class="wrap-requestor">{{ $item->payee ? ucwords($item->payee?->entry) : '-' }}</td>
             {{-- Total Amount --}}
             <td style="max-width: 300px;" class="text-end">{{ numReport($item->total_amt) }}</td>
             {{-- Required Payment Date --}}

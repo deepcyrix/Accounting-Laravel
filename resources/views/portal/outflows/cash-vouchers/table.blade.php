@@ -62,7 +62,7 @@
           <td>
             {{ ucwords($item->received_from) }}
           </td>
-          <td>
+          <td class="wrap-requestor">
             {{ ucwords($item->receiver) }}
           </td>
           <td>

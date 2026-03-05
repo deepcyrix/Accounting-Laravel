@@ -1,4 +1,51 @@
+      @push('styles')
+      <style>
+        #form-printable {
+            padding: 1rem;
+        }
 
+        #doc-items-list {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        #doc-items-list th,
+        #doc-items-list td {
+            padding: 6px 12px;
+            border: 1px solid #000;
+            vertical-align: top;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        #doc-items-list th:nth-child(1),
+        #doc-items-list td:nth-child(1) {
+            width: 75%;
+            white-space: normal;
+        }
+
+        #doc-items-list th:nth-child(2),
+        #doc-items-list td:nth-child(2) {
+            width: 25%;
+            white-space: nowrap;
+            text-align: right;
+        }
+
+        #doc-items-list td span {
+            display: inline-block;
+            text-align: right;
+        }
+
+        #form-printable .col label.form-label,
+        #form-printable .fw-bold,
+        #form-printable .text-uppercase {
+            white-space: normal;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+      </style>
+      @endpush
         <div class="card card-lg">
           <div class="card-body p-3" id="form-printable">
             @include('_partials.displays.org-info', ['organization' => $organization])
@@ -140,14 +187,8 @@
                     </tbody>
                   </table>
                 </td>
-                
+
                 <td>
-                  <table>
-                    <tbody>
-                      <label for="" class="fw-bold">Remarks:</label><br>
-                      {!! nl2br($voucher->remarks) !!}
-                    </tbody>
-                  </table>
                 </td>
 
               </tr>
@@ -156,6 +197,8 @@
             <div class="row">
               <div class="col-12 col-md-6">
                 <!-- Blank or Left Placeholder -->
+                      <label for="" class="fw-bold">Remarks:</label><br>
+                      {!! nl2br($voucher->remarks) !!}
               </div>
 
               <div class="col-12 col-md-6 order-1 order-md-2">

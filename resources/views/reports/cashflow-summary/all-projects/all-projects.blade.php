@@ -1,3 +1,18 @@
+@push('styles')
+  <style>
+    .table-responsive {
+      background-color: white;
+      box-shadow: 0px 2px 5px rgba(17, 17, 26, 0.1);
+    }
+
+    .wrap-requestor {
+      white-space: normal !important;
+      word-break: break-word;
+      min-width: 280px;
+    }
+  </style>
+@endpush
+
 <h3 class="fw-normal mt-3 mb-3">Cash Flow Summary (All Projects - As of {{ date('F d, Y', strtotime($endDate)) }})</h3>
 <div class="card mt-3 mb-4">
   <div class="table-responsive">
@@ -40,7 +55,7 @@
         @foreach($projects as $project)
           <tr>
             {{-- Projects --}}
-            <td class="text-primary text-start fw-normal">
+            <td class="wrap-requestor">
               <a href="{{ route('portal.projects.show', encrypt($project->code)) }}" target="_blank">
                 {{ $project->name }}
               </a>

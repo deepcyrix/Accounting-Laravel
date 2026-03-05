@@ -28,6 +28,13 @@
     box-shadow: rgba(17, 17, 26, 0.1) 1px 0px 5px;
     padding-right: 2em;
   }
+
+  .wrap-requestor {
+    white-space: normal !important;
+    word-break: break-word;
+    min-width: 280px;
+  }
+
   @media only screen and (max-width: 600px) {
     thead th:nth-child(1),
     thead td:nth-child(1),
@@ -146,9 +153,9 @@
             @endswitch
           </td>
           <!-- Customer -->
-          <td>{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>
+          <td class="wrap-requestor">{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>
           <!-- Project -->
-          <td>{{ $item->project ? ucwords($item->project?->name) : '' }}</td>
+          <td class="wrap-requestor">{{ $item->project ? ucwords($item->project?->name) : '' }}</td>
           <!-- Invoice Date -->
           <td class="report-mono-col">{{ date('M d, Y', strtotime($item->inv_date)) }}</td>
           <!-- Due Date -->
@@ -195,7 +202,7 @@
           <td colspan="6" class="subheader fs-5 text-end">
             <span class="pe-4">Total</span>
           </td>
-          
+
           <!-- CWT Receivable(2307) -->
           <td class="ar-total">
             <div class="ar-total-amt mb-3">{{ numReport($totalCwt) }}</div>

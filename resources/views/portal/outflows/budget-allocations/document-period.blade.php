@@ -1,4 +1,29 @@
+@push('styles')
+    <style>
+      #tbl-info {
+          width: 100%;
+          border-collapse: collapse;
+          table-layout: fixed;
+      }
+      #tbl-info td {
+          padding: 6px 10px;
+          vertical-align: top;
+      }
+      #tbl-info td:nth-child(1) {
+          width: 180px; 
+          overflow-wrap: break-word;
+      }
+      #tbl-info td:nth-child(2) {
+          white-space: normal;
+          word-break: break-word;
+          overflow-wrap: break-word;
+      }
+      .table-responsive {
+          overflow-x: hidden !important;
+      }
 
+    </style>
+@endpush
 <div id="outflows-doc" class="doc-preview card border-0 mb-3">
   <div id="form-printable" class="card-body">
     @include('_partials.displays.org-info', ['organization' => $organization])

@@ -1,5 +1,23 @@
 
-      <div id="outflows-doc" class="doc-preview card border-0 mb-3">
+  @push('styles')
+          <style>
+      #tbl-info {
+          table-layout: fixed;
+          width: 100%;
+      }
+
+      #tbl-info td {
+          vertical-align: top;
+          word-break: break-word;
+          white-space: normal;
+      }
+
+      .card-table.table-responsive {
+          overflow-x: hidden !important;
+      }
+    </style>
+  @endpush
+     <div id="outflows-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
           @include('_partials.displays.org-info', ['organization' => $organization])
           <section id="doc-title">
@@ -96,7 +114,7 @@
           <section class="outflow-body px-5 mt-3">
             @if($advanceEntry->actual_amt > 0)
               <div id="liquidation-form">
-                <!-- Liquidation Breakdown Start --> 
+                <!-- Liquidation Breakdown Start -->
                 <div class="row mt-3">
                   <div class="col-3">
                   </div>
@@ -162,7 +180,7 @@
                   <div class="col-1"></div>
                 </div>
                 <!-- Liquidation Breakdown End -->
-                
+
                 <!-- CALF Validation Start -->
                   @if($advanceEntry->variance_value != 0)
                     @livewire('outflows.cash-advance.calf-validation', ['advanceEntry' => $advanceEntry, 'type' => 'ca'])
@@ -180,7 +198,7 @@
                 @endphp
 
                 @if ($hasAttachments)
-                
+
                   <div class="row mt-3 pagebreak">
                     <div class="col-3">
                     </div>

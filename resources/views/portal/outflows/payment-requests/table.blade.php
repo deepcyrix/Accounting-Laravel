@@ -1,6 +1,6 @@
 <div class="card">
   <div class="table-responsive table-scroll">
-    <table class="table card-table table-responsive table-vcenter text-nowrap datatable">
+    <table class="table card-table table-vcenter datatable custom-table">
       <thead>
         <tr>
           <th class="dtheader"><input class="form-check-input align-middle checkAll me-3 my-0" type="checkbox" aria-label="Select all records">@sortablelink('code', 'PRID')</th>
@@ -58,10 +58,10 @@
                 <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
-          <td>
-            {{ ucwords($item->requestor) }}
-          </td>
-          <td>
+            <td class="wrap-requestor">
+              {{ ucwords($item->requestor) }}
+            </td>
+            <td>
             @switch($item->type)
               @case('ca')
                 <span class="text-capitalize">Cash Advance</span>
@@ -103,8 +103,8 @@
                 <span class="text-capitalize">None</span>
             @endswitch
           </td>
-          <td>
-            {{ substr($item->purpose, 0, 30).'...' }}
+          <td class="wrap-requestor">
+            {{ $item->purpose }}
           </td>
           <td>
             {{ date('M d, Y', strtotime($item->req_payment_date)) }}

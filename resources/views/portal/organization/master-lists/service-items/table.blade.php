@@ -1,3 +1,18 @@
+@push('styles')
+  <style>
+    .table-responsive {
+      background-color: white;
+      box-shadow: 0px 2px 5px rgba(17, 17, 26, 0.1);
+    }
+
+    .wrap-requestor {
+      white-space: normal !important;
+      word-break: break-word;
+      min-width: 280px;
+    }
+  </style>
+@endpush
+
 <div class="card">
   <div class="table-responsive">
     <table class="table table-vcenter card-table">
@@ -26,13 +41,13 @@
               {{ $item->code }}
             </a>
           </td>
-          <td>{{ $item->name }}</td>
+          <td class="wrap-requestor">{{ $item->name }}</td>
           <td class="text-end text-nowrap">{{ accting_format($item->amount, getDocSymbol($item)) }}</td>
           <td>{{ $item->unit }}</td>
           <td class="text-end">{{ $item->duration }}</td>
           <td>{{ $item->kind == 'exvat'? 'Ex VAT': 'Inc VAT' }}</td>
           <td>{{ $item->vat_type }}</td>
-          <td class="text-wrap" style="width:500px !important">{{ $item->description }}</td>
+          <td class="wrap-requestor" style="width:500px !important">{{ $item->description }}</td>
           <td>{{ date('M j, Y h:i A', strtotime($item->created_at)) }}</td>
           <td class="text-end">
             @can('update service-items')

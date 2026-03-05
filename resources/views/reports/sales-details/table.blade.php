@@ -13,6 +13,14 @@
     background-color: white;
     box-shadow: 0px 2px 5px rgba(17, 17, 26, 0.1);
   }
+
+  .wrap-requestor {
+    white-space: normal !important;
+    word-break: break-word;
+    min-width: 280px;
+  }
+
+
   thead th:nth-child(1),
   thead td:nth-child(1),
   tbody th:nth-child(1),
@@ -122,12 +130,12 @@
             @endswitch
           </td>
           <!-- Customer -->
-          <td>{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>
+          <td class="wrap-requestor">{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>
           <!-- Project -->
-          <td>{{ $item->project ? ucwords($item->project?->name) : '' }}</td>
+          <td class="wrap-requestor">{{ $item->project ? ucwords($item->project?->name) : '' }}</td>
           <!-- Invoice Date -->
           <td class="report-mono-col">{{ date('M d, Y', strtotime($item->inv_date)) }}</td>
-          
+
           <!-- Billed Amount -->
           <td class="text-end report-mono-col">
             {{ numReport($item->subtotal) }}
@@ -140,10 +148,10 @@
 
           <!-- VAT Exempt -->
           <td class="text-end report-mono-col">{{ numReport($item->vatx) }}</td>
-          
+
           <!-- VAT Zero Rated -->
           <td class="text-end report-mono-col">{{ numReport($item->vatz) }}</td>
-          
+
           <!-- Ex of VAT -->
           <td class="text-end report-mono-col">{{ numReport($item->vatable) }}</td>
 
@@ -152,7 +160,7 @@
 
           <!-- Total sales -->
           <td class="text-end report-mono-col">{{ numReport($item->subtotal_sales) }}</td>
-          
+
         </tr>
         @empty
         <tr>
@@ -167,7 +175,7 @@
           <td colspan="5" class="subheader fs-5 text-end">
             <span class="pe-4">Total</span>
           </td>
-          
+
           <!-- Billed Amount -->
           <td class="ar-total">
             <div class="ar-total-amt mb-3">{{ numReport($totalSubtotal) }}</div>
@@ -196,13 +204,13 @@
           <!-- Invoice VAT -->
           <td class="ar-total">
             <div class="ar-total-amt mb-3">{{ numReport($totalVat) }}</div>
-          </td>   
-          
+          </td>
+
           <!-- Total Sales -->
           <td class="ar-total">
             <div class="ar-total-amt mb-3">{{ numReport($totalSubtotalSales) }}</div>
           </td>
-          
+
         </tr>
       </tfoot>
     </table>

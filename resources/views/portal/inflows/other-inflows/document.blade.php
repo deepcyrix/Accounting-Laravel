@@ -1,4 +1,4 @@
-<div class="card card-lg"> 
+<div class="card card-lg">
   <div class="card-body p-3" id="form-printable">
     @include('_partials.displays.org-info', ['organization' => $organization])
     <section id="doc-header" class="text-center pb-3">

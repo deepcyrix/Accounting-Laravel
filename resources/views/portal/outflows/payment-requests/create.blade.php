@@ -422,7 +422,7 @@
     }
     $('#requestor_readonly_span').text('');
     $('#purpose_readonly_span').text('');
-    $('#budget-total-amt-double').text('');
+    // $('#budget-total-amt-double').text('');
     $('#liquid-breakdown').html('');
   }
 </script>
@@ -544,12 +544,12 @@
     $('#draft-btn').click(function() {
       addHiddenInput('status', 'draft');
       var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
-      if(total_amt > 0){
+      // if(total_amt > 0){
         document.getElementById('prf-form').dispatchEvent(new Event('submit'));
-      }
-      else {
-        flashAlert('Total expense amount must be greater than zero.');
-      }
+      // }
+      // else {
+      //   flashAlert('Total expense amount must be greater than zero.');
+      // }
     });
     // $('#submit-btn').click(function() {
     //   addHiddenInput('status', 'submitted');

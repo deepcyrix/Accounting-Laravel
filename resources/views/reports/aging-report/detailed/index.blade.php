@@ -25,10 +25,10 @@
   ])->contains(true);
 @endphp
 <div class="d-flex col-auto ms-auto align-items-center">
-  <a class="btn {{ $hasFilters ? 'btn-primary' : 'btn-outline-primary' }}" 
-    data-bs-toggle="offcanvas" 
-    href="#filtercanvas" 
-    role="button" 
+  <a class="btn {{ $hasFilters ? 'btn-primary' : 'btn-outline-primary' }}"
+    data-bs-toggle="offcanvas"
+    href="#filtercanvas"
+    role="button"
     aria-controls="offcanvasEnd">
     <i class="ti ti-filter icon mx-0"></i>
   </a>

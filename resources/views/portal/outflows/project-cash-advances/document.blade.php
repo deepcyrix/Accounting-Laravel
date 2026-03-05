@@ -1,3 +1,21 @@
+      @push('styles')
+        <style>
+          #tbl-info {
+              table-layout: fixed;
+              width: 100%;
+          }
+
+          #tbl-info td {
+              vertical-align: top;
+              word-break: break-word;
+              white-space: normal;
+          }
+
+          .card-table.table-responsive {
+              overflow-x: hidden !important;
+          }
+    </style>
+     @endpush
 
         <div id="outflows-doc" class="doc-preview card border-0 mb-3">
           <div id="form-printable" class="card-body">
@@ -100,7 +118,7 @@
             <section class="outflow-body px-5 mt-3">
               @if($advanceEntry->actual_amt > 0)
                 <div id="liquidation-form">
-                  <!-- Liquidation Breakdown Start --> 
+                  <!-- Liquidation Breakdown Start -->
                   <div class="row mt-3">
                     <div class="col-3">
                     </div>
@@ -193,7 +211,7 @@
                       return $item->attachments->contains(fn($a) => !empty($a->attachment));
                     });
                   @endphp
-                  
+
                   @if ($hasAttachments)
                     <div class="row mt-3 pagebreak">
                       <div class="col-3">
@@ -221,7 +239,7 @@
                       </div>
                       <div class="col-1"></div>
 
-                    </div>  
+                    </div>
                   @endif
 
                   <!-- Document Link -->

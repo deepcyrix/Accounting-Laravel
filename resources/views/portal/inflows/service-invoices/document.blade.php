@@ -1,5 +1,51 @@
+@push('styles')
+  <style>
+  #serviceInvoice-doc table td,
+  #serviceInvoice-doc table th {
+      white-space: normal !important;
+      word-break: break-word;
+      overflow-wrap: break-word;
+  }
+  #serviceInvoice-doc table td a {
+      word-break: break-word;
+      white-space: normal;
+      overflow-wrap: break-word;
+  }
+  #serviceInvoice-doc table {
+      table-layout: fixed;
+      width: 100%;
+  }
+  #serviceInvoice-doc table td.trlabel {
+      width: 30%;
+      min-width: 120px;
+      vertical-align: top;
+      white-space: nowrap;
+  }
 
-      <div id="serviceInvoice-doc" class="doc-preview card border-0 mb-3">
+  #serviceInvoice-doc table td.col-8,
+  #serviceInvoice-doc table td.col-10 {
+      width: 70%;
+      white-space: normal !important;
+      word-break: break-word;
+      overflow-wrap: break-word;
+  }
+
+  #serviceInvoice-doc .invoice-info span a,
+  #serviceInvoice-doc .invoice-info span a i {
+      word-break: break-word;
+      overflow-wrap: break-word;
+  }
+
+  #serviceInvoice-doc .main-item,
+  #serviceInvoice-doc .sub-item {
+      word-break: break-word;
+      white-space: normal;
+      overflow-wrap: break-word;
+  }
+  </style>
+@endpush
+
+   <div id="serviceInvoice-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
           @include('_partials.displays.org-info', ['organization' => $organization])
           <section id="doc-header">
@@ -191,7 +237,7 @@
                 @else
                   <small class="d-flex flex-row bd-highlight fs-6 mb-3 no-print">
                     <div class="p-2 text-muted">
-                      Need to add payment instructions for customers? 
+                      Need to add payment instructions for customers?
                       <a href="{{ route('portal.organization.index') }}" target="_blank"><i class="ti ti-external-link"></i>Click here to setup</a>.
                     </div>
                   </small>

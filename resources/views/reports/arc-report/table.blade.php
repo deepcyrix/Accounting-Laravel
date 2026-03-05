@@ -25,7 +25,7 @@
   }
 
   /* thead th {
-    background: white; 
+    background: white;
     position: sticky;
     top: 0;
     z-index: 12;
@@ -53,6 +53,16 @@
     box-shadow: rgba(17, 17, 26, 0.1) 1px 0px 5px;
     padding-right: 2em;
   }
+
+  .wrap-requestor {
+    white-space: normal !important;
+    word-break: break-word;
+    min-width: 280px;
+  }
+  .datatable {
+    width: 100%;
+  }
+
   @media only screen and (max-width: 600px) {
     thead th:nth-child(2),
     thead td:nth-child(2),
@@ -134,9 +144,9 @@
             </a>
           </td>
           <!-- Project Name -->
-          <td class="text-start">{{ strtoupper($project?->name) }}</td>
+          <td class="wrap-requestor">{{ strtoupper($project?->name) }}</td>
           <!-- Customer -->
-          <td class="text-start">{{ strtoupper($project?->customer?->entry) }}</td>
+           <td class="wrap-requestor">{{ strtoupper($project?->customer?->entry) }}</td>
           <!-- Customer Code -->
           <td class="text-start">{{ $project?->customer?->code }}</td>
           {{-- <td>{{ strtoupper($project?->tax_type ?? 'No info') }}</td> --}}

@@ -1,16 +1,16 @@
 @push('styles')
   <style>
     tfoot.ar-totals-footer td { padding:0.6em !important; }
-    tfoot.ar-totals-footer td.ar-total, 
-    tbody.ar-totals-footer td.ar-total { 
+    tfoot.ar-totals-footer td.ar-total,
+    tbody.ar-totals-footer td.ar-total {
       border-top: 2px solid #8cb3cc/*#5db5f1*/ ;
       border-bottom: 4px double var(--tblr-primary);
       margin: 20px;
       padding: 20px;
     }
-    table#ar-per-cust th, 
-    tfoot.ar-totals-footer td.ar-total, 
-    tbody.ar-totals-footer td.ar-total { 
+    table#ar-per-cust th,
+    tfoot.ar-totals-footer td.ar-total,
+    tbody.ar-totals-footer td.ar-total {
       border-top: 2px solid #8cb3cc/*#5db5f1*/ ;
       border-bottom: 4px double var(--tblr-primary);
       margin: 20px;
@@ -26,6 +26,16 @@
       margin: 20px;
       padding: 20px;
     }
+    .wrap-requestor {
+      white-space: normal !important;
+      word-break: break-word;
+      min-width: 280px;
+    }
+      .datatable {
+          width: 100%;
+      }
+
+
   </style>
 @endpush
 <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
@@ -52,9 +62,9 @@
           <!-- Invoice Date -->
           <td class="text-center">{{ date('M d Y', strtotime($invoice['invoice']->inv_date)) }}</td>
           <!-- Customer -->
-          <td>{{ $invoice['invoice']->customer?->entry }}</td>
+          <td class="wrap-requestor">{{ $invoice['invoice']->customer?->entry }}</td>
           <!-- Project -->
-          <td>{{ $invoice['invoice']->project?->name }}</td>
+          <td class="wrap-requestor">{{ $invoice['invoice']->project?->name }}</td>
           <!-- Total -->
           <td id="grand-total" class="text-end report-mono-col">
             <div class="ar-total-amt">
@@ -72,7 +82,7 @@
           </td>
         </tr>
       @endforelse
-      
+
     </tbody>
 
     <tfoot id="ar-detailed" class="ar-totals-footer text-end">

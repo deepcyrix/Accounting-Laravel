@@ -77,11 +77,11 @@
               @endswitch
             </td>
             <!-- Requested By -->
-            <td>
+            <td class="wrap-requestor">
               {{ $item->requestor }}
             </td>
             <!-- Purpose -->
-            <td>
+            <td class="wrap-requestor">
               {!! nl2br($item->purpose) !!}
             </td>
             <!-- Frequency -->

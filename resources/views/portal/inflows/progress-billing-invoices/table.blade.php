@@ -62,7 +62,7 @@
                 <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
-          <td>
+          <td class="wrap-requestor">
             {{ ucwords($item?->project?->name) ?? '-' }}
           </td>
           <td class="text-start">
@@ -71,7 +71,7 @@
           <td class="text-center">
             {{  $item->invoiceItems()->withTrashed()->sum('qty') }}%
           </td>
-          <td>
+          <td class="wrap-requestor">
             {{ $item->customer?->entry ? ucwords($item->customer?->entry) : '-' }}
           </td>
           <td style="max-width: 300px;" class="text-end">

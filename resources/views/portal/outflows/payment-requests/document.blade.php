@@ -1,7 +1,60 @@
+      @push('styles')
+        <style>
+            <style>
+            #tbl-info td:nth-child(2) {
+                word-break: break-word;
+            }
+            #prf-body td {
+                white-space: normal !important;
+                word-break: break-word;
+                overflow-wrap: break-word;
+            }
+             #tbl-exp-breakdown {
+              width: 100%;
+              border-collapse: collapse;
+              table-layout: auto;
+            }
+
+            #tbl-exp-breakdown th,
+            #tbl-exp-breakdown td {
+              vertical-align: top;
+              border: 1px solid #ccc;
+            }
+
+            #tbl-exp-breakdown th:nth-child(2),
+            #tbl-exp-breakdown td:nth-child(2),
+            #tbl-exp-breakdown th:nth-child(3),
+            #tbl-exp-breakdown td:nth-child(3) {
+              max-width: 100px;
+              white-space: normal;
+              word-break: break-word;
+              overflow-wrap: break-word;
+            }
+
+            #tbl-exp-breakdown th:nth-child(1),
+            #tbl-exp-breakdown td:nth-child(1),
+            #tbl-exp-breakdown th:nth-child(4),
+            #tbl-exp-breakdown td:nth-child(4) {
+              white-space: nowrap;
+              max-width: 100px;
+
+            }
+
+            #tbl-exp-breakdown td:nth-child(4) {
+              text-align: right;
+            }
+            .table-responsive {
+              overflow-x: auto;
+            }
+
+
+            </style>
+      @endpush
 
       <div id="outflows-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
           @include('_partials.displays.org-info', ['organization' => $organization])
+
 
           <section id="doc-title">
             <h1 class="text-center">PAYMENT REQUEST FORM</h1>
@@ -360,7 +413,7 @@
                           <div class="col-8 mt-2">
                             <strong>
                               {{ date('M d Y', strtotime($pr->ewt_period_start)) }}
-                              - 
+                              -
                               {{ date('M d Y', strtotime($pr->ewt_period_end)) }}
                             </strong>
                           </div>
@@ -534,7 +587,7 @@
             @endphp
             {{$voucherFile->ff_uuid}}
           @endif --}}
-          
+
           {{-- attachments --}}
           @if($pr->attachments()->count() > 0)
           <div class="row mb-3">

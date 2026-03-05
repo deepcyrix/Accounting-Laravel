@@ -1,14 +1,14 @@
 <div>
   <div class="row">
     <div class="col-12" id="project-dd">
-      <select id="project-select" class="projectselect form-select col" name="project_id" @if(isset($req)) {{ $req == true ? 'required' : '' }} @endif data-cy="project-dropdown-select" 
+      <select id="project-select" class="projectselect form-select col" name="project_id" @if(isset($req)) {{ $req == true ? 'required' : '' }} @endif data-cy="project-dropdown-select"
       {{ isset($notDisabled) ? '' : 'disabled' }}>
         <option value="" disabled selected>--Select--</option>
         @foreach ($options as $option)
           <option value="{{ $option->id }}"
             @selected($option->id === $defaultValue)>
             {{ $option->name }}
-          </option>
+          </option> 
         @endforeach
       </select>
       @include('_partials.validation', [
@@ -42,7 +42,7 @@
 
       document.addEventListener('livewire:init', function () {
         var projElmt = $('#project-select');
-        
+
         Livewire.on('render_select2', function() {
           projElmt.select2({
             dropdownAutoWidth: true,

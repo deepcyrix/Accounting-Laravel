@@ -6,4 +6,14 @@
     background: #1e293b !important;
     color: #a6b4ce !important;
   }
+  .wrap-requestor {
+      white-space: normal !important;
+      word-break: break-word;
+      min-width: 280px;
+  }
+  .datatable {
+      width: 100%;
+  }
+
 </style>
+

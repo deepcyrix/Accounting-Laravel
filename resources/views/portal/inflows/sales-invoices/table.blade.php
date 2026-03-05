@@ -60,7 +60,7 @@
                 <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
-          <td>{{ $item->customer?->entry ? ucwords($item->customer?->entry) : '-' }}</td>
+          <td class="wrap-requestor">{{ $item->customer?->entry ? ucwords($item->customer?->entry) : '-' }}</td>
           <td style="max-width: 300px;" class="text-end">{{ accting_format($item->total) }}</td>
           <td style="max-width: 300px;" class="text-end">{{ accting_format($item->balance) }}</td>
           <td class="text-center">{{ date('M d, Y', strtotime($item->inv_date)) }}</td>

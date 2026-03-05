@@ -59,10 +59,10 @@
               {{ accting_format($item->total_amt) }}
             @endif
           </td>
-          <td>
+          <td class="wrap-requestor">
             {{ ucwords($item->received_from) }}
           </td>
-          <td>
+          <td class="wrap-requestor">
             {{ ucwords($item->receiver) }}
           </td>
           <td>

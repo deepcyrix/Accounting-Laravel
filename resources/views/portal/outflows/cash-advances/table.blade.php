@@ -55,11 +55,11 @@
                 <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
-          <td>
+          <td class="wrap-requestor">
             {{ ucwords($item->requestor) }}
           </td>
-          <td style="max-width: 300px;">
-            {{ substr($item->purpose, 0, 20).'...' }}
+          <td style="max-width: 300px;" class="wrap-requestor">
+            {{ ($item->purpose)}}
           </td>
           <td class="text-end">
             {{ accting_format($item->budget_amt) }}

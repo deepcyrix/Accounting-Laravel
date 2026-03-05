@@ -1,3 +1,17 @@
+@push('styles')
+  <style>
+      .wrap-requestor {
+      white-space: normal !important;
+      word-break: break-word;
+      min-width: 280px;
+      }
+      .datatable {
+          width: 100%;
+      }
+
+  </style>
+@endpush
+
 <div class="card" id="form-printable">
   <div class="table-responsive">
     <table id="ar-per-cust" class="table card-table table-vcenter text-nowrap datatable">
@@ -88,7 +102,7 @@
           @endphp
           <tr>
             {{-- Vendor --}}
-            <td>
+            <td class="wrap-requestor">
               {{ $item->entry }}
             </td>
             {{-- Current --}}
@@ -96,15 +110,15 @@
               <div class="mb-3">{{ $currentx > 0 ?  numReport($currentx) : '' }}</div>
             </td>
             {{-- 1-30 Days --}}
-            
+
             <td class="text-end"><div class="mb-3">{{ $days30 > 0 ? numReport($days30) : '' }}</div></td>
-            
+
             {{-- 31-60 Days --}}
-            
+
             <td class="text-end"><div class="mb-3">{{ $days60 > 0 ? numReport($days60) : '' }}</div></td>
-            
+
             {{-- 61-90 Days --}}
-            
+
             <td class="text-end"><div class="mb-3">{{ $days90 > 0 ? numReport($days90) : '' }}</div></td>
             {{-- Over 90 Days --}}
             <td class="text-end"><div class="mb-3">{{ $over90 > 0 ? numReport($over90) : '' }}</div></td>

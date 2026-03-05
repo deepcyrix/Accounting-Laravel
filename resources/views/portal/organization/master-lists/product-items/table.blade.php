@@ -25,6 +25,11 @@
     box-shadow: rgba(17, 17, 26, 0.1) 1px 0px 5px;
     padding-right: 2em;
   }
+    .wrap-requestor {
+      white-space: normal !important;
+      word-break: break-word;
+      min-width: 280px;
+    }
 </style>
 <div class="card">
   <div class="table-scroll">
@@ -60,7 +65,7 @@
           <td class="text-end">{{ remDec($item->duration) }}</td>
           <td>{{ $item->kind == 'exvat'? 'Ex VAT': 'Inc VAT' }}</td>
           <td>{{ $item->vat_type == 'VATable'? 'VAT Sales': $item->vat_type }}</td>
-          <td class="text-wrap">{{ $item->description }}</td>
+          <td class="wrap-requestor">{{ $item->description }}</td>
           <td>{{ date('M j, Y h:i A', strtotime($item->created_at)) }}</td>
           <td class="text-end">
             <span class="text-nowrap">

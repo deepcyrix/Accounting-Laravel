@@ -1,9 +1,78 @@
+@push('styles')
+    <style>
+      .project-value,
+      .project-value a {
+          white-space: normal !important;
+          word-break: break-word;
+          overflow-wrap: break-word;
+          display: block;
+      }
+    .table-responsive {
+        overflow-x: hidden !important;
+    }
+    #doc-items-list {
+        width: 100%;
+        table-layout: fixed;
+    }
+    #doc-items-list th,
+    #doc-items-list td {
+        vertical-align: top;
+        white-space: normal !important;
+        word-break: break-word;
+        overflow-wrap: break-word;
+        padding: 6px 8px;
+    }
+    #doc-items-list th:nth-child(1),
+    #doc-items-list td:nth-child(1) {
+        width: 15%;
+    }
 
+    #doc-items-list th:nth-child(2),
+    #doc-items-list td:nth-child(2) {
+        width: 30%;
+    }
+
+    #doc-items-list th:nth-child(3),
+    #doc-items-list td:nth-child(3) {
+        width: 8%;
+    }
+    #doc-items-list th:nth-child(4),
+    #doc-items-list td:nth-child(4) {
+        width: 17%;
+        text-align: center !important;
+
+    }
+    #doc-items-list th:nth-child(5),
+    #doc-items-list td:nth-child(5) {
+        width: 15%;
+    }
+    #doc-items-list td:nth-child(6) {
+        width: 15%;
+        white-space: nowrap !important;
+    }
+
+
+    #doc-header > .d-flex {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+
+    #doc-header > .d-flex > div:first-child {
+        width: 55%;
+    }
+
+    #doc-header > .d-flex > div:last-child {
+        width: 40%;
+        margin-left: 5%;
+    }
+    </style>
+@endpush
       <div id="serviceInvoice-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
           @include('_partials.displays.org-info', ['organization' => $organization])
           <section id="doc-header">
-            <div class="d-flex justify-content-between">
+            <div class="d-flex justify-content-between ">
               @include('_partials.displays.customer-info', ['customer' => $invoice->customer])
               <div class="invoice-info px-4" style="margin-top:-6px;">
                 <span class="fw-bold form-title-pbi">PROGRESS BILLING <br> INVOICE</span>
@@ -22,7 +91,7 @@
 
                 <div class="mb-2">
                   <span class="me-1">Project:</span>
-                  <span class="fw-semibold">
+                  <span class="fw-semibold project-value">
                     <a href="{{ route('portal.projects.show', encrypt($invoice->project?->code)) }}"
                     target="_blank"
                     >
@@ -197,7 +266,7 @@
                 @else
                   <small class="d-flex flex-row bd-highlight fs-6 mb-3 no-print">
                     <div class="p-2 text-muted">
-                      Need to add payment instructions for customers? 
+                      Need to add payment instructions for customers?
                       <a href="{{ route('portal.organization.index') }}" target="_blank"><i class="ti ti-external-link"></i>Click here to setup</a>.
                     </div>
                   </small>

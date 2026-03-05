@@ -1,3 +1,17 @@
+@push('styles')
+  <style>
+    .table-responsive {
+      background-color: white;
+      box-shadow: 0px 2px 5px rgba(17, 17, 26, 0.1);
+    }
+
+    .wrap-requestor {
+      white-space: normal !important;
+      word-break: break-word;
+      min-width: 280px;
+    }
+  </style>
+@endpush
 <div class="card">
   <div class="table-responsive table-scroll">
     <table class="table card-table table-vcenter text-nowrap datatable">
@@ -23,7 +37,7 @@
               {{ $record->code }}
             </a>
           </td>
-          <td>{{ $record->name }}</td>
+          <td class="wrap-requestor">{{ $record->name }}</td>
           <td class="text-end">{{ decimy($record->amount) }}</td>
           <!-- Has Progress Billing -->
           <td>
@@ -67,13 +81,13 @@
                     ($record->paymentRequests && $record->paymentRequests->isNotEmpty()) ||
                     ($record->otherInflows && $record->otherInflows->isNotEmpty()) ||
                     ($record->budgetAllocations && $record->budgetAllocations->isNotEmpty()) ||
-                    $record->arc !== null || 
+                    $record->arc !== null ||
                     $record->hasFormFile()
                 )
                   @if($record->is_active)
                     <span data-bs-toggle="tooltip" data-bs-placement="top" title="Deactivate this record.">
-                      <a class="text-decoration-none text-hover cursor-pointer text-danger" 
-                          data-bs-toggle="modal" 
+                      <a class="text-decoration-none text-hover cursor-pointer text-danger"
+                          data-bs-toggle="modal"
                           data-bs-target="#entity-deactivate"
                           data-url="{{ route('portal.projects.deactivate', encrypt($record->id)) }}"
                           >
@@ -82,8 +96,8 @@
                     </span>
                   @else
                   <span data-bs-toggle="tooltip" data-bs-placement="top" title="Activate this record.">
-                    <a class="text-decoration-none text-hover cursor-pointer text-success" 
-                        data-bs-toggle="modal" 
+                    <a class="text-decoration-none text-hover cursor-pointer text-success"
+                        data-bs-toggle="modal"
                         data-bs-target="#entity-activate"
                         data-url="{{ route('portal.projects.activate', encrypt($record->id)) }}"
                         >

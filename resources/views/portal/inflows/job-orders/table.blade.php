@@ -47,7 +47,7 @@
                 <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
-          <td>
+          <td class="wrap-requestor">
             {{ ucwords($item->customer?->entry ?? '-') }}
           </td>
           <td style="max-width: 300px;" class="text-end">

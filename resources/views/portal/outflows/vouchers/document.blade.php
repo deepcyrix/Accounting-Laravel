@@ -1,5 +1,43 @@
+    @push('styles')
+      <style>
+          #form-printable .d-flex.flex-column label.form-label,
+          #form-printable .d-flex.flex-column label.form-label strong {
+              white-space: normal !important;
+              word-break: break-word;
+          }
+          #doc-items-list {
+              table-layout: auto;
+              width: 100%;
+          }
 
-        <div class="card card-lg">
+          #doc-items-list th,
+          #doc-items-list td {
+              padding: 6px 10px;
+              border: 1px solid #000;
+              vertical-align: top;
+          }
+          #doc-items-list th:nth-child(1),
+          #doc-items-list td:nth-child(1) {
+              width: 70%;
+              word-break: break-word;
+              white-space: normal;
+          }
+
+          #doc-items-list td:nth-child(2),
+          #doc-items-list th:nth-child(2) {
+              white-space: nowrap !important;
+              text-align: right;
+          }
+          #doc-items-list td strong {
+              word-break: break-word;
+          }
+
+          #form-printable .d-flex.flex-column {
+              min-width: 100px;
+          }
+        </style>
+      @endpush
+    <div class="card card-lg">
           <div class="card-body scroll  p-3" id="form-printable">
             @include('_partials.displays.org-info', ['organization' => $organization])
             <div class="row">
@@ -39,7 +77,7 @@
                 </div>
               </div>
             </div>
-            <table class="table table-bordered table-hover">
+            <table id="doc-items-list" class="table table-bordered table-hover">
               <thead>
                 <tr>
                   <th class="col-md-8" >Particulars:</th>

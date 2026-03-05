@@ -54,7 +54,7 @@
                                 @livewire('masterlist.projects.component.select-input', [
                                   'notDisabled' => true,
                                   'req' => true,
-                                  // 'note' => 
+                                  // 'note' =>
                                 ])
                                 <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                                   <div class="spinner-border" role="status"></div>

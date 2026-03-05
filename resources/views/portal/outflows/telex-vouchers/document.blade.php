@@ -1,5 +1,50 @@
+@push('styles')
+    <style>
+    #doc-items-list {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
 
-  <div class="card card-lg">
+    #doc-items-list th,
+    #doc-items-list td {
+        padding: 6px 10px;
+        border: 1px solid #000;
+        vertical-align: top;
+    }
+    #doc-items-list th:nth-child(1),
+    #doc-items-list td:nth-child(1) {
+        width: 70%;
+        word-break: break-word;
+        white-space: normal;
+    }
+    #doc-items-list th:nth-child(2),
+    #doc-items-list td:nth-child(2) {
+        width: 30%;
+        text-align: right;
+          white-space: nowrap;
+      }
+      #doc-items-list td span {
+          display: inline-block;
+          text-align: right;
+      }
+      .card-body .d-flex.flex-column,
+      .card-body .d-flex.flex-column + .d-flex.flex-column {
+          min-width: 100px;
+      }
+      .card-body .d-flex.flex-column label.form-label {
+          white-space: normal;
+          word-break: break-word;
+          margin-bottom: 2px;
+      }
+      .card-body .d-flex.flex-column label.form-label strong {
+          display: block;
+          word-break: break-word;
+      }
+      </style>
+  @endpush
+
+ <div class="card card-lg">
     <div class="card-body scroll  p-3" id="form-printable">
       @include('_partials.displays.org-info', ['organization' => $organization])
       <div class="row">

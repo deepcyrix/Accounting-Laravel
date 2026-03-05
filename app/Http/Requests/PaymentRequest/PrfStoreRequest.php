@@ -55,7 +55,7 @@ class PrfStoreRequest extends FormRequest
             'mop' => 'required|in:chv,wt,cav,pcv,txv',
             'status' => 'required|in:draft,submitted',
 
-            'purpose' => 'required_if:request_type,re,ip,dr|max:255|string',
+            'purpose' => 'nullable|required_if:request_type,re,ip,dr|string|max:255',
             'requestor' => 'required_if:request_type,re,ip,dr|max:255',
             'project_id' => 'required_if:request_type,re,ip,dr,pca|exists:projects,id',
             'total_amt_breakdown_inp' => 'required_if:request_type,re,ip,dr|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',

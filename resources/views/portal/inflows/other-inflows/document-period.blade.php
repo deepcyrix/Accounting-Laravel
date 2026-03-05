@@ -1,4 +1,46 @@
-<div class="card card-lg"> 
+@push('styles')
+  <style>
+    .card-table table td {
+        white-space: normal !important;
+        word-break: break-word;
+        overflow-wrap: break-word;
+    }
+    .card-table table td a {
+        word-break: break-word;
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+
+    .card-table table {
+        table-layout: fixed;
+        width: 100%;
+    }
+    .card-table table td.trlabel {
+        width: 30%;
+        min-width: 120px;
+        vertical-align: top;
+        white-space: nowrap;
+    }
+    .card-table table td.col-8 {
+        width: 70%;
+        white-space: normal !important;
+        word-break: break-word;
+        overflow-wrap: break-word;
+    }
+    .card-table table td a i {
+        margin-right: 4px;
+    }
+    .card-table .row > .col-3:not(.fw-bold),
+    .card-table .row .col-3.fw-bold  {
+        word-break: break-word;
+        overflow-wrap: break-word;
+        white-space: normal;
+        text-align: center;
+    }
+
+</style>
+@endpush
+<div class="card card-lg">
   <div class="card-body p-3" id="form-printable">
     @include('_partials.displays.org-info', ['organization' => $organization])
     <section id="doc-header" class="text-center pb-3">

@@ -1,5 +1,39 @@
+    @push('styles')
+    <style>
+        #doc-items-list td {
+            padding: 6px 10px;
+            border: 1px solid #000;
+            vertical-align: top;
+        }
 
-        <div class="card card-lg">
+        #doc-items-list th:nth-child(1),
+        #doc-items-list td:nth-child(1) {
+            width: 25%;
+            white-space: nowrap;
+        }
+
+        #doc-items-list th:nth-child(2),
+        #doc-items-list td:nth-child(2) {
+            width: 55%;
+            word-break: break-word;
+            white-space: normal;
+        }
+
+        #doc-items-list th:nth-child(3),
+        #doc-items-list td:nth-child(3) {
+            width: 30%;
+            text-align: right;
+            white-space: nowrap;
+          }
+          #doc-items-list td span {
+              display: inline-block;
+              text-align: right;
+          }
+    </style>
+    @endpush
+
+
+       <div class="card card-lg">
           <div class="card-body p-3" id="form-printable">
             <div class="row d-flex justify-content-between">
               @include('_partials.displays.org-info', ['organization' => $organization])
@@ -203,7 +237,7 @@
                   <div class="col-1"></div>
                 </div>
               @endif
-              
+
             @endif
             <!--DOCUMENT STAMP COMPONENT -->
             @if($voucher->approvers)
