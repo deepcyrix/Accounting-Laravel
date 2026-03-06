@@ -58,7 +58,7 @@
           <td>
             {{ $item->payor }}
           </td>
-          <td>
+          <td class="wrap-requestor">
             {{ $item->payee?->entry ? ucwords($item->payee?->entry) : "-" }}
           </td>
           <td>

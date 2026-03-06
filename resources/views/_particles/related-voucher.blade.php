@@ -1,5 +1,5 @@
-<div class="card border-0 mb-3">
-  <div class="card-body row m-1">
+<div class="card border-0 mb-3" style="max-height: 30rem">
+  <div class="card-body-scrollable card-body-scrollable-shadow row m-1">
     <div class="col-12">
       <div class="fs-3">Related {{ $entity }}:</div>
       <div class="list-group list-group-flush list-group-hoverable">

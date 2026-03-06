@@ -112,6 +112,13 @@
               </tfoot>
             </table>
 
+            <!-- Related Payment Requests Accordion -->
+            @if($voucher->paymentRequests && $voucher->paymentRequests->count() > 0)
+              @livewire('outflows.components.related-prf-accordion', [
+                'entity' => $voucher,
+              ])
+            @endif
+
             <table class="table table-borderless">
               <tr>
                 <td class="block p-2">

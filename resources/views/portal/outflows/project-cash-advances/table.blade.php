@@ -89,7 +89,7 @@
           <td>
             {{ date('M d, Y', strtotime($item->request_date)) }}
           </td>
-          <td>
+          <td class="wrap-requestor">
             {{ $item->project?->name ?? '-' }}
           </td>
           <td>{{ date('M j, Y h:i A', strtotime($item->created_at)) }}</td>

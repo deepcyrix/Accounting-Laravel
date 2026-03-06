@@ -120,6 +120,13 @@
               </tfoot>
             </table>
 
+            <!-- Related Payment Requests Accordion -->
+            @if($voucher->paymentRequests && $voucher->paymentRequests->count() > 0)
+              @livewire('outflows.components.related-prf-accordion', [
+                'entity' => $voucher,
+              ])
+            @endif
+
             <div class="row">
               <div class="col-5">
                 <label for="" class="fw-bold">Remarks:</label><br>

@@ -49,7 +49,7 @@
                 <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
-          <td>
+          <td class="wrap-requestor">
             {{ ucwords($item->payee?->entry) }}
           </td>
           <td class="text-end">

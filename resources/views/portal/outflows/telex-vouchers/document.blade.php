@@ -1,48 +1,50 @@
 @push('styles')
-    <style>
-    #doc-items-list {
-        width: 100%;
-        border-collapse: collapse;
-        table-layout: fixed;
-    }
+  <style>
+  /* Parent card padding */
+  #form-printable {
+      padding: 1rem;
+  }
 
-    #doc-items-list th,
-    #doc-items-list td {
-        padding: 6px 10px;
-        border: 1px solid #000;
-        vertical-align: top;
-    }
-    #doc-items-list th:nth-child(1),
-    #doc-items-list td:nth-child(1) {
-        width: 70%;
-        word-break: break-word;
-        white-space: normal;
-    }
-    #doc-items-list th:nth-child(2),
-    #doc-items-list td:nth-child(2) {
-        width: 30%;
-        text-align: right;
-          white-space: nowrap;
-      }
-      #doc-items-list td span {
-          display: inline-block;
-          text-align: right;
-      }
-      .card-body .d-flex.flex-column,
-      .card-body .d-flex.flex-column + .d-flex.flex-column {
-          min-width: 100px;
-      }
-      .card-body .d-flex.flex-column label.form-label {
-          white-space: normal;
-          word-break: break-word;
-          margin-bottom: 2px;
-      }
-      .card-body .d-flex.flex-column label.form-label strong {
-          display: block;
-          word-break: break-word;
-      }
-      </style>
-  @endpush
+  #doc-items-list {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+  }
+
+  #doc-items-list th,
+  #doc-items-list td {
+      padding: 6px 12px;
+      border: 1px solid #000;
+      vertical-align: top;
+      word-break: break-word;
+      overflow-wrap: break-word;
+  }
+
+  #doc-items-list th:nth-child(1),
+  #doc-items-list td:nth-child(1) {
+      width: 75%;
+      white-space: normal;
+  }
+
+  #doc-items-list th:nth-child(2),
+  #doc-items-list td:nth-child(2) {
+      width: 50%;
+      white-space: nowrap;
+      text-align: right;
+  }
+
+  #doc-items-list td span {
+      display: inline-block;  
+      text-align: right;
+  }
+
+  #form-printable .d-flex.flex-column.ms-2 label.form-label {
+      white-space: normal;
+      word-break: break-word;
+      overflow-wrap: break-word;
+  }
+  </style>
+@endpush
 
  <div class="card card-lg">
     <div class="card-body scroll  p-3" id="form-printable">
@@ -118,6 +120,13 @@
           </tr>
         </tfoot>
       </table>
+
+      <!-- Related Payment Requests Accordion -->
+      @if($voucher->paymentRequests && $voucher->paymentRequests->count() > 0)
+        @livewire('outflows.components.related-prf-accordion', [
+          'entity' => $voucher,
+        ])
+      @endif
 
       <div class="row">
         <div class="col-5">
