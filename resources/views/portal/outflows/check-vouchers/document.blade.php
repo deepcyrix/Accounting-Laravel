@@ -97,7 +97,26 @@
               <tbody>
                 @foreach($voucher->checkItems as $checkItem)
                   <tr>
-                    <td class="p-2">{{ $checkItem->name }}</td>
+                    <td class="p-2">
+                      {{ $checkItem->name }} <br>
+                      @switch($checkItem->vat_type)
+                        @case('VATable')
+                          <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">VAT Sales</span>
+                          @break
+                        @case('VAT Exempt')
+                          <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">VAT Exempt</span>
+                          @break
+                        @case('VAT Zero_Rated')
+                          <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">VAT Zero Rated</span>
+                          @break
+                        @case('NVS')
+                          <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">Non VAT</span>
+                          @break
+                      
+                        @default
+                          
+                      @endswitch
+                    </td>
                     <td class="p-2 text-end"><span style="float:right;">{{ monefy($checkItem->amt, getDocSymbol($checkItem)) }}</span></td>
                   </tr>
                 @endforeach

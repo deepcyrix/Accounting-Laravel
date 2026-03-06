@@ -88,7 +88,26 @@
         <tbody>
           @foreach($voucher->telexItems as $telexItem)
           <tr>
-            <td class="p-2">{{ $telexItem->name }}</td>
+            <td class="p-2">
+              {{ $telexItem->name }} <br>
+              @switch($telexItem->vat_type)
+                @case('VATable')
+                  <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">VAT Sales</span>
+                  @break
+                @case('VAT Exempt')
+                  <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">VAT Exempt</span>
+                  @break
+                @case('VAT Zero_Rated')
+                  <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">VAT Zero Rated</span>
+                  @break
+                @case('NVS')
+                  <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">Non VAT</span>
+                  @break
+              
+                @default
+                  
+              @endswitch
+            </td>
             <td class="p-2"><span style="float:right;">{{ monefy($telexItem->amt, getDocSymbol($telexItem)) }}</span></td>
           </tr>
           @endforeach

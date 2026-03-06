@@ -9,6 +9,7 @@
           <th class="dtheader">@sortablelink('type', 'Type')</th>
           <th class="dtheader">@sortablelink('mop', 'MOP')</th>
           <th class="dtheader">@sortablelink('purpose', 'Purpose')</th>
+          <th class="dtheader">Payee</th>
           <th class="dtheader">@sortablelink('req_payment_date', 'Needed Date')</th>
           <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amount')</th>
           <th class="dtheader">Project</th>
@@ -20,6 +21,7 @@
       <tbody id="entitybody">
         @forelse ($paymentRequests as $item)
         <tr>
+          <!-- Code -->
           <td class="text-primary">
             <input class="form-check-input align-middle me-3 my-0" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
             @if($item->deleted_at)
@@ -28,6 +30,7 @@
             <a href="{{ route('portal.payment-requests.show', encrypt($item->code)) }}">{{ $item->code }}</a>
             @endif
           </td>
+          <!-- Status -->
           <td>
             @switch($item->currentStatus()->name)
               @case('Draft')
@@ -58,9 +61,11 @@
                 <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
+          <!-- Requested By -->
             <td class="wrap-requestor">
               {{ ucwords($item->requestor) }}
             </td>
+            <!-- Type -->
             <td>
             @switch($item->type)
               @case('ca')
@@ -82,6 +87,7 @@
                 <span class="text-capitalize">None</span>
             @endswitch
           </td>
+          <!-- MOP -->
           <td>
             @switch($item->mop)
               @case('chv')
@@ -103,22 +109,33 @@
                 <span class="text-capitalize">None</span>
             @endswitch
           </td>
+          <!-- Purpose -->
           <td class="wrap-requestor">
             {{ $item->purpose }}
           </td>
+          <!-- Payee -->
+          <td class="wrap-requestor">
+            {{ $item->payee?->entry ?? "-" }}
+          </td>
+          <!-- Needed Date -->
           <td>
             {{ date('M d, Y', strtotime($item->req_payment_date)) }}
           </td>
+          <!-- Total Amount -->
           <td class="text-end">
             {{ accting_format($item->total_amt) }}
           </td>
-          <td class="wrap-requestor">
+          <!-- Project -->
+          <td>
             {{ $item->project?->name ?? "-" }}
           </td>
+          <!-- Created At -->
           <td>{{ date('M j, Y h:i A', strtotime($item->created_at)) }}</td>
+          <!-- Created By -->
           <td>
             {{ $item->creator?->full_name }}
           </td>
+          <!-- Actions -->
           <td class="text-end">
             @if(!$item->deleted_at)
               <span class="text-nowrap">
