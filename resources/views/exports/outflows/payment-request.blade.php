@@ -11,6 +11,7 @@
         <th>Request Date</th>
         <th>Required Payment Date</th>
         <th>Payee</th>
+        <th>ATC Code</th>
         <th>Total Amount Requested</th>
         <th>Special Instructions</th>
         <th>SD ID</th>
@@ -52,6 +53,7 @@
               <td>{{ $row->request_date ? date('m/d/Y', strtotime($row->request_date)) : null }}</td>
               <td>{{ $row->req_payment_date ? date('m/d/Y', strtotime($row->req_payment_date)) : null }}</td>
               <td>{{ $row->payee?->entry ?? '-' }}</td>
+              <td>{{ $row->taxCode?->atc_entry }}</td>
               <td>{{ $row->total_amt }}</td>
               <td>{{ $row->instructions }}</td>
               <td>{{ $pri->code }}</td>
@@ -114,6 +116,7 @@
             <td>{{ $row->request_date ? date('m/d/Y', strtotime($row->request_date)) : null }}</td>
             <td>{{ $row->req_payment_date ? date('m/d/Y', strtotime($row->req_payment_date)) : null }}</td>
             <td>{{ $row->payee?->entry ?? '-' }}</td>
+            <td>{{ $row->taxCode?->atc_entry }}</td>
             <td>{{ $row->total_amt }}</td>
             <td>{{ $row->instructions }}</td>
             <td></td> {{-- SD ID --}}
@@ -161,6 +164,7 @@
           <td>{{ $row->request_date ? date('m/d/Y', strtotime($row->request_date)) : null }}</td>
           <td>{{ $row->req_payment_date ? date('m/d/Y', strtotime($row->req_payment_date)) : null }}</td>
           <td>{{ $row->payee?->entry ?? '-' }}</td>
+          <td>{{ $row->taxCode?->atc_entry }}</td>
           <td>{{ $row->total_amt }}</td>
           <td>{{ $row->instructions }}</td>
           <td>{{ $pri->code }}</td>
@@ -214,7 +218,7 @@
     @endswitch
   @endforeach
   <tr>
-    <td colspan="10">Overall Total Amount Requested</td>
+    <td colspan="11">Overall Total Amount Requested</td>
     <td>{{ $rows->sum('total_amt') }}</td>
   </tr>
   @if ($startDate && $endDate)

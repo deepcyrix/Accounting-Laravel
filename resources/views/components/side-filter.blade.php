@@ -6,6 +6,7 @@
   'hasApprover' => false,
   'hasReviewer' => false,
   'permissionModule' => null,
+  'hasTaxCode' => null,
 ])
 
 <form action="{{ $route }}" method="GET">
@@ -110,6 +111,19 @@
       </div>
     @endif
     @endcan
+
+    @if ($hasTaxCode)
+      <div class="my-2">
+        <label for="taxCodeFilter" class="form-label">With Tax Code</label>
+        <select name="has_tax_code" class="form-select" id="taxCodeFilter">
+          <option value="">All Documents</option>
+          <option value="with tax code" @selected('with tax code' == request('has_tax_code'))>With Tax Code</option>
+          <option value="without tax code" @selected('without tax code' == request('has_tax_code'))>Without Tax Code</option>
+        </select>
+      </div>
+    @endif
+
+
     <div class="mt-3">
       <button class="btn" type="reset" data-bs-dismiss="offcanvas">
           Dismiss

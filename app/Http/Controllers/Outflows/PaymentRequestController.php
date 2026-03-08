@@ -86,6 +86,7 @@ class PaymentRequestController extends Controller
         $has_voucher = $request->get('has_voucher', '');
         $has_reviewer = $request->get('has_reviewer', '');
         $has_approver = $request->get('has_approver', '');
+        $has_tax_code = $request->get('has_tax_code', '');
 
         $paymentRequests = $this->moduleClass::organizationWide()
             ->with([
@@ -117,6 +118,11 @@ class PaymentRequestController extends Controller
                 } else {
                     $query->doesntHaveReviewerOrApprover('approver');
                 }
+            })
+            ->when($has_tax_code, function ($query) use ($has_tax_code) {
+                $has_tax_code === 'with tax code'
+                    ? $query->whereNotNull('tax_code_id')
+                    : $query->whereNull('tax_code_id');
             })
             ->journalEntryFilter($request->has_journal_entry)
             ->whenUserHasAnyPermission(
@@ -1233,6 +1239,7 @@ class PaymentRequestController extends Controller
         $selectedApprover = $request->get('approver_select', '');
         $selectedReviewer = $request->get('reviewer_select', '');
         $has_voucher = $request->get('has_voucher', '');
+        $has_tax_code = $request->get('has_tax_code', '');
 
 
         $exportClass = new PaymentRequestExport(
@@ -1244,7 +1251,8 @@ class PaymentRequestController extends Controller
             $has_journal_entry,
             $selectedApprover,
             $selectedReviewer,
-            $has_voucher
+            $has_voucher,
+            $has_tax_code,
         );
 
 

@@ -106,7 +106,8 @@ message="Do you really want to approve the selected entries?" button="Approve">
       'hasJournalFilter' => true,
       'hasApprover' => isApprovalPolicyEnabledForDocType('payment-requests') ?? true,
       'hasReviewer' => isApprovalPolicyEnabledForDocType('payment-requests') ?? true,
-      'permissionModule' => 'payment-requests'
+      'permissionModule' => 'payment-requests',
+      'hasTaxCode' => true,
     ])
   </div>
 </div>

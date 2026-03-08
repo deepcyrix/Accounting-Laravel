@@ -29,8 +29,9 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
     public $selectedApprover;
     public $selectedReviewer;
     public $has_voucher;
+    public $has_tax_code;
 
-    public function __construct($organization_id, $search, $startDate, $endDate, $status = null, $has_journal_entry, $selectedApprover, $selectedReviewer, $has_voucher = null)
+    public function __construct($organization_id, $search, $startDate, $endDate, $status = null, $has_journal_entry, $selectedApprover, $selectedReviewer, $has_voucher = null, $has_tax_code = null)
     {
         $this->organization_id = $organization_id;
         $this->search = $search;
@@ -41,6 +42,7 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
         $this->selectedApprover = $selectedApprover;
         $this->selectedReviewer = $selectedReviewer;
         $this->has_voucher = $has_voucher;
+        $this->has_tax_code = $has_tax_code;
     }
 
     public function view(): View
@@ -49,6 +51,7 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
         $selectedApprover = $this->selectedApprover;
         $selectedReviewer = $this->selectedReviewer;
         $has_voucher = $this->has_voucher;
+        $has_tax_code = $this->has_tax_code;
 
         $paymentRequests = PaymentRequest::query()
             ->where('organization_id', $this->organization_id)
@@ -68,6 +71,11 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
             ->when($selectedReviewer, function ($query) use($selectedReviewer) {
                 $user = User::findOrFail($selectedReviewer);
                 $query->assignedToUser($user, 'reviewer');
+            })
+            ->when($has_tax_code, function ($query) use ($has_tax_code) {
+                $has_tax_code === 'with tax code'
+                    ? $query->whereNotNull('tax_code_id')
+                    : $query->whereNull('tax_code_id');
             })
             ->search($this->search)
             ->with('paymentRequestItems', 'cashAdvance')
@@ -116,9 +124,9 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
     {
         return [
             'B' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
-            'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Amount Requested Column e.g 12,000.00
-            'O' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Amount Column e.g 12,000.00
-            'U' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Breakdown Amount Column e.g 12,000.00
+            'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Amount Requested Column e.g 12,000.00
+            'P' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Amount Column e.g 12,000.00
+            'V' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Breakdown Amount Column e.g 12,000.00
         ];
     }
 }
