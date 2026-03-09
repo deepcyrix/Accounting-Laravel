@@ -50,7 +50,7 @@ class PrfItemRule implements ValidationRule
                     'expense_item' => 'required_if:request_type,re,ip,dr|string|max:255',
                     'expense_item_amt' => 'required_if:request_type,re,ip,dr|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
                     // 'expense_item_purpose' => 'required_if:request_type,re,ip|string',
-                    'expense_item_purpose' => 'nullable|string',
+                    'expense_item_purpose' => 'nullable|string|max:255',
                 ], $messages);
             }
             else{
