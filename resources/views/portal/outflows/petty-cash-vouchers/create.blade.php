@@ -25,7 +25,7 @@
       <div class="col-lg-9 col-sm-12 mb-2">
         <div class="row">
           <div class="card">
-            <form class="project-repeater needs-validation" novalidate id="cv-form" action="{{ route('portal.petty-cash-vouchers.store', ['voucherType' => 'petty-cash-vouchers']) }}" method="POST" enctype="multipart/form-data">
+            <form class="project-repeater needs-validation" novalidate id="cv-form" action="{{ route('portal.petty-cash-vouchers.store', ['voucherType' => 'petty-cash-vouchers']) }}" method="POST" enctype="multipart/form-data" autocomplete="off">
               @csrf
               <div class="card-body">
                 <div class="row d-flex justify-content-between">

@@ -217,6 +217,7 @@ class ParticularItemInput extends Component
     public function updatedItemArray()
     {
         $this->calculateTotals();
+        $this->dispatchBreakdownEvent();
     }
 
     public function calculateTotals()

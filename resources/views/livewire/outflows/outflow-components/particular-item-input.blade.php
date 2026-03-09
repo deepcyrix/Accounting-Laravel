@@ -19,7 +19,7 @@
             <input type="hidden" name="cv_item_group[{{ $loop->iteration }}][particular_id]" value="{{ $item['particular_id'] ?? '' }}">
             <input type="text" 
               aria-label="Particular Item" 
-              wire:model.blur="itemArray.{{ $itemIndex }}.particular_item"
+              wire:model.live="itemArray.{{ $itemIndex }}.particular_item"
               name="cv_item_group[{{ $loop->iteration }}][particular_item]"
               class="form-control @error('particular_item') is-invalid @enderror" 
               placeholder="Particular Item" 
@@ -31,7 +31,7 @@
               name="cv_item_group[{{ $loop->iteration }}][vat_type]"
               id="vat_type" 
               class="form-control mt-1" 
-              wire:model.blur="itemArray.{{ $itemIndex }}.vat_type"
+              wire:model.live="itemArray.{{ $itemIndex }}.vat_type"
               wire:change="dispatchBreakdownEvent"
               required>
               <option value="" selected disabled>Select VAT Type</option>
@@ -52,7 +52,7 @@
               <input 
                 class="form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-right-radius"
                 x-mask:dynamic="$money($input)"
-                wire:model.blur="itemArray.{{ $itemIndex }}.particular_amt"
+                wire:model.live="itemArray.{{ $itemIndex }}.particular_amt"
                 name="cv_item_group[{{ $loop->iteration }}][particular_amt]"
                 {{-- wire:change="$dispatch('vat-item-updated', { items: @js($itemArray) })" --}}
                 wire:change="dispatchBreakdownEvent"
@@ -119,7 +119,17 @@
 @script
   <script>
     document.addEventListener('livewire:initialized', () => {
+      // Trigger breakdown calculation on component initialization
       Livewire.dispatch('dispatchBreakdownEvent');
+      console.log('sample');
+    });
+
+    // Also trigger on page visibility change to handle browser back
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        Livewire.dispatch('dispatchBreakdownEvent');
+        console.log('sample 2');
+      }
     });
   </script>
 @endscript

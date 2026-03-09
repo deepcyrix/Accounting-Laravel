@@ -22,7 +22,7 @@
               <input 
                 x-mask:dynamic="$money($input)"
                 type="text" 
-                wire:model.blur="itemArray.{{ $itemIndex }}.budget_amt" 
+                wire:model.live="itemArray.{{ $itemIndex }}.budget_amt" 
                 class="form-control budget_amt @error('budget_amt') is-invalid @enderror
                 input-right-radius" 
                 placeholder="Amount" 

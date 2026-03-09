@@ -35,7 +35,7 @@
                 <input
                   type="text"
                   name="pr_item_group[{{ $loop->iteration }}][expense_item_amt]"
-                  wire:model.blur="itemArray.{{ $itemIndex }}.expense_item_amt"
+                  wire:model.live="itemArray.{{ $itemIndex }}.expense_item_amt"
                   x-mask:dynamic="$money($input)"
                   class="form-control expense_item_amt @error('itemArray.' . $itemIndex . '.expense_item_amt') is-invalid @enderror input-right-radius"
                   placeholder="Amount"

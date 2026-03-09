@@ -185,7 +185,7 @@ class BaseVoucherFormRequest extends FormRequest
             ],
 
             // VAT Breakdown
-            'subtotal_amount' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'subtotal_amount' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'gt:0'],
             'vat_sales' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'vat_zero_rated' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'vat_exempt' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
@@ -307,6 +307,7 @@ class BaseVoucherFormRequest extends FormRequest
             'subtotal_amount.required' => 'The subtotal amount is required.',
             'subtotal_amount.numeric' => 'The subtotal amount must be a valid number.',
             'subtotal_amount.regex' => 'The subtotal amount must be a valid monetary value (up to 2 decimal places).',
+            'subtotal_amount.gt' => 'Subtotal amount must be greater than 0.',
 
             'vat_sales.numeric' => 'The VAT sales must be a valid number.',
             'vat_sales.regex' => 'The VAT sales must be a valid monetary value (up to 2 decimal places).',
