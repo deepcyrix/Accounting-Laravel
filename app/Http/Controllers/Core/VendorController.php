@@ -21,7 +21,6 @@ class VendorController extends MasterlistController
 
     public function index(Request $request)
     {
-        // $this->authorize('view-any', Vendor::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -31,25 +30,58 @@ class VendorController extends MasterlistController
         ];
 
         $search = $request->get('search', '');
-        $vendors = Vendor::organizationWide()
-            ->sortable()
-            // ->whereNull('project_id')
+
+        // Start with base query
+        $query = Vendor::organizationWide();
+
+        // Apply search if present
+        if (!empty($search)) {
+            $query->search($search);
+        }
+
+        // Apply filter from widget clicks
+        if ($request->has('status')) {
+            switch($request->status) {
+                case 'active':
+                    $query->where('is_active', true);
+                    break;
+                case 'deactivated':
+                    $query->where('is_active', false);
+                    break;
+                case 'corporate':
+                    $query->where('is_active', true)
+                        ->whereNotNull('company_name')
+                        ->where('company_name', '!=', '');
+                    break;
+                case 'individual':
+                    $query->where('is_active', true)
+                        ->where(function($q) {
+                            $q->whereNull('company_name')
+                                ->orWhere('company_name', '');
+                        });
+                    break;
+                case 'missing_files':
+                    $query->where('is_active', true)
+                        ->whereDoesntHave('vendorFiles');
+                    break;
+            }
+        }
+
+        // Apply sorting and pagination
+        $vendors = $query->sortable()
             ->orderBy('id','desc')
             ->search($search)
             ->paginate(50);
 
         setPermissionsTeamId($organization->id);
+
         if ($request->ajax()) {
             return view('portal.organization.master-lists.vendors.table', compact('vendors'));
         }
 
         return view(
             'portal.organization.master-lists.vendors.index',
-            compact(
-                'breadcrumbs',
-                'organization',
-                'vendors'
-            )
+            compact('breadcrumbs', 'organization', 'vendors')
         );
     }
 
@@ -57,7 +89,7 @@ class VendorController extends MasterlistController
     {
         $organization = auser()->organization;
         $decipher = decrypt($cipher);
-        
+
         $vendor = Vendor::organizationWide()
             ->where('code', $decipher)
             ->firstOrFail();

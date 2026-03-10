@@ -22,11 +22,11 @@ class Project extends AbstractMinimalLayout
     public function run()
     {
         $countProjects = ModelProject::organizationWide()->count();
-        
+
         $countActives = ModelProject::organizationWide()
             ->where('is_active', true)->count();
 
-        $countDeactivated = ModelProject::organizationWide()
+        $countInactives = ModelProject::organizationWide()
             ->where('is_active', false)->count();
 
         $countMissingContracts = ModelProject::organizationWide()
@@ -34,7 +34,7 @@ class Project extends AbstractMinimalLayout
             ->where(function($query){
                 $query->where('amount', '>', 0);
                 $query->whereDoesntHave('files');
-            })
+            }) //for missing contract files
             ->count();
 
         $this->setLayout([
@@ -55,8 +55,8 @@ class Project extends AbstractMinimalLayout
             [
                 'icon' => 'ti-plug-off',
                 'iconbg' => 'bg-pink-lt',
-                'header' => 'Deactivated',
-                'content' => $countDeactivated,
+                'header' => 'Inactive',
+                'content' => $countInactives,
                 'url' => appendQueryParams(['status' => 'deactivated']),
             ],
             [

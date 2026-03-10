@@ -34,15 +34,52 @@ class CustomerController extends MasterlistController
         ];
 
         $search = $request->get('search', '');
-        $customers = Customer::organizationWide()
-            ->sortable()
-            ->search($search)
+
+        // Start with base query
+        $query = Customer::organizationWide();
+
+        // Apply search if present
+        if (!empty($search)) {
+            $query->search($search);
+        }
+
+        // Apply filter from widget clicks
+        if ($request->has('status')) {
+            switch($request->status) {
+                case 'active':
+                    $query->where('is_active', true);
+                    break;
+                case 'deactivated':
+                    $query->where('is_active', false);
+                    break;
+                case 'corporate':
+                    $query->where('is_active', true)
+                        ->whereNotNull('company_name')
+                        ->where('company_name', '!=', '');
+                    break;
+                case 'individual':
+                    $query->where('is_active', true)
+                        ->where(function($q) {
+                            $q->whereNull('company_name')
+                                ->orWhere('company_name', '');
+                        });
+                    break;
+                case 'missing_files':
+                    $query->where('is_active', true)
+                        ->whereDoesntHave('customerFiles');
+                    break;
+            }
+        }
+
+        // Apply sorting and pagination
+        $customers = $query->sortable()
             ->orderBy('id','desc')
             ->paginate(50);
 
         $terms = PaymentTerm::organizationWide()->get();
 
         setPermissionsTeamId($organization->id);
+
         if ($request->ajax()) {
             return view('portal.organization.master-lists.customers.table', compact('customers'));
         }

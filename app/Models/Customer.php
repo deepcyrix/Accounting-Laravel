@@ -60,12 +60,12 @@ class Customer extends Model
     ];
 
     protected $appends = [
-        'entry', 
-        'address_id', 
-        'line', 
-        'city', 
-        'region', 
-        'country', 
+        'entry',
+        'address_id',
+        'line',
+        'city',
+        'region',
+        'country',
         'zip',
     ];
 
@@ -94,7 +94,7 @@ class Customer extends Model
 
     // List all relations that does not have softdelete
     public array $deletableRelations = [
-        
+
     ];
 
     // List all relations that must be free of reconciliations before deletion
