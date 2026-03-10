@@ -213,22 +213,6 @@ class CustomerController extends MasterlistController
             ->withInfo('Your Import has begun and will processed in background.');
     }
 
-    public function getCustomers(): JsonResponse
-    {
-        $options = Customer::organizationWide()
-            ->where('is_active', true)
-            ->get();
-        $formattedOptions = [];
-        foreach ($options as $option) {
-            $formattedOptions[] = [
-                'id' => $option->id,
-                'text' => $option->entry,
-            ];
-        }
-
-        return response()->json($formattedOptions);
-    }
-
     public function getCustomer($id): JsonResponse
     {
         $customer = Customer::find($id);

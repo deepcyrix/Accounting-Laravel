@@ -235,6 +235,11 @@ class Vendor extends Model
         return $this->hasMany(BudgetAllocation::class, 'payee_id');
     }
 
+    public function vendorFiles()
+    {
+        return $this->hasMany(VendorFile::class);
+    }
+
     public static function boot()
     {
         parent::boot();

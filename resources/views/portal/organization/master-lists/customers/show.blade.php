@@ -30,6 +30,14 @@
 @endsection
 
 @section('header-actions')
+  <div class="col-auto ms-auto">
+    <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+      @include('_partials.error-alert')
+      @include('_partials.warning-alert')
+      @include('_partials.danger-alert')
+      @include('_partials.info-alert')
+    </div>
+  </div>
 @endsection
 
 @section('content')
@@ -130,6 +138,7 @@
             </div>
             <div class="col-lg-8 mt-3 mb-2">
               <div class="row">
+                <!-- Customer Details -->
                 <div class="col-lg-12">
                   <div class="card">
                     {{-- <div class="card-header">
@@ -168,6 +177,7 @@
                   </div>
                 </div>
               </div>
+              <!-- Address Book -->
               <div class="row mt-3 mb-2">
                 <div class="col-lg-12">
                   <div class="card overflow-auto" style="max-height: 325px">
@@ -252,6 +262,15 @@
             </div>
           </div>
           {{-- Customer Information End --}}
+
+          <!-- Contract Files -->
+          <div class="row">
+
+            <div class="col-lg-12 mb-3">
+              @livewire('masterlist.customers.contract-file-list', [$customer->code])
+            </div>
+
+          </div>
 
           <!-- Unpaid Invoices Start -->
 

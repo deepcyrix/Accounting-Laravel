@@ -6,6 +6,7 @@ use App\Http\Controllers\Core\AssigneeController;
 use App\Http\Controllers\Core\CategoryController;
 use App\Http\Controllers\Core\ChartAccountController;
 use App\Http\Controllers\Core\CustomerController;
+use App\Http\Controllers\Core\CustomerFileController;
 use App\Http\Controllers\Core\JournalEntryController;
 use App\Http\Controllers\Core\ManualJournalEntryController;
 use App\Http\Controllers\Core\MediaController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Core\ProjectController;
 use App\Http\Controllers\Core\ReviewController;
 use App\Http\Controllers\Core\VendorController;
 use App\Http\Controllers\Core\Settings\DefaultAssigneeController;
+use App\Http\Controllers\Core\VendorFileController;
 use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\Organization\ApproverController;
 use App\Http\Controllers\Portal\Organization\BankSettingsController;
@@ -212,6 +214,21 @@ Route::group([
         ->middleware('guide:masterlists/vendors')
         ->except(['create', 'show']);
 
+    Route::controller(VendorFileController::class)
+        ->prefix('vendor-files')
+        ->name('vendor-files.')
+        ->group(function() {
+
+            // Store and Update
+            Route::post('store/{vendor_id}', 'store')->name('store');
+            Route::patch('update/{vendor_id}/{id}', 'update')->name('update');
+
+            Route::get('edit/{id}','edit')->name('edit');
+
+            // Delete
+            Route::delete('destroy/{vendor_id}/{id}', 'destroy')->name('destroy');
+        });
+
     /**
      * Missing Documentation
      */
@@ -243,13 +260,11 @@ Route::group([
             Route::get('archives', 'archives')->name('archives');
             Route::get('restore/{id}', 'restore')->name('restore');
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
-            Route::get('/fetch', 'fetch')->name('fetch');
 
             //AJAX Route
             Route::post('/ajaxStore', 'ajaxStore')->name('ajaxStore');
             Route::post('/ajaxUpdate', 'ajaxUpdate')->name('ajaxUpdate');
             //JSON Route
-            Route::get('/get-customers-list-json', 'getCustomers')->name('fetch-list');// Used
             Route::get('/get-customer-details-json/{id}',  'getCustomer')->name('fetch'); // Used
             //Queue Route
             Route::post('/import', 'import')->name('import');
@@ -258,6 +273,22 @@ Route::group([
             Route::post('/deactivate/{cipher}', 'deactivate')->name('deactivate');
             Route::post('/activate/{cipher}', 'activate')->name('activate');
         });
+
+    Route::controller(CustomerFileController::class)
+        ->prefix('customer-files')
+        ->name('customer-files.')
+        ->group(function() {
+
+            // Store and Update
+            Route::post('store/{customer_id}', 'store')->name('store');
+            Route::patch('update/{customer_id}/{id}', 'update')->name('update');
+
+            Route::get('edit/{id}','edit')->name('edit');
+
+            // Delete
+            Route::delete('destroy/{customer_id}/{id}', 'destroy')->name('destroy');
+        });
+
     Route::resource('customers', CustomerController::class)
         ->middleware('guide:masterlists/customers')
         ->only(['index', 'store', 'show', 'destroy', 'create', 'update']);

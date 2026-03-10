@@ -203,6 +203,15 @@
           </div>
           <!-- Vendor Information End -->
 
+          <!-- Contract Files -->
+          <div class="row">
+
+            <div class="col-lg-12 mb-3">
+              @livewire('masterlist.vendors.contract-file-list', [$vendor->code])
+            </div>
+
+          </div>
+
           <div class="row">
             <!-- Cash Voucher List Start -->
               @livewire('masterlist.vendors.cash-voucher-list', [$vendor->code])

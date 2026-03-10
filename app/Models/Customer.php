@@ -205,6 +205,11 @@ class Customer extends Model
         return $this->belongsToMany(Project::class);
     }
 
+    public function customerFiles()
+    {
+        return $this->hasMany(CustomerFile::class);
+    }
+
     public function otherInflows()
     {
         return $this->hasMany(OtherInflow::class);
