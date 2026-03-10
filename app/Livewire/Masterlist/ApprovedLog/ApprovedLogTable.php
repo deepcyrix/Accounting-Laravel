@@ -32,17 +32,24 @@ class ApprovedLogTable extends Component
     public function mount($table_type)
     {
         $this->table_type = $table_type;
+        // Dispatch initial filter values when component mounts
+        $this->dispatchFilterValues();
     }
 
     public function resetEndDate()
     {
         $this->endDate = null;
+        $this->dispatchFilterValues();
     }
 
-    // Reset pagination when filters change
     public function updatingSelectedModule()
     {
         $this->resetPage();
+    }
+
+    public function updatedSelectedModule()
+    {
+        $this->dispatchFilterValues();
     }
 
     public function updatingStartDate()
@@ -50,9 +57,37 @@ class ApprovedLogTable extends Component
         $this->resetPage();
     }
 
+    public function updatedStartDate()
+    {
+        $this->dispatchFilterValues();
+    }
+
     public function updatingEndDate()
     {
         $this->resetPage();
+    }
+
+    public function updatedEndDate()
+    {
+        $this->dispatchFilterValues();
+    }
+
+    public function filter()
+    {
+        $this->resetPage();
+        $this->dispatchFilterValues();
+    }
+
+    /**
+     * Dispatch filter values to the parent page
+     */
+    protected function dispatchFilterValues()
+    {
+        $this->dispatch('filters-updated',
+            selectedModule: $this->selectedModule,
+            startDate: $this->startDate,
+            endDate: $this->endDate
+        );
     }
 
     protected function setModuleName($moduleBasename)
@@ -60,11 +95,6 @@ class ApprovedLogTable extends Component
         $this->moduleSlug = Str::kebab(Str::plural($moduleBasename));
         $this->moduleTitlePlural = ucwords(kebabToWords($this->moduleSlug));
         $this->moduleTitleSingular = singularize($this->moduleTitlePlural);
-    }
-
-    public function filter()
-    {
-        $this->resetPage();
     }
 
     private function getBaseQuery()
@@ -132,7 +162,7 @@ class ApprovedLogTable extends Component
             'approved_date' => date('M d Y', strtotime($record->date_approved)),
             'approved_by' => $record->creator?->full_name ??
                 ($this->table_type == 'user_based' ? "Deleted User" : "Missing User"),
-            'approved_by_id' => $record->creator_id, // Useful for debugging
+            'approved_by_id' => $record->creator_id,
             'remarks' => $record->remarks,
             'url' => $url,
         ];
@@ -192,7 +222,7 @@ class ApprovedLogTable extends Component
     {
         return $this->table_type == 'organization_based';
     }
-    
+
     public function getCurrentUserName()
     {
         return auser()->full_name;

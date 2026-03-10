@@ -1,3 +1,4 @@
+{{-- resources/views/portal/organization/approved-entries/index.blade.php --}}
 @extends('_layouts.' . userside())
 
 @section('title', "$organization->name Approved Entries")
@@ -10,12 +11,21 @@
     width: 448px;
     margin-bottom: 0px;
   }
+  .heading-with-export {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .heading-with-export h2 {
+    margin-bottom: 0;
+  }
 </style>
 @endsection
 
 @section('header-actions')
-<div class="col-auto ms-auto">
-  <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+<div class="d-flex col-auto ms-auto align-items-center">
+  <div class="alert-container d-flex justify-content-end p-0 ps-2" id="alert-con">
     @include('_partials.error-alert')
     @include('_partials.warning-alert')
     @include('_partials.danger-alert')
@@ -34,12 +44,47 @@
 
       <div class="col d-flex flex-column">
         <div class="card-body">
+          <div class="heading-with-export">
+            <h2 class="mt-1 mb-4">Approved Entries</h2>
 
-          <h2 class="mt-1 mb-4">Approved Entries</h2>
+            {{-- Export Dropdown --}}
+            <div class="dropdown">
+              <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
+                <i class="ti ti-file-export me-2 icon"></i> Export
+              </button>
+              <div class="dropdown-menu dropdown-menu-end">
+                <a class="dropdown-item" data-bs-target="#entity-export" data-bs-toggle="modal">
+                  <i class="ti ti-file-type-xls icon me-2"></i> Excel
+                </a>
+              </div>
+            </div>
+          </div>
+
           <p class="text-muted mb-4">These are the organization's approved records across different modules.</p>
 
-          @livewire('masterlist.approved-log.approved-log-table',['table_type' => 'organization_based'])
+          {{-- Add Alpine.js wrapper to capture Livewire events --}}
+          <div
+            x-data="{
+              filters: { selectedModule: '', startDate: '', endDate: '' },
+              init() {
+                // Listen for Livewire events
+                Livewire.on('filters-updated', (data) => {
+                  this.filters = data;
 
+                  // Update hidden form fields in the modal
+                  const moduleInput = document.querySelector('input[name=\"selected_module\"]');
+                  const startDateInput = document.querySelector('input[name=\"start_date\"]');
+                  const endDateInput = document.querySelector('input[name=\"end_date\"]');
+
+                  if (moduleInput) moduleInput.value = data.selectedModule || '';
+                  if (startDateInput) startDateInput.value = data.startDate || '';
+                  if (endDateInput) endDateInput.value = data.endDate || '';
+                });
+              }
+            }"
+          >
+            @livewire('masterlist.approved-log.approved-log-table',['table_type' => 'organization_based'])
+          </div>
         </div>
       </div>
     </div>
@@ -47,10 +92,79 @@
 </div>
 @endsection
 
-@section('vendor-scripts')
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@section('modals')
+{{-- Update the export modal to include hidden fields for filters --}}
+<div class="modal fade" id="entity-export" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="entity-export-label" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form action="{{ route('portal.organization.approved-entries.export') }}" method="POST">
+        @csrf
+
+        <div class="modal-header">
+          <h5 class="modal-title" id="entity-export-label">Export Approved Entries</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="file_name" class="form-label">File Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="file_name" name="file_name" required placeholder="Enter file name">
+          </div>
+
+          {{-- Hidden fields to store filter values from Livewire --}}
+          <input type="hidden" name="selected_module" value="">
+          <input type="hidden" name="start_date" value="">
+          <input type="hidden" name="end_date" value="">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="ti ti-file-export me-2"></i> Export
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
 @endsection
 
-@section('page-scripts')
-{{-- Additional JavaScript if needed --}}
+@section('vendor-scripts')
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.3/xlsx.full.min.js"></script>
+
+{{-- Add this script to handle Livewire events --}}
+<script>
+  document.addEventListener('livewire:init', function() {
+    console.log('Livewire initialized');
+
+    // Alternative method to capture Livewire events if the Alpine approach doesn't work
+    Livewire.on('filters-updated', (data) => {
+      console.log('Filters updated:', data);
+
+      // Update hidden form fields when modal is opened
+      const moduleInput = document.querySelector('input[name="selected_module"]');
+      const startDateInput = document.querySelector('input[name="start_date"]');
+      const endDateInput = document.querySelector('input[name="end_date"]');
+
+      if (moduleInput) moduleInput.value = data.selectedModule || '';
+      if (startDateInput) startDateInput.value = data.startDate || '';
+      if (endDateInput) endDateInput.value = data.endDate || '';
+    });
+  });
+
+  // Also update filters when modal is about to show
+  document.addEventListener('DOMContentLoaded', function() {
+    const exportModal = document.getElementById('entity-export');
+    if (exportModal) {
+      exportModal.addEventListener('show.bs.modal', function() {
+        // Try to get current filters from Livewire component
+        if (typeof Livewire !== 'undefined') {
+          // You could also emit an event to request current filters
+          Livewire.emit('request-current-filters');
+        }
+      });
+    }
+  });
+</script>
 @endsection

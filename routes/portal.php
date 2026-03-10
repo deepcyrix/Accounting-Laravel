@@ -63,14 +63,16 @@ Route::group([
             });
 
         Route::controller(OrganizationLogController::class)
-            ->prefix('logs')
-            ->group(function(){
-                Route::get('activity-log', 'index')->name('activity-logs');
-                Route::get('approved-entries','approvedEntries')->name('approved-entries');
-                Route::get('reviewed-entries','reviewedEntries')->name('reviewed-entries');
-            });
+        ->prefix('logs')
+        ->group(function(){
+            Route::get('activity-log', 'index')->name('activity-logs');
+            Route::get('approved-entries','approvedEntries')->name('approved-entries');
+            Route::get('reviewed-entries','reviewedEntries')->name('reviewed-entries');
+            Route::post('approved-entries/export', 'exportApprovedEntries')->name('approved-entries.export');
+            Route::post('reviewed-entries/export', 'exportReviewedEntries')->name('reviewed-entries.export');
+        });
         Route::resource('document-settings', SettingsController::class)->middleware('guide:manage-org/signatories-settings');
-        
+
         Route::controller(DefaultAssigneeController::class)
             ->prefix('assignee-settings')
             ->name('assignee-settings.')

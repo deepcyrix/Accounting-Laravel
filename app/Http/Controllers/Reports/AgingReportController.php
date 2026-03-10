@@ -58,7 +58,7 @@ class AgingReportController extends Controller
             ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
-        
+
         $sort = $request->get('sort', 'default_column');
         $direction = $request->get('direction', 'asc');
 
@@ -131,7 +131,7 @@ class AgingReportController extends Controller
             })
             ->orderBy('due_date')
             ->groupBy('invoices.id', 'invoices.code');
-        
+
         $detailedService = new DetailedService();
         // $invoiceRep = $query
         //     ->get();
@@ -165,7 +165,7 @@ class AgingReportController extends Controller
 
                 $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->statusFlags->where('date', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
-    
+
             return $remainingAmount - $taxOnHand;
             })
             ->sum();
@@ -177,10 +177,10 @@ class AgingReportController extends Controller
                 $allocatedAmount = $item->histories
                     ->where('date', '<=', $reportDate->copy())
                     ->sum('pivot.amount');
-    
+
                 $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->statusFlags->where('date', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
-        
+
                 return $remainingAmount - $taxOnHand;
             })
             ->sum();
@@ -192,10 +192,10 @@ class AgingReportController extends Controller
                 $allocatedAmount = $item->histories
                     ->where('date', '<=', $reportDate->copy())
                     ->sum('pivot.amount');
-    
+
                 $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->statusFlags->where('date', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
-        
+
                 return $remainingAmount - $taxOnHand;
             })
             ->sum();
@@ -207,10 +207,10 @@ class AgingReportController extends Controller
                 $allocatedAmount = $item->histories
                     ->where('date', '<=', $reportDate->copy())
                     ->sum('pivot.amount');
-    
+
                 $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->statusFlags->where('date', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
-        
+
                 return $remainingAmount - $taxOnHand;
             })
             ->sum();
@@ -221,10 +221,10 @@ class AgingReportController extends Controller
                 $allocatedAmount = $item->histories
                     ->where('date', '<=', $reportDate->copy())
                     ->sum('pivot.amount');
-    
+
                 $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->statusFlags->where('date', '<=', $reportDate)->contains('name', 'Tax certificate on-hand') ? $item->ewt : 0;
-        
+
                 return $remainingAmount - $taxOnHand;
             })
             ->sum();
@@ -336,9 +336,9 @@ class AgingReportController extends Controller
             })
             ->withSum(['invoices as unpaidTotal' => function ($query) use ($reportDate) {
                 $query->where('inv_date', '<=', $reportDate->copy())
-                    ->selectRaw('SUM(total - (SELECT COALESCE(SUM(ch.pivot_amount), 0) 
-                                    FROM collection_histories ch 
-                                    WHERE ch.invoice_id = invoices.id 
+                    ->selectRaw('SUM(total - (SELECT COALESCE(SUM(ch.pivot_amount), 0)
+                                    FROM collection_histories ch
+                                    WHERE ch.invoice_id = invoices.id
                                     AND ch.date <= ?))', [$reportDate]);
             }], 'total')
             ->withSum(['invoices as taxOnHand' => function ($query) use ($reportDate) {
@@ -411,7 +411,7 @@ class AgingReportController extends Controller
 
         $perCustomerService = new PerCustomerService();
         $customers = $perCustomerService->sortAndPaginate($query, $isPaginated, $reportDate);
-        
+
         $invoiceRep = Invoice::organizationWide()
             ->withSum(['histories as paid_amount' => function ($query) use ($reportDate) {
                 $query->where('date', '<=', $reportDate);
@@ -468,10 +468,10 @@ class AgingReportController extends Controller
             ->map(function ($item) use($reportDate) {
                 // return $item->adjusted_total - $item->paid_amount;
                 $allocatedAmount = $item->paid_amount;
-    
+
                 $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->tax_on_hand;
-        
+
                 return $remainingAmount - $taxOnHand;
             })
             ->sum();
@@ -481,10 +481,10 @@ class AgingReportController extends Controller
             ->where('due_date', '>=', $thirtyDaysAgo)
             ->map(function ($item) use($reportDate) {
                 $allocatedAmount = $item->paid_amount;
-    
+
                 $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->tax_on_hand;
-        
+
                 return $remainingAmount - $taxOnHand;
             })
             ->sum();
@@ -494,10 +494,10 @@ class AgingReportController extends Controller
             ->where('due_date', '>=', $sixtyDaysAgo)
             ->map(function ($item) use($reportDate) {
                 $allocatedAmount = $item->paid_amount;
-    
+
                 $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->tax_on_hand;
-        
+
                 return $remainingAmount - $taxOnHand;
             })
             ->sum();
@@ -507,10 +507,10 @@ class AgingReportController extends Controller
             ->where('due_date', '>=', $ninetyDaysAgo)
             ->map(function ($item) use($reportDate) {
                 $allocatedAmount = $item->paid_amount;
-    
+
                 $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->tax_on_hand;
-        
+
                 return $remainingAmount - $taxOnHand;
             })
             ->sum();
@@ -519,10 +519,10 @@ class AgingReportController extends Controller
             ->where('due_date', '<', $ninetyDaysAgo)
             ->map(function ($item) use($reportDate) {
                 $allocatedAmount = $item->paid_amount;
-    
+
                 $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->tax_on_hand;
-        
+
                 return $remainingAmount - $taxOnHand;
             })
             ->sum();
@@ -531,10 +531,10 @@ class AgingReportController extends Controller
             ->where('inv_date', '<=', $reportDate->copy())
             ->map(function ($item) use($reportDate) {
                 $allocatedAmount = $item->paid_amount;
-    
+
                 $remainingAmount = $item->adjusted_total - $allocatedAmount;
                 $taxOnHand = $item->tax_on_hand;
-        
+
                 return $remainingAmount - $taxOnHand;
             })->sum();
         $grand_total = $grand_total > 0 ? max($grand_total, 1) : 0;
@@ -628,7 +628,7 @@ class AgingReportController extends Controller
                                 ->orWhereDoesntHave('statusFlags', function ($q) {
                                     $q->where('name', 'Fully collected');
                                 });
-                            });   
+                            });
                             $query->whereBetween('inv_date', [$startdate->startOfDay(), $enddate->endOfDay()]);
 
                             $query->withSum(['debitNotes as total_decrease' => function($query) use($enddate){
@@ -663,7 +663,7 @@ class AgingReportController extends Controller
                         return $invoice->histories->pluck('pivot.amount');
                     })->sum();
                 $unpaid_amount = $gross_amount - $collected_amount;
-                
+
             } else {
                 throw ValidationException::withMessages([
                     'customer' => ['No customer selected.'], // The key should match your form field
@@ -799,7 +799,7 @@ class AgingReportController extends Controller
                 break;
         }
 
-        
+
 
         // Render the main content
         $html = view('reports._partials.report-layout', $data + [

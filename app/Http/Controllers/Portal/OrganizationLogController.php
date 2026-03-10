@@ -5,6 +5,10 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Models\Activity;
 use App\Models\Organization;
+use App\Exports\Core\ApprovedEntries\ApprovedEntriesExport;
+use App\Exports\Core\ReviewedEntries\ReviewedEntriesExport;
+use App\Jobs\ProcessExport;
+use Illuminate\Http\Request;
 
 class OrganizationLogController extends Controller
 {
@@ -42,6 +46,40 @@ class OrganizationLogController extends Controller
         ));
     }
 
+    /**
+     * Export approved entries using background job
+     */
+    public function exportApprovedEntries(Request $request)
+    {
+        $this->authorize('view-any', Organization::class);
+
+        $request->validate([
+            'file_name' => 'required|string|max:255',
+        ]);
+
+        $organization = auser()->organization;
+        $user = auser();
+        $tableType = 'organization_based';
+
+        // Get filter values from the request
+        $selectedModule = $request->input('selected_module');
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
+
+        // Dispatch job for background processing
+        ProcessExport::dispatch(
+            new ApprovedEntriesExport($organization->id, $tableType, $selectedModule, $startDate, $endDate),
+            $request->file_name,
+            $user,
+            'local_public'
+        )
+        ->onConnection('redis')
+        ->onQueue('export');
+
+        return redirect()->route('portal.organization.approved-entries')
+            ->with('info', 'Your export has been initiated and will be processed in the background.');
+    }
+
     public function reviewedEntries()
     {
         $this->authorize('view-any', Organization::class);
@@ -57,5 +95,39 @@ class OrganizationLogController extends Controller
             'breadcrumbs',
             'organization'
         ));
+    }
+
+    /**
+     * Export reviewed entries using background job
+     */
+    public function exportReviewedEntries(Request $request)
+    {
+        $this->authorize('view-any', Organization::class);
+
+        $request->validate([
+            'file_name' => 'required|string|max:255',
+        ]);
+
+        $organization = auser()->organization;
+        $user = auser();
+        $tableType = 'organization_based';
+
+        // Get filter values from the request
+        $selectedModule = $request->input('selected_module');
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
+
+        // Dispatch job for background processing
+        ProcessExport::dispatch(
+            new ReviewedEntriesExport($organization->id, $tableType, $selectedModule, $startDate, $endDate),
+            $request->file_name,
+            $user,
+            'local_public'
+        )
+        ->onConnection('redis')
+        ->onQueue('export');
+
+        return redirect()->route('portal.organization.reviewed-entries')
+            ->with('info', 'Your export has been initiated and will be processed in the background.');
     }
 }

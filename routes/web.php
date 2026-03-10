@@ -62,6 +62,10 @@ Route::group(['prefix' => 'account', 'as' => 'account.', 'middleware' => ['auth'
     Route::get('/logs/approved-entries', [ProfileController::class, 'approvedEntries'])->name('approvedEntries');
     Route::get('/logs/reviewed-entries', [ProfileController::class, 'reviewedEntries'])->name('reviewedEntries');
 
+    // Export routes - ADD THESE
+    Route::post('/logs/approved-entries/export', [ProfileController::class, 'exportApprovedEntries'])->name('approvedEntries.export');
+    Route::post('/logs/reviewed-entries/export', [ProfileController::class, 'exportReviewedEntries'])->name('reviewedEntries.export');
+
     Route::post('devices/logout/all', [DeviceController::class, 'logoutAllDevices'])
         ->name('devices.logoutAll');
     Route::get('devices/logout/{device_id}', [DeviceController::class, 'logoutDevice'])
@@ -84,7 +88,3 @@ Route::group(['prefix' => 'public', 'as' => 'public.'], function () {
 });
 
 Route::view('/coming-soon', 'pages.coming-soon')->middleware('auth','verified')->name('coming-soon');
-
-Route::prefix('_testing')
-    ->middleware(['testing'])
-    ->group(__DIR__.'/_testing.php');

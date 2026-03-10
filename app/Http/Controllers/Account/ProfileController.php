@@ -11,6 +11,9 @@ use App\Models\Platform;
 use App\Models\User;
 use App\Models\UserPosition;
 use App\Notifications\ChangeEmailNotification;
+use App\Exports\Core\ApprovedEntries\ApprovedEntriesExport;
+use App\Exports\Core\ReviewedEntries\ReviewedEntriesExport;
+use App\Jobs\ProcessExport;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
@@ -86,7 +89,46 @@ class ProfileController extends Controller
 
         return view('account.approved_entries', compact(
             'breadcrumbs',
+            'organization'
         ));
+    }
+
+    /**
+     * Export approved entries for the current user
+     */
+    public function exportApprovedEntries(Request $request)
+    {
+        $request->validate([
+            'file_name' => 'required|string|max:255',
+        ]);
+
+        $user = auser();
+        $tableType = 'user_based';
+
+        // Get filter values from the request
+        $selectedModule = $request->input('selected_module');
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
+
+        // Dispatch job for background processing with user_id
+        ProcessExport::dispatch(
+            new ApprovedEntriesExport(
+                $user->organization->id,
+                $tableType,
+                $selectedModule,
+                $startDate,
+                $endDate,
+                $user->id // Pass user_id for filtering
+            ),
+            $request->file_name,
+            $user,
+            'local_public'
+        )
+        ->onConnection('redis')
+        ->onQueue('export');
+
+        return redirect()->route('account.approvedEntries')
+            ->with('info', 'Your export has been initiated and will be processed in the background.');
     }
 
     public function reviewedEntries()
@@ -103,7 +145,46 @@ class ProfileController extends Controller
 
         return view('account.reviewed_entries', compact(
             'breadcrumbs',
+            'organization'
         ));
+    }
+
+    /**
+     * Export reviewed entries for the current user
+     */
+    public function exportReviewedEntries(Request $request)
+    {
+        $request->validate([
+            'file_name' => 'required|string|max:255',
+        ]);
+
+        $user = auser();
+        $tableType = 'user_based';
+
+        // Get filter values from the request
+        $selectedModule = $request->input('selected_module');
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
+
+        // Dispatch job for background processing with user_id
+        ProcessExport::dispatch(
+            new ReviewedEntriesExport(
+                $user->organization->id,
+                $tableType,
+                $selectedModule,
+                $startDate,
+                $endDate,
+                $user->id // Pass user_id for filtering
+            ),
+            $request->file_name,
+            $user,
+            'local_public'
+        )
+        ->onConnection('redis')
+        ->onQueue('export');
+
+        return redirect()->route('account.reviewedEntries')
+            ->with('info', 'Your export has been initiated and will be processed in the background.');
     }
 
     public function recovery()
@@ -163,8 +244,6 @@ class ProfileController extends Controller
             abort(404);
         }
 
-        // $user->sendEmailVerificationNotification();
-        // dispatch(new SendEmailVerify($decryptedNewEmail, $user->first_name));
         SendEmailVerify::dispatch($decryptedNewEmail, $user->first_name)->onConnection('redis')->onQueue('auth');
         $user->email = $decryptedNewEmail;
         $user->email_verified_at = null;
@@ -185,24 +264,6 @@ class ProfileController extends Controller
         }
 
         $user->email_verified_at = Carbon::now();
-        // $cooldownPeriodInMinutes = 30;
-        // $lastUpdateTimestamp = $user->last_email_update_at;
-        // $cooldownTimestamp = Carbon::parse($lastUpdateTimestamp)->addMinutes($cooldownPeriodInMinutes);
-        // if ($cooldownTimestamp->isFuture()) {
-        //     throw ValidationException::withMessages([
-        //         'email' => 'You can update your email again after 30 minutes.',
-        //     ]);
-        // }
-
-        // $emailUpdateLimit = 10;
-        // $emailUpdatesCount = $user->email_updates_count;
-        // if ($emailUpdatesCount >= $emailUpdateLimit) {
-        //     throw ValidationException::withMessages([
-        //         'email' => 'You have reached the maximum limit for email updates.',
-        //     ]);
-        // }
-
-        // $user->email_updates_count++;
         $user->save();
         session()->forget('await_email');
 

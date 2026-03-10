@@ -32,17 +32,24 @@ class ReviewedLogTable extends Component
     public function mount($table_type)
     {
         $this->table_type = $table_type;
+        // Dispatch initial filter values when component mounts
+        $this->dispatchFilterValues();
     }
 
     public function resetEndDate()
     {
         $this->endDate = null;
+        $this->dispatchFilterValues();
     }
 
-    // Reset pagination when filters change
     public function updatingSelectedModule()
     {
         $this->resetPage();
+    }
+
+    public function updatedSelectedModule()
+    {
+        $this->dispatchFilterValues();
     }
 
     public function updatingStartDate()
@@ -50,9 +57,37 @@ class ReviewedLogTable extends Component
         $this->resetPage();
     }
 
+    public function updatedStartDate()
+    {
+        $this->dispatchFilterValues();
+    }
+
     public function updatingEndDate()
     {
         $this->resetPage();
+    }
+
+    public function updatedEndDate()
+    {
+        $this->dispatchFilterValues();
+    }
+
+    public function filter()
+    {
+        $this->resetPage();
+        $this->dispatchFilterValues();
+    }
+
+    /**
+     * Dispatch filter values to the parent page
+     */
+    protected function dispatchFilterValues()
+    {
+        $this->dispatch('review-filters-updated',
+            selectedModule: $this->selectedModule,
+            startDate: $this->startDate,
+            endDate: $this->endDate
+        );
     }
 
     protected function setModuleName($moduleBasename)
@@ -62,18 +97,13 @@ class ReviewedLogTable extends Component
         $this->moduleTitleSingular = singularize($this->moduleTitlePlural);
     }
 
-    public function filter()
-    {
-        $this->resetPage();
-    }
-
     private function getBaseQuery()
     {
         $query = Approvable::with(['approvable', 'creator'])
             ->whereHas('approvable', function($query) {
                 $query->where('organization_id', auser()->organization->id);
             })
-            ->where('type', 'reviewer'); // Changed from 'approver' to 'reviewer'
+            ->where('type', 'reviewer');
 
         // Apply user-based filtering if needed
         if ($this->table_type == 'user_based') {
@@ -129,8 +159,8 @@ class ReviewedLogTable extends Component
             'module' => $moduleDisplay,
             'module_code' => $approvable->code ?? 'N/A',
             'amount' => format2Dec($approvable->$amountField ?? 0),
-            'review_date' => date('M d Y', strtotime($record->date_approved)), // Changed from approved_date to review_date
-            'reviewed_by' => $record->creator?->full_name ?? // Changed from approved_by to reviewed_by
+            'review_date' => date('M d Y', strtotime($record->date_approved)),
+            'reviewed_by' => $record->creator?->full_name ??
                 ($this->table_type == 'user_based' ? "Deleted User" : "Missing User"),
             'reviewed_by_id' => $record->creator_id,
             'remarks' => $record->remarks,
@@ -183,25 +213,16 @@ class ReviewedLogTable extends Component
         return $path;
     }
 
-    /**
-     * Check if current view is user-based
-     */
     public function isUserBased()
     {
         return $this->table_type == 'user_based';
     }
 
-    /**
-     * Check if current view is organization-based
-     */
     public function isOrganizationBased()
     {
         return $this->table_type == 'organization_based';
     }
 
-    /**
-     * Get the current user's name for display
-     */
     public function getCurrentUserName()
     {
         return auser()->full_name;
