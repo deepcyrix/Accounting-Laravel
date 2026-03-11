@@ -3,6 +3,7 @@
 namespace App\Exports\Reports\ExpenseSummary\ByCategory;
 
 use App\Models\Core\Category;
+use App\Exports\Reports\ExpenseSummary\ByCategory\CategoryTable;
 use App\Models\Reports\CustomReport;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
