@@ -52,7 +52,7 @@ class TotalAmountExceedsBalance implements Rule
                         ?->sum('pivot.amount');
                 }
 
-                return $value <= $this->balance;
+                return round($value,2) <= round($this->balance, 2);
             }
         }
 
