@@ -9,7 +9,7 @@ class RelatedPrfAccordion extends Component
 
     public $entity;
 
-    public $includeInPrint = false;
+    public $includeInPrint = true;
 
     public function mount($entity)
     {
