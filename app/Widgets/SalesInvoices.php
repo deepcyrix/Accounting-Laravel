@@ -22,6 +22,12 @@ class SalesInvoices extends AbstractBaseWidget
         $draftCount = $this->queryStatusCount('Draft');
         $draftAmt = $this->queryStatusAmt('Draft');
 
+        $reviewCount = $this->queryStatusCount('For review');
+        $reviewAmt = $this->queryStatusAmt('For review');
+
+        $approvedCount = $this->queryStatusCount('Approved');
+        $approvedAmt = $this->queryStatusAmt('Approved');
+
         $sentCount = $this->queryStatusCount('Sent to client');
         $sentAmt = $this->queryStatusAmt('Sent to client');
 
@@ -32,7 +38,7 @@ class SalesInvoices extends AbstractBaseWidget
         $partialAmt = $generalQueryPartial
             ->get()
             ->sum('paid_amount');
-        
+
         // $partialCount = $this->queryStatusCount('Partially collected');
         // $partialAmt = $this->queryStatusAmt('Partially collected');
 
@@ -75,6 +81,22 @@ class SalesInvoices extends AbstractBaseWidget
                 'url' => appendQueryParams(['status' => 'Draft', 'is_tax_cert' => null]),
             ],
             [
+                'icon' => 'ti-eye',
+                'iconbg' => 'bg-red-lt',
+                'header' => 'For Review',
+                'content' => $this->formatNumber($reviewAmt),
+                'subheader' => "{$reviewCount} entries",
+                'url' => appendQueryParams(['status' => 'For Review', 'is_tax_cert' => null]),
+            ],
+            [
+                'icon' => 'ti-thumb-up',
+                'iconbg' => 'bg-purple-lt',
+                'header' => 'Approved',
+                'content' => $this->formatNumber($approvedAmt),
+                'subheader' => "{$approvedCount} entries",
+                'url' => appendQueryParams(['status' => 'Approved', 'is_tax_cert' => null]),
+            ],
+            [
                 'icon' => 'ti-send',
                 'iconbg' => 'bg-cyan-lt',
                 'header' => 'Sent to Client',
@@ -111,7 +133,7 @@ class SalesInvoices extends AbstractBaseWidget
                 'iconbg' => 'bg-azure-lt',
                 'header' => 'Tax Cert On-Hand',
                 'content' => $this->formatNumber($taxOnHandAmt),
-                'subheader' => "{$taxOnHandCount} entries",    
+                'subheader' => "{$taxOnHandCount} entries",
                 'url' => appendQueryParams(['status' => 'Tax certificate on-hand', 'is_tax_cert' => null]),
             ],
         ]);

@@ -22,6 +22,12 @@ class ProgressBillingInvoice extends AbstractBaseWidget
         $draftCount = $this->queryStatusCount('Draft');
         $draftAmt = $this->queryStatusAmt('Draft');
 
+        $reviewCount = $this->queryStatusCount('For review');
+        $reviewAmt = $this->queryStatusAmt('For review');
+
+        $approvedCount = $this->queryStatusCount('Approved');
+        $approvedAmt = $this->queryStatusAmt('Approved');
+
         $sentCount = $this->queryStatusCount('Sent to Client');
         $sentAmt = $this->queryStatusAmt('Sent to Client');
 
@@ -70,6 +76,22 @@ class ProgressBillingInvoice extends AbstractBaseWidget
                 'content' => $this->formatNumber($draftAmt),
                 'subheader' => "{$draftCount} entries",
                 'url' => appendQueryParams(['status' => 'Draft', 'is_tax_cert' => null]),
+            ],
+            [
+                'icon' => 'ti-eye',
+                'iconbg' => 'bg-red-lt',
+                'header' => 'For Review',
+                'content' => $this->formatNumber($reviewAmt),
+                'subheader' => "{$reviewCount} entries",
+                'url' => appendQueryParams(['status' => 'For Review', 'is_tax_cert' => null]),
+            ],
+            [
+                'icon' => 'ti-thumb-up',
+                'iconbg' => 'bg-purple-lt',
+                'header' => 'Approved',
+                'content' => $this->formatNumber($approvedAmt),
+                'subheader' => "{$approvedCount} entries",
+                'url' => appendQueryParams(['status' => 'Approved', 'is_tax_cert' => null]),
             ],
             [
                 'icon' => 'ti-send',
