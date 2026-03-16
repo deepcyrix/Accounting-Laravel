@@ -29,13 +29,15 @@
         <i class="ti ti-sun icon"></i>
       </a> --}}
        <div class="nav-item dropdown d-md-flex">
-        @include('_layouts.sections.menu.menu-items.user-notifications', 
+        {{-- @include('_layouts.sections.menu.menu-items.user-notifications',
         [
           'unread_notifications' => auser()->notificationsOver()
             ->organizationWide()
             ->where('read_at', null)
             ->count()
-        ])
+        ]) --}}
+             <livewire:notification.user-notif />
+
       </div>
       <div class="nav-item dropdown">
         @include('_layouts.sections.menu.menu-items.org-dropdown')
@@ -55,7 +57,7 @@
             </a>
           </li>
           @canany([
-            'list sales-orders', 
+            'list sales-orders',
             'list sales-invoices',
             'list service-invoices',
             'list progress-billing-invoices',
@@ -219,7 +221,7 @@
             'list arc-reports',
             'list cash-flow-summaries',
             'list overpayments',
-            'list rolling-cash-forecasts', 
+            'list rolling-cash-forecasts',
             'list cash-positions',
             'list collection-summaries',
             'list payment-listings',
@@ -247,7 +249,7 @@
                     @can('list aging-reports')
                       <a class="dropdown-item {{ activeMenu('portal.aging-reports.index') }}" href="{{ route('portal.aging-reports.index') }}">
                         <span class="nav-link-title">AR Aging Report</span>
-                      </a>  
+                      </a>
                     @endcan
                     @can('list arc-reports')
                       <a class="dropdown-item {{ activeMenu('portal.arc-reports.index') }}" href="{{ route('portal.arc-reports.index') }}">
@@ -280,7 +282,7 @@
                     @can('list overpayments')
                       <a class="dropdown-item {{ activeMenu('portal.overpayments.customer') }}" href="{{ route('portal.overpayments.index') }}">
                         <span class="nav-link-title">Overpayments</span>
-                      </a>  
+                      </a>
                     @endcan
                   </div>
                 @endcanany
@@ -296,7 +298,7 @@
                     @can('list accounts-payable-aging-reports')
                       <a class="dropdown-item {{ activeMenu('portal.accounts-payable-aging-reports.index') }}" href="{{ route('portal.accounts-payable-aging-reports.index') }}">
                         <span class="nav-link-title">AP Aging Report</span>
-                      </a>  
+                      </a>
                     @endcan
                     @can('list payment-listings')
                       <a class="dropdown-item {{ activeMenu('portal.payment-listings.index') }}" href="{{ route('portal.payment-listings.index') }}">
@@ -323,7 +325,7 @@
                     @can('list cash-flow-summaries')
                       <a class="dropdown-item {{ activeMenu('portal.cashflow.summary') }}" href="{{ route('portal.cashflow.summary') }}">
                         <span class="nav-link-title">Cash Flow Summary</span>
-                      </a>  
+                      </a>
                     @endcan
                     @can('list cash-positions')
                       <a class="dropdown-item {{ activeMenu('portal.cash-positions.index') }}" href="{{ route('portal.cash-positions.index') }}">

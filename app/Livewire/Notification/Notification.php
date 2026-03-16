@@ -6,35 +6,39 @@ use Livewire\Component;
 
 class Notification extends Component
 {
+    public $notifications;
+    public $type = 'all';
+    public $page = 1;
+    public $perPage = 10;
+    public $hasMore = true;
+
     protected $listeners = [
-        'mark-all-as-read' => 'markAllAsRead',
         'tab-unread' => 'tabUnread',
         'tab-all' => 'tabAll',
     ];
 
-    // public $notifications;
-    public $amount = 10; // Initial amount of notifications to load
-
-    public $page = 1;
-
-    public $perPage = 10;
-
-    public $hasMore = true; // Flag to check if there are more notifications to load
-
-    public $type = 'all';
-
-    public function tabAll()
+    public function mount()
     {
-        $this->type = 'all';
-        $this->page = 1;
-        $this->perPage = 10; // Reset the amount to 10 for tab change
+        $this->loadNotifications();
     }
 
-    public function tabUnread()
+    public function loadNotifications()
     {
-        $this->type = 'unread';
-        $this->page = 1;
-        $this->perPage = 10; // Reset the amount to 10 for tab change
+        if ($this->type == 'all') {
+            $this->notifications = auser()->notificationsOver()
+                ->organizationWide()
+                ->latest()
+                ->get();
+        } else { // unread tab
+            $this->notifications = auser()->notificationsOver()
+                ->organizationWide()
+                ->whereNull('read_at')
+                ->latest()
+                ->get();
+        }
+
+        // Check if there are more notifications for "See More"
+        $this->hasMore = $this->notifications->count() >= $this->perPage;
     }
 
     public function markAsRead($id = null)
@@ -44,8 +48,17 @@ class Notification extends Component
             ->when($id, function ($query) use ($id) {
                 return $query->where('id', $id);
             })->get();
+
         $notification->markAsRead();
+
+        // Refresh the notifications list so UI updates immediately
+        $this->loadNotifications();
+
+        // Update the badge count
         $this->dispatch('counter-minus');
+
+        // Refresh the NotificationHeader badge instantly
+        $this->emitTo('notification.notification-header', 'reloadNotifications');
     }
 
     public function markAsUnread($id)
@@ -55,51 +68,40 @@ class Notification extends Component
             ->when($id, function ($query) use ($id) {
                 return $query->where('id', $id);
             })->get();
+
         $notification->markAsUnread();
+
+        // Refresh the notifications list so UI updates immediately
+        $this->loadNotifications();
+
+        // Update the badge count
         $this->dispatch('counter-plus');
+
+        // Refresh the NotificationHeader badge instantly
+        $this->emitTo('notification.notification-header', 'reloadNotifications');
     }
 
     public function markAllAsRead()
     {
-        if (auser()->notificationsOver()->organizationWide()->count() > 0) {
-            $this->markAsRead();
-        }
+        $this->markAsRead();
+    }
+
+    public function tabAll()
+    {
+        $this->type = 'all';
+        $this->loadNotifications();
+    }
+
+    public function tabUnread()
+    {
+        $this->type = 'unread';
+        $this->loadNotifications();
     }
 
     public function render()
     {
-        if ($this->type == 'all') {
-            $this->hasMore = true;
-
-            $notifications = auser()->notificationsOver()
-                ->organizationWide()
-                ->latest()
-                ->paginate($this->perPage, ['*'], null, $this->page);
-
-            if ($notifications->count() < 10) {
-                $this->hasMore = false;
-            }
-            if ($this->hasMore) {
-                $this->dispatch('tabChanged', $this->type, $this->hasMore);
-            }
-        } else {
-            $this->hasMore = true;
-            $notifications = auser()->notificationsOver()
-                ->organizationWide()
-                ->latest()
-                ->where('read_at', null)
-                ->paginate($this->perPage, ['*'], null, $this->page);
-
-            if ($notifications->count() < 10) {
-                $this->hasMore = false;
-            }
-            if ($this->hasMore) {
-                $this->dispatch('tabChanged', $this->type, $this->hasMore);
-            }
-        }
-
         return view('livewire.notification.notification', [
-            'notifications' => $notifications,
+            'notifications' => $this->notifications,
         ]);
     }
 }

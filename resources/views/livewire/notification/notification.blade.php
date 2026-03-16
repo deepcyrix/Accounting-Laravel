@@ -13,7 +13,7 @@
           $module = Str::plural(Str::kebab($data['module'] ?? ''));
           $method = $data['method'] ?? '';
           $parameters = $data['parameters'] ?? null;
-        
+
           $link = $side && $module && $method ? (
             $parameters ? route("{$side}.{$module}.{$method}", $parameters) : route("{$side}.{$module}.{$method}")
           ) : "#";
@@ -31,7 +31,7 @@
                   case 'due':
                   case 'danger':
                     $bgColor = 'bg-pink';
-                    break; 
+                    break;
                   case 'announcement':
                   case 'primary':
                     $bgColor = 'bg-blue';
@@ -45,7 +45,7 @@
                     break;
                   case 'assignment':
                   case 'primary':
-                    $bgColor ="bg-purple";  
+                    $bgColor ="bg-purple";
                     break;
                   case 'review':
                   case 'info':
@@ -93,7 +93,7 @@
             </div>
           </div>
           {{-- NOTE: Dropdown for the 'Mark as read/unread' toggle functionality --}}
-          <div class="markAs d-flex align-items-center justify-content-end">
+          {{-- <div class="markAs d-flex align-items-center justify-content-end">
             <div class="dropdown">
               <a class="notif-dropdown text-decoration-none" data-bs-toggle="dropdown" tabindex="-1" aria-expanded="false">
                 <i class="ti ti-dots-vertical notif-icon"></i>
@@ -114,7 +114,7 @@
                 @endif
               </div>
             </div>
-          </div>
+          </div> --}}
         </div>
       @empty
         <div class="empty">
@@ -139,7 +139,7 @@
     </div>
 
 
-@push('scripts')
+@push('page-scripts')
 <script>
   Livewire.on("tab-all", () => {
     @this.tabAll();
@@ -149,7 +149,11 @@
       @this.tabUnread();
   });
 
-  document.addEventListener('livewire:init', function () {
+  Livewire.on('reload', () => {
+    @this.loadNotifications(); // dynamically reload the notifications list
+  });
+
+    document.addEventListener('livewire:init', function () {
     if (!window.livewireCounterMinusListener) {
       window.livewireCounterMinusListener = true;
 

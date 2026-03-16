@@ -6,36 +6,62 @@ use Livewire\Component;
 
 class NotificationHeader extends Component
 {
-    protected $listeners = [
-        'switch-tab' => 'switchTab',
-    ];
-
     public $unread_notifications;
-
-    public $notifications;
-
     public $activeTab = 'all';
 
-    public function markAllAsRead($id = null)
+    protected $listeners = [
+        'reloadNotifications' => 'loadNotifications',
+        'markAllAsRead' => 'markAllAsRead',
+    ];
+
+    public function mount()
     {
-        $this->dispatch('all-read');
-        $this->dispatch('mark-all-as-read');
+        $this->loadUnreadCount();
     }
 
-    public function switchTab($tab)
+    public function loadUnreadCount()
     {
-        $this->activeTab = $tab;
+        $this->unread_notifications = auth()->user()
+            ->unreadNotifications()
+            ->count();
+    }
+
+    public function markAsRead($id = null)
+    {
+        $notification = auser()->notificationsOver()
+            ->organizationWide()
+            ->when($id, function ($query) use ($id) {
+                return $query->where('id', $id);
+            })->get();
+
+        $notification->markAsRead();
+
+        $this->loadNotifications();
+
+        $this->dispatch('counter-minus');
+
+        $this->emitTo('notification.notification-header', 'reloadNotifications');
+    }
+
+    public function markAllAsRead()
+    {
+        auth()->user()->unreadNotifications()->update(['read_at' => now()]);
+        $this->loadUnreadCount();
+        $this->dispatch('all-read');
+        $this->dispatch('reload-dropdown');
     }
 
     public function setActiveTab($tab)
     {
         $this->activeTab = $tab;
-        if ($this->activeTab == 'unread') {
-            $this->dispatch('tab-unread');
-        } else {
+
+        if ($tab === 'all') {
             $this->dispatch('tab-all');
         }
-        // $this->dispatch('switchTab',$this->activeTab);
+
+        if ($tab === 'unread') {
+            $this->dispatch('tab-unread');
+        }
     }
 
     public function render()
@@ -46,3 +72,4 @@ class NotificationHeader extends Component
         ]);
     }
 }
+

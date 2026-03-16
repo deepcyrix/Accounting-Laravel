@@ -23,7 +23,7 @@
     position: absolute;
     width: auto;
     height: auto;
-    top: 42%; 
+    top: 42%;
     right: 12px;
     z-index: 999;
   }
