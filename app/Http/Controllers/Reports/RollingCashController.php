@@ -9,6 +9,7 @@ use App\Exports\Reports\RollingCash\PerProject\PerProjectReport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Reports\RollingCashflowForecastRequest;
 use App\Jobs\ProcessExport;
+use App\Jobs\ProcessPDFExport;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
 use App\Models\Core\Category;
@@ -369,9 +370,6 @@ class RollingCashController extends Controller
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-12 months'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
         $dateRanges = generateDateRange($startDate, $endDate);
-        $request->merge([
-            'dateRanges' => $dateRanges
-        ]);
 
         $encryptedIds = $request->get('categories', []);
 
@@ -631,8 +629,7 @@ class RollingCashController extends Controller
         $type = 'by-category';
         $request->merge(['type' => $type]);
 
-        $reportDate = request()->report_date ?
-            date('Y-m-d', strtotime(request()->report_date)) : date('Y-m-d');
+        $reportDate =  request()->report_date ? Carbon::parse(request()->report_date)->format('Y-m-d') : date('Y-m-d');
 
         $categories = Category::organizationWide()
             ->get();
@@ -1016,6 +1013,7 @@ class RollingCashController extends Controller
         return view('reports.rolling-cash.index', $data);
     }
 
+    // app/Http/Controllers/Reports/RollingCashController.php
     public function exportForecastExport(Request $request)
     {
         $request->validate([
@@ -1033,7 +1031,6 @@ class RollingCashController extends Controller
         //Session Parameter for All Projects
         $startDate = request()->get('start_date');
         $endDate = request()->get('end_date');
-        $dateRanges = request()->get('dateRanges');
         $search = request()->get('search', '');
 
         //Session Parameter for Per Project
@@ -1045,7 +1042,7 @@ class RollingCashController extends Controller
                 $returnRoute = 'portal.rolling-cashflow.forecast';
                 break;
             case 'projects':
-                $exportClass = new ProjectsReport($organization->id, $startDate, $endDate, $dateRanges,$search, $categories);
+                $exportClass = new ProjectsReport($organization->id, $startDate, $endDate,$search, $categories);
                 $returnRoute = 'portal.rolling-cashflow.projects';
                 break;
             case 'detailed':
@@ -1195,8 +1192,68 @@ class RollingCashController extends Controller
         ];
     }
 
+    public function exportPdfForecast(Request $request)
+    {
+        $request->validate([
+            'file_name' => 'required|string|max:255',
+        ]);
+        
+        $user = auser();
+        $organization = auser()->organization;
+        
+        // Store all request data to reconstruct later
+        $requestData = $request->except(['_token', 'file_name']);
+        $type = $request->get('type', 'conso');
+
+        $env = env('APP_ENV');
+        
+        // Dispatch PDF export job with controller class and method
+        ProcessPDFExport::dispatch(
+            'App\Http\Controllers\Reports\RollingCashController', // controller class
+            'preparePdf', // controller method
+            $requestData,
+            $request->file_name,
+            $user,
+            $organization->id,
+            [$type], // additional parameters for preparePdf method
+            'local_public'
+        )
+        ->onConnection('redis')
+        ->onQueue("export");
+        // ->onQueue("export_{$env}");
+
+        // Determine return route based on type
+        switch($type) {
+            case 'conso':
+                $returnRoute = 'portal.rolling-cashflow.forecast';
+                break;
+            case 'projects':
+                $returnRoute = 'portal.rolling-cashflow.projects';
+                break;
+            case 'detailed':
+                $returnRoute = 'portal.rolling-cashflow.detailed';
+                break;
+            case 'by-category':
+                $returnRoute = 'portal.rolling-cashflow.by-category';
+                break;
+            default:
+                $returnRoute = 'portal.rolling-cashflow.forecast';
+        }
+
+        return redirect()
+            ->route($returnRoute, array_merge(request()->except('_token', 'file_name')))
+            ->withInfo('Your PDF Export has begun and will be processed in the background. You will receive a notification when it\'s ready.');
+    }
+
+    // Update the generatePdf method to handle both direct and background exports
     public function generatePdf(Request $request)
     {
+        // Check if this is a background export request
+        if ($request->has('background_export')) {
+            return $this->exportPdfForecast($request);
+        }
+        
+        // Original direct PDF generation for preview/download
         $data = $this->preparePdf($request->type);
 
         return response($data['pdfContent'], 200, [

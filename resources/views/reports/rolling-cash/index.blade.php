@@ -79,12 +79,6 @@
               data-bs-target="#exportExcelModal">
               <i class="ti ti-file-type-xls icon me-2"></i> Excel
             </a>
-          @else
-            <a class="dropdown-item" data-bs-target="#entity-export" data-bs-toggle="modal">
-              <i class="ti ti-file-type-xls icon me-2"></i> Excel
-            </a>
-          @endif
-          @if ($type == 'by-category')
             <a href="#" 
               class="dropdown-item" 
               data-bs-toggle="modal" 
@@ -92,7 +86,10 @@
               <i class="ti ti-file-type-pdf icon me-2"></i> PDF
             </a>
           @else
-            <a class="dropdown-item" href="{{ route('portal.rolling-cashflow.generatePdf', array_merge(request()->all(), ['type' => $type])) }}" target="_blank">
+            <a class="dropdown-item" data-bs-target="#entity-export" data-bs-toggle="modal">
+              <i class="ti ti-file-type-xls icon me-2"></i> Excel
+            </a>
+            <a class="dropdown-item" data-bs-target="#pdf-export" data-bs-toggle="modal">
               <i class="ti ti-file-type-pdf icon me-2"></i> PDF
             </a>
           @endif
@@ -114,7 +111,32 @@
 @endsection
 
 @section('modals')
-  @include('_partials.modals.export', ['url' => route(userside(). '.rolling-cashflow.export', array_merge(request()->all()))])
+  @include('_partials.modals.export', [
+    'url' => route(userside(). '.rolling-cashflow.export', array_merge(request()->all()))
+  ])
+  
+  @include('_partials.modals.pdf-export', [
+    'modal_id' => 'pdf-export',
+    'url' => route(userside(). '.rolling-cashflow.export-pdf', array_merge(
+      request()->all(), 
+      ['background_export' => true]
+    ))
+  ])
+  
+  @if ($type == 'by-category')
+    {{-- @include('_partials.modals.export', [
+      'modal_id' => 'exportExcelModal',
+      'url' => route(userside(). '.rolling-cashflow.export', array_merge(request()->all()))
+    ]) --}}
+    
+    {{-- @include('_partials.modals.pdf-export', [
+      'modal_id' => 'exportPdfModal',
+      'url' => route(userside(). '.rolling-cashflow.generatePdf', array_merge(
+        request()->all(), 
+        ['background_export' => true]
+      ))
+    ]) --}}
+  @endif
 @endsection
 
 @push('report-filters')

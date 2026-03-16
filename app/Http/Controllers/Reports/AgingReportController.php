@@ -846,5 +846,4 @@ class AgingReportController extends Controller
             'Content-Disposition' => "inline; filename=".$data['filename'].".pdf",
         ]);
     }
-
 }

@@ -1,5 +1,12 @@
 {{-- <h3 class="fw-normal mb-3">Rolling Cash Flow Forecast (Per Project)</h3> --}}
 <div id="rcff-report-table" class="mt-3">
+
+  <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+    @include('_partials.error-alert')
+    @include('_partials.warning-alert')
+    @include('_partials.danger-alert')
+    @include('_partials.info-alert')
+  </div>
   <h3 class="project-label">{{ $project->name }}</h3>
   <div class="card mb-4 ps-0">
     <div class="table-responsive">

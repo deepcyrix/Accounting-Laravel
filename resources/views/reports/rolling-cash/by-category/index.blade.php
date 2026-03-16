@@ -65,8 +65,9 @@
   <!-- Export PDF Modal -->
   <div class="modal fade" id="exportPdfModal" tabindex="-1" aria-labelledby="exportPdfModalLabel" aria-hidden="true">
     <div class="modal-dialog">
-      <form method="GET" action="{{ route('portal.rolling-cashflow.generatePdf', array_merge(request()->all(), ['type' => $type])) }}" target="_blank" class="modal-content">
-        @foreach(request()->all() as $key => $value)
+      <form method="POST" action="{{ route('portal.rolling-cashflow.export-pdf', array_merge(request()->all(), ['type' => $type])) }}" class="modal-content">
+        @csrf
+        {{-- @foreach(request()->all() as $key => $value)
           @if(is_array($value))
             @foreach($value as $subValue)
               <input type="hidden" name="{{ $key }}[]" value="{{ $subValue }}">
@@ -74,7 +75,7 @@
           @else
             <input type="hidden" name="{{ $key }}" value="{{ $value }}">
           @endif
-        @endforeach
+        @endforeach --}}
 
         <div class="modal-header">
           <h5 class="modal-title" id="exportPdfModalLabel">Export Report to PDF</h5>
@@ -82,6 +83,14 @@
         </div>
 
         <div class="modal-body">
+
+          <div class="mb-3">
+            <label class="form-label required">File Name</label>
+            <div class="input-group custom-file-button">
+              <input type="text" name="file_name" id="file_name" class="form-control" required>
+            </div>
+          </div>
+
           <div class="mb-3">
             <label for="reportSelect" class="form-label required">Select Report</label>
             <select name="custom_report" id="reportSelect" class="form-select select2" required>

@@ -50,7 +50,6 @@ Route::group([
         });
 
     Route::controller(RollingCashController::class)
-        // ->middleware('comingsoon')
         ->prefix('rolling-cashflow')
         ->name('rolling-cashflow.')
         ->middleware('guide:reports/rolling-cashflow-forecast')
@@ -71,6 +70,8 @@ Route::group([
             //Export
             Route::post('/export','exportForecastExport')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
+            
+            Route::post('/export-pdf', 'exportPdfForecast')->name('export-pdf');
         });
 
     Route::controller(CashPositionController::class)

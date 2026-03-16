@@ -19,6 +19,7 @@ function auser()
     return auth()->user();
 }
 
+
 function lastLoggedIn($user)
 {
     if (! isset($user->last_seen) || empty($user->last_seen) || is_null($user->last_seen)) {

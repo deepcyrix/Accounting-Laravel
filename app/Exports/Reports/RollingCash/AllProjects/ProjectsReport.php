@@ -24,18 +24,15 @@ class ProjectsReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
 
     public $endDate;
 
-    public $dateRanges;
-
     public $categories;
 
     public $search;
 
-    public function __construct($organization_id, $startDate, $endDate, $dateRanges, $search, $categories)
+    public function __construct($organization_id, $startDate, $endDate, $search, $categories)
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
-        $this->dateRanges = $dateRanges;
         $this->search = $search;
         $this->categories = $categories;
     }
@@ -52,7 +49,7 @@ class ProjectsReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
         // $endDate = $this->endDate;
         $startDate = date('Y-m-d', strtotime($this->startDate ?? '-12 months'));
         $endDate = date('Y-m-d', strtotime($this->endDate ?? 'now'));
-        $dateRanges = $this->dateRanges;
+        $dateRanges = generateDateRange($startDate, $endDate);
 
         $encryptedIds = $this->categories ?? [];
 
