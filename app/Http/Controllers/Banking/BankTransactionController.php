@@ -75,8 +75,15 @@ class BankTransactionController extends Controller
         $perPage = $request->get('perPage', 15);
         $daterange = $request->get('daterange');
 
+        if (!$daterange) {
+            $start = Carbon::today()->subMonths(3)->format('m/d/Y');
+            $end = Carbon::today()->format('m/d/Y');
+
+            $daterange = $start . ' - ' . $end;
+        }
+
         if ($request->has('daterange')) {
-            $ranges = explode(' - ', $request->daterange);
+            $ranges = explode(' - ', $daterange);
             $startDate = Carbon::createFromFormat('m/d/Y', $ranges[0])->startOfDay();
             $endDate = Carbon::createFromFormat('m/d/Y', $ranges[1])->endOfDay();
 

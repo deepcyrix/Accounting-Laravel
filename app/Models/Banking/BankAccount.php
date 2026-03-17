@@ -143,6 +143,9 @@ class BankAccount extends Model
         } elseif ($this->opening_date <= $date) {
             $transaction_date = $this->opening_date;
         }
+        else { // Failsafe
+            $transaction_date = date('Y-m-d');
+        }
 
         return $transaction_date;
     }
