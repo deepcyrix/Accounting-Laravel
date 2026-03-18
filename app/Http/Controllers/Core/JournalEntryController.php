@@ -134,7 +134,7 @@ class JournalEntryController extends Controller
 
             return redirect()
                 ->route('portal.journal-entries.documentIndex', [
-                    'model' => encrypt($modelClass),
+                    'model' => $modelClass,
                     'id' => $cipher
                 ])
                 ->withSuccess("Successfully created Journal Entry");
