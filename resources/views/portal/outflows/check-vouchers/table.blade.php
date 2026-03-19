@@ -10,7 +10,8 @@
           <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt')</th>
           <th class="dtheader">@sortablelink('received_from', 'Received From')</th>
           <th class="dtheader">@sortablelink('receiver', 'Receiver')</th>
-          <th class="dtheader">PRFID</th>
+          <th class="dtheader">Check No.</th>
+          <th class="dtheader">Check Date</th>
           <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader">Created By</th>
           <th class="dtheader text-end">Actions</th>
@@ -21,6 +22,7 @@
         <tr>
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
           </td>
+          <!-- Code -->
           <td class="text-primary">
             @if($item->deleted_at)
             {{ $item->code }}
@@ -28,6 +30,7 @@
             <a href="{{ route('portal.check-vouchers.show', encrypt($item->code)) }}">{{ $item->code }}</a>
             @endif
           </td>
+          <!-- Status -->
           <td>
             @switch($item->latestStatus->name)
               @case('draft')
@@ -49,9 +52,11 @@
                 <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
+          <!-- Payee -->
           <td class="wrap-requestor">
             {{ ucwords($item->payee?->entry) }}
           </td>
+          <!-- Total Amt -->
           <td class="text-end">
             @if ($item->ewt_amount > 0 || $item->total_lewt > 0)
               {{ accting_format($item->total_lewt) }}
@@ -59,25 +64,30 @@
               {{ accting_format($item->total_amt) }}
             @endif
           </td>
+          <!-- Received From --> 
           <td class="wrap-requestor">
-            {{ ucwords($item->received_from) }}
+            {{ $item->received_from ?? $item->organization->name }}
+            {{-- {{ ucwords($item->received_from) }} --}}
           </td>
+          <!-- Receiver -->
           <td class="wrap-requestor">
             {{ ucwords($item->receiver) }}
           </td>
+          <!-- Check No. -->
           <td>
-            @if($item->payment_request_id)
-            <strong>
-              <a href="{{ route('portal.payment-requests.show', encrypt($item->paymentRequest->code)) }}">{{ $item->paymentRequest->code }}</a>
-            </strong>
-            @else
-            -
-            @endif
+            {{ $item->check_num }}
           </td>
+          <!-- Check Date -->
+          <td>
+            {{ $item->check_date ? date('M d Y', strtotime($item->check_date)) : "-" }}
+          </td>
+          <!-- Created At -->
           <td>{{ date('M j, Y h:i A', strtotime($item->created_at)) }}</td>
+          <!-- Created By -->
           <td>
             {{ $item->creator?->full_name }}
           </td>
+          <!-- Action -->
           <td class="text-end">
             @if(!$item->deleted_at)
             <span class="text-nowrap">
