@@ -109,7 +109,7 @@ class PettyCashVoucher extends Model
 
     public function getJournalDescriptionAttribute()
     {
-        return $this->pettyCashItems->first()->name;
+        return $this->pettyCashItems->first()?->name ?? '';
     }
 
     public function getClassNameAttribute(): string
@@ -326,7 +326,7 @@ class PettyCashVoucher extends Model
     {
         parent::boot();
 
-        static::deleting(function ($model) {
+        static::deleted(function ($model) {
             foreach ($model->pettyCashItems as $entry) {
                 $entry->delete();
             }

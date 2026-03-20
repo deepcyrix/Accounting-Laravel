@@ -134,7 +134,7 @@ class CheckVoucher extends Model implements ReconTransactionDetails
 
     public function getJournalDescriptionAttribute()
     {
-        return $this->checkItems->first()->name;
+        return $this->checkItems->first()?->name ?? '';
     }
 
     public function getClassNameAttribute(): string
@@ -340,7 +340,7 @@ class CheckVoucher extends Model implements ReconTransactionDetails
     {
         parent::boot();
 
-        static::deleting(function ($model) {
+        static::deleted(function ($model) {
             foreach ($model->checkItems as $entry) {
                 $entry->delete();
             }

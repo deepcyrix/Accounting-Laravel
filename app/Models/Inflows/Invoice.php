@@ -109,7 +109,7 @@ class Invoice extends Model implements ReconTransactionDetails
 
     public function getJournalDescriptionAttribute()
     {
-        return $this->invoiceItems->first()->description;
+        return $this->invoiceItems->first()?->description ?? '';
     }
 
     public function getClassNameAttribute(): string
@@ -503,7 +503,7 @@ class Invoice extends Model implements ReconTransactionDetails
             createMoneyable($model);
         });
 
-        static::deleting(function ($model) {
+        static::deleted(function ($model) {
             foreach ($model->invoiceItems as $entry) {
                 $entry->delete();
             }

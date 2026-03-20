@@ -192,8 +192,27 @@ class ObserverServiceProvider extends ServiceProvider
             // ...... more models here
         ];
 
+        $reconModels = [
+            //Outflows
+            PaymentRequest::class,
+            CashVoucher::class,
+            CheckVoucher::class,
+            PettyCashVoucher::class,
+            TelexVoucher::class,
+            Voucher::class,
+            BudgetAllocation::class,
+
+            // Inflows
+            Invoice::class,
+            AcknowledgementReceipt::class,
+        ];
+
         foreach ($models as $model) {
             $model::observe(CategoryTagObserver::class);
+        }
+
+        foreach ($reconModels as $model) {
+            $model::observe(\App\Observers\JournalEntryLinkedObserver::class);
         }
     }
 

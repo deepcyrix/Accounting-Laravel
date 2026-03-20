@@ -213,9 +213,17 @@
                     </td>
                     <!-- Source Document -->
                     <td class="text-start">
-                      <a href="{{ $line->journalEntry->journable->route_link }}" target="_blank">
-                        {{ $line->journalEntry->journable->code }}
-                      </a>
+                      @if ($line->journalEntry->journable)
+                        <a href="{{ $line->journalEntry->journable->route_link }}" target="_blank">
+                          {{ $line->journalEntry->journable?->code }}
+                        </a>
+                      @else
+                        <span class="text-danger fs-4">
+                          <i class="ti ti-alert-triangle text-danger"></i>
+                          Source Document is Missing
+                        </span>
+                      @endif
+                      
                     </td>
                     <!-- Description -->
                     <td>

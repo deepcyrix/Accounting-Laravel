@@ -101,7 +101,7 @@ class TelexVoucher extends Model implements ReconTransactionDetails
 
     public function getJournalDescriptionAttribute()
     {
-        return $this->telexItems->first()->name;
+        return $this->telexItems->first()?->name ?? '';
     }
 
     public function getClassNameAttribute(): string
@@ -303,7 +303,7 @@ class TelexVoucher extends Model implements ReconTransactionDetails
     {
         parent::boot();
 
-        static::deleting(function ($model) {
+        static::deleted(function ($model) {
             foreach ($model->telexItems as $entry) {
                 $entry->delete();
             }

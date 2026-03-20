@@ -119,7 +119,7 @@ class CashVoucher extends Model implements ReconTransactionDetails
 
     public function getJournalDescriptionAttribute()
     {
-        return $this->cashItems->first()->name;
+        return $this->cashItems->first()?->name ?? '';
     }
 
     public function getClassNameAttribute(): string
@@ -319,7 +319,7 @@ class CashVoucher extends Model implements ReconTransactionDetails
     {
         parent::boot();
 
-        static::deleting(function ($model) {
+        static::deleted(function ($model) {
             foreach ($model->cashItems as $entry) {
                 $entry->delete();
             }
