@@ -8,7 +8,8 @@
         'isPaginated' => true,
         'startDate' => $startDate,
         'endDate' => $endDate,
-        'allCategoryIds' => $allCategoryIds
+        'allCategoryIds' => $allCategoryIds,
+        'currentPage' => request()->input('page')
       ])
     </div>
   @empty
@@ -23,6 +24,7 @@
       </div>
   </div>
   @endforelse
+  <div class="px-3">{!! $customers->appends(request()->input())->render() !!}</div>
 </div>
 
 @push('scripts')
@@ -37,16 +39,16 @@
 @push('styles')
   <style>
     tfoot.ar-totals-footer td { padding:0.6em !important; }
-    tfoot.ar-totals-footer td.ar-total, 
-    tbody.ar-totals-footer td.ar-total { 
+    tfoot.ar-totals-footer td.ar-total,
+    tbody.ar-totals-footer td.ar-total {
       border-top: 2px solid #8cb3cc/*#5db5f1*/ ;
       border-bottom: 4px double var(--tblr-primary);
       margin: 20px;
       padding: 20px;
     }
-    table#ar-per-cust th, 
-    tfoot.ar-totals-footer td.ar-total, 
-    tbody.ar-totals-footer td.ar-total { 
+    table#ar-per-cust th,
+    tfoot.ar-totals-footer td.ar-total,
+    tbody.ar-totals-footer td.ar-total {
       border-top: 2px solid #8cb3cc/*#5db5f1*/ ;
       border-bottom: 4px double var(--tblr-primary);
       margin: 20px;

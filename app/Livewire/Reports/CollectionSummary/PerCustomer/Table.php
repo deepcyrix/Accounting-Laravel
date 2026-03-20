@@ -4,6 +4,7 @@ namespace App\Livewire\Reports\CollectionSummary\PerCustomer;
 
 use App\Models\Customer;
 use App\Services\Reports\CollectionSummary\QueryService;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithoutUrlPagination;
 use Livewire\WithPagination;
@@ -30,6 +31,7 @@ class Table extends Component
         $startDate,
         $endDate,
         $allCategoryIds,
+        $currentPage = 1
     )
     {
         $this->customer_id = $customer_id;
@@ -39,6 +41,16 @@ class Table extends Component
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->allCategoryIds = $allCategoryIds;
+
+        if ($currentPage != 1) {
+            $this->forcePageOne();
+        }
+    }
+
+    #[On('forcePage')]
+    public function forcePageOne()
+    {
+        $this->gotoPage(1);
     }
 
 

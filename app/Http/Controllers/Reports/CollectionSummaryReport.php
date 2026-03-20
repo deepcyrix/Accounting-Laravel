@@ -280,7 +280,7 @@ class CollectionSummaryReport extends Controller
         }
         
 
-        $customers = Customer::select([
+        $query = Customer::select([
                 'id',
                 'code',
                 'organization_id',
@@ -297,8 +297,15 @@ class CollectionSummaryReport extends Controller
                     $sub_query->whereBetween('date', [$timeStampStart, $timeStampEnd]);
                 });
             })
-            ->get()
-            ->sortBy('entry');
+            // ->get()
+            // ->sortBy('entry')
+            ;
+
+        if ($isPaginated) {
+            $customers = $query->paginate(10);
+        } else {
+            $customers = $query->get()->sortBy('entry');
+        }
 
 
         return [

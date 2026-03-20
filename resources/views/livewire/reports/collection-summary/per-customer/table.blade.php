@@ -79,6 +79,15 @@
   </div>
 </div>
 
+@push('scripts')
+  <script>
+    document.addEventListener('livewire:load', function () {
+      Livewire.dispatch('forcePage');
+    });
+  </script>
+@endpush
+
+
 @push('styles')
   <style>
     .fixed-table {

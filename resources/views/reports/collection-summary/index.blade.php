@@ -114,7 +114,11 @@
       ]
     ])
   @endif
-  @livewire('reports.filter-components.period-range-select', ['name' => 'period_range'])
+  @if ($type == 'consolidated')
+    @livewire('reports.filter-components.period-range-select', ['name' => 'period_range'])
+  @else
+    @livewire('reports.filter-components.period-range-select', ['name' => 'period_range', 'period' => 'Annually'])
+  @endif
   @livewire('reports.filter-components.category-filter')
 @endpush
 
