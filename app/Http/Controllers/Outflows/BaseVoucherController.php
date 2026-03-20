@@ -182,7 +182,8 @@ class BaseVoucherController extends Controller
 
         $banks = null;
         if ($this->kbModulePlural == 'check-vouchers') {
-            $banks = Bank::all();
+            $banks = Bank::all()
+                ->mapWithKeys(fn($b) => [$b->id => $b->name])->toArray();
         }
 
         $maxAmounts = [
@@ -418,7 +419,8 @@ class BaseVoucherController extends Controller
 
         $banks = null;
         if ($this->kbModulePlural == 'check-vouchers') {
-            $banks = Bank::all();
+            $banks = Bank::all()
+                ->mapWithKeys(fn($b) => [$b->id => $b->name])->toArray();
         }
 
         $maxAmounts = [

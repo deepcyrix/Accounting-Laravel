@@ -98,15 +98,15 @@
                     <div class="form-group row">
                       <label class="form-label col-3">Bank</label>
                       <div class="col-lg-9 col-sm-12 mb-1" >
-                        <select id="bank-select" class="bankselect" name="bank_id">
-                          <option value="" disabled selected>--Select--</option>
-                          @foreach($banks as $bank)
-                            <option value="{{ $bank->id }}"
-                              {{ $voucher->bank_id == $bank->id ? 'selected':''}}>
-                              {{ $bank->name }}
-                            </option>
-                          @endforeach
-                        </select>
+                        @livewire('task-select', [
+                          'name'        => 'bank_id',
+                          'placeholder' => '--Select--',
+                          'required'    => false,
+                          'searchable'  => true,
+                          'clearable'   => true,
+                          'options'     => $banks,
+                          'preselected' => $voucher->bank_id,
+                        ])
                         @include('_partials.validation', [
                           'invalid' => 'select bank'
                         ])

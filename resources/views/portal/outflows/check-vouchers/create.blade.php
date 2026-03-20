@@ -87,16 +87,13 @@
                     <div class="form-group row">
                       <label class="form-label col-3">Bank</label>
                       <div class="col-lg-9 col-sm-12 mb-1">
-                        @php
-                          $bankOptions = $banks->mapWithKeys(fn($b) => [$b->id => $b->name])->toArray();
-                        @endphp
                         @livewire('task-select', [
                           'name'        => 'bank_id',
                           'placeholder' => '--Select--',
                           'required'    => false,
                           'searchable'  => true,
                           'clearable'   => true,
-                          'options'     => $bankOptions,
+                          'options'     => $banks,
                           'preselected' => old('bank_id'),
                         ])
                         @include('_partials.validation', [
