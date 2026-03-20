@@ -69,7 +69,6 @@
                   ])
                 </div>
                 </div>
-                {{-- <div class="form-label mb-2">Distribution of Account:</div> --}}
                 <div class="row">
                   <div class="col-lg-6 col-sm-12">
                     <div class="mb-3">
@@ -85,21 +84,21 @@
                     </div>
                   </div>
                   <div class="col-lg-6 col-sm-12">
-                    {{-- <div class="form-group mb-1 row">
-                      <label class="form-label col-3">PESOS</label>
-                      <div class="col">
-                        <textarea class="form-control" data-bs-toggle="autosize"></textarea>
-                      </div>
-                    </div> --}}
                     <div class="form-group row">
                       <label class="form-label col-3">Bank</label>
-                      <div class="col-lg-9 col-sm-12 mb-1" >
-                        <select id="bank-select" class="bankselect" name="bank_id">
-                          <option value="" disabled selected>--Select--</option>
-                          @foreach($banks as $bank)
-                            <option value="{{ $bank->id }}" @selected(old('bank_id') == $bank->id)>{{ $bank->name }}</option>
-                          @endforeach
-                        </select>
+                      <div class="col-lg-9 col-sm-12 mb-1">
+                        @php
+                          $bankOptions = $banks->mapWithKeys(fn($b) => [$b->id => $b->name])->toArray();
+                        @endphp
+                        @livewire('task-select', [
+                          'name'        => 'bank_id',
+                          'placeholder' => '--Select--',
+                          'required'    => false,
+                          'searchable'  => true,
+                          'clearable'   => true,
+                          'options'     => $bankOptions,
+                          'preselected' => old('bank_id'),
+                        ])
                         @include('_partials.validation', [
                           'invalid' => 'select bank'
                         ])
@@ -233,12 +232,6 @@
 ])
 @include('_partials.jshelpers.currency-format-js')
 
-  <script type="text/javascript">
-    $(".bankselect").select2({
-      dropdownAutoWidth: true,
-      width: '100%'
-    });
-  </script>
   <script type="text/javascript" defer>
     $('#reset-btn').click(function(event) {
       event.preventDefault();

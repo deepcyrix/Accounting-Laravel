@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Outflows\PaymentRequest;
 
-use App\Models\Outflows\PaymentRequest;
+use App\Models\Outflows\PaymentRequest; 
 use App\Models\TaxCode;
 use Livewire\Component;
 use Livewire\Attributes\On;
@@ -57,8 +57,7 @@ class AtcBreakdownPortion extends Component
 
         $tax = TaxCode::find($this->atcCode);
         if ($tax) {
-            $rate = floatval($tax->rate ?? 0); // assumes TaxCode has a "percent" field
-
+            $rate = floatval($tax->rate ?? 0);
             $this->ewt = ($rate / 100) * $this->totalAmount;
             $this->totalLessWithheld = $this->totalAmount - $this->ewt;
         }
@@ -77,9 +76,14 @@ class AtcBreakdownPortion extends Component
             $payment_request = PaymentRequest::find($this->payment_request_id);
         }
 
+        $taxCodeOptions = TaxCode::orderBy('code')
+            ->get()
+            ->mapWithKeys(fn($t) => [$t->id => $t->code. ' :' . $t->rate . ''])
+            ->toArray();
+
         return view('livewire.outflows.payment-request.atc-breakdown-portion', [
-            'taxCodes' => TaxCode::all(),
-            'payment_request' => $payment_request
+            'taxCodeOptions'  => $taxCodeOptions,
+            'payment_request' => $payment_request,
         ]);
     }
 }

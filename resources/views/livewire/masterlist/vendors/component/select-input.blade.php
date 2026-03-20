@@ -1,7 +1,18 @@
 <div>
   <div class="row">
     <div class="col">
-      <select id="vendor-select" class="vendorselect form-select" name="vendor_id" required>
+
+      @livewire('task-select', [
+        'name'        => 'vendor_id',
+        'placeholder' => 'Select payee...',
+        'required'    => true,
+        'searchable'  => true,
+        'clearable'   => true,
+        'options'     => $options,
+        'preselected' => old('vendor_id', $defaultValue),
+      ])
+
+      {{-- <select id="vendor-select" class="vendorselect form-select" name="vendor_id" required>
         <option value="" disabled selected>--Select Payee--</option>
         @foreach ($options as $option)
           <option value="{{ $option->id }}"
@@ -9,10 +20,11 @@
             {{ $option->entry }}
           </option>
         @endforeach
-      </select>
-        @include('_partials.validation', [
-          'invalid' => 'Select Payee',
-        ])
+      </select> --}}
+
+      @include('_partials.validation', [
+        'invalid' => 'Select Payee',
+      ])
       <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
         <div class="spinner-border" role="status"></div>
       </div>
@@ -55,61 +67,47 @@
     </div>
   @endif
 
-
 </div>
 
-
 @push('scripts')
-  <script>
-    function initSelect2(){
-      var vendElmt = $('#vendor-select');
-      vendElmt.select2({
-        dropdownAutoWidth: true,
-        width: '100%',
-        placeholder: "Select Vendor",
-      });
-    }
-    initSelect2();
-  </script>
-
   @if ($form_type == 'create')
     <script>
       document.addEventListener('livewire:initialized', function () {
-        const defaultValue = $('.vendorselect').val();
+        const defaultValue = '{{ $defaultValue }}';
         if (defaultValue) {
-          Livewire.dispatch('fetchVendor', {
-            vendor_id: defaultValue
-          });
+          Livewire.dispatch('fetchVendor', { vendor_id: defaultValue });
         }
       });
     </script>
   @endif
 
   <script>
-
-    $(".vendorselect").on('select2:select', function(e) {
-      let value = $(this).val();
-      Livewire.dispatch('fetchVendor', {vendor_id: value});
-    });
-
     document.addEventListener('livewire:init', function () {
+      Livewire.on('taskSelectChanged', (payload) => {
+        const data = Array.isArray(payload) ? payload[0] : payload;
+        if (data.name !== 'vendor_id') return;
+        const value = data.value;
+        if (value) {
+          Livewire.dispatch('fetchVendor', { vendor_id: value });
+        }
+      });
+
       Livewire.on('payee_primary_address', ({ address }) => {
         $('#address-field').val(address);
-        initSelect2();
       });
-      Livewire.on('vendor_details', (payload) => {
-        toggleVendorInfo('#span-tin', 'TIN', payload.vendor.tin);
-        toggleVendorInfo('#span-email', 'Email', payload.vendor.email);
-        toggleVendorInfo('#span-address', 'Address', payload.address);
-        toggleVendorInfo('#span-contact', 'Contact Number', payload.vendor.contact_num, 'yellow');
 
+      Livewire.on('vendor_details', (payload) => {
+        toggleVendorInfo('#span-tin',     'TIN',            payload.vendor.tin);
+        toggleVendorInfo('#span-email',   'Email',          payload.vendor.email);
+        toggleVendorInfo('#span-address', 'Address',        payload.address);
+        toggleVendorInfo('#span-contact', 'Contact Number', payload.vendor.contact_num, 'yellow');
       });
     });
   </script>
 
   <script>
     function toggleVendorInfo(elementId, type, value, color) {
-      const $vendorDetails = $('#vendor-details')
+      const $vendorDetails = $('#vendor-details');
       const $spanEl = $(elementId);
       color = color ?? 'pink';
       if (value) {
@@ -121,9 +119,8 @@
           $spanEl.addClass('badge badge-outline text-' + color);
         }
       }
-
-      if($vendorDetails.hasClass('d-none')) {
-        $vendorDetails.removeClass('d-none')
+      if ($vendorDetails.hasClass('d-none')) {
+        $vendorDetails.removeClass('d-none');
       }
     }
   </script>
@@ -131,15 +128,10 @@
   <script>
     $('#modal_vendor_address_book').on('show.bs.modal', function () {
       const vendorId = $('#vendor_address_book_modal_button').attr('data-vendor_id');
-
       if (vendorId) {
-        // Set it to the hidden input inside the modal
         $('#modal-vendor-id').val(vendorId);
-
-        // Trigger Livewire to update based on the new vendor_id
         Livewire.dispatch('setVendorId', [vendorId]);
       }
     });
-
   </script>
-@endpush  
+@endpush

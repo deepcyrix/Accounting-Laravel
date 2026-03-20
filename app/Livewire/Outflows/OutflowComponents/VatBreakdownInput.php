@@ -23,24 +23,22 @@ class VatBreakdownInput extends Component
 
     public $total_lewt = 0;
 
+    public $isReadonly = false;
+
     public function mount($selected_atc = null, $isPaymentRequest = false)
     {
         $this->selected_atc = $selected_atc;
-        if ($isPaymentRequest) {
-            $this->dispatch('select2_readonly');
-        }
+        $this->isReadonly = $isPaymentRequest;
     }
 
     private function parseMoney($value)
     {
-        // Remove commas and convert to float
         return $value ? floatval(str_replace(',', '', $value)) : null;
     }
 
     #[On('vat-item-updated')]
     public function recalculateBreakdown($items)
     {
-        // Reset all fields
         $this->vat_sales = 0;
         $this->vat_zero_rated = 0;
         $this->vat_exempt = 0;
@@ -75,7 +73,6 @@ class VatBreakdownInput extends Component
             }
         }
         $this->computeTotalVatEx();
-        $this->dispatch('render_select2');
     }
 
     #[On('compute_total_inc')]
@@ -106,7 +103,7 @@ class VatBreakdownInput extends Component
         $total_vat_ex = $this->total_vat_ex;
         $atc_code = $this->selected_atc;
 
-        if (!$atc_code || $total_vat_ex <= 0 ) return;
+        if (!$atc_code || $total_vat_ex <= 0) return;
 
         $tax_code = TaxCode::find($atc_code);
         if (!$tax_code) return;
@@ -115,15 +112,23 @@ class VatBreakdownInput extends Component
         $this->total_lewt = $this->total_vat_inc - $this->ewt_amount;
     }
 
+    #[On('taskSelectChanged')]
+    public function onAtcSelected(array $payload)
+    {
+        if (($payload['name'] ?? null) !== 'tax_code_id') return;
+        $this->selected_atc = $payload['value'] ?: null;
+        $this->computeTotalEwt();
+    }
 
     public function render()
     {
-        $taxcodes = TaxCode::all();
-        // $taxcodes->prepend(['id' => 0, 'atc_entry' => 'Select..']);
-        $this->dispatch('render_select2');
+        $taxCodeOptions = TaxCode::orderBy('code')
+            ->get()
+            ->mapWithKeys(fn($t) => [$t->id => $t->code . ' :' . $t->rate . ''])
+            ->toArray();
 
         return view('livewire.outflows.outflow-components.vat-breakdown-input', [
-            'taxcodes' => $taxcodes,
+            'taxCodeOptions' => $taxCodeOptions,
         ]);
     }
 }

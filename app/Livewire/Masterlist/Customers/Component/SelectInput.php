@@ -1,17 +1,13 @@
 <?php
-
 namespace App\Livewire\Masterlist\Customers\Component;
-
 use App\Models\Customer;
 use Livewire\Attributes\On;
 use Livewire\Component;
-
 class SelectInput extends Component
 {
     public $form_type;
     public $is_detail_show;
     public $defaultValue;
-
     public $customerId;
     public $for_progress_billing = false;
 
@@ -28,7 +24,6 @@ class SelectInput extends Component
         if (!$customer_id) {
             return;
         }
-        
         $this->dispatch(
             'customer_id',
             customer_id: $customer_id
@@ -41,10 +36,8 @@ class SelectInput extends Component
         if (!$customer_id) {
             return;
         }
-
         $customer = Customer::find($customer_id);
         $address = $customer->activeAddress()?->entry_display;
-
         if ($this->is_detail_show) {
             $this->skipRender();
             $this->dispatch(
@@ -53,21 +46,23 @@ class SelectInput extends Component
                 address: $address
             );
         } else {
-            $this->skipRender(); // Prevent re-rendering for select2
+            $this->skipRender();
             $this->dispatch(
                 'payee_primary_address',
                 address: $address
             );
         }
-
     }
-
 
     public function render()
     {
         $options = Customer::organizationWide()
             ->where('is_active', true)
-            ->get();
+            ->orderBy('created_at')
+            ->get()
+            ->unique('entry')
+            ->pluck('entry', 'id')
+            ->toArray();
 
         return view('livewire.masterlist.customers.component.select-input', [
             'options' => $options

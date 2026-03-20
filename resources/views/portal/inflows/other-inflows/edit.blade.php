@@ -23,8 +23,13 @@
   #doc-id {
     font-size: 1.2em;
   }
-.alert-container .alert{
+  .alert-container .alert{
     width: 100%;
+  }
+  .wrap-requestor {
+    white-space: normal !important;
+    word-break: break-word;
+    min-width: 280px;
   }
 </style>
 @endsection
@@ -55,19 +60,18 @@
                       <table class="table table-vcenter">
                         <tbody>
                           <tr>
-                            <td class="col-4 trlabel ps-2" style="border: none;">Project/Client Name:</td>
-                            <td class="col-8 p-2" id="ca_project_required" style="border: none;">
+                            <td class="col-4 trlabel ps-2 pe-3" style="border: none;">Project/Client Name:</td>
+                            <td class="col-8 p-2 wrap-requestor" id="ca_project_required" style="border: none;">
                               @livewire('masterlist.projects.component.select-input', [
                                 'notDisabled' => true,
                                 'req' => true,
                                 'defaultValue' => $ot->project_id
-                                // 'note' => 
                               ])
                             </td>
                           </tr>
                           <tr>
-                            <td class="col-4 trlabel ps-2" style="border: none;">Customer Name:</td>
-                            <td class="col-8 p-2" style="border: none;">
+                            <td class="col-4 trlabel ps-2 pe-3" style="border: none;">Customer Name:</td>
+                            <td class="col-8 p-2 wrap-requestor" style="border: none;">
                               @livewire('masterlist.customers.component.select-input', [
                                 'is_detail_show' => true,
                                 'defaultValue' => $ot->customer_id
@@ -75,8 +79,8 @@
                             </td>
                           </tr>
                           <tr>
-                            <td class="col-4 trlabel ps-2" style="border: none;">Description:</td>
-                            <td class="col-8 p-2" style="border: none;">
+                            <td class="col-4 trlabel ps-2 pe-3" style="border: none;">Description:</td>
+                            <td class="col-8 p-2 wrap-requestor" style="border: none;">
                               <textarea class="form-control" data-bs-toggle="autosize" name="description" placeholder="Write description here..." style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;" required>{{ old('description') ?? ($ot->description ?? '') }}</textarea>
                                 @include('_partials.validation', [
                                   'invalid' => 'enter description',
@@ -92,58 +96,57 @@
                                   'thursday' => 4,
                                   'friday' => 5,
                               ];
-
                               $selectedWeekday = old('weekday') ?? ($ot->weekday ? $weekdayMap[strtolower($ot->weekday)] ?? null : null);
                             @endphp
                             <tr id="approx-date-weekly-tr">
-                              <td class="col-4 trlabel ps-2" style="border: none;">Weekday:</td>
-                              <td class="col-8 p-2" style="border: none;">
-                                <select id="weekday-select" name="weekday" class="form-control @error('weekday') is-invalid @enderror" role="select" required>
-                                  <option selected disabled>Select Weekday</option>
-                                  <option value="1" @selected($selectedWeekday == 1)>Monday</option>
-                                  <option value="2" @selected($selectedWeekday == 2)>Tuesday</option>
-                                  <option value="3" @selected($selectedWeekday == 3)>Wednesday</option>
-                                  <option value="4" @selected($selectedWeekday == 4)>Thursday</option>
-                                  <option value="5" @selected($selectedWeekday == 5)>Friday</option>
-                                </select>
+                              <td class="col-4 trlabel ps-2 pe-3" style="border: none;">Weekday:</td>
+                              <td class="col-8 p-2 wrap-requestor" style="border: none;">
+                                @livewire('task-select', [
+                                  'name'        => 'weekday',
+                                  'placeholder' => 'Select Weekday',
+                                  'required'    => true,
+                                  'searchable'  => false,
+                                  'clearable'   => false,
+                                  'options'     => [
+                                    '1' => 'Monday',
+                                    '2' => 'Tuesday',
+                                    '3' => 'Wednesday',
+                                    '4' => 'Thursday',
+                                    '5' => 'Friday',
+                                  ],
+                                  'preselected' => (string) $selectedWeekday,
+                                ])
                                 <i><small id="weekday-small" class="text-muted"></small></i>
                                 @error('weekday')
-                                  <span class="invalid-feedback" role="alert">
-                                    {{-- <strong>{{ $message }}</strong> --}}
-                                  </span>
+                                  <span class="invalid-feedback" role="alert"></span>
                                 @enderror
                               </td>
                             </tr>
                           @endif
                           @if (request()->type !== 'onetime')
                             <tr id="rangedate-tr">
-                              <td class="col-4 trlabel ps-2" style="border: none;">Applicable Period:</td>
-                              <td class="col-8 p-2" style="border: none;">
+                              <td class="col-4 trlabel ps-2 pe-3" style="border: none;">Applicable Period:</td>
+                              <td class="col-8 p-2 wrap-requestor" style="border: none;">
                                 <input type="text" id="reportrangex" class="form-control @error('range_date') is-invalid @enderror" name="range_date" required value="{{ old('rate_range', date('Y-m-d')) }}">
                                 @error('range_date')
-                                  <span class="invalid-feedback" role="alert">
-                                    {{-- <strong>{{ $message }}</strong> --}}
-                                  </span>
+                                  <span class="invalid-feedback" role="alert"></span>
                                 @enderror
                               </td>
                             </tr>
                           @elseif (request()->type == 'onetime')
                             <tr id="approx-date-tr">
-                              <td class="col-4 trlabel ps-2" style="border: none;">Expected Date:</td>
-                              <td class="col-8 p-2" style="border: none;">
+                              <td class="col-4 trlabel ps-2 pe-3" style="border: none;">Expected Date:</td>
+                              <td class="col-8 p-2 wrap-requestor" style="border: none;">
                                 <input 
                                   id="approx-date-input" 
                                   type="date" 
-                                  class="form-control 
-                                  @error('expected_date') is-invalid @enderror" 
+                                  class="form-control @error('expected_date') is-invalid @enderror" 
                                   name="expected_date" 
                                   required 
                                   value="{{ old('expected_date', optional($ot->end_date)->format('Y-m-d')) }}">
                                 <i><small id="date-small" class="text-muted"></small></i>
                                 @error('expected_date')
-                                  <span class="invalid-feedback" role="alert">
-                                    {{-- <strong>{{ $message }}</strong> --}}
-                                  </span>
+                                  <span class="invalid-feedback" role="alert"></span>
                                 @enderror
                                 @include('_partials.validation', [
                                   'invalid' => 'enter valid expected date'
@@ -153,14 +156,14 @@
                           @endif
                           
                           <tr>
-                            <td class="col-4 trlabel ps-2" style="border: none;">Inflow Breakdown:<br><i class="trnorm">(as applicable)</i></td>
-                            <td class="col-8 pritem-repeater m-0 pb-0 pt-1" style="border: none;">
+                            <td class="col-4 trlabel ps-2 pe-3" style="border: none;">Inflow Breakdown:<br><i class="trnorm">(as applicable)</i></td>
+                            <td class="col-8 pritem-repeater m-0 pb-0 pt-1 wrap-requestor" style="border: none;">
                               @livewire('inflows.other-inflows.inflow-breakdown',['other_inflow_id' => $ot->id])
                             </td>
                           </tr>
                           <tr>
-                            <td class="col-4 trlabel ps-2">Notes:<br><i class="trnorm">(add bank details, etc.)</i></td>
-                            <td class="col-8 p-2">
+                            <td class="col-4 trlabel ps-2 pe-3">Notes:<br><i class="trnorm">(add bank details, etc.)</i></td>
+                            <td class="col-8 p-2 wrap-requestor">
                               <textarea class="form-control" data-bs-toggle="autosize" name="notes" placeholder="Write notes here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;">{{ old('notes') ?? ($ot->notes ?? '') }}</textarea>
                               @include('_partials.validation', [ ])
                             </td>
@@ -184,21 +187,21 @@
           @include('_partials.warning-alert')
           @include('_partials.danger-alert')
           @include('_partials.info-alert')
-      </div>
+        </div>
 
-      @if ($ot->latestStatus->name == 'Draft')
-        @include('_partials.form-group-buttons', [
-          'removeSubmit' => false
-        ])
-      @endif
-      @if ($ot->latestStatus->name == 'Active')
-        @include('_partials.form-group-buttons', [
-          'removeDraft' => false,
-          'submitText' => 'Set For Approval',
-          'submitIcon' => 'circle-dashed-check',
-          'removeSubmit' => true
-        ])
-      @endif
+        @if ($ot->latestStatus->name == 'Draft')
+          @include('_partials.form-group-buttons', [
+            'removeSubmit' => false
+          ])
+        @endif
+        @if ($ot->latestStatus->name == 'Active')
+          @include('_partials.form-group-buttons', [
+            'removeDraft' => false,
+            'submitText' => 'Set For Approval',
+            'submitIcon' => 'circle-dashed-check',
+            'removeSubmit' => true
+          ])
+        @endif
       </div>
     </div>
   </div>
@@ -216,7 +219,6 @@
     'submitBtnLabel' => 'Remove Signatory',
     'center' => false
   ])
-
   @include('_partials.modals.confirm', [
     'modalId' => 'modal-confirm',
     'modalTitle' => 'Your changes are not yet saved',
@@ -231,13 +233,10 @@
   <div class="modal modal-blur fade" id="modal_customer_address_book" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
       <div class="modal-content">
-        <!-- Header -->
         <div class="modal-header">
           <h5 class="modal-title">Select Customer Address</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-
-        <!-- Body -->
         <div class="modal-body">
           @livewire('core.address.customer-address-modal')
         </div>
@@ -262,15 +261,8 @@
   'entry' => $ot->id,
   'modelClass' => get_class($ot)
 ])
-
 @include('_partials.jshelpers.currency-format-js')
-<script>
-  $("#freq-type").select2({
-    placeholder: "Select Frequency",
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-</script>
+
 <script>
   function getMaxSpanDays(period) {
       switch (period) {
@@ -279,11 +271,11 @@
               return 730;
           case 'Monthly':
           case 'Quarterly':
-              return 5 * 365; // 5 years
+              return 5 * 365;
           case 'Annually':
-              return 10 * 365 + 3; // 10 years (including leap years)
+              return 10 * 365 + 3;
           default:
-              return 730; // Default to 2 years
+              return 730;
       }
   }
   momentStart = moment('{{ $ot->start_date }}').format('MM/DD/YYYY hh:mm:ss');
@@ -316,7 +308,6 @@
   });
   function addHiddenInput(name, value) {
     let input = $('#oi-form').find('input[name="' + name + '"]');
-    
     if (input.length === 0) {
       $('#oi-form').append('<input type="hidden" name="' + name + '" value="' + value + '">');
     } else {

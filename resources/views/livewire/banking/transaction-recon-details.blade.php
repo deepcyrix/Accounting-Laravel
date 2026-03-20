@@ -1,3 +1,14 @@
+@push('scripts')
+<style>
+  .wrap-requestor {
+      white-space: normal !important;
+      word-break: break-word;
+      min-width: 280px;
+   }
+</style>
+@endpush
+
+
 <div>
   <div wire:loading wire:target="editMode, confirmReconciliation, confirmUnreconciliation"> 
     <div class="position-absolute top-50 start-50 translate-middle" id="select-loader">
@@ -189,7 +200,7 @@
         <h4 class="fw-500 text-black">Reconciled Entries</h4>
         @forelse ($selectedReconcileds as $selectedReconciled)
           <div class="list-group-item multiple-match border-top">
-            <div class="row">
+            <div class="wrap-requestor">
               <div id="recon-check-marker"></div>
               <div class="col">
                 <span href="#" class="text-body d-block fw-500 fs-3">
@@ -425,7 +436,7 @@
           <div class="list-group-item mb-3">
             <div class="row">
               <div class="col">
-                <span class="text-body d-block fw-500 fs-3">
+                <span class="d-block fw-500 fs-3">
                   <a href="{{ $reconciled['details']['url'] }}" target="_blank" class="text-teal">
                     {{ $reconciled['code'] }}
                   </a> 
@@ -435,7 +446,7 @@
                   @if ($key === 'url')
                     @continue
                   @endif
-                  <div class="text-muted">{{ ucfirst($key) }}: {{ $value }}</div>
+                  <div class="wrap-requestor text-muted">{{ ucfirst($key) }}: {{ $value }}</div>
                 @endforeach
 
 
@@ -862,7 +873,7 @@
                           @if ($key === 'url')
                             @continue
                           @endif
-                          <div class="text-muted">{{ ucfirst($key) }}: {{ $value }}</div>
+                          <div class="wrap-requestor text-muted">{{ ucfirst($key) }}: {{ $value }}</div>
                         @endforeach
                       </div>
                       <div class="col-auto align-self-center">
@@ -1042,7 +1053,7 @@
                   @if ($key === 'url')
                     @continue
                   @endif
-                  <div class="text-muted">{{ ucfirst($key) }}: {{ $value }}</div>
+                  <div class="wrap-requestor text-muted">{{ ucfirst($key) }}: {{ $value }}</div>
                 @endforeach
               </div>
 

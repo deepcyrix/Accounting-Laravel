@@ -38,20 +38,22 @@ class SelectInput extends Component
                 address: $address
             );
         } else {
-            $this->skipRender(); // Prevent re-rendering for select2
+            $this->skipRender();
             $this->dispatch(
                 'payee_primary_address',
                 address: $address
             );
         }
-
     }
 
     public function render()
     {
         $options = Vendor::organizationWide()
             ->where('is_active', true)
-            ->get();
+            ->orderBy('created_at')
+            ->get()
+            ->pluck('entry', 'id')
+            ->toArray();
 
         return view('livewire.masterlist.vendors.component.select-input', [
             'options' => $options

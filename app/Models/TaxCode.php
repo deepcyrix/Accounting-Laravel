@@ -16,7 +16,7 @@ class TaxCode extends Model
     protected $fillable = ['rate', 'code', 'description'];
 
     protected $searchableFields = ['*'];
-
+ 
     protected $table = 'tax_codes';
 
     protected $appends = ['atc_entry', 'atc_description'];

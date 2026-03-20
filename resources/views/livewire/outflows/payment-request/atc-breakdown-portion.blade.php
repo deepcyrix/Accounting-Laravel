@@ -30,19 +30,16 @@
         <div class="col-8 p-0">
           <div class="form-group row">
             <label class="form-label col-4 col-form-label trline"><i>If <strong class="m-0 p-0">Yes</strong>,&nbsp;</i><strong>ATC:</strong></label>
-            <div class="col-5">
-              <select size="3" name="tax_code_id" class="taxselect" id="taxcode-selector"
-                wire:model.blur="sample">
-                <option value="" disabled selected>--Select--</option>
-                @foreach($taxCodes as $atc)
-                  <option value="{{ $atc->id }}" 
-                    @selected(old('tax_code_id') === $atc->id)
-                    {{ isset($payment_request?->taxCode->id) ? ($atc->id == $payment_request->taxCode->id ? 'selected' : '') : ''}}
-                    >
-                    {{ $atc->atc_entry }}
-                  </option>
-                @endforeach
-              </select>
+            <div class="col-7 p-0" id="atc-select-wrapper">
+              @livewire('task-select', [
+                'name'        => 'tax_code_id',
+                'placeholder' => '--Select--',
+                'required'    => false,
+                'searchable'  => true,
+                'clearable'   => true,
+                'options'     => $taxCodeOptions,
+                'preselected' => old('tax_code_id', $payment_request?->taxCode?->id),
+              ])
             </div>
           </div>
         </div>
@@ -91,31 +88,44 @@
 
 @push('scripts')
   <script type="text/javascript">
-    $(".taxselect").select2({
-      dropdownAutoWidth: true,
-      width: '100%'
-    });
-    $(".taxselect").on('select2:select', function(e) {
-      let value = $(this).val();
-      Livewire.dispatch('selected_atc', {value: value });
+    document.addEventListener('livewire:init', function () {
+      Livewire.on('taskSelectChanged', function (payload) {
+        const data = Array.isArray(payload) ? payload[0] : payload;
+        if (data.name !== 'tax_code_id') return;
+
+        const value = data.value || null;
+        Livewire.dispatch('selected_atc', { value: value });
+      });
+
+      Livewire.on('fetch_computation', function (index) {
+        // $('input[name="total_amt_lewt"]').val(index[0].totalLessWithheld).trigger('input');
+        // $('input[name="ewt"]').val(index[0].ewt).trigger('input');
+      });
     });
   </script>
 
   <script type="text/javascript">
     $(document).ready(function () {
       function toggleCWTInformation() {
-        if ($('#birform_yes').is(':checked')) {
-          document.getElementById('taxcode-selector').disabled = false;
-          $('#taxcode-selector').attr('required', true);
+        const isYes = $('#birform_yes').is(':checked');
+        const wrapper = $('#atc-select-wrapper');
+
+        if (isYes) {
+          wrapper.find('select').attr('required', true);
+          wrapper.css('pointer-events', '');
+          wrapper.css('opacity', '');
           $('#cwt-information').removeClass('d-none');
           $('#cwt-information input, #cwt-information select').attr('required', true);
         } else {
-          document.getElementById('taxcode-selector').disabled = true;
-          $('#taxcode-selector').removeAttr('required').val('');
-          $('#taxcode-selector').val(null);
-          $('#taxcode-selector').trigger('change');
+          wrapper.find('select').removeAttr('required');
+          wrapper.css('pointer-events', 'none');
+          wrapper.css('opacity', '0.5');
           $('#cwt-information').addClass('d-none');
           $('#cwt-information input, #cwt-information select').removeAttr('required').val('');
+
+          // Clear the task-select selection
+          Livewire.dispatch('resetTaskSelect', 'tax_code_id');
+          Livewire.dispatch('selected_atc', { value: null });
         }
       }
 
@@ -124,17 +134,8 @@
 
       // Add event listener to radio buttons
       $('input[name="with_form"]').change(function () {
-          toggleCWTInformation();
+        toggleCWTInformation();
       });
     });
-
-    document.addEventListener('livewire:init', function () {
-      Livewire.on('fetch_computation', function (index) {
-        // $('input[name="total_amt_lewt"]').val(index[0].totalLessWithheld).trigger('input');
-        // $('input[name="ewt"]').val(index[0].ewt).trigger('input');
-      });
-    });
-
   </script>
 @endpush
-

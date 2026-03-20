@@ -67,58 +67,78 @@
                   ])
                 </div>
                 <div class="row">
+                  {{-- Approved For Payment By --}}
                   <div class="col-lg-4 col-sm-12">
                     <div class="mb-3">
                       <label class="form-label">Approved For Payment By:</label>
-                      <select id="approver-select" class="selectDrop form-select" name="approved_payment_by" required>
-                        <option value="" disabled selected>--Select Approver--</option>
-                        @foreach ($approvers as $approver)
-                        <option value="{{ obfuscate($approver->id) }}">
-                          {{ $approver->name }}
-                        </option>
-                        @endforeach
-                        <option value="custom">Enter a name..</option>
-                      </select>
-                        @include('_partials.validation', [
-                          'invalid' => 'Select approver',
-                        ])
+                      @php
+                        $approverOptions = $approvers->mapWithKeys(fn($a) => [obfuscate($a->id) => $a->name])->toArray();
+                        $approverOptions['custom'] = 'Enter a name..';
+                      @endphp
+                      @livewire('task-select', [
+                        'name'        => 'approved_payment_by',
+                        'placeholder' => '--Select Approver--',
+                        'required'    => true,
+                        'searchable'  => true,
+                        'clearable'   => false,
+                        'options'     => $approverOptions,
+                        'preselected' => old('approved_payment_by'),
+                      ])
+                      @include('_partials.validation', [
+                        'invalid' => 'Select approver',
+                      ])
                       <input type="hidden" id="approved_payment_by_text" name="payment_approver" class="form-control mt-2" required>
+                      <input type="text" id="approved_payment_by_custom" name="payment_approver_custom" class="form-control mt-2 d-none" placeholder="Enter approver name..">
                     </div>
                   </div>
+
+                  {{-- Released Payment By --}}
                   <div class="col-lg-4 col-sm-12">
                     <div class="mb-3">
-                      <label class="form-label">Released Payment By: </label>
-                      <select id="custodian-select" class="selectDrop form-select" name="released_payment_by" required>
-                        <option value="" disabled selected>--Select Custodian--</option>
-                        @foreach ($custodians as $custodian)
-                        <option value="{{ obfuscate($custodian->id) }}">
-                          {{ $custodian->name }}
-                        </option>
-                        @endforeach
-                        <option value="custom">Enter a name..</option>
-                      </select>
+                      <label class="form-label">Released Payment By:</label>
+                      @php
+                        $custodianOptions = $custodians->mapWithKeys(fn($c) => [obfuscate($c->id) => $c->name])->toArray();
+                        $custodianOptions['custom'] = 'Enter a name..';
+                      @endphp
+                      @livewire('task-select', [
+                        'name'        => 'released_payment_by',
+                        'placeholder' => '--Select Custodian--',
+                        'required'    => true,
+                        'searchable'  => true,
+                        'clearable'   => false,
+                        'options'     => $custodianOptions,
+                        'preselected' => old('released_payment_by'),
+                      ])
                       @include('_partials.validation', [
                         'invalid' => 'Select released payment by'
                       ])
                       <input type="hidden" id="released_payment_by_text" name="payment_releaser" value="{{ old('payor') }}" class="form-control mt-2" required>
+                      <input type="text" id="released_payment_by_custom" name="payment_releaser_custom" class="form-control mt-2 d-none" placeholder="Enter custodian name..">
                     </div>
                   </div>
+
+                  {{-- Received Payment By --}}
                   <div class="col-lg-4 col-sm-12">
                     <div class="mb-3">
-                      <label class="form-label">Received Payment By: </label>
-                      <select id="receiver-select" class="selectDrop form-select" name="received_payment_by" required>
-                        <option value="" disabled selected>--Select Receiver--</option>
-                        @foreach ($receivers as $receiver)
-                        <option value="{{ obfuscate($receiver->id) }}">
-                          {{ $receiver->first_name }} {{ $receiver->last_name }}
-                        </option>
-                        @endforeach
-                        <option value="custom">Enter a name..</option>
-                      </select>
+                      <label class="form-label">Received Payment By:</label>
+                      @php
+                        $receiverOptions = $receivers->mapWithKeys(fn($r) => [obfuscate($r->id) => $r->first_name . ' ' . $r->last_name])->toArray();
+                        $receiverOptions['custom'] = 'Enter a name..';
+                      @endphp
+                      @livewire('task-select', [
+                        'name'        => 'received_payment_by',
+                        'placeholder' => '--Select Receiver--',
+                        'required'    => true,
+                        'searchable'  => true,
+                        'clearable'   => false,
+                        'options'     => $receiverOptions,
+                        'preselected' => old('received_payment_by'),
+                      ])
                       @include('_partials.validation', [
-                          'invalid' => 'Select received payment by'
-                        ])
+                        'invalid' => 'Select received payment by'
+                      ])
                       <input type="hidden" id="received_payment_by_text" class="form-control mt-2" name="payment_receiver" required>
+                      <input type="text" id="received_payment_by_custom" name="payment_receiver_custom" class="form-control mt-2 d-none" placeholder="Enter receiver name..">
                     </div>
                   </div>
                 </div>
@@ -195,13 +215,10 @@
   <div class="modal modal-blur fade" id="modal_vendor_address_book" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
       <div class="modal-content">
-        <!-- Header -->
         <div class="modal-header">
           <h5 class="modal-title">Select Vendor Address</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-
-        <!-- Body -->
         <div class="modal-body">
           @livewire('core.address.vendor-address-modal')
         </div>
@@ -224,74 +241,83 @@
 ])
 @include('_partials.jshelpers.currency-format-js')
 
-<script type="text/javascript" defer>
-  $('.selectDrop').select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-  });
-</script>
+<script>
+  // Map of task-select name => { hiddenInput, customInput, labelMap }
+  const tsPersonSelects = {
+    'approved_payment_by': {
+      hidden:  '#approved_payment_by_text',
+      custom:  '#approved_payment_by_custom',
+    },
+    'released_payment_by': {
+      hidden:  '#released_payment_by_text',
+      custom:  '#released_payment_by_custom',
+    },
+    'received_payment_by': {
+      hidden:  '#received_payment_by_text',
+      custom:  '#received_payment_by_custom',
+    },
+  };
 
-<script type="text/javascript">
-  $(document).ready(function() {
-    function handleSelectChange(selectId, inputId) {
-        var selectedValue = $(selectId).val();
-        var $inputElement = $(inputId);
+  document.addEventListener('livewire:init', function () {
+    Livewire.on('taskSelectChanged', function (payload) {
+      const data  = Array.isArray(payload) ? payload[0] : payload;
+      const field = tsPersonSelects[data.name];
+      if (!field) return;
 
-        if (selectedValue === 'custom') {
-            $inputElement.val('');
-            $inputElement.attr('type', 'text');
-        } else if (selectedValue !== '') {
-            $inputElement.val($(selectId + ' option:selected').text().trim());
-            $inputElement.attr('type', 'hidden');
-        } else {
-            $inputElement.attr('type', 'hidden');
-        }
-    }
+      const value  = data.value;
+      const $hidden = $(field.hidden);
+      const $custom = $(field.custom);
 
-    $('#custodian-select').change(function() {
-        handleSelectChange('#custodian-select', '#released_payment_by_text');
-    });
-
-    $('#approver-select').change(function() {
-        handleSelectChange('#approver-select', '#approved_payment_by_text');
-    });
-
-    $('#receiver-select').change(function() {
-        handleSelectChange('#receiver-select', '#received_payment_by_text');
-    });
-  });
-</script>
-
-  <script type="text/javascript" defer>
-    $('#reset-btn').click(function(event) {
-      event.preventDefault();
-      let alert = document.getElementById("alert-success")
-      alert.classList.remove("d-none");
-      document.getElementById("success-msg").innerHTML = response.message;
-      setTimeout(function() {
-        alert.classList.add('fade-out');
-      }, 1100);
-      document.getElementById('cv-form').reset()
-    });
-
-    $('#draft-btn').click(function() {
-      var total_amt = parseFloat($('#total_amt').val());
-      if(total_amt > 0){
-        var maxDisburseAmt = parseFloat({{ $maxDisbursementAmt }}) || 999999;
-        if(total_amt > maxDisburseAmt) {
-          var formattedDisbAmt = maxDisburseAmt.toLocaleString('en-US', {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-          });
-          flashAlert('Invalid, amount must be less than or equal to the maximum disbursement amount: ' + formattedDisbAmt);
-        } else {
-          $('#cv_status').val('draft');
-          document.getElementById('cv-form').dispatchEvent(new Event('submit'));
-        }
+      if (value === 'custom') {
+        // Show free-text input, clear hidden
+        $hidden.val('').attr('type', 'hidden');
+        $custom.removeClass('d-none').attr('required', true).val('').focus();
+        // Sync custom input to hidden on type
+        $custom.off('input.ts').on('input.ts', function () {
+          $hidden.val($(this).val());
+        });
+      } else if (value) {
+        // Get label text from the selected option
+        const label = $('select[name="' + data.name + '"] option[value="' + value + '"]').text().trim();
+        $hidden.val(label).attr('type', 'hidden');
+        $custom.addClass('d-none').removeAttr('required').val('');
       } else {
-        flashAlert('Invalid, amount must be greater than zero.');
+        $hidden.val('').attr('type', 'hidden');
+        $custom.addClass('d-none').removeAttr('required').val('');
       }
     });
+  });
+</script>
 
-  </script>
+<script type="text/javascript" defer>
+  $('#reset-btn').click(function(event) {
+    event.preventDefault();
+    let alert = document.getElementById("alert-success")
+    alert.classList.remove("d-none");
+    document.getElementById("success-msg").innerHTML = response.message;
+    setTimeout(function() {
+      alert.classList.add('fade-out');
+    }, 1100);
+    document.getElementById('cv-form').reset()
+  });
+
+  $('#draft-btn').click(function() {
+    var total_amt = parseFloat($('#total_amt').val());
+    if(total_amt > 0){
+      var maxDisburseAmt = parseFloat({{ $maxDisbursementAmt }}) || 999999;
+      if(total_amt > maxDisburseAmt) {
+        var formattedDisbAmt = maxDisburseAmt.toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+        flashAlert('Invalid, amount must be less than or equal to the maximum disbursement amount: ' + formattedDisbAmt);
+      } else {
+        $('#cv_status').val('draft');
+        document.getElementById('cv-form').dispatchEvent(new Event('submit'));
+      }
+    } else {
+      flashAlert('Invalid, amount must be greater than zero.');
+    }
+  });
+</script>
 @endsection

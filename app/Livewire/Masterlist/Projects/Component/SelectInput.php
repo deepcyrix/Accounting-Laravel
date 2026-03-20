@@ -32,19 +32,25 @@ class SelectInput extends Component
     {
         $is_customer_dependent = $this->is_customer_dependent;
         $options = Project::organizationWide()
-            ->select(['id','name','code'])
+            ->select(['id', 'name', 'code', 'created_at'])
             ->where('is_active', true)
+            ->whereNotNull('name')
+            ->where('name', '!=', '')
             ->when($is_customer_dependent, function($query) use($customer_id) {
                 $query->whereHas('customers', function($q) use($customer_id) {
                     $q->where('customer_id', $customer_id);
                 });
                 $query->where('has_progress_billing', true);
             })
+            ->orderBy('created_at')
             ->get()
+            ->unique('name')
             ->sortByDesc(function($project) {
                 // Ensures the data ending with 00000 is first
                 return Str::endsWith($project->code, '00000') ? 1 : 0;
-            });
+            })
+            ->pluck('name', 'id')
+            ->toArray();
 
         return $options;
     }

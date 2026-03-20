@@ -1,3 +1,13 @@
+@push('styles')
+<style>
+  .wrap-requestor {
+      white-space: normal !important;
+      word-break: break-word;
+      min-width: 280px;
+   }
+</style>
+@endpush
+
 <div class="card">
   <div class="table-responsive table-scroll">
     <table class="table card-table table-vcenter text-nowrap datatable" data-model="period">
@@ -50,11 +60,11 @@
               </div>
             </td>
             <!-- Project -->
-            <td>
+            <td class="wrap-requestor">
               {{ $item->project?->name }}
             </td>
             <!-- Vendor -->
-            <td>
+            <td class="wrap-requestor">
               {{ $item->vendor?->entry }}
             </td>
             <!-- Status -->

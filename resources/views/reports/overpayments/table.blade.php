@@ -1,3 +1,12 @@
+@push('styles')
+  <style>
+    .wrap-requestor {
+            white-space: normal !important;
+            word-break: break-word;
+            min-width: 280px;
+        }
+        </style>  
+@endpush
 <div class="card mb-3">
   <div class="table-responsive">
     <table class="table  table-vcenter text-nowrap">
@@ -22,7 +31,7 @@
           <td>
             <a class="show-record" target="_blank" href="{{ $invoice->route_link }}">{{ $invoice->code }}</a>
           </td>
-          <td>{{ $invoice->customer?->entry }}</td>
+          <td class="wrap-requestor">{{ $invoice->customer?->entry }}</td>
           <td>{{ date('M j, Y', strtotime($invoice->histories()->first()?->created_at)) }}</td>
           <td class="text-end">{{ format2Dec($invoice->histories->sum('credit')) }}</td>
           <td class="text-center">
@@ -48,7 +57,7 @@
               @endswitch
             @endif
           </td>
-          <td>{{ $invoice->overpayment?->remarks }}</td>
+          <td class="wrap-requestor">{{ $invoice->overpayment?->remarks }}</td>
           <td class="text-center pe-3">
             <span class="text-nowrap">
               <a class="me-1 update-co text-decoration-none cursor-pointer" data-bs-toggle="modal"  data-bs-target="#modal-edit-overpayments" role="button" data-url="{{ route('portal.overpayments.store', $invoice->id) }}" data-credit="{{ $invoice->histories->sum('credit') }}" data-status="{{ $invoice->overpayment?->status }}" data-remarks="{{ $invoice->overpayment?->remarks }}"><i class="ti ti-edit"></i>
