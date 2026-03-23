@@ -1,10 +1,15 @@
 <script type = "text/javascript" >
   var edit_form = {{ isset($edit_form) ? 'true' : 'false' }};
-  var projElmt = $('#project-select');
-  projElmt.on('change', function () {
-    var id = $(this).find(':selected').val();
-    $('#term-add').removeClass('d-none');
-    termPopulate(id);
+  var projElmt = $('select[name="project_id"]');
+  document.addEventListener('livewire:init', function() {
+    Livewire.on('taskSelectChanged', function (payload) {
+      const data = Array.isArray(payload) ? payload[0] : payload;
+      if (data.name !== 'project_id') return;
+
+      var id = data.value;
+      $('#term-add').removeClass('d-none');
+      termPopulate(id);
+    })
   });
 
   function termPopulate(id, onSuccess = null){

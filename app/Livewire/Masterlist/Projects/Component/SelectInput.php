@@ -75,8 +75,6 @@ class SelectInput extends Component
         if ($this->defaultValue) {
             $this->dispatch('fetchProject', project_id: $this->defaultValue);
         }
-        $this->dispatch('render_select2');
-        // $this->skipRender(); // Prevent re-rendering on Select2
     }
 
 

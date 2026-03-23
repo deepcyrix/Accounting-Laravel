@@ -1,30 +1,34 @@
 <div>
     <div class="row">
 
+      @if (!$is_customer_dependent)
         @livewire('task-select', [
+          'name' => 'project_id',
+          'placeholder' => 'Select project...',
+          'required' => true,
+          'searchable' => true,
+          'clearable' => true,
+          'options' => $options,
+          'preselected' => old('project_id', $defaultValue),
+        ])
+      @else <!-- FOR PROGRESS BILLING -->
+        @if ($options)
+          @livewire('task-select', [
             'name' => 'project_id',
-            'placeholder' => 'Select project/client...',
+            'placeholder' => 'Select project...',
             'required' => true,
             'searchable' => true,
             'clearable' => true,
             'options' => $options,
             'preselected' => old('project_id', $defaultValue),
-        ])
-        {{-- <div class="col-12" id="project-dd">
-      <select id="project-select" class="projectselect form-select col" name="project_id" @if (isset($req)) {{ $req == true ? 'required' : '' }} @endif data-cy="project-dropdown-select"
-      {{ isset($notDisabled) ? '' : 'disabled' }}>
-        <option value="" disabled selected>--Select--</option>
-        @foreach ($options as $option)
-          <option value="{{ $option->id }}"
-            @selected($option->id === $defaultValue)>
-            {{ $option->name }}
-          </option> 
-        @endforeach
-      </select>
-      @include('_partials.validation', [
-        'invalid' => 'Select Project'
-    ])
-    </div> --}}
+          ])
+        @else
+          <span class="text-warning fs-4">
+            <i class="ti ti-alert-triangle"></i>
+            Select a Customer that have contract project first
+          </span>
+        @endif
+      @endif
         @isset($note)
             <p class="text-primary form-text my-0">
                 <b>
@@ -46,26 +50,21 @@
     <!-- PROGRESS BILLING SCRIPTS START -->
     @if ($is_customer_dependent)
         <script>
-            $(".projectselect").on('select2:select', function(e) {
-                let value = $(this).val();
-                Livewire.dispatch('fetchProject', {
-                    project_id: value
-                });
-            });
 
             document.addEventListener('livewire:init', function() {
                 var projElmt = $('#project-select');
 
-                Livewire.on('render_select2', function() {
-                    projElmt.select2({
-                        dropdownAutoWidth: true,
-                        width: '100%',
-                        placeholder: "Select Project",
-                    });
-                });
+                Livewire.on('taskSelectChanged', function (payload) {
+                  const data = Array.isArray(payload) ? payload[0] : payload;
+                  if (data.name !== 'project_id') return;
+                  let value = data.value;
+                  Livewire.dispatch('fetchProject', {
+                      project_id: value
+                  });
+                })
 
                 Livewire.on('project_amount', function(data) {
-                    $(".projectselect").trigger('change');
+                    $('select[name="project_id"]').trigger('change');
                     getServiceItems(data.id);
                     $('#project_amt').val(data.amount);
                     $('#project_amt').change();

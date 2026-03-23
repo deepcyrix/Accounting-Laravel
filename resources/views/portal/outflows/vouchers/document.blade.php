@@ -53,9 +53,7 @@
                     <div class="d-flex">
                       <label class="form-label ms-2 me-3">Address:</label>
                       <div class="col">
-                        <label class="form-label">
-                          {{ $voucher->payee?->primaryAddress()?->entry_display }}
-                        </label>
+                        <label for="" class="form-label"><strong>{{ $voucher->address }}</strong></label>
                       </div>
                     </div>
                   </div>
