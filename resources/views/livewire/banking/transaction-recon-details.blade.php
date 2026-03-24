@@ -348,7 +348,7 @@
                             <div class="card-body ">
                               <div class="row">
                                 <div class="col">
-                                    <div class="text-body fw-500 d-block">{{ $bankTransaction['bank_account']['bank_filter'] }}</div>
+                                    <div class="text-body fw-500 d-block">{{ $bankTransaction['bank_account']['bank_filter'] ?? '-' }}</div>
                                   <div class="d-flex">
                                     <div class="text-body d-block fw-500 fs-3">
                                       @php
@@ -572,7 +572,7 @@
                           <div class="card-body ">
                             <div class="row">
                               <div class="col">
-                                  <div class="text-body fw-500 d-block">{{ $bankTransaction['bank_account']['bank_filter'] }}</div>
+                                  <div class="text-body fw-500 d-block">{{ $bankTransaction['bank_account']['bank_filter'] ?? '-' }}</div>
                                 <div class="d-flex">
                                   <div class="text-body d-block fw-500 fs-3">
                                     @php
@@ -1197,7 +1197,7 @@
                           <div class="card-body ">
                             <div class="row">
                               <div class="col">
-                                  <div class="text-body fw-500 d-block">{{ $bankTransaction['bank_account']['bank_filter'] }}</div>
+                                  <div class="text-body fw-500 d-block">{{ $bankTransaction['bank_account']['bank_filter'] ?? '-' }}</div>
                                 <div class="d-flex">
                                   <div class="text-body d-block fw-500 fs-3">
                                     @php
