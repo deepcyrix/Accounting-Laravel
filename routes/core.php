@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Core\CategoryController;
 use App\Http\Controllers\Core\CityController;
 use App\Http\Controllers\Core\ConversionRateController;
 use App\Http\Controllers\Core\FeedbackController;
@@ -159,19 +158,6 @@ Route::group(['prefix' => 'core', 'middleware' => ['auth', 'verified'], 'as' => 
             Route::get('/{uuid}/attachment-img', 'retrieveImg')->name('retrieveImg');
             Route::post('multiple/email/store/{folder}/{model}/{id}', 'multipleEmailStore')->name('multipleEmailStore');
         });
-
-    // Route::controller(CategoryController::class)
-    //     ->prefix('/categories')
-    //     ->name('categories.')
-    //     ->group(function () {
-            
-    //     });
-    // Route::resource('/categories', CategoryController::class)->only([
-    //     'index', 
-    //     'store',
-    //     'update',
-    //     'destroy'
-    // ]);
 
     Route::post('/conversion-rates/batch-delete', [ConversionRateController::class, 'batchDelete'])->name('conversion-rates.batchDelete');
     Route::resource('/conversion-rates', ConversionRateController::class)->except(['create', 'show']);

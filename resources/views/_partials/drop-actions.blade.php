@@ -1,11 +1,17 @@
+@props([
+  'can_delete' => true
+])
+
 <div class="dropdown">
   <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
     <i class="ti ti-copy-check me-2 icon"></i> Bulk Actions
   </button>
   <div class="dropdown-menu dropdown-menu-end">
-    <a class="dropdown-item" data-bs-target="#batch-delete" data-bs-toggle="modal">
-      <i class="ti ti-trash me-2"></i> Delete Selected
-    </a>
+    @if ($can_delete)
+      <a class="dropdown-item" data-bs-target="#batch-delete" data-bs-toggle="modal">
+        <i class="ti ti-trash me-2"></i> Delete Selected
+      </a>
+    @endif
     @if (isset($can_approve))
       <a class="dropdown-item" data-bs-target="#batch-approve" data-bs-toggle="modal">
         <i class="ti ti-fingerprint me-2"></i> Approve Selected

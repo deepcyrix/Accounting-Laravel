@@ -14,6 +14,18 @@
       </span>
     </div>
 
+    {{-- <div class="mb-3">
+      <label class="form-label required">Code</label>
+      <input type="text" 
+        class="form-control @error('user_code') is-invalid @enderror" 
+        name="user_code"
+        maxlength="20"
+        wire:model.live="user_code" 
+        placeholder="Code"
+        required>
+      @error('name') <small class="text-danger">{{ $message }}</small> @enderror
+    </div> --}}
+
     <div class="mb-3">
       <label class="form-label required">Name</label>
       <input type="text" 

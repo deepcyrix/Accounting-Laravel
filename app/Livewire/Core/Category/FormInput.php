@@ -11,6 +11,7 @@ class FormInput extends Component
     public $category_id;
     public $categories = [];
     public $name;
+    // public $user_code;
     public $description;
     public $parent_id = "";
     public $color = '#206bc4';
@@ -33,6 +34,7 @@ class FormInput extends Component
                 ->get()
                 ->toTree();
             $this->name = $category->name;
+            // $this->user_code = $category->user_code;
             $this->description = $category->description;
 
             $this->parent_id = $category->parent_id ?? "";
@@ -43,6 +45,7 @@ class FormInput extends Component
         }
         else {
             $this->category_id = null;
+            // $this->user_code = null;
             $this->name = null;
             $this->description = null;
             $this->parent_id = "";

@@ -345,6 +345,12 @@ Route::group([
         ->name('categories.')
         ->group(function () {
 
+            // Import and Export
+            Route::post('export', 'export')->name('export');
+            Route::post('import', 'import')->name('import');
+
+            // Delete
+            Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
         });
     Route::resource('/categories', CategoryController::class)->only([
         'index',

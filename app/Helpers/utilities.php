@@ -98,6 +98,29 @@ function generateModelCode($model, string $prefix, bool $hasSoftDelete = false, 
     return $code;
 }
 
+function generateModelShortCode($model, string $prefix, bool $hasSoftDelete = false, $extraField = null, $extraFieldValue = null, $organization_id = null)
+{
+    $baseCode = $prefix;
+
+    $organization = $organization_id ?? auser()->organization->id;
+    $query = $model::whereYear('created_at', '=', date('Y'))->where('organization_id', $organization)->lockForUpdate();
+
+    if ($hasSoftDelete) {
+        $query = $query->withTrashed();
+    }
+
+    if ($extraField && $extraFieldValue) {
+        $query = $query->where($extraField, $extraFieldValue);
+    }
+
+    $maxIdEntry = $query->count();
+
+    // Calculate the next number for the code
+    $num = ($maxIdEntry !== null ? $maxIdEntry : 0) + 1;
+    $code = $baseCode.generateShortUUID(3).str_pad($num, 3, '0', STR_PAD_LEFT);
+    return $code;
+}
+
 function generateChartAccountCode($model, $root_label = null, $organization_id = null)
 {
     $ymd = date('ymd');

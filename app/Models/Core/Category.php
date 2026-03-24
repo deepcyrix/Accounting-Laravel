@@ -21,6 +21,7 @@ class Category extends Model
     protected $fillable = [
         'organization_id',
         'code',
+        'user_code',
         'name',
         'description',
         'color',
@@ -29,6 +30,11 @@ class Category extends Model
         // 'lft',
         // 'rgt'
     ];
+
+    protected function getScopeAttributes()
+    {
+        return [ 'organization_id' ];
+    }
 
     public function childrens()
     {
@@ -54,7 +60,22 @@ class Category extends Model
 
         static::creating(function ($model) {
             DB::transaction(function () use ($model) {
-                $model->code = generateModelCode($model, 'CT', false);
+                if ($model->organization_id) {
+                    $model->code = generateModelCode(
+                        model: $model, 
+                        prefix: 'CT',
+                        organization_id: $model->organization_id
+                    );
+                    $model->user_code = generateModelShortCode(
+                        model: $model, 
+                        prefix: 'CT', 
+                        organization_id: $model->organization_id
+                    );
+                }
+                else {
+                    $model->code = generateModelCode($model, 'CT', false);
+                    $model->user_code = generateModelShortCode($model, 'CT', false);
+                }
             });
         });
     }
