@@ -26,7 +26,7 @@
         <td class="fw-bold text-end">Select ATC:</td>
         <td>
           <div class="d-flex justify-content-end align-items-center gap-2 flex-wrap mx-2 mt-2">
-            <div class="w-100" style="{{ $isReadonly ? 'pointer-events:none; opacity:0.6;' : '' }}">
+            <div class="w-100">
               @livewire('task-select', [
                 'name'        => 'tax_code_id',
                 'placeholder' => 'Select ATC',
