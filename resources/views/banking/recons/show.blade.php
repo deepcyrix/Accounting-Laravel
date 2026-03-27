@@ -158,9 +158,9 @@
 
       <!-- Action Card buttons goes here -->
 
-      {{-- <div class="card border-0 shadow-sm mb-3">
+      <div class="card border-0 shadow-sm mb-3">
         <div class="card-body d-grid gap-2">
-          <a href="#" class="btn btn-primary">
+          {{-- <a href="#" class="btn btn-primary">
             <i class="ti ti-edit me-1"></i> Edit Bank Recon
           </a>
           <a href="#" class="btn btn-outline-secondary">
@@ -168,12 +168,16 @@
           </a>
           <a href="#" class="btn btn-outline-info">
             <i class="ti ti-refresh me-1"></i> Reconcile Again
-          </a>
-          <a href="#" class="btn btn-outline-danger">
+          </a> --}}
+          <a href="#"
+            class="btn btn-outline-danger"
+            data-bs-toggle="modal" 
+            data-bs-target="#entity-delete"
+            data-url="{{ route('portal.bank-recons.destroy', $bankRecon->id) }}">
             <i class="ti ti-trash me-1"></i> Delete Recon
           </a>
         </div>
-      </div> --}}
+      </div>
 
       <!-- Quick Info -->
       <div class="card border-0 shadow-sm">
@@ -193,7 +197,12 @@
 </div>
 @endsection
 
+@section('modals')
+  @include('_partials.modals.delete', ['entity' => 'Bank Recon'])
+@endsection
+
 @section('vendor-scripts')
+  @include('_partials.modals.delete-js')
 @endsection
 
 @section('page-scripts')

@@ -184,6 +184,12 @@
                 <span class="nav-link-title">Bank Transactions</span>
               </a>
               @endcan
+
+              @can('list bank-transactions')
+              <a class="dropdown-item {{ activeMenu('portal.bank-recons.index') }}" href="{{ route('portal.bank-recons.index') }}">
+                <span class="nav-link-title">Bank Recons</span>
+              </a>
+              @endcan
             </div>
           </li>
           @endcanany

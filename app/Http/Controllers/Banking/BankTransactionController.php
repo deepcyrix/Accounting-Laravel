@@ -567,37 +567,6 @@ class BankTransactionController extends Controller
         DB::transaction(function () use ($bankTransaction) {
             $bankRecon = $bankTransaction->bankRecon;
 
-            // Get related entries before detaching
-            $otherInflows = $bankTransaction->otherInflows()->get();
-            $budgetAllocations = $bankTransaction->budgetAllocations()->get();
-
-            // detach all related entries
-            $bankTransaction->paymentRequests()->detach();
-            $bankTransaction->budgetAllocations()->detach();
-            $bankTransaction->invoices()->detach();
-            $bankTransaction->acknowledgementReceipts()->detach();
-            $bankTransaction->otherInflows()->detach();
-            $bankTransaction->cashVouchers()->detach();
-            $bankTransaction->checkVouchers()->detach();
-            $bankTransaction->telexVouchers()->detach();
-            $bankTransaction->disbursementVouchers()->detach();
-
-            // Revert status for otherInflows
-            foreach ($otherInflows as $otherInflow) {
-                $otherInflow->revertStatus();
-            }
-
-            // Revert status for budgetAllocations
-            foreach ($budgetAllocations as $budgetAllocation) {
-                $budgetAllocation->revertStatus();
-            }
-
-            // clear the bank_recon_id from this transaction
-            $bankTransaction->update([
-                'bank_recon_id' => null,
-                'recon_status' => 'unreconciled'
-            ]);
-
             $bankRecon->delete();
 
         });

@@ -30,6 +30,10 @@ class ModuleGroups
 
         'Voucher',          // umbrella voucher module if used
         'Journal Entry',
+
+        // BANKING
+        'Bank Account',
+        'Bank Transaction'
     ];
 
     public const MASTER_DATA = [

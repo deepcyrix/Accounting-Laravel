@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Validation\ValidationException;
 
 class BankingObserver
 {
@@ -56,6 +57,54 @@ class BankingObserver
             ->causedBy(auser())
             ->event('created')
             ->log("created");
+    }
+
+    /**
+     * Handle the model "created" event.
+     * @param Model $model
+     * @return void
+     */
+    public function deleting(Model $model)
+    {
+        if ($model instanceof(\App\Models\Banking\BankTransaction::class)) {
+
+            $hasReconciled = $model->paymentRequests()->exists() ||
+                        $model->cashVouchers()->exists() ||
+                        $model->checkVouchers()->exists() ||
+                        $model->telexVouchers()->exists() ||
+                        $model->disbursementVouchers()->exists() ||
+                        $model->budgetAllocations()->exists() ||
+                        $model->invoices()->exists() ||
+                        $model->acknowledgementReceipts()->exists() ||
+                        $model->otherInflows()->exists();
+            if ($hasReconciled) {
+                throw ValidationException::withMessages([
+                    'banking_delete' => 'This record cannot be deleted because it is currently reconciled from a transaction.',
+                ]);
+            }
+        }
+
+        if ($model instanceof(\App\Models\Banking\BankAccount::class)){
+            $hasReconciledTransaction = $model->transactions()
+                    ->where(function ($query) {
+                        $query->whereHas('paymentRequests')
+                            ->orWhereHas('cashVouchers')
+                            ->orWhereHas('checkVouchers')
+                            ->orWhereHas('telexVouchers')
+                            ->orWhereHas('disbursementVouchers')
+                            ->orWhereHas('budgetAllocations')
+                            ->orWhereHas('invoices')
+                            ->orWhereHas('acknowledgementReceipts')
+                            ->orWhereHas('otherInflows');
+                    })
+                    ->exists();
+
+            if ($hasReconciledTransaction) {
+                throw ValidationException::withMessages([
+                    'banking_delete' => 'This record cannot be deleted because some of its transactions is reconciled.',
+                ]);
+            }
+        }
     }
 
     /**

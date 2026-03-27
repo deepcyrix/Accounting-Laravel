@@ -190,6 +190,9 @@
                       <i class="ti ti-repeat"></i>
                     </a>
                   @endcan
+                  @cannot('restore bank-accounts')
+                    <a class="me-1 delete-record disabled-tbl-action"><i class="ti ti-repeat"></i></a>
+                  @endcannot
                 </span>
                 <!--End of Archive Actions -->
               </td>

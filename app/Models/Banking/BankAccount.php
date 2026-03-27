@@ -221,10 +221,18 @@ class BankAccount extends Model
 
         static::deleting(function ($model) {});
 
+        static::deleted(function ($model) {
+            $model->transactions()?->delete();
+        });
+
         static::forceDeleted(function ($model) {
             // $model->balances()?->delete();
-            $model->transactions()?->delete();
+            $model->transactions()->withTrashed()?->forceDelete();
             $model->bankStatements()?->delete();
+        });
+
+        static::restored(function ($model) {
+            $model->transactions()->withTrashed()->restore();
         });
     }
 }

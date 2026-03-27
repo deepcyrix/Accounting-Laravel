@@ -3,12 +3,66 @@
 namespace App\Http\Controllers\Banking;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
 use App\Models\Activity;
 use App\Models\Banking\BankRecon;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class BankReconController extends Controller
 {
+    public function index(Request $request)
+    {
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['name' => 'Bank Recons'],
+        ];
+        $organization = auser()->organization;
+
+        $search = $request->get('search', '');
+
+        $bankRecons = BankRecon::query()
+            ->where('organization_id', $organization->id)
+            ->withCount([
+                'bankTransactions as payment_requests_count' => function ($q) {
+                    $q->whereHas('paymentRequests');
+                },
+                'bankTransactions as invoices_count' => function ($q) {
+                    $q->whereHas('invoices');
+                },
+                'bankTransactions as cash_vouchers_count' => function ($q) {
+                    $q->whereHas('cashVouchers');
+                },
+                'bankTransactions as check_vouchers_count' => function ($q) {
+                    $q->whereHas('checkVouchers');
+                },
+                'bankTransactions as telex_vouchers_count' => function ($q) {
+                    $q->whereHas('telexVouchers');
+                },
+                'bankTransactions as disbursement_vouchers_count' => function ($q) {
+                    $q->whereHas('disbursementVouchers');
+                },
+                'bankTransactions as budget_allocations_count' => function ($q) {
+                    $q->whereHas('budgetAllocations');
+                },
+                'bankTransactions as ar_count' => function ($q) {
+                    $q->whereHas('acknowledgementReceipts');
+                },
+                'bankTransactions as other_inflows_count' => function ($q) {
+                    $q->whereHas('otherInflows');
+                },
+            ])
+            ->with(['bankAccount']) // avoid N+1
+            ->search($search)
+            ->latest()
+            ->paginate(25); // keep filters/search
+
+        return view('banking.recons.index', [
+            'breadcrumbs' => $breadcrumbs,
+            'bankRecons' => $bankRecons,
+        ]);
+    }
 
     public function show(Request $request, $cipher)
     {
@@ -32,6 +86,7 @@ class BankReconController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
+            ['name' => 'Bank Recons'],
             ['name' => "Bank Recon {$bankRecon->code}"]
             // ['link' => route($this->getReturnPath('index')), 'name' => $this->moduleTitlePlural],
             // ['link' => route($this->getReturnPath('show'), encrypt($invoice->code)), 'name' => "$this->moduleTitleSingular Entry details"],
@@ -47,6 +102,17 @@ class BankReconController extends Controller
         $causer = $activity?->causer->full_name ?? "System Generated";
 
         $bankTransaction = $bankRecon->bankTransactions;
+        $bankAccount = $bankRecon->bankAccount;
+
+        // Failsafe checker if existing
+        if (
+            !$bankTransaction ||
+            !$bankAccount
+        ) {
+            throw ValidationException::withMessages([
+                'bank_recon' => 'Invalid Bank Recon: Missing bank transaction or bank account.',
+            ]);
+        }
 
         // --- START: Normalize reconciled data ---
         $bankTransaction = $bankRecon->bankTransactions;
@@ -105,5 +171,30 @@ class BankReconController extends Controller
             'totals' => $totals
         ]);
 
+    }
+
+    public function destroy($id)
+    {
+        // $this->authorize('delete', BankAccount::class);
+        $bankRecon = BankRecon::findOrFail($id);
+        $bankAccount = $bankRecon->bankAccount;
+        $bankRecon->delete();
+
+        return redirect()->route(userside().'.bank-recons.index', encrypt($bankAccount->id))
+            ->withSuccess('Successfully Deleted Bank Recon');
+    }
+
+    public function batchDelete(BulkActionsRequest $request)
+    {
+
+        $bulkids = explode(',', $request->bulkids);
+        $bankRecons = BankRecon::findOrFail($bulkids);
+
+        foreach ($bankRecons as $recon) {
+            $recon->delete();
+        }
+
+        return redirect()->route(userside().'.bank-recons.index')
+            ->withSuccess('Selected entries have been deleted!');
     }
 }

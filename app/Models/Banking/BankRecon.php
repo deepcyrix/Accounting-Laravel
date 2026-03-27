@@ -3,6 +3,7 @@
 namespace App\Models\Banking;
 
 use App\Models\Organization;
+use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 class BankRecon extends Model
 {
     use HasFactory;
+    use Searchable;
 
     protected $fillable = [
         'code',
@@ -53,11 +55,48 @@ class BankRecon extends Model
                 // $baseCode = $model->bankAccount?->bank?->alias.substr(decrypt($model->bankAccount?->account_number), -4).$model->bankAccount?->currency_code;
                 $baseCode = $model->bankAccount?->bank?->alias.substr(decrypt($model->bankAccount?->account_number), -4);
                 // $baseCode = $model->bankTransactions->code;
-                $model->code = generateModelCode(
+                $model->code = generateModelShortCode(
                     $model, 
                     $baseCode, 
                     false,
                 );
+            });
+        });
+
+        static::deleting(function ($model) {
+            DB::transaction(function () use ($model) {
+                $bankTransaction = $model->bankTransactions;
+
+                // Get related entries before detaching
+                $otherInflows = $bankTransaction->otherInflows()->get();
+                $budgetAllocations = $bankTransaction->budgetAllocations()->get();
+
+                // detach all related entries
+                $bankTransaction->paymentRequests()->detach();
+                $bankTransaction->budgetAllocations()->detach();
+                $bankTransaction->invoices()->detach();
+                $bankTransaction->acknowledgementReceipts()->detach();
+                $bankTransaction->otherInflows()->detach();
+                $bankTransaction->cashVouchers()->detach();
+                $bankTransaction->checkVouchers()->detach();
+                $bankTransaction->telexVouchers()->detach();
+                $bankTransaction->disbursementVouchers()->detach();
+
+                // Revert status for otherInflows
+                foreach ($otherInflows as $otherInflow) {
+                    $otherInflow->revertStatus();
+                }
+
+                // Revert status for budgetAllocations
+                foreach ($budgetAllocations as $budgetAllocation) {
+                    $budgetAllocation->revertStatus();
+                }
+
+                // clear the bank_recon_id from this transaction
+                $bankTransaction->update([
+                    'bank_recon_id' => null,
+                    'recon_status' => 'unreconciled'
+                ]);
             });
         });
     }

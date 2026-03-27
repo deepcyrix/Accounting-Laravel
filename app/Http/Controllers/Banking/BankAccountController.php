@@ -182,7 +182,11 @@ class BankAccountController extends Controller
         ]);
 
         $bulkids = explode(',', $request->bulkids);
-        BankAccount::whereIn('id', $bulkids)->delete();
+        $bankAccounts = BankAccount::findOrFail($bulkids);
+
+        foreach ($bankAccounts as $ba) {
+            $ba->delete();
+        }
 
         return redirect()->route(userside().'.bank-accounts.index')
             ->withSuccess('Selected entries have been deleted!');

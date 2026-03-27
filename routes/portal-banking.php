@@ -31,7 +31,15 @@ Route::group([
         });
     Route::resource('bank-accounts', BankAccountController::class)->except(['create', 'show']);
 
-    Route::resource('bank-recons', BankReconController::class)->only(['show']);
+    Route::controller(BankReconController::class)
+        ->prefix('bank-recons')
+        ->name('bank-recons.')
+        ->group(function () {
+            // Deletion
+            Route::delete('destroy/{id}', 'destroy')->name('destroy');
+            Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+        });
+    Route::resource('bank-recons', BankReconController::class)->only(['index', 'show']);
 
     Route::controller(BankTransactionController::class)
         ->prefix('bank-transactions')

@@ -8,7 +8,7 @@
     $('input:checkbox.form-check-input:checked').each(function() {
       var $inp = $(this);
       var val = $inp.val();
-      if (val === undefined) return; // skip if no value
+      if (val === undefined || val === 'on' || !Number.isInteger(Number(val))) return; // skip if no value
       ids.push(val);
       var model = $inp.closest('table').data('model') || $inp.data('model') || 'period';
       models[model] = (models[model] || 0) + 1;
