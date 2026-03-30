@@ -5,7 +5,7 @@
         @livewire('task-select', [
           'name' => 'project_id',
           'placeholder' => 'Select project...',
-          'required' => true,
+          'required' => $req,
           'searchable' => true,
           'clearable' => true,
           'options' => $options,
