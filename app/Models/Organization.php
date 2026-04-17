@@ -39,6 +39,11 @@ class Organization extends Model
         return $this->belongsToMany(Platform::class);
     }
 
+    public function announcements()
+    {
+        return $this->belongsToMany(Announcement::class, 'announcement_organization', 'organization_id', 'announcement_id');
+    }
+
     public function getPrimarySymbol()
     {
         return $this->currency?->symbol;

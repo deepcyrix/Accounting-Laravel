@@ -84,6 +84,15 @@
 
         </div>
         <div class="col-lg-9">
+
+          {{-- Announcements Component --}}
+          <div class="mb-3">
+            @livewire('announcement-card', [
+              'showDismiss' => true,
+              'showRestore' => true
+            ])
+          </div>
+
           <div id="overview-widgets" class="row mb-1">
             @widget('dashboard.home_invoice_insights')
             <div class="col-lg-12 mb-3">
