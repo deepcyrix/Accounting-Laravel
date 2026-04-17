@@ -124,9 +124,23 @@
                     <tr>
                       <td>
                         {{ $invi->serviceItem?->name ?? $invi->item }}
-                        {{-- @if($invi->vat_type == 'NVS')
-                          <br>(<i>{{ $invi->vat_type}}</i>)
-                        @endif --}}
+                        @switch($invi->vat_type)
+                          @case('VATable')
+                            <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">VAT Sales</span>
+                            @break
+                          @case('VAT Exempt')
+                            <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">VAT Exempt</span>
+                            @break
+                          @case('VAT Zero_Rated')
+                            <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">VAT Zero Rated</span>
+                            @break
+                          @case('NVS')
+                            <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">Non VAT</span>
+                            @break
+                        
+                          @default
+                            
+                        @endswitch
                       </td>
                       @if($invi->itemBreakdowns()->count() > 0)
                         <td>
@@ -151,7 +165,7 @@
                       <td class="text-end">
                         {{ monefy($invoice->project?->amount, getDocSymbol($invoice->project)) }}
                       </td>
-                      <td class="text-center">{{ $contractTerm?->term }} {{ $invi->qty }}%</td>
+                      <td class="text-center">{{ $contractTerm?->term }} {{ $contractTerm->percentage }}%</td>
                       <td class="text-end">{{ monefy($invi->subtotal, getDocSymbol($invi)) }}</td>
                     </tr>
                   @endforeach

@@ -25,13 +25,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('cities.fetch');
 
     // USING URL INSTEAD OF ROUTE NAME BE CAREFUL!!
-    Route::get('/get-vendors', [InterfaceController::class, 'getVendors'])
-        ->name('vendors.fetch'); // Used
     Route::get('/get-vendor-details/{id}', [InterfaceController::class, 'getVendor'])
         ->name('vendor.fetch'); // Used
     // USING URL INSTEAD OF ROUTE NAME BE CAREFUL!!
-    Route::get('/vendor/get-projects/{vendorId?}', [InterfaceController::class, 'getVendorProjects'])
-        ->name('vendors.projects'); // Used
 
     Route::get('/get-signatories/{type}', [InterfaceController::class, 'getSignatories'])
         ->name('signatories.fetch'); // Used
@@ -43,28 +39,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/get-approvers', [InterfaceController::class, 'getApprovers'])
         ->name('approvers.fetch'); // Used
 
-
-    // USING URL INSTEAD OF ROUTE NAME BE CAREFUL!!
-    Route::get('/get-projects/{customerId?}', [InterfaceController::class, 'getProjects'])
-        ->name('customers.projects');
-
-    Route::get('/get-productItems', [InterfaceController::class, 'getProductItems'])
-        ->name('productItems.fetch'); // Refactor this along Livewire
-    Route::get('/get-product-details/{id}', [InterfaceController::class, 'getProductDetails'])
-        ->name('product.fetch'); // Refactor this along Livewire
-
     Route::get('/get-serviceItems', [InterfaceController::class, 'getServiceItems'])
-        ->name('serviceItems.fetch'); // Refactor this along Livewire
+        ->name('serviceItems.fetch'); // Refactor this along Livewire (Job Order Remaining)
     Route::get('/get-service-details/{id}', [InterfaceController::class, 'getServiceDetails'])
-        ->name('service.fetch'); // Refactor this along Livewire
-
-    Route::get('/get-project-details/{id}', [InterfaceController::class, 'getProject'])
-        ->name('project.fetch'); // Used
-    Route::get('/get-project-terms/{id}', [InterfaceController::class, 'getProjectTerms'])
-        ->name('project.terms'); // Refactor this along Livewire
-
-    Route::get('/get-term-amount/{id}', [InterfaceController::class, 'getTermAmount'])
-        ->name('term.amount'); // Refactor this along Livewire
+        ->name('service.fetch'); // Refactor this along Livewire (Job Order Remaining)
 
     Route::get('/funding/get-previous-balance/{id}/{date}/{code?}', [InterfaceController::class, 'getFundingPreviousBalance'])
         ->name('funding.previousBalance.fetch'); // Used

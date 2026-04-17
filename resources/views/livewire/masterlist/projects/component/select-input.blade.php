@@ -50,6 +50,16 @@
     <!-- PROGRESS BILLING SCRIPTS START -->
     @if ($is_customer_dependent)
         <script>
+          document.addEventListener('livewire:initialized', function () {
+            const defaultValue = '{{ $defaultValue }}';
+            if (defaultValue) {
+              Livewire.dispatch('fetchProject', { project_id: defaultValue });
+              Livewire.dispatch('selected-project', { projectId: defaultValue });
+            }
+          });
+        </script>
+
+        <script>
 
             document.addEventListener('livewire:init', function() {
                 var projElmt = $('#project-select');
@@ -63,14 +73,6 @@
                   });
                 })
 
-                Livewire.on('project_amount', function(data) {
-                    $('select[name="project_id"]').trigger('change');
-                    getServiceItems(data.id);
-                    $('#project_amt').val(data.amount);
-                    $('#project_amt').change();
-                    $('.project_amt').val(data.amount);
-                    $('.project_amt').change();
-                });
             });
         </script>
     @endif

@@ -269,7 +269,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.order-service-items')
-  {{-- @include('_partials.modals.project-create-js') --}}
 @endsection
 
 @section('page-scripts')

@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers\Inflows;
 use Illuminate\Http\Request;
 

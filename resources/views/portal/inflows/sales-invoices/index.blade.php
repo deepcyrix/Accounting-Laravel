@@ -98,7 +98,7 @@ message="Do you really want to approve the selected entries?" button="Approve">
   </div>
   <div class="offcanvas-body">
     @include('components.side-filter', [
-      'route' => route('portal.sales-invoices.index'), 
+      'route' => route('portal.sales-invoices.index'),
       'listedStatus' => $listedStatus,
       'hasJournalFilter' => true,
       'hasApprover' => true,

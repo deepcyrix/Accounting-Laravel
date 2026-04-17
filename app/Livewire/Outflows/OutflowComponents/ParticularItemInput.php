@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Livewire\Outflows\OutflowComponents;
 
 use App\Models\Outflows\PaymentRequest;
@@ -14,6 +13,9 @@ class ParticularItemInput extends Component
 
     public $form_type;
 
+    #[\Livewire\Attributes\Locked]
+    public int $lastValidCount = 0;
+
     protected array $itemRelations = [
         \App\Models\Outflows\CashVoucher::class => 'cashItems',
         \App\Models\Outflows\CheckVoucher::class => 'checkItems',
@@ -24,9 +26,9 @@ class ParticularItemInput extends Component
     ];
 
     public function mount(
-        $form_type, 
+        $form_type,
         $payment_request_id = null,
-        $voucher_id = null, 
+        $voucher_id = null,
         $modelClass = null
     )
     {
@@ -37,7 +39,7 @@ class ParticularItemInput extends Component
             // Edit Portion
             if ($voucher_id && $modelClass) {
                 $this->loadItemData(
-                    voucher_id: $voucher_id, 
+                    voucher_id: $voucher_id,
                     modelClass: $modelClass,
                     oldItems: $cv_item_group,
                 );
@@ -57,6 +59,9 @@ class ParticularItemInput extends Component
         if (!empty($this->itemArray)) {
             $this->dispatchBreakdownEvent();
         }
+
+        // Initialize valid count tracker
+        $this->lastValidCount = count($this->itemArray);
     }
 
     public function loadItemData($voucher_id, $modelClass, $oldItems = null)
@@ -70,7 +75,7 @@ class ParticularItemInput extends Component
                 $itemsFromDB = $voucher->$relation()->get();
             }
 
-            
+
             if ($oldItems == null) {
                 $this->itemArray = $itemsFromDB->map(function ($item) use($voucher) {
                     return [
@@ -100,7 +105,7 @@ class ParticularItemInput extends Component
     {
         $payment_request = PaymentRequest::with('paymentRequestItems')
             ->findOrFail($payment_request_id);
-        
+
         switch ($payment_request->type) {
             case 'ca':
                 $itemsFromDB = $payment_request->cashAdvance->cashAdvanceBudgetItems;
@@ -118,7 +123,7 @@ class ParticularItemInput extends Component
                     $this->calculateTotals();
                 }
                 else {
-                    
+
                     $budget_item = $payment_request->cashAdvance->purpose;
                     $budget_amount = $payment_request->cashAdvance->budget_amt;
 
@@ -149,7 +154,7 @@ class ParticularItemInput extends Component
                     $this->calculateTotals();
                 }
                 else {
-                    
+
                     $budget_item = $payment_request->projectCashAdvance->purpose;
                     $budget_amount = $payment_request->projectCashAdvance->budget_amt;
 
@@ -197,6 +202,7 @@ class ParticularItemInput extends Component
             'vat_type' => '',
             'particular_amt' => null,
         ];
+        $this->lastValidCount = count($this->itemArray);
     }
 
     #[On('dispatchBreakdownEvent')]
@@ -212,6 +218,7 @@ class ParticularItemInput extends Component
         $this->itemArray = array_values($this->itemArray);
         $this->calculateTotals();
         $this->dispatchBreakdownEvent();
+        $this->lastValidCount = count($this->itemArray);
     }
 
     public function updatedItemArray()
@@ -224,7 +231,6 @@ class ParticularItemInput extends Component
     {
         $total = 0;
         foreach ($this->itemArray as $key => $item) {
-            // Remove commas from 'unit_cost' string and convert it to float
             $item_amount = floatval(str_replace(',', '', $item['particular_amt']));
             $total += $item_amount;
         }
@@ -234,6 +240,10 @@ class ParticularItemInput extends Component
 
     public function render()
     {
+        // Sanitize: Remove any items beyond the last valid count
+        if ($this->lastValidCount > 0 && count($this->itemArray) > $this->lastValidCount) {
+            $this->itemArray = array_slice($this->itemArray, 0, $this->lastValidCount);
+        }
         return view('livewire.outflows.outflow-components.particular-item-input');
     }
 }

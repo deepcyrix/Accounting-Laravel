@@ -193,7 +193,7 @@
           <div class="col-md-6 col-lg-12">
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
-                <a href="{{ route('portal.progress-billing-invoices.createDuplicate', $cipher) }}" class="btn btn-primary">
+                <a href="{{ route('portal.progress-billing-invoices.create', ['cipher' => $cipher]) }}" class="btn btn-primary">
                   Create Progress billing
                 </a>
                 <p class="text-muted form-text">

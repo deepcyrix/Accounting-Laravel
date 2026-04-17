@@ -363,7 +363,6 @@
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
-{{-- @include('_partials.modals.project-create-js') --}}
 @endsection
 
 @section('page-scripts')

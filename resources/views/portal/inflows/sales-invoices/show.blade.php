@@ -54,15 +54,15 @@
           <div class="col-12 mb-3">
             @include('_partials.journal-entry-button',[
               'url' => route('portal.journal-entries.documentIndex', [
-                'model' => encrypt(\App\Models\Inflows\Invoice::class), 
-                'id' => encrypt($invoice->code), 
+                'model' => encrypt(\App\Models\Inflows\Invoice::class),
+                'id' => encrypt($invoice->code),
               ])
             ])
           </div>
         @endif
         <div class="col-12 text-center px-2">
           @include('_partials.steps', ['statuses' => $statuses, 'model' => $invoice])
-        </div> 
+        </div>
       </div>
       <!-- /statuses -->
       @include('portal.inflows.sales-invoices.document')
@@ -215,7 +215,7 @@
         @endcan
 
         {{-- !! This is the email-invoice feature component !! --}}
-        @include('_partials.components.email-invoice', 
+        @include('_partials.components.email-invoice',
           [
             'invoice' => $invoice,
             'organization' => $organization

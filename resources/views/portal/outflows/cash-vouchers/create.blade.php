@@ -1,3 +1,4 @@
+{{-- maxima/resources/views/portal/outflows/cash-vouchers/create.blade.php --}}
 @extends('_layouts.portal')
 
 @section('title', 'New Cash Voucher')
@@ -124,7 +125,7 @@
                       <textarea name="remarks" class="form-control" id="" cols="30" rows="10"></textarea>
                     </div>
                   </div>
-                  
+
                   <div class="col-lg-6 col-sm-12 order-2 order-md-1">
                     @livewire('outflows.outflow-components.vat-breakdown-input', [
                       'selected_atc' => isset($pr) ? $pr->taxCode?->id : null,

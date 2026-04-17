@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Livewire\Outflows\OutflowComponents;
 
 use App\Models\TaxCode;
@@ -33,12 +32,14 @@ class VatBreakdownInput extends Component
 
     private function parseMoney($value)
     {
+        // Remove commas and convert to float
         return $value ? floatval(str_replace(',', '', $value)) : null;
     }
 
     #[On('vat-item-updated')]
     public function recalculateBreakdown($items)
     {
+        // Reset all fields
         $this->vat_sales = 0;
         $this->vat_zero_rated = 0;
         $this->vat_exempt = 0;

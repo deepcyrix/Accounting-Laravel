@@ -106,10 +106,6 @@ Route::group([
             Route::post('/{cipher}/upload', [SalesInvoiceController::class, 'upload'])->name('upload');
             Route::post('/{cipher}/uploadCert', [SalesInvoiceController::class, 'uploadCert'])->name('uploadCert');
 
-            //AJAX Invoice
-            Route::delete('/vat-exclusive/removeItem/{id}', [BaseInvoiceController::class, 'removeItem'])->name('removeItem');
-            Route::delete('/vat-exclusive/removeBreak/{id}', [BaseInvoiceController::class, 'removeBreak'])->name('removeBreak');
-            Route::delete('/vat-exclusive/removeDown/{id}', [BaseInvoiceController::class, 'removeDown'])->name('removeDown');
             //on sales_invoice implemented yet for checking
             Route::get('/{code}/edit', 'edit')->name('edit')->middleware('check.status');
 
@@ -166,10 +162,6 @@ Route::group([
             Route::post('/{cipher}/upload', 'upload')->name('upload');
             Route::post('/{cipher}/uploadCert', 'uploadCert')->name('uploadCert');
 
-            //AJAX Invoice
-            Route::delete('/vat-exclusive/removeItem/{id}', [BaseInvoiceController::class, 'removeItem'])->name('removeItem');
-            Route::delete('/vat-exclusive/removeBreak/{id}', [BaseInvoiceController::class, 'removeBreak'])->name('removeBreak');
-            Route::delete('/vat-exclusive/removeDown/{id}', [BaseInvoiceController::class, 'removeDown'])->name('removeDown');
 
             Route::get('/{code}/edit', 'edit')->name('edit')->middleware('check.status');
 
@@ -226,13 +218,6 @@ Route::group([
             Route::post('/{cipher}/submit', 'submit')->name('submit');
             Route::post('/{cipher}/upload', 'upload')->name('upload');
             Route::post('/{cipher}/uploadCert', 'uploadCert')->name('uploadCert');
-
-            //Duplicate
-            Route::get('{cipher}/duplicate', 'createDuplicate')->name('createDuplicate');
-            //AJAX Invoice
-            Route::delete('/vat-exclusive/removeItem/{id}', [BaseInvoiceController::class, 'removeItem'])->name('removeItem');
-            Route::delete('/vat-exclusive/removeBreak/{id}', [BaseInvoiceController::class, 'removeBreak'])->name('removeBreak');
-            Route::delete('/vat-exclusive/removeDown/{id}', [BaseInvoiceController::class, 'removeDown'])->name('removeDown');
 
             Route::get('/{code}/edit', 'edit')->name('edit')->middleware('check.status');
 

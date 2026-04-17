@@ -258,11 +258,6 @@ class Invoice extends Model implements ReconTransactionDetails
         return $this->hasMany(InvoiceItem::class);
     }
 
-    public function downpayments()
-    {
-        return $this->hasMany(Downpayment::class);
-    }
-
     public function debitNotes()
     {
         return $this->hasMany(DebitNote::class);

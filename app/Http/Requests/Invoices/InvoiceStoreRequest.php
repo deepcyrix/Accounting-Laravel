@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Invoices;
 
+use App\Rules\Inflows\InvoiceItemRule;
 use App\Rules\InvoiceItemJsonRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -15,6 +16,45 @@ class InvoiceStoreRequest extends FormRequest
     public function authorize()
     {
         return true;
+    }
+
+    public function prepareForValidation()
+    {
+        $item_group = $this->input('item_group', []);
+        foreach ($item_group as $index => $item) {
+            if (isset($item["quantity"])) {
+                $item_group[$index]["quantity"] = $this->parseMoney($item["quantity"]);
+            }
+            if (isset($item["unit_cost"])) {
+                $item_group[$index]["unit_cost"] = $this->parseMoney($item["unit_cost"]);
+            }
+            if (isset($item["subtotal"])) {
+                $item_group[$index]["subtotal"] = $this->parseMoney($item["subtotal"]);
+            }
+            $item_group[$index] = array_merge($item_group[$index], ['category' => $this->category]);
+        }
+
+        $this->merge([
+            'item_group' => $item_group,
+            'ewt' => $this->parseMoney($this->input('ewt')),
+            'subtotal_amount' => $this->parseMoney($this->input('subtotal_amount')),
+            'discount_total_vat_inc' => $this->parseMoney($this->input('discount_total_vat_inc')),
+            'discount_value' => $this->parseMoney($this->input('discount_value')),
+            'discount_amount' => $this->parseMoney($this->input('discount_amount')),
+            'vat_sales' => $this->parseMoney($this->input('vat_sales')),
+            'vat_zero_rated' => $this->parseMoney($this->input('vat_zero_rated')),
+            'vat_exempt' => $this->parseMoney($this->input('vat_exempt')),
+            'non_vat' => $this->parseMoney($this->input('non_vat')),
+            'subtotal_sales' => $this->parseMoney($this->input('subtotal_sales')),
+            'vat' => $this->parseMoney($this->input('vat')),
+            'total_lewt' => $this->parseMoney($this->input('total_lewt')),
+        ]);
+    }
+
+    private function parseMoney($value)
+    {
+        // Remove commas and convert to float
+        return $value ? floatval(str_replace(',', '', $value)) : null;
     }
 
     /**
@@ -34,16 +74,29 @@ class InvoiceStoreRequest extends FormRequest
             'private_notes' => 'nullable|min:3|max:3000',
             'public_notes' => 'nullable|min:3|max:3000',
             'invStatus' => 'required|string|in:draft,sent,direct',
-            'invLines' => ['required', new InvoiceItemJsonRule],
-            'downpayments' => 'nullable|json',
-            'subtotal' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
-            'vat' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
-            'total' => 'required|numeric',
-            'ewt' => 'nullable|required_with:tax_code_id|numeric',
-            'totalDue' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
-            'invDiscount' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
-            'discountAmt' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
-            'discountType' => 'nullable|string|in:percent,amount',
+
+            'ewt' => ['nullable', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'total_lewt' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+
+            'item_group' => [
+                'required',
+                'array',
+                'min:1',
+                new InvoiceItemRule()
+            ],
+
+            // VAT Breakdown
+            'subtotal_amount' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'gt:0'],
+            'discount_total_vat_inc' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'lte:subtotal_amount'],
+            'discount_value' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'gte:0'],
+            'discount_amount' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'gte:0'],
+            'discount_type' => ['nullable', 'string', 'in:percent,amount'],
+            'vat_sales' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'vat_zero_rated' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'vat_exempt' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'non_vat' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'subtotal_sales' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'vat' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
         ];
         $rules = array_merge($rules, getSignatoryRules());
 
@@ -66,32 +119,51 @@ class InvoiceStoreRequest extends FormRequest
             'private_notes.max' => 'Private Notes must not exceed :max characters.',
             'public_notes.min' => 'Public Notes must be at least :min characters.',
             'public_notes.max' => 'Public Notes must not exceed :max characters.',
-            'invLines.required' => 'Invoice items is required',
-            'subtotal.required' => 'Subtotal is required',
-            'vat.required' => 'VAT value is required',
-            'total.required' => 'Total amount value is required',
-            'totalDue.required' => 'Total due amount value is required',
-            'totalDue.regex' => 'Total due amount invalid format. (use XX.XX format)',
-            'totalDue.max' => 'Total due amount must not exceed hundred trillion digits.',
 
-            'subtotal.regex' => 'Subtotal invalid format. (use XX.XX format)',
-            'subtotal.max' => 'Subtotal amount must not exceed hundred trillion digits.',
-            'total.regex' => 'Total invalid format. (use XX.XX format)',
-            'total.max' => 'Total amount must not exceed hundred trillion digits.',
-            'vat.regex' => 'Total invalid format. (use XX.XX format)',
-            'vat.max' => 'VAT amount must not exceed hundred trillion digits.',
+            'subtotal_amount.required' => 'The subtotal amount is required.',
+            'subtotal_amount.numeric' => 'The subtotal amount must be a valid number.',
+            'subtotal_amount.regex' => 'The subtotal amount must be a valid monetary value (up to 2 decimal places).',
+            'subtotal_amount.gt' => 'Subtotal amount must be greater than 0.',
 
-            'invDiscount.numeric' => 'Invoice Discount amount should be numeric.',
-            'invDiscount.regex' => 'Invoice Discount amount invalid. (use XX.XX format)',
-            'invDiscount.max' => 'Invoice Discount amount must not exceed hundred trillion digits.',
-            'discountAmt.numeric' => 'Discount amount should be numeric.',
-            'discountAmt.regex' => 'Discount amount invalid. (use XX.XX format)',
-            'discountAmt.max' => 'Discount amount must not exceed hundred trillion digits.',
-            'discountType.string' => 'Discount type should be text.',
-            'discountType.in' => 'Invalid discount type selected.',
-            'ewt.required_with' => 'Less: Withholding Tax is required.',
-            'ewt.regex' => 'Less: Withholding Tax invalid format. (use XX.XX format)',
-            'ewt.max' => 'Less: Withholding Tax amount must not exceed hundred trillion digits.',
+            'discount_total_vat_inc.required' => 'The total discount amount is required.',
+            'discount_total_vat_inc.numeric' => 'The total discount amount must be a valid number.',
+            'discount_total_vat_inc.regex' => 'The total discount amount must be a valid monetary value (up to 2 decimal places).',
+            'discount_total_vat_inc.lte' => 'The total discount amount must not exceed the subtotal amount.',
+
+            'discount_value.numeric' => 'The discount value must be a valid number.',
+            'discount_value.regex'   => 'The discount value must have at most 2 decimal places.',
+            'discount_value.gte'     => 'The discount value must be zero or greater.',
+
+            'discount_amount.numeric' => 'The computed discount amount must be a valid number.',
+            'discount_amount.regex'   => 'The discount amount must have at most 2 decimal places.',
+            'discount_amount.gte'     => 'The discount amount must be zero or greater.',
+
+            'discount_type.in' => 'The discount type must be either percentage or fixed amount.',
+
+
+            'vat_sales.numeric' => 'The VAT sales must be a valid number.',
+            'vat_sales.regex' => 'The VAT sales must be a valid monetary value (up to 2 decimal places).',
+
+            'vat_zero_rated.numeric' => 'The VAT zero-rated amount must be a valid number.',
+            'vat_zero_rated.regex' => 'The VAT zero-rated amount must be a valid monetary value (up to 2 decimal places).',
+
+            'vat_exempt.numeric' => 'The VAT exempt amount must be a valid number.',
+            'vat_exempt.regex' => 'The VAT exempt amount must be a valid monetary value (up to 2 decimal places).',
+
+            'non_vat.numeric' => 'The non-VAT amount must be a valid number.',
+            'non_vat.regex' => 'The non-VAT amount must be a valid monetary value (up to 2 decimal places).',
+
+            'subtotal_sales.required' => 'The subtotal sales amount is required.',
+            'subtotal_sales.numeric' => 'The subtotal sales amount must be a valid number.',
+            'subtotal_sales.regex' => 'The subtotal sales amount must be a valid monetary value (up to 2 decimal places).',
+
+            'vat.numeric' => 'The VAT amount must be a valid number.',
+            'vat.regex' => 'The VAT amount must be a valid monetary value (up to 2 decimal places).',
+
+            'total_lewt.numeric' => 'The total amount due for withholding tax agent must be a valid number.',
+            'total_lewt.regex' => 'The total amount due for withholding tax agent must be a valid monetary value (up to 2 decimal places).',
+
+
         ];
         $messages = array_merge($messages, getSignatoryMessages());
 

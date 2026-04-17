@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers\Outflows;
 
 use App\Exports\Outflows\CashVoucherExport;
@@ -31,10 +30,10 @@ class CashVoucherController extends BaseVoucherController
         $selectedReviewer = $request->get('reviewer_select', '');
 
         $exportClass = new CashVoucherExport(
-            $organization->id, 
+            $organization->id,
             $search,
-            $startdate, 
-            $enddate, 
+            $startdate,
+            $enddate,
             $status,
             $has_journal_entry,
             $selectedApprover,
@@ -62,10 +61,10 @@ class CashVoucherController extends BaseVoucherController
         $status = $request->get('status', '');
 
         $exportClass = new CashVoucherReconExport(
-            $organization->id, 
+            $organization->id,
             $search,
-            $startdate, 
-            $enddate, 
+            $startdate,
+            $enddate,
             $status
         );
 

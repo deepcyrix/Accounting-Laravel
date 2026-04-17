@@ -240,7 +240,6 @@
 @section('vendor-scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="{{ asset('doi/js/vendors/regex.js') }}"></script>
-{{-- @include('_partials.modals.customer-create-js') --}}
 @endsection
 
 @section('page-scripts')

@@ -17,20 +17,20 @@
         <tr>
           <td class="p-2">
             <input type="hidden" name="cv_item_group[{{ $loop->iteration }}][particular_id]" value="{{ $item['particular_id'] ?? '' }}">
-            <input type="text" 
-              aria-label="Particular Item" 
+            <input type="text"
+              aria-label="Particular Item"
               wire:model.live="itemArray.{{ $itemIndex }}.particular_item"
               name="cv_item_group[{{ $loop->iteration }}][particular_item]"
-              class="form-control @error('particular_item') is-invalid @enderror" 
-              placeholder="Particular Item" 
+              class="form-control @error('particular_item') is-invalid @enderror"
+              placeholder="Particular Item"
               required>
             @include('_partials.validation', [
               'invalid' => 'enter item'
             ])
-            <select 
+            <select
               name="cv_item_group[{{ $loop->iteration }}][vat_type]"
-              id="vat_type" 
-              class="form-control mt-1" 
+              id="vat_type"
+              class="form-control mt-1"
               wire:model.live="itemArray.{{ $itemIndex }}.vat_type"
               wire:change="dispatchBreakdownEvent"
               required>
@@ -49,16 +49,16 @@
               <span class="input-group-text" style="height: 36px; background-color: transparent;">
                 {{ getCurrencySymbol() }}
               </span>
-              <input 
+              <input
                 class="form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-right-radius"
                 x-mask:dynamic="$money($input)"
                 wire:model.live="itemArray.{{ $itemIndex }}.particular_amt"
                 name="cv_item_group[{{ $loop->iteration }}][particular_amt]"
                 {{-- wire:change="$dispatch('vat-item-updated', { items: @js($itemArray) })" --}}
                 wire:change="dispatchBreakdownEvent"
-                placeholder="Amount" 
-                step="0.01" 
-                style="padding-right:1.5em" 
+                placeholder="Amount"
+                step="0.01"
+                style="padding-right:1.5em"
                 required >
               {{-- <input type="hidden"  class="cva" id="cva" name="particular_amt" required/> --}}
               @include('_partials.validation', [
@@ -121,14 +121,12 @@
     document.addEventListener('livewire:initialized', () => {
       // Trigger breakdown calculation on component initialization
       Livewire.dispatch('dispatchBreakdownEvent');
-      console.log('sample');
     });
 
     // Also trigger on page visibility change to handle browser back
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
         Livewire.dispatch('dispatchBreakdownEvent');
-        console.log('sample 2');
       }
     });
   </script>

@@ -59,6 +59,9 @@
         const defaultValue = '{{ $defaultValue }}';
         if (defaultValue) {
           Livewire.dispatch('fetchCustomer', { customer_id: defaultValue });
+          @if ($for_progress_billing)
+            Livewire.dispatch('dispatchCustomerId', { customer_id: defaultValue });
+          @endif
         }
       });
     </script>

@@ -46,22 +46,6 @@ class InterfaceController extends Controller
 {
 
 
-    public function getVendors()
-    {
-        $options = Vendor::organizationWide()
-            ->where('is_active', true)
-            ->get();
-        $formattedOptions = [];
-        foreach ($options as $option) {
-            $formattedOptions[] = [
-                'id' => $option->id,
-                'text' => $option->entry,
-            ];
-        }
-
-        return response()->json($formattedOptions);
-    }
-
     public function getVendor($id)
     {
         $vendor = Vendor::find($id);
@@ -70,97 +54,6 @@ class InterfaceController extends Controller
         return response()->json([
             'vendor' => $vendor, 'address' => $address,
         ]);
-    }
-
-    public function getProjects($customerId = null)
-    {
-        if ($customerId != 'undefined') {
-            $options = Project::organizationWide()
-                ->where('is_active', true)
-                ->customerWide($customerId)
-                ->orWhere(function($query){
-                    $query->organizationWide();
-                    $query->where('code', 'LIKE', '%00000%');
-                })
-                ->get()
-                ->sortByDesc(function($project) {
-                    // Ensures the data ending with 00000 is first
-                    return Str::endsWith($project->code, '00000') ? 1 : 0;
-                });
-        } else {
-            //filter out vendors
-            $options = Project::organizationWide()
-                ->where('is_active', true)
-                ->get()
-                ->sortByDesc(function($project) {
-                    // Ensures the data ending with 00000 is first
-                    return Str::endsWith($project->code, '00000') ? 1 : 0;
-                });
-        }
-
-        $formattedOptions = [];
-        foreach ($options as $option) {
-            $formattedOptions[] = [
-                'id' => $option->id,
-                'text' => $option->name,
-            ];
-        }
-
-        return response()->json($formattedOptions);
-    }
-
-    public function getVendorProjects($vendorId = null)
-    {
-        if ($vendorId != null) {
-            $options = Project::organizationWide()
-                ->select(['id','name','code'])
-                ->where('is_active', true)
-                ->vendorWide($vendorId)
-                ->orWhere(function($query){
-                    $query->organizationWide();
-                    $query->where('code', 'LIKE', '%00000%');
-                })
-                ->get()
-                ->sortByDesc(function($project) {
-                    // Ensures the data ending with 00000 is first
-                    return Str::endsWith($project->code, '00000') ? 1 : 0;
-                });
-        } else {
-            //filter out customers
-            $options = Project::organizationWide()
-                ->select(['id','name','code'])
-                ->where('is_active', true)
-                ->get()
-                ->sortByDesc(function($project) {
-                    // Ensures the data ending with 00000 is first
-                    return Str::endsWith($project->code, '00000') ? 1 : 0;
-                });
-                // ->where('customer_id', null)->get();
-        }
-
-        $formattedOptions = [];
-        foreach ($options as $option) {
-            $formattedOptions[] = [
-                'id' => $option->id,
-                'text' => $option->name,
-            ];
-        }
-
-        return response()->json($formattedOptions);
-    }
-
-    public function getProductItems()
-    {
-        $options = ProductItem::organizationWide()->get();
-        $formattedOptions = [];
-        foreach ($options as $option) {
-            $formattedOptions[] = [
-                'id' => $option->id,
-                'text' => $option->name,
-            ];
-        }
-
-        return response()->json($formattedOptions);
     }
 
     public function getServiceItems()
@@ -187,25 +80,6 @@ class InterfaceController extends Controller
         return response()->json($formattedOptions);
     }
 
-
-    public function getProductDetails($id)
-    {
-        $product = ProductItem::findOrFail($id);
-        if ($product) {
-            $response = [
-                'itemId' => $product->id,
-                'itemText' => $product->name,
-                'description' => $product->description,
-                'vat_type' => $product->vat_type,
-                'quantity' => $product->duration,
-                'unit' => $product->unit,
-                'amount' => $product->amount,
-                'breakdowns' => $product->breakdowns->count() > 0 ? $product->breakdowns : null,
-            ];
-
-            return response()->json($response);
-        }
-    }
 
     public function getServiceDetails($id)
     {
@@ -234,60 +108,6 @@ class InterfaceController extends Controller
                 'breakdowns' => null,
             ]);
         }
-    }
-
-    public function getProject($id)
-    {
-        $project = Project::findOrFail($id);
-
-        return response()->json([
-            'project' => $project,
-            'cipher' => encrypt($project->code)
-        ]);
-    }
-
-    public function getTermAmount($id)
-    {
-        $term = ContractTerm::findOrFail($id);
-
-        return response()->json($term);
-    }
-
-    public function getProjectTerms($id)
-    {
-        $project = Project::findOrFail($id);
-        $terms = $project?->terms()
-            ->with('invoice')
-            ->orderBy('created_at', 'asc')
-            ->get();
-
-        $serviceItems = $project?->serviceItems()
-            ->with('breakdowns')
-            ->orderBy('created_at', 'asc')
-            ->get();
-
-        if ($terms?->count() < 1) {
-            return response()->json([
-                'project' => $project,
-                'cipher' => encrypt($project->code),
-                'message' => 'No Project terms found. Please add term..',
-            ]);
-        }
-
-        if ($serviceItems?->count() < 1) {
-            return response()->json([
-                'project' => $project,
-                'cipher' => encrypt($project->code),
-                'message' => 'No Project service items found. Please add..',
-            ]);
-        }
-
-        return response()->json([
-            'project' => $project,
-            'cipher' => encrypt($project->code),
-            'terms' => $terms,
-            'serviceItems' => $serviceItems,
-        ]);
     }
 
     public function getSignatories($type)

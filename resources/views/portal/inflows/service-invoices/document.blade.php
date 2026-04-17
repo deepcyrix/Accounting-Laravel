@@ -1,47 +1,61 @@
 @push('styles')
   <style>
-  #serviceInvoice-doc table td,
-  #serviceInvoice-doc table th {
-      white-space: normal !important;
-      word-break: break-word;
-      overflow-wrap: break-word;
-  }
-  #serviceInvoice-doc table td a {
-      word-break: break-word;
-      white-space: normal;
-      overflow-wrap: break-word;
-  }
-  #serviceInvoice-doc table {
-      table-layout: fixed;
-      width: 100%;
-  }
-  #serviceInvoice-doc table td.trlabel {
-      width: 30%;
-      min-width: 120px;
-      vertical-align: top;
-      white-space: nowrap;
-  }
+    .table-responsive {
+        overflow-x: hidden !important;
+    }
+    #doc-items-list {
+        width: 100%;
+        table-layout: fixed;
+    }
 
-  #serviceInvoice-doc table td.col-8,
-  #serviceInvoice-doc table td.col-10 {
-      width: 70%;
-      white-space: normal !important;
-      word-break: break-word;
-      overflow-wrap: break-word;
-  }
+    #doc-items-list th,
+    #doc-items-list td {
+        vertical-align: top;
+        padding: 6px 8px;
+    }
 
-  #serviceInvoice-doc .invoice-info span a,
-  #serviceInvoice-doc .invoice-info span a i {
-      word-break: break-word;
-      overflow-wrap: break-word;
-  }
+    #doc-items-list th:nth-child(1),
+    #doc-items-list td:nth-child(1) {
+        width: 18%;
+    }
 
-  #serviceInvoice-doc .main-item,
-  #serviceInvoice-doc .sub-item {
-      word-break: break-word;
-      white-space: normal;
-      overflow-wrap: break-word;
-  }
+    #doc-items-list th:nth-child(2),
+    #doc-items-list td:nth-child(2) {
+        width: 40%;
+        white-space: normal;
+        word-break: break-word;
+        overflow-wrap: break-word;
+    }
+
+    #doc-items-list th:nth-child(3),
+    #doc-items-list td:nth-child(3) {
+        width: 12%;
+    }
+
+    #doc-items-list th:nth-child(4),
+    #doc-items-list td:nth-child(4) {
+        width: 15%;
+    }
+
+    #doc-items-list td:nth-child(5) {
+        width: 15%;
+    }
+
+    #doc-header > .d-flex {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+
+    #doc-header > .d-flex > div:first-child {
+        width: 55%;
+    }
+
+    #doc-header > .d-flex > div:last-child {
+        width: 40%;
+        margin-left: 5%;
+    }
+
   </style>
 @endpush
 
@@ -101,7 +115,23 @@
                     <tr>
                       <td>
                         {{ $invi->item }} <br>
-                        {{ $invi->vat_type }}
+                        @switch($invi->vat_type)
+                          @case('VATable')
+                            <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">VAT Sales</span>
+                            @break
+                          @case('VAT Exempt')
+                            <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">VAT Exempt</span>
+                            @break
+                          @case('VAT Zero_Rated')
+                            <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">VAT Zero Rated</span>
+                            @break
+                          @case('NVS')
+                            <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">Non VAT</span>
+                            @break
+                        
+                          @default
+                            
+                        @endswitch
                       </td>
                       @if($invi->itemBreakdowns()->count() > 0)
                         <td>
