@@ -14,6 +14,7 @@ Route::group([
     Route::controller(BankAccountController::class)
         ->prefix('bank-accounts')
         ->name('bank-accounts.')
+        ->middleware('guide:banking/bank-accounts')
         ->group(function () {
             //Deletion
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
@@ -29,21 +30,27 @@ Route::group([
             //Import/Export
             Route::post('export', 'export')->name('export');
         });
-    Route::resource('bank-accounts', BankAccountController::class)->except(['create', 'show']);
+    Route::resource('bank-accounts', BankAccountController::class)
+        ->middleware('guide:banking/bank-accounts')
+        ->except(['create', 'show']);
 
     Route::controller(BankReconController::class)
         ->prefix('bank-recons')
         ->name('bank-recons.')
+        ->middleware('guide:banking/bank-recon')
         ->group(function () {
             // Deletion
             Route::delete('destroy/{id}', 'destroy')->name('destroy');
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         });
-    Route::resource('bank-recons', BankReconController::class)->only(['index', 'show']);
+    Route::resource('bank-recons', BankReconController::class)
+        ->middleware('guide:banking/bank-recon')
+        ->only(['index', 'show']);
 
     Route::controller(BankTransactionController::class)
         ->prefix('bank-transactions')
         ->name('bank-transactions.')
+        ->middleware('guide:banking/bank-transactions')
         ->group(function () {
             Route::get('/{cipher?}', 'index')->name('index');
             //Deletion
@@ -65,7 +72,9 @@ Route::group([
             Route::post('/reconciled/{cipher?}', 'reconciled')->name('reconciled');
             Route::post('/unreconciled/{cipher?}', 'unreconciled')->name('unreconciled');
         });
-    Route::resource('bank-transactions', BankTransactionController::class)->except(['index', 'create']);
+    Route::resource('bank-transactions', BankTransactionController::class)
+        ->middleware('guide:banking/bank-transactions')
+        ->except(['index', 'create']);
     Route::view('new-fund', 'funding.fund-transactions.prototype')->name('new-fund');
         
 });

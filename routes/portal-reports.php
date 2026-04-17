@@ -30,7 +30,7 @@ Route::group([
     Route::controller(CashflowSummaryController::class)
         ->prefix('cashflow')
         ->name('cashflow.')
-        ->middleware(['guide:reports/cashflow'])
+        ->middleware(['guide:reports/cashflow/cashflow'])
         ->group(function () {
             Route::get('/summary', 'index')->name('summary');
             Route::get('/projects', 'projects')->name('projects');
@@ -52,7 +52,7 @@ Route::group([
     Route::controller(RollingCashController::class)
         ->prefix('rolling-cashflow')
         ->name('rolling-cashflow.')
-        ->middleware('guide:reports/rolling-cashflow-forecast')
+        ->middleware('guide:reports/cashflow/rolling-cashflow-forecast')
         ->group(function () {
             //Tabs
             Route::get('/forecast', 'index')->name('forecast');
@@ -78,7 +78,7 @@ Route::group([
         // ->middleware('comingsoon')
         ->prefix('cash-positions')
         ->name('cash-positions.')
-        ->middleware('guide:reports/cash-positions')
+        ->middleware('guide:reports/cashflow/cash-positions')
         ->group(function () {
             //Tabs
             Route::get('/', 'index')->name('index');
@@ -94,7 +94,7 @@ Route::group([
     Route::controller(ArcReportController::class)
         ->prefix('arc-reports')
         ->name('arc-reports.')
-        ->middleware('guide:reports/arc-reports')
+        ->middleware('guide:reports/inflow/arc-reports')
         ->group(function(){
             Route::get('/', 'index')->name('index');
             Route::post('/export', 'export')->name('export');
@@ -104,7 +104,7 @@ Route::group([
     Route::controller(AgingReportController::class)
         ->prefix('aging-reports')
         ->name('aging-reports.')
-        ->middleware('guide:reports/aging-reports')
+        ->middleware('guide:reports/inflow/aging-reports')
         ->group(function () {
             Route::get('detailed-report', 'detailedReport')->name('detailedReport');
             Route::get('per-customer', 'perCustomer')->name('perCustomer');
@@ -114,13 +114,13 @@ Route::group([
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
     Route::resource('/aging-reports', AgingReportController::class)
-        ->middleware('guide:reports/aging-reports')
+        ->middleware('guide:reports/inflow/aging-reports')
         ->only(['index']);
 
     Route::controller(ApAgingReportController::class)
         ->prefix('accounts-payable-aging-reports')
         ->name('accounts-payable-aging-reports.')
-        ->middleware('guide:reports/accounts-payable-aging-reports')
+        ->middleware('guide:reports/outflow/accounts-payable-aging-reports')
         ->group(function () {
             Route::get('detailed-report', 'detailedReport')->name('detailedReport');
             Route::get('per-vendor', 'perVendor')->name('perVendor');
@@ -129,25 +129,24 @@ Route::group([
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
     Route::resource('/accounts-payable-aging-reports', ApAgingReportController::class)
-        ->middleware('guide:reports/accounts-payable-aging-reports')
+        ->middleware('guide:reports/outflow/accounts-payable-aging-reports')
         ->only(['index']);
 
     Route::controller(OverpaymentController::class)
         ->prefix('overpayments')
         ->name('overpayments.')
-        ->middleware('guide:reports/overpayments')
+        ->middleware('guide:reports/inflow/overpayments')
         ->group(function(){
             Route::get('/', 'index')->name('index');
             Route::get('generate-pdf', 'generatePdf')->name('generatePdf');
         });
 
     /**
-     * Missing User Manual
      */
     Route::controller(CollectionSummaryReport::class)
         ->prefix('collection-summaries')
         ->name('collection-summaries.')
-        // ->middleware('guide:reports/collection-summaries')
+        ->middleware('guide:reports/inflow/collection-summary')
         ->group(function(){
             Route::get('/', 'index')->name('index');
             Route::get('/detailed', 'detailed')->name('detailed');
@@ -159,11 +158,11 @@ Route::group([
         });
 
     /**
-     * Missing User Manual
      */
     Route::controller(PaymentListingReportController::class)
         ->prefix('payment-listings')
         ->name('payment-listings.')
+        ->middleware('guide:reports/outflow/payment-listing-report')
         ->group(function(){
             Route::get('/', 'index')->name('index');
             Route::get('/detailed', 'detailed')->name('detailed');
@@ -175,7 +174,6 @@ Route::group([
         });
 
     /**
-     * Missing User Manual
      * Backlog Feature hide/unused temporarily
      */
     Route::controller(InHouseSalesTrendController::class)
@@ -190,12 +188,11 @@ Route::group([
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
 
-    /**
-     * Missing User Manual
-     */
+
     Route::controller(SalesSummaryReportController::class)
         ->prefix('sales-summaries')
         ->name('sales-summaries.')
+        ->middleware('guide:reports/inflow/sales-summary-report')
         ->group(function(){
             Route::get('/', 'index')->name('index');
 
@@ -219,6 +216,7 @@ Route::group([
     Route::controller(SalesDetailController::class)
         ->prefix('sales-details')
         ->name('sales-details.')
+        ->middleware('guide:reports/inflow/sales-detail-report')
         ->group(function(){
             Route::get('/', 'index')->name('index');
 
@@ -230,6 +228,7 @@ Route::group([
     Route::controller(SalesReconReportController::class)
         ->prefix('sales-recons')
         ->name('sales-recons.')
+        ->middleware('guide:reports/inflow/sales-recon-report')
         ->group(function(){
             Route::get('/', 'index')->name('index');
 
@@ -239,10 +238,9 @@ Route::group([
         });
     
     /**
-     * Missing User Manual
      */
     Route::controller(CwtSummaryReportController::class)
-        ->middleware('comingsoon')
+        ->middleware(['comingsoon', 'guide:reports/cashflow/cwt-2307-summary'])
         ->prefix('cwt-summaries')
         ->name('cwt-summaries.')
         ->group(function(){
@@ -255,12 +253,12 @@ Route::group([
         });
     
     /**
-     * Missing User Manual
      */
     Route::controller(ScenarioAnalysisReportController::class)
         // ->middleware('comingsoon')
         ->prefix('scenario-analysis')
         ->name('scenario-analysis.')
+        ->middleware('guide:reports/cashflow/scenario-analysis-report')
         ->group(function(){
             Route::get('/', 'index')->name('index');
             Route::post('/store', 'store')->name('store');
@@ -275,11 +273,11 @@ Route::group([
         });
     
     /**
-     * Missing User Manual
      */
     Route::controller(ExpenseSummaryReportController::class)
         ->prefix('expense-summaries')
         ->name('expense-summaries.')
+        ->middleware('guide:reports/outflow/expense-summary-report')
         ->group(function(){
             Route::get('/', 'index')->name('index');
 

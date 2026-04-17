@@ -76,10 +76,12 @@ Route::group([
         Route::controller(DefaultAssigneeController::class)
             ->prefix('assignee-settings')
             ->name('assignee-settings.')
+            ->middleware('guide:manage-org/reviewapprovalsettings')
             ->group(function(){
                 Route::post('saved', 'saved')->name('saved');
             });
         Route::resource('assignee-settings', DefaultAssigneeController::class)
+            ->middleware('guide:manage-org/reviewapprovalsettings')
             ->only(['index', 'store', 'update', 'destroy']);
 
         Route::patch('bank-settings/update', [BankSettingsController::class, 'update'])->name('bank-settings.update');
@@ -235,10 +237,12 @@ Route::group([
      * Missing Documentation
      */
     Route::controller(ProductItemController::class)->prefix('product-items')
+        ->middleware('guide:masterlists/product-item')
         ->name('product-items.')->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         });
     Route::resource('product-items', ProductItemController::class)
+        ->middleware('guide:masterlists/product-item')
         ->only(['index', 'store', 'edit', 'update', 'destroy']);
 
     Route::controller(ServiceItemController::class)->prefix('service-items')
@@ -343,6 +347,7 @@ Route::group([
     Route::controller(CategoryController::class)
         ->prefix('/categories')
         ->name('categories.')
+        ->middleware('guide:masterlists/categories')
         ->group(function () {
 
             // Import and Export
@@ -352,7 +357,9 @@ Route::group([
             // Delete
             Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
         });
-    Route::resource('/categories', CategoryController::class)->only([
+    Route::resource('/categories', CategoryController::class)
+    ->middleware('guide:masterlists/categories')
+    ->only([
         'index',
         'store',
         'update',
