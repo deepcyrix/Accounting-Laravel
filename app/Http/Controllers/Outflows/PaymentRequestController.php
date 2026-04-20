@@ -998,7 +998,7 @@ class PaymentRequestController extends Controller
         $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($pr) {
             $remarks = null;
-            if ($pr->relatedVoucher()->sum('pivot.amount') !== floatval($pr->total_amt)){
+            if (round($pr->relatedVoucher()->sum('pivot.amount'), 2) !== round(floatval($pr->total_amt), 2)){
                 $remarks = "Closed Variance";
             }
             $status = new StatusFlag([
