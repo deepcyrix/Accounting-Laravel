@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\JournalEntryFormRequest;
 use App\Models\Activity;
 use App\Models\Core\Category;
@@ -65,24 +66,51 @@ class ManualJournalEntryController extends Controller
         }
     }
 
-    public function edit(Request $request, JournalEntry $journalEntry)
+    public function edit(Request $request, JournalEntry $journalEntry, $type = 'manual-journal')
     {
         $organization = auser()->organization;
 
-        return view('accounting.manual-journal-entries.create', [
-            'breadcrumbs' => [
+        if ($type == 'manual-journal') {
+            $breakcrumbs = [
                 ['link' => '/', 'name' => 'Home'],
                 ['name' => 'Reports'],
                 ['link' => route('portal.journal-reports.manual', array_merge(request()->all())), 'name' => 'Manual Journal for '.$organization->name],
                 ['name' => 'Edit Manual Journal Entry'],
-            ],
-            'modelClass'  => null,
-            'model'       => null,
-            'action_url'  => route('portal.manual-journals.update', [
+            ];
+
+            $action_url = route('portal.manual-journals.update', [
                 'journal_entry' => $journalEntry,
                 'hasCustomer' => $journalEntry->has_customer,
                 'hasVendor'   => $journalEntry->has_vendor,
-            ]),
+            ]);
+        } elseif ($type == 'journal-entry-summary') {
+            $breakcrumbs = [ 
+                ['link' => '/', 'name' => 'Home'],
+                ['name' => 'Reports'],
+                ['name' => 'Accounting'],
+                ['link' => route('portal.journal-entry-summaries.index'), 'name' => "Journal Entry Summary List"],
+                ['link' => route('portal.journal-entry-summaries.show', array_filter([
+                    'journal_entry' => encrypt($journalEntry->id),
+                    'model' => $journalEntry->journable ? encrypt($journalEntry->journable_type) : null,
+                    'id' => $journalEntry->journable ? encrypt($journalEntry->journable->code) : null,
+                    'type' => 'journal-entry-summary',
+                ])), 'name' => "Journal Entry #{$journalEntry->code}"],
+                ['name' => "Edit Journal Entry"]
+            ];
+
+            $action_url = route('portal.manual-journals.update', [
+                'journal_entry' => $journalEntry,
+                'hasCustomer' => $journalEntry->has_customer,
+                'hasVendor'   => $journalEntry->has_vendor,
+                'type' => 'journal-entry-summary'
+            ]);
+        }
+
+        return view('accounting.manual-journal-entries.create', [
+            'breadcrumbs' => $breakcrumbs,
+            'modelClass'  => null,
+            'model'       => null,
+            'action_url'  => $action_url,
             'form_type'   => 'edit',
             'cipher'      => null,
             'journalEntry' => $journalEntry,
@@ -91,7 +119,7 @@ class ManualJournalEntryController extends Controller
         ]);
     }
 
-    public function update(JournalEntryFormRequest $request, JournalEntry $journalEntry)
+    public function update(JournalEntryFormRequest $request, JournalEntry $journalEntry, $type = 'manual-journal')
     {
         $this->authorize('update', $journalEntry, JournalEntry::class);
 
@@ -101,6 +129,18 @@ class ManualJournalEntryController extends Controller
                 'hasVendor'   => $journalEntry->has_vendor,
             ]));
 
+
+            if ($type == 'manual-journal') {
+                return redirect()
+                    ->route('portal.manual-journals.show', array_merge(['journal_entry' => $journalEntry], request()->all()))
+                    ->withSuccess('Manual Journal Entry updated successfully.');
+            } elseif ($type == 'journal-entry-summary') {
+                return redirect()
+                    ->route('portal.journal-entry-summaries.show', [
+                        'journal_entry' => encrypt($journalEntry->id),
+                    ])
+                    ->withSuccess("Successfully updated Journal Entry");
+            }
             return redirect()
                 ->route('portal.manual-journals.show', array_merge(['journal_entry' => $journalEntry], request()->all()))
                 ->withSuccess('Manual Journal Entry updated successfully.');
@@ -288,6 +328,60 @@ class ManualJournalEntryController extends Controller
 
     }
 
+    public function batchForPosting(BulkActionsRequest $request)
+    {
+        $this->authorize('approve-any', JournalEntry::class);
+        $bulkids = explode(',', $request->bulkids);
+        $journalEntries = JournalEntry::find($bulkids);
+
+        $forPostingCount = 0;
+        $invalidStatusCount = 0;
+        $invalidReviewCount = 0;
+        $user = auser();
+
+        $request->merge([
+            'submit_status' => 'For Posting'
+        ]);
+
+        foreach ($journalEntries as $journalEntry) {
+
+            // Check if document status is "For Review"
+            if ($journalEntry->latestStatus->name !== 'For Review') {
+                $invalidStatusCount++;
+                continue; // Skip this document
+            }
+
+            // Check if all reviewers have approved the document
+            if (!$journalEntry->allReviewersApproved()) {
+                $invalidReviewCount++;
+                continue; // Skip this document
+            }
+
+            $this->formService->forPosting(
+                array_merge($request->all(), []),
+                $journalEntry
+            );
+
+            $forPostingCount++;
+        }
+
+        $message = "Journal entries posted: $forPostingCount";
+        $skippedDetails = [];
+        if ($invalidStatusCount > 0) {
+            $skippedDetails[] = "$invalidStatusCount (invalid status)";
+        }
+        if ($invalidReviewCount > 0) {
+            $skippedDetails[] = "$invalidReviewCount (not all reviewers approved)";
+        }
+        if (!empty($skippedDetails)) {
+            $message .= ", skipped: " . implode(", ", $skippedDetails);
+        }
+
+        return redirect()
+            ->route('portal.journal-reports.manual', array_merge(request()->all()))
+            ->withInfo($message);
+    }
+
     public function posting(Request $request, JournalEntry $journalEntry)
     {
         $this->authorize('approve', $journalEntry, JournalEntry::class);
@@ -305,6 +399,50 @@ class ManualJournalEntryController extends Controller
 
     }
 
+    public function batchPost(BulkActionsRequest $request)
+    {
+        $this->authorize('approve-any', JournalEntry::class);
+        $bulkids = explode(',', $request->bulkids);
+        $journalEntries = JournalEntry::find($bulkids);
+
+        $postedCount = 0;
+        $invalidStatusCount = 0;
+        $user = auser();
+
+        $request->merge([
+            'submit_status' => 'Posting'
+        ]);
+
+        foreach ($journalEntries as $journalEntry) {
+
+            // Check if document status is "For Posting"
+            if ($journalEntry->latestStatus->name !== 'For Posting') {
+                $invalidStatusCount++;
+                continue; // Skip this document
+            }
+
+            $this->formService->posting(
+                array_merge($request->all(), []),
+                $journalEntry
+            );
+
+            $postedCount++;
+        }
+
+        $message = "Journal entries posted: $postedCount";
+        $skippedDetails = [];
+        if ($invalidStatusCount > 0) {
+            $skippedDetails[] = "$invalidStatusCount (invalid status)";
+        }
+        if (!empty($skippedDetails)) {
+            $message .= ", skipped: " . implode(", ", $skippedDetails);
+        }
+
+        return redirect()
+            ->route('portal.journal-reports.manual', array_merge(request()->all()))
+            ->withInfo($message);
+    }
+
     public function revertStatus(Request $request, JournalEntry $journalEntry)
     {
         $this->authorize('update', $journalEntry, JournalEntry::class);
@@ -320,5 +458,45 @@ class ManualJournalEntryController extends Controller
             ->route('portal.manual-journals.show', array_merge(['journal_entry' => $journalEntry], request()->all()))
             ->withSuccess('Journal Entry status reverted successfully.');
 
+    }
+
+    public function batchUnpost(BulkActionsRequest $request)
+    {
+        $this->authorize('approve-any', JournalEntry::class);
+        $bulkids = explode(',', $request->bulkids);
+        $journalEntries = JournalEntry::find($bulkids);
+
+        $unPostedCount = 0;
+        $invalidStatusCount = 0;
+        $user = auser();
+
+        foreach ($journalEntries as $journalEntry) {
+
+            // Check if document status is "Draft"
+            if ($journalEntry->latestStatus->name === 'Draft' || $journalEntry->latestStatus->name === 'For Review') {
+                $invalidStatusCount++;
+                continue; // Skip this document
+            }
+
+            $this->formService->revertStatus(
+                array_merge($request->all(), []),
+                $journalEntry
+            );
+
+            $unPostedCount++;
+        }
+
+        $message = "Journal entries unposted: $unPostedCount";
+        $skippedDetails = [];
+        if ($invalidStatusCount > 0) {
+            $skippedDetails[] = "$invalidStatusCount (invalid status)";
+        }
+        if (!empty($skippedDetails)) {
+            $message .= ", skipped: " . implode(", ", $skippedDetails);
+        }
+
+        return redirect()
+            ->route('portal.journal-reports.manual', array_merge(request()->all()))
+            ->withInfo($message);
     }
 }

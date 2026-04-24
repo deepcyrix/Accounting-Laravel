@@ -124,7 +124,7 @@ class PaymentRequestController extends Controller
                     ? $query->whereNotNull('tax_code_id')
                     : $query->whereNull('tax_code_id');
             })
-            ->journalEntryFilter($request->has_journal_entry)
+            ->journalEntryFilter($request->has_journal_entry, 'total_amt')
             ->whenUserHasAnyPermission(
                 ['review payment-requests', 'approver payment-requests']
             )

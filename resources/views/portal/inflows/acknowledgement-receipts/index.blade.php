@@ -31,7 +31,8 @@
         'xlxs' => '#entity-export',
       ])
       @endcanany
-      @include('_partials.filter-anchor')
+      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
+      </a>
       @canany(['delete acknowledgment-receipts','restore acknowledgment-receipts','permanent-delete acknowledgment-receipts'])
       <a href="{{ route('portal.acknowledgement-receipts.archives') }}" id="archive-btn" class="btn btn-outline-primary">
         <i class="ti ti-archive icon mx-0"></i>

@@ -53,7 +53,7 @@ class CashAdvanceExport implements FromView, ShouldAutoSize, WithColumnFormattin
         $advances = $this->moduleClass::query()
             ->where('organization_id', $this->organization_id)
             ->statusSort($this->status, $listedStatus)
-            ->journalEntryFilter($this->has_journal_entry)
+            ->journalEntryFilter($this->has_journal_entry, 'budget_amt')
             ->when($this->selectedApprover, function ($query) use($selectedApprover) {
                 $user = User::findOrFail($selectedApprover);
                 $query->assignedToUser($user, 'approver');

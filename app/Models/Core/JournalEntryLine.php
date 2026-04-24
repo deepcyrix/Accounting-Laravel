@@ -3,6 +3,7 @@
 namespace App\Models\Core;
 
 use App\Models\Customer;
+use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Vendor;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 class JournalEntryLine extends Model
 {
 
+    use OrganizationTrait;
     use Searchable;
 
     protected $fillable = [

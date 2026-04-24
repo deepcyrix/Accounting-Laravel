@@ -8,11 +8,13 @@ use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
+use App\Models\Scopes\StatusSortable;
 use App\Models\StatusFlag;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class JournalEntry extends Model
 {
@@ -20,6 +22,7 @@ class JournalEntry extends Model
     use OrganizationTrait;
     use Searchable;
     use SoftDeletes;
+    use StatusSortable;
     use StatusFlagTrait;
 
     protected $fillable = [
@@ -41,7 +44,13 @@ class JournalEntry extends Model
         'journal_date' => 'datetime',
     ];
 
-    protected $searchableFields = ['code', 'description', 'journable.code'];
+    protected $searchableFields = [
+        'code', 
+        'description', 
+        'journable.code',
+        'debit_amount',
+        'credit_amount',
+    ];
 
 
     public function getRouteJeidLinkAttribute()
@@ -81,6 +90,50 @@ class JournalEntry extends Model
         $line = $this->lines()->select('vendor_id')->first();
 
         return $line && !is_null($line->vendor_id);
+    }
+
+    public function getDocumentTypeAttribute()
+    {
+        if ($this->journable) {
+            $className = class_basename($this->journable_type);
+
+            $model = $this->journable;
+
+            return match ($className) {
+                // Inflows
+                'SalesOrder' => match ($model->category) {
+                    'sales'    => 'Sales Order',
+                    'service' => 'Job Order',
+                    default    => 'Sales Order',
+                },
+
+                'Invoice' => match ($model->category) {
+                    'sales'             => 'Sales Invoice',
+                    'service'           => 'Service Invoice',
+                    'progress-billing'  => 'Progress Billing Invoice',
+                    default             => 'Invoice',
+                },
+                'AcknowledgementReceipt'=> 'Acknowledgement Receipt',
+                'OtherInflowPeriod'     => 'Other Inflow',
+
+                // Outflows
+                'PaymentRequest'        => 'Payment Request',
+                'CashAdvance'           => 'Cash Advance',
+                'ProjectCashAdvance'    => 'Project Cash Advance',
+                'CashVoucher'           => 'Cash Voucher',
+                'CheckVoucher'          => 'Check Voucher',   
+                'PettyCashVoucher'      => 'Petty Cash Voucher',
+                'TelexVoucher'          => 'Telex Voucher',
+                'Voucher'               => 'Disbursement Voucher',
+                'BudgetAllocationPeriod'=> 'Budget Allocation',
+
+                // Banking
+                'BankTransaction'       => 'Bank Transaction',
+                default                 => Str::headline($className),
+            };
+        }
+
+        return null;
     }
 
 

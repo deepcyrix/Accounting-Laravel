@@ -91,6 +91,11 @@ class JournalEntryPolicy
         return false;
     }
 
+    public function approveAny(User $user)
+    {
+        return $user->hasPermissionTo('approver journal-entries');
+    }
+
     public function approve(User $user)
     {
         return $user->hasPermissionTo('approver journal-entries');

@@ -120,7 +120,7 @@ class BaseInvoiceController extends Controller
             ])
             ->categoryWide($this->getCategory())
             ->statusSort($status, $listedStatus)
-            ->journalEntryFilter($request->has_journal_entry)
+            ->journalEntryFilter($request->has_journal_entry, 'total')
             ->whenUserHasAnyPermission(
                 ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
             )

@@ -82,7 +82,7 @@ class BudgetAllocationController extends Controller
             ])
             ->sortable()
             ->statusSort($status, $listedStatus)
-            ->journalEntryFilter($request->has_journal_entry)
+            ->journalEntryFilter($request->has_journal_entry, 'grand_total')
             ->whenUserHasAnyPermission(
                 ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
             )

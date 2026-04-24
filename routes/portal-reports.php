@@ -10,6 +10,7 @@ use App\Http\Controllers\Reports\CwtSummaryReportController;
 use App\Http\Controllers\Reports\ExpenseSummaryReportController;
 use App\Http\Controllers\Reports\GeneralLedgerSummaryController;
 use App\Http\Controllers\Reports\InHouseSalesTrendController;
+use App\Http\Controllers\Reports\JournalEntrySummaryListController;
 use App\Http\Controllers\Reports\JournalReportController;
 use App\Http\Controllers\Reports\OverpaymentController;
 use App\Http\Controllers\Reports\PaymentListingReportController;
@@ -70,7 +71,7 @@ Route::group([
             //Export
             Route::post('/export','exportForecastExport')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
-            
+
             Route::post('/export-pdf', 'exportPdfForecast')->name('export-pdf');
         });
 
@@ -236,7 +237,7 @@ Route::group([
             Route::post('/export', 'export')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
-    
+
     /**
      */
     Route::controller(CwtSummaryReportController::class)
@@ -251,7 +252,7 @@ Route::group([
             Route::post('/export', 'export')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
-    
+
     /**
      */
     Route::controller(ScenarioAnalysisReportController::class)
@@ -262,7 +263,7 @@ Route::group([
         ->group(function(){
             Route::get('/', 'index')->name('index');
             Route::post('/store', 'store')->name('store');
-            
+
             Route::get('/edit/{id}', 'edit')->name('edit');
             Route::patch('/update/{id}', 'update')->name('update');
             Route::delete('/delete/{id}', 'destroy')->name('destroy');
@@ -271,7 +272,7 @@ Route::group([
             Route::post('/export', 'export')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
-    
+
     /**
      */
     Route::controller(ExpenseSummaryReportController::class)
@@ -319,6 +320,32 @@ Route::group([
             //Export
             Route::post('/export', 'export')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
+        });
+
+    Route::controller(JournalEntrySummaryListController::class)
+        ->prefix('journal-entry-summaries')
+        ->name('journal-entry-summaries.')
+        ->group(function() {
+
+            Route::get('/', 'index')->name('index');
+
+            // Profile
+            Route::get('/show//{journal_entry}/{model?}/{id?}', 'show')->name('show');
+
+            // Actions
+            Route::get('edit/{journal_entry}', 'edit')->name('edit');
+            Route::post('forReview/{journal_entry}', 'forReview')->name('forReview');
+            Route::post('forPosting/{journal_entry}', 'forPosting')->name('forPosting');
+            Route::post('posting/{journal_entry}', 'posting')->name('posting');
+            Route::post('revertStatus/{journal_entry}', 'revertStatus')->name('revertStatus');
+
+            // Batch Actions
+            Route::post('batch-post', 'batchPost')->name('batchPost');
+            Route::post('batch-for-posting', 'batchForPosting')->name('batchForPosting');
+            Route::post('batch-unpost', 'batchUnpost')->name('batchUnpost');
+
+            // Export
+            Route::post('/export', 'export')->name('export');
         });
 
     Route::controller(JournalReportController::class)

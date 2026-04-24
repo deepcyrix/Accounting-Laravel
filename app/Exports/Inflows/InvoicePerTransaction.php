@@ -74,7 +74,7 @@ class InvoicePerTransaction implements FromView, ShouldAutoSize, WithColumnForma
             ->with('invoiceItems')
             ->search($this->search)
             ->statusSort($this->status, $listedStatus)
-            ->journalEntryFilter($this->has_journal_entry)
+            ->journalEntryFilter($this->has_journal_entry, 'total')
             ->when($selectedApprover, function ($query) use($selectedApprover) {
                 $user = User::findOrFail($selectedApprover);
                 $query->assignedToUser($user, 'approver');

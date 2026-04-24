@@ -63,7 +63,7 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
                 }
             })
             ->statusSort($this->status, $listedStatus)
-            ->journalEntryFilter($this->has_journal_entry)
+            ->journalEntryFilter($this->has_journal_entry, 'total_amt')
             ->when($this->selectedApprover, function ($query) use($selectedApprover) {
                 $user = User::findOrFail($selectedApprover);
                 $query->assignedToUser($user, 'approver');

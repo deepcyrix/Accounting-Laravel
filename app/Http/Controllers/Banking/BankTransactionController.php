@@ -101,7 +101,7 @@ class BankTransactionController extends Controller
             ])
             ->organizationWide()
             ->whereBankAccountId($bankAcctId)
-            ->journalEntryFilter($request->has_journal_entry)
+            ->journalEntryFilter($request->has_journal_entry, 'balance')
             //Date Range Filter
             ->when($request->get('startDate') && $request->get('endDate'), function ($q) use ($request) {
                 $startDate = Carbon::parse($request->get('startDate'))->format('Y-m-d');

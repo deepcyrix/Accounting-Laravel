@@ -3,8 +3,8 @@
     <thead class="table-light">
       <tr>
         <th class="dtheader">#</th>
-        <th class="dtheader">Date</th>
         <th class="dtheader">JEID</th>
+        <th class="dtheader">Date</th>
         <th class="dtheader">Description</th>
         <th class="dtheader"> Debit Amount</th>
         <th class="dtheader">Credit Amount</th>
@@ -14,22 +14,33 @@
     </thead>
     <tbody>
       @forelse ($journalEntries as $entry)
+      @php $accordionId = 'accordion-journal-' . $loop->index. '-'. $entry->code; @endphp
         <tr>
           <!-- # -->
           <td>
             {{ $loop->iteration }}
           </td>
+          <!-- Journal Code -->
+          <td>
+            <div class="d-flex align-items-center">
+              <button class="accordion-button collapsed p-0 me-2"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#{{ $accordionId }}"
+                aria-expanded="false"
+                data-item_id="{{ $entry->id }}"
+                style="width: 1.25rem; height: 1.25rem;">
+              </button>
+              <a 
+                href="{{ route('portal.journal-entries.show', ['journal_entry' => $entry, 'model' => encrypt($modelClass), 'id' => encrypt($model->code)]) }}"
+                >
+                {{ $entry->code }}
+              </a>
+            </div>
+          </td>
           <!-- Date -->
           <td>
             {{ date('F d, Y', strtotime($entry->journal_date)) }}
-          </td>
-          <!-- Journal Code -->
-          <td>
-            <a 
-              href="{{ route('portal.journal-entries.show', ['journal_entry' => $entry, 'model' => encrypt($modelClass), 'id' => encrypt($model->code)]) }}"
-              >
-              {{ $entry->code }}
-            </a>
           </td>
           <!-- Description --> 
           <td>
@@ -112,6 +123,17 @@
           </td>
 
         </tr>
+
+        <!-- Journal Entry Breakdown Accordion Row -->
+        <tr>
+          <tr class="collapse accordion-table" id="{{ $accordionId }}">
+            <td colspan="10">
+              @livewire('core.journal-entry.table.journal-breakdown', [
+                'journalEntryId' => $entry->id
+              ], key('je-breakdown-' . $entry->id))
+            </td>
+          </tr>
+        </tr>
       @empty
         <tr>
           <td colspan="12">
@@ -122,3 +144,26 @@
     </tbody>
   </table>
 </div>
+
+@push('scripts')
+<script>
+  function handleLoadBreakdown(item_id) {
+      if (typeof Livewire !== 'undefined') {
+          Livewire.dispatch(`loadBreakdown.${item_id}`,  [item_id]);
+      } else {
+          console.error('Livewire is not loaded.');
+      }
+  }
+
+  $('.accordion-table').on('show.bs.collapse', function (event) {
+    // Find the button that triggered this accordion
+    var button = $('button[data-bs-target="#' + $(this).attr('id') + '"]');
+
+    // Get data attributes from the button
+    var item_id = button.data('item_id');
+
+    handleLoadBreakdown(item_id);
+
+  });
+</script>
+@endpush

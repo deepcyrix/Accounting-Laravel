@@ -397,9 +397,9 @@ Route::group([
                 ->name('create');
             Route::post('store', 'store')
                 ->name('store');
-            Route::get('edit/{journal_entry}', 'edit')
+            Route::get('edit/{journal_entry}/{type?}', 'edit')
                 ->name('edit');
-            Route::patch('update/{journal_entry}', 'update')
+            Route::patch('update/{journal_entry}/{type?}', 'update')
                 ->name('update');
 
             // Profile
@@ -417,6 +417,11 @@ Route::group([
             Route::post('/revert-status/{journal_entry}', 'revertStatus')
                 ->name('revertStatus');
 
+            // Batch Actions
+            Route::post('batch-post', 'batchPost')->name('batchPost');
+            Route::post('batch-for-posting', 'batchForPosting')->name('batchForPosting');
+            Route::post('batch-unpost', 'batchUnpost')->name('batchUnpost');
+
             // Delete & Restore
             Route::delete('/destroy/{journal_entry}', 'destroy')
                 ->name('destroy');
@@ -424,6 +429,7 @@ Route::group([
                 ->name('restore');
             Route::get('/archives', 'archives')
                 ->name('archives');
+                
         });
 
     Route::controller(JournalEntryController::class)
@@ -439,9 +445,9 @@ Route::group([
                 ->name('create');
             Route::post('document/store/{model}/{id}', 'store')
                 ->name('store');
-            Route::get('document/edit/{journal_entry}/{model}/{id}', 'edit')
+            Route::get('document/edit/{journal_entry}/{model}/{id}/{type?}', 'edit')
                 ->name('edit');
-            Route::patch('document/update/{journal_entry}/{model}/{id}', 'update')
+            Route::patch('document/update/{journal_entry}/{model}/{id}/{type?}', 'update')
                 ->name('update');
 
             // Profile
