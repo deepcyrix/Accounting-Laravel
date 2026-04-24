@@ -5,7 +5,7 @@
         <tr>
           <th class="dtheader">JEID</th>
           <th class="dtheader">Date</th>
-          {{-- <th class="dtheader">Source Document</th> --}}
+          <th class="dtheader">Project</th>
           <th class="dtheader">Description</th>
           <th class="dtheader text-end">Debit Amount</th>
           <th class="dtheader text-end">Credit Amount</th>
@@ -37,16 +37,8 @@
           <td>
             <span>{{ $journal->journal_date->format('F d, Y') }}</span>
           </td>
-          <!-- Source Document -->
-          {{-- <td>
-            @if ($journal->journable)
-              <a href="{{ $journal->journable->route_link }}" target="_blank">
-                {{ $journal->journable->code ?? 'N/A' }}
-              </a>
-            @else
-              <span class="text-muted">-</span>
-            @endif
-          </td> --}}
+          <!-- Project -->
+          <td>{{ $journal->project?->name }}</td>
           <!-- Description -->
           <td class="text-wrap text-break" style="max-width: 300px;">
             <span>{!! nl2br($journal->description) !!}</span>
@@ -130,7 +122,7 @@
         <!-- Journal Entry Breakdown Accordion Row -->
         <tr>
           <tr class="collapse accordion-table" id="{{ $accordionId }}">
-            <td colspan="7">
+            <td colspan="9">
               @livewire('core.journal-entry.table.journal-breakdown', [
                 'journalEntryId' => $journal->id
               ], key('je-breakdown-' . $journal->id))

@@ -5,11 +5,12 @@
         Code / Reference 
       </th>
       <th>Date</th>            <!-- B -->
-      <th>Description</th>     <!-- C -->
-      <th>Debit Amount</th>    <!-- D -->
-      <th>Credit Amount</th>   <!-- E -->
-      <th>Status</th>          <!-- F -->
-      <th>Source Module</th>   <!-- G -->
+      <th>Project</th>         <!-- C -->
+      <th>Description</th>     <!-- D -->
+      <th>Debit Amount</th>    <!-- E -->
+      <th>Credit Amount</th>   <!-- F -->
+      <th>Status</th>          <!-- G -->
+      <th>Source Module</th>   <!-- H -->
     </tr>
   </thead>
   <tbody>

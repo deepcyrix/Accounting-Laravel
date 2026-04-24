@@ -28,6 +28,7 @@ class JournalEntry extends Model
     protected $fillable = [
         'organization_id',
         'code',
+        'project_id',
 
         'description',
         'journal_date',

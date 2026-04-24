@@ -47,22 +47,40 @@
           @include('_partials.displays.org-info', ['organization' => $organization])
           <!-- Document Header -->
           <section class="mb-3 card-body">
-            <h3 class="card-title mb-1">Journal Entry:
-              <span class="text-primary">{{ $journalEntry->code }}</span>
-            </h3>
-            @if ($type === 'journal-entry' && isset($modelClass) && isset($model))
-              <small class="text-muted">
-                Linked Document:
-                <strong><a href="{{ $model->route_link }}">#{{ $model->code }}</a></strong> •
-                Created on <strong>{{ date('F d Y', strtotime($model->created_at)) }}</strong>
-              </small>
-            @elseif ($type === 'journal-entry-summary' && $journalEntry->journable)
-              <small class="text-muted">
-                Linked Document:
-                <strong><a href="{{ $journalEntry->journable->route_link }}">#{{ $journalEntry->journable->code }}</a></strong> •
-                Created on <strong>{{ date('F d Y', strtotime($journalEntry->journable->created_at)) }}</strong>
-              </small>
-            @endif
+            <div class="row mb-3 card-body">
+              <div class="col-md-6">
+                <h3 class="card-title mb-1">Journal Entry:
+                  <span class="text-primary">{{ $journalEntry->code }}</span>
+                </h3>
+                @if ($type === 'journal-entry' && isset($modelClass) && isset($model))
+                  <small class="text-muted">
+                    Linked Document:
+                    <strong><a href="{{ $model->route_link }}">#{{ $model->code }}</a></strong> •
+                    Created on <strong>{{ date('F d Y', strtotime($model->created_at)) }}</strong>
+                  </small>
+                @elseif ($type === 'journal-entry-summary' && $journalEntry->journable)
+                  <small class="text-muted">
+                    Linked Document:
+                    <strong><a href="{{ $journalEntry->journable->route_link }}">#{{ $journalEntry->journable->code }}</a></strong> •
+                    Created on <strong>{{ date('F d Y', strtotime($journalEntry->journable->created_at)) }}</strong>
+                  </small>
+                @endif
+              </div>
+
+              <div class="col-md-3">
+                <!-- Blank -->
+              </div>
+              <div class="col-md-3">
+                <h3 class="card-title mb-1">Project:
+                  <a href="{{ route('portal.projects.show', encrypt($journalEntry->project?->code)) }}"
+                    target="_blank"
+                    >
+                    <i class="ti ti-external-link text-primary"></i>
+                    <span class="text-primary">{{ $journalEntry->project?->name }}</span>
+                  </a>
+                </h3>
+              </div>
+            </div>
           </section>
 
           <!-- Journal Entry Summary -->

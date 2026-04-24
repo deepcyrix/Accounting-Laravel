@@ -90,8 +90,8 @@ class JournalEntrySummary implements FromView, ShouldAutoSize, WithColumnFormatt
     public function columnFormats(): array
     {
         return [
-            'D' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Debit Amount
-            'E' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Credit Amount
+            'E' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Debit Amount
+            'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Credit Amount
         ];
     }
 }

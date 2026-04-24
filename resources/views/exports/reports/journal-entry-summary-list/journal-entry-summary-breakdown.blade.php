@@ -3,14 +3,15 @@
     <tr>
       <th>Code / Reference</th>       <!-- A -->
       <th>Date</th>                   <!-- B -->
-      <th>Description</th>            <!-- C -->
-      <th>Account Code</th>           <!-- D -->
-      <th>Account Name</th>           <!-- E -->
-      <th>Customer / Vendor</th>      <!-- F -->
-      <th>Debit Amount</th>           <!-- G -->
-      <th>Credit Amount</th>          <!-- H -->
-      <th>Status</th>                 <!-- I -->
-      <th>Source Module</th>          <!-- J -->
+      <th>Project</th>                <!-- C -->
+      <th>Description</th>            <!-- D -->
+      <th>Account Code</th>           <!-- E -->
+      <th>Account Name</th>           <!-- F -->
+      <th>Customer / Vendor</th>      <!-- G -->
+      <th>Debit Amount</th>           <!-- H -->
+      <th>Credit Amount</th>          <!-- I -->
+      <th>Status</th>                 <!-- J -->
+      <th>Source Module</th>          <!-- K -->
     </tr>
   </thead>
   <tbody>
@@ -22,6 +23,8 @@
         <td>{{ $journal->code }}</td>
         <!-- Date -->
         <td>{{ $journal->journal_date->format('M d, Y') }}</td>
+        <!-- Project -->
+        <td>{{ $journal->project?->name }}</td>
         <!-- Description -->
         <td>{{ $journal->description }}</td>
         <!-- Account Code[BLANK] -->

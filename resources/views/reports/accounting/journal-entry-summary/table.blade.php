@@ -10,6 +10,7 @@
             </div>
           </th>
           <th class="dtheader">Date</th>
+          <th class="dtheader">Project</th>
           <th class="dtheader">Description</th>
           <th class="dtheader text-end">Debit Amount</th>
           <th class="dtheader text-end">Credit Amount</th>
@@ -55,6 +56,9 @@
             <td>
               <span class="text-muted">{{ $journal->journal_date->format('M d, Y') }}</span>
             </td>
+
+            <!-- Project -->
+            <td>{{ $journal->project?->name }}</td>
 
             <!-- Description -->
             <td class="text-wrap text-break" style="max-width: 350px;">

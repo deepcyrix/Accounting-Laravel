@@ -3,6 +3,7 @@
     <tr>
       <th>Date</th>
       <th>JEID</th>
+      <th>Project</th>
       <th>Description</th>
       <th>Debit Amount</th>
       <th>Credit Amount</th>
@@ -16,6 +17,8 @@
       <td>{{ $journal->journal_date->format('F d, Y') }}</td>
       <!-- JEID -->
       <td>{{ $journal->code }}</td>
+      <!-- Project -->
+      <td>{{ $journal->project?->name }}</td>
       <!-- Description -->
       <td>{{ $journal->description }}</td>
       <!-- Debit Amount -->

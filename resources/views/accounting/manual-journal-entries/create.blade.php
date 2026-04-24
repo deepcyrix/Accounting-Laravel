@@ -35,11 +35,11 @@
   <!-- Journal Entry Form -->
   <div class="row">
     <div class="col-lg-9 mb-3">
-      <form id="journalEntryForm" 
-        novalidate 
+      <form id="journalEntryForm"
+        novalidate
         class="needs-validation"
-        action="{{ $action_url }}" 
-        method="POST" 
+        action="{{ $action_url }}"
+        method="POST"
         enctype="multipart/form-data">
         @csrf
         @if ($form_type == 'edit')
@@ -48,8 +48,8 @@
         <div class="card shadow-sm mb-4">
           <div class="card-header d-flex justify-content-between align-items-center">
             <h3 class="mb-0"><i class="ti ti-file-text me-1"></i> New Journal Entry</h3>
-            {{-- <a 
-              href="{{ route('portal.journal-entries.documentIndex', ['model' => encrypt($modelClass), 'id' => $cipher]) }}" 
+            {{-- <a
+              href="{{ route('portal.journal-entries.documentIndex', ['model' => encrypt($modelClass), 'id' => $cipher]) }}"
               class="btn btn-outline-secondary">
               <i class="ti ti-arrow-left me-1"></i> Back to Journal Entry List
             </a> --}}
@@ -57,24 +57,33 @@
 
           <div class="card-body">
             <div class="row mb-3">
-              <div class="col-md-8">
+              <div class="col-md-6">
                 <label for="description" class="form-label required">Description</label>
-                <textarea 
-                  class="form-control" 
-                  name="description" 
-                  id="description" 
-                  rows="2" 
-                  placeholder="Enter journal entry description..." 
+                <textarea
+                  class="form-control"
+                  name="description"
+                  id="description"
+                  rows="2"
+                  placeholder="Enter journal entry description..."
                   required> {{ old('description') ?? ($journalEntry->description ?? '') }} </textarea>
                 @include('_partials.validation', [])
               </div>
-              <div class="col-md-4">
+              <div class="col-md-3">
                 <label class="form-label required">Date</label>
-                <input type="date" 
-                  name="journal_date" 
-                  class="form-control" 
+                <input type="date"
+                  name="journal_date"
+                  class="form-control"
                   value="{{ old('journal_date') ?? (isset($journalEntry) ? $journalEntry->journal_date->format('Y-m-d') : date('Y-m-d')) }}"
                   required>
+                @include('_partials.validation', [])
+              </div>
+              <div class="col-md-3">
+                <label for="project_id" class="form-label">Project</label>
+                @livewire('masterlist.projects.component.select-input', [
+                  'notDisabled' => true,
+                  'req' => false,
+                  'defaultValue' => old('project_id') ?? (isset($journalEntry) ? $journalEntry?->project_id : null),
+                ])
                 @include('_partials.validation', [])
               </div>
             </div>
@@ -134,7 +143,7 @@
 
   function addHiddenInput(name, value) {
     let input = $('#journalEntryForm').find('input[name="' + name + '"]');
-    
+
     if (input.length === 0) {
       $('#journalEntryForm').append('<input type="hidden" name="' + name + '" value="' + value + '">');
     } else {

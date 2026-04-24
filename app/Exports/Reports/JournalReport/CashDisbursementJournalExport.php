@@ -86,8 +86,8 @@ class CashDisbursementJournalExport implements FromView, ShouldAutoSize, WithCol
     public function columnFormats(): array
     {
         return [
-            'E' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Debit Amount
-            'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Credit Amount
+            'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Debit Amount
+            'G' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Credit Amount
         ];
     }
 }

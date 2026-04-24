@@ -6,6 +6,7 @@
           <th class="dtheader">Date</th>
           <th class="dtheader">JEID</th>
           <th class="dtheader">Source Document</th>
+          <th class="dtheader">Project</th>
           <th class="dtheader">Description</th>
           <th class="dtheader">Debit Amount</th>
           <th class="dtheader">Credit Amount</th>
@@ -35,6 +36,8 @@
               <span class="text-muted">-</span>
             @endif
           </td>
+          <!-- Project -->
+          <td>{{ $journal->project?->name }}</td>
           <!-- Description -->
           <td class="text-wrap text-break" style="max-width: 300px;">
             <span>{!! nl2br($journal->description) !!}</span>

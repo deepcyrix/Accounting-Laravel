@@ -59,6 +59,8 @@ class JournalEntryFormRequest extends FormRequest
             'total_debit' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'total_credit' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
 
+            'project_id' => ['nullable', 'exists:projects,id'],
+
             'journal_lines' => [
                 'required',
                 'array',
@@ -84,6 +86,8 @@ class JournalEntryFormRequest extends FormRequest
             'total_credit.required' => 'The total credit amount is required.',
             'total_credit.numeric' => 'The total credit must be a valid number.',
             'total_credit.regex' => 'The total credit must be a valid amount with up to two decimal places.',
+
+            'project_id.exists' => 'Project does not exists.',
 
             'journal_lines.required' => 'At least two journal lines are required.',
             'journal_lines.array' => 'The journal lines must be in a valid format.',
