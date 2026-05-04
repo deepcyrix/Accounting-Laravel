@@ -142,19 +142,25 @@
 @push('report-filters')
 
   @if ($type == 'projects')
-    @livewire('reports.filter-components.search-input')
+    @livewire('components.search-input', [
+      'placeholder' => 'Search...',
+      'name' => 'search',
+      'table_type' => 'normal'
+    ])
   @endif
 
   @if($type == 'conso' || $type == 'detailed')
     @if ($type == 'conso')
-      @livewire('reports.filter-components.view-option-select',[
+
+      @livewire('components.status-select', [
         'label_name' => 'Select View',
         'name' => 'perspective',
         'options' => [
           'rolling_cashflow_forecast_perspective' => 'Rolling Cashflow Forecast',
-          // 'excluding_vat_perspective' => 'Excluding VAT',
           'inflows_and_outflows_perspective' => 'Inflows & Outflows Only'
-        ]
+        ],
+        'selected' => request()->get('perspective') ?? 'inflows_and_outflow_perspective',
+        'table_type' => 'normal'
       ])
     @endif
     
@@ -165,17 +171,20 @@
       ])
     @endif
   
-    @livewire('reports.filter-components.period-select', [
+    @livewire('components.period-select', [
+      'label_name' => 'Period',
       'name' => 'period',
-      'options' => [
-        'Daily' => 'Daily', 
-        'Weekly' => 'Weekly', 
-        'Monthly' => 'Monthly', 
-        'Quarterly' => 'Quarterly', 
-        'Annually' => 'Annually'
-      ]
+      'selected' => request()->get('period') ?? 'daily',
+      'table_type' => 'normal'
     ])
   @endif
+  {{-- @livewire('components.as-of-date-input', [
+    'title' => 'As Of Date',
+    'name' => 'report_date',
+    'label_name' => 'As Of Date',
+    'value' => request('report_date', now()->format('Y-m-d')),
+    'table_type' => 'normal'
+  ]) --}}
   @livewire('reports.filter-components.as-of-date-input', [
     'name' => 'report_date'
   ])

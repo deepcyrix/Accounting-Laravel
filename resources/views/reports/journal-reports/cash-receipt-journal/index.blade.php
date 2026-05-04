@@ -144,18 +144,24 @@
 @endsection
 
 @push('report-filters')
-  @livewire('reports.filter-components.search-input')
+  @livewire('components.search-input', [
+    'placeholder' => 'Search...',
+    'name' => 'search',
+    'table_type' => 'normal'
+  ])
 
-  @livewire('reports.filter-components.status-select', [
-      'label_name' => 'Status',
-      'name' => 'status',
-      'options' => [
-        '' => 'All Status',
-        'Draft' => 'Draft',
-        'For Review' => 'For Review',
-        'For Posting' => 'For Posting',
-        'Posted' => 'Posted'
-      ]
+  @livewire('components.status-select', [
+    'label_name' => 'Select View',
+    'name' => 'status',
+    'options' => [
+      '' => 'All Status',
+      'Draft' => 'Draft', 
+      'For Review' => 'For Review',
+      'For Posting' => 'For Posting',
+      'Posted' => 'Posted'
+    ],
+    'selected' => request()->get('status') ?? '',
+    'table_type' => 'normal'
   ])
 
   @livewire('reports.filter-components.period-range-select', [

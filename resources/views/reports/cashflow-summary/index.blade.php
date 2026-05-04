@@ -93,24 +93,23 @@
     ])
   @endif
   @if($type == 'conso' || $type == 'detailed')
-    @livewire('reports.filter-components.view-option-select',[
-      'name' => 'perspective',
+
+    @livewire('components.status-select', [
       'label_name' => 'Select View',
+      'name' => 'perspective',
       'options' => [
         'inflows_and_outflow_perspective' => 'Inflow & Outflow',
         'excluding_vat_perspective' => 'Excluding VAT',
         'with_cash_balance_perspective' => 'with Cash Balance Beginning & Ending'
-      ]
+      ],
+      'selected' => request()->get('perspective') ?? 'inflows_and_outflow_perspective',
+      'table_type' => 'normal'
     ])
-    @livewire('reports.filter-components.period-select', [
+    @livewire('components.period-select', [
+      'label_name' => 'Period',
       'name' => 'period',
-      'options' => [
-        'Daily' => 'Daily', 
-        'Weekly' => 'Weekly', 
-        'Monthly' => 'Monthly', 
-        'Quarterly' => 'Quarterly', 
-        'Annually' => 'Annually'
-      ]
+      'selected' => request()->get('period') ?? 'daily',
+      'table_type' => 'normal'
     ])
     @livewire('reports.filter-components.period-range-select', ['name' => 'period_range'])
   @endif
@@ -123,6 +122,14 @@
         // 'custom_date_range' => 'Custom Date Range',
       ]
     ])
+    {{-- @livewire('components.as-of-date-input', [
+      'title' => 'As Of Date',
+      'name' => 'report_date',
+      'label_name' => 'As Of Date',
+      'value' => request('report_date', now()->format('Y-m-d')),
+      'table_type' => 'normal'
+    ]) --}}
+
     @livewire('reports.filter-components.as-of-date-input', [
       'name' => 'report_date'
     ])

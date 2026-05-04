@@ -94,20 +94,30 @@
 
 @push('report-filters')
   @if($type == 'detailed')
-    @livewire('reports.filter-components.voucher-to-view-select')
+    @livewire('components.status-select', [
+    'label_name' => 'Select Vouchers to view',
+    'name' => 'select_vouchers',
+    'options' => [
+        '' => 'All',
+        'cashVouchers' => 'Cash Voucher',
+        'checkVouchers' => 'Check Voucher',
+        'pettyCashVouchers' => 'Petty Cash Voucher',
+        'telexVouchers' => 'Telex Voucher',
+        'disbursementVouchers' => 'Disbursement Voucher',
+    ],
+    'selected' => request()->get('select_vouchers') ?? 'all',
+    'table_type' => 'normal'
+  ])
   @endif
   @if($type == 'perVendor')
     @livewire('reports.filter-components.vendor-select', ['name' => 'vendor_code', 'requestVendor' => $requestVendor])
   @endif
-  @livewire('reports.filter-components.period-select', [
+
+  @livewire('components.period-select', [
+    'label_name' => 'Period',
     'name' => 'period',
-    'options' => [
-      'Daily' => 'Daily', 
-      'Weekly' => 'Weekly', 
-      'Monthly' => 'Monthly', 
-      'Quarterly' => 'Quarterly', 
-      'Annually' => 'Annually'
-    ]
+    'selected' => request()->get('period') ?? 'daily',
+    'table_type' => 'normal'
   ])
   @livewire('reports.filter-components.period-range-select', ['name' => 'period_range'])
   @livewire('reports.filter-components.category-filter')

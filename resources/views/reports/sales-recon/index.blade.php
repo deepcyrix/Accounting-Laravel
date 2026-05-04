@@ -102,9 +102,24 @@
 @endsection
 
 @push('report-filters')
-  @livewire('reports.filter-components.search-input')
+  @livewire('components.search-input', [
+    'placeholder' => 'Search...',
+    'name' => 'search',
+    'table_type' => 'normal'
+  ])
   @livewire('reports.filter-components.customer-select', ['name' => 'customer_code', 'requestCustomer' => $customer ?? null])
-  @livewire('reports.filter-components.invoice-to-view-select')
+  @livewire('components.status-select', [
+    'label_name' => 'Select Invoices to view',
+    'name' => 'select_invoices',
+    'options' => [
+        'All' => 'All',
+        'sales' => 'Sales Invoice',
+        'service' => 'Service Invoice',
+        'progress-billing' => 'Progress Billing Invoice'
+    ],
+    'selected' => request()->get('select_invoices') ?? 'all',
+    'table_type' => 'normal'
+  ])
   @livewire('reports.filter-components.period-range-select', ['period' => 'None'])
   @livewire('reports.filter-components.category-filter')
 @endpush

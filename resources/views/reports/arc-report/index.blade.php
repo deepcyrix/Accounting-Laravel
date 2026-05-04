@@ -106,16 +106,35 @@
 @endsection
 
 @push('report-filters')
-  @livewire('reports.filter-components.search-input')
-  @livewire('reports.filter-components.as-of-date-input')
-  @livewire('reports.filter-components.status-select', [
-      'label_name' => 'Project Status',
-      'name' => 'project_status',
-      'options' => [
+
+  @livewire('components.search-input', [
+    'placeholder' => 'Search...',
+    'name' => 'search',
+    'table_type' => 'normal'
+  ])
+
+  {{-- @livewire('components.as-of-date-input', [
+    'title' => 'As Of Date filter',
+    'name' => 'report_date',
+    'label_name' => 'As Of Date',
+    'value' => request('report_date', now()->format('Y-m-d')),
+    'table_type' => 'normal'
+  ]) --}}
+
+  @livewire('reports.filter-components.as-of-date-input', [
+    'name' => 'report_date'
+  ])
+
+  @livewire('components.status-select', [
+    'label_name' => 'Project Status',
+    'name' => 'project_status',
+    'options' => [
         '' => 'All Status',
-        'ongoing' => 'Ongoing', 
-        'completed' => 'Completed'
-      ]
+        'ongoing' => 'Ongoing',
+        'completed' => 'Completed',
+    ],
+    'selected' => request()->get('project_status') ?? 'all',
+    'table_type' => 'normal'
   ])
   @livewire('reports.filter-components.category-filter')
 @endpush

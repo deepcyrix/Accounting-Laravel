@@ -93,8 +93,23 @@
 @endsection
 
 @push('report-filters')
-  @livewire('reports.filter-components.search-input')
-  @livewire('reports.filter-components.as-of-date-input')
+  @livewire('components.search-input', [
+    'placeholder' => 'Search...',
+    'name' => 'search',
+    'table_type' => 'normal'
+  ])
+
+  {{-- @livewire('components.as-of-date-input', [
+    'title' => 'As Of Date filter',
+    'name' => 'report_date',
+    'label_name' => 'As Of Date',
+    'value' => request('report_date', now()->format('Y-m-d')),
+    'table_type' => 'normal'
+  ]) --}}
+
+  @livewire('reports.filter-components.as-of-date-input', [
+    'name' => 'report_date'
+  ])
   {{-- @livewire('reports.filter-components.invoice-to-view-select') --}}
   @livewire('reports.filter-components.category-filter')
 @endpush

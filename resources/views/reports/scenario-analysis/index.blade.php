@@ -208,15 +208,11 @@
 @endsection
 
 @push('report-filters')
-  @livewire('reports.filter-components.period-select', [
+  @livewire('components.period-select', [
+    'label_name' => 'Period',
     'name' => 'period',
-    'options' => [
-      'Daily' => 'Daily', 
-      'Weekly' => 'Weekly', 
-      'Monthly' => 'Monthly', 
-      'Quarterly' => 'Quarterly', 
-      'Annually' => 'Annually'
-    ]
+    'selected' => request()->get('period') ?? 'daily',
+    'table_type' => 'normal'
   ])
   @livewire('reports.filter-components.as-of-date-input')
   @livewire('reports.filter-components.category-filter')

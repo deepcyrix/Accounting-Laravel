@@ -93,7 +93,18 @@
 
 @push('report-filters')
   @if($type == 'detailed')
-    @livewire('reports.filter-components.invoice-to-view-select')
+    @livewire('components.status-select', [
+      'label_name' => 'Select Invoices to view',
+      'name' => 'category',
+      'options' => [
+          'All' => 'All',
+          'sales' => 'Sales Invoice',
+          'service' => 'Service Invoice',
+          'progress-billing' => 'Progress Billing Invoice'
+      ],
+      'selected' => request()->get('category') ?? 'all',
+      'table_type' => 'normal'
+    ])
   @endif
   @if($type == 'per-customer')
     @livewire('reports.filter-components.customer-select', [
@@ -103,15 +114,11 @@
     ])
   @endif
   @if ($type == 'consolidated')
-    @livewire('reports.filter-components.period-select', [
+    @livewire('components.period-select', [
+      'label_name' => 'Period',
       'name' => 'period',
-      'options' => [
-        'Daily' => 'Daily', 
-        'Weekly' => 'Weekly', 
-        'Monthly' => 'Monthly', 
-        'Quarterly' => 'Quarterly', 
-        'Annually' => 'Annually'
-      ]
+      'selected' => request()->get('period') ?? 'daily',
+      'table_type' => 'normal'
     ])
   @endif
   @if ($type == 'consolidated')
