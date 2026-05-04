@@ -50,6 +50,12 @@
         request()->has('range'),
     ])->contains(true);
   @endphp
+  <div class="me-2">
+    @include('_partials.drop-actions-journaling', [
+      'can_delete' => false,
+      'can_restore' => true,
+    ])
+  </div>
   <a class="btn {{ $hasFilters ? 'btn-primary' : 'btn-outline-primary' }}"
     data-bs-toggle="offcanvas"
     href="#filtercanvas"
@@ -130,6 +136,13 @@
   <x-modal.restore id="entity-restore" form="entity-restore-form">
     <!--message variable optional message="message" -->
   </x-modal.restore>
+
+  <x-modal.bulk-action id="batch-restore" bulkids="bulkids" color="primary" icon="ti ti-restore"
+  message="Do you really want to restore the selected entries?" button="Restore">
+    <form id="bulk-batch-form" action="{{ route('portal.manual-journals.batchRestore', array_merge(request()->all())) }}"
+      method="POST" enctype="multipart/form-data">
+      @csrf
+  </x-modal.bulk-action>
 @endsection
 
 @push('report-filters')
@@ -212,5 +225,6 @@
 @endsection
 
 @section('page-scripts')
+  @include('_partials.checkbox-js')
   @include('_partials.modals.delete-js')
 @endsection

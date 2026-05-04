@@ -328,6 +328,7 @@ Route::group([
         ->group(function() {
 
             Route::get('/', 'index')->name('index');
+            Route::get('archives', 'archives')->name('archives');
 
             // Profile
             Route::get('/show//{journal_entry}/{model?}/{id?}', 'show')->name('show');
@@ -339,10 +340,14 @@ Route::group([
             Route::post('posting/{journal_entry}', 'posting')->name('posting');
             Route::post('revertStatus/{journal_entry}', 'revertStatus')->name('revertStatus');
 
+            Route::post('restore/{journal_entry}', 'restore')->name('restore');
+
             // Batch Actions
+            Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('batch-post', 'batchPost')->name('batchPost');
             Route::post('batch-for-posting', 'batchForPosting')->name('batchForPosting');
             Route::post('batch-unpost', 'batchUnpost')->name('batchUnpost');
+            Route::post('batch-restore', 'batchRestore')->name('batchRestore');
 
             // Export
             Route::post('/export', 'export')->name('export');

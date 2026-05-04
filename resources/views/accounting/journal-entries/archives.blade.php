@@ -20,6 +20,31 @@
 </style>
 @endsection
 
+@section('header-actions')
+<div class="d-flex col-auto ms-auto align-items-center">
+  @php
+    $hasFilters = collect([
+        request()->has('start_year'),
+        request()->has('range'),
+    ])->contains(true);
+  @endphp
+  <div class="me-2">
+    @include('_partials.drop-actions-journaling', [
+      'can_delete' => false,
+      'can_restore' => true,
+    ])
+  </div>
+  <a class="btn {{ $hasFilters ? 'btn-primary' : 'btn-outline-primary' }}"
+    data-bs-toggle="offcanvas"
+    href="#filtercanvas"
+    role="button"
+    aria-controls="offcanvasEnd">
+    <i class="ti ti-filter icon mx-0"></i>
+  </a>
+
+</div>
+@endsection
+
 @section('content')
   <div class="container-fluid px-4">
     <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
@@ -79,8 +104,17 @@
   <x-modal.restore id="entity-restore" form="entity-restore-form">
     <!--message variable optional message="message" -->
   </x-modal.restore>
+
+  <x-modal.bulk-action id="batch-restore" bulkids="bulkids" color="primary" icon="ti ti-restore"
+  message="Do you really want to restore the selected entries?" button="Restore">
+    <form id="bulk-batch-form" action="{{ route('portal.journal-entries.batchRestore', array_merge(['model' => encrypt($modelClass), 'id' => encrypt($model->code)], request()->all() ) ) }}"
+      method="POST" enctype="multipart/form-data">
+      @csrf
+  </x-modal.bulk-action>
+
 @endsection
 
 @section('page-scripts')
+  @include('_partials.checkbox-js')
   @include('_partials.modals.delete-js')
 @endsection

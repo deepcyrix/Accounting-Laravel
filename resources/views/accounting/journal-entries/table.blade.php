@@ -3,7 +3,12 @@
     <thead class="table-light">
       <tr>
         <th class="dtheader">#</th>
-        <th class="dtheader">JEID</th>
+        <th class="dtheader">
+          <div class="d-flex align-items-center">
+            <input class="form-check-input align-middle checkAll me-3 my-0" type="checkbox" aria-label="Select all records">
+            JEID
+          </div>
+        </th>
         <th class="dtheader">Date</th>
         <th class="dtheader">Description</th>
         <th class="dtheader"> Debit Amount</th>
@@ -12,7 +17,7 @@
         <th class="dtheader text-center">Action</th>
       </tr>
     </thead>
-    <tbody>
+    <tbody id="entitybody">
       @forelse ($journalEntries as $entry)
       @php $accordionId = 'accordion-journal-' . $loop->index. '-'. $entry->code; @endphp
         <tr>
@@ -31,6 +36,7 @@
                 data-item_id="{{ $entry->id }}"
                 style="width: 1.25rem; height: 1.25rem;">
               </button>
+              <input class="form-check-input align-middle me-3 my-0" type="checkbox" aria-label="Select row" value="{{ $entry->id }}">
               <a 
                 href="{{ route('portal.journal-entries.show', ['journal_entry' => $entry, 'model' => encrypt($modelClass), 'id' => encrypt($model->code)]) }}"
                 >

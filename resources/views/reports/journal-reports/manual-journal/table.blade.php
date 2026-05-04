@@ -3,7 +3,12 @@
     <table class="table table-vcenter card-table table-hover align-middle">
       <thead>
         <tr>
-          <th class="dtheader">JEID</th>
+          <th class="dtheader">
+            <div class="d-flex align-items-center">
+              <input class="form-check-input align-middle checkAll me-3 my-0" type="checkbox" aria-label="Select all records">
+              JEID
+            </div>
+          </th>
           <th class="dtheader">Date</th>
           <th class="dtheader">Project</th>
           <th class="dtheader">Description</th>
@@ -13,7 +18,7 @@
           <th class="dtheader text-center">Action</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody id="entitybody">
         @forelse($journals as $journal)
         @php $accordionId = 'accordion-journal-' . $loop->index. '-'. $journal->code; @endphp
         <tr>
@@ -28,6 +33,7 @@
                 data-item_id="{{ $journal->id }}"
                 style="width: 1.25rem; height: 1.25rem;">
               </button>
+              <input class="form-check-input align-middle me-3 my-0" type="checkbox" aria-label="Select row" value="{{ $journal->id }}">
               <a href="{{ route('portal.manual-journals.show', array_merge(['journal_entry' => $journal], request()->all())) }}" target="_blank">
                 {{ $journal->code }}
               </a>

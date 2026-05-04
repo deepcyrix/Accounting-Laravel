@@ -14,11 +14,13 @@ class QueryService
     /**
      * Get journal entries based on model classes and filters
      *
-     * @param string $organizationId
+     * @param string $organization_id
      * @param Carbon $start
      * @param Carbon $end
      * @param string|null $search
      * @param string|null $module
+     * @param array|null $allCategoryIds
+     * @param boolean|null $isTrashed
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function getJournalEntries(
@@ -27,6 +29,8 @@ class QueryService
         Carbon $end,
         $search = null,
         $module = null,
+        ?array $allCategoryIds = null,
+        $isTrashed = false
     )
     {
         // ==========================================================
@@ -80,6 +84,18 @@ class QueryService
                     default => $q->where('journable_type', 'like', "%{$module}%"),
                 };
             });
+        }
+
+        if ($allCategoryIds) {
+            $results->when($allCategoryIds, function ($q) use ($allCategoryIds) {
+                $q->whereHas('categories', function ($c) use ($allCategoryIds) {
+                    $c->whereIn('categories.id', $allCategoryIds);
+                });
+            });
+        }
+
+        if ($isTrashed) {
+            $results->onlyTrashed();
         }
 
         return $results;

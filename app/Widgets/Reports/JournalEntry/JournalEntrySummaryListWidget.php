@@ -127,7 +127,7 @@ class JournalEntrySummaryListWidget extends AbstractBaseWidget
                 'icon'      => 'ti-file-description',
                 'iconbg'    => 'bg-blue-lt',
                 'header'    => 'Total Entries',
-                'content'   => moneyFormat($totalEntriesAmount),
+                'content'   => $this->formatNumber($totalEntriesAmount),
                 'subheader' => "{$totalEntriesCount} entries ({$this->percent($totalEntriesCount, $totalEntriesCount)}%)",
                 // 'url'       => appendQueryParams(['status' => null]),
             ],

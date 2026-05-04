@@ -182,9 +182,28 @@
     </div>
 
     <!-- Main Content Row -->
-    <div class="row">
-      <div class="col-12">
-        @include('reports.accounting.journal-entry-summary.table')
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h4 class="mb-0"><i class="ti ti-list-details me-1"></i> Journal Entry Summary List</h4>
+        <div class="d-flex align-items-center">
+          <a href="{{ route('portal.journal-entry-summaries.archives', array_merge(request()->all())) }}" 
+            id="archive-btn" 
+            class="btn btn-outline-primary ms-2"
+            data-bs-toggle="tooltip"
+            data-bs-placement="bottom"
+            title="Archived"
+            >
+            <i class="ti ti-archive icon mx-0"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="row">
+          <div class="col-12">
+            @include('reports.accounting.journal-entry-summary.table')
+          </div>
+        </div>
       </div>
     </div>
 </div>
@@ -291,9 +310,8 @@
             </div>
           </div>
 
-          <div class="mb-3">
+          {{-- <div class="mb-3">
             <label class="form-check form-switch">
-              {{-- <input type="hidden" name="has_breakdowns_excel" value="false"> --}}
               <input
                 class="form-check-input"
                 type="checkbox"
@@ -305,7 +323,7 @@
               <i class="ti ti-info-circle me-1"></i>
               Optional: Check to include detailed Chart of Account breakdowns in the export report.
             </small>
-          </div>
+          </div> --}}
 
         </div>
 
@@ -320,7 +338,7 @@
 
 
 
-  @include('_partials.modals.batch-delete', ['url' => route('portal.payment-requests.batchDelete')])
+  @include('_partials.modals.batch-delete', ['url' => route('portal.journal-entry-summaries.batchDelete')])
   <x-modal.bulk-action id="batch-post" bulkids="bulkids" color="success" icon="ti ti-check"
   message="Do you really want to post the selected entries?" button="Post">
     <form id="bulk-batch-form" action="{{ route('portal.journal-entry-summaries.batchPost', array_merge(request()->all())) }}"

@@ -125,7 +125,7 @@
           <!-- Journal Entry Breakdown Accordion Row -->
           <tr>
             <tr class="collapse accordion-table" id="{{ $accordionId }}">
-              <td colspan="7">
+              <td colspan="10">
                 @livewire('core.journal-entry.table.journal-breakdown', [
                   'journalEntryId' => $journal->id
                 ], key('je-breakdown-' . $journal->id))
@@ -134,7 +134,7 @@
           </tr>
         @empty
           <tr>
-            <td colspan="7" class="text-center text-muted py-5">
+            <td colspan="10" class="text-center text-muted py-5">
               <i class="ti ti-inbox icon me-2" style="font-size: 2rem;"></i>
               <br>
               <span>No journal entries found.</span>

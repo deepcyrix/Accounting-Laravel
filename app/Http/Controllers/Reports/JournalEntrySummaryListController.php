@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Jobs\ProcessExport;
 use App\Models\Activity;
+use App\Models\Core\Category;
 use App\Models\Core\JournalEntry;
 use App\Services\Core\JournalEntry\JournalEntryService;
 use App\Services\Reports\JournalEntrySummaryList\QueryService;
@@ -59,6 +60,14 @@ class JournalEntrySummaryListController extends Controller
         $status = $request->get('status', 'all');
         $module = $request->get('module', '');
 
+        $encryptedIds = $request->get('categories', []);
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
         // ==========================================================
         // Build Query
         // ==========================================================
@@ -68,7 +77,8 @@ class JournalEntrySummaryListController extends Controller
             $start,
             $end,
             $search,
-            $module
+            $module,
+            !empty($allCategoryIds) ? $allCategoryIds : null
         );
 
         // ==========================================================
@@ -401,6 +411,150 @@ class JournalEntrySummaryListController extends Controller
             ->withInfo($message);
     }
 
+    public function archives(Request $request)
+    {
+        $organization = auser()->organization;
+
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Accounting'],
+            ['link' => route('portal.journal-entry-summaries.index'), 'name' => "Journal Entry Summary List"],
+            ['name' => "Archives Journal Summary List for {$organization->name}"]
+        ];
+
+        // ==========================================================
+        // Filter Request
+        // ==========================================================
+
+        if ($request->has('period_range')) {
+            [$start, $end] = explode(' - ', $request->period_range);
+            $start = Carbon::parse($start);
+            $end   = Carbon::parse($end);
+        } else {
+            // Default = This Year
+            $start = now()->startOfYear();
+            $end   = now()->endOfYear();
+
+            $request->merge([
+                'period_range' => $start->format('m/d/Y') . ' - ' . $end->format('m/d/Y')
+            ]);
+        }
+
+        $search = $request->get('search', '');
+        $status = $request->get('status', 'all');
+        $module = $request->get('module', '');
+
+        $encryptedIds = $request->get('categories', []);
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
+        // ==========================================================
+        // Build Query
+        // ==========================================================
+        $queryService = new QueryService();
+        $query = $queryService->getJournalEntries(
+            $organization->id,
+            $start,
+            $end,
+            $search,
+            $module,
+            !empty($allCategoryIds) ? $allCategoryIds : null,
+            true
+        );
+
+        // Status filter
+        $query->when($status, function ($q) use ($status) {
+            if ($status !== 'all') {
+                $q->statusSort($status, [
+                    'For Review',
+                    'For Posting',
+                    'Posted',
+                    'Draft',
+                ]);
+            }
+        });
+
+        // ==========================================================
+        // Paginate Results
+        // ==========================================================
+        $journals = $query->paginate(50);
+
+        return view('reports.accounting.journal-entry-summary.archive', array_merge([
+            'organization' => $organization,
+            'breadcrumbs' => $breadcrumbs,
+            'startDate' => $start,
+            'endDate' => $end,
+            'journals' => $journals,
+            'status_filter' => $status,
+            'module_filter' => $module,
+            'search_filter' => $search,
+        ]));
+
+    }
+
+    public function batchDelete(BulkActionsRequest $request)
+    {
+        $this->authorize('delete-any', JournalEntry::class);
+
+        $bulkids = explode(',', $request->bulkids);
+        $journalEntries = JournalEntry::find($bulkids);
+
+        $deleteCount = 0;
+        $invalidStatusCount = 0;
+        $user = auser();
+
+        foreach ($journalEntries as $journalEntry) {
+
+            // Check if document status is "Draft"
+            if ($journalEntry->latestStatus->name === 'Posted') {
+                $invalidStatusCount++;
+                continue; // Skip this document
+            }
+
+            $journalEntry->delete();
+
+            $deleteCount++;
+        }
+
+        $message = "Journal entries deleted: $deleteCount";
+        $skippedDetails = [];
+        if ($invalidStatusCount > 0) {
+            $skippedDetails[] = "$invalidStatusCount (invalid status)";
+        }
+        if (!empty($skippedDetails)) {
+            $message .= ", skipped: " . implode(", ", $skippedDetails);
+        }
+
+        return redirect()
+            ->route('portal.journal-entry-summaries.index', array_merge(request()->all()))
+            ->withInfo($message);
+    }
+
+    public function batchRestore(BulkActionsRequest $request)
+    {
+        $this->authorize('restore-any', JournalEntry::class);
+
+        $bulkids = explode(',', $request->bulkids);
+        $journalEntries = JournalEntry::withTrashed()->find($bulkids);
+
+        $restoreCount = 0;
+        foreach ($journalEntries as $journalEntry) {
+            $journalEntry->restore();
+
+            $restoreCount++;
+        }
+
+        $message = "Journal entries restored: $restoreCount";
+        return redirect()
+            ->route('portal.journal-entry-summaries.archives', array_merge(request()->all()))
+            ->withInfo($message);
+    }
+
     public function export(Request $request)
     {
         $request->validate([
@@ -418,10 +572,21 @@ class JournalEntrySummaryListController extends Controller
         $status = $request->get('status', 'all');
         $module = $request->get('module', '');
 
-        $is_included = request()->get('include_coa_breakdowns', false);
-        request()->request->remove('include_coa_breakdowns');
+        $encryptedIds = $request->get('categories', []);
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
 
-        $reportName = "Journal Entry Summary List";
+        // ==========================================================
+        // Option Request
+        // ==========================================================
+        $is_included = request()->get('include_coa_breakdowns', true);
+        // request()->request->remove('include_coa_breakdowns');
+
+        // Fixed Included
         if ($is_included) {
             $exportClass = new JournalEntrySummaryBreakdown(
                 $organization->id,
@@ -429,6 +594,7 @@ class JournalEntrySummaryListController extends Controller
                 $search,
                 $status,
                 $module,
+                !empty($allCategoryIds) ? $allCategoryIds : null
             );
         }
         else {

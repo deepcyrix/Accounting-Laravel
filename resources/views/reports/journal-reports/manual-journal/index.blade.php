@@ -47,14 +47,14 @@
         request()->has('range'),
     ])->contains(true);
   @endphp
-  <a class="btn {{ $hasFilters ? 'btn-primary' : 'btn-outline-primary' }}"
-    data-bs-toggle="offcanvas"
-    href="#filtercanvas"
-    role="button"
-    aria-controls="offcanvasEnd">
-    <i class="ti ti-filter icon mx-0"></i>
-  </a>
-
+  <div class="me-2">
+    @include('_partials.drop-actions-journaling', [
+      'can_delete' => true,
+      'can_for_posting' => true,
+      'can_post' => true,
+      'can_unpost' => true,
+    ])
+  </div>
   @canany(['export general-ledger-summaries'])
   <div class="dropdown ps-2">
     <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
@@ -68,6 +68,14 @@
     </div>
   </div>
   @endcanany
+  <a class="btn {{ $hasFilters ? 'btn-primary' : 'btn-outline-primary' }} ms-3"
+    data-bs-toggle="offcanvas"
+    href="#filtercanvas"
+    role="button"
+    aria-controls="offcanvasEnd">
+    <i class="ti ti-filter icon mx-0"></i>
+  </a>
+
 </div>
 @endsection
 
@@ -162,6 +170,28 @@
   @include('_partials.modals.delete', ['entity' => 'Manual Journal Entry'])
   @include('_partials.modals.export', ['url' => route(userside(). '.journal-reports.export',array_merge(request()->all()))])
 
+
+  @include('_partials.modals.batch-delete', ['url' => route('portal.manual-journals.batchDelete')])
+  <x-modal.bulk-action id="batch-post" bulkids="bulkids" color="success" icon="ti ti-check"
+  message="Do you really want to post the selected entries?" button="Post">
+    <form id="bulk-batch-form" action="{{ route('portal.manual-journals.batchPost', array_merge(request()->all())) }}"
+      method="POST" enctype="multipart/form-data">
+      @csrf
+  </x-modal.bulk-action>
+
+  <x-modal.bulk-action id="batch-unpost" bulkids="bulkids" color="danger" icon="ti ti-restore"
+  message="Do you really want to unpost the selected entries?" button="Unpost">
+    <form id="bulk-batch-form" action="{{ route('portal.manual-journals.batchUnpost', array_merge(request()->all())) }}"
+      method="POST" enctype="multipart/form-data">
+      @csrf
+  </x-modal.bulk-action>
+
+  <x-modal.bulk-action id="batch-for-posting" bulkids="bulkids" color="primary" icon="ti ti-message-2-share"
+  message="Do you really want to for posting the selected entries?" button="For Posting">
+    <form id="bulk-batch-form" action="{{ route('portal.manual-journals.batchForPosting', array_merge(request()->all())) }}"
+      method="POST" enctype="multipart/form-data">
+      @csrf
+  </x-modal.bulk-action>
 @endsection
 
 @push('report-filters')
@@ -244,5 +274,7 @@
 @endsection
 
 @section('page-scripts')
+  @include('_partials.checkbox-js')
+  @include('_partials.modals.batch-delete-js')
   @include('_partials.modals.delete-js')
 @endsection

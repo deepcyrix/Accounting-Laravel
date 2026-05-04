@@ -216,6 +216,44 @@ class ManualJournalEntryController extends Controller
         }
     }
 
+    public function batchDelete(BulkActionsRequest $request)
+    {
+        $this->authorize('delete-any', JournalEntry::class);
+
+        $bulkids = explode(',', $request->bulkids);
+        $journalEntries = JournalEntry::find($bulkids);
+
+        $deleteCount = 0;
+        $invalidStatusCount = 0;
+        $user = auser();
+
+        foreach ($journalEntries as $journalEntry) {
+
+            // Check if document status is "Draft"
+            if ($journalEntry->latestStatus->name === 'Posted') {
+                $invalidStatusCount++;
+                continue; // Skip this document
+            }
+
+            $journalEntry->delete();
+
+            $deleteCount++;
+        }
+
+        $message = "Journal entries deleted: $deleteCount";
+        $skippedDetails = [];
+        if ($invalidStatusCount > 0) {
+            $skippedDetails[] = "$invalidStatusCount (invalid status)";
+        }
+        if (!empty($skippedDetails)) {
+            $message .= ", skipped: " . implode(", ", $skippedDetails);
+        }
+
+        return redirect()
+            ->route('portal.journal-reports.manual', array_merge(request()->all()))
+            ->withInfo($message);
+    }
+
     public function archives(Request $request)
     {
         $organization = auser()->organization;
@@ -292,6 +330,26 @@ class ManualJournalEntryController extends Controller
         return redirect()
                 ->route('portal.manual-journals.archives', array_merge( request()->all()))
                 ->withSuccess('Manual Journal Entry restored successfully.');
+    }
+
+    public function batchRestore(BulkActionsRequest $request)
+    {
+        $this->authorize('restore-any', JournalEntry::class);
+
+        $bulkids = explode(',', $request->bulkids);
+        $journalEntries = JournalEntry::withTrashed()->find($bulkids);
+
+        $restoreCount = 0;
+        foreach ($journalEntries as $journalEntry) {
+            $journalEntry->restore();
+
+            $restoreCount++;
+        }
+
+        $message = "Journal entries restored: $restoreCount";
+        return redirect()
+            ->route('portal.manual-journals.archives', array_merge(request()->all()))
+            ->withInfo($message);
     }
 
     public function forReview(Request $request, JournalEntry $journalEntry)

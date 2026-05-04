@@ -58,7 +58,7 @@ class PendingJournalEntryWidget extends AbstractBaseWidget
                 'icon' => $row['icon'],
                 'iconbg' => $row['iconbg'],
                 'header' => $row['header'],
-                'content' => moneyFormat($row['amount']),
+                'content' => $this->formatNumber($row['amount']),
                 'subheader' => "{$row['count']} entries ({$row['percent']}%)",
                 'url' => isset($row['url']) ? $row['url'] : null,
             ];
@@ -67,8 +67,8 @@ class PendingJournalEntryWidget extends AbstractBaseWidget
         $layouts[] = [
             'icon' => 'ti-alert-triangle',
             'iconbg' => 'bg-yellow-lt',
-            'header' => 'Total Entries For JE',
-            'content' => moneyFormat($summary['total_amount']),
+            'header' => 'Total Entries',
+            'content' => $this->formatNumber($summary['total_amount']),
             'subheader' => "{$summary['total_count']} entries (100%)",
             // 'url' => appendQueryParams(['missing_je' => 'all']),
         ];

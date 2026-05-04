@@ -20,6 +20,20 @@
 </style>
 @endsection
 
+@section('header-actions')
+<div class="d-flex col-auto ms-auto align-items-center">
+  <div class="me-2">
+    @include('_partials.drop-actions-journaling', [
+      'can_delete' => true,
+      'can_for_posting' => true,
+      'can_post' => true,
+      'can_unpost' => true
+    ])
+  </div>
+
+</div>
+@endsection
+
 @section('content')
   <div class="container-fluid px-4">
     <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
@@ -91,8 +105,32 @@
 
 @section('modals')
   @include('_partials.modals.delete', ['entity' => 'Journal Entry'])
+
+  @include('_partials.modals.batch-delete', ['url' => route('portal.journal-entries.batchDelete', ['model' => encrypt($modelClass), 'id' => encrypt($model->code)])])
+  <x-modal.bulk-action id="batch-post" bulkids="bulkids" color="success" icon="ti ti-check"
+  message="Do you really want to post the selected entries?" button="Post">
+    <form id="bulk-batch-form" action="{{ route('portal.journal-entries.batchPost', ['model' => encrypt($modelClass), 'id' => encrypt($model->code)]) }}"
+      method="POST" enctype="multipart/form-data">
+      @csrf
+  </x-modal.bulk-action>
+
+  <x-modal.bulk-action id="batch-unpost" bulkids="bulkids" color="danger" icon="ti ti-restore"
+  message="Do you really want to unpost the selected entries?" button="Unpost">
+    <form id="bulk-batch-form" action="{{ route('portal.journal-entries.batchUnpost', ['model' => encrypt($modelClass), 'id' => encrypt($model->code)]) }}"
+      method="POST" enctype="multipart/form-data">
+      @csrf
+  </x-modal.bulk-action>
+
+  <x-modal.bulk-action id="batch-for-posting" bulkids="bulkids" color="primary" icon="ti ti-message-2-share"
+  message="Do you really want to for posting the selected entries?" button="For Posting">
+    <form id="bulk-batch-form" action="{{ route('portal.journal-entries.batchForPosting', ['model' => encrypt($modelClass), 'id' => encrypt($model->code)]) }}"
+      method="POST" enctype="multipart/form-data">
+      @csrf
+  </x-modal.bulk-action>
 @endsection
 
 @section('page-scripts')
+  @include('_partials.checkbox-js')
   @include('_partials.modals.delete-js')
+  @include('_partials.modals.batch-delete-js')
 @endsection

@@ -81,6 +81,11 @@ class JournalEntryPolicy
         return $user->hasPermissionTo('restore journal-entries');
     }
 
+    public function restoreAny(User $user)
+    {
+        return $user->hasPermissionTo('restore journal-entries');
+    }
+
     /**
      * Determine whether the module can permanently delete the model.
      *

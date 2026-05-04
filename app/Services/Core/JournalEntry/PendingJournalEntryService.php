@@ -125,7 +125,7 @@ class PendingJournalEntryService
 
         foreach ($rows as &$row) {
             $row['percent'] = $totalCount > 0
-                ? round(($row['count'] / $totalCount) * 100, 1)
+                ? round(($row['count'] / $totalCount) * 100)
                 : 0;
         }
 
@@ -154,7 +154,7 @@ class PendingJournalEntryService
 
         return [
             'key' => $category,
-            'header' => $label . ' For JE',
+            'header' => $label . '',
             'count' => (clone $query)->count(),
             'amount' => $pendingAmount,
             'icon' => 'ti-file-invoice',
@@ -176,7 +176,7 @@ class PendingJournalEntryService
 
         return [
             'key' => 'acknowledgement-receipt',
-            'header' => 'Acknowledgement Receipt For JE',
+            'header' => 'Acknowledgement Receipt',
             'count' => (clone $query)->count(),
             'amount' => $pendingAmount,
             'icon' => 'ti-cash',
@@ -198,7 +198,7 @@ class PendingJournalEntryService
 
         return [
             'key' => 'other-inflow',
-            'header' => 'Other Inflow For JE',
+            'header' => 'Other Inflow',
             'count' => (clone $query)->count(),
             'amount' => $pendingAmount,
             'icon' => 'ti-cash',
@@ -220,7 +220,7 @@ class PendingJournalEntryService
 
         return [
             'key' => 'payment-request',
-            'header' => 'Payment Request For JE',
+            'header' => 'Payment Request',
             'count' => (clone $query)->count(),
             'amount' => $pendingAmount,
             'icon' => 'ti-cash',
@@ -242,7 +242,7 @@ class PendingJournalEntryService
 
         return [
             'key' => 'cash-advance',
-            'header' => 'Cash Advance For JE',
+            'header' => 'Cash Advance',
             'count' => (clone $query)->count(),
             'amount' => $pendingAmount,
             'icon' => 'ti-cash',
@@ -263,7 +263,7 @@ class PendingJournalEntryService
 
         return [
             'key' => 'project-cash-advance',
-            'header' => 'Project Cash Advance For JE',
+            'header' => 'Project Cash Advance',
             'count' => (clone $query)->count(),
             'amount' => $pendingAmount,
             'icon' => 'ti-cash',
@@ -285,7 +285,7 @@ class PendingJournalEntryService
 
         return [
             'key' => 'cash-voucher',
-            'header' => 'Cash Voucher For JE',
+            'header' => 'Cash Voucher',
             'count' => (clone $query)->count(),
             'amount' => $pendingAmount,
             'icon' => 'ti-cash',
@@ -307,7 +307,7 @@ class PendingJournalEntryService
 
         return [
             'key' => 'check-voucher',
-            'header' => 'Check Voucher For JE',
+            'header' => 'Check Voucher',
             'count' => (clone $query)->count(),
             'amount' => $pendingAmount,
             'icon' => 'ti-cash',
@@ -329,7 +329,7 @@ class PendingJournalEntryService
 
         return [
             'key' => 'petty-cash-voucher',
-            'header' => 'Petty Cash Voucher For JE',
+            'header' => 'Petty Cash Voucher',
             'count' => (clone $query)->count(),
             'amount' => $pendingAmount,
             'icon' => 'ti-cash',
@@ -351,7 +351,7 @@ class PendingJournalEntryService
 
         return [
             'key' => 'telex-voucher',
-            'header' => 'Telex Voucher For JE',
+            'header' => 'Telex Voucher',
             'count' => (clone $query)->count(),
             'amount' => $pendingAmount,
             'icon' => 'ti-cash',
@@ -373,7 +373,7 @@ class PendingJournalEntryService
 
         return [
             'key' => 'disbursement-voucher',
-            'header' => 'Disbursement Voucher For JE',
+            'header' => 'Disbursement Voucher',
             'count' => (clone $query)->count(),
             'amount' => $pendingAmount,
             'icon' => 'ti-cash',
@@ -395,7 +395,7 @@ class PendingJournalEntryService
 
         return [
             'key' => 'budget-allocation',
-            'header' => 'Budget Allocation For JE',
+            'header' => 'Budget Allocation',
             'count' => (clone $query)->count(),
             'amount' => $pendingAmount,
             'icon' => 'ti-cash',

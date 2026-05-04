@@ -418,9 +418,11 @@ Route::group([
                 ->name('revertStatus');
 
             // Batch Actions
+            Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('batch-post', 'batchPost')->name('batchPost');
             Route::post('batch-for-posting', 'batchForPosting')->name('batchForPosting');
             Route::post('batch-unpost', 'batchUnpost')->name('batchUnpost');
+            Route::post('batch-restore', 'batchRestore')->name('batchRestore');
 
             // Delete & Restore
             Route::delete('/destroy/{journal_entry}', 'destroy')
@@ -464,6 +466,13 @@ Route::group([
 
             Route::post('/document/revert-status/{journal_entry}/{model}/{id}', 'revertStatus')
                 ->name('revertStatus');
+
+            // Batch Actions
+            Route::post('batch-delete/{model}/{id}', 'batchDelete')->name('batchDelete');
+            Route::post('batch-post', 'batchPost')->name('batchPost');
+            Route::post('batch-for-posting', 'batchForPosting')->name('batchForPosting');
+            Route::post('batch-unpost', 'batchUnpost')->name('batchUnpost');
+            Route::post('batch-restore/{model}/{id}', 'batchRestore')->name('batchRestore');
 
             // Delete & Restore
             Route::delete('/document/destroy/{journal_entry}/{model}/{id}', 'destroy')

@@ -580,7 +580,10 @@
       ])
 
       <!-- Attach Category -->
-      @livewire('core.category.attach-card', ['module' => $journalEntry, 'isEditable' => false])
+      @livewire('core.category.attach-card', [
+        'module' => $journalEntry, 
+        'isEditable' => !$journalEntry->journable ? true : false
+      ])
 
       <!-- Document Activity -->
       @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Journal Entry'])

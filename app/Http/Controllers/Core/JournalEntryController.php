@@ -361,6 +361,50 @@ class JournalEntryController extends Controller
                 ->withSuccess("Successfully deleted Journal Entry");
     }
 
+    public function batchDelete(BulkActionsRequest $request, $model, $cipher)
+    {
+        $this->authorize('delete-any', JournalEntry::class);
+
+        $decipher = decrypt($cipher);
+        $modelClass = decrypt($model);
+
+        $bulkids = explode(',', $request->bulkids);
+        $journalEntries = JournalEntry::find($bulkids);
+
+        $deleteCount = 0;
+        $invalidStatusCount = 0;
+        $user = auser();
+
+        foreach ($journalEntries as $journalEntry) {
+
+            // Check if document status is "Draft"
+            if ($journalEntry->latestStatus->name === 'Posted') {
+                $invalidStatusCount++;
+                continue; // Skip this document
+            }
+
+            $journalEntry->delete();
+
+            $deleteCount++;
+        }
+
+        $message = "Journal entries deleted: $deleteCount";
+        $skippedDetails = [];
+        if ($invalidStatusCount > 0) {
+            $skippedDetails[] = "$invalidStatusCount (invalid status)";
+        }
+        if (!empty($skippedDetails)) {
+            $message .= ", skipped: " . implode(", ", $skippedDetails);
+        }
+
+        return redirect()
+            ->route('portal.journal-entries.documentIndex', [
+                'model' => encrypt($modelClass),
+                'id' => $cipher
+            ])
+            ->withInfo($message);
+    }
+
     public function archives(Request $request, $model, $cipher)
     {
         $organization = auser()->organization;
@@ -418,6 +462,30 @@ class JournalEntryController extends Controller
                     'id' => $cipher
                 ])
                 ->withSuccess("Successfully restored Journal Entry");
+    }
+
+    public function batchRestore(BulkActionsRequest $request, $model, $cipher)
+    {
+        $this->authorize('restore-any', JournalEntry::class);
+
+        $bulkids = explode(',', $request->bulkids);
+        $modelClass = decrypt($model);
+        $journalEntries = JournalEntry::withTrashed()->find($bulkids);
+
+        $restoreCount = 0;
+        foreach ($journalEntries as $journalEntry) {
+            $journalEntry->restore();
+
+            $restoreCount++;
+        }
+
+        $message = "Journal entries restored: $restoreCount";
+        return redirect()
+            ->route('portal.journal-entries.archives', array_merge(request()->all(), [
+                'model' => encrypt($modelClass),
+                'id' => $cipher
+            ]))
+            ->withInfo($message);
     }
 
     public function forReview(Request $request, JournalEntry $journalEntry, $model, $cipher)

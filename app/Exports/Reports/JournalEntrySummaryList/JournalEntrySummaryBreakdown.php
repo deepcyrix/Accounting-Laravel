@@ -2,6 +2,7 @@
 
 namespace App\Exports\Reports\JournalEntrySummaryList;
 
+use App\Models\Core\Category;
 use App\Services\Reports\JournalEntrySummaryList\QueryService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -18,14 +19,16 @@ class JournalEntrySummaryBreakdown implements FromView, ShouldAutoSize, WithColu
     public $search;
     public $status;
     public $module;
+    public $allCategoryIds;
 
-    public function __construct($organization_id, $period_range, $search, $status, $module)
+    public function __construct($organization_id, $period_range, $search, $status, $module, $allCategoryIds)
     {
         $this->organization_id = $organization_id;
         $this->period_range = $period_range;
         $this->search = $search;
         $this->status = $status;
         $this->module = $module;
+        $this->allCategoryIds = $allCategoryIds;
     }
 
     public function title(): string
@@ -52,6 +55,7 @@ class JournalEntrySummaryBreakdown implements FromView, ShouldAutoSize, WithColu
         $search = $this->search;
         $status = $this->status;
         $module = $this->module;
+        $allCategoryIds = $this->allCategoryIds;
 
         // ==========================================================
         // Build Query
@@ -62,7 +66,8 @@ class JournalEntrySummaryBreakdown implements FromView, ShouldAutoSize, WithColu
             $start,
             $end,
             $search,
-            $module
+            $module,
+            !empty($allCategoryIds) ? $allCategoryIds : null
         );
 
         // Status filter
@@ -81,6 +86,9 @@ class JournalEntrySummaryBreakdown implements FromView, ShouldAutoSize, WithColu
         $query->with([
             'lines' => function ($q) {
                 $q->with(['chartOfAccount', 'customer', 'vendor']);
+            },
+            'categories' => function ($q) {
+                $q->with('ancestors');
             }
         ]);
 
@@ -89,16 +97,118 @@ class JournalEntrySummaryBreakdown implements FromView, ShouldAutoSize, WithColu
         // ==========================================================
         $journals = $query->get();
 
+        // Process category hierarchies
+        $parentColumns = $this->getParentCategoryColumns();
+        $processedJournals = $this->mapJournalCategories($journals, $parentColumns);
+        $maxCategoryDepth = $this->getMaxCategoryDepth($journals);
+
         return view('exports.reports.journal-entry-summary-list.journal-entry-summary-breakdown', [
-            'journals' => $journals
+            'journals' => $processedJournals,
+            'maxCategoryDepth' => $maxCategoryDepth,
+            'parentColumns' => $parentColumns,
         ]);
+    }
+
+    private function getParentCategoryColumns()
+    {
+        $parents = Category::query()
+            ->defaultOrder()
+            ->get()
+            ->toTree();
+
+        $columns = collect();
+
+        foreach ($parents as $node) {
+            if ($node->children->isNotEmpty()) {
+                $columns->put($node->id, $node->name);
+            }
+
+            $this->collectParentChildren($node, $columns);
+        }
+
+        return $columns->toArray();
+    }
+
+    private function collectParentChildren($node, &$columns)
+    {
+        foreach ($node->children as $child) {
+            if ($child->children->isNotEmpty()) {
+                $columns->put($child->id, $child->name);
+            }
+
+            $this->collectParentChildren($child, $columns);
+        }
+    }
+
+
+    private function mapJournalCategories($journals, $parentColumns)
+    {
+        foreach ($journals as $journal) {
+
+            // Initialize all parent columns with dash
+            $mapped = [];
+
+            foreach ($parentColumns as $parentId => $parentName) {
+                $mapped[$parentId] = '-';
+            }
+
+            // For every ancestor in lineage that is also a parent column,
+            foreach ($journal->categories as $category) {
+
+                // Full lineage from root to current category
+                $lineage = $category->ancestors
+                    ->push($category)
+                    ->values();
+
+                foreach ($lineage as $index => $node) {
+
+                    if (!array_key_exists($node->id, $mapped)) {
+                        continue;
+                    }
+
+                    // Get ONLY the immediate child under this parent
+                    $child = $lineage->get($index + 1);
+
+                    if (!$child) {
+                        continue;
+                    }
+
+                    $value = $child->name;
+
+                    if ($mapped[$node->id] === '-') {
+                        $mapped[$node->id] = $value;
+                    }
+                }
+            }
+
+            $journal->categoryColumns = $mapped;
+        }
+
+        return $journals;
+    }
+
+    /**
+     * Calculate the maximum depth of any category tree. Level approach
+     */
+    private function getMaxCategoryDepth($journals)
+    {
+        $maxDepth = 0;
+
+        foreach ($journals as $journal) {
+            foreach ($journal->categories as $category) {
+                $depth = $category->ancestors->count();
+                $maxDepth = max($maxDepth, $depth);
+            }
+        }
+
+        return $maxDepth;
     }
 
     public function columnFormats(): array
     {
         return [
-            'E' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Debit Amount
-            'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Credit Amount
+            'I' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Debit Amount
+            'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Credit Amount
         ];
     }
 }
