@@ -691,13 +691,13 @@ class PaymentRequestController extends Controller
         $pr = $this->moduleClass::whereCode(decrypt($cipher))
             ->with('paymentRequestItems')
             ->firstOrFail();
-        $missingAttachments = $pr->paymentRequestItems->filter(function ($item) {
-            return $item->attachments->count() == 0; // Adjust based on how you store them
+        $hasAnyAttachment = $pr->paymentRequestItems->some(function ($item) {
+            return $item->attachments->count() > 0;
         });
-        if ($missingAttachments->isNotEmpty()) {
+        if (! $hasAnyAttachment) {
             return redirect()
                 ->route($this->getReturnPath('show'), encrypt($pr->code))
-                ->withDanger('Each item must have an uploaded attachment.');
+                ->withDanger('At least one item must have an uploaded attachment.');
         }
 
         if ($pr) {

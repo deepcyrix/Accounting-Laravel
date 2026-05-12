@@ -465,6 +465,13 @@
 
                   @if(count($attachments) > 0)
                     @include('_partials.attachment-display', ['model' => $pri, 'type' => 'uploaded-file'])
+                  @elseif ($pr->latestStatus->name != 'For Review' && $pr->latestStatus->name != 'Draft' && $pr->latestStatus->name != 'For Approval')
+                    <h3 class="mt-3">
+                      <div>
+                        {{ $pri->code }}
+                      </div>
+                    </h3>
+                    <span class="text-muted fs-4"> No attachments uploaded/linked</span>
                   @else
                     <h3 class="mt-3">
                       {{ $pri->code }}
