@@ -656,7 +656,7 @@ class PaymentRequestController extends Controller
                 // ]);
                 // $pr->statusFlags()->save($status);
                 DB::commit();
-                $status = $pr->latestStatus->name;
+                $status = $pr->latestStatus;
                 tracelog($pr, 'updated');
 
                 return redirect()
