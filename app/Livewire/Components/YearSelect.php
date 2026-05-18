@@ -16,24 +16,32 @@ class YearSelect extends Component
     public function mount(
         $label_name = "Filter by Year",
         $name = 'year',
-        $selected = 'all',
+        $selected = null,
         $table_type = 'livewire'
     ) {
         $this->label_name = $label_name;
         $this->name = $name;
         $this->table_type = $table_type;
         $this->generateYears();
-        $this->selected = $selected ?: request($name, 'all');
+        $this->selected = $selected ?? request($name, null);
     }
 
     private function generateYears()
     {
         $currentYear = Carbon::now()->year;
         $this->years = [];
-        $this->years['all'] = 'All Years';
+        $this->years[null] = 'All Years';
         for ($year = $currentYear; $year >= 2000; $year--) {
             $this->years[$year] = (string) $year;
         }
+    }
+
+    #[On('taskSelectChanged')]
+    public function onTaskSelectChanged($data)
+    {
+        if (($data['name'] ?? null) !== $this->name) return;
+        $this->selected = $data['value'] ?? $this->selected;
+        $this->updatedSelected($this->selected);
     }
 
     #[On('yearUpdated')]
@@ -44,6 +52,9 @@ class YearSelect extends Component
 
     public function updatedSelected($value)
     {
+        // Convert to int if not null
+        $value = $value !== null ? (int)$value : null;
+
         if ($this->table_type === 'livewire') {
             $this->dispatch('yearChanged', value: $value);
             $this->dispatch('filterUpdated', name: $this->name, value: $value);

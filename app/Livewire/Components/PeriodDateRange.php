@@ -24,11 +24,10 @@ class PeriodDateRange extends Component
     ) {
         $this->label_name = $label_name;
         $this->name       = $name;
-        $this->start_date = $start_date ?: request($name . '_start', now()->format('Y-m-d'));
-        $this->end_date   = $end_date   ?: request($name . '_end',   now()->format('Y-m-d'));
+        $this->start_date = $start_date ?: request($name . '_start', '');
+        $this->end_date   = $end_date   ?: request($name . '_end',   '');
         $this->table_type = $table_type;
 
-        // Auto-compute display value if not explicitly provided
         $this->value = $value ?: $this->formatDisplayDate($this->start_date, $this->end_date);
     }
 
@@ -40,6 +39,9 @@ class PeriodDateRange extends Component
         if ($name === $this->name) $this->value = $value;
     }
 
+    /**
+     * Called by Alpine via $wire.updateDateRange(start, end)
+     */
     public function updateDateRange($start, $end)
     {
         if ($this->validateDate($start) && $this->validateDate($end)) {
@@ -50,12 +52,51 @@ class PeriodDateRange extends Component
         }
     }
 
+    /**
+     * Called by Alpine via $wire.setStartDate(rawDate)
+     */
+    public function setStartDate(string $rawDate): void
+    {
+        $this->start_date = $rawDate;
+        if ($this->validateDate($rawDate) && $this->validateDate($this->end_date)) {
+            $this->value = $this->formatDisplayDate($this->start_date, $this->end_date);
+            $this->emitEvents();
+        }
+    }
+
+    /**
+     * Called by Alpine via $wire.setEndDate(rawDate)
+     */
+    public function setEndDate(string $rawDate): void
+    {
+        $this->end_date = $rawDate;
+        if ($this->validateDate($this->start_date) && $this->validateDate($rawDate)) {
+            $this->value = $this->formatDisplayDate($this->start_date, $this->end_date);
+            $this->emitEvents();
+        }
+    }
+
     public function clear()
     {
         $this->start_date = '';
         $this->end_date = '';
         $this->value = '';
-        $this->emitEvents();
+        $this->emitClearEvents();
+    }
+
+    private function emitClearEvents(): void
+    {
+        if ($this->table_type === 'livewire') {
+            $this->dispatch('filterUpdated', name: $this->name . '_start', value: '');
+            $this->dispatch('filterUpdated', name: $this->name . '_end', value: '');
+            $this->dispatch('filterUpdated', name: $this->name, value: '');
+        } else {
+            $this->dispatch('filter-changed', name: $this->name . '_start', value: '');
+            $this->dispatch('filter-changed', name: $this->name . '_end', value: '');
+            $this->dispatch('filter-changed', name: $this->name, value: '');
+        }
+
+        $this->dispatch('dateRangeCleared');
     }
 
     public function resetToToday()

@@ -31,6 +31,14 @@ class StatusSelect extends Component
         $this->selected = $selected ?: request($name, 'all');
     }
 
+    #[On('taskSelectChanged')]
+    public function onTaskSelectChanged($data)
+    {
+        if (($data['name'] ?? null) !== $this->name) return;
+        $this->selected = $data['value'] ?? $this->selected;
+        $this->updatedSelected($this->selected);
+    }
+
     #[On('statusUpdated')]
     public function updateFromParent($value)
     {

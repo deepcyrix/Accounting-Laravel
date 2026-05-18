@@ -43,12 +43,12 @@ class SalesDetailController extends Controller
 
         $customer = null;
         if (request()->customer_code) {
-            $customer = Customer::where('code', decrypt(request()->customer_code))->firstOrFail();
+            $customer = Customer::where('code', request()->customer_code)->firstOrFail();
         }
 
         $project = null;
         if (request()->project_code) {
-            $project = Project::where('code', decrypt(request()->project_code))->firstOrFail();
+            $project = Project::where('code', request()->project_code)->firstOrFail();
         }
 
         $category = request()->select_invoices;

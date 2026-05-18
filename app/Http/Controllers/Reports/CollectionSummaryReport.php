@@ -222,7 +222,8 @@ class CollectionSummaryReport extends Controller
         $validated = $request->validate([
             'customer_code' => [
                 'nullable',
-                new DecryptAndCheckIfExists('customers', 'code', 'Customer not found.'),
+                'exists:customers,code'
+                // new DecryptAndCheckIfExists('customers', 'code', 'Customer not found.'),
             ]
         ]);
         $organization = auser()->organization;
@@ -270,7 +271,7 @@ class CollectionSummaryReport extends Controller
             ->unique()
             ->toArray();
 
-        $customer_code = $request->customer_code ? decrypt($request->customer_code) : '';
+        $customer_code = $request->customer_code ? $request->customer_code : '';
         if ($customer_code) {
             $requestCustomer = Customer::organizationWide()
                 ->where('code', $customer_code)

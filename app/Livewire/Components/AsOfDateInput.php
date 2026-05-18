@@ -16,19 +16,19 @@ class AsOfDateInput extends Component
         $value = '',
         $table_type = 'livewire'
     ) {
-        $this->label_name   = $label_name;
-        $this->name         = $name;
-        $this->value        = $value ?: request($name, '');
-        $this->table_type   = $table_type;
+        $this->label_name = $label_name;
+        $this->name       = $name;
+        $this->value      = $value ?: request($name, '');
+        $this->table_type = $table_type;
     }
 
     /**
-     * Called by Alpine when a date is selected.
-     * $rawDate is always Y-m-d coming from the JS formatDate().
+     * Called by Alpine via $wire.setValue(iso)
+     * $rawDate is always Y-m-d
      */
     public function setValue(string $rawDate): void
     {
-        $this->value = $rawDate; // stored as Y-m-d
+        $this->value = $rawDate;
 
         if ($this->table_type === 'livewire') {
             $this->dispatch('filterUpdated', name: $this->name, value: $this->value);
@@ -37,14 +37,20 @@ class AsOfDateInput extends Component
         }
     }
 
-    public function clearValue(): void
+    public function clear(): void
     {
         $this->value = '';
+        $this->emitClearEvents();
+    }
+
+        private function emitClearEvents(): void
+    {
         if ($this->table_type === 'livewire') {
             $this->dispatch('filterUpdated', name: $this->name, value: '');
         } else {
             $this->dispatch('filter-changed', name: $this->name, value: '');
         }
+
         $this->dispatch('aod-cleared');
     }
 

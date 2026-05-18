@@ -54,7 +54,7 @@ class SalesReconReportController extends Controller
 
         $customer = null;
         if (request()->customer_code) {
-            $customer = Customer::where('code', decrypt(request()->customer_code))->firstOrFail();
+            $customer = Customer::where('code', request()->customer_code)->firstOrFail();
         }
 
         $request->merge(['category'=> $category]);

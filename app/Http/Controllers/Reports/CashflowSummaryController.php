@@ -944,7 +944,7 @@ class CashflowSummaryController extends Controller
         $type = 'detailed';
         $request->merge(['type' => $type]);
 
-        $project_code = $request->project !== null ? decrypt($request->project) : '';
+        $project_code = $request->project !== null ? $request->project : '';
         $requestProject = Project::
             when($project_code, function ($query, $project_code) {
                 $query->whereCode($project_code);

@@ -107,9 +107,23 @@
     'name' => 'search',
     'table_type' => 'normal'
   ])
-  @livewire('reports.filter-components.customer-select', ['name' => 'customer_code', 'requestCustomer' => $customer ?? null])
+
+  @livewire('components.entity-select', [
+      'label_name'        => 'Customer',
+      'name'              => 'customer_code',
+      'modelClass'        => \App\Models\Customer::class,
+      'valueColumn'       => ['organization_id' => $organization->id],
+      'valueColumnBadgeMap' => [
+          'organization_id' => ['key' => 'Organization', 'value' => $organization->name],
+      ],
+      'labelColumn'       => 'entry',
+      'filterColumn'      => 'code',
+      'selectedValue'     => request()->get('customer_code'),
+      // 'labelDependencies' => ['name', 'price'],
+      'table_type'        => 'livewire'
+  ])
   @livewire('components.status-select', [
-    'label_name' => 'Select Invoices to view',
+    'label_name' => 'Invoices to view',
     'name' => 'select_invoices',
     'options' => [
         'All' => 'All',

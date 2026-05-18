@@ -107,10 +107,20 @@
     ])
   @endif
   @if($type == 'per-customer')
-    @livewire('reports.filter-components.customer-select', [
-      'name' => 'customer_code', 
-      'requestCustomer' => request()->get('customer_code') ? $requestCustomer : null,
-      'clearable' => true
+
+    @livewire('components.entity-select', [
+      'label_name'        => 'Customer',
+      'name'              => 'customer_code',
+      'modelClass'        => \App\Models\Customer::class,
+      'valueColumn'       => ['organization_id' => $organization->id],
+      'valueColumnBadgeMap' => [
+          'organization_id' => ['key' => 'Organization', 'value' => $organization->name],
+      ],
+      'labelColumn'       => 'entry',
+      'filterColumn'      => 'code',
+      'selectedValue'     => request()->get('customer_code'),
+      // 'labelDependencies' => ['name', 'price'],
+      'table_type'        => 'livewire'
     ])
   @endif
   @if ($type == 'consolidated')

@@ -117,9 +117,11 @@
 
 @push('report-filters')
 
-  @livewire('reports.filter-components.year-select',[
+  @livewire('components.year-select', [
+    'label_name' => 'Select Year',
     'name' => 'start_year',
-    'year' => request()->get('start_year'),
+    'selected' => request()->get('start_year') ?? '',
+    'table_type' => 'normal'
   ])
 
   @livewire('reports.filter-components.range-select', [

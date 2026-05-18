@@ -87,9 +87,19 @@
 
 @push('report-filters')
   @if ($type == 'detailed')
-    @livewire('reports.filter-components.project-select',[
-      'name' => 'project',
-      'requestProject' => $project
+    @livewire('components.entity-select', [
+        'label_name'        => 'Project',
+        'name'              => 'project',
+        'modelClass'        => \App\Models\Project::class,
+        'valueColumn'       => ['organization_id' => $organization->id],
+        'valueColumnBadgeMap' => [
+            'organization_id' => ['key' => 'Organization', 'value' => $organization->name],
+        ],
+        'labelColumn'       => 'name',
+        'filterColumn'      => 'code',
+        'selectedValue'     => request()->get('project'),
+        // 'labelDependencies' => ['name', 'price'],
+        'table_type'        => 'livewire'
     ])
   @endif
   @if($type == 'conso' || $type == 'detailed')

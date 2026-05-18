@@ -10,11 +10,11 @@ class PeriodSelect extends Component
     public $name;
     public $selected;
     public $options = [
-        'daily' => 'Daily',
-        'weekly' => 'Weekly',
-        'monthly' => 'Monthly',
+        'daily'     => 'Daily',
+        'weekly'    => 'Weekly',
+        'monthly'   => 'Monthly',
         'quarterly' => 'Quarterly',
-        'annually' => 'Yearly'
+        'yearly'    => 'Yearly',
     ];
     public $table_type = 'livewire';
 
@@ -25,8 +25,8 @@ class PeriodSelect extends Component
         $table_type = 'livewire'
     ) {
         $this->label_name = $label_name;
-        $this->name = $name;
-        $this->selected = $selected ?: request($name, 'daily');
+        $this->name       = $name;
+        $this->selected   = $selected ?: request($name, 'daily');
         $this->table_type = $table_type;
     }
 
