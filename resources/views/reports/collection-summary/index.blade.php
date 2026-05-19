@@ -97,7 +97,7 @@
       'label_name' => 'Select Invoices to view',
       'name' => 'category',
       'options' => [
-          'All' => 'All',
+          '' => 'All',
           'sales' => 'Sales Invoice',
           'service' => 'Service Invoice',
           'progress-billing' => 'Progress Billing Invoice'
