@@ -112,12 +112,12 @@
     'label_name' => 'Select Invoices to view',
     'name' => 'select_invoices',
     'options' => [
-        'All' => 'All',
+        '' => 'All',
         'sales' => 'Sales Invoice',
         'service' => 'Service Invoice',
         'progress-billing' => 'Progress Billing Invoice'
     ],
-    'selected' => request()->get('select_invoices') ?? 'all',
+    'selected' => request()->get('select_invoices') ?? '',
     'table_type' => 'normal'
   ])
 
