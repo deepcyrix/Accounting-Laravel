@@ -189,6 +189,14 @@
         </div>
       </div>
 
+      <!-- Detailed Activity Log (Value Changes) -->
+      <div class="row mt-2">
+        <div class="col-md-12 col-lg-12">
+          {{-- @livewire('activity-log.document-log', ['model' => $journalEntry]) --}}
+          @livewire('activity-log.document-log', ['model' => $journalEntry, 'related' => ['lines']])
+        </div>
+      </div>
+
     </div>
 
 
@@ -581,7 +589,7 @@
 
       <!-- Attach Category -->
       @livewire('core.category.attach-card', [
-        'module' => $journalEntry, 
+        'module' => $journalEntry,
         'isEditable' => !$journalEntry->journable ? true : false
       ])
 
@@ -605,6 +613,8 @@
     </div>
 
   </div>
+
+
 
 </div>
 @endsection

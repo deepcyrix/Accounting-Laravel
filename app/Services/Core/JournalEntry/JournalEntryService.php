@@ -155,8 +155,14 @@ class JournalEntryService
             $journalEntry->organization_id = $organization->id;
             $journalEntry->description     = $data['description'] ?? null;
             $journalEntry->journal_date    = $data['journal_date'];
-            $journalEntry->debit_amount    = $data['total_debit'];
-            $journalEntry->credit_amount   = $data['total_credit'];
+
+            // Only update amounts if they've actually changed
+            if ((float) $journalEntry->debit_amount !== (float) $data['total_debit']) {
+                $journalEntry->debit_amount = $data['total_debit'];
+            }
+            if ((float) $journalEntry->credit_amount !== (float) $data['total_credit']) {
+                $journalEntry->credit_amount = $data['total_credit'];
+            }
 
             $journalEntry->save();
 
@@ -166,11 +172,45 @@ class JournalEntryService
             $existingIds = [];
 
             foreach ($data['journal_lines'] ?? [] as $item) {
-                $line = JournalEntryLine::updateOrCreate(
-                    [
-                        'id' => $item['particular_id'] ?? null,
-                    ],
-                    [
+                $lineId = $item['particular_id'] ?? null;
+                
+                if ($lineId) {
+                    // Line exists, check if values have actually changed
+                    $line = JournalEntryLine::find($lineId);
+                    
+                    $updateData = [];
+                    
+                    if ($line->chart_of_account_id != $item['account_id']) {
+                        $updateData['chart_of_account_id'] = $item['account_id'];
+                    }
+                    
+                    $newCustomerId = $hasCustomer ? ($item['relate_id'] ?? null) : null;
+                    if ($line->customer_id != $newCustomerId) {
+                        $updateData['customer_id'] = $newCustomerId;
+                    }
+                    
+                    $newVendorId = $hasVendor ? ($item['relate_id'] ?? null) : null;
+                    if ($line->vendor_id != $newVendorId) {
+                        $updateData['vendor_id'] = $newVendorId;
+                    }
+                    
+                    $newDebit = $item['debit'] ?? 0;
+                    if ((float) $line->debit !== (float) $newDebit) {
+                        $updateData['debit'] = $newDebit;
+                    }
+                    
+                    $newCredit = $item['credit'] ?? 0;
+                    if ((float) $line->credit !== (float) $newCredit) {
+                        $updateData['credit'] = $newCredit;
+                    }
+                    
+                    // Only update if something actually changed
+                    if (!empty($updateData)) {
+                        $line->update($updateData);
+                    }
+                } else {
+                    // Create new line
+                    $line = JournalEntryLine::create([
                         'organization_id'     => $organization->id,
                         'journal_entry_id'    => $journalEntry->id,
                         'chart_of_account_id' => $item['account_id'],
@@ -178,8 +218,8 @@ class JournalEntryService
                         'vendor_id'           => $hasVendor   ? ($item['relate_id'] ?? null) : null,
                         'debit'               => $item['debit'] ?? 0,
                         'credit'              => $item['credit'] ?? 0,
-                    ]
-                );
+                    ]);
+                }
 
                 $existingIds[] = $line->id;
             }
@@ -206,6 +246,8 @@ class JournalEntryService
                 'journal_entry_id' => $journalEntry->id,
                 'organization_id' => $organization->id
             ]);
+
+            report($e);
 
             throw new \Exception(
                 "Journal entry could not be updated. No changes were made. " .

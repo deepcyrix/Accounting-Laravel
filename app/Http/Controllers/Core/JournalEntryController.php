@@ -323,6 +323,8 @@ class JournalEntryController extends Controller
                 ['stack' => $e->getTraceAsString()]
             );
 
+            report($e);
+
             return redirect()
                 ->route('portal.journal-entries.documentIndex', [
                     'model' => $modelClass,

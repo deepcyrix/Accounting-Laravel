@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Spatie\Activitylog\Models\Activity;
 
 class JournalEntry extends Model
 {
@@ -45,13 +46,37 @@ class JournalEntry extends Model
         'journal_date' => 'datetime',
     ];
 
+    /**
+     * Define which columns should be tracked in activity log
+     * format: 'column_name' => ['label' => 'Display Label', 'type' => 'string|int|decimal|date|boolean']
+     */
+    protected $loggable = [
+        'description' => ['label' => 'Description', 'type' => 'string'],
+        'journal_date' => ['label' => 'Transaction Date', 'type' => 'date'],
+        'project_id' => [
+            'label' => 'Project',
+            'type' => 'int',
+            'relation' => 'project',
+            'attribute' => 'name',
+        ],
+        'debit_amount' => ['label' => 'Total Debit Amount', 'type' => 'decimal'],
+        'credit_amount' => ['label' => 'Total Credit Amount', 'type' => 'decimal'],
+    ];
+
     protected $searchableFields = [
-        'code', 
-        'description', 
+        'code',
+        'description',
         'journable.code',
         'debit_amount',
         'credit_amount',
     ];
+
+    public function getLoggable(): array
+    {
+        return property_exists($this, 'loggable')
+            ? $this->loggable
+            : [];
+    }
 
 
     public function getRouteJeidLinkAttribute()
@@ -73,7 +98,7 @@ class JournalEntry extends Model
                 ]
             );
         }
-        
+
     }
 
     /**
@@ -122,7 +147,7 @@ class JournalEntry extends Model
                 'CashAdvance'           => 'Cash Advance',
                 'ProjectCashAdvance'    => 'Project Cash Advance',
                 'CashVoucher'           => 'Cash Voucher',
-                'CheckVoucher'          => 'Check Voucher',   
+                'CheckVoucher'          => 'Check Voucher',
                 'PettyCashVoucher'      => 'Petty Cash Voucher',
                 'TelexVoucher'          => 'Telex Voucher',
                 'Voucher'               => 'Disbursement Voucher',
@@ -191,6 +216,11 @@ class JournalEntry extends Model
         return $this->morphMany(MediaFile::class, 'mediable');
     }
 
+    public function activities()
+    {
+        return $this->morphMany(Activity::class, 'subject');
+    }
+
     public function hasFormFile()
     {
         return $this->attachments()->whereType('ff')->exists();
@@ -256,8 +286,8 @@ class JournalEntry extends Model
         static::creating(function ($model) {
             DB::transaction(function () use ($model) {
                 $model->code = generateModelCode(
-                    model: $model, 
-                    prefix: 'JE', 
+                    model: $model,
+                    prefix: 'JE',
                     hasSoftDelete: false,
                 );
             });

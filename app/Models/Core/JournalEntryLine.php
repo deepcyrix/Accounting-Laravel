@@ -17,7 +17,8 @@ class JournalEntryLine extends Model
 
     protected $fillable = [
         'code',
-        'customer_id', 
+        'customer_id',
+        'vendor_id',
         'organization_id',
         'journal_entry_id',
         'chart_of_account_id',
@@ -32,6 +33,45 @@ class JournalEntryLine extends Model
         'journalEntry.description',
         // 'journalEntry.journable.code'
     ];
+
+    /**
+     * Define which columns should be tracked in activity log
+     * format: 'column_name' => [
+     *     'label' => 'Display Label',
+     *     'type' => 'string|int|decimal|date|boolean',
+     *     'relation' => 'relationMethod',  // optional: method name for relationship
+     *     'attribute' => 'displayAttribute' // optional: attribute to display from related model
+     * ]
+     */
+    protected $loggable = [
+        'chart_of_account_id' => [
+            'label' => 'Account',
+            'type' => 'int',
+            'relation' => 'chartOfAccount',
+            'attribute' => 'label_name',
+        ],
+        'customer_id' => [
+            'label' => 'Customer',
+            'type' => 'int',
+            'relation' => 'customer',
+            'attribute' => 'entry',
+        ],
+        'vendor_id' => [
+            'label' => 'Vendor',
+            'type' => 'int',
+            'relation' => 'vendor',
+            'attribute' => 'entry',
+        ],
+        'debit' => ['label' => 'Debit Amount', 'type' => 'decimal'],
+        'credit' => ['label' => 'Credit Amount', 'type' => 'decimal'],
+    ];
+
+    public function getLoggable(): array
+    {
+        return property_exists($this, 'loggable')
+            ? $this->loggable
+            : [];
+    }
 
 
     public function journalEntry()
@@ -61,8 +101,8 @@ class JournalEntryLine extends Model
         static::creating(function ($model) {
             DB::transaction(function () use ($model) {
                 $model->code = generateModelCode(
-                    model: $model, 
-                    prefix: 'JEI', 
+                    model: $model,
+                    prefix: 'JEI',
                     hasSoftDelete: false,
                 );
             });

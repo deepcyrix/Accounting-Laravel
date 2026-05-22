@@ -207,12 +207,23 @@ class ObserverServiceProvider extends ServiceProvider
             AcknowledgementReceipt::class,
         ];
 
+        $logModels = [
+            // Accounting
+            \App\Models\Core\JournalEntry::class,
+            \App\Models\Core\JournalEntryLine::class,
+            // ...... more models here
+        ];
+
         foreach ($models as $model) {
             $model::observe(CategoryTagObserver::class);
         }
 
         foreach ($reconModels as $model) {
             $model::observe(\App\Observers\JournalEntryLinkedObserver::class);
+        }
+
+        foreach($logModels as $model) {
+            $model::observe(\App\Observers\ActivityLogDetailObserver::class);
         }
     }
 
