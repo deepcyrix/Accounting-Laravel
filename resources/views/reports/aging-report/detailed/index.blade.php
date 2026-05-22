@@ -105,7 +105,7 @@
   ]) --}}
 
   @livewire('reports.filter-components.as-of-date-input', [
-    'name' => 'report_date'
+    'name' => 'reportDate'
   ])
 
   @livewire('components.status-select', [
