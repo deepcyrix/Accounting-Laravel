@@ -20,6 +20,7 @@ use App\Models\User;
 use App\Models\Vendor;
 use App\Notifications\StatusChangedNotification;
 use App\Rules\DecryptAndCheckIfExists;
+use App\Services\PdfCacheManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -27,6 +28,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
 use Spatie\Browsershot\Browsershot;
+use Spatie\LaravelPdf\Facades\Pdf;
 
 class BaseVoucherController extends Controller
 {
@@ -1113,44 +1115,6 @@ class BaseVoucherController extends Controller
         return redirect()
             ->route($this->getReturnPath('show'), $cipher)
             ->withSuccess("$this->ucModuleSingle entry has been attached to a Payment Request.");
-    }
-
-    protected function preparePdf($cipher)
-    {
-        $organization = $this->getOrganization();
-        $voucher = $this->moduleClass::organizationWide()
-            ->whereCode(decrypt($cipher))->first();
-
-        $documentView = "portal.outflows.{$this->kbModulePlural}.document";
-
-        $html = view('_partials.displays.pdf-generation-template', compact('organization', 'voucher', 'documentView'))->render();
-
-        $pdfContent = Browsershot::html($html)
-            ->format('A4')
-            ->showBackground()
-            ->margins(6, 7, 7, 7)
-            ->noSandbox()
-            ->timeout(30)
-            ->disableJavascript()
-            ->pdf();
-
-        return [
-            'voucher' => $voucher,
-            'pdfContent' => $pdfContent,
-        ];
-    }
-
-    public function printPdf($cipher)
-    {
-        $data = $this->preparePdf($cipher);
-
-        $pdfPath = storage_path("app/public/{$data['voucher']->code}.pdf");
-
-        file_put_contents($pdfPath, $data['pdfContent']); 
-        
-        $pdfUrl = asset("storage/{$data['voucher']->code}.pdf");
-
-        return view('_partials.functions.pdf-print', compact('pdfUrl'));
     }
 
     private function setFlags($module, $request, $action, $date = null)

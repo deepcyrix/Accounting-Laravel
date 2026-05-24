@@ -1,8 +1,12 @@
 <section id="company-header">
-  <div class="d-flex flex-column flex-md-row mb-0">
+  <div class="d-flex flex-row mb-0">
     <div id="company-identity" class="my-2 pe-lg-5 text-center text-lg-start w-100">
       @if($organization->logo)
-        <img id="print-logo" class="client-logo" src="{{ getSftpStaticFile($organization->logo) }}">
+        @php
+          $logoUrl = getSftpStaticFile($organization->logo);
+          $logoDataUri = App\Services\PdfImageConverter::toDataUri($logoUrl);
+        @endphp
+        <img id="print-logo" class="client-logo" src="{{ $logoDataUri }}">
       @else
         <span id="company-name">{{ $organization->name }}</span>
       @endif

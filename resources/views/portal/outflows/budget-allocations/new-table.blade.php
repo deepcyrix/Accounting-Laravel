@@ -48,7 +48,7 @@
                   style="width: 1.25rem; height: 1.25rem;">
                 </button>
 
-                <input class="form-check-input me-2" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
+                <input class="form-check-input me-2 parent-checkbox" type="checkbox" aria-label="Select row" value="{{ $item->id }}" data-item-id="{{ $item->id }}">
 
                 @if ($isArchive)
                   <span>{{ $item->code }}</span>
@@ -272,7 +272,17 @@
     var end_date = button.data('end_date');
 
     handleLoadBreakdown(item_id, start_date, end_date);
+  });
 
+  // Parent-child checkbox event for Livewire
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.parent-checkbox').forEach(function (checkbox) {
+      checkbox.addEventListener('change', function () {
+        const itemId = this.getAttribute('data-item-id');
+        const checked = this.checked;
+        window.Livewire && Livewire.dispatch('parentCheckboxToggled',  [itemId, checked]);
+      });
+    });
   });
 </script>
 @endpush

@@ -28,7 +28,8 @@
       @canany(['delete petty-cash-vouchers','export petty-cash-vouchers', 'approver petty-cash-vouchers'])
       @include('_partials.drop-actions', [
         'can_approve' => auth()->user()->hasPermissionTo('approver petty-cash-vouchers'),
-        'xlxs' => '#entity-export'
+        'xlxs' => '#entity-export',
+        'pdf_export' => '#modal-pdf-export',
       ])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
@@ -96,6 +97,15 @@ message="Do you really want to approve the selected entries?" button="Approve">
 @include('_partials.modals.batch-delete', ['url' => route('portal.petty-cash-vouchers.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Petty Cash Voucher'])
 @include('_partials.modals.export', ['url' => route(userside(). '.petty-cash-vouchers.export', array_merge(request()->all()))])
+
+@include('_partials.modals.export', [
+  'url' => route(userside(). '.petty-cash-vouchers.exportZip', array_merge(request()->all())),
+  'modal_id' => 'modal-pdf-export',
+  'file_type' => 'PDF',
+  'message' => 'Do you really want to export the selected entries as PDF?',
+  'note_message' => 'This will generate a PDF for each selected petty cash voucher and compile them into a zip file for download.',
+  'has_selected_entries' => true,
+])
 @endsection
 
 @section('vendor-scripts')

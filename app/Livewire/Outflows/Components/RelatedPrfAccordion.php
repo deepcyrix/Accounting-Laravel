@@ -8,12 +8,14 @@ class RelatedPrfAccordion extends Component
 {
 
     public $entity;
+    public $viewType;
 
     public $includeInPrint = true;
 
-    public function mount($entity)
+    public function mount($entity, $viewType = null)
     {
         $this->entity = $entity;
+        $this->viewType = $viewType;
     }
 
     public function togglePrint()

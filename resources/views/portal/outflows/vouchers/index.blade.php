@@ -30,6 +30,7 @@
           'can_approve' => auth()->user()->hasPermissionTo('approver vouchers'),
           'financial_export' => '#modal-financial-export',
           'recon_export' => '#modal-recon-export',
+          'pdf_export' => '#modal-pdf-export',
         ])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
@@ -86,6 +87,15 @@ message="Do you really want to approve the selected entries?" button="Approve">
 @include('_partials.modals.export', [
   'url' => route(userside(). '.vouchers.exportBankRecon', array_merge(request()->all())),
   'modal_id' => 'modal-recon-export',
+])
+
+@include('_partials.modals.export', [
+  'url' => route(userside(). '.vouchers.exportZip', array_merge(request()->all())),
+  'modal_id' => 'modal-pdf-export',
+  'file_type' => 'PDF',
+  'message' => 'Do you really want to export the selected entries as PDF?',
+  'note_message' => 'This will generate a PDF for each selected disbursement voucher and compile them into a zip file for download.',
+  'has_selected_entries' => true,
 ])
 @endsection
 

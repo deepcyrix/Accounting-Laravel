@@ -38,6 +38,7 @@ use App\Observers\MasterlistObserver;
 use App\Observers\MorphObserver;
 use App\Observers\NotifObserver;
 use App\Observers\OrgSettingObserver;
+use App\Observers\PaymentRequestObserver;
 use App\Observers\SettingLogObserver;
 use Illuminate\Support\ServiceProvider;
 
@@ -134,6 +135,9 @@ class ObserverServiceProvider extends ServiceProvider
             $model::observe(DocumentStampObserver::class);
             $model::observe(CategoryTagObserver::class);
         }
+
+        // PDF Cache management for PaymentRequest
+        PaymentRequest::observe(PaymentRequestObserver::class);
     }
 
     private static function registerFundObserver()
@@ -283,7 +287,7 @@ class ObserverServiceProvider extends ServiceProvider
             ProductItem::class,
             ServiceItem::class,
             // ...... more models here
-        ]; 
+        ];
         // Log per Entry
         foreach ($modelMasterlists as $model) {
             $model::observe(MasterlistObserver::class);

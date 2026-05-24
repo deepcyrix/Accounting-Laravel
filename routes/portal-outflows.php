@@ -40,7 +40,7 @@ Route::group([
             Route::get('/{id}/{type}', 'edit')
                 ->where('type', 'onetime|daily|weekly|monthly|quarterly|yearly')
                 ->name('edit');
-            
+
             Route::get('/{cipher}/period', 'showPeriod')
                 ->name('showPeriod');
 
@@ -51,14 +51,16 @@ Route::group([
             Route::get('restore/{id}', 'restore')->name('restore');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
-            Route::delete('removeItem/{id}', 'removeItem')->name('removeItem');
-            
-            // Export
+
+           //Export Route
             Route::post('export', 'export')->name('export');
             Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
-            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
-            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
-            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
+            Route::post('export-zip', 'exportZip')->name('exportZip');
+
+            // PDF routes with throttling
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf')->middleware('throttle.pdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf')->middleware('throttle.pdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf')->middleware('throttle.pdf');
         });
     Route::resource('budget-allocations', BudgetAllocationController::class)
         ->middleware('guide:outflows/budget-allocations')
@@ -77,15 +79,23 @@ Route::group([
             Route::post('{cipher}/close', 'close')->name('close');
             Route::get('{uuid}/attachment', 'retrieve')->name('retrieve');
             Route::get('{cipher}/attach-liquidation', 'liquidize')->name('liquidize');
+
+            // Delete & Restore Route
             Route::get('archives', 'archives')->name('archives');
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
             Route::get('restore/{id}', 'restore')->name('restore');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+
+            //Export Route
             Route::post('export', 'export')->name('export');
-            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
-            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
-            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
+            Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
+            Route::post('export-zip', 'exportZip')->name('exportZip');
+
+            // PDF routes with throttling
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf')->middleware('throttle.pdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf')->middleware('throttle.pdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf')->middleware('throttle.pdf');
         });
 
     Route::post('cash-advances/quickstore', [CashAdvanceController::class, 'quickStore'])->name('cash-advances.quickstore');
@@ -127,10 +137,16 @@ Route::group([
             Route::get('restore/{id}', 'restore')->name('restore');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+
+            //Export Route
             Route::post('export', 'export')->name('export');
-            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
-            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
-            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
+            Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
+            Route::post('export-zip', 'exportZip')->name('exportZip');
+
+            // PDF routes with throttling
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf')->middleware('throttle.pdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf')->middleware('throttle.pdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf')->middleware('throttle.pdf');
         });
 
     Route::post('project-cash-advances/quickstore', [ProjectCashAdvanceController::class, 'quickStore'])->name('project-cash-advances.quickstore');
@@ -176,13 +192,16 @@ Route::group([
 
             //JSON Route
             Route::get('fetch', 'fetch')->name('fetch');
-            
+
             //Export Route
             Route::post('export', 'export')->name('export');
             Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
-            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
-            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
-            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
+            Route::post('export-zip', 'exportZip')->name('exportZip');
+
+            // PDF routes with throttling
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf')->middleware('throttle.pdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf')->middleware('throttle.pdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf')->middleware('throttle.pdf');
         });
     Route::resource('payment-requests', PaymentRequestController::class)->middleware('guide:outflows/payment-requests');
 
@@ -198,16 +217,22 @@ Route::group([
             Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/submit', 'submit')->name('submit');
 
+            // Delete & Restore Route
             Route::get('archives', 'archives')->name('archives');
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
             Route::get('restore/{id}', 'restore')->name('restore');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+
+            // Export Route
             Route::post('export', 'export')->name('export');
             Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
-            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
-            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
-            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
+            Route::post('export-zip', 'exportZip')->name('exportZip');
+
+            // PDF routes with throttling
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf')->middleware('throttle.pdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf')->middleware('throttle.pdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf')->middleware('throttle.pdf');
         });
     Route::resource('cash-vouchers', CashVoucherController::class)->middleware('guide:outflows/cash-vouchers');
 
@@ -223,16 +248,22 @@ Route::group([
             Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/submit', 'submit')->name('submit');
 
+            // Delete & Restore Route
             Route::get('archives', 'archives')->name('archives');
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
             Route::get('restore/{id}', 'restore')->name('restore');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+
+            //Export Route
             Route::post('export', 'export')->name('export');
             Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
-            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
-            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
-            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
+            Route::post('export-zip', 'exportZip')->name('exportZip');
+
+            // PDF routes with throttling
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf')->middleware('throttle.pdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf')->middleware('throttle.pdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf')->middleware('throttle.pdf');
         });
     Route::resource('vouchers', VoucherController::class)->middleware('guide:outflows/vouchers');
 
@@ -248,16 +279,22 @@ Route::group([
             Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/submit', 'submit')->name('submit');
 
+            // Delete & Restore Route
             Route::get('archives', 'archives')->name('archives');
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
             Route::get('restore/{id}', 'restore')->name('restore');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+
+            //Export Route
             Route::post('export', 'export')->name('export');
             Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
-            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
-            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
-            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
+            Route::post('export-zip', 'exportZip')->name('exportZip');
+
+            // PDF routes with throttling
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf')->middleware('throttle.pdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf')->middleware('throttle.pdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf')->middleware('throttle.pdf');
         });
     Route::resource('telex-vouchers', TelexVoucherController::class)->middleware('guide:outflows/telex-vouchers');
 
@@ -273,16 +310,22 @@ Route::group([
             Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/submit', 'submit')->name('submit');
 
+            // Delete & Restore Route
             Route::get('archives', 'archives')->name('archives');
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
             Route::get('restore/{id}', 'restore')->name('restore');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+
+            //Export Route
             Route::post('export', 'export')->name('export');
             Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
-            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
-            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
-            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
+            Route::post('export-zip', 'exportZip')->name('exportZip');
+
+            // PDF routes with throttling
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf')->middleware('throttle.pdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf')->middleware('throttle.pdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf')->middleware('throttle.pdf');
         });
     Route::resource('check-vouchers', CheckVoucherController::class)->middleware('guide:outflows/check-vouchers');
 
@@ -298,15 +341,22 @@ Route::group([
             Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/submit', 'submit')->name('submit');
 
+            // Delete & Restore Route
             Route::get('archives', 'archives')->name('archives');
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
             Route::get('restore/{id}', 'restore')->name('restore');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+
+            //Export Route
             Route::post('export', 'export')->name('export');
-            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf');
-            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
-            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
+            Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
+            Route::post('export-zip', 'exportZip')->name('exportZip');
+
+            // PDF routes with throttling
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf')->middleware('throttle.pdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf')->middleware('throttle.pdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf')->middleware('throttle.pdf');
         });
     Route::resource('petty-cash-vouchers', PettyCashVoucherController::class)->middleware('guide:outflows/petty-cash-vouchers');
 });

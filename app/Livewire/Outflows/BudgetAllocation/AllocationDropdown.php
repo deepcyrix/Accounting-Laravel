@@ -3,7 +3,7 @@
 namespace App\Livewire\Outflows\BudgetAllocation;
 
 use App\Models\Outflows\BudgetAllocation;
-use Livewire\Attributes\On; 
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class AllocationDropdown extends Component
@@ -21,6 +21,15 @@ class AllocationDropdown extends Component
 
     public $isArchive = false;
 
+    public $parentChecked = false;
+
+    #[On('parentCheckboxToggled')]
+    public function onParentCheckboxToggled($item_id, $checked)
+    {
+        if ($item_id == $this->item_id) {
+            $this->parentChecked = $checked;
+        }
+    }
 
     public function mount($item_id, $startDate = null, $endDate = null, $isArchive = false)
     {

@@ -26,7 +26,8 @@
       @canany(['delete project-cash-advances','export project-cash-advances', 'approver project-cash-advances'])
         @include('_partials.drop-actions', [
           'can_approve' => auth()->user()->hasPermissionTo('approver project-cash-advances'),
-          'xlxs' => '#entity-export'
+          'xlxs' => '#entity-export',
+          'pdf_export' => '#modal-pdf-export',
         ])
         <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
         </a>
@@ -76,6 +77,15 @@ message="Do you really want to approve the selected entries?" button="Approve">
 @include('_partials.modals.batch-delete', ['url' => route('portal.project-cash-advances.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Project Cash Advance'])
 @include('_partials.modals.export', ['url' => route(userside(). '.project-cash-advances.export', array_merge(request()->all()))])
+
+@include('_partials.modals.export', [
+  'url' => route(userside(). '.project-cash-advances.exportZip', array_merge(request()->all())),
+  'modal_id' => 'modal-pdf-export',
+  'file_type' => 'PDF',
+  'message' => 'Do you really want to export the selected entries as PDF?',
+  'note_message' => 'This will generate a PDF for each selected cash advance and compile them into a zip file for download.',
+  'has_selected_entries' => true,
+])
 @endsection
 
 @section('offcanvas')

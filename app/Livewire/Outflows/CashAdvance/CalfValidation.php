@@ -9,6 +9,7 @@ class CalfValidation extends Component
 
     public $advanceEntry;
     public $type;
+    public $viewType;
     public $isEditMode = false;
 
     public $cash_reimbursed;
@@ -20,10 +21,11 @@ class CalfValidation extends Component
     public $received_by;
     public $returned_date;
 
-    public function mount($advanceEntry, $type)
+    public function mount($advanceEntry, $type, $viewType = null)
     {
         $this->advanceEntry = $advanceEntry;
         $this->type = $type;
+        $this->viewType = $viewType;
 
         if ($advanceEntry->reimbursement) {
             $this->cash_reimbursed = $advanceEntry->reimbursement->cash_reimbursed;

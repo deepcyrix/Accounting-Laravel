@@ -4,31 +4,28 @@ namespace App\Http\Controllers\Outflows;
 
 use App\Exports\Outflows\BudgetAllocationExport;
 use App\Exports\Outflows\BudgetAllocationReconExport;
+use App\Exports\Outflows\Zip\BudgetAllocationZipExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AllocationStoreRequest;
-use App\Http\Requests\AllocationUpdateRequest;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\ExportRequest;
 use App\Http\Requests\Outflows\AttachPrfRequest;
 use App\Jobs\ProcessExport;
+use App\Jobs\ProcessExportZip;
 use App\Models\Activity;
 use App\Models\DefaultSignatory;
-use App\Models\MediaFile;
 use App\Models\StatusFlag;
 use App\Models\Outflows\AllocationItem;
 use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\BudgetAllocationPeriod;
 use App\Models\Outflows\PaymentRequest;
-use App\Notifications\BudgetAllocationProcessedNotification;
-use App\Notifications\StatusChangedNotification;
-use App\Rules\DecryptAndCheckIfExists;
+use App\Services\PdfCacheManager;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Spatie\Browsershot\Browsershot;
+use Spatie\LaravelPdf\Facades\Pdf;
 
 class BudgetAllocationController extends Controller
 {
@@ -423,6 +420,7 @@ class BudgetAllocationController extends Controller
         $bulkids = array_filter(explode(',', $request->bulkids));
         $modelType = $request->get('model_type', 'period');
 
+        dd($modelType);
         if ($modelType === 'allocation') {
             // Delete BudgetAllocation models
             $allocations = BudgetAllocation::find($bulkids);
@@ -927,14 +925,6 @@ class BudgetAllocationController extends Controller
 
     }
 
-    public function removeItem($id)
-    {
-        $item = AllocationItem::find($id);
-        $item->delete();
-
-        return response()->json('success');
-    }
-
     public function export(ExportRequest $request)
     {
         // $this->authorize('export', $this->getCategoryPolicy());
@@ -1052,62 +1042,150 @@ class BudgetAllocationController extends Controller
             ->withSuccess("$this->ucModuleSingle entry has been attached to a Payment Request.");
     }
 
+    public function exportZip(ExportRequest $request)
+    {
+        $this->authorize('view-any', $this->moduleClass);
+        $this->validate($request, [
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries..',
+        ]);
+        $organization = auser()->organization;
+        $modelType = $request->model_type ?? 'period';
+
+        $bulkids = explode(',', $request->bulkids);
+        $entitiesIds = [];
+
+        // If specific IDs are provided (for checked items), use them
+        if ($request->has('bulkids')) {
+            $entitiesIds = $bulkids;
+        }
+
+        if ($modelType === 'allocation') {
+
+            $model_type = 'allocation';
+        } elseif ($modelType === 'mixed') {
+            // Mixed selection of Periods and Allocations is not allowed for batch delete.
+            throw ValidationException::withMessages([
+                'message' => 'Batch export failed: mixed selection detected. Please select only Budget Allocation Periods OR Budget Allocations, not both.'
+            ]);
+        } else {
+            $model_type = 'period';
+        }
+
+        $exportClass = new BudgetAllocationZipExport(
+            $organization->id,
+            $entitiesIds,
+            $model_type
+        );
+
+        ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')
+            ->onConnection('redis')
+            ->onQueue('staging_export');
+
+        return redirect()
+            ->route($this->getReturnPath('index'), array_merge(request()->all()))
+            ->withInfo('Your ZIP export has begun and will be processed in background.');
+    }
+
     protected function preparePdf($cipher)
     {
         $organization = $this->getOrganization();
-        $allocation = $this->moduleClass::organizationWide()
-            ->whereCode(decrypt($cipher))->first();
-
+        $allocation = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
         $documentView = "portal.outflows.{$this->kbModulePlural}.document";
 
-        $html = view('_partials.displays.pdf-generation-template', compact('organization', 'allocation', 'documentView'))->render();
+        return compact('organization', 'allocation', 'documentView');
+    }
 
-        $pdfContent = Browsershot::html($html)
-            ->format('A4')
-            ->showBackground()
-            ->margins(10, 10, 10, 10)
-            ->noSandbox()
-            ->timeout(30)
-            ->disableJavascript()
-            ->pdf();
+    /**
+     * Generate PDF content for a budget allocation
+     */
+    private function generatePdfContent($cipher)
+    {
+        $data = $this->preparePdf($cipher);
 
-        return [
-            'allocation' => $allocation,
-            'pdfContent' => $pdfContent,
-        ];
+        // Create temporary file path
+        $tempPdfPath = tempnam(sys_get_temp_dir(), 'pdf_');
+
+        try {
+            // Generate and save PDF to temporary location
+            Pdf::view('_partials.displays.pdf-generation-template', $data)
+                ->format('A4')
+                ->margins(5, 5, 5, 5)
+                ->save($tempPdfPath);
+
+            // Read the PDF content
+            $pdfContent = file_get_contents($tempPdfPath);
+
+            return $pdfContent;
+        } catch(\Exception $e) {
+            \Illuminate\Support\Facades\Log::error("Error generating PDF for Budget Allocation {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString()
+            ]);
+
+            throw new \RuntimeException('PDF_GENERATION_FAILED');
+
+        } finally {
+            // Clean up temporary file
+            if (file_exists($tempPdfPath)) {
+                unlink($tempPdfPath);
+            }
+        }
     }
 
     public function viewPdf(Request $request, $cipher)
     {
-        $data = $this->preparePdf($cipher);
+        $allocation = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $cacheKey = PdfCacheManager::getCacheKey($allocation->id, $allocation->updated_at);
 
-        return response($data['pdfContent'], 200, [
+        // Get or generate cached PDF
+        $pdfPath = PdfCacheManager::getOrGenerate($allocation->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+
+        return response()->file($pdfPath, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "inline; filename=Budget_Allocation-{$data['allocation']->code}.pdf",
+            'Content-Disposition' => 'inline; filename="Budget_Allocation-' . $allocation->code . '.pdf"',
         ]);
     }
 
     public function downloadPdf(Request $request, $cipher)
     {
-        $data = $this->preparePdf($cipher);
+        $allocation = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $cacheKey = PdfCacheManager::getCacheKey($allocation->id, $allocation->updated_at);
 
-        return response($data['pdfContent'], 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "attachment; filename=Budget_Allocation-{$data['allocation']->code}.pdf",
-        ]);
+        // Get or generate cached PDF
+        try {
+            $pdfPath = PdfCacheManager::getOrGenerate($allocation->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+        } catch (\RuntimeException $e) {
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withDanger(
+                    "An error occurred while generating the PDF for printing. Please try again or contact your system administrator if the issue continues."
+                );
+        }
+
+        return response()->download($pdfPath, "Budget_Allocation-{$allocation->code}.pdf");
     }
 
     public function printPdf($cipher)
     {
-        $data = $this->preparePdf($cipher);
+        $allocation = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $cacheKey = PdfCacheManager::getCacheKey($allocation->id, $allocation->updated_at);
 
-        $pdfPath = storage_path("app/public/{$data['allocation']->code}.pdf");
+        // Get or generate cached PDF
+        try {
+            $pdfPath = PdfCacheManager::getOrGenerate($allocation->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+        } catch (\RuntimeException $e) {
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withDanger(
+                    "An error occurred while generating the PDF for printing. Please try again or contact your system administrator if the issue continues."
+                );
+        }
 
-        file_put_contents($pdfPath, $data['pdfContent']);
-
-        $pdfUrl = asset("storage/{$data['allocation']->code}.pdf");
-
-        return view('_partials.functions.pdf-print', compact('pdfUrl'));
+        return response()->file($pdfPath, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="Budget_Allocation-' . $allocation->code . '.pdf"',
+        ]);
     }
 
     private function setFlags($module, $request, $action)

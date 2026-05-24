@@ -153,6 +153,7 @@
             @if($voucher->paymentRequests && $voucher->paymentRequests->count() > 0)
               @livewire('outflows.components.related-prf-accordion', [
                 'entity' => $voucher,
+                'viewType' => isset($viewType) ? $viewType : null
               ])
             @endif
 

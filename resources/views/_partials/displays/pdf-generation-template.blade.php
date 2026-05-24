@@ -1,16 +1,19 @@
 <!doctype html>
-<html lang="en" data-assets-path="{{ asset('/') }}">
+<html lang="en" data-assets-path="{{ public_path('/') }}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
     @include('_layouts.sections.branding.ico')
     <title>View Document</title>
-    <link rel="stylesheet" href="{{ asset('doi/css/core/tabler-doi.min.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/sales-order.css')}}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
-    <link rel="stylesheet" href="{{ asset('doi/css/styles/pages/doc-headers.css') }}"> 
+    @php
+      $baseUrl = env('STAGING_MAXIMA_URL') ?? config('app.url');
+    @endphp
+    {{-- <link rel="stylesheet" href="{{ $baseUrl }}/doi/css/core/tabler-doi.css">
+    <link rel="stylesheet" type="text/css" href="{{ $baseUrl }}/doi/css/styles/pages/sales-order.css">
+    <link rel="stylesheet" type="text/css" href="{{ $baseUrl }}/doi/css/styles/pages/inflows/forms.css">
+    <link rel="stylesheet" type="text/css" href="{{ $baseUrl }}/doi/css/styles/pages/outflows.css">
+    <link rel="stylesheet" href="{{ $baseUrl }}/doi/css/styles/pages/doc-headers.css"> --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Comforter&display=swap" rel="stylesheet">
@@ -42,7 +45,7 @@
         font-family: "Martian Mono", monospace;
         font-size: 1em;
         font-weight: 400;
-      }  
+      }
     /* acknowledgement-receipts */
       #ack-report-preview h1.doc-title {
         font-weight: 800;
@@ -59,9 +62,24 @@
         color: grey;
       }
     </style>
+
+    <!-- Directly added the CSS as Inline, External CSS on Cloudflare is not a guarantee -->
+    @include('_partials.displays.inline-css.doc-headers')
+    @include('_partials.displays.inline-css.sales-order')
+    @include('_partials.displays.inline-css.inflows')
+    @include('_partials.displays.inline-css.outflows')
+    @include('_partials.displays.inline-css.tabler-doi')
   </head>
   <body data-framework="laravel">
-    @include($documentView)
+    <div class="page content-tblr">
+      <div class="overlay"></div>
+      <div class="page-wrapper">
+        <div class="page-body">
+          @include($documentView)
+        </div>
+      </div>
+    </div>
+    
   </body>
 </html>
 

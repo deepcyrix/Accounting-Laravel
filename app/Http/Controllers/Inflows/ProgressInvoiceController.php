@@ -2,15 +2,19 @@
 
 namespace App\Http\Controllers\Inflows;
 
+use App\Exports\Inflows\Zip\InvoiceZipExport;
 use App\Http\Requests\BulkActionsRequest;
+use App\Http\Requests\Core\ExportRequest;
+use App\Jobs\ProcessExportZip;
 use App\Models\Customer;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Project;
 use App\Models\TaxCode;
 use App\Policies\ProgressBillingInvoicePolicy;
+use App\Services\PdfCacheManager;
 use Illuminate\Http\Request;
-
+use Spatie\LaravelPdf\Facades\Pdf;
 
 class ProgressInvoiceController extends BaseInvoiceController
 {
@@ -127,25 +131,149 @@ class ProgressInvoiceController extends BaseInvoiceController
             ->withSuccess('Selected entries have been deleted!');
     }
 
-    public function viewPdf(Request $request, $cipher)
+    public function exportZip(ExportRequest $request)
+    {
+        $this->authorize('view-any', ProgressBillingInvoicePolicy::class);
+        $this->validate($request, [
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries..',
+        ]);
+        $organization = auser()->organization;
+        $category = moduleCategory('progress-billing-invoices');
+
+        $bulkids = explode(',', $request->bulkids);
+        $entitiesIds = [];
+
+        // If specific IDs are provided (for checked items), use them
+        if ($request->has('bulkids')) {
+            $entitiesIds = $bulkids;
+        }
+
+        $exportClass = new InvoiceZipExport(
+            $organization->id,
+            $entitiesIds,
+            $category,
+        );
+
+        ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')
+            ->onConnection('redis')
+            ->onQueue('staging_export');
+
+        return redirect()
+            ->route(userSide().'.progress-billing-invoices.index', array_merge(request()->all()))
+            ->withInfo('Your ZIP export has begun and will be processed in background.');
+    }
+
+    /**
+     * Generate PDF content for a progress-billing invoice
+     */
+
+    protected function preparePdf($cipher)
+    {
+        $organization = auser()->organization;
+        $invoice = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $documentView = "portal.inflows.progress-billing-invoices.document";
+        $viewType = 'pdf';
+
+        $for_unbilled = 0;
+        $project = $invoice->project;
+        $contractTerm = null;
+        if ($project) {
+            foreach ($project->invoices as $invoicex) {
+                $for_unbilled += $invoicex->invoiceItems->where('created_at', '<=', $invoice->created_at)->sum('subtotal');
+            }
+            $contractTerm = $project->terms->where('invoice_id', $invoice->id)->first();
+        }
+
+        return compact('organization', 'invoice', 'documentView', 'viewType', 'contractTerm', 'for_unbilled');
+    }
+
+    private function generatePdfContent($cipher)
     {
         $data = $this->preparePdf($cipher);
 
-        return response($data['pdfContent'], 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "inline; filename=ProgressBilling_Invoice-{$data['invoice']->code}.pdf",
-        ]);
+        // Create temporary file path
+        $tempPdfPath = tempnam(sys_get_temp_dir(), 'pdf_');
 
+        try {
+            // Generate and save PDF to temporary location
+            Pdf::view('_partials.displays.pdf-generation-template', $data)
+                ->format('A4')
+                ->margins(5, 5, 5, 5)
+                ->save($tempPdfPath);
+
+            // Read the PDF content
+            $pdfContent = file_get_contents($tempPdfPath);
+
+            return $pdfContent;
+        } catch(\Exception $e) {
+            \Illuminate\Support\Facades\Log::error("Error generating PDF for Progress Billing Invoice {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString()
+            ]);
+
+            throw new \RuntimeException('PDF_GENERATION_FAILED');
+
+        } finally {
+            // Clean up temporary file
+            if (file_exists($tempPdfPath)) {
+                unlink($tempPdfPath);
+            }
+        }
+    }
+
+    public function viewPdf(Request $request, $cipher)
+    {
+        $invoice = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $cacheKey = PdfCacheManager::getCacheKey($invoice->id, $invoice->updated_at);
+
+        // Get or generate cached PDF
+        $pdfPath = PdfCacheManager::getOrGenerate($invoice->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+
+        return response()->file($pdfPath, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="Progress_Billing_Invoice-' . $invoice->code . '.pdf"',
+        ]);
     }
 
     public function downloadPdf(Request $request, $cipher)
     {
-        $data = $this->preparePdf($cipher);
+        $invoice = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $cacheKey = PdfCacheManager::getCacheKey($invoice->id, $invoice->updated_at);
 
-        return response($data['pdfContent'], 200, [
+        // Get or generate cached PDF
+        try {
+            $pdfPath = PdfCacheManager::getOrGenerate($invoice->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+        } catch (\RuntimeException $e) {
+            return redirect()
+                ->route(userSide().'.progress-billing-invoices.show', $cipher)
+                ->withDanger(
+                    "An error occurred while generating the PDF for printing. Please try again or contact your system administrator if the issue continues."
+                );
+        }
+
+        return response()->download($pdfPath, "Progress_Billing_Invoice-{$invoice->code}.pdf");
+    }
+
+    public function printPdf($cipher)
+    {
+        $invoice = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $cacheKey = PdfCacheManager::getCacheKey($invoice->id, $invoice->updated_at);
+
+        // Get or generate cached PDF
+        try {
+            $pdfPath = PdfCacheManager::getOrGenerate($invoice->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+        } catch (\RuntimeException $e) {
+            return redirect()
+                ->route(userSide().'.progress-billing-invoices.show', $cipher)
+                ->withDanger(
+                    "An error occurred while generating the PDF for printing. Please try again or contact your system administrator if the issue continues."
+                );
+        }
+
+        return response()->file($pdfPath, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "attachment; filename=ProgressBilling_Invoice-{$data['invoice']->code}.pdf",
+            'Content-Disposition' => 'inline; filename="Progress_Billing_Invoice-' . $invoice->code . '.pdf"',
         ]);
-
     }
 }

@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Inflows;
 
 use App\Exports\Inflows\ReceiptExport;
+use App\Exports\Inflows\Zip\AcknowledgementReceiptZipExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AckReceiptStoreRequest;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\ExportRequest;
 use App\Http\Requests\Core\UploadFileRequest;
 use App\Jobs\ProcessExport;
+use App\Jobs\ProcessExportZip;
 use App\Models\Activity;
 use App\Models\Bank;
 use App\Models\Project;
@@ -16,10 +18,12 @@ use App\Models\DefaultSignatory;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\MediaFile;
 use App\Models\StatusFlag;
+use App\Services\PdfCacheManager;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Spatie\Browsershot\Browsershot;
+use Spatie\LaravelPdf\Facades\Pdf;
 
 class AcknowledgementReceiptController extends Controller
 {
@@ -447,63 +451,137 @@ class AcknowledgementReceiptController extends Controller
             ->withInfo('Your Export has begun and will processed in background.');
     }
 
-    protected function preparePdf($cipher)
+    public function exportZip(ExportRequest $request)
     {
-        $organization = $this->getOrganization();
-        $decipher = decrypt($cipher);
-        $receipt = $this->moduleClass::where('code', $decipher)->first();
+        $this->authorize('view-any', $this->moduleClass);
+        $this->validate($request, [
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries..',
+        ]);
+        $organization = auser()->organization;
 
-        $documentView = "portal.inflows.{$this->kbModulePlural}.document";
+        $bulkids = explode(',', $request->bulkids);
+        $entitiesIds = [];
 
-        $html = view('_partials.displays.pdf-generation-template', compact('organization', 'receipt', 'documentView', 'cipher'))->render();
+        // If specific IDs are provided (for checked items), use them
+        if ($request->has('bulkids')) {
+            $entitiesIds = $bulkids;
+        }
 
-        $pdfContent = Browsershot::html($html)
-            ->format('A4')
-            ->showBackground()
-            ->margins(10, 10, 10, 10)
-            ->noSandbox()
-            ->timeout(30)
-            ->disableJavascript()
-            ->pdf();
+        $exportClass = new AcknowledgementReceiptZipExport(
+            $organization->id,
+            $entitiesIds,
+        );
 
-        return [
-            'receipt' => $receipt,
-            'pdfContent' => $pdfContent,
-        ];
+        ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')
+            ->onConnection('redis')
+            ->onQueue('staging_export');
+
+        return redirect()
+            ->route(userSide().'.acknowledgement-receipts.index', array_merge(request()->all()))
+            ->withInfo('Your ZIP export has begun and will be processed in background.');
     }
 
-    public function printPdf($cipher)
+    /**
+     * Generate PDF content for a acknowledgemnent receipt
+     */
+
+    protected function preparePdf($cipher)
+    {
+        $organization = auser()->organization;
+        $receipt = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $documentView = "portal.inflows.acknowledgement-receipts.document";
+        $viewType = 'pdf';
+
+        return compact('organization', 'receipt', 'documentView', 'viewType');
+    }
+
+    private function generatePdfContent($cipher)
     {
         $data = $this->preparePdf($cipher);
 
-        $pdfPath = storage_path("app/public/{$data['receipt']->code}.pdf");
+        // Create temporary file path
+        $tempPdfPath = tempnam(sys_get_temp_dir(), 'pdf_');
 
-        file_put_contents($pdfPath, $data['pdfContent']); 
-        
-        $pdfUrl = asset("storage/{$data['receipt']->code}.pdf");
+        try {
+            // Generate and save PDF to temporary location
+            Pdf::view('_partials.displays.pdf-generation-template', $data)
+                ->format('A4')
+                ->margins(5, 5, 5, 5)
+                ->save($tempPdfPath);
 
-        return view('_partials.functions.pdf-print', compact('pdfUrl'));
+            // Read the PDF content
+            $pdfContent = file_get_contents($tempPdfPath);
+
+            return $pdfContent;
+        } catch(\Exception $e) {
+            \Illuminate\Support\Facades\Log::error("Error generating PDF for Acknowledgement Receipt {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString()
+            ]);
+
+            throw new \RuntimeException('PDF_GENERATION_FAILED');
+
+        } finally {
+            // Clean up temporary file
+            if (file_exists($tempPdfPath)) {
+                unlink($tempPdfPath);
+            }
+        }
     }
 
     public function viewPdf(Request $request, $cipher)
     {
-        $data = $this->preparePdf($cipher);
+        $receipt = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $cacheKey = PdfCacheManager::getCacheKey($receipt->id, $receipt->updated_at);
 
-        return response($data['pdfContent'], 200, [
+        // Get or generate cached PDF
+        $pdfPath = PdfCacheManager::getOrGenerate($receipt->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+
+        return response()->file($pdfPath, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "inline; filename=Acknowledgement_Receipt-{$data['receipt']->code}.pdf",
+            'Content-Disposition' => 'inline; filename="Acknowledgement_Receipt-' . $receipt->code . '.pdf"',
         ]);
-
     }
 
     public function downloadPdf(Request $request, $cipher)
     {
-        $data = $this->preparePdf($cipher);
+        $receipt = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $cacheKey = PdfCacheManager::getCacheKey($receipt->id, $receipt->updated_at);
 
-        return response($data['pdfContent'], 200, [
+        // Get or generate cached PDF
+        try {
+            $pdfPath = PdfCacheManager::getOrGenerate($receipt->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+        } catch (\RuntimeException $e) {
+            return redirect()
+                ->route(userSide().'.acknowledgement-receipts.show', $cipher)
+                ->withDanger(
+                    "An error occurred while generating the PDF for printing. Please try again or contact your system administrator if the issue continues."
+                );
+        }
+
+        return response()->download($pdfPath, "Acknowledgement_Receipt-{$receipt->code}.pdf");
+    }
+
+    public function printPdf($cipher)
+    {
+        $receipt = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $cacheKey = PdfCacheManager::getCacheKey($receipt->id, $receipt->updated_at);
+
+        // Get or generate cached PDF
+        try {
+            $pdfPath = PdfCacheManager::getOrGenerate($receipt->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+        } catch (\RuntimeException $e) {
+            return redirect()
+                ->route(userSide().'.acknowledgement-receipts.show', $cipher)
+                ->withDanger(
+                    "An error occurred while generating the PDF for printing. Please try again or contact your system administrator if the issue continues."
+                );
+        }
+
+        return response()->file($pdfPath, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "attachment; filename=Acknowledgement_Receipt-{$data['receipt']->code}.pdf",
+            'Content-Disposition' => 'inline; filename="Acknowledgement_Receipt-' . $receipt->code . '.pdf"',
         ]);
-
     }
 }

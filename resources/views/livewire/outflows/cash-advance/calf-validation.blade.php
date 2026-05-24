@@ -5,7 +5,7 @@
       <section id="doc-title" class="text-center">
         <h1>
           CALF VALIDATION
-          @if($advanceEntry->latestStatus->name == 'liquidated')
+          @if($advanceEntry->latestStatus->name == 'liquidated' && $viewType !== 'pdf')
             <button type="button" wire:click="toggleEdit" class="btn btn-sm btn-outline-primary ms-2" title="Edit">
               <i class="ti ti-pencil"></i>
             </button>
@@ -110,58 +110,61 @@
               </div>
 
               {{-- Proof of Reimbursement --}}
-              <div class="row mb-0 align-items-center">
-                <label class="col-sm-4 col-form-label">Proof of Reimbursement</label>
-                <div class="col-sm-8">
-                  @if($isEditMode)
-                    <input type="file" name="attachment"
-                          class="form-control @error('attachment') is-invalid @enderror"
-                          accept="image/png, image/jpeg, .pdf, .docx">
-                    <small class="text-muted">(Upload a file if replacing the attachment)</small>
-                    @error('attachment')
-                      {{-- <div class="invalid-feedback">{{ $message }}</div> --}}
-                    @enderror
+              @if ($viewType !== 'pdf')
+                <div class="row mb-0 align-items-center">
+                  <label class="col-sm-4 col-form-label">Proof of Reimbursement</label>
+                  <div class="col-sm-8">
+                    @if($isEditMode)
+                      <input type="file" name="attachment"
+                            class="form-control @error('attachment') is-invalid @enderror"
+                            accept="image/png, image/jpeg, .pdf, .docx">
+                      <small class="text-muted">(Upload a file if replacing the attachment)</small>
+                      @error('attachment')
+                        {{-- <div class="invalid-feedback">{{ $message }}</div> --}}
+                      @enderror
 
-                    <p class="text-muted text-center my-2">
-                      You can either <strong>upload a File</strong> or provide a <strong>Dropbox / Google Drive link</strong> to the document.
-                    </p>
+                      <p class="text-muted text-center my-2">
+                        You can either <strong>upload a File</strong> or provide a <strong>Dropbox / Google Drive link</strong> to the document.
+                      </p>
 
-                    <div class="form-floating mb-3">
-                      <input 
-                          type="text" 
-                          class="form-control @error("document_link") is-invalid @enderror"
-                          name="document_link" 
-                          autocomplete="off" 
-                          placeholder="e.g https://drive.google.com/..."
-                          value="{{ $advanceEntry->reimbursement?->document_link }}"
-                          >
-                      <label for="lq_document_link" 
-                        class="form-label"> 
-                          Document Link
-                      </label>
-                    </div>
-                  @else
-                    @if ($advanceEntry->reimbursement)
-                      @php
-                        $attachment = $advanceEntry->reimbursement->attachments->first();
-                      @endphp
-
-                      @if ($attachment->attachment != null)
-                        <h3>Attachment</h3>
-                        @include('_partials.attachment-display', ['model' => $advanceEntry->reimbursement, 'type' => 'uploaded-file'])
-                      @endif
-                      
-                      @if ($attachment->document_link != null)
-                        <h3 class="mt-3">Alternative Doc Reference Link</h3>
-                        @include('_partials.attachment-display', ['model' => $advanceEntry->reimbursement, 'type' => 'document-link'])
-                      @endif
-                      
+                      <div class="form-floating mb-3">
+                        <input 
+                            type="text" 
+                            class="form-control @error("document_link") is-invalid @enderror"
+                            name="document_link" 
+                            autocomplete="off" 
+                            placeholder="e.g https://drive.google.com/..."
+                            value="{{ $advanceEntry->reimbursement?->document_link }}"
+                            >
+                        <label for="lq_document_link" 
+                          class="form-label"> 
+                            Document Link
+                        </label>
+                      </div>
                     @else
-                      <span class="badge badge-outline text-danger ">No Data</span>
+                      @if ($advanceEntry->reimbursement)
+                        @php
+                          $attachment = $advanceEntry->reimbursement->attachments->first();
+                        @endphp
+
+                        @if ($attachment->attachment != null)
+                          <h3>Attachment</h3>
+                          @include('_partials.attachment-display', ['model' => $advanceEntry->reimbursement, 'type' => 'uploaded-file'])
+                        @endif
+                        
+                        @if ($attachment->document_link != null)
+                          <h3 class="mt-3">Alternative Doc Reference Link</h3>
+                          @include('_partials.attachment-display', ['model' => $advanceEntry->reimbursement, 'type' => 'document-link'])
+                        @endif
+                        
+                      @else
+                        <span class="badge badge-outline text-danger ">No Data</span>
+                      @endif
                     @endif
-                  @endif
+                  </div>
                 </div>
-              </div>
+              @endif
+              
 
               {{-- Save Button --}}
               @if($isEditMode)
@@ -269,59 +272,61 @@
               </div>
 
               {{-- Proof of Cash Return --}}
-              <div class="row mb-0 align-items-center">
-                <label class="col-sm-4 col-form-label">Proof of Cash Return</label>
-                <div class="col-sm-8">
-                  @if($isEditMode)
-                    <input type="file" name="attachment"
-                          class="form-control @error('attachment') is-invalid @enderror"
-                          accept="image/png, image/jpeg, .pdf, .docx">
-                    @if ($advanceEntry->cashReturn)
-                      <small class="text-muted">(Upload a file if replacing the attachment)</small>
-                    @endif
-                    @error('attachment')
-                      {{-- <div class="invalid-feedback">{{ $message }}</div> --}}
-                    @enderror
-                    <p class="text-muted text-center my-2">
-                      You can either <strong>upload a File</strong> or provide a <strong>Dropbox / Google Drive link</strong> to the document.
-                    </p>
-
-                    <div class="form-floating mb-3">
-                      <input 
-                          type="text" 
-                          class="form-control @error("document_link") is-invalid @enderror"
-                          name="document_link" 
-                          autocomplete="off" 
-                          placeholder="e.g https://drive.google.com/..."
-                          value="{{ $advanceEntry->cashReturn?->document_link }}"
-                          >
-                      <label for="lq_document_link" 
-                        class="form-label"> 
-                          Document Link
-                      </label>
-                    </div>
-                  @else
-                    @if ($advanceEntry->cashReturn)
-                      @php
-                        $attachment = $advanceEntry->cashReturn->attachments->first();
-                      @endphp
-
-                      @if ($attachment->attachment != null)
-                        <h3>Attachment</h3>
-                        @include('_partials.attachment-display', ['model' => $advanceEntry->cashReturn, 'type' => 'uploaded-file'])
+              @if ($viewType !== 'pdf')
+                <div class="row mb-0 align-items-center">
+                  <label class="col-sm-4 col-form-label">Proof of Cash Return</label>
+                  <div class="col-sm-8">
+                    @if($isEditMode)
+                      <input type="file" name="attachment"
+                            class="form-control @error('attachment') is-invalid @enderror"
+                            accept="image/png, image/jpeg, .pdf, .docx">
+                      @if ($advanceEntry->cashReturn)
+                        <small class="text-muted">(Upload a file if replacing the attachment)</small>
                       @endif
-                      
-                      @if ($attachment->document_link != null)
-                        <h3 class="mt-3">Alternative Doc Reference Link</h3>
-                        @include('_partials.attachment-display', ['model' => $advanceEntry->cashReturn, 'type' => 'document-link'])
-                      @endif
+                      @error('attachment')
+                        {{-- <div class="invalid-feedback">{{ $message }}</div> --}}
+                      @enderror
+                      <p class="text-muted text-center my-2">
+                        You can either <strong>upload a File</strong> or provide a <strong>Dropbox / Google Drive link</strong> to the document.
+                      </p>
 
+                      <div class="form-floating mb-3">
+                        <input 
+                            type="text" 
+                            class="form-control @error("document_link") is-invalid @enderror"
+                            name="document_link" 
+                            autocomplete="off" 
+                            placeholder="e.g https://drive.google.com/..."
+                            value="{{ $advanceEntry->cashReturn?->document_link }}"
+                            >
+                        <label for="lq_document_link" 
+                          class="form-label"> 
+                            Document Link
+                        </label>
+                      </div>
                     @else
-                      <span class="badge badge-outline text-danger ">No Data</span>
+                      @if ($advanceEntry->cashReturn)
+                        @php
+                          $attachment = $advanceEntry->cashReturn->attachments->first();
+                        @endphp
+
+                        @if ($attachment->attachment != null)
+                          <h3>Attachment</h3>
+                          @include('_partials.attachment-display', ['model' => $advanceEntry->cashReturn, 'type' => 'uploaded-file'])
+                        @endif
+                        
+                        @if ($attachment->document_link != null)
+                          <h3 class="mt-3">Alternative Doc Reference Link</h3>
+                          @include('_partials.attachment-display', ['model' => $advanceEntry->cashReturn, 'type' => 'document-link'])
+                        @endif
+
+                      @else
+                        <span class="badge badge-outline text-danger ">No Data</span>
+                      @endif
                     @endif
-                  @endif
+                  </div>
                 </div>
-              </div>
+              @endif
 
               {{-- Save Button --}}
               @if($isEditMode)

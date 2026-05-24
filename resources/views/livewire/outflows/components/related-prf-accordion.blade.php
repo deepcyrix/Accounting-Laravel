@@ -3,19 +3,21 @@
 
     <div class="accordion-item {{ $includeInPrint ? '' : 'text-muted' }}">
       <!-- Accordion Button -->
-      <h2 class="accordion-header d-flex justify-content-between align-items-center">
-        <button class="accordion-button fw-bold no-print" type="button" data-bs-toggle="collapse" data-bs-target="#paymentRequestsContent">
-          Related Payment Requests ({{ $entity->paymentRequests->count() }})
-        </button>
-        <button type="button" class="btn btn-sm btn-outline-secondary toggle-print-section me-3 no-print" 
-            wire:click="togglePrint"
-            data-target="paymentRequestsContent" 
-            data-bs-toggle="tooltip"
-            data-bs-placement="bottom"
-            title="Toggle to include Related PRF in print document">
-          <i class="ti {{ $includeInPrint ? 'ti-eye' : 'ti-eye-off' }}"></i>
-        </button>
-      </h2>
+      @if ($viewType !== 'pdf')
+        <h2 class="accordion-header d-flex justify-content-between align-items-center">
+          <button class="accordion-button fw-bold no-print" type="button" data-bs-toggle="collapse" data-bs-target="#paymentRequestsContent">
+            Related Payment Requests ({{ $entity->paymentRequests->count() }})
+          </button>
+          {{-- <button type="button" class="btn btn-sm btn-outline-secondary toggle-print-section me-3 no-print" 
+              wire:click="togglePrint"
+              data-target="paymentRequestsContent" 
+              data-bs-toggle="tooltip"
+              data-bs-placement="bottom"
+              title="Toggle to include Related PRF in print document">
+            <i class="ti {{ $includeInPrint ? 'ti-eye' : 'ti-eye-off' }}"></i>
+          </button> --}}
+        </h2>
+      @endif
 
       <!-- Accordion Content -->
       <div id="paymentRequestsContent" class="accordion-collapse collapse show" data-bs-parent="#relatedPaymentRequestsAccordion">

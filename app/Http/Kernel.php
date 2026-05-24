@@ -109,5 +109,6 @@ class Kernel extends HttpKernel
         'check.status' => \App\Http\Middleware\CheckStatusMiddleware::class,
         'comingsoon' => \App\Http\Middleware\ComingSoonMiddleware::class,
         'guide' => \App\Http\Middleware\SetGuideLink::class,
+        'throttle.pdf' => \App\Http\Middleware\ThrottlePdfGeneration::class,
     ];
 }

@@ -116,6 +116,7 @@
             @if($voucher->paymentRequests && $voucher->paymentRequests->count() > 0)
               @livewire('outflows.components.related-prf-accordion', [
                 'entity' => $voucher,
+                'viewType' => isset($viewType) ? $viewType : null
               ])
             @endif
 
@@ -180,7 +181,7 @@
                 </div>
               </div>
             </div>
-            @if($voucher->pettyCashItems()->count() > 0)
+            @if($voucher->pettyCashItems()->count() > 0 && !isset($viewType) || $viewType !== 'pdf')
               <!-- Uploaded File -->
               <div class="row mt-4">
                 <div class="col-3">

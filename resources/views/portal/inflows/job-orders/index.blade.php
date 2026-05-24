@@ -26,7 +26,7 @@
       </a>
       @endcan
       @canany(['delete job-orders','export job-orders'])
-      @include('_partials.drop-actions', ['xlxs' => '#entity-export'])
+      @include('_partials.drop-actions', ['xlxs' => '#entity-export', 'pdf_export' => '#modal-pdf-export',])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
@@ -63,6 +63,15 @@
 @include('_partials.modals.batch-delete', ['url' => route(userside(). '.job-orders.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Job Order'])
 @include('_partials.modals.export', ['url' => route(userside(). '.job-orders.export', array_merge(request()->all()))])
+
+@include('_partials.modals.export', [
+  'url' => route(userside(). '.job-orders.exportZip', array_merge(request()->all())),
+  'modal_id' => 'modal-pdf-export',
+  'file_type' => 'PDF',
+  'message' => 'Do you really want to export the selected entries as PDF?',
+  'note_message' => 'This will generate a PDF for each selected job order and compile them into a zip file for download.',
+  'has_selected_entries' => true,
+])
 @endsection
 
 @section('offcanvas')

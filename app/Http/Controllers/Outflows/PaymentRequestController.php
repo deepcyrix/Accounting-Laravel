@@ -4,12 +4,15 @@ namespace App\Http\Controllers\Outflows;
 
 use App\Exports\Outflows\PaymentRequestExport;
 use App\Exports\Outflows\PaymentRequestReconExport;
+use App\Exports\Outflows\Zip\PaymentRequestZipExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\ExportRequest;
+use App\Services\PdfCacheManager;
 use App\Http\Requests\PaymentRequest\PrfReviewRequest;
 use App\Http\Requests\PaymentRequest\PrfStoreRequest;
 use App\Jobs\ProcessExport;
+use App\Jobs\ProcessExportZip;
 use App\Models\Activity;
 use App\Models\Core\Review;
 use App\Models\DefaultSignatory;
@@ -37,7 +40,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Spatie\Browsershot\Browsershot;
+use Spatie\LaravelPdf\Facades\Pdf;
 
 class PaymentRequestController extends Controller
 {
@@ -359,7 +362,7 @@ class PaymentRequestController extends Controller
             return redirect()
                 ->route($this->getReturnPath('index'))
                 ->withDanger(
-                    "$this->ucModuleSingle could not be saved. No changes were made. 
+                    "$this->ucModuleSingle could not be saved. No changes were made.
                     Please contact your system administrator if the issue continues."
                 );
         }
@@ -499,7 +502,7 @@ class PaymentRequestController extends Controller
     public function update(PrfStoreRequest $request, $cipher)
     {
         DB::beginTransaction();
-        
+
         try {
 
             $organization = $this->getOrganization();
@@ -680,7 +683,7 @@ class PaymentRequestController extends Controller
             return redirect()
                 ->route($this->getReturnPath('index'))
                 ->withDanger(
-                    "$this->ucModuleSingle could not be updated. 
+                    "$this->ucModuleSingle could not be updated.
                     Please contact your system administrator if the issue continues."
                 );
         }
@@ -786,7 +789,7 @@ class PaymentRequestController extends Controller
             return redirect()
                 ->route($this->getReturnPath('index'))
                 ->withDanger(
-                    "WT file could not be uploaded. 
+                    "WT file could not be uploaded.
                     Please contact your system administrator if the issue continues."
                 );
         }
@@ -851,7 +854,7 @@ class PaymentRequestController extends Controller
             return redirect()
                 ->route($this->getReturnPath('index'))
                 ->withDanger(
-                    "EWT file could not be uploaded. 
+                    "EWT file could not be uploaded.
                     Please contact your system administrator if the issue continues."
                 );
         }
@@ -1293,61 +1296,154 @@ class PaymentRequestController extends Controller
             ->withInfo('Your Export has begun and will processed in background.');
     }
 
+    public function exportZip(ExportRequest $request)
+    {
+        $this->authorize('view-any', $this->moduleClass);
+        $this->validate($request, [
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries..',
+        ]);
+        $organization = auser()->organization;
+
+        $bulkids = explode(',', $request->bulkids);
+        $startdate = $request->get('startdate', '');
+        $enddate = $request->get('enddate', '');
+        $search = $request->get('search', '');
+        $status = $request->get('status', '');
+        $has_journal_entry = $request->get('has_journal_entry');
+        $selectedApprover = $request->get('approver_select', '');
+        $selectedReviewer = $request->get('reviewer_select', '');
+        $has_voucher = $request->get('has_voucher', '');
+        $has_tax_code = $request->get('has_tax_code', '');
+        $paymentRequestIds = [];
+
+        // If specific IDs are provided (for checked items), use them
+        if ($request->has('bulkids')) {
+            $paymentRequestIds = $bulkids;
+        }
+
+        $exportClass = new PaymentRequestZipExport(
+            $organization->id,
+            $search,
+            $startdate,
+            $enddate,
+            $status,
+            $has_journal_entry,
+            $selectedApprover,
+            $selectedReviewer,
+            $has_voucher,
+            $has_tax_code,
+            $paymentRequestIds
+        );
+
+        ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')
+            ->onConnection('redis')
+            ->onQueue('staging_export');
+
+        return redirect()
+            ->route($this->getReturnPath('index'), array_merge(request()->all()))
+            ->withInfo('Your ZIP export has begun and will be processed in background.');
+    }
+
     protected function preparePdf($cipher)
     {
         $organization = $this->getOrganization();
         $pr = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $documentView = "portal.outflows.{$this->kbModulePlural}.document-pdf";
 
-        $documentView = "portal.outflows.{$this->kbModulePlural}.document";
+        return compact('organization', 'pr', 'documentView');
+    }
 
-        $html = view('_partials.displays.pdf-generation-template', compact('organization', 'pr', 'documentView'))->render();
+    /**
+     * Generate PDF content for a payment request
+     */
+    private function generatePdfContent($cipher)
+    {
+        $data = $this->preparePdf($cipher);
 
-        $pdfContent = Browsershot::html($html)
-            ->format('A4')
-            ->showBackground()
-            ->margins(10, 10, 10, 10)
-            ->noSandbox()
-            ->timeout(30)
-            ->disableJavascript()
-            ->pdf();
+        // Create temporary file path
+        $tempPdfPath = tempnam(sys_get_temp_dir(), 'pdf_');
 
-        return [
-            'pr' => $pr,
-            'pdfContent' => $pdfContent,
-        ];
+        try {
+            // Generate and save PDF to temporary location
+            Pdf::view('_partials.displays.pdf-generation-template', $data)
+                ->format('A4')
+                ->margins(5, 5, 5, 5)
+                ->save($tempPdfPath);
+
+            // Read the PDF content
+            $pdfContent = file_get_contents($tempPdfPath);
+
+            return $pdfContent;
+        } catch(\Exception $e) {
+            \Illuminate\Support\Facades\Log::error("Error generating PDF for Payment Request {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString()
+            ]);
+
+            throw new \RuntimeException('PDF_GENERATION_FAILED');
+
+        } finally {
+            // Clean up temporary file
+            if (file_exists($tempPdfPath)) {
+                unlink($tempPdfPath);
+            }
+        }
     }
 
     public function viewPdf(Request $request, $cipher)
     {
-        $data = $this->preparePdf($cipher);
+        $pr = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $cacheKey = PdfCacheManager::getCacheKey($pr->id, $pr->updated_at);
 
-        return response($data['pdfContent'], 200, [
+        // Get or generate cached PDF
+        $pdfPath = PdfCacheManager::getOrGenerate($pr->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+
+        return response()->file($pdfPath, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "inline; filename=Payment_Request-{$data['pr']->code}.pdf",
+            'Content-Disposition' => 'inline; filename="Payment_Request-' . $pr->code . '.pdf"',
         ]);
     }
 
     public function downloadPdf(Request $request, $cipher)
     {
-        $data = $this->preparePdf($cipher);
+        $pr = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $cacheKey = PdfCacheManager::getCacheKey($pr->id, $pr->updated_at);
 
-        return response($data['pdfContent'], 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "attachment; filename=Payment_Request-{$data['pr']->code}.pdf",
-        ]);
+        // Get or generate cached PDF
+        try {
+            $pdfPath = PdfCacheManager::getOrGenerate($pr->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+        } catch (\RuntimeException $e) {
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withDanger(
+                    "An error occurred while generating the PDF for printing. Please try again or contact your system administrator if the issue continues."
+                );
+        }
+
+        return response()->download($pdfPath, "Payment_Request-{$pr->code}.pdf");
     }
 
     public function printPdf($cipher)
     {
-        $data = $this->preparePdf($cipher);
+        $pr = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $cacheKey = PdfCacheManager::getCacheKey($pr->id, $pr->updated_at);
 
-        $pdfPath = storage_path("app/public/{$data['pr']->code}.pdf");
+        // Get or generate cached PDF
+        try {
+            $pdfPath = PdfCacheManager::getOrGenerate($pr->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+        } catch (\RuntimeException $e) {
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withDanger(
+                    "An error occurred while generating the PDF for printing. Please try again or contact your system administrator if the issue continues."
+                );
+        }
 
-        file_put_contents($pdfPath, $data['pdfContent']);
-
-        $pdfUrl = asset("storage/{$data['pr']->code}.pdf");
-
-        return view('_partials.functions.pdf-print', compact('pdfUrl'));
+        return response()->file($pdfPath, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="Payment_Request-' . $pr->code . '.pdf"',
+        ]);
     }
 
 

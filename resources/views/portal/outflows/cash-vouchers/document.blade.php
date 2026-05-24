@@ -143,6 +143,7 @@
             @if($voucher->paymentRequests && $voucher->paymentRequests->count() > 0)
               @livewire('outflows.components.related-prf-accordion', [
                 'entity' => $voucher,
+                'viewType' => isset($viewType) ? $viewType : null
               ])
             @endif
 
@@ -177,11 +178,11 @@
             </div>
             <!-- VAT Breakdown -->
             <div class="row">
-              <div class="col-12 col-md-6">
+              <div class="col-12 col-md-4">
                 <!-- Blank or Left Placeholder -->
               </div>
 
-              <div class="col-12 col-md-6 order-1 order-md-2">
+              <div class="col-12 col-md-8 order-1 order-md-2">
                 <div class="table-responsive w-100">
                   @livewire('outflows.outflow-components.vat-breakdown-output', [
                     'total_vat_inc' => $voucher->total_vat_inc,

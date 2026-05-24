@@ -12,7 +12,11 @@
     <table class="table card-table table-vcenter text-nowrap datatable" data-model="allocation">
       <thead>
         <tr>
-          <th class="dtheader"><input class="form-check-input align-middle checkAll me-3 my-0" type="checkbox" aria-label="Select all records">@sortablelink('code','ID')</th>
+          <th class="dtheader">
+            <input class="form-check-input align-middle checkAll me-3 my-0" type="checkbox" aria-label="Select all records" 
+            @if($parentChecked) disabled @endif {{ $parentChecked ? '' : '' }}>
+            @sortablelink('code','ID')
+          </th>
           <th class="dtheader">Status</th>
           {{-- <th class="dtheader">Request Date</th> --}}
           <th class="dtheader">Approximate Date</th>
@@ -30,7 +34,7 @@
             <td>
               <div class="d-flex align-items-center">
               <input class="form-check-input me-2" type="checkbox" aria-label="Select row"
-                value="{{ $item->id }}">
+                value="{{ $item->id }}" @if($parentChecked) disabled @endif {{ $parentChecked ? '' : '' }}>
                 @if ($isArchive)
                   {{ $item->code }}
                 @else

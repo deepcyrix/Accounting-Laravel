@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\Outflows;
 
 use App\Exports\Outflows\CashAdvanceExport;
+use App\Exports\Outflows\Zip\CashAdvanceZipExport;
+use App\Exports\Outflows\Zip\ProjectCashAdvanceZipExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Advances\CashAdvanceQuickRequest;
 use App\Http\Requests\Advances\ProjectCashAdvanceQuickRequest;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\ExportRequest;
 use App\Jobs\ProcessExport;
+use App\Jobs\ProcessExportZip;
 use App\Models\Activity;
 use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
@@ -22,6 +25,7 @@ use App\Models\Outflows\ProjectLiquidation;
 use App\Models\Project;
 use App\Models\StatusFlag;
 use App\Notifications\StatusChangedNotification;
+use App\Services\PdfCacheManager;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +33,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
 use Spatie\Browsershot\Browsershot;
+use Spatie\LaravelPdf\Facades\Pdf;
 
 class BaseCashAdvanceController extends Controller
 {
@@ -927,46 +932,48 @@ class BaseCashAdvanceController extends Controller
             ->withInfo('Your Export has begun and will processed in background.');
     }
 
-    protected function preparePdf($cipher)
+    public function exportZip(ExportRequest $request)
     {
-        $organization = $this->getOrganization();
-        $advanceEntry = $this->moduleClass::organizationWide()
-            ->where('code', decrypt($cipher))->first();
-        $projects = null;
-        if ($this->kbModulePlural == 'project-cash-advances') {
-            $projects = Project::all();
+        $this->authorize('view-any', $this->moduleClass);
+        $this->validate($request, [
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries..',
+        ]);
+        $organization = auser()->organization;
+
+        $bulkids = explode(',', $request->bulkids);
+        $entitiesIds = [];
+
+        // If specific IDs are provided (for checked items), use them
+        if ($request->has('bulkids')) {
+            $entitiesIds = $bulkids;
         }
 
-        $documentView = "portal.outflows.{$this->kbModulePlural}.document";
+        if ($this->kbModulePlural == 'cash-advances') {
+            $exportClass = new CashAdvanceZipExport(
+                $organization->id,
+                $entitiesIds
+            );
+        } else if ($this->kbModulePlural == 'project-cash-advances') {
+            $exportClass = new ProjectCashAdvanceZipExport(
+                $organization->id,
+                $entitiesIds
+            );
+        } else {
+            return redirect()
+                ->route($this->getReturnPath('index'), array_merge(request()->all()))
+                ->withDanger('Invalid export type..');
+        }
+        
 
-        $html = view('_partials.displays.pdf-generation-template', compact('organization', 'advanceEntry', 'projects', 'documentView'))->render();
+        ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')
+            ->onConnection('redis')
+            ->onQueue('staging_export');
 
-        $pdfContent = Browsershot::html($html)
-            ->format('A4')
-            ->showBackground()
-            ->margins(10, 10, 10, 10)
-            ->noSandbox()
-            ->timeout(30)
-            ->disableJavascript()
-            ->pdf();
-
-        return [
-            'advanceEntry' => $advanceEntry,
-            'pdfContent' => $pdfContent,
-        ];
-    }
-
-    public function printPdf($cipher)
-    {
-        $data = $this->preparePdf($cipher);
-
-        $pdfPath = storage_path("app/public/{$data['advanceEntry']->code}.pdf");
-
-        file_put_contents($pdfPath, $data['pdfContent']);
-
-        $pdfUrl = asset("storage/{$data['advanceEntry']->code}.pdf");
-
-        return view('_partials.functions.pdf-print', compact('pdfUrl'));
+        return redirect()
+            ->route($this->getReturnPath('index'), array_merge(request()->all()))
+            ->withInfo('Your ZIP export has begun and will be processed in background.');
     }
 
     private function setFlags($module, $request, $action, $date = null)

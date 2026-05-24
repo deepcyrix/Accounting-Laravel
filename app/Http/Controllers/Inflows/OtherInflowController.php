@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Inflows;
 
 use App\Exports\Inflows\OtherInflowExport;
 use App\Exports\Inflows\OtherInflowReconExport;
+use App\Exports\Inflows\Zip\OtherInflowZipExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\ExportRequest;
@@ -11,6 +12,7 @@ use App\Http\Requests\Core\UploadFileRequest;
 use App\Http\Requests\OtherInflowStoreRequest;
 use App\Http\Requests\OtherInflowUpdateRequest;
 use App\Jobs\ProcessExport;
+use App\Jobs\ProcessExportZip;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
@@ -21,6 +23,7 @@ use App\Models\MediaFile;
 use App\Models\Project;
 use App\Models\StatusFlag;
 use App\Notifications\OtherInflowReceivedNotification;
+use App\Services\PdfCacheManager;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +31,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Spatie\Browsershot\Browsershot;
+use Spatie\LaravelPdf\Facades\Pdf;
 
 class OtherInflowController extends Controller
 {
@@ -1058,64 +1062,150 @@ class OtherInflowController extends Controller
             ->withInfo('Your Export has begun and will processed in background.');
     }
 
+    public function exportZip(ExportRequest $request)
+    {
+        $this->authorize('view-any', $this->moduleClass);
+        $this->validate($request, [
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries..',
+        ]);
+        $organization = auser()->organization;
+        $modelType = $request->model_type ?? 'period';
+
+        $bulkids = explode(',', $request->bulkids);
+        $entitiesIds = [];
+
+        // If specific IDs are provided (for checked items), use them
+        if ($request->has('bulkids')) {
+            $entitiesIds = $bulkids;
+        }
+
+        if ($modelType === 'allocation') {
+
+            $model_type = 'allocation';
+        } elseif ($modelType === 'mixed') {
+            // Mixed selection of Periods and Other Inflows is not allowed for batch delete.
+            throw ValidationException::withMessages([
+                'message' => 'Batch export failed: mixed selection detected. Please select only Other Inflow Periods OR Other Inflow, not both.'
+            ]);
+        } else {
+            $model_type = 'period';
+        }
+
+        $exportClass = new OtherInflowZipExport(
+            $organization->id,
+            $entitiesIds,
+            $model_type
+        );
+
+        ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')
+            ->onConnection('redis')
+            ->onQueue('staging_export');
+
+        return redirect()
+            ->route($this->getReturnPath('index'), array_merge(request()->all()))
+            ->withInfo('Your ZIP export has begun and will be processed in background.');
+    }
+
     protected function preparePdf($cipher)
     {
         $organization = $this->getOrganization();
-        $decipher = decrypt($cipher);
-        $ot = $this->moduleClass::where('code', $decipher)->first();
-
+        $ot = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
         $documentView = "portal.inflows.{$this->kbModulePlural}.document";
 
-        $html = view('_partials.displays.pdf-generation-template', compact('organization', 'ot', 'documentView', 'cipher'))->render();
-
-        $pdfContent = Browsershot::html($html)
-            ->format('A4')
-            ->showBackground()
-            ->margins(10, 10, 10, 10)
-            ->noSandbox()
-            ->timeout(30)
-            ->disableJavascript()
-            ->pdf();
-
-        return [
-            'ot' => $ot,
-            'pdfContent' => $pdfContent,
-        ];
+        return compact('organization', 'ot', 'documentView');
     }
 
-    public function printPdf($cipher)
+    /**
+     * Generate PDF content for a other inflow
+     */
+    private function generatePdfContent($cipher)
     {
         $data = $this->preparePdf($cipher);
 
-        $pdfPath = storage_path("app/public/{$data['ot']->code}.pdf");
+        // Create temporary file path
+        $tempPdfPath = tempnam(sys_get_temp_dir(), 'pdf_');
 
-        file_put_contents($pdfPath, $data['pdfContent']); 
-        
-        $pdfUrl = asset("storage/{$data['ot']->code}.pdf");
+        try {
+            // Generate and save PDF to temporary location
+            Pdf::view('_partials.displays.pdf-generation-template', $data)
+                ->format('A4')
+                ->margins(5, 5, 5, 5)
+                ->save($tempPdfPath);
 
-        return view('_partials.functions.pdf-print', compact('pdfUrl'));
+            // Read the PDF content
+            $pdfContent = file_get_contents($tempPdfPath);
+
+            return $pdfContent;
+        } catch(\Exception $e) {
+            \Illuminate\Support\Facades\Log::error("Error generating PDF for Other Inflow {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString()
+            ]);
+
+            throw new \RuntimeException('PDF_GENERATION_FAILED');
+
+        } finally {
+            // Clean up temporary file
+            if (file_exists($tempPdfPath)) {
+                unlink($tempPdfPath);
+            }
+        }
     }
 
     public function viewPdf(Request $request, $cipher)
     {
-        $data = $this->preparePdf($cipher);
+        $ot = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $cacheKey = PdfCacheManager::getCacheKey($ot->id, $ot->updated_at);
 
-        return response($data['pdfContent'], 200, [
+        // Get or generate cached PDF
+        $pdfPath = PdfCacheManager::getOrGenerate($ot->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+
+        return response()->file($pdfPath, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "inline; filename=Other-Inflow-{$data['ot']->code}.pdf",
+            'Content-Disposition' => 'inline; filename="Other_Inflow-' . $ot->code . '.pdf"',
         ]);
-
     }
 
     public function downloadPdf(Request $request, $cipher)
     {
-        $data = $this->preparePdf($cipher);
+        $ot = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $cacheKey = PdfCacheManager::getCacheKey($ot->id, $ot->updated_at);
 
-        return response($data['pdfContent'], 200, [
+        // Get or generate cached PDF
+        try {
+            $pdfPath = PdfCacheManager::getOrGenerate($ot->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+        } catch (\RuntimeException $e) {
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withDanger(
+                    "An error occurred while generating the PDF for printing. Please try again or contact your system administrator if the issue continues."
+                );
+        }
+
+        return response()->download($pdfPath, "Other_Inflow-{$ot->code}.pdf");
+    }
+
+    public function printPdf($cipher)
+    {
+        $ot = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $cacheKey = PdfCacheManager::getCacheKey($ot->id, $ot->updated_at);
+
+        // Get or generate cached PDF
+        try {
+            $pdfPath = PdfCacheManager::getOrGenerate($ot->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+        } catch (\RuntimeException $e) {
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withDanger(
+                    "An error occurred while generating the PDF for printing. Please try again or contact your system administrator if the issue continues."
+                );
+        }
+
+        return response()->file($pdfPath, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "attachment; filename=Other-Inflow-{$data['ot']->code}.pdf",
+            'Content-Disposition' => 'inline; filename="Other_Inflow-' . $ot->code . '.pdf"',
         ]);
-
     }
 
     private function setFlags($module, $request, $action)
