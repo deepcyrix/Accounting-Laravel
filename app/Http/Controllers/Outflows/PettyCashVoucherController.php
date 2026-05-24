@@ -34,10 +34,10 @@ class PettyCashVoucherController extends BaseVoucherController
         $selectedReviewer = $request->get('reviewer_select', '');
 
         $exportClass = new PettyCashVoucherExport(
-            $organization->id, 
+            $organization->id,
             $search,
             $startdate,
-            $enddate, 
+            $enddate,
             $status,
             $has_journal_entry,
             $selectedApprover,
@@ -78,7 +78,7 @@ class PettyCashVoucherController extends BaseVoucherController
 
         ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('staging_export');
+            ->onQueue('pdf_zip_export');
 
         return redirect()
             ->route(userSide().'.petty-cash-vouchers.index', array_merge(request()->all()))

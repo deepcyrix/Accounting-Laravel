@@ -46,7 +46,7 @@ class SalesOrderController extends BaseOrderController
 
         ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('staging_export');
+            ->onQueue('pdf_zip_export');
 
         return redirect()
             ->route(userSide().'.sales-orders.index', array_merge(request()->all()))

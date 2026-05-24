@@ -276,7 +276,7 @@ class BaseCashAdvanceController extends Controller
         $request->validate((new $this->moduleRequestClass())->rules(), (new $this->moduleRequestClass())->messages());
         $this->authorize('create', $this->moduleClass);
         DB::beginTransaction();
-     
+
         try {
             $organization = $this->getOrganization();
             $advanceEntry = new $this->moduleClass();
@@ -965,11 +965,11 @@ class BaseCashAdvanceController extends Controller
                 ->route($this->getReturnPath('index'), array_merge(request()->all()))
                 ->withDanger('Invalid export type..');
         }
-        
+
 
         ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('staging_export');
+            ->onQueue('pdf_zip_export');
 
         return redirect()
             ->route($this->getReturnPath('index'), array_merge(request()->all()))

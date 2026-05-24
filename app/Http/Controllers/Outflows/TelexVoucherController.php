@@ -35,10 +35,10 @@ class TelexVoucherController extends BaseVoucherController
         $selectedReviewer = $request->get('reviewer_select', '');
 
         $exportClass = new TelexVoucherExport(
-            $organization->id, 
+            $organization->id,
             $search,
-            $startdate, 
-            $enddate, 
+            $startdate,
+            $enddate,
             $status,
             $has_journal_entry,
             $selectedApprover,
@@ -66,10 +66,10 @@ class TelexVoucherController extends BaseVoucherController
         $status = $request->get('status', '');
 
         $exportClass = new TelexVoucherReconExport(
-            $organization->id, 
+            $organization->id,
             $search,
-            $startdate, 
-            $enddate, 
+            $startdate,
+            $enddate,
             $status
         );
 
@@ -107,7 +107,7 @@ class TelexVoucherController extends BaseVoucherController
 
         ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('staging_export');
+            ->onQueue('pdf_zip_export');
 
         return redirect()
             ->route(userSide().'.telex-vouchers.index', array_merge(request()->all()))

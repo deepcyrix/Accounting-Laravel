@@ -35,10 +35,10 @@ class VoucherController extends BaseVoucherController
         $selectedReviewer = $request->get('reviewer_select', '');
 
         $exportClass = new VoucherExport(
-            $organization->id, 
+            $organization->id,
             $search,
-            $startdate, 
-            $enddate, 
+            $startdate,
+            $enddate,
             $status,
             $has_journal_entry,
             $selectedApprover,
@@ -66,10 +66,10 @@ class VoucherController extends BaseVoucherController
         $status = $request->get('status', '');
 
         $exportClass = new VoucherReconExport(
-            $organization->id, 
+            $organization->id,
             $search,
-            $startdate, 
-            $enddate, 
+            $startdate,
+            $enddate,
             $status
         );
 
@@ -107,7 +107,7 @@ class VoucherController extends BaseVoucherController
 
         ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('staging_export');
+            ->onQueue('pdf_zip_export');
 
         return redirect()
             ->route(userSide().'.vouchers.index', array_merge(request()->all()))

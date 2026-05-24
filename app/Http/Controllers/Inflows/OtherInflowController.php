@@ -42,7 +42,7 @@ class OtherInflowController extends Controller
     private $ucModulePlural; //upper-case words plural form
 
     private $ucModuleSingle; //upper-case words singular for
-    
+
     protected $moduleSlug; // e.g. sales-invoices
     protected $moduleTitlePlural; // e.g. Sales Invoices
     protected $moduleTitleSingular; // e.g. Sales Invoice
@@ -186,7 +186,7 @@ class OtherInflowController extends Controller
                 ->firstOrFail();
             $log = "updated";
         }
-        
+
         $period->project_id = $request->project_id;
         $period->customer_id = $request->customer_id;
 
@@ -197,7 +197,7 @@ class OtherInflowController extends Controller
         $period->grand_total = 0;
         $period->description = $request->description;
         $period->notes = $request->notes;
-        
+
         // Address
         $period->address_id = $request->selected_customer_address_id;
         $period->save();
@@ -317,7 +317,7 @@ class OtherInflowController extends Controller
                         $expectedDate
                     );
                     $this->storeInflows(request: $request, expectedDate: $request->expected_date, parent_period: $parent_period);
-                    
+
                     $parent_period->grand_total = $parent_period->otherInflows()->sum('total_expected_amt');
                     $parent_period->saveQuietly();
                     break;
@@ -333,10 +333,10 @@ class OtherInflowController extends Controller
                     for ($i = 0; $i < $entriesCount; $i++) {
                         $currentDate = $startDate->copy()->addDays($i);
                         $this->storeInflows(
-                            request: $request, 
-                            expectedDate: $currentDate, 
+                            request: $request,
+                            expectedDate: $currentDate,
                             parent_period: $parent_period,
-                            startDate: $startDate, 
+                            startDate: $startDate,
                             endDate: $endDate);
                     }
 
@@ -355,10 +355,10 @@ class OtherInflowController extends Controller
                     while ($currentDate->lte($endDate)) {
                         if ($currentDate->format('N') == $selectedWeekday) {
                             $this->storeInflows(
-                                request: $request, 
-                                expectedDate: $currentDate, 
+                                request: $request,
+                                expectedDate: $currentDate,
                                 parent_period: $parent_period,
-                                startDate: $startDate, 
+                                startDate: $startDate,
                                 endDate: $endDate);
                         }
                         $currentDate->addDay();
@@ -384,9 +384,9 @@ class OtherInflowController extends Controller
                         if ($targetDate->between($startDate, $endDate)) {
                             $this->storeInflows(
                                 request: $request,
-                                expectedDate: $currentDate, 
+                                expectedDate: $currentDate,
                                 parent_period: $parent_period,
-                                startDate: $startDate, 
+                                startDate: $startDate,
                                 endDate: $endDate);
                         }
                         $currentDate->addMonth();
@@ -405,10 +405,10 @@ class OtherInflowController extends Controller
                     $recurrences = getQuarterlyRecurrences($startDate, $endDate, $expectedDate);
                     foreach ($recurrences as $recurrence) {
                         $this->storeInflows(
-                            request: $request, 
-                            expectedDate: $recurrence, 
+                            request: $request,
+                            expectedDate: $recurrence,
                             parent_period: $parent_period,
-                            startDate: $startDate, 
+                            startDate: $startDate,
                             endDate: $endDate);
                     }
 
@@ -428,10 +428,10 @@ class OtherInflowController extends Controller
 
                     while ($currentDate->year <= $endYear) {
                         $this->storeInflows(
-                            request: $request, 
+                            request: $request,
                             expectedDate: $currentDate,
-                            parent_period: $parent_period, 
-                            startDate: $startDate, 
+                            parent_period: $parent_period,
+                            startDate: $startDate,
                             endDate: $endDate);
                         $currentDate->addYear();
                     }
@@ -488,11 +488,11 @@ class OtherInflowController extends Controller
         return view(
             $this->getReturnPath('show-period', 1),
             compact(
-                'breadcrumbs', 
-                'organization', 
-                'period', 
-                'activities', 
-                // 'signatories', 
+                'breadcrumbs',
+                'organization',
+                'period',
+                'activities',
+                // 'signatories',
                 'cipher'
             )
         );
@@ -537,12 +537,12 @@ class OtherInflowController extends Controller
             return view(
                 $this->getReturnPath('show', 1),
                 compact(
-                    'breadcrumbs', 
-                    'organization', 
-                    'ot', 
-                    'activities', 
-                    'projects', 
-                    'signatories', 
+                    'breadcrumbs',
+                    'organization',
+                    'ot',
+                    'activities',
+                    'projects',
+                    'signatories',
                     'cipher',
                     'statuses'
                 )
@@ -665,10 +665,10 @@ class OtherInflowController extends Controller
                     for ($i = 0; $i < $entriesCount; $i++) {
                         $currentDate = $startDate->copy()->addDays($i);
                         $inflow = $this->storeInflows(
-                            request: $request, 
-                            expectedDate: $currentDate, 
+                            request: $request,
+                            expectedDate: $currentDate,
                             parent_period: $parent_period,
-                            startDate: $startDate, 
+                            startDate: $startDate,
                             endDate: $endDate
                         );
                         $validInflows[] = $inflow->id;
@@ -734,9 +734,9 @@ class OtherInflowController extends Controller
                         if ($targetDate->between($startDate, $endDate)) {
                             $inflow = $this->storeInflows(
                                 request: $request,
-                                expectedDate: $currentDate, 
+                                expectedDate: $currentDate,
                                 parent_period: $parent_period,
-                                startDate: $startDate, 
+                                startDate: $startDate,
                                 endDate: $endDate);
 
                             $validInflows[] = $inflow->id;
@@ -761,14 +761,14 @@ class OtherInflowController extends Controller
                         $cipher
                     );
                     $recurrences = getQuarterlyRecurrences($startDate, $endDate, $expectedDate);
-                    
+
                     $validInflows = [];
                     foreach ($recurrences as $recurrence) {
                         $inflow = $this->storeInflows(
-                            request: $request, 
-                            expectedDate: $recurrence, 
+                            request: $request,
+                            expectedDate: $recurrence,
                             parent_period: $parent_period,
-                            startDate: $startDate, 
+                            startDate: $startDate,
                             endDate: $endDate
                         );
 
@@ -798,10 +798,10 @@ class OtherInflowController extends Controller
                     $validInflows = [];
                     while ($currentDate->year <= $endYear) {
                         $inflow = $this->storeInflows(
-                            request: $request, 
+                            request: $request,
                             expectedDate: $currentDate,
-                            parent_period: $parent_period, 
-                            startDate: $startDate, 
+                            parent_period: $parent_period,
+                            startDate: $startDate,
                             endDate: $endDate
                         );
 
@@ -1018,10 +1018,10 @@ class OtherInflowController extends Controller
         $status = $request->get('status', '');
 
         $exportClass = new OtherInflowExport(
-            $organization->id, 
+            $organization->id,
             $search,
-            $startdate, 
-            $enddate, 
+            $startdate,
+            $enddate,
             $status
         );
 
@@ -1046,10 +1046,10 @@ class OtherInflowController extends Controller
         $status = $request->get('status', '');
 
         $exportClass = new OtherInflowReconExport(
-            $organization->id, 
+            $organization->id,
             $search,
-            $startdate, 
-            $enddate, 
+            $startdate,
+            $enddate,
             $status
         );
 
@@ -1101,7 +1101,7 @@ class OtherInflowController extends Controller
 
         ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('staging_export');
+            ->onQueue('pdf_zip_export');
 
         return redirect()
             ->route($this->getReturnPath('index'), array_merge(request()->all()))

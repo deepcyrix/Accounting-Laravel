@@ -243,7 +243,7 @@ class BudgetAllocationController extends Controller
         }
 
         DB::beginTransaction();
-        
+
         try {
 
             // Check if request_date is within range_date if provided
@@ -711,7 +711,7 @@ class BudgetAllocationController extends Controller
         }
 
         DB::beginTransaction();
-        
+
         try {
 
             // Check if request_date is within range_date if provided
@@ -1081,7 +1081,7 @@ class BudgetAllocationController extends Controller
 
         ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('staging_export');
+            ->onQueue('pdf_zip_export');
 
         return redirect()
             ->route($this->getReturnPath('index'), array_merge(request()->all()))

@@ -106,7 +106,7 @@ class CashVoucherController extends BaseVoucherController
 
         ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('staging_export');
+            ->onQueue('pdf_zip_export');
 
         return redirect()
             ->route(userSide().'.cash-vouchers.index', array_merge(request()->all()))
