@@ -265,12 +265,14 @@
                     {!! $organization->invoiceEmailSetting->instruction !!}
                   </small>
                 @else
-                  <small class="d-flex flex-row bd-highlight fs-6 mb-3 no-print">
-                    <div class="p-2 text-muted">
-                      Need to add payment instructions for customers?
-                      <a href="{{ route('portal.organization.index') }}" target="_blank"><i class="ti ti-external-link"></i>Click here to setup</a>.
-                    </div>
-                  </small>
+                  @if (!isset($viewType) || $viewType !== 'pdf')
+                    <small class="d-flex flex-row bd-highlight fs-6 mb-3 no-print">
+                      <div class="p-2 text-muted">
+                        Need to add payment instructions for customers?
+                        <a href="{{ route('portal.organization.index') }}" target="_blank"><i class="ti ti-external-link"></i>Click here to setup</a>.
+                      </div>
+                    </small>
+                  @endif
                 @endif
               </div>
               <div class="col-6">
