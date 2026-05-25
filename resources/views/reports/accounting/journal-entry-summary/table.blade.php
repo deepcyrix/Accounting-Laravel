@@ -16,6 +16,7 @@
           <th class="dtheader text-end">Credit Amount</th>
           <th class="dtheader">Status</th>
           <th class="dtheader">Source Module</th>
+          <th class="dtheader">Bank Recon ID</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -118,6 +119,21 @@
                 </span>
               @else
                 <span class="badge badge-outline text-muted">Manual Journal</span>
+              @endif
+            </td>
+
+            <!-- Bank Recon ID -->
+            <td>
+              @if($journal->bank_recons->isNotEmpty())
+                <div class="d-flex gap-1 flex-wrap">
+                  @foreach($journal->bank_recons as $recon)
+                    <span class="badge badge-outline text-info" title="{{ $recon->code }}">
+                      {{ $recon->code }}
+                    </span>
+                  @endforeach
+                </div>
+              @else
+                <span class="text-muted small">—</span>
               @endif
             </td>
           </tr>

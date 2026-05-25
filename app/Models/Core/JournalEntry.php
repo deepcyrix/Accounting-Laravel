@@ -40,10 +40,20 @@ class JournalEntry extends Model
 
         'journable_id',
         'journable_type',
+
+        // Optional fields
+        'vat_category',
+        'deductibility',
+        'tax_date',
+        'supporting_document',
+        'vat_quarter_filled',
+        'itr_quarter',
+        'ewt_quarter'
     ];
 
     protected $casts = [
         'journal_date' => 'datetime',
+        'tax_date' => 'date',
     ];
 
     /**
@@ -61,6 +71,58 @@ class JournalEntry extends Model
         ],
         'debit_amount' => ['label' => 'Total Debit Amount', 'type' => 'decimal'],
         'credit_amount' => ['label' => 'Total Credit Amount', 'type' => 'decimal'],
+        'vat_category' => [
+            'label' => 'VAT Category', 
+            'type' => 'option',
+            'options' => [
+                'domestic_purchase_of_goods' => 'Domestic Purchase of Goods',
+                'domestic_purchase_of_services' => 'Domestic Purchase of Services',
+                'purchases_not_qualified_for_input_vat' => 'Purchases Not Qualified For Input VAT',
+                'importations_of_goods' => 'Importation of Goods',
+                'others' => 'others',
+                'non_deductible' => 'Non-Deductible'
+            ]
+        ],
+        'deductibility' => [
+            'label' => 'Deductibility', 
+            'type' => 'option',
+            'options' => [
+                'deductible' => 'Deductible',
+                'non_deductible' => 'Non-Deductible'
+            ]
+        ],
+        'tax_date' => ['label' => 'Tax Date', 'type' => 'date'],
+        'supporting_document' => ['label' => 'Supporting Document', 'type' => 'string'],
+        'vat_quarter_filled' => [
+            'label' => 'VAT Quarter Filled', 
+            'type' => 'option',
+            'options' => [
+                'q1' => 'Q1 (Jan - Mar)',
+                'q2' => 'Q2 (Apr - Jun)',
+                'q3' => 'Q3 (Jul - Sep)',
+                'q4' => 'Q4 (Oct - Dec)',
+            ]
+        ],
+        'itr_quarter' => [
+            'label' => 'ITR Quarter Filled', 
+            'type' => 'option',
+            'options' => [
+                'q1' => 'Q1 (Jan - Mar)',
+                'q2' => 'Q2 (Apr - Jun)',
+                'q3' => 'Q3 (Jul - Sep)',
+                'q4' => 'Q4 (Oct - Dec)',
+            ]
+        ],
+        'ewt_quarter' => [
+            'label' => 'EWT Quarter Filled', 
+            'type' => 'option',
+            'options' => [
+                'q1' => 'Q1 (Jan - Mar)',
+                'q2' => 'Q2 (Apr - Jun)',
+                'q3' => 'Q3 (Jul - Sep)',
+                'q4' => 'Q4 (Oct - Dec)',
+            ]
+        ],
     ];
 
     protected $searchableFields = [
@@ -209,6 +271,26 @@ class JournalEntry extends Model
     public function lines()
     {
         return $this->hasMany(JournalEntryLine::class);
+    }
+
+    /**
+     * Get all bank reconciliations linked to this journal entry's document
+     * Handles polymorphic relations - returns recons from documents that have bankTransactions
+     */
+    public function getBankReconsAttribute()
+    {
+        if (!$this->journable || !method_exists($this->journable, 'bankTransactions')) {
+            return collect();
+        }
+
+        // Get all bank transactions for this document
+        $transactions = $this->journable->bankTransactions()->get();
+
+        // Extract unique bank recons from transactions
+        return $transactions
+            ->filter(fn($transaction) => $transaction->bankRecon)
+            ->pluck('bankRecon')
+            ->unique('id');
     }
 
     public function attachments()

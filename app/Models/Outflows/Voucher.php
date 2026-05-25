@@ -129,7 +129,7 @@ class Voucher extends Model implements ReconTransactionDetails
 
     public function getRouteLinkAttribute()
     {
-        return route(userSide().'.vouchers.show', encrypt($this->code));
+        return route('portal.vouchers.show', encrypt($this->code));
     }
 
     public function moneyable()

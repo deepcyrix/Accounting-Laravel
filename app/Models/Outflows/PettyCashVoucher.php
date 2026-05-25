@@ -119,7 +119,7 @@ class PettyCashVoucher extends Model
 
     public function getRouteLinkAttribute()
     {
-        return route(userSide().'.petty-cash-vouchers.show', encrypt($this->code));
+        return route('portal.petty-cash-vouchers.show', encrypt($this->code));
     }
 
     public function moneyable()

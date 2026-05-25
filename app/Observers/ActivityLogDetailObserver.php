@@ -116,7 +116,7 @@ class ActivityLogDetailObserver
     /**
      * Format value based on column type, with support for relationship resolution
      */
-    private function formatValue($value, $type = 'string', Model $model = null, string $field = null, array $config = [])
+    private function formatValue($value, $type = 'string', Model $model = null, string $field = null, array $config = []): string
     {
         if ($value === null) {
             return '—';
@@ -127,6 +127,16 @@ class ActivityLogDetailObserver
             return $this->resolveRelationAttribute($model, $field, $value, $config['relation'], $config['attribute']);
         }
 
+        // Handle option/enum type with optional custom mappings
+        if ($type === 'option') {
+            // Check if custom options mapping is provided
+            if (isset($config['options']) && is_array($config['options'])) {
+                return $config['options'][(string) $value] ?? $this->humanizeOptionValue((string) $value);
+            }
+            // Auto-convert snake_case to Title Case
+            return $this->humanizeOptionValue((string) $value);
+        }
+
         return match ($type) {
             'date' => \Carbon\Carbon::parse($value)->format('F d, Y'),
             'datetime' => \Carbon\Carbon::parse($value)->format('F d, Y g:i A'),
@@ -135,6 +145,18 @@ class ActivityLogDetailObserver
             'boolean' => $value ? 'Yes' : 'No',
             default => (string) $value,
         };
+    }
+
+    /**
+     * Convert snake_case or kebab-case to Title Case
+     * Example: domestic_purchase_of_goods → Domestic Purchase Of Goods
+     */
+    private function humanizeOptionValue(string $value): string
+    {
+        // Replace underscores and hyphens with spaces
+        $humanized = str_replace(['_', '-'], ' ', $value);
+        // Capitalize each word
+        return ucwords(strtolower($humanized));
     }
 
     /**

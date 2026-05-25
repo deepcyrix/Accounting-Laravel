@@ -102,6 +102,82 @@
             </div>
           </section>
 
+          <!-- Tax & VAT Information -->
+          @if ($journalEntry->vat_category || $journalEntry->deductibility || $journalEntry->tax_date || $journalEntry->supporting_document || $journalEntry->vat_quarter_filled || $journalEntry->itr_quarter || $journalEntry->ewt_quarter)
+          <section>
+            <div class="card border-0 shadow-sm mb-3 bg-light-subtle">
+              <div class="card-header bg-white border-bottom-0 d-flex align-items-center gap-2 py-2">
+                <i class="ti ti-file-invoice text-primary fs-4"></i>
+                <span class="fs-5 fw-semibold text-primary">Tax & VAT Information</span>
+              </div>
+              <div class="card-body pt-3 pb-2">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <div class="row mb-2">
+                      <div class="col-6">
+                        <label class="form-label summary-label"><i class="ti ti-receipt-tax me-1 text-info"></i> VAT Category</label>
+                        <div class="mb-0 text-muted">
+                          {{ $journalEntry->vat_category ? str_replace('_', ' ', ucwords($journalEntry->vat_category, '_')) : '—' }}
+                        </div>
+                      </div>
+                      <div class="col-6">
+                        <label class="form-label summary-label"><i class="ti ti-percentage me-1 text-info"></i> Deductibility</label>
+                        <div class="mb-0 text-muted">
+                          {{ $journalEntry->deductibility ? str_replace('_', ' ', ucwords($journalEntry->deductibility, '_')) : '—' }}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="row mb-2">
+                      <div class="col-12">
+                        <label class="form-label summary-label"><i class="ti ti-file-description me-1 text-info"></i> Supporting Document</label>
+                        <div class="mb-0 text-muted border rounded p-2 bg-white" style="max-height: 100px; overflow-y: auto;">
+                          @if ($journalEntry->supporting_document)
+                            {!! nl2br($journalEntry->supporting_document) !!}
+                          @else
+                            —
+                          @endif
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="row mb-2">
+                      <div class="col-6">
+                        <label class="form-label summary-label"><i class="ti ti-calendar-event me-1 text-info"></i> Tax Date</label>
+                        <div class="mb-0 text-muted">
+                          {{ $journalEntry->tax_date ? date('F d Y', strtotime($journalEntry->tax_date)) : '—' }}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="row mb-2">
+                      <div class="col-6">
+                        <label class="form-label summary-label"><i class="ti ti-calendar-stats me-1 text-info"></i> VAT Quarter Filed</label>
+                        <div class="mb-0 text-muted">
+                          {{ $journalEntry->vat_quarter_filled ? strtoupper($journalEntry->vat_quarter_filled) : '—' }}
+                        </div>
+                      </div>
+                      <div class="col-6">
+                        <label class="form-label summary-label"><i class="ti ti-calendar-stats me-1 text-info"></i> ITR Quarter</label>
+                        <div class="mb-0 text-muted">
+                          {{ $journalEntry->itr_quarter ? strtoupper($journalEntry->itr_quarter) : '—' }}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="row mb-2">
+                      <div class="col-6">
+                        <label class="form-label summary-label"><i class="ti ti-calendar-stats me-1 text-info"></i> EWT Quarter</label>
+                        <div class="mb-0 text-muted">
+                          {{ $journalEntry->ewt_quarter ? strtoupper($journalEntry->ewt_quarter) : '—' }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+          @endif
+
           <!-- Journal Entry Lines -->
           <div class="card shadow-sm">
             <div class="card-header d-flex justify-content-between align-items-center">

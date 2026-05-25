@@ -33,48 +33,162 @@
 <div class="container-fluid px-4">
 
   <!-- Journal Entry Form -->
-  <div class="row">
-    <div class="col-lg-9 mb-3">
-      <form id="journalEntryForm" 
-        novalidate 
+  <div class="row g-2 g-lg-3">
+    <div class="col-12 col-lg-9 mb-3 mb-lg-0">
+      <form id="journalEntryForm"
+        novalidate
         class="needs-validation"
-        action="{{ $action_url }}" 
-        method="POST" 
+        action="{{ $action_url }}"
+        method="POST"
         enctype="multipart/form-data">
         @csrf
         @if ($form_type == 'edit')
           @method('PATCH')
         @endif
         <div class="card shadow-sm mb-4">
-          <div class="card-header d-flex justify-content-between align-items-center">
+          <div class="card-header d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
             <h3 class="mb-0"><i class="ti ti-file-text me-1"></i> New Journal Entry</h3>
-            <a 
-              href="{{ route('portal.journal-entries.documentIndex', ['model' => $modelClass, 'id' => $cipher]) }}" 
-              class="btn btn-outline-secondary">
+            <a
+              href="{{ route('portal.journal-entries.documentIndex', ['model' => $modelClass, 'id' => $cipher]) }}"
+              class="btn btn-outline-secondary btn-sm">
               <i class="ti ti-arrow-left me-1"></i> Back to Journal Entry List
             </a>
           </div>
 
           <div class="card-body">
-            <div class="row mb-3">
-              <div class="col-md-8">
+            <div class="row mb-3 g-2">
+              <div class="col-12 col-lg-8 mb-2 mb-lg-0">
                 <label for="description" class="form-label required">Description</label>
-                <textarea 
-                  class="form-control" 
-                  name="description" 
-                  id="description" 
-                  rows="2" 
-                  placeholder="Enter journal entry description..." 
+                <textarea
+                  class="form-control"
+                  name="description"
+                  id="description"
+                  rows="2"
+                  placeholder="Enter journal entry description..."
                   required>{{ old('description') ?? ($journalEntry->description ?? ($model->journal_description ?? '')) }}</textarea>
                 @include('_partials.validation', [])
               </div>
-              <div class="col-md-4">
-                <label class="form-label required">Date</label>
-                <input type="date" 
-                  name="journal_date" 
-                  class="form-control" 
-                  value="{{ old('journal_date') ?? (isset($journalEntry) ? $journalEntry->journal_date->format('Y-m-d') : date('Y-m-d')) }}"
-                  required>
+              <div class="col-12 col-lg-4">
+                <div class="mb-2">
+                  <label class="form-label required">Date</label>
+                  <input type="date"
+                    name="journal_date"
+                    class="form-control"
+                    value="{{ old('journal_date') ?? (isset($journalEntry) ? $journalEntry->journal_date->format('Y-m-d') : date('Y-m-d')) }}"
+                    required>
+                  @include('_partials.validation', [])
+                </div>
+                <div class="mb-0">
+                  <label for="tax_date" class="form-label">Tax Date</label>
+                  <input type="date"
+                    name="tax_date"
+                    class="form-control"
+                    value="{{ old('tax_date') ?? (isset($journalEntry) && $journalEntry->tax_date ? $journalEntry->tax_date->format('Y-m-d') : '') }}">
+                  @include('_partials.validation', [])
+                </div>
+              </div>
+            </div>
+
+            <div class="hr-text fs-5 text-muted">Tax and VAT Fields</div>
+
+            <!-- Optional Tax and VAT Fields -->
+            <div class="row mb-3 g-2">
+              <div class="col-12 col-sm-6">
+                <label for="vat_category" class="form-label">VAT Category</label>
+                <select
+                  class="form-control form-select"
+                  name="vat_category"
+                  id="vat_category">
+                  <option value="">-- Select VAT Category --</option>
+                  <option value="domestic_purchase_of_goods" {{ old('vat_category') ?? ($journalEntry->vat_category ?? '') == 'domestic_purchase_of_goods' ? 'selected' : '' }}>
+                    Domestic Purchase of Goods
+                  </option>
+                  <option value="domestic_purchase_of_services" {{ old('vat_category') ?? ($journalEntry->vat_category ?? '') == 'domestic_purchase_of_services' ? 'selected' : '' }}>
+                    Domestic Purchase of Services
+                  </option>
+                  <option value="purchases_not_qualified_for_input_vat" {{ old('vat_category') ?? ($journalEntry->vat_category ?? '') == 'purchases_not_qualified_for_input_vat' ? 'selected' : '' }}>
+                    Purchases Not Qualified For Input VAT
+                  </option>
+                  <option value="importations_of_goods" {{ old('vat_category') ?? ($journalEntry->vat_category ?? '') == 'importations_of_goods' ? 'selected' : '' }}>
+                    Importations of Goods
+                  </option>
+                  <option value="others" {{ old('vat_category') ?? ($journalEntry->vat_category ?? '') == 'others' ? 'selected' : '' }}>
+                    Others
+                  </option>
+                  <option value="non_deductible" {{ old('vat_category') ?? ($journalEntry->vat_category ?? '') == 'non_deductible' ? 'selected' : '' }}>
+                    Non-Deductible
+                  </option>
+                </select>
+                @include('_partials.validation', [])
+              </div>
+              <div class="col-12 col-sm-6">
+                <label for="deductibility" class="form-label">Deductibility</label>
+                <select
+                  class="form-control form-select"
+                  name="deductibility"
+                  id="deductibility">
+                  <option value="">-- Select Deductibility --</option>
+                  <option value="deductible" {{ old('deductibility') ?? ($journalEntry->deductibility ?? '') == 'deductible' ? 'selected' : '' }}>Deductible</option>
+                  <option value="non_deductible" {{ old('deductibility') ?? ($journalEntry->deductibility ?? '') == 'non_deductible' ? 'selected' : '' }}>Non-Deductible</option>
+                </select>
+                @include('_partials.validation', [])
+              </div>
+            </div>
+
+            <div class="row mb-3 g-2">
+              <div class="col-12">
+                <label for="supporting_document" class="form-label">Supporting Document</label>
+                <textarea
+                  name="supporting_document"
+                  class="form-control"
+                  id="supporting_document"
+                  rows="3">{{ old('supporting_document') ?? ($journalEntry->supporting_document ?? '') }}</textarea>
+                {{-- <small class="form-text text-muted">Accepted formats: PDF, DOC, DOCX, XLS, XLSX, JPG, PNG</small> --}}
+                @include('_partials.validation', [])
+              </div>
+            </div>
+
+            <div class="row mb-3 g-2">
+              <div class="col-12 col-sm-6 col-lg-4">
+                <label for="vat_quarter_filled" class="form-label">VAT Quarter Filed</label>
+                <select
+                  class="form-control form-select"
+                  name="vat_quarter_filled"
+                  id="vat_quarter_filled">
+                  <option value="">-- Select Quarter --</option>
+                  <option value="q1" {{ old('vat_quarter_filled') ?? ($journalEntry->vat_quarter_filled ?? '') == 'q1' ? 'selected' : '' }}>Q1 (Jan - Mar)</option>
+                  <option value="q2" {{ old('vat_quarter_filled') ?? ($journalEntry->vat_quarter_filled ?? '') == 'q2' ? 'selected' : '' }}>Q2 (Apr - Jun)</option>
+                  <option value="q3" {{ old('vat_quarter_filled') ?? ($journalEntry->vat_quarter_filled ?? '') == 'q3' ? 'selected' : '' }}>Q3 (Jul - Sep)</option>
+                  <option value="q4" {{ old('vat_quarter_filled') ?? ($journalEntry->vat_quarter_filled ?? '') == 'q4' ? 'selected' : '' }}>Q4 (Oct - Dec)</option>
+                </select>
+                @include('_partials.validation', [])
+              </div>
+              <div class="col-12 col-sm-6 col-lg-4">
+                <label for="itr_quarter" class="form-label">ITR Quarter</label>
+                <select
+                  class="form-control form-select"
+                  name="itr_quarter"
+                  id="itr_quarter">
+                  <option value="">-- Select Quarter --</option>
+                  <option value="q1" {{ old('itr_quarter') ?? ($journalEntry->itr_quarter ?? '') == 'q1' ? 'selected' : '' }}>Q1 (Jan - Mar)</option>
+                  <option value="q2" {{ old('itr_quarter') ?? ($journalEntry->itr_quarter ?? '') == 'q2' ? 'selected' : '' }}>Q2 (Apr - Jun)</option>
+                  <option value="q3" {{ old('itr_quarter') ?? ($journalEntry->itr_quarter ?? '') == 'q3' ? 'selected' : '' }}>Q3 (Jul - Sep)</option>
+                  <option value="q4" {{ old('itr_quarter') ?? ($journalEntry->itr_quarter ?? '') == 'q4' ? 'selected' : '' }}>Q4 (Oct - Dec)</option>
+                </select>
+                @include('_partials.validation', [])
+              </div>
+              <div class="col-12 col-sm-6 col-lg-4">
+                <label for="ewt_quarter" class="form-label">EWT Quarter</label>
+                <select
+                  class="form-control form-select"
+                  name="ewt_quarter"
+                  id="ewt_quarter">
+                  <option value="">-- Select Quarter --</option>
+                  <option value="q1" {{ old('ewt_quarter') ?? ($journalEntry->ewt_quarter ?? '') == 'q1' ? 'selected' : '' }}>Q1 (Jan - Mar)</option>
+                  <option value="q2" {{ old('ewt_quarter') ?? ($journalEntry->ewt_quarter ?? '') == 'q2' ? 'selected' : '' }}>Q2 (Apr - Jun)</option>
+                  <option value="q3" {{ old('ewt_quarter') ?? ($journalEntry->ewt_quarter ?? '') == 'q3' ? 'selected' : '' }}>Q3 (Jul - Sep)</option>
+                  <option value="q4" {{ old('ewt_quarter') ?? ($journalEntry->ewt_quarter ?? '') == 'q4' ? 'selected' : '' }}>Q4 (Oct - Dec)</option>
+                </select>
                 @include('_partials.validation', [])
               </div>
             </div>
@@ -82,7 +196,7 @@
             <hr>
 
             <!-- Repeater Table for Journal Items -->
-            <div>
+            <div class="table-responsive">
               @livewire('core.journal-entry.form.journal-entry-line-repeater', [
                 'journal_entry_id' => isset($journalEntry) ? $journalEntry->id : null,
                 'model' => $model,
@@ -99,7 +213,7 @@
       </form>
     </div>
 
-    <div class="col-lg-3">
+    <div class="col-12 col-lg-3">
       <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
         @include('_partials.error-alert')
         @include('_partials.warning-alert')
@@ -134,7 +248,7 @@
 
   function addHiddenInput(name, value) {
     let input = $('#journalEntryForm').find('input[name="' + name + '"]');
-    
+
     if (input.length === 0) {
       $('#journalEntryForm').append('<input type="hidden" name="' + name + '" value="' + value + '">');
     } else {

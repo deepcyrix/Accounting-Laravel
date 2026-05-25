@@ -109,7 +109,7 @@ class OtherInflowPeriod extends Model
 
     public function getRouteLinkAttribute()
     {
-        return route(userSide().'.other-inflows.showPeriod', encrypt($this->code));
+        return route('portal.other-inflows.showPeriod', encrypt($this->code));
     }
 
     public function customer()

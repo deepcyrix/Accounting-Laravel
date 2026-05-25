@@ -189,6 +189,7 @@ class JournalEntryController extends Controller
 
 
         $activities = Activity::where('subject_type', get_class($journalEntry))
+                ->where('event', null)
                 ->where('subject_id', $journalEntry->id)
                 ->get();
                 

@@ -112,7 +112,7 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
 
     public function getRouteLinkAttribute()
     {
-        return route(userSide().'.acknowledgement-receipts.show', encrypt($this->code));
+        return route('portal.acknowledgement-receipts.show', encrypt($this->code));
     }
 
     public function moneyable()

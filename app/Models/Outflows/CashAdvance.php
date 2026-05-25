@@ -106,7 +106,7 @@ class CashAdvance extends Model
 
     public function getRouteLinkAttribute()
     {
-        return route(userSide().'.cash-advances.show', encrypt($this->code));
+        return route('portal.cash-advances.show', encrypt($this->code));
     }
 
     public function moneyable()

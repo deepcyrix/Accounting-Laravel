@@ -144,7 +144,7 @@ class CheckVoucher extends Model implements ReconTransactionDetails
 
     public function getRouteLinkAttribute()
     {
-        return route(userSide().'.check-vouchers.show', encrypt($this->code));
+        return route('portal.check-vouchers.show', encrypt($this->code));
     }
 
     public function moneyable()

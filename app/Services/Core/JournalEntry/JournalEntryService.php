@@ -79,6 +79,15 @@ class JournalEntryService
             $entry->credit_amount = $data['total_credit'];
             $entry->creator_id = auser()->id;
 
+            // optional fields here
+            $entry->vat_category = $data['vat_category'] ?? null;
+            $entry->deductibility = $data['deductibility'] ?? null;
+            $entry->tax_date = $data['tax_date'] ?? null;
+            $entry->supporting_document = $data['supporting_document'] ?? null;
+            $entry->vat_quarter_filled = $data['vat_quarter_filled'] ?? null;
+            $entry->itr_quarter = $data['itr_quarter'] ?? null;
+            $entry->ewt_quarter = $data['ewt_quarter'] ?? null;
+
             // Attach to document if exists, otherwise just save
             if ($document && method_exists($document, 'journalEntries')) {
                 $document->journalEntries()->save($entry);
@@ -163,6 +172,15 @@ class JournalEntryService
             if ((float) $journalEntry->credit_amount !== (float) $data['total_credit']) {
                 $journalEntry->credit_amount = $data['total_credit'];
             }
+
+            // optional fields here
+            $journalEntry->vat_category = $data['vat_category'] ?? null;
+            $journalEntry->deductibility = $data['deductibility'] ?? null;
+            $journalEntry->tax_date = $data['tax_date'] ?? null;
+            $journalEntry->supporting_document = $data['supporting_document'] ?? null;
+            $journalEntry->vat_quarter_filled = $data['vat_quarter_filled'] ?? null;
+            $journalEntry->itr_quarter = $data['itr_quarter'] ?? null;
+            $journalEntry->ewt_quarter = $data['ewt_quarter'] ?? null;
 
             $journalEntry->save();
 

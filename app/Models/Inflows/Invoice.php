@@ -101,9 +101,9 @@ class Invoice extends Model implements ReconTransactionDetails
     public function getRouteLinkAttribute()
     {
         return match($this->category) {
-            'sales' => route(userSide().'.sales-invoices.show', encrypt($this->code)),
-            'service' => route(userSide().'.service-invoices.show', encrypt($this->code)),
-            'progress-billing' => route(userSide().'.progress-billing-invoices.show', encrypt($this->code)),
+            'sales' => route('portal.sales-invoices.show', encrypt($this->code)),
+            'service' => route('portal.service-invoices.show', encrypt($this->code)),
+            'progress-billing' => route('portal.progress-billing-invoices.show', encrypt($this->code)),
         };
     }
 

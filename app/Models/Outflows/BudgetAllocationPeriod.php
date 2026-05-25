@@ -113,7 +113,7 @@ class BudgetAllocationPeriod extends Model
 
     public function getRouteLinkAttribute()
     {
-        return route(userSide().'.budget-allocations.showPeriod', encrypt($this->code));
+        return route('portal.budget-allocations.showPeriod', encrypt($this->code));
     }
 
     public function getPeriodAmountAttribute()

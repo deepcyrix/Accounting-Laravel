@@ -157,7 +157,7 @@ class OtherInflow extends Model implements ReconTransactionDetails
 
     public function getRouteLinkAttribute()
     {
-        return route(userSide().'.other-inflows.show', encrypt($this->code));
+        return route('portal.other-inflows.show', encrypt($this->code));
     }
 
     public function items()

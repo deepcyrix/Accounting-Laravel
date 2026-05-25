@@ -215,7 +215,7 @@ class PaymentRequest extends Model implements ReconTransactionDetails
 
     public function getRouteLinkAttribute()
     {
-        return route(userSide().'.payment-requests.show', encrypt($this->code));
+        return route('portal.payment-requests.show', encrypt($this->code));
     }
 
 

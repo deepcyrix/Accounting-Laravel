@@ -67,6 +67,15 @@ class JournalEntryFormRequest extends FormRequest
                 'min:2',
                 new JournalLineRule()
             ],
+
+            // Optional Fields
+            'vat_category' => ['nullable', 'string'],
+            'deductibility' => ['nullable', 'string'],
+            'tax_date' => ['nullable', 'date'],
+            'supporting_document' => ['nullable', 'string'],
+            'vat_quarter_filled' => ['nullable', 'in:q1,q2,q3,q4'],
+            'itr_quarter' => ['nullable', 'in:q1,q2,q3,q4'],
+            'ewt_quarter' => ['nullable', 'in:q1,q2,q3,q4'],
         ];
     }
 
@@ -92,6 +101,13 @@ class JournalEntryFormRequest extends FormRequest
             'journal_lines.required' => 'At least two journal lines are required.',
             'journal_lines.array' => 'The journal lines must be in a valid format.',
             'journal_lines.min' => 'A journal entry must have at least two lines (one debit and one credit).',
+
+            'vat_category.string' => 'The VAT category must be a valid text.',
+            'deductibility.string' => 'The deductibility must be a valid text.',
+            'tax_date.date' => 'Please provide a valid date for the tax date.',
+            'vat_quarter_filled.in' => 'The VAT quarter filled must be one of the following: q1, q2, q3, q4.',
+            'itr_quarter.in' => 'The ITR quarter must be one of the following: q1, q2, q3, q4.',
+            'ewt_quarter.in' => 'The EWT quarter must be one of the following: q1, q2, q3, q4.',
         ];
     }
 
