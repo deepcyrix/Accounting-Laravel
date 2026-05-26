@@ -47,6 +47,7 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
 
         DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
         $query = Project::where('organization_id', $this->organization_id)
+            ->where('contract_date', '<=', $reportDate)
             ->with([
                 'invoices' => function ($query) use($reportDate, $allCategoryIds){
                     $query->where('inv_date', '<=', $reportDate);

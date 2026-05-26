@@ -43,6 +43,7 @@ class ArcReportController extends Controller
         $project_status = $request->get('project_status', '');
         DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
         $query = Project::organizationWide()
+            ->where('contract_date', '<=', $reportDate)
             ->with([
                 'invoices' => function ($query) use($reportDate, $allCategoryIds){
                     $query->where('inv_date', '<=', $reportDate);
