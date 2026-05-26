@@ -68,8 +68,11 @@ class JournalEntryService
             if ($document && method_exists($document, 'project') && $document->project) {
                 $entry->project_id = $document->project->id;
             }
-            else {
+            else if ($data['project_id'] ?? null) {
                 $entry->project_id = $data['project_id'];
+            }
+            else {
+                $entry->project_id = null;
             }
 
             $entry->organization_id = $organization->id;
@@ -157,8 +160,11 @@ class JournalEntryService
             if ($document && method_exists($document, 'project') && $document->project) {
                 $journalEntry->project_id = $document->project->id;
             }
-            else {
+            else if ($data['project_id'] ?? null) {
                 $journalEntry->project_id = $data['project_id'];
+            }
+            else {
+                $journalEntry->project_id = null;
             }
 
             $journalEntry->organization_id = $organization->id;
