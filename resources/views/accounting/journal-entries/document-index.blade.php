@@ -73,7 +73,7 @@
     </div>
 
     <!-- Journal Entries List -->
-    <div class="card border-0 shadow-sm">
+    <div class="card border-0 shadow-sm mb-4">
       <div class="card-header d-flex justify-content-between align-items-center">
         <h4 class="mb-0"><i class="ti ti-list-details me-1"></i> Journal Entries Linked to this Document</h4>
         <div class="d-flex align-items-center">
@@ -99,6 +99,29 @@
         @include('accounting.journal-entries.table')
       </div>
     </div>
+
+    @if (!$model instanceof \App\Models\Banking\BankTransaction)
+      <div class="hr-text fs-3 text-muted">Linked Bank Reconciliation Entries</div>
+
+      @if ($model->bankTransactions->count() > 0)
+        <!-- Reference Table -->
+        @livewire('core.journal-entry.table.reference-table', [
+          'model' => $model,
+          'modelClass' => $modelClass,
+        ])
+      @else
+        <div class="card border-0 shadow-sm">
+          <div class="card-body text-center">
+              <h5 class="mb-2">This document has not been reconciled yet.</h5>
+              <p class="text-muted mb-0">
+                  No linked bank reconciliation entries were found for the associated journal entries.
+              </p>
+          </div>
+      </div>
+      @endif
+
+    @endif
+    
 
   </div>
 @endsection

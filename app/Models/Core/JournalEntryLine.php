@@ -25,6 +25,7 @@ class JournalEntryLine extends Model
 
         'debit',
         'credit',
+        'ledger_amount',
     ];
 
     protected $searchableFields = [

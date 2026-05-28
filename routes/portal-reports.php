@@ -8,6 +8,7 @@ use App\Http\Controllers\Reports\CashPositionController;
 use App\Http\Controllers\Reports\CollectionSummaryReport;
 use App\Http\Controllers\Reports\CwtSummaryReportController;
 use App\Http\Controllers\Reports\ExpenseSummaryReportController;
+use App\Http\Controllers\Reports\GeneralLedgerDetailController;
 use App\Http\Controllers\Reports\GeneralLedgerSummaryController;
 use App\Http\Controllers\Reports\InHouseSalesTrendController;
 use App\Http\Controllers\Reports\JournalEntrySummaryListController;
@@ -320,6 +321,17 @@ Route::group([
             //Export
             Route::post('/export', 'export')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
+        });
+
+    Route::controller(GeneralLedgerDetailController::class)
+        ->prefix('general-ledger-details')
+        ->name('general-ledger-details.')
+        ->group(function(){
+            Route::get('/', 'index')->name('index');
+
+            // Export
+            Route::post('/export', 'export')->name('export');
+            Route::get('generate-pdf', 'generatePdf')->name('generatePdf');
         });
 
     Route::controller(JournalEntrySummaryListController::class)

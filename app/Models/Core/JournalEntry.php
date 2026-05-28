@@ -37,6 +37,7 @@ class JournalEntry extends Model
         'posting_status',
         'debit_amount',
         'credit_amount',
+        'ledger_amount',
 
         'journable_id',
         'journable_type',

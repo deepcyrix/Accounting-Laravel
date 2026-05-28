@@ -179,6 +179,22 @@
         </div>
       </div>
 
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header">
+          <h6 class="mb-0">Journal Entries</h6>
+        </div>
+        <div class="card-body d-grid gap-2">
+          <a class="btn btn-outline-primary"
+            href="{{ route('portal.journal-entries.documentIndex', [
+              'model' => encrypt(get_class($bankRecon->bankTransactions)),
+              'id' => encrypt($bankRecon->bankTransactions->code)
+            ]) }}"
+            >
+            <i class="ti ti-book me-1"></i> Manage Journal Entry
+          </a>
+        </div>
+      </div>
+
       <!-- Quick Info -->
       <div class="card border-0 shadow-sm">
         <div class="card-header">

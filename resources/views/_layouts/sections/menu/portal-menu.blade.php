@@ -377,6 +377,9 @@
                           <span class="nav-link-title">General Ledger Summary</span>
                         </a>
                       @endcan
+                      <a class="dropdown-item {{ activeMenu('portal.general-ledger-details.index') }}" href="{{ route('portal.general-ledger-details.index') }}">
+                        <span class="nav-link-title">General Ledger Detail</span>
+                      </a>
                       <a class="dropdown-item {{ activeMenu('portal.journal-entry-summaries.index') }}" href="{{ route('portal.journal-entry-summaries.index') }}">
                         <span class="nav-link-title">Journal Entry Summary List</span>
                       </a>

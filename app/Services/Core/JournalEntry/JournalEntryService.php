@@ -80,6 +80,7 @@ class JournalEntryService
             $entry->journal_date = $data['journal_date'];
             $entry->debit_amount = $data['total_debit'];
             $entry->credit_amount = $data['total_credit'];
+            $entry->ledger_amount = $data['total_debit'];
             $entry->creator_id = auser()->id;
 
             // optional fields here
@@ -117,6 +118,7 @@ class JournalEntryService
 
                 $line->debit = $item['debit'] ?? 0;
                 $line->credit = $item['credit'] ?? 0;
+                $line->ledger_amount = $item['debit'] - $item['credit'];
                 $line->save();
             }
 
@@ -178,6 +180,9 @@ class JournalEntryService
             if ((float) $journalEntry->credit_amount !== (float) $data['total_credit']) {
                 $journalEntry->credit_amount = $data['total_credit'];
             }
+            if ((float) $journalEntry->ledger_amount !== (float) $data['total_debit']) {
+                $journalEntry->ledger_amount = $data['total_debit'];
+            }
 
             // optional fields here
             $journalEntry->vat_category = $data['vat_category'] ?? null;
@@ -226,6 +231,11 @@ class JournalEntryService
                     $newCredit = $item['credit'] ?? 0;
                     if ((float) $line->credit !== (float) $newCredit) {
                         $updateData['credit'] = $newCredit;
+                    }
+
+                    $newLedgerAmount = $newDebit - $newCredit;
+                    if ((float) $line->ledger_amount !== (float) $newLedgerAmount) {
+                        $updateData['ledger_amount'] = $newLedgerAmount;
                     }
                     
                     // Only update if something actually changed
