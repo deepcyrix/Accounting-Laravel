@@ -372,7 +372,7 @@
     
     @auth
       <div class="d-flex justify-content-center my-1">
-        <button id="btn-print" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modal-collecthistory">
+        <button id="" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modal-collecthistory">
           <span id="button-text">
             <i class="ti ti-eye icon"></i>
             Show Detailed Collection History
