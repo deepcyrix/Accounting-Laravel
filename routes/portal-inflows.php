@@ -49,7 +49,7 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::post('/import', 'import')->name('import');
-            
+
             // Export
             Route::post('export', 'export')->name('export');
             Route::post('export-zip', 'exportZip')->name('exportZip');
@@ -307,7 +307,7 @@ Route::group([
         ->name('other-inflows.')
         ->middleware('guide:inflows/other-inflows')
         ->group(function () {
-            
+
             // View Route
             Route::get('/create/{type}', 'create')
                 ->where('type', 'onetime|daily|weekly|monthly|quarterly|yearly')
@@ -315,7 +315,7 @@ Route::group([
             Route::get('/{cipher}/{type}', 'edit')
                 ->where('type', 'onetime|daily|weekly|monthly|quarterly|yearly')
                 ->name('edit');
-            
+
             Route::get('/{cipher}/period', 'showPeriod')
                 ->name('showPeriod');
 
@@ -331,7 +331,7 @@ Route::group([
             Route::post('export', 'export')->name('export');
             Route::post('export-zip', 'exportZip')->name('exportZip');
             Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
-            
+
 
             // PDF routes with throttling
             Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf')->middleware('throttle.pdf');
@@ -357,7 +357,7 @@ Route::group([
             Route::get('/{invoice}/{debit_note}', 'show')->name('show');
             Route::get('/edit/{invoice}/{debit_note}', 'edit')->name('edit');
             Route::patch('/update/{invoice}/{debit_note}', 'update')->name('update');
-            
+
             //Delete
             Route::delete('/destroy/{invoice}/{debit_note}', 'destroy')->name('destroy');
 
@@ -366,8 +366,8 @@ Route::group([
             Route::post('/approve/{invoice}/{debit_note}', 'approve')->name('approve');
 
             // PDF routes with throttling
-            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf')->middleware('throttle.pdf');
-            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf')->middleware('throttle.pdf');
-            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf')->middleware('throttle.pdf');
+            Route::get('/pdf/view-pdf/{cipher}', 'viewPdf')->name('viewPdf')->middleware('throttle.pdf');
+            Route::get('/pdf/download-pdf/{cipher}', 'downloadPdf')->name('downloadPdf')->middleware('throttle.pdf');
+            Route::get('/pdf/print-pdf/{cipher}', 'printPdf')->name('printPdf')->middleware('throttle.pdf');
         });
 });

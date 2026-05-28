@@ -439,21 +439,22 @@ class DebitNoteController extends Controller
     protected function preparePdf($cipher)
     {
         $organization = auser()->organization;
-        $invoice = DebitNote::organizationWide()->whereCode(decrypt($cipher))->first();
+        $debit_note = DebitNote::organizationWide()->whereCode(decrypt($cipher))->first();
+        $invoice = Invoice::where('code', $debit_note->invoice->code)->firstOrFail();
         $documentView = "portal.inflows.debit-notes.document";
         $viewType = 'pdf';
 
         $for_unbilled = 0;
-        $project = $invoice->project;
+        $project = $debit_note->invoice->project;
         $contractTerm = null;
         if ($project) {
             foreach ($project->invoices as $invoicex) {
-                $for_unbilled += $invoicex->invoiceItems->where('created_at', '<=', $invoice->created_at)->sum('subtotal');
+                $for_unbilled += $invoicex->invoiceItems->where('created_at', '<=', $debit_note->invoice->created_at)->sum('subtotal');
             }
-            $contractTerm = $project->terms->where('invoice_id', $invoice->id)->first();
+            $contractTerm = $project->terms->where('invoice_id', $debit_note->invoice->id)->first();
         }
 
-        return compact('organization', 'invoice', 'documentView', 'viewType', 'contractTerm', 'for_unbilled');
+        return compact('organization', 'debit_note', 'invoice', 'documentView', 'viewType', 'contractTerm', 'for_unbilled');
     }
 
     private function generatePdfContent($cipher)
@@ -491,48 +492,50 @@ class DebitNoteController extends Controller
 
     public function viewPdf(Request $request, $cipher)
     {
-        $invoice = DebitNote::organizationWide()->whereCode(decrypt($cipher))->first();
-        $cacheKey = PdfCacheManager::getCacheKey($invoice->id, $invoice->updated_at);
+        $debit_note = DebitNote::organizationWide()->whereCode(decrypt($cipher))->first();
+        $cacheKey = PdfCacheManager::getCacheKey($debit_note->id, $debit_note->updated_at);
 
         // Get or generate cached PDF
-        $pdfPath = PdfCacheManager::getOrGenerate($invoice->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+        $pdfPath = PdfCacheManager::getOrGenerate($debit_note->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
 
         return response()->file($pdfPath, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="Debit_Note-' . $invoice->code . '.pdf"',
+            'Content-Disposition' => 'inline; filename="Debit_Note-' . $debit_note->code . '.pdf"',
         ]);
     }
 
     public function downloadPdf(Request $request, $cipher)
     {
-        $invoice = DebitNote::organizationWide()->whereCode(decrypt($cipher))->first();
-        $cacheKey = PdfCacheManager::getCacheKey($invoice->id, $invoice->updated_at);
+        $debit_note = DebitNote::organizationWide()->whereCode(decrypt($cipher))->first();
+        $cacheKey = PdfCacheManager::getCacheKey($debit_note->id, $debit_note->updated_at);
 
         // Get or generate cached PDF
         try {
-            $pdfPath = PdfCacheManager::getOrGenerate($invoice->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+            $pdfPath = PdfCacheManager::getOrGenerate($debit_note->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
         } catch (\RuntimeException $e) {
+            report($e);
             return redirect()
-                ->route(userSide().'.debit-notes.show', $cipher)
+                ->back()
                 ->withDanger(
                     "An error occurred while generating the PDF for printing. Please try again or contact your system administrator if the issue continues."
                 );
         }
 
-        return response()->download($pdfPath, "Debit_Note-{$invoice->code}.pdf");
+        return response()->download($pdfPath, "Debit_Note-{$debit_note->code}.pdf");
     }
 
     public function printPdf($cipher)
     {
-        $invoice = DebitNote::organizationWide()->whereCode(decrypt($cipher))->first();
-        $cacheKey = PdfCacheManager::getCacheKey($invoice->id, $invoice->updated_at);
+        $debit_note = DebitNote::organizationWide()->whereCode(decrypt($cipher))->first();
+        $cacheKey = PdfCacheManager::getCacheKey($debit_note->id, $debit_note->updated_at);
 
         // Get or generate cached PDF
         try {
-            $pdfPath = PdfCacheManager::getOrGenerate($invoice->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+            $pdfPath = PdfCacheManager::getOrGenerate($debit_note->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
         } catch (\RuntimeException $e) {
+            report($e);
             return redirect()
-                ->route(userSide().'.debit-notes.show', $cipher)
+                ->back()
                 ->withDanger(
                     "An error occurred while generating the PDF for printing. Please try again or contact your system administrator if the issue continues."
                 );
@@ -540,7 +543,7 @@ class DebitNoteController extends Controller
 
         return response()->file($pdfPath, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="Debit_Note-' . $invoice->code . '.pdf"',
+            'Content-Disposition' => 'inline; filename="Debit_Note-' . $debit_note->code . '.pdf"',
         ]);
     }
 
