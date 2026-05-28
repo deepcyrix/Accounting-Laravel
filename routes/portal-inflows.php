@@ -364,5 +364,10 @@ Route::group([
             //Approve
             Route::post('/save-for-approval/{invoice}/{debit_note}', 'forApproval')->name('for-approval');
             Route::post('/approve/{invoice}/{debit_note}', 'approve')->name('approve');
+
+            // PDF routes with throttling
+            Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf')->middleware('throttle.pdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf')->middleware('throttle.pdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf')->middleware('throttle.pdf');
         });
 });

@@ -325,7 +325,10 @@
           </div>
         </div>
       @endif
-      @include('_particles.print-doc')
+      {{-- @include('_particles.print-doc', [
+        'routePrefix' => 'debit-notes', 
+        'cipher' => encrypt($debit_note->code)
+      ]) --}}
       @include('_partials.displays.activity-log', [
         'activities' => $activities, 'entity' => 'Debit Note'
       ])
