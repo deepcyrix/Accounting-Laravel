@@ -97,11 +97,11 @@
           </div>
           <div class="row px-2 my-1">
             <div class="col-lg-4 col-sm-12"><strong>Invoice Amount:</strong></div>
-            @if($invoice->tax_code_id)
+            {{-- @if($invoice->tax_code_id)
               <div class="col-lg-8 col-sm-12"> {{ format2Dec($invoice->total_lewt) }} </div>
-            @else
+            @else --}}
               <div class="col-lg-8 col-sm-12"> {{ format2Dec($invoice->total) }} </div>
-            @endif
+            {{-- @endif --}}
           </div>
           <div class="row px-2 my-1">
             <div class="col-lg-4 col-sm-12"><strong>Debit Amount:</strong></div>
