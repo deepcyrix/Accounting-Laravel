@@ -198,7 +198,8 @@
               <!--DOCUMENT STAMP COMPONENT -->
               @if($debit_note->approvers)
                 @include('_partials.displays.document-stamp', [
-                  'entity' => $debit_note
+                  'entity' => $debit_note,
+                  'withReviewer' => true
                 ])
               @endif
             </div>

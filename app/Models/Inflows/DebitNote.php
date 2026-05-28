@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Concerns\ApprovableTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Models\Approvable;
 use App\Models\Organization;
@@ -19,6 +20,7 @@ class DebitNote extends Model
 {
     use HasFactory, OrganizationTrait, Searchable;
     use SoftDeletes;
+    use ApprovableTrait;
     use StatusSortable;
     use StatusFlagTrait;
 
