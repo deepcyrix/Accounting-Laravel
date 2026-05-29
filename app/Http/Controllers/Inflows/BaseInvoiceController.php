@@ -879,7 +879,7 @@ class BaseInvoiceController extends Controller
         $invoice->vatz = $request->vat_zero_rated;
         $invoice->vat = $request->vat;
         $invoice->total = $request->discount_total_vat_inc;
-        $invoice->balance = $request->total_lewt ?? $request->discount_total_vat_inc;
+        $invoice->balance = $request->total_lewt != 0 ? $request->total_lewt : $request->discount_total_vat_inc;
 
         $invoice->private_notes = $request->private_notes;
         $invoice->public_notes = $request->public_notes;
