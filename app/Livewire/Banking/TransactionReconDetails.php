@@ -101,7 +101,6 @@ class TransactionReconDetails extends Component
             ->first();
         $this->setForAllocationAmount();
         if ($this->bank_transaction) {
-            // dump($this->bank_transaction, $this->bank_transaction->acknowledgementReceipts);
             // Merge the related models into a single collection
             $this->reconcileds = $this->reconcileds
                 ->merge($this->bank_transaction->paymentRequests)
@@ -292,7 +291,8 @@ class TransactionReconDetails extends Component
             ];
             $selectedMerge = array_merge($selectedPartial, $computation);
             $this->selectedReconcileds->push($selectedMerge);
-            $this->amount -= $allocatedAmount;
+            $this->amount = round($this->amount, 2) - round($allocatedAmount, 2);
+            // $this->amount -= $allocatedAmount;
             if ($this->amount < 0) {
                 $this->amount = 0;
             }

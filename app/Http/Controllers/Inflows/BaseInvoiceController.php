@@ -1417,17 +1417,19 @@ class BaseInvoiceController extends Controller
 
             if($invoice->tax_code){
                 $statuses = [
-                    'Sent to client',
-                    'Partially collected',
-                    'Fully collected',
-                    'Tax certificate on-hand',
+                    'Approved' => 'Approved',
+                    'Sent to client' => 'Sent to client',
+                    'Partially collected' => 'Partially collected',
+                    'Fully collected' => 'Fully collected',
+                    'Tax certificate on-hand' => 'Tax certificate on-hand',
                 ];
             }
             else{
                 $statuses = [
-                    'Sent to client',
-                    'Partially collected',
-                    'Fully collected',
+                    'Approved' => 'Approved',
+                    'Sent to client' => 'Sent to client',
+                    'Partially collected' => 'Partially collected',
+                    'Fully collected' => 'Fully collected',
                 ];
             }
 

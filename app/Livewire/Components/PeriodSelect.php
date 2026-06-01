@@ -14,7 +14,7 @@ class PeriodSelect extends Component
         'weekly'    => 'Weekly',
         'monthly'   => 'Monthly',
         'quarterly' => 'Quarterly',
-        'yearly'    => 'Yearly',
+        'annually'    => 'Annually',
     ];
     public $table_type = 'livewire';
 

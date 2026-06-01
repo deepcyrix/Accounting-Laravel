@@ -50,8 +50,6 @@ class PrepareDataService
 
     public function calculatePerVatType(int $organization_id, $startDate, $endDate)
     {
-        $startDate = Carbon::create(2025, 1, 1)->startOfMonth();
-        $endDate   = Carbon::create(2025, 1, 1)->endOfMonth();
         $invoices = Invoice::where('organization_id', $organization_id)
             ->whereBetween('inv_date', [$startDate, $endDate])
             ->withSum(['invoiceItems as total_non_vat' => function($query){

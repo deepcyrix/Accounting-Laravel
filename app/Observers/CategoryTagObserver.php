@@ -22,7 +22,7 @@ class CategoryTagObserver
         if ($model instanceof(\App\Models\Core\JournalEntry::class)) {
             if ($model->categories->isEmpty()) {
                 $source_document = $model->journable;
-                $categories = $source_document?->categories->pluck('id')->toArray();
+                $categories = $source_document?->categories?->pluck('id')->toArray();
 
                 $model->categories()->attach($categories);
             }

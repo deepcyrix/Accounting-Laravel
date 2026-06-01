@@ -3,6 +3,7 @@
 namespace App\Livewire\Outflows\BudgetAllocation;
 
 use App\Models\Outflows\BudgetAllocation;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -86,21 +87,44 @@ class AllocationDropdown extends Component
 
     public function deleteRecord()
     {
-        if ($this->deleteId) {
-            $record = BudgetAllocation::where('id',$this->deleteId)->first();
+        try {
+            if ($this->deleteId) {
+                $record = BudgetAllocation::where('id',$this->deleteId)->first();
 
-            if ($record) {
-                $record->delete();
+                if ($record) {
+                    $record->delete();
+                }
+
+                // Refresh data
+                $this->fetchData();
+
+                // Reset state
+                $this->deleteId = null;
+
+                // Optional success flash or browser event
+                $this->dispatch('notify', type: 'success', message: 'Record deleted successfully.');
             }
+        } catch (ValidationException $e) {
 
-            // Refresh data
-            $this->fetchData();
+            $message = collect($e->errors())
+                ->flatten()
+                ->first();
 
-            // Reset state
-            $this->deleteId = null;
+            $this->dispatch(
+                'notify',
+                type: 'error',
+                message: $message
+            );
 
-            // Optional success flash or browser event
-            $this->dispatch('notify', type: 'success', message: 'Record deleted successfully.');
+        } catch (\Exception $e) {
+
+            $this->dispatch(
+                'notify',
+                type: 'error',
+                message: 'Unable to delete record.'
+            );
+
+            report($e);
         }
     }
 

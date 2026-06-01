@@ -420,7 +420,6 @@ class BudgetAllocationController extends Controller
         $bulkids = array_filter(explode(',', $request->bulkids));
         $modelType = $request->get('model_type', 'period');
 
-        dd($modelType);
         if ($modelType === 'allocation') {
             // Delete BudgetAllocation models
             $allocations = BudgetAllocation::find($bulkids);

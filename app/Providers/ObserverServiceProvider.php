@@ -16,6 +16,7 @@ use App\Models\Inflows\ServiceItem;
 use App\Models\InvoiceEmailSetting;
 use App\Models\OrgProfile;
 use App\Models\Outflows\BudgetAllocation;
+use App\Models\Outflows\BudgetAllocationPeriod;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\CashVoucher;
 use App\Models\Outflows\CheckVoucher;
@@ -174,10 +175,12 @@ class ObserverServiceProvider extends ServiceProvider
             TelexVoucher::class,
             Voucher::class,
             BudgetAllocation::class,
+            BudgetAllocationPeriod::class,
 
             // Inflows
             Invoice::class,
             AcknowledgementReceipt::class,
+            OtherInflow::class,
         ];
 
         foreach ($models as $model) {
@@ -205,10 +208,11 @@ class ObserverServiceProvider extends ServiceProvider
             TelexVoucher::class,
             Voucher::class,
             BudgetAllocation::class,
-
+            BudgetAllocationPeriod::class,
             // Inflows
             Invoice::class,
             AcknowledgementReceipt::class,
+            OtherInflow::class,
         ];
 
         $logModels = [

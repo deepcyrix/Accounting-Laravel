@@ -513,12 +513,14 @@
 @endauth
 
 {{-- New Entry Modal for Collection History --}}
+@auth
   @livewire('inflows.inflow-components.collection-history-form-modal',[
     'module' => $module,
     'invoice' => $invoice,
     'cipher' => $cipher,
     'ptd' => $total_paid ?? 0
   ])
+@endauth
 {{-- New Entry Modal for Collection History --}}
 
 

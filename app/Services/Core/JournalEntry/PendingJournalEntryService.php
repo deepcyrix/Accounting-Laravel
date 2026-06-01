@@ -14,6 +14,7 @@ use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\TelexVoucher;
 use App\Models\Outflows\Voucher;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Service is mainly focused on the Widget.

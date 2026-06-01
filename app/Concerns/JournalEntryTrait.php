@@ -3,6 +3,7 @@
 namespace App\Concerns;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 trait JournalEntryTrait
 {
@@ -15,7 +16,7 @@ trait JournalEntryTrait
     }
 
     public function scopeJournalEntryFilter(
-        Builder $query, 
+        Builder $query,
         $mode = null,
         ?string $sourceAmountColumn = null,
     )
@@ -28,11 +29,23 @@ trait JournalEntryTrait
             }
 
             $model = $query->getModel();
+            $table = $model->getTable();
             $qualifiedSourceAmount = $model->qualifyColumn($sourceAmountColumn);
 
+            // Subquery to calculate journal entries sum
+            $journalEntriesSubquery = \App\Models\Core\JournalEntry::selectRaw('journable_id, COALESCE(SUM(debit_amount), 0) as je_total')
+                ->where('journable_type', $model->getMorphClass())
+                ->groupBy('journable_id');
+
             return $query
-                ->withSum('journalEntries as journal_entries_sum', 'debit_amount')
-                ->havingRaw("COALESCE(journal_entries_sum, 0) < {$qualifiedSourceAmount}");
+                ->leftJoinSub($journalEntriesSubquery, 'je_sum', function ($join) use ($table) {
+                    $join->on($table . '.id', '=', 'je_sum.journable_id');
+                })
+                ->where(function ($q) use ($qualifiedSourceAmount) {
+                    $q->whereRaw('COALESCE(je_sum.je_total, 0) < ' . $qualifiedSourceAmount)
+                      ->orWhereNull('je_sum.je_total');
+                })
+                ->select($table . '.*');
         } else {
             return $query;
         }
@@ -64,11 +77,23 @@ trait JournalEntryTrait
         }
 
         $model = $query->getModel();
+        $table = $model->getTable();
         $qualifiedSourceAmount = $model->qualifyColumn($sourceAmountColumn);
 
+        // Subquery to calculate journal entries sum
+        $journalEntriesSubquery = \App\Models\Core\JournalEntry::selectRaw('journable_id, COALESCE(SUM(' . $journalAmountColumn . '), 0) as je_total')
+            ->where('journable_type', $model->getMorphClass())
+            ->groupBy('journable_id');
+
         return $query
-            ->withSum('journalEntries as journal_entries_sum', $journalAmountColumn)
-            ->havingRaw("COALESCE(journal_entries_sum, 0) < {$qualifiedSourceAmount}");
+            ->leftJoinSub($journalEntriesSubquery, 'je_sum', function ($join) use ($table) {
+                $join->on($table . '.id', '=', 'je_sum.journable_id');
+            })
+            ->where(function ($q) use ($qualifiedSourceAmount) {
+                $q->whereRaw('COALESCE(je_sum.je_total, 0) < ' . $qualifiedSourceAmount)
+                  ->orWhereNull('je_sum.je_total');
+            })
+            ->select($table . '.*');
     }
 
     /**

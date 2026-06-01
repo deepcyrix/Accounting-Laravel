@@ -164,7 +164,7 @@ class JournalEntrySummaryListWidget extends AbstractBaseWidget
                 'iconbg'    => 'bg-green-lt',
                 'header'    => 'Posted Amount',
                 'content'   => $this->formatNumber($postedAmount),
-                'subheader' => "{$pendingCount} entries ({$this->percent($pendingCount, $totalEntriesCount)}%)",
+                'subheader' => "{$postedCount} entries ({$this->percent($postedCount, $totalEntriesCount)}%)",
                 // 'url'       => appendQueryParams(['status' => 'Posted']),
             ],
         ]);

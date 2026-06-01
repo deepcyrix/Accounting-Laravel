@@ -170,7 +170,7 @@
 {{-- ============= Upload Invoice Card Component End ============= --}}
 @endif
 
-@section('modals')
+@push('modals-push')
 {{-- Send Email Modal Start --}}
   <div class="modal modal-blur fade scroll-out" id="modal-sendemail" tabindex="-1" role="dialog" aria-labelledby="sendtoemailpopup" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
     <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered" role="document">
@@ -427,7 +427,7 @@
   </div>
 {{-- Email History Modal End --}}
 
-@endsection
+@endpush
 
 @push('scripts')
 	<script>
