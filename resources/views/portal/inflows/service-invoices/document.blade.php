@@ -179,7 +179,7 @@
                     </tr>
                     @if($invoice->firstDiscount)
                     <tr>
-                      <td>Discount{{ $invoice->firstDiscount->type == 'percent'? '('. numReport($invoice->firstDiscount->amount) .'%):':':' }}</td>
+                      <td>Discount{{ $invoice->firstDiscount->type == 'percent'? '('. format2Dec($invoice->firstDiscount->amount) .'%):':':' }}</td>
                       <td class="text-red">-{{ monefy($invoice->discount, getDocSymbol($invoice)) }}</td>
                     </tr>
                     <tr>

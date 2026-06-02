@@ -141,7 +141,7 @@
                 name="item_group[{{ $index }}][unit_cost]"
                 class="form-control comma_event input-right-radius @if(isset($validationErrors['items.' . $index . '.unit_cost'])) is-invalid @endif"
                 x-mask:dynamic="$money($input)"
-                wire:model.live="items.{{ $index }}.unit_cost"
+                wire:model.live.debounce.200ms="items.{{ $index }}.unit_cost"
                 placeholder="0.00"
                 style="flex: 1;">
             </div>
@@ -175,7 +175,7 @@
               <input
                 type="text"
                 name="item_group[{{ $index }}][amount]"
-                class="form-control comma_event input-right-radius @if(isset($validationErrors['items.' . $index . '.amount'])) is-invalid @endif"
+                class="form-control input-right-radius @if(isset($validationErrors['items.' . $index . '.amount'])) is-invalid @endif"
                 x-mask:dynamic="$money($input)"
                 wire:model.live="items.{{ $index }}.amount"
                 placeholder="0.00"
@@ -285,7 +285,7 @@
 
     Livewire.on('input_event', function (payload) {
       document.querySelectorAll('.comma_event').forEach(el => {
-        el.dispatchEvent(new Event('input', { bubbles: true }));
+        // el.dispatchEvent(new Event('input', { bubbles: false }));
       });
     });
   })

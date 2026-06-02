@@ -323,7 +323,7 @@ class InflowItemInput extends Component
         // $this->validateBreakdowns($index);
         $this->calculateTotals();
         $this->dispatchItemsUpdated();
-        $this->dispatch('input_event');
+        // $this->dispatch('input_event');
     }
 
     /**
@@ -370,7 +370,7 @@ class InflowItemInput extends Component
         // $this->validateBreakdowns($index);
         $this->calculateTotals();
         $this->dispatchItemsUpdated();
-        $this->dispatch('input_event');
+        // $this->dispatch('input_event');
     }
 
     /**
@@ -514,10 +514,9 @@ class InflowItemInput extends Component
             $cost = floatval(str_replace(',', '', $item['unit_cost'] ?? 0));
 
             $this->items[$index]['totals'] = $qty * $cost;
-
-            $total += $qty * $cost;
+            // $total += $qty * $cost;
         }
-        $this->total = $total;
+        // $this->total = $total;
     }
 
     #[On('dispatchItemsUpdatedEvent')]

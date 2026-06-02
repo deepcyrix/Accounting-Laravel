@@ -17,7 +17,20 @@
           step="0.01"
           class="form-control text-end"
           wire:model.live.debounce.400ms="discount_value"
-          @input="$el.value = Math.min(Math.max(parseFloat($el.value) || 0, 0), 100)"
+          @input="
+              let value = parseFloat($el.value);
+
+              if (!isNaN(value)) {
+                  $el.value = Math.min(Math.max(value, 0), 100);
+              }
+          "
+          @blur="
+              let value = parseFloat($el.value);
+
+              if (!isNaN(value)) {
+                  $el.value = value.toFixed(2);
+              }
+          "
           placeholder="0"
         >
         <span class="input-group-text">%</span>
