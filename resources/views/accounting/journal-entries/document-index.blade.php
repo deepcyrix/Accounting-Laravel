@@ -103,7 +103,7 @@
     @if (!$model instanceof \App\Models\Banking\BankTransaction)
       <div class="hr-text fs-3 text-muted">Linked Bank Reconciliation Entries</div>
 
-      @if ($model->bankTransactions->count() > 0)
+      @if ($model->bankTransactions?->count() > 0)
         <!-- Reference Table -->
         @livewire('core.journal-entry.table.reference-table', [
           'model' => $model,
