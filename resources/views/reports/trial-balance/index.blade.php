@@ -149,16 +149,10 @@
 
 @push('report-filters')
   {{-- @livewire('reports.filter-components.search-input') --}}
-  @if ($type == 'annually' || $type == 'monthly-breakdown')
-    @livewire('reports.filter-components.year-select', [
-      'name' => 'start_year',
-      'year' => request()->get('start_year'),
-    ])
-  @endif
 
-  @if ($type == 'summary')
+  {{-- @if ($type == 'summary') --}}
     @livewire('reports.filter-components.as-of-date-input')
-  @endif
+  {{-- @endif --}}
   @livewire('reports.filter-components.category-filter', [
     'isDisablingChild' => true
   ])

@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers\Reports;
 
-use App\Exports\Reports\TrialBalance\AnnuallyReport;
-use App\Exports\Reports\TrialBalance\MonthlyBreakdownReport;
+use App\Exports\Reports\TrialBalance\AnnuallyForPosting;
+use App\Exports\Reports\TrialBalance\MonthlyForPosting;
+use App\Exports\Reports\TrialBalance\MonthlyPosted;
 use App\Exports\Reports\TrialBalance\SummaryReport;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
@@ -49,7 +50,8 @@ class TrialBalanceController extends Controller
             organization_id: $organization->id,
             reportDate: $reportDate,
             allCategoryIds: $allCategoryIds,
-            isPaginated:true
+            isPaginated:true,
+            status: 'Posted',
         );
 
 
@@ -61,7 +63,7 @@ class TrialBalanceController extends Controller
         ], $totals));
     }
 
-    public function monthlyBreakdown(Request $request)
+    public function annuallyForPosting(Request $request)
     {
         $this->authorize('view-any', \App\Policies\TrialBalancePolicy::class);
         $organization = auser()->organization;
@@ -71,57 +73,7 @@ class TrialBalanceController extends Controller
             ['name' => 'Trial Balance for '.$organization->name],
         ];
 
-        $type = 'monthly-breakdown';
-        $request->merge(['type' => $type]);
-
-        // ==========================================================
-        // Filter Request
-        // ==========================================================
-        $startYear = $request->start_year ?? now()->year;
-        $year = Carbon::createFromFormat('Y', $startYear)->year;
-
-        $start = Carbon::create($year, 1, 1)->startOfDay();
-        $end   = Carbon::create($year, 12, 31)->endOfDay();
-
-        $prepareQuery = new QueryService();
-
-        $encryptedIds = $request->get('categories', []);
-        $allCategoryIds = Category::with('descendants')
-            ->whereIn('code', $encryptedIds)
-            ->get()
-            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
-            ->unique()
-            ->toArray();
-
-        $totals = $prepareQuery->prepareMonthlyBreakdownData(
-            organization_id: $organization->id,
-            year: $year,
-            has_breakdowns:true,
-            allCategoryIds: $allCategoryIds,
-            // endDate: $end,
-            // isPaginated:false
-        );
-
-        return view('reports.trial-balance.index', array_merge([
-            'organization' => $organization,
-            'breadcrumbs' => $breadcrumbs,
-            'type' => $type,
-            // 'startDate' => $start,
-            // 'endDate' => $end,
-        ],[]));
-    }
-
-    public function annually(Request $request)
-    {
-        $this->authorize('view-any', \App\Policies\TrialBalancePolicy::class);
-        $organization = auser()->organization;
-        $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Reports'],
-            ['name' => 'Trial Balance for '.$organization->name],
-        ];
-
-        $type = 'annually';
+        $type = 'annually-for-posting';
         $request->merge(['type' => $type]);
 
         // ==========================================================
@@ -130,15 +82,6 @@ class TrialBalanceController extends Controller
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         $reportDate = Carbon::parse($reportDate)->endOfDay();
 
-        $startYear = $request->start_year ?? now()->year;
-        $year = Carbon::createFromFormat('Y', $startYear)->year;
-
-        $start = Carbon::create($year, 1, 1)->startOfDay();
-        $end   = Carbon::create($year, 12, 31)->endOfDay();
-
-        $request->merge([
-            'period_range' => $start->format('m/d/Y') . ' - ' . $end->format('m/d/Y')
-        ]);
 
         $encryptedIds = $request->get('categories', []);
         $allCategoryIds = Category::with('descendants')
@@ -153,13 +96,105 @@ class TrialBalanceController extends Controller
             organization_id: $organization->id,
             reportDate: $reportDate,
             allCategoryIds: $allCategoryIds,
-            isPaginated:true
+            isPaginated:true,
+            status: 'For Posting'
         );
 
         return view('reports.trial-balance.index', array_merge([
             'organization' => $organization,
             'breadcrumbs' => $breadcrumbs,
             'type' => $type,
+            'reportDate' => $reportDate,
+        ], $totals));
+    }
+
+    public function monthlyPosted(Request $request)
+    {
+        $this->authorize('view-any', \App\Policies\TrialBalancePolicy::class);
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Reports'],
+            ['name' => "Trial Balance for {$organization->name}"]
+        ];
+        
+        $type = 'monthly-posted';
+        $request->merge(['type' => $type]);
+
+        // ==========================================================
+        // Filter Request
+        // ==========================================================
+        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+        $reportDate = Carbon::parse($reportDate)->endOfDay();
+
+
+        $encryptedIds = $request->get('categories', []);
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
+        $prepareQuery = new QueryService();
+        $totals = $prepareQuery->prepareMonthlyData(
+            organization_id: $organization->id,
+            reportDate: $reportDate,
+            allCategoryIds: $allCategoryIds,
+            isPaginated:true,
+            status: 'Posted'
+        );
+
+        return view('reports.trial-balance.index', array_merge([
+            'organization' => $organization,
+            'breadcrumbs' => $breadcrumbs,
+            'type' => $type,
+            'reportDate' => $reportDate,
+        ], $totals));
+    }
+
+    public function monthlyForPosting(Request $request)
+    {
+        $this->authorize('view-any', \App\Policies\TrialBalancePolicy::class);
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Reports'],
+            ['name' => "Trial Balance for {$organization->name}"]
+        ];
+
+        $type = 'monthly-for-posting';
+        $request->merge(['type' => $type]);
+
+        // ==========================================================
+        // Filter Request
+        // ==========================================================
+        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+        $reportDate = Carbon::parse($reportDate)->endOfDay();
+
+
+        $encryptedIds = $request->get('categories', []);
+        $allCategoryIds = Category::with('descendants')
+            ->whereIn('code', $encryptedIds)
+            ->get()
+            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->unique()
+            ->toArray();
+
+        $prepareQuery = new QueryService();
+        $totals = $prepareQuery->prepareMonthlyData(
+            organization_id: $organization->id,
+            reportDate: $reportDate,
+            allCategoryIds: $allCategoryIds,
+            isPaginated:true,
+            status: 'For Posting'
+        );
+
+        return view('reports.trial-balance.index', array_merge([
+            'organization' => $organization,
+            'breadcrumbs' => $breadcrumbs,
+            'type' => $type,
+            'reportDate' => $reportDate,
         ], $totals));
     }
 
@@ -193,29 +228,44 @@ class TrialBalanceController extends Controller
                 );
                 $returnRoute = "portal.trial-balances.index";
                 break;
-            
-            case 'monthly-breakdown':
+
+            case 'annually-for-posting':
                 $has_breakdowns = request()->get('has_breakdowns_excel') ?? false;
                 request()->request->remove('has_breakdowns_excel'); // Resets has_breakdown request
-                $exportClass = new MonthlyBreakdownReport(
-                    $organization->id, 
-                    $start_year, 
+                $exportClass = new AnnuallyForPosting(
+                    $organization->id,
+                    $reportDate,
                     $has_breakdowns,
-                    $categories,
+                    $categories
                 );
-                $returnRoute = "portal.trial-balances.monthly-breakdown";
+
+                $returnRoute = "portal.trial-balances.annually-for-posting";
                 break;
 
-            case 'annually':
+            case 'monthly-posted':
                 $has_breakdowns = request()->get('has_breakdowns_excel') ?? false;
                 request()->request->remove('has_breakdowns_excel'); // Resets has_breakdown request
-                $exportClass = new AnnuallyReport(
-                    $organization->id, 
-                    $start_year, 
+                $exportClass = new MonthlyPosted(
+                    $organization->id,
+                    $reportDate,
                     $has_breakdowns,
                     $categories,
                 );
-                $returnRoute = "portal.trial-balances.annually";
+
+                $returnRoute = "portal.trial-balances.monthly-posted";
+                break;
+
+            case 'monthly-for-posting':
+                $has_breakdowns = request()->get('has_breakdowns_excel') ?? false;
+                request()->request->remove('has_breakdowns_excel');
+                $exportClass = new MonthlyForPosting(
+                    $organization->id,
+                    $reportDate,
+                    $has_breakdowns,
+                    $categories,
+                );
+                
+                $returnRoute = "portal.trial-balances.monthly-for-posting";
                 break;
 
             default:

@@ -1,13 +1,11 @@
 <div id="rcff-report-table" class="row mt-3">
   <div class="col-lg-12">
-    <div class="d-flex mb-3">
-      <h3 class="fw-normal">Summary Report</h3>
-    </div>
     <div class="card mb-3">
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-center report-header">
           <div>
-            <h3 class="mb-0 fw-bold">Trial Balance Report</h3>
+            <h3 class="mb-0 fw-bold">Trial Balance Report (Year-to-Date)</h3>
+            <p class="text-muted mb-2">Summary of all account balances for the fiscal year through the report date</p>
             <div class="report-summary">
               <span>{{ $organization->name }}</span><br>
               <span class="fw-bold">
@@ -36,12 +34,12 @@
         <div class="mt-3">
           <div class="alert alert-info small">
             <i class="ti ti-info-circle"></i>
-            The trial balance is used to verify that the total debit balances equal the total credit balances. 
+            The trial balance is used to verify that the total debit balances equal the total credit balances.
             Each account line shows whether it is balanced under double-entry accounting principles.
           </div>
         </div>
       </div>
-      
+
     </div>
   </div>
 </div>

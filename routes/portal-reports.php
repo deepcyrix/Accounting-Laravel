@@ -304,8 +304,12 @@ Route::group([
         ->group(function(){
             Route::get('/', 'index')->name('index');
 
-            Route::get('/monthly-breakdown', 'monthlyBreakdown')->name('monthly-breakdown');
-            Route::get('/annually', 'annually')->name('annually');
+            // For Posting
+            Route::get('/annually/for-positng', 'annuallyForPosting')->name('annually-for-posting');
+            Route::get('/monthly/for-posting', 'monthlyForPosting')->name('monthly-for-posting');
+
+            // Posted
+            Route::get('monthly/posted', 'monthlyPosted')->name('monthly-posted');
 
             //Export
             Route::post('/export', 'export')->name('export');

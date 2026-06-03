@@ -1,7 +1,7 @@
 <table>
   <thead>
     <tr>
-      <th>Financial Period</th>
+      <th>Financial Period (As of)</th>
       <th>Account Code</th>
       <th>Account Title</th>
 
@@ -24,8 +24,12 @@
   <tbody>
     @forelse ($chart_accounts as $account)
       <tr>
-        <!-- Financial Period -->
-        <td>{{ date('Y', strtotime($endDate)) }}</td>
+        <!-- Financial Period (As of) -->
+        <td>
+          {{ date('F d, Y', strtotime($reportDate->format('Y-m-d'))) }}
+          {{-- {{ date('F d, Y', strtotime($startDate)) }} -
+          {{ date('F d, Y', strtotime($endDate)) }} --}}
+        </td>
         <!-- Account Code -->
         <td>
           {{ $account->code }}
@@ -46,16 +50,16 @@
         <td>{{ $account->debit_sum }}</td>
         <!-- Credit -->
         <td>{{ $account->credit_sum }}</td>
-        <!-- Endgin GL Balance -->
+        <!-- Ending GL Balance -->
         <td>{{ $account->ending_balance }}</td>
 
         <!-- Loop Category Amount -->
-          @foreach($selectedCategories as $category)
-            @php
-              $value = $account->category_breakdown[$category->id] ?? 0;
-            @endphp
-            <td>{{ $value }}</td>
-          @endforeach
+        @foreach($selectedCategories as $category)
+          @php
+            $value = $account->category_breakdown[$category->id] ?? 0;
+          @endphp
+          <td>{{ $value }}</td>
+        @endforeach
         <!-- Total Category Breakdown -->
       </tr>
     @empty

@@ -20,7 +20,14 @@
             <!-- Account Code -->
             <td class="text-center">
               <a 
-                href="{{ route('portal.chart-accounts.show', array_merge(['period_range' => request()->get('period_range')],['chart_account' => encrypt($account->code)])) }}" 
+                href="{{ 
+                route('portal.chart-accounts.show', 
+                array_merge([
+                    'period_range' => request()->get('period_range'),
+                    'categories' => request()->get('categories')
+                  ],
+                  ['chart_account' => encrypt($account->code)]
+                )) }}" 
                 target="_blank">
                 {{ $account->code }}
               </a>
@@ -53,11 +60,11 @@
           <td class="ar-total"></td>
           <!-- Debit -->
           <td class="ar-total">
-            {{ moneyFormat(value: $chart_accounts->sum('debit_sum'), isDecimal:true) }}
+            {{ moneyFormat(value: $total_debit, isDecimal:true) }}
           </td>
           <!-- Credit -->
           <td class="ar-total">
-            {{ moneyFormat(value: $chart_accounts->sum('credit_sum'), isDecimal:true) }}
+            {{ moneyFormat(value: $total_credit, isDecimal:true) }}
           </td>
           <!-- Ending GL Balance -->
           <td class="ar-total"></td>

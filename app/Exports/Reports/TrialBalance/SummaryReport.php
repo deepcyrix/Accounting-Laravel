@@ -64,7 +64,8 @@ class SummaryReport implements FromView, ShouldAutoSize, WithColumnFormatting, W
             reportDate: $reportDate,
             has_breakdowns: $has_breakdowns,
             allCategoryIds: $allCategoryIds,
-            selectedCategories: $selectedCategories
+            selectedCategories: $selectedCategories,
+            status: 'Posted',
         );
 
         $this->maxLevels = $totals['maxLevels'];
