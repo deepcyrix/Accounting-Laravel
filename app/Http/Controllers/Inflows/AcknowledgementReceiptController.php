@@ -76,9 +76,9 @@ class AcknowledgementReceiptController extends Controller
             ->search($search)
             ->statusSort($status, $listedStatus)
             ->journalEntryFilter($request->has_journal_entry, 'amount')
-            ->whenUserHasAnyPermission(
-                ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
-            )
+            // ->whenUserHasAnyPermission(
+            //     ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
+            // )
             ->sortable()
             ->latest();
 
