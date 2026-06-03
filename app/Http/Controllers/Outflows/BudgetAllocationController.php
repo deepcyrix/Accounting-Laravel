@@ -674,7 +674,7 @@ class BudgetAllocationController extends Controller
                 'budgetAllocations.allocationItems',
             ])
             ->whereCode(decrypt($cipher))
-            ->first();
+            ->firstOrFail();
         // $this->authorize('update', $ba, $this->moduleClass);
 
         $breadcrumbs = [
