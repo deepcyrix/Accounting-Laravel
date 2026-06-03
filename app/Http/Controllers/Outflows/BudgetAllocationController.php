@@ -588,13 +588,9 @@ class BudgetAllocationController extends Controller
                     })
                     ;
             })
-            ->latest()
-            ->paginate(50)
-            ->withQueryString();
+            ->latest();
 
-        if ($request->ajax()) {
-            return view($this->getReturnPath('table', 1), compact('allocations'));
-        }
+        $allocations = setSessionDateRangePaginate($request, 'allocations', $allocations, 'start_date');
 
         return view(
             $this->getReturnPath('archives', 1),
