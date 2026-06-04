@@ -137,7 +137,7 @@ Route::group([
     Route::controller(OverpaymentController::class)
         ->prefix('overpayments')
         ->name('overpayments.')
-        ->middleware('guide:reports/inflow/overpayments')
+        ->middleware(['guide:reports/inflow/overpayments', 'comingsoon'])
         ->group(function(){
             Route::get('/', 'index')->name('index');
             Route::get('generate-pdf', 'generatePdf')->name('generatePdf');

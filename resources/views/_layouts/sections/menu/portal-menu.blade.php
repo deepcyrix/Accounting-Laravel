@@ -285,11 +285,11 @@
                         <span class="nav-link-title">Sales Detail Report</span>
                       </a>
                     @endcan
-                    @can('list overpayments')
+                    {{-- @can('list overpayments')
                       <a class="dropdown-item {{ activeMenu('portal.overpayments.customer') }}" href="{{ route('portal.overpayments.index') }}">
                         <span class="nav-link-title">Overpayments</span>
                       </a>
-                    @endcan
+                    @endcan --}}
                   </div>
                 @endcanany
                 @canany([
