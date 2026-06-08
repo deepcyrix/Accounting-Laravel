@@ -91,7 +91,15 @@
         @if($entity->approvers)
           @foreach($entity->approvers as $approver)
             <div class="col-auto mb-4">
-              <div class="title-approve text-center fw-bold"><span class="bg-white p-2">APPROVED</span></div>
+              <div class="title-approve text-center fw-bold">
+                <span class="bg-white p-2">
+                  @if (isset($isCustom) && $isCustom)
+                    {{ $customTitle }}
+                  @else
+                    APPROVED
+                  @endif
+                </span>
+              </div>
               <div class="approval-body">
                 <div><span class="fw-bold">By: </span>
                   <span class="sign-name">{{ $approver->creator?->full_name }}</span>
@@ -106,7 +114,7 @@
                   <span class="approval-id"> {{ $approver->code }}</span>
                 </div>
                 <div><span class="fw-bold">Date: </span>
-                  {{ date('M d, Y H:i A', strtotime($approver->date_approved)) }}
+                  {{ date('M d, Y h:i A', strtotime($approver->date_approved)) }}
                 </div>
               </div>
             </div>

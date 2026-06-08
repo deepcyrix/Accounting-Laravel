@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Concerns\ApprovableTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
 use App\Concerns\StatusFlagTrait;
@@ -29,6 +30,7 @@ use Illuminate\Support\Facades\DB;
 
 class AcknowledgementReceipt extends Model implements ReconTransactionDetails
 {
+    use ApprovableTrait;
     use HasFactory;
     use OrganizationTrait;
     use Searchable;
@@ -191,6 +193,7 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
     {
         $this->fireModelEvent('uploaded');
     }
+    
 
     public function mirrorCategory()
     {

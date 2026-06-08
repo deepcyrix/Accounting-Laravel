@@ -12,12 +12,14 @@ use App\Http\Requests\Core\UploadFileRequest;
 use App\Jobs\ProcessExport;
 use App\Jobs\ProcessExportZip;
 use App\Models\Activity;
+use App\Models\Approvable;
 use App\Models\Bank;
 use App\Models\Project;
 use App\Models\DefaultSignatory;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\MediaFile;
 use App\Models\StatusFlag;
+use App\Models\User;
 use App\Services\PdfCacheManager;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -170,13 +172,14 @@ class AcknowledgementReceiptController extends Controller
                     ->typeWide($this->kbModulePlural)
                     ->get()->sortBy('level');
             }
+            $statuses = listStatuses($this->kbModulePlural, $receipt);
             $activities = Activity::where('subject_type', $this->moduleClass)
                 ->where('subject_id', $receipt->id)
                 ->get();
 
             return view(
                 $this->getReturnPath('show', 1),
-                compact('breadcrumbs', 'organization', 'receipt', 'activities', 'signatories', 'cipher')
+                compact('breadcrumbs', 'organization', 'receipt', 'activities', 'signatories', 'cipher', 'statuses')
             );
         } else {
             return redirect()
@@ -421,6 +424,68 @@ class AcknowledgementReceiptController extends Controller
         return redirect()
             ->route($this->getReturnPath('archives'))
             ->withSuccess('Selected entries have been restored!');
+    }
+
+    public function received(Request $request, $cipher)
+    {
+        $this->validate($request, [
+            'selectedUserId' => 'required|exists:mysql2.users,id',
+            'receivedDate' => 'nullable|date_format:Y-m-d\TH:i',
+        ], [
+            'selectedUserId.required' => 'Please select a user who received the document',
+            'selectedUserId.exists' => 'Selected user not found',
+            'receivedDate.date_format' => 'Invalid date and time format',
+        ]);
+
+        $organization = $this->getOrganization();
+        $receipt = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+        $this->authorize('receive', $receipt, $this->moduleClass);
+
+        // Get the selected user who received the document
+        $receivingUser = User::findOrFail($request->selectedUserId);
+
+        // Parse the received date and time
+        $receivedDateTime = $request->receivedDate
+            ? Carbon::createFromFormat('Y-m-d\TH:i', $request->receivedDate)
+            : Carbon::now();
+
+        // Update receipt with receiver information
+        $receipt->update([
+            'receiver' => $receivingUser->first_name . ' ' . $receivingUser->last_name,
+            'receiver_position' => $receivingUser->getAttribute('position') ?? 'Staff',
+            'received_date' => $receivedDateTime->toDateString(),
+            'uploaded_date' => $receivedDateTime,
+        ]);
+
+        if ($receipt->latestStatus->name != 'Received') {
+            $receipt->statusFlags()->save(new StatusFlag([
+                'name' => 'Received',
+            ]));
+        }
+
+        // Document Stamp Start - Use the receiving user instead of current user
+        $position = $receivingUser->userPosition?->select('position')->where('organization_id', $receipt->organization->id)
+            ->where('user_id', $receivingUser->id)
+            ->first()
+            ?->position ?? null;
+
+        $approver = new Approvable([
+            'date_approved' => $receivedDateTime->format('Y-m-d H:i:s'),
+            'position' => $position ?? 'Staff',
+            'creator_id' => $receivingUser->id,
+            'organization_id' => $receipt->organization->id,
+            'type' => 'receiver',
+        ]);
+        $receipt->approvers()->save($approver);
+
+        // Document Stamp End
+
+        $receipt->uploaded();
+
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle has been marked as received by " . $receivingUser->first_name . " " . $receivingUser->last_name . ".");
+
     }
 
     public function export(ExportRequest $request)

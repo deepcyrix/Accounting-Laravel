@@ -114,4 +114,14 @@ class AckReceiptPolicy
     {
         return $user->hasPermissionTo('batch-permanent-delete acknowledgment-receipts');
     }
+
+    /**
+     * Determine whether the user can receive the model.
+     *
+     * @return \Illuminate\Auth\Access\Response|bool
+     */
+    public function receive(User $user, AcknowledgementReceipt $acknowledgementReceipt)
+    {
+        return $user->hasPermissionTo('approver acknowledgment-receipts');
+    }
 }

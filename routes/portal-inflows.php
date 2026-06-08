@@ -288,6 +288,9 @@ Route::group([
             Route::post('export', 'export')->name('export');
             Route::post('export-zip', 'exportZip')->name('exportZip');
 
+            // Approve
+            Route::post('/received/{cipher}', 'received')->name('received');
+
             //Process
             Route::post('/{cipher}/submit', 'submit')->name('submit');
             Route::post('/{cipher}/upload', 'upload')->name('upload');

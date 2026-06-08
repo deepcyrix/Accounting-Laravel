@@ -256,10 +256,10 @@ function listStatuses($model, $entry)
             break;
         case 'acknowledgement-receipts':
             $statuses = [
-                'Draft',
-                'Pending',
-                'Received',
-                'With File',
+                'Draft' => 'Draft',
+                'Pending' => 'Pending',
+                'Received' => 'Received',
+                // 'With File' => 'With File',
             ];
             break;
         case 'other-inflows':

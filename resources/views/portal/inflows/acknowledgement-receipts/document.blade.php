@@ -33,18 +33,26 @@
       @endif
 
       <section id="ar-receiver" class="pt-3">
-        <p>Received by:</p>
-        <div class="d-flex">
-          <div class="me-auto text-center">
-            <div class="name mt-4 px-4 border-top border-secondary fw-bold">{{ $receipt->receiver }}</div>
-            <div class="position">{{ $receipt->receiver_position ?? '' }}</div>
-          </div>
-        </div>
+        @if ($receipt->latestStatus->name == 'Received')
+          @if ($receipt->approvers->count() > 0)
+            @include('_partials.displays.document-stamp', [
+              'entity' => $receipt,
+              'isCustom' => true,
+              'customTitle' => 'RECEIVED',
+            ])
+          @else
+            <div class="alert alert-info">
+              This document is marked as received but has no receiver information.
+            </div>
+          @endif
+          
+        @endif
+        
       </section>
 
-      <section id="ack-date-received" class="mt-4 mb-5">
+      {{-- <section id="ack-date-received" class="mt-4 mb-5">
         Date Received: <span id="ack-date-received" class="fw-bold">{{ date('M d, Y', strtotime($receipt->received_date)) }}</span>
-      </section>
+      </section> --}}
     </div>
     <section id="ack-footer">
       <p class="pt-2"> Note: This Acknowledgement Receipt can be used as proof of payment. This document is not valid for claim of Input Taxes.</p>
@@ -54,3 +62,7 @@
     </div>
   </div>
 </div>
+
+@push('modals-push')
+  
+@endpush

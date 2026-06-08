@@ -33,9 +33,9 @@ class AckReceiptStoreRequest extends FormRequest
             'reference' => 'nullable|max:255|string',
             'terms' => 'nullable|required_if:purpose,null|max:2000|string',
             'purpose' => 'nullable|required_if:terms,null|max:2000|string',
-            'receiver' => 'required|max:255|string',
-            'receiver_position' => 'nullable|max:255|string',
-            'received_date' => 'required|date',
+            // 'receiver' => 'required|max:255|string',
+            // 'receiver_position' => 'nullable|max:255|string',
+            // 'received_date' => 'required|date',
         ];
         $rules = array_merge($rules, getSignatoryRules());
 
@@ -66,13 +66,13 @@ class AckReceiptStoreRequest extends FormRequest
             'terms.required_if' => 'Terms is required',
             'purpose.max' => 'Purpose field must not exceed :max characters',
             'purpose.required_if' => 'Purpose is required',
-            'receiver.required' => 'Receiver is required',
-            'receiver.max' => 'Receiver must not exceed :max characters',
-            'receiver.string' => 'Receiver invalid format',
-            'receiver_position.max' => 'Receiver Position must not exceed :max characters',
-            'receiver_position.string' => 'Receiver Position invalid format',
-            'received_date.required' => 'Received Date is required',
-            'received_date.date' => 'Received Date invalid format.',
+            // 'receiver.required' => 'Receiver is required',
+            // 'receiver.max' => 'Receiver must not exceed :max characters',
+            // 'receiver.string' => 'Receiver invalid format',
+            // 'receiver_position.max' => 'Receiver Position must not exceed :max characters',
+            // 'receiver_position.string' => 'Receiver Position invalid format',
+            // 'received_date.required' => 'Received Date is required',
+            // 'received_date.date' => 'Received Date invalid format.',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
 

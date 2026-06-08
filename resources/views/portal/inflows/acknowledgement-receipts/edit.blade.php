@@ -122,11 +122,11 @@
 
                       <!-- Row: Date Received -->
                       <div class="row mb-3">
-                        <div class="col-md-4">
+                        {{-- <div class="col-md-4">
                           <label class="form-label fw-semibold required">Date Received</label>
                           <input type="date" name="received_date" value="{{ date('Y-m-d', strtotime($receipt->received_date)) }}" class="form-control" required>
                           @include('_partials.validation', ['invalid' => 'enter the date received'])
-                        </div>
+                        </div> --}}
                       </div>
 
                       <!-- Row: Payment Info -->
@@ -146,7 +146,7 @@
 
                       <!-- Row: Receiver -->
                       <div class="row mb-3">
-                        <div class="col-md-6">
+                        {{-- <div class="col-md-6">
                           <label class="form-label fw-semibold required">Received By</label>
                           <input type="text" name="receiver" value="{{ old('receiver') ?? $receipt->receiver }}" placeholder="Receiver name" class="form-control" required>
                           @include('_partials.validation', ['invalid' => 'enter the receiver'])
@@ -156,7 +156,7 @@
                           <label class="form-label fw-semibold">Position</label>
                           <input type="text" name="receiver_position" value="{{ old('receiver_position') ?? $receipt->receiver_position }}" placeholder="Position" class="form-control">
                           @include('_partials.validation', ['invalid' => 'enter position'])
-                        </div>
+                        </div> --}}
                       </div>
 
                       <!-- Row: Project & Type -->

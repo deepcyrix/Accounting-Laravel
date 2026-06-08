@@ -55,6 +55,14 @@
       </div>
       @endif
 
+      <!-- statuses -->
+      <div class="row">
+        <div class="col-12 text-center px-2">
+          @include('_partials.steps', ['statuses' => $statuses, 'model' => $receipt])
+        </div>
+      </div>
+      <!-- /statuses -->
+
       @include('portal.inflows.acknowledgement-receipts.document')
     </div>
     <div class="col-md-12 col-lg-3">
@@ -83,11 +91,33 @@
       </div>
       @endif
       @if(!$receipt->hasFormFile() && $receipt->currentStatus()->name == 'Pending')
-        @include('_partials.forms.file-upload', [
+
+        @can('approver acknowledgment-receipts')
+          @livewire('inflows.acknowledgement-receipt.mark-as-received-form', [
+            'receipt' => $receipt
+          ])
+        @endcan
+
+        @cannot('approver acknowledgement-receipts')
+          <div class="fs-3 text-primary mt-2">
+            Please wait for this document to be received.
+          </div>
+        @endcannot
+
+        {{-- @include('_partials.forms.file-upload', [
           'url' => route('portal.acknowledgement-receipts.upload', encrypt($receipt->code)),
           'entity' => 'Acknowledgement Receipt'
-        ])
+        ]) --}}
       @endif
+
+      @if ($receipt->latestStatus->name == 'Received')
+        @if ($receipt->approvers->count() == 0)
+          @livewire('inflows.acknowledgement-receipt.correction-form', [
+            'receipt' => $receipt
+          ])
+        @endif
+      @endif
+      
 
 
       @include('_partials.multiple-uploads', [
