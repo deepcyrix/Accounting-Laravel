@@ -84,8 +84,10 @@ class PaymentRequestItem extends Model
 
         static::forceDeleting(function ($model){
             foreach ($model->attachments()->whereType('sf')->get() as $attachment) {
-                if ($attachment && sftpFileExists($attachment->attachment)) {
-                    deleteSftpFile($attachment->attachment);
+                if ($attachment->attachment != null) {
+                    if ($attachment && sftpFileExists($attachment->attachment)) {
+                        deleteSftpFile($attachment->attachment);
+                    }
                 }
                 $attachment->delete();
             }
