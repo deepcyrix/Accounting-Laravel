@@ -9,7 +9,7 @@ class Notification extends Component
     public $notifications;
     public $type = 'all';
     public $page = 1;
-    public $perPage = 10;
+    public $perPage = 25;
     public $hasMore = true;
 
     protected $listeners = [
@@ -28,12 +28,14 @@ class Notification extends Component
             $this->notifications = auser()->notificationsOver()
                 ->organizationWide()
                 ->latest()
+                ->take($this->perPage)
                 ->get();
         } else { // unread tab
             $this->notifications = auser()->notificationsOver()
                 ->organizationWide()
                 ->whereNull('read_at')
                 ->latest()
+                ->take($this->perPage)
                 ->get();
         }
 

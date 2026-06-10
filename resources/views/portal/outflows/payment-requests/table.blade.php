@@ -32,7 +32,7 @@
           </td>
           <!-- Status -->
           <td>
-            @switch($item->currentStatus()->name)
+            @switch($item->latestStatus->name)
               @case('Draft')
                 <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">Draft</span>
                 @break

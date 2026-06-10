@@ -93,14 +93,14 @@ class PaymentRequestController extends Controller
 
         $paymentRequests = $this->moduleClass::organizationWide()
             ->with([
-                'moneyable.currency',
+                // 'moneyable.currency',
                 'payee',
-                'statusFlags',
+                // 'statusFlags',
                 'project',
                 'creator',
             ])
             ->sortable()
-            ->statusSort($status, $listedStatus)
+            // ->statusSort($status, $listedStatus)
             ->when($has_voucher, function ($query) use ($request) {
                 if ($request->get('has_voucher') === 'with voucher') {
                     $query->hasRelatedVoucher();
