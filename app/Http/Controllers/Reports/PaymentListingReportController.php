@@ -140,6 +140,7 @@ class PaymentListingReportController extends Controller
         $period = $request->period ? strtolower($request->period) : 'daily';
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        $request->merge([ 'start_date'=> $startDate, 'end_date' => $endDate]);
 
         $rangeValidators = [
             'daily' => getValidDailyFromRange($startDate, $endDate),
@@ -218,6 +219,7 @@ class PaymentListingReportController extends Controller
         $period = $request->period ? strtolower($request->period) : 'daily';
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        $request->merge([ 'start_date'=> $startDate, 'end_date' => $endDate]);
 
         $rangeValidators = [
             'daily' => getValidDailyFromRange($startDate, $endDate),

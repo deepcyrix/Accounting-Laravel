@@ -119,7 +119,27 @@
     'selected' => request()->get('period') ?? 'daily',
     'table_type' => 'normal'
   ])
-  @livewire('reports.filter-components.period-range-select', ['name' => 'period_range'])
+  @livewire('reports.filter-components.period-range-select', [
+    'name' => 'period_range',
+    'ranges' => [
+      'This Month'  => ["moment().startOf('month')", "moment().endOf('month')"],
+      'Last Month'  => [
+        "moment().subtract(1, 'month').startOf('month')",
+        "moment().subtract(1, 'month').endOf('month')"
+      ],
+      'This Quarter' => ["moment().startOf('quarter')", "moment().endOf('quarter')"],
+      'Last Quarter' => [
+        "moment().subtract(1, 'quarter').startOf('quarter')",
+        "moment().subtract(1, 'quarter').endOf('quarter')"
+      ],
+      'This Year' => ["moment().startOf('year')", "moment().endOf('year')"],
+      'Last Year' => [
+        "moment().subtract(1, 'year').startOf('year')",
+        "moment().subtract(1, 'year').endOf('year')"
+      ]
+    ],
+    'period' => 'Yearly'
+  ])
   @livewire('reports.filter-components.category-filter')
 @endpush
 
