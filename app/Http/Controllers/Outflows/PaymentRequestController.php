@@ -100,7 +100,7 @@ class PaymentRequestController extends Controller
                 'creator',
             ])
             ->sortable()
-            // ->statusSort($status, $listedStatus)
+            ->statusSort($status, $listedStatus)
             ->when($has_voucher, function ($query) use ($request) {
                 if ($request->get('has_voucher') === 'with voucher') {
                     $query->hasRelatedVoucher();
