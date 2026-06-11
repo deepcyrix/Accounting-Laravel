@@ -52,13 +52,15 @@
                 'annually' => 'Y'
             ];
             @endphp
-            <th class="dtheader vheader-label text-center">Bank Accounts</th>
+            <th class="dtheader vheader-label text-center">Bank Account Number</th>
+            <th class="dtheader vheader-label text-center">Bank Account Purpose</th>
             <th class="dtheader vheader-label text-center">{{ date('M d Y', strtotime($reportDate)) }}</th>
           </tr>
         </thead>
         <tbody>
           @foreach ($bankAccounts as $bankAccount)
             <tr class="text-center">
+              <!-- Bank Account Number -->
               <th data-column="bank-account">
                 <a href="{{ route(userside().'.bank-transactions.index', encrypt($bankAccount->id)) }}"
                   target="_blank">
@@ -73,6 +75,11 @@
                   <span class="text-primary">*</span>
                 @endif
               </th>
+              <!-- Bank Account Purpose -->
+              <td class="wrap-requestor">
+                {{ $bankAccount->description }}
+              </td>
+              <!-- Bank Account Balance -->
               @php
                 $status = $dayBalances[$bankAccount->id]['status'];
               @endphp
@@ -95,7 +102,7 @@
         </tbody>
         <tfoot>
           <tr class="">
-            <th class="vheader-label text-muted me-3 text-end">Total</th>
+            <th class="vheader-label text-muted me-3 text-end" colspan="2">Total</th>
               @php
                 $status = $totalBalances['status'];
               @endphp

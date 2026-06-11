@@ -122,6 +122,13 @@
                   'invalid' => 'enter account label'
                 ])
               </div>
+              <div class="mb-3">
+                <label class="form-label required">Account Purpose</label>
+                <input type="text" class="form-control" maxlength="255" name="description" placeholder="Enter account purpose" id="account_purpose" required>
+                @include('_partials.validation', [
+                  'invalid' => 'enter account purpose'
+                ])
+              </div>
               <div class="col-12">
                 <div class="mb-3">
                   <label class="form-label required">Account Type</label>
@@ -258,6 +265,7 @@
     offcanvas.find('#account_number').val('');
     offcanvas.find('#routing_number').val('');
     offcanvas.find('#account_label').val('');
+    offcanvas.find('#account_purpose').val('');
     offcanvas.find('#account_type_id').val('').trigger('change');
     offcanvas.find('#currency_id').val('').trigger('change');
     offcanvas.find('#bb_date').val('{{date('Y-m-d')}}');
@@ -286,6 +294,7 @@
       offcanvas.find('#account_number').val(data[1]);
       offcanvas.find('#routing_number').val(data[0].routing_number);
       offcanvas.find('#account_label').val(data[0].label);
+      offcanvas.find('#account_purpose').val(data[0].description);
       offcanvas.find('#account_type_id').val(data[0].account_type_id).trigger('change');
       offcanvas.find('#currency_id').val(data[0].currency_id).trigger('select2:select');
       offcanvas.find('#bb_date').val(data[0].opening_date);

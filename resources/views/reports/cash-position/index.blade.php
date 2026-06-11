@@ -46,6 +46,11 @@
   .table-scroll {
     overflow-x: auto;
   }
+  .wrap-requestor {
+    white-space: normal !important;
+    word-break: break-word;
+    min-width: 280px;
+  }
 	</style>
 @endsection
 

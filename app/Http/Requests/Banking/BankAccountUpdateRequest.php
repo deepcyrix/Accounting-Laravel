@@ -46,6 +46,7 @@ class BankAccountUpdateRequest extends FormRequest
             'date' => 'nullable|date',
             'balance' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
             'conversion_rate' => 'required_unless:currency_id,111|nullable|numeric',
+            'description' => 'nullable|string|max:255',
         ];
     }
 
@@ -69,6 +70,7 @@ class BankAccountUpdateRequest extends FormRequest
             'balance.max' => 'Balance must not exceed hundred trillion digits.',
             'conversion_rate.required_unless' => 'Exchange rate is required for all currencies except PHP.',
             'conversion_rate.numeric' => 'Exchange rate must be a number.',
+            'description.max' => 'Account purpose must not exceed 255 characters.',
             // 'conversion_rate.min' => 'Exchange rate must be greater than zero.',
         ];
     }

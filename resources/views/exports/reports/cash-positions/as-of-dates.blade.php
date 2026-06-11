@@ -10,7 +10,8 @@
           'annually' => 'Y'
       ];
       @endphp
-      <th>Bank Accounts</th>
+      <th>Bank Account Number</th>
+      <th>Bank Account Purpose</th>
       <th>{{ date('M d Y', strtotime($reportDate)) }}</th>
     </tr>
   </thead>
@@ -20,6 +21,9 @@
         <th>
           {{ $bankAccount->bank_filter }}
         </th>
+        <td>
+          {{ $bankAccount->description }}
+        </td>
         @php
           $status = $dayBalances[$bankAccount->id]['status'];
         @endphp
@@ -36,6 +40,7 @@
   </tbody>
   <tfoot>
     <tr>
+      <th></th>
       <th>Total</th>
         @php
           $status = $totalBalances['status'];

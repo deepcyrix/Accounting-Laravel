@@ -98,6 +98,7 @@ class BankAccountController extends Controller
             'account_number' => encrypt($request->account_number),
             'routing_number' => $request->routing_number,
             'label' => $request->label,
+            'description' => $request->description,
             'account_type_id' => $request->account_type_id,
             'currency_id' => $request->currency_id,
             'currency_code' => $currency?->iso_code,
@@ -130,6 +131,7 @@ class BankAccountController extends Controller
         $ba->account_number = encrypt($request->account_number);
         $ba->routing_number = $request->routing_number;
         $ba->label = $request->label;
+        $ba->description = $request->description;
         $ba->account_type_id = $request->account_type_id;
         $ba->currency_id = $request->currency_id;
         $ba->currency_code = $currency?->iso_code;

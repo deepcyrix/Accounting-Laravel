@@ -67,7 +67,8 @@
     <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
       <thead>
         <tr>
-          <th class="dtheader">Bank Account</th>
+          <th class="dtheader">Bank Account Number</th>
+          <th class="dtheader">Bank Account Purpose</th>
           <th class="dtheader" style="text-align: right">Balance</th>
         </tr>
       </thead>
@@ -84,6 +85,9 @@
                   <span class="text-yellow">*</span>
                 @endif --}}
               </td>
+              <td class="wrap-requestor">
+                {{ $bankAccount->description }}
+              </td>
               <td style="text-align: right;">
                 <h3>{{ numReport($balance) }}</h3>
               </td>
@@ -93,7 +97,7 @@
       </tbody>
       <tfoot>
         <tr>
-          <td colspan="1" style="text-align: right">Total Balance</td>
+          <td colspan="2" style="text-align: right">Total Balance</td>
           <td style="text-align: right">
             <h2>{{ numReport($totalBalances['total']) }}</h2>
           </td>

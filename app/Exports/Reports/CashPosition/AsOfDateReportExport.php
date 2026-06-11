@@ -108,7 +108,7 @@ class AsOfDateReportExport implements FromView, ShouldAutoSize, WithColumnFormat
     public function columnFormats(): array
     {
         return [
-            'B' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
+            'C' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Column e.g 12,000.00
         ];
     }
 }

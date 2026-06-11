@@ -35,6 +35,7 @@
             <th class="dtheader"><input class="form-check-input align-middle checkAll my-0" style="margin-right: 15px" type="checkbox" aria-label="Select all records">@sortablelink('label')</th>
             <th class="dtheader">@sortablelink('bank_id','Bank')</th>
             <th class="dtheader">@sortablelink('code', 'Code')</th>
+            <th class="dtheader">@sortablelink('description', 'Purpose')</th>
             <th class="dtheader">@sortablelink('account_number','Account Number')</th>
             <th class="dtheader">@sortablelink('routing_number','Routing Number')</th>
             <th class="dtheader">@sortablelink('currency_id', 'Currency')</th>
@@ -69,6 +70,10 @@
               <a href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}">
                 <span class="badge bg-pink-lt">{{ $bankAccount->bank_filter }}</span></a>
               @endif
+            </td>
+            <!-- Purpose -->
+            <td class="wrap-requestor">
+              {{ $bankAccount->description }}
             </td>
             {{-- Account Number --}}
             <td>{{ '*****' . substr(decrypt($bankAccount->account_number), -4) }}</td>
