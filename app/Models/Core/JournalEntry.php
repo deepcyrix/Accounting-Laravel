@@ -41,15 +41,21 @@ class JournalEntry extends Model
 
         'journable_id',
         'journable_type',
+        'remarks',
 
-        // Optional fields
+        // Optional Fields Inflows
+        'bir_invoice',
+
+        // Optional fields Outflows
         'vat_category',
         'deductibility',
         'tax_date',
         'supporting_document',
         'vat_quarter_filled',
         'itr_quarter',
-        'ewt_quarter'
+        'ewt_quarter',
+        'expense_type',
+        'receipt_date',
     ];
 
     protected $casts = [

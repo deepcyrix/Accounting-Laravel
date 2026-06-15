@@ -137,6 +137,11 @@ class CheckVoucher extends Model implements ReconTransactionDetails
         return $this->checkItems->first()?->name ?? '';
     }
 
+    public function getJournalAmountColumnAttribute()
+    {
+        return 'total_amt';
+    }
+
     public function getClassNameAttribute(): string
     {
         return 'Check Voucher';

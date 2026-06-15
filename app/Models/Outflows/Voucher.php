@@ -122,6 +122,11 @@ class Voucher extends Model implements ReconTransactionDetails
         return $this->voucherItems->first()?->name ?? '';
     }
 
+    public function getJournalAmountColumnAttribute()
+    {
+        return 'total_amt';
+    }
+
     public function getClassNameAttribute(): string
     {
         return 'Disbursement Voucher';

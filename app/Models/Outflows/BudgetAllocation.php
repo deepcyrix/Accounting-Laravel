@@ -119,6 +119,11 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
         return $this->purpose;
     }
 
+    public function getJournalAmountColumnAttribute()
+    {
+        return 'total_amt';
+    }
+
     public function moneyable()
     {
         return $this->morphOne(Money::class, 'moneyable');

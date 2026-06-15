@@ -167,6 +167,11 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         return $this->purpose;
     }
 
+    public function getJournalAmountColumnAttribute()
+    {
+        return 'total_amt';
+    }
+
     public function getClassNameAttribute(): string
     {
         return 'Payment Request';

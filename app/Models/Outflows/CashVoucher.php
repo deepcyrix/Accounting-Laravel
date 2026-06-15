@@ -122,6 +122,11 @@ class CashVoucher extends Model implements ReconTransactionDetails
         return $this->cashItems->first()?->name ?? '';
     }
 
+    public function getJournalAmountColumnAttribute()
+    {
+        return 'total_amt';
+    }
+
     public function getClassNameAttribute(): string
     {
         return 'Cash Vouchers';

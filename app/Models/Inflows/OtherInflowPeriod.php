@@ -94,7 +94,6 @@ class OtherInflowPeriod extends Model
         return $this->otherInflows()->first()?->total_expected_amt ?? 0;
     }
 
-
     public function getClassNameAttribute(): string
     {
         return 'Other Inflow';

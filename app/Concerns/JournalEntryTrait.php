@@ -2,7 +2,9 @@
 
 namespace App\Concerns;
 
+use App\Models\Core\JournalEntry;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 trait JournalEntryTrait
@@ -102,5 +104,20 @@ trait JournalEntryTrait
     public function hasJournalEntry(): bool
     {
         return $this->journalEntries()->exists();
+    }
+
+    public function remainingJournalEntryAmount(string $sourceAmountColumn): float
+    {
+        // Get the source document amount
+        $sourceTotal = (float) $this->{$sourceAmountColumn};
+
+        // Get total of all journal entries for this document
+        $journalTotal = (float) $this->journalEntries()->sum('debit_amount');
+
+        // Calculate remaining amount
+        $remaining = $sourceTotal - $journalTotal;
+
+        // Ensure it never goes negative, return 0 if exceeded
+        return max(0, $remaining);
     }
 }

@@ -202,32 +202,32 @@ class JournalEntryService
 
             foreach ($data['journal_lines'] ?? [] as $item) {
                 $lineId = $item['particular_id'] ?? null;
-                
+
                 if ($lineId) {
                     // Line exists, check if values have actually changed
                     $line = JournalEntryLine::find($lineId);
-                    
+
                     $updateData = [];
-                    
+
                     if ($line->chart_of_account_id != $item['account_id']) {
                         $updateData['chart_of_account_id'] = $item['account_id'];
                     }
-                    
+
                     $newCustomerId = $hasCustomer ? ($item['relate_id'] ?? null) : null;
                     if ($line->customer_id != $newCustomerId) {
                         $updateData['customer_id'] = $newCustomerId;
                     }
-                    
+
                     $newVendorId = $hasVendor ? ($item['relate_id'] ?? null) : null;
                     if ($line->vendor_id != $newVendorId) {
                         $updateData['vendor_id'] = $newVendorId;
                     }
-                    
+
                     $newDebit = $item['debit'] ?? 0;
                     if ((float) $line->debit !== (float) $newDebit) {
                         $updateData['debit'] = $newDebit;
                     }
-                    
+
                     $newCredit = $item['credit'] ?? 0;
                     if ((float) $line->credit !== (float) $newCredit) {
                         $updateData['credit'] = $newCredit;
@@ -237,7 +237,7 @@ class JournalEntryService
                     if ((float) $line->ledger_amount !== (float) $newLedgerAmount) {
                         $updateData['ledger_amount'] = $newLedgerAmount;
                     }
-                    
+
                     // Only update if something actually changed
                     if (!empty($updateData)) {
                         $line->update($updateData);
@@ -306,6 +306,18 @@ class JournalEntryService
 
     public function posting(array $data, JournalEntry $journalEntry)
     {
+        if (
+            $journalEntry->vat_category == null ||
+            $journalEntry->deductibility == null ||
+            $journalEntry->tax_date == null ||
+            $journalEntry->supporting_document == null ||
+            $journalEntry->vat_quarter_filled == null ||
+            $journalEntry->itr_quarter == null ||
+            $journalEntry->ewt_quarter == null
+        )
+        {
+            throw ValidationException::withMessages(['error' => 'All tax fields must be filled out before posting.']);
+        }
         $this->setFlags($journalEntry, $data, '');
     }
 
@@ -319,6 +331,145 @@ class JournalEntryService
             $journalEntry->load('latestStatus');
         }
         tracelog($journalEntry, "Journal Entry has been unposted");
+    }
+
+    /**
+     * Batch post multiple journal entries with validation.
+     * Returns counts and validation information for the caller to format messages.
+     */
+    public function batchPost(string $bulkIds): array
+    {
+        $bulkids = explode(',', $bulkIds);
+        $journalEntries = JournalEntry::find($bulkids);
+
+        $postedCount = 0;
+        $invalidStatusCount = 0;
+        $invalidDataCount = 0;
+
+        foreach ($journalEntries as $journalEntry) {
+            // Check if document status is "For Posting"
+            if ($journalEntry->latestStatus->name !== 'For Posting') {
+                $invalidStatusCount++;
+                continue;
+            }
+
+            // Check if all required tax fields are filled
+            if (
+                $journalEntry->vat_category == null ||
+                $journalEntry->deductibility == null ||
+                $journalEntry->tax_date == null ||
+                $journalEntry->supporting_document == null ||
+                $journalEntry->vat_quarter_filled == null ||
+                $journalEntry->itr_quarter == null ||
+                $journalEntry->ewt_quarter == null
+            ) {
+                $invalidDataCount++;
+                continue;
+            }
+
+            // Perform the posting
+            $this->posting(['submit_status' => 'Posting'], $journalEntry);
+            $postedCount++;
+        }
+
+        // Build skipped details
+        $skippedDetails = [];
+        if ($invalidStatusCount > 0) {
+            $skippedDetails[] = "$invalidStatusCount (invalid status)";
+        }
+        if ($invalidDataCount > 0) {
+            $skippedDetails[] = "$invalidDataCount (missing required data)";
+        }
+
+        return [
+            'postedCount' => $postedCount,
+            'invalidStatusCount' => $invalidStatusCount,
+            'invalidDataCount' => $invalidDataCount,
+            'skippedDetails' => $skippedDetails,
+        ];
+    }
+
+    /**
+     * Batch move entries to "For Posting" status with validation.
+     * Returns counts and validation information for the caller to format messages.
+     */
+    public function batchForPosting(string $bulkIds): array
+    {
+        $bulkids = explode(',', $bulkIds);
+        $journalEntries = JournalEntry::find($bulkids);
+
+        $forPostingCount = 0;
+        $invalidStatusCount = 0;
+        $invalidReviewCount = 0;
+
+        foreach ($journalEntries as $journalEntry) {
+            // Check if document status is "For Review"
+            if ($journalEntry->latestStatus->name !== 'For Review') {
+                $invalidStatusCount++;
+                continue;
+            }
+
+            // Check if all reviewers have approved the document
+            if (!$journalEntry->allReviewersApproved()) {
+                $invalidReviewCount++;
+                continue;
+            }
+
+            $this->forPosting(['submit_status' => 'For Posting'], $journalEntry);
+            $forPostingCount++;
+        }
+
+        // Build skipped details
+        $skippedDetails = [];
+        if ($invalidStatusCount > 0) {
+            $skippedDetails[] = "$invalidStatusCount (invalid status)";
+        }
+        if ($invalidReviewCount > 0) {
+            $skippedDetails[] = "$invalidReviewCount (not all reviewers approved)";
+        }
+
+        return [
+            'forPostingCount' => $forPostingCount,
+            'invalidStatusCount' => $invalidStatusCount,
+            'invalidReviewCount' => $invalidReviewCount,
+            'skippedDetails' => $skippedDetails,
+        ];
+    }
+
+    /**
+     * Batch unpost multiple journal entries with validation.
+     * Returns counts and validation information for the caller to format messages.
+     */
+    public function batchUnpost(string $bulkIds): array
+    {
+        $bulkids = explode(',', $bulkIds);
+        $journalEntries = JournalEntry::find($bulkids);
+
+        $unPostedCount = 0;
+        $invalidStatusCount = 0;
+
+        foreach ($journalEntries as $journalEntry) {
+            // Check if document status is "Draft" or "For Review"
+            if ($journalEntry->latestStatus->name === 'Draft' || $journalEntry->latestStatus->name === 'For Review') {
+                $invalidStatusCount++;
+                continue;
+            }
+
+            $this->revertStatus([], $journalEntry);
+            $unPostedCount++;
+        }
+
+        // Build skipped details
+        $skippedDetails = [];
+        if ($invalidStatusCount > 0) {
+            $skippedDetails[] = "$invalidStatusCount (invalid status)";
+        }
+
+        return [
+            'unPostedCount' => $unPostedCount,
+            'invalidStatusCount' => $invalidStatusCount,
+            'skippedDetails' => $skippedDetails,
+        ];
     }
 
 

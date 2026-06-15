@@ -201,6 +201,18 @@ class BankTransaction extends Model
         return $this->desc;
     }
 
+    public function getJournalAmountColumnAttribute()
+    {
+        if ($this->deposit > 0) {
+            return 'deposit';
+        } elseif ($this->withdrawal > 0) {
+            return 'withdrawal';
+        }
+        else {
+            return 'deposit';
+        }
+    }
+
     public function getRouteLinkAttribute()
     {
         return route('portal.bank-transactions.index', encrypt($this->bankAccount->id));

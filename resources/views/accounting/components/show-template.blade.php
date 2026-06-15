@@ -227,14 +227,16 @@
                           @endif
                         </td>
                         <!-- Customer/Vendor -->
-                        <td>
-                          @if ($hasCustomer)
-                            {{ isset($item->customer) ? $item->customer->entry : '-' }}
-                          @endif
-                          @if ($hasVendor)
-                            {{ isset($item->vendor) ? $item->vendor->entry : '-' }}
-                          @endif
-                        </td>
+                        @if ($hasCustomer || $hasVendor)
+                          <td>
+                            @if ($hasCustomer)
+                              {{ isset($item->customer) ? $item->customer->entry : '-' }}
+                            @endif
+                            @if ($hasVendor)
+                              {{ isset($item->vendor) ? $item->vendor->entry : '-' }}
+                            @endif
+                          </td>
+                        @endif
                         <!-- Debit -->
                         <td class="text-end">
                           {{ $item->debit != 0 ? format2Dec($item->debit) : '' }}
@@ -248,7 +250,11 @@
                   </tbody>
                   <tfoot class="table-light">
                     <tr>
-                      <td colspan="3" class="text-end summary-label">Total:</td>
+                      @if ($hasCustomer || $hasVendor)
+                        <td colspan="3" class="text-end summary-label">Total:</td>
+                      @else
+                        <td colspan="2" class="text-end summary-label">Total:</td>
+                      @endif
                       <td class="text-end summary-label">
                         {{ format2Dec($journalEntry->debit_amount) }}
                       </td>

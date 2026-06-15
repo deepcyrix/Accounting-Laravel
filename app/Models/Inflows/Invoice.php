@@ -112,6 +112,11 @@ class Invoice extends Model implements ReconTransactionDetails
         return $this->invoiceItems->first()?->description ?? '';
     }
 
+    public function getJournalAmountColumnAttribute()
+    {
+        return 'total';
+    }
+
     public function getClassNameAttribute(): string
     {
         return match($this->category) {

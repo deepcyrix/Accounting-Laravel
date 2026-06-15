@@ -242,50 +242,12 @@ class JournalEntrySummaryListController extends Controller
     public function batchForPosting(BulkActionsRequest $request)
     {
         $this->authorize('approve-any', JournalEntry::class);
-        $bulkids = explode(',', $request->bulkids);
-        $journalEntries = JournalEntry::find($bulkids);
 
-        $forPostingCount = 0;
-        $invalidStatusCount = 0;
-        $invalidReviewCount = 0;
-        $user = auser();
+        $result = $this->formService->batchForPosting($request->bulkids);
 
-        $request->merge([
-            'submit_status' => 'For Posting'
-        ]);
-
-        foreach ($journalEntries as $journalEntry) {
-
-            // Check if document status is "For Review"
-            if ($journalEntry->latestStatus->name !== 'For Review') {
-                $invalidStatusCount++;
-                continue; // Skip this document
-            }
-
-            // Check if all reviewers have approved the document
-            if (!$journalEntry->allReviewersApproved()) {
-                $invalidReviewCount++;
-                continue; // Skip this document
-            }
-
-            $this->formService->forPosting(
-                array_merge($request->all(), []),
-                $journalEntry
-            );
-
-            $forPostingCount++;
-        }
-
-        $message = "Journal entries posted: $forPostingCount";
-        $skippedDetails = [];
-        if ($invalidStatusCount > 0) {
-            $skippedDetails[] = "$invalidStatusCount (invalid status)";
-        }
-        if ($invalidReviewCount > 0) {
-            $skippedDetails[] = "$invalidReviewCount (not all reviewers approved)";
-        }
-        if (!empty($skippedDetails)) {
-            $message .= ", skipped: " . implode(", ", $skippedDetails);
+        $message = "Journal entries moved to posting: {$result['forPostingCount']}";
+        if (!empty($result['skippedDetails'])) {
+            $message .= ", skipped: " . implode(", ", $result['skippedDetails']);
         }
 
         return redirect()
@@ -313,40 +275,12 @@ class JournalEntrySummaryListController extends Controller
     public function batchPost(BulkActionsRequest $request)
     {
         $this->authorize('approve-any', JournalEntry::class);
-        $bulkids = explode(',', $request->bulkids);
-        $journalEntries = JournalEntry::find($bulkids);
 
-        $postedCount = 0;
-        $invalidStatusCount = 0;
-        $user = auser();
+        $result = $this->formService->batchPost($request->bulkids);
 
-        $request->merge([
-            'submit_status' => 'Posting'
-        ]);
-
-        foreach ($journalEntries as $journalEntry) {
-
-            // Check if document status is "For Posting"
-            if ($journalEntry->latestStatus->name !== 'For Posting') {
-                $invalidStatusCount++;
-                continue; // Skip this document
-            }
-
-            $this->formService->posting(
-                array_merge($request->all(), []),
-                $journalEntry
-            );
-
-            $postedCount++;
-        }
-
-        $message = "Journal entries posted: $postedCount";
-        $skippedDetails = [];
-        if ($invalidStatusCount > 0) {
-            $skippedDetails[] = "$invalidStatusCount (invalid status)";
-        }
-        if (!empty($skippedDetails)) {
-            $message .= ", skipped: " . implode(", ", $skippedDetails);
+        $message = "Journal entries posted: {$result['postedCount']}";
+        if (!empty($result['skippedDetails'])) {
+            $message .= ", skipped: " . implode(", ", $result['skippedDetails']);
         }
 
         return redirect()
@@ -374,36 +308,12 @@ class JournalEntrySummaryListController extends Controller
     public function batchUnpost(BulkActionsRequest $request)
     {
         $this->authorize('approve-any', JournalEntry::class);
-        $bulkids = explode(',', $request->bulkids);
-        $journalEntries = JournalEntry::find($bulkids);
 
-        $unPostedCount = 0;
-        $invalidStatusCount = 0;
-        $user = auser();
+        $result = $this->formService->batchUnpost($request->bulkids);
 
-        foreach ($journalEntries as $journalEntry) {
-
-            // Check if document status is "Draft"
-            if ($journalEntry->latestStatus->name === 'Draft' || $journalEntry->latestStatus->name === 'For Review') {
-                $invalidStatusCount++;
-                continue; // Skip this document
-            }
-
-            $this->formService->revertStatus(
-                array_merge($request->all(), []),
-                $journalEntry
-            );
-
-            $unPostedCount++;
-        }
-
-        $message = "Journal entries unposted: $unPostedCount";
-        $skippedDetails = [];
-        if ($invalidStatusCount > 0) {
-            $skippedDetails[] = "$invalidStatusCount (invalid status)";
-        }
-        if (!empty($skippedDetails)) {
-            $message .= ", skipped: " . implode(", ", $skippedDetails);
+        $message = "Journal entries unposted: {$result['unPostedCount']}";
+        if (!empty($result['skippedDetails'])) {
+            $message .= ", skipped: " . implode(", ", $result['skippedDetails']);
         }
 
         return redirect()
@@ -606,7 +516,7 @@ class JournalEntrySummaryListController extends Controller
                 $module,
             );
         }
-        
+
 
         ProcessExport::dispatch(
             $exportClass,

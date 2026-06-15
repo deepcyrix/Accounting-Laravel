@@ -112,6 +112,11 @@ class PettyCashVoucher extends Model
         return $this->pettyCashItems->first()?->name ?? '';
     }
 
+    public function getJournalAmountColumnAttribute()
+    {
+        return 'total_amt';
+    }
+
     public function getClassNameAttribute(): string
     {
         return 'Petty Cash Voucher';

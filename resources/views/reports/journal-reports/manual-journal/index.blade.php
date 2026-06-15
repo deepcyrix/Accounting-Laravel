@@ -137,6 +137,10 @@
                         <i class="ti ti-circle-plus icon me-2"></i> For Vendor
                       </a>
 
+                      <a href="{{ route('portal.manual-journals.create') }}" class="dropdown-item">
+                        <i class="ti ti-circle-plus icon me-2"></i> General Journal Entry
+                      </a>
+
                     </div>
                   </div>
                   {{-- <a href="{{ route('portal.manual-journals.create') }}" class="btn btn-primary">

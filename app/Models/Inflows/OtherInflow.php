@@ -130,6 +130,11 @@ class OtherInflow extends Model implements ReconTransactionDetails
         return $this->description;
     }
 
+    public function getJournalAmountColumnAttribute()
+    {
+        return 'total_expected_amt';
+    }
+
     public function getTotalAttribute()
     {
         return $this->total_expected_amt;

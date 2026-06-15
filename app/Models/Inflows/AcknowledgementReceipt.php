@@ -107,6 +107,11 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
         return $this->purpose;
     }
 
+    public function getJournalAmountColumnAttribute()
+    {
+        return 'amount';
+    }
+
     public function getClassNameAttribute(): string
     {
         return 'Acknowledgement Receipt';

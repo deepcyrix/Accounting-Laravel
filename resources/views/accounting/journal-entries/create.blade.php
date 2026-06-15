@@ -220,11 +220,57 @@
         @include('_partials.danger-alert')
         @include('_partials.info-alert')
       </div>
+
       @include('_partials.form-group-buttons', [
         // 'submitText' => 'Set For Approval',
         // 'submitIcon' => 'circle-dashed-check',
         'removeSubmit' => false
       ])
+
+      <!-- Suggested Amount Card -->
+      <div class="card shadow-sm mb-3 border-0">
+        <div class="card-header">
+          <h6 class="mb-0"><i class="ti ti-bulb me-1"></i> Suggested Amount</h6>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label text-muted small">Document Total</label>
+            <div class="h5 fw-bold text-primary">
+              {{ format2Dec($model->{$model->journal_amount_column}) }}
+            </div>
+          </div>
+
+          <hr class="my-2">
+
+          <div class="mb-3">
+            <label class="form-label text-muted small">Remaining Balance</label>
+            <div class="h5 fw-bold text-warning">
+              {{ format2Dec($model->remainingJournalEntryAmount($model->journal_amount_column)) }}
+            </div>
+            <small class="text-muted">Amount still needed to be journaled</small>
+          </div>
+
+          <hr class="my-2">
+
+          {{-- <div class="mb-3">
+            <label class="form-label text-muted small">Suggested Debit</label>
+            <div class="h6 fw-bold text-success" id="suggested-debit">
+              {{ format2Dec($model->remainingJournalEntryAmount($model->journal_amount_column)) }}
+            </div>
+          </div>
+
+          <div class="mb-0">
+            <label class="form-label text-muted small">Suggested Credit</label>
+            <div class="h6 fw-bold text-danger" id="suggested-credit">
+              {{ format2Dec($model->remainingJournalEntryAmount($model->journal_amount_column)) }}
+            </div>
+          </div> --}}
+
+          <small class="text-muted d-block mt-2">
+            <i class="ti ti-info-circle me-1"></i> Adjust the amounts based on your accounting needs
+          </small>
+        </div>
+      </div>
     </div>
   </div>
 

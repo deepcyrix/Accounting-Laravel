@@ -77,8 +77,13 @@
       <div class="card-header d-flex justify-content-between align-items-center">
         <h4 class="mb-0"><i class="ti ti-list-details me-1"></i> Journal Entries Linked to this Document</h4>
         <div class="d-flex align-items-center">
+          @if ($model->remainingJournalEntryAmount($model->journal_amount_column) != 0)
+            <span class="badge badge-outline text-warning me-3 fs-5">
+              Remaining Balance: {{ format2Dec($model->remainingJournalEntryAmount($model->journal_amount_column)) }}
+            </span>
+          @endif
           @if ($model->journalEntries->count() > 0)
-            <span class="badge bg-success me-3 fs-6">
+            <span class="badge badge-outline text-success me-3 fs-5">
               Total: {{ format2Dec($model->journalEntries->sum('debit_amount')) }}
             </span>
           @endif

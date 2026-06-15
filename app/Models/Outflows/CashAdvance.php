@@ -99,6 +99,11 @@ class CashAdvance extends Model
         return $this->purpose;
     }
 
+    public function getJournalAmountColumnAttribute()
+    {
+        return 'actual_amt';
+    }
+
     public function getClassNameAttribute(): string
     {
         return 'Cash Advance';
