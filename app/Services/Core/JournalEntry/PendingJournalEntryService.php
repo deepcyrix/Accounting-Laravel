@@ -4,7 +4,9 @@ namespace App\Services\Core\JournalEntry;
 
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\Invoice;
+use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\OtherInflowPeriod;
+use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\BudgetAllocationPeriod;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\CashVoucher;
@@ -188,14 +190,14 @@ class PendingJournalEntryService
 
     private function otherInflowSummary($start, $end): array
     {
-        $query = OtherInflowPeriod::organizationWide()
+        $query = OtherInflow::organizationWide()
             ->whereBetween('start_date', [$start, $end])
             // ->missingJournalEntry()
-            ->missingJournalEntry('grand_total', 'debit_amount')
+            ->missingJournalEntry('total_expected_amt', 'debit_amount')
             ->withSum('journalEntries as je_total', 'debit_amount')
             ;
 
-        $pendingAmount = (clone $query)->sum('grand_total') - (clone $query)->sum('je_total');
+        $pendingAmount = (clone $query)->sum('total_expected_amt') - (clone $query)->sum('je_total');
 
         return [
             'key' => 'other-inflow',
@@ -385,14 +387,14 @@ class PendingJournalEntryService
 
     private function budgetAllocationSummary($start, $end): array
     {
-        $query = BudgetAllocationPeriod::organizationWide()
+        $query = BudgetAllocation::organizationWide()
             ->whereBetween('start_date', [$start, $end])
             // ->missingJournalEntry()
-            ->missingJournalEntry('grand_total', 'debit_amount')
+            ->missingJournalEntry('total_amt', 'debit_amount')
             ->withSum('journalEntries as je_total', 'debit_amount')
             ;
 
-        $pendingAmount = (clone $query)->sum('grand_total') - (clone $query)->sum('je_total');
+        $pendingAmount = (clone $query)->sum('total_amt') - (clone $query)->sum('je_total');
 
         return [
             'key' => 'budget-allocation',

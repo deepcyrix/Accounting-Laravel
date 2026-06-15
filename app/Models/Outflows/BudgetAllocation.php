@@ -5,6 +5,7 @@ namespace App\Models\Outflows;
 use App\Concerns\ApprovableTrait;
 use App\Concerns\AssigneeAndReviewTrait;
 use App\Concerns\Core\HasPermissionTrait;
+use App\Concerns\JournalEntryTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Address;
@@ -34,6 +35,7 @@ use Illuminate\Support\Facades\DB;
 class BudgetAllocation extends Model implements ReconTransactionDetails
 {
     use HasFactory;
+    use JournalEntryTrait;
     use OrganizationTrait;
     use Searchable;
     use SoftDeletes;
@@ -111,6 +113,11 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
         'end_date' => 'date',
         'approx_date' => 'date',
     ];
+
+    public function getJournalDescriptionAttribute()
+    {
+        return $this->purpose;
+    }
 
     public function moneyable()
     {

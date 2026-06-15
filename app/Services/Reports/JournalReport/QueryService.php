@@ -146,7 +146,7 @@ class QueryService
             ],
             'cash-receipts' => [
                 'App\Models\Inflows\AcknowledgementReceipt',
-                'App\Models\Inflows\OtherInflowPeriod',
+                'App\Models\Inflows\OtherInflow',
                 // Add other cash receipt-related modules as needed
             ],
             'purchases-journal' => [
@@ -161,6 +161,7 @@ class QueryService
                 'App\Models\Outflows\PettyCashVoucher',
                 'App\Models\Outflows\TelexVoucher',
                 'App\Models\Outflows\Voucher',
+                'App\Models\Outflows\BudgetAllocation',
                 // Add other cash disbursement-related modules as needed
             ],
             'manual-journal' => [

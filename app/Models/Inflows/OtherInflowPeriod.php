@@ -5,9 +5,7 @@ namespace App\Models\Inflows;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Models\Address;
-use App\Concerns\JournalEntryTrait;
 use App\Models\Core\Category;
-use App\Models\Core\JournalEntry;
 use App\Models\Customer;
 use App\Models\Organization;
 use App\Models\Project;
@@ -33,7 +31,6 @@ class OtherInflowPeriod extends Model
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
-    use JournalEntryTrait;
     use StatusFlagTrait;
     use HasPermissionTrait;
 
@@ -97,10 +94,6 @@ class OtherInflowPeriod extends Model
         return $this->otherInflows()->first()?->total_expected_amt ?? 0;
     }
 
-    public function getJournalDescriptionAttribute()
-    {
-        return $this->description;
-    }
 
     public function getClassNameAttribute(): string
     {

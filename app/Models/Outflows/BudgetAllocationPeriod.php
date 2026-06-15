@@ -3,11 +3,9 @@
 namespace App\Models\Outflows;
 
 use App\Concerns\Core\HasPermissionTrait;
-use App\Concerns\JournalEntryTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Models\Address;
 use App\Models\Core\Category;
-use App\Models\Core\JournalEntry;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Reports\ScenarioReport;
@@ -33,7 +31,6 @@ class BudgetAllocationPeriod extends Model
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
-    use JournalEntryTrait;
     use StatusFlagTrait;
     use HasPermissionTrait;
 
@@ -100,11 +97,6 @@ class BudgetAllocationPeriod extends Model
         'addToScenario',
         'mirrorCategory'
     ];
-
-    public function getJournalDescriptionAttribute()
-    {
-        return $this->purpose;
-    }
 
     public function getClassNameAttribute(): string
     {

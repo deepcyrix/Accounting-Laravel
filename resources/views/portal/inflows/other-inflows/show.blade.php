@@ -29,6 +29,21 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
+        @if (
+            $ot->latestStatus->name !== 'Draft'
+          )
+          <!-- Journal Entry Manage -->
+          <div class="row">
+            <div class="col-12 mb-3">
+              @include('_partials.journal-entry-button',[
+                'url' => route('portal.journal-entries.documentIndex', [
+                  'model' => encrypt(\App\Models\Inflows\OtherInflow::class), 
+                  'id' => encrypt($ot->code), 
+                ])
+              ])
+            </div>
+          </div>
+        @endif
         <!-- statuses -->
         <div class="row">
           <div class="col-12 text-center px-2">

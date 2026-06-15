@@ -3,6 +3,7 @@
 namespace App\Models\Inflows;
 
 use App\Concerns\Core\HasPermissionTrait;
+use App\Concerns\JournalEntryTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Address;
@@ -31,6 +32,7 @@ use Illuminate\Support\Facades\DB;
 class OtherInflow extends Model implements ReconTransactionDetails
 {
     use HasFactory;
+    use JournalEntryTrait;
     use OrganizationTrait;
     use Searchable;
     use SoftDeletes;
@@ -121,6 +123,11 @@ class OtherInflow extends Model implements ReconTransactionDetails
     public function getFormattedReceivedDateAttribute($value)
     {
         return $this->received_date ? date('F, d Y', strtotime($this->received_date)) : null;
+    }
+
+    public function getJournalDescriptionAttribute()
+    {
+        return $this->description;
     }
 
     public function getTotalAttribute()
