@@ -78,7 +78,7 @@
                           <span id="requestor_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_requestor_required">
-                          <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}" id="requestor-input" placeholder="Enter requestor name.." required>
+                          <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}" id="requestor-input" placeholder="Enter requestor name.." maxlength="255" required>
                           @include('_partials.validation', [
                             'invalid' => "enter requestor's name"
                           ])
@@ -144,7 +144,7 @@
                           <span id="purpose_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_purpose_required">
-                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ old('purpose') }}" placeholder="Enter purpose.." required>
+                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ old('purpose') }}" placeholder="Enter purpose.." maxlength="255" required>
                           @include('_partials.validation', [
                             'invalid' => 'enter purpose'
                           ])

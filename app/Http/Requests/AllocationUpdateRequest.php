@@ -26,8 +26,8 @@ class AllocationUpdateRequest extends FormRequest
     {
         $rules = [
             'status' => 'required|in:draft,active',
-            'purpose' => 'required|string',
-            'requestor' => 'required|string',
+            'purpose' => 'required|string|max:255',
+            'requestor' => 'required|string|max:255',
             'so_lines' => ['required', 'json', new AllocationItemJsonRule],
             'total_amt_breakdown_inp' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
             'request_date' => 'required|date',
@@ -51,7 +51,9 @@ class AllocationUpdateRequest extends FormRequest
             'vendor_id.required' => 'Payee is required.',
             'vendor_id.exists' => 'Payee does not exists.',
             'purpose.required' => 'Purpose is required',
+            'purpose.max' => 'Purpose has reached maximum characters.',
             'requestor.required' => 'Requestor is required',
+            'requestore.max' => 'Requestor has reached maximum characters.',
             'frequency.in' => 'Frequency is invalid.',
             'approx_date.required_if' => 'Approximate Date is required',
             'approx_date.date' => 'Approximate Date invalid format. (MM/DD/YYYY)',

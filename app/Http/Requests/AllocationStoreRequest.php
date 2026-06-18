@@ -49,8 +49,8 @@ class AllocationStoreRequest extends FormRequest
         $rules = [
             'project_id' => 'nullable|exists:projects,id',
             'vendor_id' => 'required|exists:vendors,id',
-            'purpose' => 'required|string',
-            'requestor' => 'required|string',
+            'purpose' => 'required|string|max:255',
+            'requestor' => 'required|string|max:255',
             'status' => 'required|in:draft,active',
 
             'so_lines' => ['required', 'json', new AllocationItemJsonRule],
@@ -173,7 +173,9 @@ class AllocationStoreRequest extends FormRequest
             'vendor_id.required' => 'Payee is required.',
             'vendor_id.exists' => 'Payee does not exists.',
             'purpose.required' => 'Purpose is required',
+            'purpose.max' => 'Purpose has reached maximum characters.',
             'requestor.required' => 'Requestor is required',
+            'requestor.max' => 'Requestor has reached maximum characters.',
             'frequency.in' => 'Frequency is invalid.',
             'approx_date.required_if' => 'Approximate Date is required',
             'approx_date.date' => 'Approximate Date invalid format. (MM/DD/YYYY)',

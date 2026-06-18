@@ -85,6 +85,7 @@
                           <input type="text" class="form-control @error('requestor') is-invalid @enderror"
                           name="requestor" value="{{ $ba->requestor ?? old('requestor') }}" id="requestor-input"
                           placeholder="Enter requestor name.."
+                          maxlength="255"
                           required>
                           @include('_partials.validation', [
                             'invalid' => "enter requestor's name"
@@ -176,7 +177,7 @@
                         </td>
                         <td class="col-8 p-1" id="ca_purpose_required">
                           <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose"
-                          value="{{ $ba->purpose ?? old('purpose') }}" placeholder="Enter purpose.." required>
+                          value="{{ $ba->purpose ?? old('purpose') }}" placeholder="Enter purpose.." maxlength="255" required>
                           @include('_partials.validation', [
                             'invalid' => 'enter purpose'
                           ])
