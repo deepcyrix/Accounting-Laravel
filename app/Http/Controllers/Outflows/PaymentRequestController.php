@@ -697,7 +697,8 @@ class PaymentRequestController extends Controller
         $hasAnyAttachment = $pr->paymentRequestItems->some(function ($item) {
             return $item->attachments->count() > 0;
         });
-        if (! $hasAnyAttachment) {
+
+        if (! $hasAnyAttachment && $pr->type !== 'ca' && $pr->type !== 'pca') {
             return redirect()
                 ->route($this->getReturnPath('show'), encrypt($pr->code))
                 ->withDanger('At least one item must have an uploaded attachment.');
