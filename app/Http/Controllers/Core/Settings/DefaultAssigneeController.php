@@ -34,6 +34,7 @@ class DefaultAssigneeController extends Controller
 
         $labelOverrides = [
             'Voucher' => 'Disbursement Voucher',
+            'Service Invoice' => 'Service Billing',
             // Add more overrides here as needed
         ];
 

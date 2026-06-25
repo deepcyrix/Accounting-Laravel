@@ -486,7 +486,7 @@ class Invoice extends Model implements ReconTransactionDetails
             DB::transaction(function () use ($model) {
                 $categoryMap = [
                     'sales' => 'SLI',
-                    'service' => 'SVI',
+                    'service' => 'SB',
                     'progress-billing' => 'PBI',
                 ];
                 $model->code = generateModelCode(
