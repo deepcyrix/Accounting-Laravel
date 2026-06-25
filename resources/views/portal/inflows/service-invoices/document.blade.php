@@ -126,7 +126,13 @@
                             <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">VAT Zero Rated</span>
                             @break
                           @case('NVS')
-                            <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">Non VAT</span>
+                            @if (isset($viewType))
+                              @if ($viewType !== 'pdf')
+                                <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">Non VAT</span>
+                              @endif
+                            @else
+                              <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">Non VAT</span>
+                            @endif
                             @break
                           @default
                         @endswitch
@@ -191,7 +197,15 @@
                     </tr>
                     <tr>
                       <td>Non VAT:</td>
-                      <td>{{ monefy($invoice->total_non_vat) }}</td>
+                      <td>
+                        @if (isset($viewType))
+                          @if ($viewType !== 'pdf')
+                            {{ monefy($invoice->total_non_vat) }}
+                          @endif
+                        @else
+                          {{ monefy($invoice->total_non_vat) }}
+                        @endif
+                      </td>
                     </tr>
                     <tr>
                       <td>VAT Zero-Rated:</td>
@@ -275,12 +289,12 @@
               </div>
               <div class="col-6">
                 <!--DOCUMENT STAMP COMPONENT -->
-                @if($invoice->approvers)
+                {{-- @if($invoice->approvers)
                   @include('_partials.displays.document-stamp', [
                     'entity' => $invoice,
                     'withReviewer' => true
                   ])
-                @endif
+                @endif --}}
               </div>
             </div>
             @include('_partials.signatories.show-page', ['entry' => $invoice])

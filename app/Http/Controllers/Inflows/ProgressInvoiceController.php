@@ -172,7 +172,25 @@ class ProgressInvoiceController extends BaseInvoiceController
     protected function preparePdf($cipher)
     {
         $organization = auser()->organization;
-        $invoice = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $invoice = $this->moduleClass::organizationWide()
+            ->whereCode(decrypt($cipher))
+            ->withSum('histories as total_paid', 'collection_history_invoice.amount')
+            ->withSum(['invoiceItems as total_non_vat' => function($query){
+                $query->where('vat_type', 'NVS');
+            }], 'invoice_items.subtotal')
+            ->withSum(['debitNotes as total_decrease' => function($query){
+                $query->where('amount_type', 'decrease');
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
+            ->withSum(['debitNotes as total_increase' => function($query){
+                $query->where('amount_type', 'increase');
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
+            ->first();
         $documentView = "portal.inflows.progress-billing-invoices.document";
         $viewType = 'pdf';
 

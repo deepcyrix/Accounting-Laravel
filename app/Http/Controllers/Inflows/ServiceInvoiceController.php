@@ -58,8 +58,26 @@ class ServiceInvoiceController extends BaseInvoiceController
     protected function preparePdf($cipher)
     {
         $organization = auser()->organization;
-        $invoice = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
-        $documentView = "portal.inflows.service-billings.document";
+        $invoice = $this->moduleClass::organizationWide()
+            ->whereCode(decrypt($cipher))
+            ->withSum('histories as total_paid', 'collection_history_invoice.amount')
+            ->withSum(['invoiceItems as total_non_vat' => function($query){
+                $query->where('vat_type', 'NVS');
+            }], 'invoice_items.subtotal')
+            ->withSum(['debitNotes as total_decrease' => function($query){
+                $query->where('amount_type', 'decrease');
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
+            ->withSum(['debitNotes as total_increase' => function($query){
+                $query->where('amount_type', 'increase');
+                $query->whereHas('latestStatus', function ($query_status) {
+                    $query_status->where('name', 'Approve');
+                });
+            }], 'debit_notes.total_amount')
+            ->first();
+        $documentView = "portal.inflows.service-invoices.document";
         $viewType = 'pdf';
 
         return compact('organization', 'invoice', 'documentView', 'viewType');
@@ -122,7 +140,7 @@ class ServiceInvoiceController extends BaseInvoiceController
             $pdfPath = PdfCacheManager::getOrGenerate($invoice->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
         } catch (\RuntimeException $e) {
             return redirect()
-                ->route(userSide().'.service-billings.show', $cipher)
+                ->route(userSide().'.service-invoices.show', $cipher)
                 ->withDanger(
                     "An error occurred while generating the PDF for printing. Please try again or contact your system administrator if the issue continues."
                 );
@@ -141,7 +159,7 @@ class ServiceInvoiceController extends BaseInvoiceController
             $pdfPath = PdfCacheManager::getOrGenerate($invoice->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
         } catch (\RuntimeException $e) {
             return redirect()
-                ->route(userSide().'.service-billings.show', $cipher)
+                ->route(userSide().'.service-invoices.show', $cipher)
                 ->withDanger(
                     "An error occurred while generating the PDF for printing. Please try again or contact your system administrator if the issue continues."
                 );
