@@ -79,7 +79,7 @@ class JournalEntry extends Model
         'debit_amount' => ['label' => 'Total Debit Amount', 'type' => 'decimal'],
         'credit_amount' => ['label' => 'Total Credit Amount', 'type' => 'decimal'],
         'vat_category' => [
-            'label' => 'VAT Category', 
+            'label' => 'VAT Category',
             'type' => 'option',
             'options' => [
                 'domestic_purchase_of_goods' => 'Domestic Purchase of Goods',
@@ -91,7 +91,7 @@ class JournalEntry extends Model
             ]
         ],
         'deductibility' => [
-            'label' => 'Deductibility', 
+            'label' => 'Deductibility',
             'type' => 'option',
             'options' => [
                 'deductible' => 'Deductible',
@@ -101,7 +101,7 @@ class JournalEntry extends Model
         'tax_date' => ['label' => 'Tax Date', 'type' => 'date'],
         'supporting_document' => ['label' => 'Supporting Document', 'type' => 'string'],
         'vat_quarter_filled' => [
-            'label' => 'VAT Quarter Filled', 
+            'label' => 'VAT Quarter Filled',
             'type' => 'option',
             'options' => [
                 'q1' => 'Q1 (Jan - Mar)',
@@ -111,7 +111,7 @@ class JournalEntry extends Model
             ]
         ],
         'itr_quarter' => [
-            'label' => 'ITR Quarter Filled', 
+            'label' => 'ITR Quarter Filled',
             'type' => 'option',
             'options' => [
                 'q1' => 'Q1 (Jan - Mar)',
@@ -121,7 +121,7 @@ class JournalEntry extends Model
             ]
         ],
         'ewt_quarter' => [
-            'label' => 'EWT Quarter Filled', 
+            'label' => 'EWT Quarter Filled',
             'type' => 'option',
             'options' => [
                 'q1' => 'Q1 (Jan - Mar)',
@@ -204,7 +204,7 @@ class JournalEntry extends Model
 
                 'Invoice' => match ($model->category) {
                     'sales'             => 'Sales Invoice',
-                    'service'           => 'Service Invoice',
+                    'service'           => 'Service Billing',
                     'progress-billing'  => 'Progress Billing Invoice',
                     default             => 'Invoice',
                 },

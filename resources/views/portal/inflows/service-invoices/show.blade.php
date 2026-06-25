@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'View Service Invoice')
+@section('title', 'View Service Billing')
 
 @section('vendor-styles')
 @endsection
@@ -51,8 +51,8 @@
         <div class="col-12 mb-3">
           @include('_partials.journal-entry-button',[
             'url' => route('portal.journal-entries.documentIndex', [
-              'model' => encrypt(\App\Models\Inflows\Invoice::class), 
-              'id' => encrypt($invoice->code), 
+              'model' => encrypt(\App\Models\Inflows\Invoice::class),
+              'id' => encrypt($invoice->code),
             ])
           ])
         </div>
@@ -129,7 +129,7 @@
               @else
                 @include('_partials.forms.file-upload', [
                   'url' => route('portal.service-invoices.upload', $cipher),
-                  'entity' => 'Service Invoice'
+                  'entity' => 'Service Billing'
                 ])
               @endif
               @break
@@ -204,7 +204,7 @@
           @endcan
 
           {{-- !! This is the email-invoice feature component !! --}}
-          @include('_partials.components.email-invoice', 
+          @include('_partials.components.email-invoice',
           [
             'invoice' => $invoice,
             'organization' => $organization
@@ -216,7 +216,7 @@
             'module' => 'service-invoices',
             'total_paid' => $invoice->total_paid ?? 0
           ])
-          @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Service Invoice'])
+          @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Service Billing'])
         </div>
       </div>
     </div>

@@ -47,10 +47,10 @@
         request()->has('categories') && is_array(request()->get('categories')) && count(request()->get('categories')) > 0
     ])->contains(true);
   @endphp
-  <a class="btn {{ $hasFilters ? 'btn-primary' : 'btn-outline-primary' }}" 
-    data-bs-toggle="offcanvas" 
-    href="#filtercanvas" 
-    role="button" 
+  <a class="btn {{ $hasFilters ? 'btn-primary' : 'btn-outline-primary' }}"
+    data-bs-toggle="offcanvas"
+    href="#filtercanvas"
+    role="button"
     aria-controls="offcanvasEnd">
     <i class="ti ti-filter icon mx-0"></i>
   </a>
@@ -128,7 +128,7 @@
     'options' => [
         '' => 'All',
         'sales' => 'Sales Invoice',
-        'service' => 'Service Invoice',
+        'service' => 'Service Billing',
         'progress-billing' => 'Progress Billing Invoice'
     ],
     'selected' => request()->get('select_invoices') ?? '',

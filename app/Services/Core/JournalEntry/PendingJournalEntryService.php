@@ -35,7 +35,7 @@ class PendingJournalEntryService
         */
 
         $rows[] = $this->invoiceSummary('sales', 'Sales Invoice', $start, $end);
-        $rows[] = $this->invoiceSummary('service', 'Service Invoice', $start, $end);
+        $rows[] = $this->invoiceSummary('service', 'Service Billing', $start, $end);
         $rows[] = $this->invoiceSummary('progress-billing', 'Progress Billing Invoice', $start, $end);
 
         /*
@@ -44,7 +44,6 @@ class PendingJournalEntryService
         |--------------------------------------------------------------------------
         */
         $rows[] = $this->acknowledgementReceiptSummary($start, $end);
-        
 
         /*
         |--------------------------------------------------------------------------
@@ -141,7 +140,7 @@ class PendingJournalEntryService
 
     /**
      * Add here more models query
-     * 
+     *
      */
     private function invoiceSummary($category, $label, $start, $end): array
     {
@@ -283,7 +282,7 @@ class PendingJournalEntryService
             ->missingJournalEntry('total_amt', 'debit_amount')
             ->withSum('journalEntries as je_total', 'debit_amount')
             ;
-        
+
         $pendingAmount = (clone $query)->sum('total_amt') - (clone $query)->sum('je_total');
 
         return [

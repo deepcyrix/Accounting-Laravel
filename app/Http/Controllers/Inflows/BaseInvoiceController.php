@@ -66,8 +66,13 @@ class BaseInvoiceController extends Controller
     private function getReturnPath($redirect, $isView = false)
     {
         $userside = userside();
-        $moduleGroup = $isView ? "inflows.$this->kbModulePlural" : $this->kbModulePlural;
-
+        if ($this->kbModulePlural == 'service-billings') {
+            $routeModule = 'service-invoices';
+        }
+        else {
+            $routeModule = $this->kbModulePlural;
+        }
+        $moduleGroup = $isView ? "inflows.$routeModule" : $routeModule;
         return "$userside.$moduleGroup.$redirect";
     }
 
@@ -85,7 +90,7 @@ class BaseInvoiceController extends Controller
     {
         $policyMap = [
             'sales-invoices' => SalesInvoicePolicy::class,
-            'service-invoices' => ServiceInvoicePolicy::class,
+            'service-billings' => ServiceInvoicePolicy::class,
             'progress-billing-invoices' => ProgressBillingInvoicePolicy::class,
         ];
 
@@ -149,12 +154,12 @@ class BaseInvoiceController extends Controller
         $invoices = setSessionDateRangePaginate($request, 'invoices', $invoices, 'inv_date');
 
         if ($request->ajax()) {
-            return view($this->getReturnPath('table', 1), compact('invoices',));
+            return view($this->getReturnPath('table', true), compact('invoices',));
         }
 
         return view(
-            $this->getReturnPath('index', 1),
-            compact('breadcrumbs', 'organization', 'invoices', 'listedStatus')
+            $this->getReturnPath('index', true),
+            compact('breadcrumbs', 'organization', 'invoices', 'listedStatus'),
         );
     }
 
@@ -213,7 +218,7 @@ class BaseInvoiceController extends Controller
         }
 
         return view(
-            $this->getReturnPath('create', 1),
+            $this->getReturnPath('create', true),
             [
                 'breadcrumbs' => $breadcrumbs,
                 'organization' => $organization,
@@ -329,7 +334,7 @@ class BaseInvoiceController extends Controller
         $taxcodes->prepend(['id' => 0, 'atc_entry' => 'Select..']);
 
         return view(
-            $this->getReturnPath('edit', 1),
+            $this->getReturnPath('edit', true),
             compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'projects', 'invoice')
         );
     }
@@ -461,7 +466,7 @@ class BaseInvoiceController extends Controller
                 ->get();
 
             return view(
-                $this->getReturnPath('show', 1),
+                $this->getReturnPath('show', true),
                 compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities', 'signatories', 'project', 'for_unbilled', 'contractTerm')
             );
         } else {
@@ -777,11 +782,11 @@ class BaseInvoiceController extends Controller
             ->withQueryString();
 
         if ($request->ajax()) {
-            return view($this->getReturnPath('table', 1), compact('invoices'));
+            return view($this->getReturnPath('table', true), compact('invoices'));
         }
 
         return view(
-            $this->getReturnPath('archives', 1),
+            $this->getReturnPath('archives', true),
             compact('breadcrumbs', 'invoices')
         );
     }
@@ -1435,7 +1440,6 @@ class BaseInvoiceController extends Controller
 
 
             return view(
-                // $this->getReturnPath('document', 1),
                 "portal.inflows.{$this->kbModulePlural}.document-guest",
                 compact(
                     'organization',

@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'Archived Service Invoices')
+@section('title', 'Archived Service Billing')
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
@@ -85,7 +85,7 @@ message="Do you really want to restore the selected entries?" button="Restore">
   <!--message variable optional message="message" -->
 </x-modal.restore>
 
-@include('_partials.modals.delete', ['entity' => 'Service Invoice'])
+@include('_partials.modals.delete', ['entity' => 'Service Billing'])
 @endsection
 
 @section('offcanvas')

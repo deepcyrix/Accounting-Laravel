@@ -8,7 +8,7 @@ describe('service invoices', () => {
     cy.visit('/deep/inflows/service-invoices');
   });
 
-  it('can create new Service Invoice(Draft)', () => {
+  it('can create new Service Billing(Draft)', () => {
     cy.visit('/deep/inflows/service-invoices');
 
     cy.get('#create-btn').click();
@@ -72,11 +72,11 @@ describe('service invoices', () => {
 
     cy.get('.toast-success')
       .should('exist')
-      .and('contain', 'Service Invoice saved!');
+      .and('contain', 'Service Billing saved!');
 
   });
 
-  it('can edit an service Invoice (Submit)', () => {
+  it('can edit an service billing (Submit)', () => {
     cy.visit('/deep/inflows/service-invoices');
 
     cy.get('.text-center > .empty')
@@ -94,7 +94,7 @@ describe('service invoices', () => {
     });
 
     cy.url().should('contains', '/edit');
-    
+
     const customer = Math.floor(Math.random() * 5) + 1
     const quantity = Math.floor(Math.random() * 15) + 1
     const amount = Math.floor(Math.random() * 25) + 1
@@ -114,7 +114,7 @@ describe('service invoices', () => {
     cy.get(':nth-child(3) > :nth-child(4) > .input-icon > .form-control').type(amount);
     cy.get(':nth-child(3) > :nth-child(2) > table > tbody > tr > :nth-child(1) > .form-control').type('added breakdown');
     cy.get(':nth-child(3) > :nth-child(2) > table > tbody > tr > :nth-child(2) > .form-control').type(breakdown);
-    
+
     // cy.get(':nth-child(1) > :nth-child(2) > table > tbody > :nth-child(1) > .text-center > .icon > .ti').click();
     // cy.get(':nth-child(1) > :nth-child(2) > table > tbody > :nth-child(1) > :nth-child(1) > .form-control').should('not.exist');
     // cy.get(':nth-child(1) > :nth-child(2) > table > tbody > :nth-child(1) > :nth-child(2) > .form-control').should('not.exist');
@@ -124,11 +124,11 @@ describe('service invoices', () => {
 
     cy.get('.toast-success')
       .should('exist')
-      .and('contain', 'Service Invoice saved!');
+      .and('contain', 'Service Billing saved!');
 
   });
 
-  it('can show Service Invoice', () => {
+  it('can show Service Billing', () => {
     cy.visit('/deep/inflows/service-invoices');
     cy.get('.text-center > .empty')
       .should('not.exist'); //not empty table
@@ -144,10 +144,10 @@ describe('service invoices', () => {
         .should('contain', 'Draft'); // assert that the cell contains the text "ExVAT"
       cy.get('td:nth-child(2)').get('.text-primary > a').click();
     });
-    cy.contains('Service Invoice Entry details');
+    cy.contains('Service Billing Entry details');
   });
 
-  it('can upload Service Invoice main file', () => {
+  it('can upload Service Billing main file', () => {
     cy.visit('/deep/inflows/service-invoices');
 
     cy.get('table') // select the table
@@ -161,9 +161,9 @@ describe('service invoices', () => {
       cy.get('td:nth-child(1)').get('.text-primary > a').click();
     });
 
-    cy.contains('Service Invoice Entry details');
+    cy.contains('Service Billing Entry details');
     //cy.get('form > .d-grid > .btn').click();
-    cy.contains('Service Invoice File');
+    cy.contains('Service Billing File');
     cy.get('#file-uploader');
     cy.fixture('example_pdf.pdf').then((fileContent) => {
       cy.get('#file-uploader').attachFile({
@@ -173,15 +173,15 @@ describe('service invoices', () => {
       });
     });
     // cy.get('input[type=file]').selectFile('example_pdf.pdf');
-    
+
     cy.get('form#entityUploadForm').submit();
 
     cy.get('.toast-success')
       .should('exist')
-      .and('contain', 'Service Invoice form file has been uploaded.');
+      .and('contain', 'Service Billing form file has been uploaded.');
   });
 
-  it('can submit Service invoice main file', () => {
+  it('can submit Service Billing main file', () => {
     cy.visit('/deep/inflows/service-invoices');
 
     cy.get('table') // select the table
@@ -196,21 +196,21 @@ describe('service invoices', () => {
     });
 
     cy.get('form > .d-grid > .btn').click();
-    cy.contains('Service Invoice Entry details');
+    cy.contains('Service Billing Entry details');
   });
 
 
-  it('deletes an Service invoice entry', () => {
+  it('deletes an Service Billing entry', () => {
     cy.visit('/deep/inflows/service-invoices');
     cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
     cy.contains('Are you sure?')
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
       .should('exist')
-      .and('contain', 'Service Invoice entry deleted!');
+      .and('contain', 'Service Billing entry deleted!');
   });
 
-  it('can access Service invoice archive', () => {
+  it('can access Service Billing archive', () => {
     cy.visit('/deep/inflows/service-invoices');
     cy.get('.ti-archive').click();
     cy.url().should('contains', '/archives');
@@ -223,14 +223,14 @@ describe('service invoices', () => {
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
       .should('exist')
-      .and('contain', 'Service Invoice entry deleted!');
+      .and('contain', 'Service Billing entry deleted!');
     cy.visit('/deep/inflows/service-invoices/archives');
     cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > .restore-record > .ti').click();
     cy.contains('Do you really want to restore the selected entry?');
     cy.get('#entity-restore-form > .btn').click();
     cy.get('.toast-success')
       .should('exist')
-      .and('contain', 'Service Invoice entry has been restored successfully!');
+      .and('contain', 'Service Billing entry has been restored successfully!');
   });
 
   it('can force delete archive entry', () => {
@@ -240,14 +240,14 @@ describe('service invoices', () => {
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
       .should('exist')
-      .and('contain', 'Service Invoice entry deleted!');
+      .and('contain', 'Service Billing entry deleted!');
     cy.visit('/deep/inflows/service-invoices/archives');
     cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > .delete-record > .ti').click();
-    cy.contains('Do you really want to remove this Service Invoice?');
+    cy.contains('Do you really want to remove this Service Billing?');
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
       .should('exist')
-      .and('contain', 'Service Invoice entry deleted!');
+      .and('contain', 'Service Billing entry deleted!');
   });
 
 })

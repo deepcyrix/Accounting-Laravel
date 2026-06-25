@@ -137,7 +137,7 @@ class ApprovedLogTable extends Component
             // Map category to display name
             $categoryDisplay = match($approvable->category) {
                 'sales' => 'Sales Invoice',
-                'service' => 'Service Invoice',
+                'service' => 'service Billing',
                 'progress-billing' => 'Progress Billing Invoice',
                 default => 'Invoice'
             };

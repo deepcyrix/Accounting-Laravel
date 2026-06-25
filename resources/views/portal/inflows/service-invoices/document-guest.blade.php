@@ -1,6 +1,6 @@
 @extends('_layouts.guest-user')
 
-@section('title', 'View Service Invoice')
+@section('title', 'View Service Billing')
 
 @section('vendor-styles')
 @endsection
@@ -34,7 +34,7 @@
             <div class="d-flex justify-content-between">
               @include('_partials.displays.customer-info', ['customer' => $invoice->customer])
               <div class="invoice-info px-4" style="margin-top:-6px;">
-                <span class="fw-bold form-title">SERVICE INVOICE</span>
+                <span class="fw-bold form-title">SERVICE BILLING</span>
                 <div class="mb-2">
                   <span class="me-1">ID:</span>
                   <span id="form-control-no"><strong>{{ $invoice->code }}</strong></span>

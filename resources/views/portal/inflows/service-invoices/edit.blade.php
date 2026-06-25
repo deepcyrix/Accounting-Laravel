@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'Edit Service Invoice')
+@section('title', 'Edit Service Billing')
 
 @section('vendor-styles')
 @endsection
@@ -153,7 +153,7 @@
         @include('_partials.danger-alert')
         @include('_partials.info-alert')
       </div>
-      {{-- @include('_partials.form-group-buttons', 
+      {{-- @include('_partials.form-group-buttons',
         [
           'hasKnockout' => true,
           // 'hasDirectEmail' => true,
@@ -187,7 +187,7 @@
       @endif
 
       {{-- !! This is the email-invoice feature component !! --}}
-      @include('_partials.components.email-invoice-form', 
+      @include('_partials.components.email-invoice-form',
       [
         'category' => 'service',
         'organization' => $organization

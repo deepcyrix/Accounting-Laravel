@@ -37,7 +37,7 @@
         {
           "dropend": false,
           "url": "/deep/inflows/service-invoices",
-          "name": "Service Invoices",
+          "name": "Service Billing",
           "slug": "deep.service-invoices.index",
           "icon": "file-invoice"
         },

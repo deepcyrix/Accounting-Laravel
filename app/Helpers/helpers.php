@@ -250,7 +250,7 @@ function moduleCategory($module)
 {
     $modules = [
         'sales-invoices' => 'sales',
-        'service-invoices' => 'service',
+        'service-billings' => 'service',
         'progress-billing-invoices' => 'progress-billing',
         'sales-orders' => 'sales',
         'job-orders' => 'service',
@@ -321,13 +321,13 @@ function getSafePermissions($module)
     $verbs = collect($module->verbs->pluck('name')->toArray())
         ->filter(function($value)use($module){
             return in_array($value, [
-                'list', 
-                'view', 
-                'create', 
+                'list',
+                'view',
+                'create',
                 'update',
                 'delete',
-                'restore', 
-                'import', 
+                'restore',
+                'import',
                 'export',
                 'print',
                 'approver',
@@ -819,7 +819,7 @@ function isApprovalPolicyEnabledForDocType(string $documentType, ?int $organizat
     return $policy->is_enabled;
 }
 
-function handleReviewNotification(Model $model, string $type, string $reviewDecision) 
+function handleReviewNotification(Model $model, string $type, string $reviewDecision)
 {
     $user = auser();
     $creator = $model->creator ?? $user;

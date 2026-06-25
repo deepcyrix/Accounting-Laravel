@@ -52,7 +52,7 @@
       <tr class="text-end">
         <th class="dtheader" style="text-align: left">Date</th>
         <th class="dtheader text-end">Sales Invoice Collections</th>
-        <th class="dtheader text-end">Service Invoice Collections</th>
+        <th class="dtheader text-end">Service Billing Collections</th>
         <th class="dtheader text-end">Progress Billing Invoice Collections</th>
       </tr>
     </thead>
@@ -99,7 +99,7 @@
       </tr>
       <tr>
         <th class="subheader fs-5 text-start">
-          Variance 
+          Variance
           <span class="text-green">Increase </span>/<span class="text-pink"> Decrease</span>
         </th>
       </tr> --}}
@@ -135,7 +135,7 @@
       @endforeach
     </tr>
     <tr>
-      <th class="text-primary text-start fw-normal">Service Invoice Collections</th>
+      <th class="text-primary text-start fw-normal">Servicel Invoice Collections</th>
       @foreach($dateRanges as $date)
         <td>{{ numReport($invoice_collections['service'][$date]) }}</td>
       @endforeach

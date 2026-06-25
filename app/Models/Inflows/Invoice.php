@@ -121,7 +121,7 @@ class Invoice extends Model implements ReconTransactionDetails
     {
         return match($this->category) {
             'sales' => 'Sales Invoice',
-            'service' => 'Service Invoice',
+            'service' => 'Service Billing',
             'progress-billing' => 'Progress-Billing',
         };
     }

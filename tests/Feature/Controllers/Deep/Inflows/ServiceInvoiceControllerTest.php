@@ -15,7 +15,7 @@ beforeEach(function () {
     $this->withoutExceptionHandling();
 });
 
-test('displays index view with service invoices', function () {
+test('displays index view with service billing', function () {
     $user = $this->signIn();
     $invoices = Invoice::factory()
         ->count(5)
@@ -30,7 +30,7 @@ test('displays index view with service invoices', function () {
         ->assertViewHas('invoices');
 });
 
-test('stores the service invoice draft', function () {
+test('stores the service billing draft', function () {
     $qty = $this->faker->randomNumber(2);
     $unit_cost = $this->faker->randomNumber(5);
     $amount = $unit_cost * $qty;
@@ -74,7 +74,7 @@ test('stores the service invoice draft', function () {
     $this->assertDatabaseHas('invoices', ['code' => $inv->code]);
 });
 
-test('updates the service invoice draft', function () {
+test('updates the service billing draft', function () {
     $user = $this->signIn();
     $qty = $this->faker->randomNumber(2);
     $unit_cost = $this->faker->randomNumber(5);
@@ -126,7 +126,7 @@ test('updates the service invoice draft', function () {
     $response->assertRedirect(route('deep.service-invoices.index'));
 });
 
-test('stores the service invoice submit', function () {
+test('stores the service billing submit', function () {
     $qty = $this->faker->randomNumber(2);
     $unit_cost = $this->faker->randomNumber(5);
     $amount = $unit_cost * $qty;
@@ -163,7 +163,7 @@ test('stores the service invoice submit', function () {
     $this->assertDatabaseHas('invoices', ['code' => $inv->code]);
 });
 
-test('updates the service invoice submit', function () {
+test('updates the service billing submit', function () {
     $user = $this->signIn();
     $qty = $this->faker->randomNumber(2);
     $unit_cost = $this->faker->randomNumber(5);
@@ -208,7 +208,7 @@ test('updates the service invoice submit', function () {
     $response->assertRedirect(route('deep.service-invoices.index'));
 });
 
-test('soft deletes the service invoice', function () {
+test('soft deletes the service billing', function () {
     $user = $this->signIn();
     $order = Invoice::factory()
         ->create(['category' => 'service', 'creator_id' => $user->id]);
@@ -221,7 +221,7 @@ test('soft deletes the service invoice', function () {
     $this->assertSoftDeleted('invoices', ['id' => $order->id]);
 });
 
-test('restore the service invoice', function () {
+test('restore the service billing', function () {
     $user = $this->signIn();
     $order = Invoice::factory()
         ->create(['category' => 'service', 'creator_id' => $user->id]);
@@ -247,7 +247,7 @@ test('restore the service invoice', function () {
     $this->assertDatabaseHas('invoices', ['id' => $order->id, 'deleted_at' => null]);
 });
 
-test('force deletes the service invoice', function () {
+test('force deletes the service billing', function () {
     $user = $this->signIn();
     $order = Invoice::factory()
         ->create(['category' => 'service', 'creator_id' => $user->id]);
@@ -273,7 +273,7 @@ test('force deletes the service invoice', function () {
     $this->assertModelMissing($order);
 });
 
-test('upload main file on service invoices', function () {
+test('upload main file on service billing', function () {
     // Create a test file
     //$file = File::create('test.pdf', 100, 'application/pdf');
     $user = $this->signIn();

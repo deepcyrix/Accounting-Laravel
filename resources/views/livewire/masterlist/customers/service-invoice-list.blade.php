@@ -1,6 +1,6 @@
 <div class="card mt-3 mb-3">
   <div class="card-header">
-    <h3>Service Invoices</h3>
+    <h3>Service Billings</h3>
   </div>
   <div class="table-responsive">
     <table class="table card-table table-vcenter text-nowrap datatable">

@@ -27,7 +27,7 @@ class BankTransaction extends AbstractBaseWidget
     public function run()
     {
         $salesQuery = $this->queryInvoice(['Fully collected', 'Tax certificate on-hand'], 'sales');
-        
+
         $salesFiltered = $salesQuery
             ->get()
             ->filter(function($query){
@@ -135,11 +135,11 @@ class BankTransaction extends AbstractBaseWidget
                 'subheader' => "{$salesInvoiceCount} entries",
                 'url' => appendQueryParams(['status' => null]),
             ],
-            // Service Invoice
+            // Service Billing
             [
                 'icon' => 'ti-heart-handshake',
                 'iconbg' => 'bg-teal-lt',
-                'header' => 'Service Invoice',
+                'header' => 'Service Billing',
                 'content' => $this->formatNumber($serviceInvoiceTotal),
                 'subheader' => "{$serviceInvoiceCount} entries",
                 'url' => appendQueryParams(['status' => null]),
@@ -213,11 +213,11 @@ class BankTransaction extends AbstractBaseWidget
                 $query_status->where('name', $statusName);
             });
     }
-    
+
     public function queryPaymentRequest(array $statusName): object
     {
         $model = new PaymentRequest();
-        
+
         return PaymentRequest::organizationWide()
             ->whereHas('statusFlags', function ($q) use ($statusName, $model) {
             $q->whereIn('name', $statusName)

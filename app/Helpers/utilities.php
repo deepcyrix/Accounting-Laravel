@@ -228,7 +228,7 @@ function listStatuses($model, $entry)
                 'Draft' => 'Draft',
                 'Sent to client' => 'Sent to client',
                 'Approved by client' => 'Approved by client',
-                'With service invoice' => 'With service invoice',
+                'With service invoice' => 'With service billing',
                 'Served' => 'Served',
             ];
             break;

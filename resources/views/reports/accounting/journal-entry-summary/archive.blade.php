@@ -108,8 +108,8 @@
       <div class="card-header d-flex justify-content-between align-items-center">
         <h4 class="mb-0"><i class="ti ti-list-details me-1"></i> Journal Entry Summary List</h4>
         <div class="d-flex align-items-center">
-          {{-- <a href="{{ route('portal.journal-entry-summaries.archives', array_merge(request()->all())) }}" 
-            id="archive-btn" 
+          {{-- <a href="{{ route('portal.journal-entry-summaries.archives', array_merge(request()->all())) }}"
+            id="archive-btn"
             class="btn btn-outline-primary ms-2">
             <i class="ti ti-archive icon mx-0"></i>
           </a> --}}
@@ -158,8 +158,8 @@
         '' => 'All Modules',
         // Inflow
         'Sales Invoice' => 'Sales Invoice',
-        'Service Invoice' => 'Service Invoice',
-        'Progress Billing Invoice' => 'Progress Billing Invoice',
+        'Service Invoice' => 'Service Billing',
+        'Progress Billing Invoice' => 'Progress Service Invoice',
         // 'Invoice' => 'Invoice',
         'AcknowledgementReceipt' => 'Acknowledgement Receipt',
         'OtherInflowPeriod' => 'Other Inflow',

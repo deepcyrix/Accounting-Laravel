@@ -12,7 +12,7 @@
               <i class="ti ti-comet me-2"></i>Sales Invoice
             </a>
             <a class="dropdown-item" id="full-create-dropdown" href="{{ route('portal.service-invoices.create', ['customer_id' => encrypt($project->customer_id), 'project_id' => encrypt($project->id)]) }}" target="_blank">
-              <i class="ti ti-list-details me-2"></i>Service Invoice
+              <i class="ti ti-list-details me-2"></i>Service Billing
             </a>
           </div>
         </div>

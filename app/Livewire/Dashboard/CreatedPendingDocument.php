@@ -111,7 +111,7 @@ class CreatedPendingDocument extends Component
                 'needed_date'   => 'due_date',
             ],
             [
-                'label' => 'Service Invoices',
+                'label' => 'Service Billing',
                 'slug'  => 'service-invoices',
                 'category' => 'service',
                 'model' => \App\Models\Inflows\Invoice::class,

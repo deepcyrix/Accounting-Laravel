@@ -77,7 +77,7 @@ class ApprovalCarouselCounterWidget extends AbstractWidget
                 'model' => \App\Models\Inflows\Invoice::class,
             ],
             [
-                'label' => 'Service Invoices',
+                'label' => 'Service Billing',
                 'slug'  => 'service-invoices',
                 'category' => 'service',
                 'model' => \App\Models\Inflows\Invoice::class,
@@ -113,7 +113,7 @@ class ApprovalCarouselCounterWidget extends AbstractWidget
             $listedStatus = $this->widgetListStatuses($label);
             $pendingStatus = array_key_first($listedStatus);
             $approvedStatus = array_key_last($listedStatus);
-    
+
             // $query = $modelClass::organizationWide(); // assumes shared scope
             $pending = $modelClass::organizationWide()
                 ->statusSort($pendingStatus, $listedStatus)
@@ -129,16 +129,16 @@ class ApprovalCarouselCounterWidget extends AbstractWidget
                 ->count();
 
             $pending_url = $this->getReturnPath(
-                redirect: 'index', 
+                redirect: 'index',
                 moduleSlug: $slug,
-                isView: false, 
+                isView: false,
                 query: ['status' => $pendingStatus]);
             $approved_url = $this->getReturnPath(
                 redirect: 'index',
                 moduleSlug: $slug,
-                isView: false, 
+                isView: false,
                 query: ['status' => $approvedStatus]);
-    
+
             $moduleCounts[] = [
                 'name' => $label,
                 'pending' => $pending,
@@ -160,14 +160,14 @@ class ApprovalCarouselCounterWidget extends AbstractWidget
         $userside = userside();
         $moduleGroup = $moduleSlug;
         $routeName = "$userside.$moduleGroup.$redirect";
-    
+
         if (Route::has($routeName)) {
             $path = route($routeName, [], false); // relative path only
         } else {
             // Fallback if route doesn't exist
             return '#';
         }
-    
+
         if (!empty($query)) {
             $queryString = http_build_query($query);
             return $path . '?' . $queryString;
@@ -267,7 +267,7 @@ class ApprovalCarouselCounterWidget extends AbstractWidget
                 ];
                 break;
         }
-        
+
         return $statuses;
     }
 }

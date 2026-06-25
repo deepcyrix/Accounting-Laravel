@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'Service Invoices')
+@section('title', 'Service Billing')
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
@@ -75,7 +75,7 @@ message="Do you really want to approve the selected entries?" button="Approve">
     @csrf
 </x-modal.bulk-action>
 @include('_partials.modals.batch-delete', ['url' => route('portal.service-invoices.batchDelete')])
-@include('_partials.modals.delete', ['entity' => 'Service Invoice'])
+@include('_partials.modals.delete', ['entity' => 'Service Billing'])
 @include('_partials.modals.export', [
   'url' => route(userside(). '.service-invoices.export', array_merge(request()->all())),
   'modal_id' => 'modal-financial-export',
@@ -90,7 +90,7 @@ message="Do you really want to approve the selected entries?" button="Approve">
   'modal_id' => 'modal-pdf-export',
   'file_type' => 'PDF',
   'message' => 'Do you really want to export the selected entries as PDF?',
-  'note_message' => 'This will generate a PDF for each selected service invoice and compile them into a zip file for download.',
+  'note_message' => 'This will generate a PDF for each selected service billing and compile them into a zip file for download.',
   'has_selected_entries' => true,
 ])
 @endsection
@@ -103,7 +103,7 @@ message="Do you really want to approve the selected entries?" button="Approve">
   </div>
   <div class="offcanvas-body">
     @include('components.side-filter', [
-      'route' => route('portal.service-invoices.index'), 
+      'route' => route('portal.service-invoices.index'),
       'listedStatus' => $listedStatus,
       'hasJournalFilter' => true,
       'hasApprover' => true,

@@ -114,7 +114,7 @@
     'options' => [
         '' => 'All',
         'sales' => 'Sales Invoice',
-        'service' => 'Service Invoice',
+        'service' => 'Service Billing',
         'progress-billing' => 'Progress Billing Invoice'
     ],
     'selected' => request()->get('select_invoices') ?? '',

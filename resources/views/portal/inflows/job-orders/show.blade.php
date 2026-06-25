@@ -70,7 +70,7 @@
             @case('Approved by client')
               @include('_partials.forms.invoice-create', [
                 'url' => route(userside(). '.service-invoices.create'),
-                'entity' => 'Service Invoice',
+                'entity' => 'Service Billing',
                 'cipher' => $cipher
               ])
               @break
@@ -96,7 +96,7 @@
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
                 <div class="col-12">
-                  <div class="fs-3">Related Service Invoice No.:</div>
+                  <div class="fs-3">Related Service Billing No.:</div>
                   <div class="fs-3"><a id="related-inv-link" href="{{ route(userside(). '.service-invoices.show', encrypt($order->invoice->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $order->invoice->code }}</a><br>
                     < {{ $order->invoice?->customer?->entry ?? '-' }} >: {{ monefy($order->invoice?->total, getDocSymbol($order->invoice)) }}
                   </div>

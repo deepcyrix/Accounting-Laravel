@@ -88,7 +88,7 @@
               @endcan
               @can('list service-invoices')
               <a class="dropdown-item {{ activeMenu('portal.service-invoices.index') }}" href="{{ route('portal.service-invoices.index') }}">
-                <span class="nav-link-title">Service Invoices</span>
+                <span class="nav-link-title">Service Billing</span>
               </a>
               @endcan
               @can('list progress-billing-invoices')

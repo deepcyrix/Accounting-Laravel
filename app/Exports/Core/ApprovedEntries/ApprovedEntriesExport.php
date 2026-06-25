@@ -39,7 +39,7 @@ class ApprovedEntriesExport implements FromView, ShouldAutoSize, WithColumnForma
         if ($approvable instanceof \App\Models\Inflows\Invoice) {
             return match($approvable->category) {
                 'sales' => 'Sales Invoice',
-                'service' => 'Service Invoice',
+                'service' => 'Service Billing',
                 'progress-billing' => 'Progress Billing Invoice',
                 default => 'Invoice'
             };

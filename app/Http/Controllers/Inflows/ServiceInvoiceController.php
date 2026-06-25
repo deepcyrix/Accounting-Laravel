@@ -14,7 +14,7 @@ class ServiceInvoiceController extends BaseInvoiceController
 {
     public function __construct()
     {
-        $this->setModuleName('service-invoices');
+        $this->setModuleName('service-billings'); // kbModulePlural
     }
 
     public function exportZip(ExportRequest $request)
@@ -26,7 +26,7 @@ class ServiceInvoiceController extends BaseInvoiceController
             'bulkids.required' => 'No selected entries..',
         ]);
         $organization = auser()->organization;
-        $category = moduleCategory('service-invoices');
+        $category = moduleCategory('service-billings');
 
         $bulkids = explode(',', $request->bulkids);
         $entitiesIds = [];
@@ -59,7 +59,7 @@ class ServiceInvoiceController extends BaseInvoiceController
     {
         $organization = auser()->organization;
         $invoice = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
-        $documentView = "portal.inflows.service-invoices.document";
+        $documentView = "portal.inflows.service-billings.document";
         $viewType = 'pdf';
 
         return compact('organization', 'invoice', 'documentView', 'viewType');
@@ -84,7 +84,7 @@ class ServiceInvoiceController extends BaseInvoiceController
 
             return $pdfContent;
         } catch(\Exception $e) {
-            \Illuminate\Support\Facades\Log::error("Error generating PDF for Service Invoice {$e->getMessage()}", [
+            \Illuminate\Support\Facades\Log::error("Error generating PDF for Service Billing {$e->getMessage()}", [
                 'stack' => $e->getTraceAsString()
             ]);
 
@@ -108,7 +108,7 @@ class ServiceInvoiceController extends BaseInvoiceController
 
         return response()->file($pdfPath, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="Service_Invoice-' . $invoice->code . '.pdf"',
+            'Content-Disposition' => 'inline; filename="Service_Billing-' . $invoice->code . '.pdf"',
         ]);
     }
 
@@ -122,13 +122,13 @@ class ServiceInvoiceController extends BaseInvoiceController
             $pdfPath = PdfCacheManager::getOrGenerate($invoice->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
         } catch (\RuntimeException $e) {
             return redirect()
-                ->route(userSide().'.service-invoices.show', $cipher)
+                ->route(userSide().'.service-billings.show', $cipher)
                 ->withDanger(
                     "An error occurred while generating the PDF for printing. Please try again or contact your system administrator if the issue continues."
                 );
         }
 
-        return response()->download($pdfPath, "Service_Invoice-{$invoice->code}.pdf");
+        return response()->download($pdfPath, "Service_Billing-{$invoice->code}.pdf");
     }
 
     public function printPdf($cipher)
@@ -141,7 +141,7 @@ class ServiceInvoiceController extends BaseInvoiceController
             $pdfPath = PdfCacheManager::getOrGenerate($invoice->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
         } catch (\RuntimeException $e) {
             return redirect()
-                ->route(userSide().'.service-invoices.show', $cipher)
+                ->route(userSide().'.service-billings.show', $cipher)
                 ->withDanger(
                     "An error occurred while generating the PDF for printing. Please try again or contact your system administrator if the issue continues."
                 );
@@ -149,7 +149,7 @@ class ServiceInvoiceController extends BaseInvoiceController
 
         return response()->file($pdfPath, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="Service_Invoice-' . $invoice->code . '.pdf"',
+            'Content-Disposition' => 'inline; filename="Service_Billing-' . $invoice->code . '.pdf"',
         ]);
     }
 }

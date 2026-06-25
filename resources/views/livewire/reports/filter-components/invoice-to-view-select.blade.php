@@ -11,7 +11,7 @@
       </option>
       <option value="service"
       {{ request()->select_invoices == 'service' ? 'selected' : '' }}>
-        Service Invoice
+        Service Billing
       </option>
       <option value="progress-billing"
       {{ request()->select_invoices == 'progress-billing' ? 'selected' : '' }}>

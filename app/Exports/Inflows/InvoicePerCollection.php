@@ -27,9 +27,9 @@ class InvoicePerCollection implements FromView, ShouldAutoSize, WithColumnFormat
 
     public function __construct(
         $organization_id,
-        $search, 
-        $startDate, 
-        $endDate, 
+        $search,
+        $startDate,
+        $endDate,
         $category,
         $status = null,
     )
@@ -64,7 +64,7 @@ class InvoicePerCollection implements FromView, ShouldAutoSize, WithColumnFormat
             ->latest();
         if ($this->startDate && $this->endDate) {
             $invoices = $invoices->whereBetween('inv_date', [$this->startDate, $this->endDate]);
-        } 
+        }
 
         $rows = collect();
         $invoices->chunk(1000, function ($results) use ($rows) {

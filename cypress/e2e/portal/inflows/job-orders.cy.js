@@ -18,7 +18,7 @@ describe('job orders', () => {
 
     cy.get('[name="date"]').type('2023-03-08')
     // cy.get('#status-select').select('1', { force: true });
-    
+
     const lines = []
     for (let i = 0; i < 2; i++) {
       const item = 'Item ' + (i+1)
@@ -35,7 +35,7 @@ describe('job orders', () => {
     cy.get(':nth-child(1) > :nth-child(3) > .form-control').type(lines[0].quantity);
     cy.get(':nth-child(1) > :nth-child(4) > .input-icon > .form-control').type(lines[0].unitCost);
     // cy.get(':nth-child(5) > .mt-2').should('contain', formatCurrency(lines[0].subtotal))
-    
+
     cy.get(':nth-child(2) > :nth-child(1) > .form-control').type(lines[1].item);
     cy.get(':nth-child(5) > .col-10 > .card-table > .table > tbody > :nth-child(2) > :nth-child(2) > .form-control').type(lines[1].description);
     cy.get(':nth-child(2) > :nth-child(3) > .form-control').type(lines[1].quantity);
@@ -69,7 +69,7 @@ describe('job orders', () => {
     cy.get(':nth-child(3) > :nth-child(2) > .form-control').type('This is on edit page');
     cy.get(':nth-child(3) > :nth-child(3) > .form-control').type(10);
     cy.get(':nth-child(3) > :nth-child(4) > .input-icon > .form-control').type(70);
-    
+
     cy.get('#draft-btn').click();
     cy.get('.swal2-confirm').click();
     cy.get('.toast-success')
@@ -125,7 +125,7 @@ describe('job orders', () => {
         mimeType: 'application/pdf'
       });
     });
-    
+
     cy.get('form#entityUploadForm').submit();
 
     cy.get('.toast-success')
@@ -167,7 +167,7 @@ describe('job orders', () => {
     cy.get('.toast-success')
       .should('exist')
       .and('contain', 'Job Order entry deleted!');
-      
+
     cy.visit('/portal/inflows/job-orders/archives');
     cy.get('.delete-record').first().click();
     cy.contains('Do you really want to remove this Job Order?');
@@ -194,7 +194,7 @@ describe('job orders full process', () => {
 
     cy.get('[name="date"]').type('2023-03-08')
     // cy.get('#status-select').select('1', { force: true });
-    
+
     const lines = []
     for (let i = 0; i < 2; i++) {
       const item = 'Item ' + (i+1)
@@ -211,7 +211,7 @@ describe('job orders full process', () => {
     cy.get(':nth-child(1) > :nth-child(3) > .form-control').type(lines[0].quantity);
     cy.get(':nth-child(1) > :nth-child(4) > .input-icon > .form-control').type(lines[0].unitCost);
     // cy.get(':nth-child(5) > .mt-2').should('contain', formatCurrency(lines[0].subtotal))
-    
+
     cy.get(':nth-child(2) > :nth-child(1) > .form-control').type(lines[1].item);
     cy.get(':nth-child(5) > .col-10 > .card-table > .table > tbody > :nth-child(2) > :nth-child(2) > .form-control').type(lines[1].description);
     cy.get(':nth-child(2) > :nth-child(3) > .form-control').type(lines[1].quantity);
@@ -255,13 +255,13 @@ describe('job orders full process', () => {
       });
     });
     // cy.get('input[type=file]').selectFile('example_pdf.pdf');
-    
+
     cy.get('form#entityUploadForm').submit();
 
     cy.get('.toast-success')
       .should('exist')
       .and('contain', 'Job Order form file has been uploaded.');
-    
+
     cy.get('form#approve-entry-form').submit();
     // cy.get('.toast-success')
     //   .should('exist')
@@ -290,7 +290,7 @@ describe('job orders full process', () => {
       });
     cy.get('#invoice-create-btn').click();
 
-    cy.contains('New Service Invoice');
+    cy.contains('New Service Billing');
     cy.get('.projectselect').select('1', { force: true });
     cy.get('#customer-select').select('1', { force: true });
 
@@ -314,7 +314,7 @@ describe('job orders full process', () => {
     //cy.get('#vat_type').eq(0).select(lines[0].vat_type);
 
     cy.get('.mb-md-0 > .mb-3 > #note').type('private notes of the invoice');
-  
+
     const atc = Math.floor(Math.random() * 20) + 1
     cy.get('.atcselect').select(atc, { force: true });
 
@@ -325,7 +325,7 @@ describe('job orders full process', () => {
 
     cy.get('.toast-success')
       .should('exist')
-      .and('contain', 'Service Invoice saved!');
+      .and('contain', 'Service Billing saved!');
   });
 
   it('can mark as served the job order', () => {

@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'New Service Invoice')
+@section('title', 'New Service Billing')
 
 @section('vendor-styles')
 @endsection
@@ -86,10 +86,10 @@
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-100">
                         {{-- <input type="date" id="due_date_field" name="due_date" value="{{ old('due_date') ?? date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" required/> --}}
-                        <input type="date" 
-                          id="due_date_field" 
-                          name="due_date" 
-                          value="{{ old('due_date') ?? date('Y-m-d', strtotime('+'. ($organization->paymentTerms->where('is_global', true)->first()?->number_in_days ?? 7) .' days')) }}" 
+                        <input type="date"
+                          id="due_date_field"
+                          name="due_date"
+                          value="{{ old('due_date') ?? date('Y-m-d', strtotime('+'. ($organization->paymentTerms->where('is_global', true)->first()?->number_in_days ?? 7) .' days')) }}"
                           class="form-control" required />
                         @include('_partials.validation', [
                           'invalid' => 'enter due date'
@@ -153,7 +153,7 @@
         @include('_partials.danger-alert')
         @include('_partials.info-alert')
       </div>
-      @include('_partials.form-group-buttons', 
+      @include('_partials.form-group-buttons',
         [
           'draftId' => 'draft-btn',
           'submitText' => 'Set For Approval',
@@ -163,7 +163,7 @@
       )
 
       {{-- !! This is the email-invoice feature component !! --}}
-      @include('_partials.components.email-invoice-form', 
+      @include('_partials.components.email-invoice-form',
       [
         'category' => 'service',
         'organization' => $organization

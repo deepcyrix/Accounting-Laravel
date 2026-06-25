@@ -26,7 +26,7 @@
       @endforeach
     </tr>
     <tr>
-      <th>Service Invoice Collections</th>
+      <th>Service Billing Collections</th>
       @foreach($dateRanges as $date)
         <td>{{ numReport($invoice_collections['service'][$date]) }}</td>
       @endforeach
@@ -56,7 +56,7 @@
     </tr>
     <tr>
       <th class="subheader fs-5 text-start">
-        Variance 
+        Variance
         <span class="text-green">Increase </span>/<span class="text-pink"> Decrease</span>
       </th>
     </tr> --}}
