@@ -4,15 +4,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Waterfall&display=swap" rel="stylesheet"> --}}
 {{-- Comforter --}}
-<link rel="preconnect" href="https://fonts.googleapis.com">
+{{-- <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Comforter&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Comforter&display=swap" rel="stylesheet"> --}}
 {{-- Martian Mono font --}}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@100..800&display=swap" rel="stylesheet">
 
   <style>
+    @font-face {
+      font-family: 'Comforter';
+      src: url("data:font/truetype;charset=utf-8;base64,{{ base64_encode(file_get_contents(public_path('assets/Comforter-Regular.ttf'))) }}") format('truetype');
+      font-weight: normal;
+      font-style: normal;
+    }
     .title-approve {
       background: #fff;
       margin-bottom: -10px;
