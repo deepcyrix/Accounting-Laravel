@@ -29,7 +29,7 @@
                 @if($item->deleted_at)
                   {{ $item->code }}
                 @else
-                  <a href="{{ route('portal.cash-vouchers.show', encrypt($item->code)) }}">{{ $item->code }}</a>
+                  <a href="{{ route('portal.check-vouchers.show', encrypt($item->code)) }}">{{ $item->code }}</a>
                 @endif
               </div>
 

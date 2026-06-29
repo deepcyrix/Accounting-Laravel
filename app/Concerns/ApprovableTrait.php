@@ -17,12 +17,17 @@ trait ApprovableTrait
     public function latestApprovals(): MorphMany
     {
         return $this->morphMany(Approvable::class, 'approvable')
-            ->whereIn('id', function ($query) {
-                $query->selectRaw('MAX(id)')
-                    ->from('approvables')
-                    ->where('approvable_id', $this->id)
-                    ->where('approvable_type', get_class($this))
-                    ->groupBy('creator_id');
+            ->where(function ($query) {
+                if (!$this instanceof \App\Models\Outflows\PaymentRequest) {
+                    // Exclude the repeated stamp from same user
+                    $query->whereIn('id', function ($query) {
+                        $query->selectRaw('MAX(id)')
+                            ->from('approvables')
+                            ->where('approvable_id', $this->id)
+                            ->where('approvable_type', get_class($this))
+                            ->groupBy('creator_id');
+                    });
+                }
             })
             // Exclude approvables where the creator's latest review is "needs_revision"
             ->whereNotIn('creator_id', function ($query) {

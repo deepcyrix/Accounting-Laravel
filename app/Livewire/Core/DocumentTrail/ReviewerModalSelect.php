@@ -84,7 +84,8 @@ class ReviewerModalSelect extends Component
         $reviewers = $users->filter(function ($user) use ($permissionName, $assignedUserIds, $creatorId) {
             return $user->hasPermissionTo($permissionName)
                 && ! $assignedUserIds->contains($user->id)
-                && $user->id !== $creatorId;
+                // && $user->id !== $creatorId // Exempt the Creator
+                ;
         });
 
         $this->loadSettings();

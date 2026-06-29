@@ -14,7 +14,7 @@ class DocumentTrailForm extends Component
     public $decision = '';
     public $description = '';
 
-    public $isAuthor;
+    public $isAuthor = false;
     public $permissionModule;
 
     protected $rules = [
@@ -31,7 +31,7 @@ class DocumentTrailForm extends Component
 
         // Fetch the module
         $module = $this->reviewableType::where('code', $this->reviewableId)->first();
-        $this->isAuthor = $module && $module->creator_id == auser()->id;
+        // $this->isAuthor = $module && $module->creator_id == auser()->id; // Exempt the Creator
     }
 
     public function render()
