@@ -580,7 +580,7 @@ class AgingReportController extends Controller
 
         $search = $request->get('search', '');
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
-        $customers = Customer::organizationWide()
+        $queryCustomers = Customer::organizationWide()
             ->search($search)
             ->with([
                 'invoices' => function ($query) {
@@ -590,6 +590,7 @@ class AgingReportController extends Controller
                 },
             ])
             ->get();
+        $customers = $queryCustomers->mapWithKeys(fn($c) => [$c->id => $c->entry])->toArray();
         $person = null;
         $request->session()->forget('customer');
 

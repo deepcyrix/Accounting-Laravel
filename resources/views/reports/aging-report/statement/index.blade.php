@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/tabs.css') }}">
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" />
+@include('reports.aging-report.ar-layout')
 <style>
   .alert-container .alert{
     width: 448px;
@@ -19,23 +20,37 @@
 </style>
 @endsection
 
+@push('styles')
+<style>
+  .aging-report-header-actions .task-select-wrapper { min-width: 280px; max-width: 340px; width: 100%; }
+  .aging-report-header-actions .daterange-input { min-width: 220px; }
+  .aging-report-header-actions .ts-trigger { min-height: 42px; }
+  .aging-report-header-actions .form-control { height: calc(2.25rem + 2px); }
+</style>
+@endpush
+
 @section('header-actions')
 <div class="d-flex col-auto ms-auto align-items-center">
-  <div class="ps-2 d-flex align-items-center">
+  <div class="ps-2 d-flex align-items-center aging-report-header-actions">
     <form action="{{ route(userside(). '.aging-reports.statement') }}" method="GET">
-      <div class="row p-0">
-        <div class="col">
-         <select name="customer" id="" class="form-select calfselect">
-            <option selected disabled>-- Select Customer --</option>
-            @foreach ($customers as $customer)
-              <option value="{{ $customer->id }}" {{ session()->get('customer') == $customer->id ? 'selected' : '' }}>{{ $customer?->entry }}</option>
-            @endforeach
-          </select>
+      <div class="row gx-2 gy-2 align-items-center m-0">
+        <div class="col-auto w-auto">
+          <div class="task-select-wrapper">
+            @livewire('task-select', [
+              'name'        => 'customer',
+              'placeholder' => '--Select Customer--',
+              'required'    => false,
+              'searchable'  => true,
+              'clearable'   => false,
+              'options'     => $customers,
+              'preselected' => request()->get('customer'),
+            ])
+          </div>
         </div>
-        <div class="col">
-          <input type="text" name="datesx" class="form-control pull-right" value="" />
+        <div class="col-auto w-auto">
+          <input type="text" name="datesx" class="form-control daterange-input" value="" />
         </div>
-        <div class="col-auto px-0 m-0">
+        <div class="col-auto px-0 m-0 pt-2">
           <button type="submit" class="btn btn-outline-info">
             <i class="ti ti-report icon"></i> Generate
           </button>
@@ -161,56 +176,77 @@
                 <table id="doc-items-list" class="table border-top">
                   <thead>
                     <tr>
-                      <th>INV ID</th>
-                      <th>Invoice Date</th>
-                      <th>Due Date</th>
-                      <th class="text-end">CWT Receivable(2307)</th>
-                      <th class="text-end">Invoice Amount</th>
-                      <th class="text-end">Payment Received</th>
-                      <th class="text-end">Outstanding</th>
-                      <th class="text-center">Days Overdue</th>
+                      <th class="dtheader">INV ID</th>
+                      <th class="dtheader">Invoice Date</th>
+                      <th class="dtheader">Due Date</th>
+                      <th class="dtheader text-end">CWT Receivable(2307)</th>
+                      <th class="dtheader text-end">Invoice Amount</th>
+                      <th class="dtheader text-end">Payment Received</th>
+                      <th class="dtheader text-end">Outstanding</th>
+                      <th class="dtheader text-center">Days Overdue</th>
                     </tr>
                   </thead>
                   <tbody>
                     @foreach($person->invoices as $invoice)
                       <tr>
-                        <td>{{ $invoice->code }}</td>
+                        <!-- INV ID --> 
+                        <td>
+                          <strong>{{ $invoice->code }}</strong><br>
+
+                          <small>
+                            Project: {{ $invoice->project->name }}
+                          </small>
+
+                          {{-- @if($invoice->journal_description)
+                            <br>
+                            <small>
+                              {{ $invoice->journal_description }}
+                            </small>
+                          @endif --}}
+                      </td>
+                        <!-- Invoice Date -->
                         <td>{{ date('M d, Y', strtotime($invoice->inv_date)) }}</td>
+                        <!-- Due Date -->
                         <td>{{ date('M d, Y', strtotime($invoice->due_date)) }}</td>
+                        <!-- CWT Receivable (2307) -->
                         <td class="text-end">
                           {{ numReport($invoice->ewt) }}
                         </td>
+                        <!-- Invoice Amount -->
                         <td class="text-end">
                           {{-- {{ numerify($item->qty) }} {{ $invoice->category == 'progress-billing' ? '%':'Qty' }} --}}
                           {{ numReport($invoice->adjusted_total) }}
                         </td>
+                        <!-- Payment Received -->
                         <td class="text-end">{{ numReport($invoice->collected) }}</td>
+                        <!-- Outstanding -->
                         <td class="text-end">{{ numReport($invoice->outstanding) }}</td>
+                        <!-- Days Overdue -->
                         <td class="text-center">
                           {{ isPastDue($invoice->due_date, request()->reportDate?? date('Y-m-d')) ? daysPastDue($invoice->due_date, request()->reportDate?? date('Y-m-d')) : 0 }}
                         </td>
                       </tr>
                     @endforeach
                   </tbody>
-                  <tfooter>
-                    <tr id="total-1">
+                  <tfoot class="ar-totals-footer">
+                    <tr class="fw-bold fs-4">
                       <td class="text-end py-2" colspan="3">TOTAL</td>
-                      <td class="text-end py-2">
+                      <td class="ar-total text-end py-2">
                         {{ numReport($taxCred) }}
                       </td>
-                      <td class="text-end py-2">
+                      <td class="ar-total text-end py-2">
                         {{-- {{ getCurrencySymbol() }} 2,400,000 --}}
                         {{ numReport($gross_amount) }}
                       </td>
-                      <td class="text-end py-2">
+                      <td class="ar-total text-end py-2">
                         {{ numReport($collected_amount) }}
                       </td>
-                      <td class="text-end py-2">
+                      <td class="ar-total text-end py-2">
                         {{ numReport($unpaid_amount) }}
                       </td>
                       <td></td>
                     </tr>
-                  </tfooter>
+                  </tfoot>
                 </table>
               </div>
             </section>

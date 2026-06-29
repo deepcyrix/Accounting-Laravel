@@ -2,6 +2,7 @@
   <thead>
     <tr>
       <th></th>
+      <th>Bank Account Purpose</th>
       @php sort($rangeBefore) @endphp
       @foreach($rangeBefore as $date)
         <th>{{ aesDate($date, request()->period) }}</th>
@@ -17,6 +18,9 @@
             {{-- Sample Bank Account --}}
           {{-- </a> --}}
         </th>
+        <th>
+          {{ $bankAccount->description }}
+        </th>
         @foreach($rangeBefore as $date)
           <td>
             {{ $bankAccount->getPreviousBalanceAttribute($date) }}
@@ -31,7 +35,7 @@
   </tbody>
   <tfoot>
     <tr>
-      <td>
+      <td colspan="2">
         <span>Total</span>
       </td>
       @foreach($rangeBefore as $date)

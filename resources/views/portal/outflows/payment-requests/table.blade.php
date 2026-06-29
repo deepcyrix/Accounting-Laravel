@@ -23,12 +23,30 @@
         <tr>
           <!-- Code -->
           <td class="text-primary">
-            <input class="form-check-input align-middle me-3 my-0" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
-            @if($item->deleted_at)
-            {{ $item->code }}
-            @else
-            <a href="{{ route('portal.payment-requests.show', encrypt($item->code)) }}">{{ $item->code }}</a>
-            @endif
+            <div class="d-flex justify-content-between">
+              <div>
+                <input class="form-check-input align-middle me-3 my-0" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
+              </div>
+
+              <div>
+                @if($item->deleted_at)
+                  {{ $item->code }}
+                @else
+                  <a href="{{ route('portal.payment-requests.show', encrypt($item->code)) }}">{{ $item->code }}</a>
+                @endif
+              </div>
+
+              <div class="px-2">
+                <button class="btn btn-sm btn-outline-primary modal-trigger-breakdown"
+                  type="button"
+                  data-bs-toggle="modal"
+                  data-bs-target="#breakdownModal{{ $loop->index }}"
+                  data-item_id="{{ $item->id }}"
+                  >
+                  <i class="ti ti-zoom-in"></i>
+                </button>
+              </div>
+            </div>
           </td>
           <!-- Status -->
           <td>
@@ -235,3 +253,54 @@
       {!! $paymentRequests->render() !!}
     </div>
 </div>
+
+@push('modals-push')
+  @forelse ($paymentRequests as $paymentRequest)
+  <!-- Modal for Payment Request Breakdown -->
+  <div class="modal fade" id="breakdownModal{{ $loop->index }}" tabindex="-1" role="dialog" aria-labelledby="breakdownModalLabel{{ $loop->index }}" aria-hidden="true">
+    <div class="modal-dialog modal-full-width modal-dialog-scrollable" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="breakdownModalLabel{{ $loop->index }}">
+            Payment Request Breakdown - {{ $paymentRequest->code }}
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          @livewire('outflows.payment-request.payment-request-breakdown-modal', [
+            'item_id' => $paymentRequest->id,
+          ], key('modal-' . $paymentRequest->id))
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  @empty
+  @endforelse
+@endpush
+
+@push('scripts')
+  <script>
+    document.addEventListener('show.bs.modal', function (event) {
+      var button = event.relatedTarget;
+
+      if (!button || !button.classList.contains('modal-trigger-breakdown')) {
+        return;
+      }
+
+      var itemId = button.getAttribute('data-item_id');
+
+      if (!itemId) {
+        return;
+      }
+
+      if (typeof Livewire !== 'undefined') {
+        Livewire.dispatch(`loadBreakdownModal.${itemId}`, itemId);
+      } else {
+        console.error('Livewire is not loaded.');
+      }
+    });
+  </script>
+@endpush

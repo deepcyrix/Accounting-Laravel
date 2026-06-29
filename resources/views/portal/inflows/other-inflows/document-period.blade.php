@@ -131,7 +131,7 @@
                         @endswitch
                       </div>
                       <div class="col-3">
-                        {{ date('M d y', strtotime($ot->expected_date)) }}
+                        {{ date('M d Y', strtotime($ot->expected_date)) }}
                       </div>
                       <div class="col-3 text-end">
                         {{ monefy($ot->total_expected_amt, getDocSymbol($ot)) }}

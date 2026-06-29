@@ -866,6 +866,7 @@
   </div>
 
 
+  <!-- MODAL FOR SERVICE ITEM -->
   <div class="modal modal-right large fade" id="modal-edit-service" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
@@ -1366,7 +1367,7 @@
       modal.find('#service-desc').val(data.service_item.description);
       modal.find('#service-unit').val(data.service_item.unit);
       modal.find('#service-duration').val(data.service_item.duration);
-      modal.find('#service-amount').val(data.service_item.amount);
+      modal.find('#service-amount').val(data.service_item.amount).trigger('input');
       modal.find('#service-amountx').val(data.service_item.amount);
       modal.find('#service-kind').val(data.service_item.kind);
       modal.find('#service-vat-type').val(data.service_item.vat_type);

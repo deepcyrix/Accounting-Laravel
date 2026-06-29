@@ -20,8 +20,8 @@
           <th class="dtheader">@sortablelink('requestor','Requested By')</th>
           <th class="dtheader">@sortablelink('purpose','Purpose')</th>
           <th class="dtheader">@sortablelink('frequency')</th>
-          <th class="dtheader">@sortablelink('request_date','Request Date')</th>
-          <th class="dtheader">@sortablelink('approx_date','Approximate Date')</th>
+          {{-- <th class="dtheader">@sortablelink('request_date','Request Date')</th>
+          <th class="dtheader">@sortablelink('approx_date','Approximate Date')</th> --}}
           <th class="dtheader text-center">Applicable Period</th>
           <th class="dtheader">Period Amount</th>
           <th class="dtheader">@sortablelink('grand_total','Grand Total')</th>
@@ -99,13 +99,13 @@
               {{ ucfirst($item->period) }}
             </td>
             <!-- Request Date -->
-            <td>
+            {{-- <td>
               {{ date('M d Y', strtotime($item->start_date)) }}
             </td>
             <!-- Approximate Date -->
             <td>
               {{  date('M d, Y', strtotime($item->end_date)) }}
-            </td>
+            </td> --}}
             <!-- Applicable Period -->
             <td>
               {{  date('M d, Y', strtotime($item->start_date)) }} -

@@ -57,6 +57,7 @@
           <thead>
             <tr>
               <th class="dtheader"></th>
+              <th class="dtheader">Bank Account Purpose</th>
               @php sort($rangeBefore) @endphp
               @foreach($rangeBefore as $date)
                 <th class="dtheader text-end">{{ aesDate($date, request()->period) }}</th>
@@ -68,6 +69,9 @@
               <tr>
                 <th class="text-primary fw-normal">
                     {{ $bankAccount->bank_filter }}
+                </th>
+                <th>
+                  {{ $bankAccount->description }}
                 </th>
                 @foreach($rangeBefore as $date)
                   <td class="text-end">

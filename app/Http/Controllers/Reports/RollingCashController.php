@@ -48,6 +48,7 @@ class RollingCashController extends Controller
             date('Y-m-d', strtotime(request()->report_date)) : date('Y-m-d');
         $request->merge([
             'type' => $type,
+            'reportDate' => $reportDate,
             // 'period' => $period
         ]);
 

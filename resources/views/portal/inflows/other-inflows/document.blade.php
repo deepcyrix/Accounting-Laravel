@@ -48,6 +48,12 @@
               </tr>
               @else
               <tr>
+                <td class="col-4 trlabel ps-2">Expected Date:</td>
+                <td class="col-8 p-1">
+                  {{ date('M d, Y', strtotime($ot->expected_date)) }}
+                </td>
+              </tr>
+              <tr>
                 <td class="col-4 trlabel ps-2">Applicable Period:</td>
                 <td class="col-8 p-1">
                   {{ date('M d, Y', strtotime($ot->start_date)) }} -

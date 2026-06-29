@@ -9,7 +9,6 @@
           <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt')</th>
           <th class="dtheader">@sortablelink('payor', 'Payor')</th>
           <th class="dtheader">@sortablelink('payee', 'Payee')</th>
-          <th class="dtheader">PRID</th>
           <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader">Created By</th>
           <th class="dtheader text-end">Actions</th>
@@ -21,11 +20,27 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
           </td>
           <td class="text-primary">
-            @if($item->deleted_at)
-            {{ $item->code }}
-            @else
-            <a href="{{ route('portal.petty-cash-vouchers.show', encrypt($item->code)) }}">{{ $item->code }}</a>
-            @endif
+            <div class="d-flex justify-content-between">
+              <div>
+                @if($item->deleted_at)
+                  {{ $item->code }}
+                @else
+                  <a href="{{ route('portal.petty-cash-vouchers.show', encrypt($item->code)) }}">{{ $item->code }}</a>
+                @endif
+              </div>
+
+              <div class="px-2">
+                <button class="btn btn-sm btn-outline-primary modal-trigger-breakdown"
+                  type="button"
+                  data-bs-toggle="modal"
+                  data-bs-target="#breakdownModal{{ $loop->index }}"
+                  data-item_id="{{ $item->id }}"
+                  >
+                  <i class="ti ti-zoom-in"></i>
+                </button>
+              </div>
+              
+            </div>
           </td>
           <td>
             @switch($item->latestStatus->name)
@@ -60,15 +75,6 @@
           </td>
           <td class="wrap-requestor">
             {{ $item->payee?->entry ? ucwords($item->payee?->entry) : "-" }}
-          </td>
-          <td>
-            @if($item->payment_request_id)
-            <strong>
-              <a href="{{ route('portal.payment-requests.show', encrypt($item->paymentRequest->code)) }}">{{ $item->paymentRequest->code }}</a>
-            </strong>
-            @else
-            -
-            @endif
           </td>
           <td>{{ date('M j, Y h:i A', strtotime($item->created_at)) }}</td>
           <td>
@@ -176,3 +182,55 @@
       {!! $vouchers->render() !!}
     </div>
 </div>
+
+@push('modals-push')
+  @forelse ($vouchers as $voucher)
+  <!-- Modal for Voucher Breakdown -->
+  <div class="modal fade" id="breakdownModal{{ $loop->index }}" tabindex="-1" role="dialog" aria-labelledby="breakdownModalLabel{{ $loop->index }}" aria-hidden="true">
+    <div class="modal-dialog modal-full-width modal-dialog-scrollable" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="breakdownModalLabel{{ $loop->index }}">
+            Petty Cash Voucher Breakdown - {{ $voucher->code }}
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          @livewire('outflows.components.voucher-breakdown-modal', [
+            'item_id' => $voucher->id,
+            'modelClass' => \App\Models\Outflows\PettyCashVoucher::class
+          ], key('modal-' . $voucher->id))
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  @empty
+  @endforelse
+@endpush
+
+@push('scripts')
+  <script>
+    document.addEventListener('show.bs.modal', function (event) {
+      var button = event.relatedTarget;
+
+      if (!button || !button.classList.contains('modal-trigger-breakdown')) {
+        return;
+      }
+
+      var itemId = button.getAttribute('data-item_id');
+
+      if (!itemId) {
+        return;
+      }
+
+      if (typeof Livewire !== 'undefined') {
+        Livewire.dispatch(`loadBreakdownModal.${itemId}`, itemId);
+      } else {
+        console.error('Livewire is not loaded.');
+      }
+    });
+  </script>
+@endpush

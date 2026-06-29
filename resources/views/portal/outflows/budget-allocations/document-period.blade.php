@@ -41,14 +41,14 @@
               <td class="col-3"><label class="form-label mb-0">Requested By:</label></td>
               <td class="col">{{ $period->requestor }}</td>
             </tr>
-            <tr class="row">
+            {{-- <tr class="row">
               <td class="col-3"><label class="form-label mb-0">Request Date:</label></td>
               <td class="col">{{ date('M d, Y', strtotime($period->start_date)) }}</td>
             </tr>
             <tr class="row">
               <td class="col-3"><label class="form-label mb-0">Approximate Date:</label></td>
               <td class="col">{{ date('M d, Y', strtotime($period->end_date)) }}</td>
-            </tr>
+            </tr> --}}
             <tr class="row">
               <td class="col-3"><label class="form-label mb-0">Frequency:</label></td>
               <td class="col">{{ ucfirst($period->period) }}</td>
