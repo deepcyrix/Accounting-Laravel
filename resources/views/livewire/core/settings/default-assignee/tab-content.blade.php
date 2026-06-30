@@ -5,9 +5,9 @@
 
     <div class="mb-3">
       <label class="form-check form-switch">
-        <input 
-          id="toggle-review-approval" 
-          class="form-check-input" 
+        <input
+          id="toggle-review-approval"
+          class="form-check-input"
           type="checkbox"
           name="is_enabled"
           @if ($isEnabled) checked @endif>
@@ -73,6 +73,7 @@
                 value="{{ $reviewerMinAssignable }}"
                 max="6"
               >
+              <div class="form-text">Maximum 6</div>
             </div>
 
             <div class="col-md-4">
@@ -84,17 +85,20 @@
                 value="{{ $reviewerMaxAssignable }}"
                 max="6"
               >
+              <div class="form-text">Maximum 6</div>
             </div>
 
-            {{-- <div class="col-md-4">
+            <div class="col-md-4">
               <label class="form-label">Required Count</label>
               <input
                 type="number"
                 class="form-control"
                 name="reviewer_required_count"
                 value="{{ $reviewerRequiredCount }}"
+                max="6"
               >
-            </div> --}}
+              <div class="form-text">Maximum 6</div>
+            </div>
           </div>
 
           {{-- Completion mode can be enabled later if needed --}}
@@ -171,6 +175,7 @@
                 value="{{ $approverMinAssignable }}"
                 max="6"
               >
+              <div class="form-text">Maximum 6</div>
             </div>
 
             <div class="col-md-4">
@@ -182,17 +187,20 @@
                 value="{{ $approverMaxAssignable }}"
                 max="6"
               >
+              <div class="form-text">Maximum 6</div>
             </div>
 
-            {{-- <div class="col-md-4">
+            <div class="col-md-4">
               <label class="form-label">Required Count</label>
               <input
                 type="number"
                 class="form-control"
                 name="approver_required_count"
                 value="{{ $approverRequiredCount }}"
+                max="6"
               >
-            </div> --}}
+              <div class="form-text">Maximum 6</div>
+            </div>
           </div>
 
           {{-- Enable when completion logic is required --}}

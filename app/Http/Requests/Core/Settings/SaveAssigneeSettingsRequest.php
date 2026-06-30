@@ -39,11 +39,12 @@ class SaveAssigneeSettingsRequest extends FormRequest
                 // Reviewer Policy
                 'reviewer_min_assignable' => 'required|integer|max:6|min:1',
                 'reviewer_max_assignable' => 'nullable|integer|max:6|gte:reviewer_min_assignable',
+                'reviewer_required_count' => 'nullable|integer|min:1|max:6|gte:reviewer_min_assignable',
 
                 // Approver Policy
                 'approver_min_assignable' => 'required|integer|max:6|min:1',
                 'approver_max_assignable' => 'nullable|integer|max:6|gte:approver_min_assignable',
-                // 'approver_required_count' => 'nullable|integer|gte:approver_min_assignable',
+                'approver_required_count' => 'nullable|integer|min:1|max:6|gte:approver_min_assignable',
             ];
         }
 
@@ -72,12 +73,12 @@ class SaveAssigneeSettingsRequest extends FormRequest
             // Reviewer Policy
             'reviewer_min_assignable' => 'required|integer|max:6|min:1',
             'reviewer_max_assignable' => 'nullable|integer|max:6|gte:reviewer_min_assignable',
-            // 'reviewer_required_count' => 'nullable|integer|gte:reviewer_min_assignable',
+            'reviewer_required_count' => 'nullable|integer|min:1|max:6|gte:reviewer_min_assignable',
 
             // Approver Policy
             'approver_min_assignable' => 'required|integer|max:6|min:1',
             'approver_max_assignable' => 'nullable|integer|max:6|gte:approver_min_assignable',
-            // 'approver_required_count' => 'nullable|integer|gte:approver_min_assignable',
+            'approver_required_count' => 'nullable|integer|min:1|max:6|gte:approver_min_assignable',
         ];
     }
 
@@ -100,6 +101,7 @@ class SaveAssigneeSettingsRequest extends FormRequest
             'reviewer_max_assignable.gte'      => 'Reviewer maximum assignable must be greater than or equal to the reviewer minimum assignable.',
 
             'reviewer_required_count.integer' => 'Reviewer required count must be a valid number.',
+            'reviewer_required_count.min'      => 'Reviewer required count must be at least 1.',
             'reviewer_required_count.gte'     => 'Reviewer required count must be greater than or equal to the reviewer minimum assignable.',
 
             'approver_min_assignable.required' => 'Approver minimum assignable is required.',
@@ -111,6 +113,7 @@ class SaveAssigneeSettingsRequest extends FormRequest
             'approver_max_assignable.gte'      => 'Approver maximum assignable must be greater than or equal to the approver minimum assignable.',
 
             'approver_required_count.integer' => 'Approver required count must be a valid number.',
+            'approver_required_count.min'      => 'Approver required count must be at least 1.',
             'approver_required_count.gte'     => 'Approver required count must be greater than or equal to the approver minimum assignable.',
         ];
     }

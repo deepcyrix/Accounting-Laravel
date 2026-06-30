@@ -118,7 +118,7 @@ class DefaultAssigneeController extends Controller
                     [
                         'min_assignable' => $validated['reviewer_min_assignable'],
                         'max_assignable' => $validated['reviewer_max_assignable'],
-                        'required_count' => $validated['reviewer_required_count'] ?? 0,
+                        'required_count' => $validated['reviewer_required_count'] ?? 1,
                         'completion_mode' => $validated['completionMode'] ?? 'all',
                         'is_enabled' => $request->is_enabled ? true : false,
                     ]
@@ -134,7 +134,7 @@ class DefaultAssigneeController extends Controller
                     [
                         'min_assignable' => $validated['approver_min_assignable'],
                         'max_assignable' => $validated['approver_max_assignable'],
-                        'required_count' => $validated['approver_required_count'] ?? 0,
+                        'required_count' => $validated['approver_required_count'] ?? 1,
                         'completion_mode' => $validated['completionMode'] ?? 'all',
                         'is_enabled' => $request->is_enabled ? true : false,
                     ]
