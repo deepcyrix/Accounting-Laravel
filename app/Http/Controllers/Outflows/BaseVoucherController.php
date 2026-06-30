@@ -140,7 +140,6 @@ class BaseVoucherController extends Controller
             })
             ->when($selectedApprover, function ($query) use($selectedApprover) {
                 $user = User::findOrFail($selectedApprover);
-                dump($user);
                 $query->assignedToUser($user, 'approver');
             })
             ->when($selectedReviewer, function ($query) use($selectedReviewer) {
