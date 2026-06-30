@@ -31,7 +31,7 @@ class VendorAddressNullStoreRequest extends FormRequest
             'middle_name' => 'nullable|string|max:50',
             'last_name' => 'nullable|required_without:company_name|string|max:50',
             'email' => 'nullable|email|max:255',
-            'tin' => 'nullable|regex:/^[\-0-9]+$/|min:9|max:12',
+            'tin' => 'nullable|regex:/^[\-0-9]+$/|min:9|max:15',
             'contact_num' => 'nullable|min:10',
 
             'line' => ['nullable', 'max:255', 'string'],

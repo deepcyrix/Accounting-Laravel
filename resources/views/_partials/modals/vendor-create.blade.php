@@ -49,7 +49,7 @@ legend {
                 {{-- <legend class="text-muted">Tin:</legend> --}}
                 <div class="px-2">
                   <label class="form-label">TIN</label>
-                  <input type="text" class="regexInput form-control" name="tin" placeholder="Enter TIN" id="tin" maxlength="12" minlength="9">
+                  <input type="text" class="regexInput form-control" name="tin" placeholder="Enter TIN" id="tin" maxlength="15" minlength="9">
                   <div class="valid-feedback">
                     Looks good!
                   </div>
