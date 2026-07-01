@@ -49,6 +49,7 @@ class ModuleGroups
     public const SYSTEM = [
         'Approver',
         'Role',
+        'Organization',
     ];
 
     public const REPORTS = [

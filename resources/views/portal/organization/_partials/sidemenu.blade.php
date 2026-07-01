@@ -1,4 +1,8 @@
 <div class="card-body">
+  @canany([
+    'view organizations',
+    'list chart-of-accounts',
+  ])
   <h4 class="subheader d-none d-md-block">Settings</h4>
   <div class="list-group list-group-transparent">
 
@@ -62,6 +66,8 @@
     @endcan
   </div>
 
+  @endcanany
+
     {{-- @include('_partials.sidemenu-item', [
       'route' => 'portal.organization.data-management.index',
       'label' => 'Media Assets Management',
@@ -76,6 +82,9 @@
       'icon' => 'database'
     ]) --}}
   <hr>
+  @canany([
+    'list organizations',
+  ])
   <h4 class="subheader d-none d-md-block mt-4">Logs</h4>
   <div class="list-group list-group-transparent">
     @can('list organizations')
@@ -86,20 +95,29 @@
       'icon' => 'activity'
     ])
     @endcan
+    @can('list organizations')
     @include('_partials.sidemenu-item', [
       'route' => 'portal.organization.approved-entries',
       'label' => 'Approved Entries',
       'description' => 'List of all approved entries',
       'icon' => 'circle-dashed-check'
     ])
+    @endcan
+    @can('list organizations')
     @include('_partials.sidemenu-item', [
       'route' => 'portal.organization.reviewed-entries',
       'label' => 'Reviewed Entries',
       'description' => 'List of all reviewed entries',
       'icon' => 'eye-check'
     ])
+    @endcan
   </div>
+  @endcanany
   <hr>
+  @canany([
+    'list users',
+    'list roles'
+  ])
   <h4 class="subheader d-none d-md-block mt-4">User Management</h4>
   <div class="list-group list-group-transparent">
     @can('list users')
@@ -110,7 +128,7 @@
       'icon' => 'users'
     ])
     @endcan
-    @can('list users')
+    @can('list roles')
     @include('_partials.sidemenu-item', [
       'route' => 'portal.organization.roles.index',
       'label' => 'Roles',
@@ -119,4 +137,5 @@
     ])
     @endcan
   </div>
+  @endcanany
 </div>

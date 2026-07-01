@@ -21,12 +21,9 @@
           </td>
           <td class="text-primary">
             <div class="d-flex justify-content-between">
+              @if(!$item->deleted_at)
               <div>
-                @if($item->deleted_at)
-                  {{ $item->code }}
-                @else
-                  <a href="{{ route('portal.petty-cash-vouchers.show', encrypt($item->code)) }}">{{ $item->code }}</a>
-                @endif
+                <a href="{{ route('portal.petty-cash-vouchers.show', encrypt($item->code)) }}">{{ $item->code }}</a>
               </div>
 
               <div class="px-2">
@@ -39,6 +36,9 @@
                   <i class="ti ti-zoom-in"></i>
                 </button>
               </div>
+              @else
+                {{ $item->code }}
+              @endif
               
             </div>
           </td>
@@ -196,10 +196,12 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          @livewire('outflows.components.voucher-breakdown-modal', [
-            'item_id' => $voucher->id,
-            'modelClass' => \App\Models\Outflows\PettyCashVoucher::class
-          ], key('modal-' . $voucher->id))
+          @if (!$voucher->deleted_at)
+            @livewire('outflows.components.voucher-breakdown-modal', [
+              'item_id' => $voucher->id,
+              'modelClass' => \App\Models\Outflows\PettyCashVoucher::class
+            ], key('modal-' . $voucher->id))
+          @endif
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>

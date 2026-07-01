@@ -50,7 +50,7 @@ class OrganizationRoleController extends Controller
     public function create()
     {
         $organization = auser()->organization;
-        $this->authorize('view', $organization);
+        $this->authorize('create roles');
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Organization'],
@@ -101,7 +101,7 @@ class OrganizationRoleController extends Controller
     public function edit($id)
     {
         $role = Role::find($id);
-        // $this->authorize('update', $role);
+        $this->authorize('update roles', $role);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -136,9 +136,9 @@ class OrganizationRoleController extends Controller
     public function update(OrganizationRoleRequest $request, $id)
     {
         $organization = auser()->organization;
-        $this->authorize('view', $organization);
 
         $role = Role::find($id);
+        $this->authorize('update roles', $role);
         //For Activity Log
         $original = $role->getOriginal();
         $originalPermissions = $role->permissions->pluck('name')->toArray();

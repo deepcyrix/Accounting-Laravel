@@ -326,6 +326,7 @@ function getSafePermissions($module)
                 'create',
                 'update',
                 'delete',
+                'permanent-delete',
                 'restore',
                 'import',
                 'export',

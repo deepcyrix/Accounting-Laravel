@@ -66,7 +66,7 @@
         </td>
         <td>
           <div class="text-center">
-            <span class="badge badge-outline text-nowrap text-{{ $user->is_active? 'green':'muted' }} text-capitalize fw-normal fs-6">{{ $user->is_active? 'Active':'Inactive' }}</span>
+            <span class="badge badge-outline text-nowrap text-{{ $user->is_active? 'green':'danger' }} text-capitalize fw-normal fs-6">{{ $user->is_active? 'Active':'Inactive' }}</span>
           </div>
         </td>
         <td class="p-0 pe-1">
@@ -86,19 +86,17 @@
               </a>
             </li>
             <li>
+              <a class="dropdown-item status-change" href="#" data-bs-toggle="modal" data-bs-target="#modal-remove"
+              data-url="{{ route('portal.organization.users.remove.organization', ['user' => $user->id, 'organization' => $organization->id]) }}" style="color:#d63939!important">
+                <i class="ti ti-user-x me-2"></i> Remove User
+              </a>
+            </li>
+            <li>
               @if($user->is_active)
-                @if($user->organizations->count() > 1)
-                  <a class="dropdown-item status-change" href="#" data-bs-toggle="modal" data-bs-target="#modal-remove"
-                  data-url="{{ route('portal.organization.users.remove.organization', ['user' => $user->id, 'organization' => $organization->id]) }}" style="color:#d63939!important">
-                    <i class="ti ti-user-x me-2"></i> Remove User
-                  </a>
-                @else
-                  <a class="dropdown-item status-change" href="#" data-bs-toggle="modal" data-bs-target="#modal-danger"
+                <a class="dropdown-item status-change" href="#" data-bs-toggle="modal" data-bs-target="#modal-danger"
                   data-url="{{ route('portal.organization.users.deactivate', $user->id) }}" style="color:#d63939!important">
-                    <i class="ti ti-user-x me-2"></i> Disable User
-                  </a>
-                @endif
-                
+                  <i class="ti ti-user-off me-2"></i> Disable User
+                </a>
               @else
                 <a class="dropdown-item status-change" href="#" data-bs-toggle="modal" data-bs-target="#modal-primary"
                 data-url="{{ route('portal.organization.users.activate', $user->id) }}" style="color:#2fb344!important">
