@@ -371,7 +371,7 @@
                                                     switch($category)
                                                     {
                                                       case 'service':
-                                                        $type = 'Service Invoice';
+                                                        $type = 'Service Billing';
                                                         $type_url = 'service-invoices';
                                                         break;
                                                       case 'progress-billing':

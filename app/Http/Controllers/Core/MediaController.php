@@ -54,13 +54,19 @@ class MediaController extends Controller
         }
 
         $modelClass = $modelClass::where('code', $decipher)->first();
+        $moduleTitleSingular = snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()));
+        $moduleTitlePlural = snakeToWords(pluralize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()));
+        
+        if ($moduleTitleSingular == 'Service Invoice') {
+            $moduleTitleSingular = 'Service Billing';
+            $moduleTitlePlural = 'Service Billings';
+        }
+
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
-            ['link' => route(userside().'.'.underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.index'), 'name' => snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))],
-            ['link' => route(userside().'.'.underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.show', encrypt($modelClass->code)), 'name' => snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
-            .' Entry for '.snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
-            .' #'.$modelClass->code, ],
+            ['link' => route(userside().'.'.underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.index'), 'name' => $moduleTitlePlural],
+            ['link' => route(userside().'.'.underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.show', encrypt($modelClass->code)), 'name' => $moduleTitleSingular.' Entry for '.$moduleTitleSingular.' #'.$modelClass->code],
             ['name' => 'Email Upload'],
         ];
 

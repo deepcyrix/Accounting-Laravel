@@ -116,6 +116,11 @@ class BaseInvoiceController extends Controller
         $selectedApprover = $request->get('approver_select', '');
         $selectedReviewer = $request->get('reviewer_select', '');
 
+        $permissionName = $this->kbModulePlural;
+        if ($permissionName == 'service-billings') {
+            $permissionName = 'service-invoices';
+        }
+
         $invoices = $this->moduleClass::organizationWide()
             ->with([
                 'moneyable.currency',
@@ -127,7 +132,7 @@ class BaseInvoiceController extends Controller
             ->statusSort($status, $listedStatus)
             ->journalEntryFilter($request->has_journal_entry, 'total')
             ->whenUserHasAnyPermission(
-                ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
+                ["review {$permissionName}", "approver {$permissionName}"]
             )
             ->when($selectedApprover, function ($query) use($selectedApprover) {
                 $user = User::findOrFail($selectedApprover);

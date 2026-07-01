@@ -1,6 +1,12 @@
 @extends('_layouts.'. userside())
 
-@section('title', 'Media Uploader for '. snakeToWords(singularize(method_exists($modelClass,'getTableName') ? $modelClass->getTableName() : $modelClass->getTable())))
+@php
+  $moduleName = snakeToWords(singularize(method_exists($modelClass,'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()));
+  if ($moduleName == 'Service Invoice') {
+    $moduleName = 'Service Billing';
+  }
+@endphp
+@section('title', 'Media Uploader for '. $moduleName)
 {{-- @section('title', 'Media Uploader for '. class_basename($modelClass)) --}}
 
 @section('vendor-styles')

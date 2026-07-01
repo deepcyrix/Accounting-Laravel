@@ -154,11 +154,21 @@ Route::group([
         ->except('edit');
 
     Route::controller(ServiceInvoiceController::class)
-        ->prefix('service-invoices')
+        ->prefix('service-billings')
         ->name('service-invoices.')
         ->middleware('guide:inflows/service-invoices')
         ->group(function () {
+            // CRUD
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{invoice}', 'show')->name('show');
+            Route::get('/{invoice}/edit', 'edit')->name('edit');
+            Route::patch('/{invoice}', 'update')->name('update');
+
+
             // Delete & Restore
+            Route::delete('/{invoice}', 'destroy')->name('destroy');
             Route::get('archives', 'archives')->name('archives');
             Route::get('restore/{id}', 'restore')->name('restore');
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
@@ -208,9 +218,9 @@ Route::group([
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf')->middleware('throttle.pdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf')->middleware('throttle.pdf');
         });
-    Route::resource('service-invoices', ServiceInvoiceController::class)
-        ->middleware('guide:inflows/service-invoices')
-        ->except('edit');
+    // Route::resource('service-billings', ServiceInvoiceController::class)
+    //     ->middleware('guide:inflows/service-invoices')
+    //     ->except('edit');
 
     Route::controller(ProgressInvoiceController::class)
         ->prefix('progress-billing-invoices')

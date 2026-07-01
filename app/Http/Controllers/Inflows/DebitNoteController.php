@@ -48,11 +48,18 @@ class DebitNoteController extends Controller
         $category = "$invoice->category-invoices";
         $this->setModuleName($category);
 
+        $titlePlural = $this->moduleTitlePlural;
+        $titleSingular = $this->moduleTitleSingular;
+        if ($titlePlural == 'Service Invoices') {
+            $titlePlural = 'Service Billings';
+            $titleSingular = 'Service Billing';
+        }
+
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
-            ['link' => route($this->getReturnPath('index')), 'name' => $this->moduleTitlePlural],
-            ['link' => route($this->getReturnPath('show'), encrypt($invoice->code)), 'name' => "$this->moduleTitleSingular Entry details"],
+            ['link' => route($this->getReturnPath('index')), 'name' => $titlePlural],
+            ['link' => route($this->getReturnPath('show'), encrypt($invoice->code)), 'name' => "$titleSingular Entry details"],
             ['name' => "Create Debit note for $invoice->code"],
         ];
 
@@ -191,11 +198,18 @@ class DebitNoteController extends Controller
         $category = "$invoice->category-invoices";
         $this->setModuleName($category);
 
+        $titlePlural = $this->moduleTitlePlural;
+        $titleSingular = $this->moduleTitleSingular;
+        if ($titlePlural == 'Service Invoices') {
+            $titlePlural = 'Service Billings';
+            $titleSingular = 'Service Billing';
+        }
+
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
-            ['link' => route($this->getReturnPath('index')), 'name' => $this->moduleTitlePlural],
-            ['link' => route($this->getReturnPath('show'), encrypt($invoice->code)), 'name' => "$this->moduleTitleSingular Entry details"],
+            ['link' => route($this->getReturnPath('index')), 'name' => $titlePlural],
+            ['link' => route($this->getReturnPath('show'), encrypt($invoice->code)), 'name' => "$titleSingular Entry details"],
             ['name' => "Debit note for $invoice->code"],
         ];
 
@@ -238,11 +252,18 @@ class DebitNoteController extends Controller
                 ->withDanger("Invalid action. Invoice has already been fully paid.");
         }
 
+        $titlePlural = $this->moduleTitlePlural;
+        $titleSingular = $this->moduleTitleSingular;
+        if ($titlePlural == 'Service Invoices') {
+            $titlePlural = 'Service Billings';
+            $titleSingular = 'Service Billing';
+        }
+
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
-            ['link' => route($this->getReturnPath('index')), 'name' => $this->moduleTitlePlural],
-            ['link' => route($this->getReturnPath('show'), encrypt($invoice->code)), 'name' => "$this->moduleTitleSingular Entry details"],
+            ['link' => route($this->getReturnPath('index')), 'name' => $titlePlural],
+            ['link' => route($this->getReturnPath('show'), encrypt($invoice->code)), 'name' => "$titleSingular Entry details"],
             ['link' => route('portal.debit-notes.show', ['invoice' => encrypt($invoice->code), 'debit_note' => encrypt($debit_note->code)]), 'name' => "Debit note for $invoice->code"],
             ['name' => "Edit $debit_note->code"],
         ];
