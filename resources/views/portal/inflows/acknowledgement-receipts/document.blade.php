@@ -23,6 +23,18 @@
                 @case('downpayment')
                   Downpayment
                   @break
+
+                @case('customer_deposit')
+                  Customer Deposit
+                  @break
+
+                @case('border_payments')
+                  Border Payments
+                  @break
+
+                @case('rental')
+                  Rental
+                  @break
                 @default
                   None
               @endswitch
