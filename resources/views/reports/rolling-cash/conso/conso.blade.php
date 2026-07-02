@@ -58,7 +58,7 @@
               </tbody>
               <tfoot class="ar-totals-footer text-end">
                 <tr class="">
-                  <td class="subheader fs-5 text-end">
+                  <td class="subheader fs-5 text-end" colspan="2">
                       <span class="pe-4">Total</span>
                   </td>
                   @foreach($rangeBefore as $date)
