@@ -183,7 +183,7 @@
                             <option value="guarantee_deposit" @selected($receipt->type == 'guarantee_deposit')>Guarantee Deposit</option>
                             <option value="downpayment" @selected($receipt->type == 'downpayment')>Downpayment</option>
                             <option value="customer_deposit" @selected($receipt->type == 'customer_deposit')>Customer Deposit</option>
-                            <option value="border_payments" @selected($receipt->type == 'border_payments')>Border Payments</option>
+                            <option value="border_payments" @selected($receipt->type == 'border_payments')>Boarder Payments</option>
                             <option value="rental" @selected($receipt->type == 'rental')>Rental</option>
                           </select>
                           @include('_partials.validation', ['invalid' => 'please select a type'])

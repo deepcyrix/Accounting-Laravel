@@ -29,7 +29,7 @@
                   @break
 
                 @case('border_payments')
-                  Border Payments
+                  Boarder Payments
                   @break
 
                 @case('rental')
