@@ -117,6 +117,18 @@ class Invoice extends Model implements ReconTransactionDetails
         return 'total';
     }
 
+    public function journalRequiredTaxFields(): array
+    {
+        return [
+            'government_number',
+            'tax_date',
+            'supporting_document',
+            'vat_quarter_filled',
+            'itr_quarter',
+            'ewt_quarter'
+        ];
+    }
+
     public function getClassNameAttribute(): string
     {
         return match($this->category) {

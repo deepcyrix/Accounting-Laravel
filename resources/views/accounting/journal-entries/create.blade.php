@@ -92,57 +92,128 @@
             <div class="hr-text fs-5 text-muted">Tax and VAT Fields</div>
 
             <!-- Optional Tax and VAT Fields -->
-            <div class="row mb-3 g-2">
-              <div class="col-12 col-sm-6">
-                <label for="vat_category" class="form-label">VAT Category</label>
-                <select
-                  class="form-control form-select"
-                  name="vat_category"
-                  id="vat_category">
-                  <option value="">-- Select VAT Category --</option>
-                  <option value="domestic_purchase_of_goods" {{ old('vat_category') ?? ($journalEntry->vat_category ?? '') == 'domestic_purchase_of_goods' ? 'selected' : '' }}>
-                    Domestic Purchase of Goods
-                  </option>
-                  <option value="domestic_purchase_of_services" {{ old('vat_category') ?? ($journalEntry->vat_category ?? '') == 'domestic_purchase_of_services' ? 'selected' : '' }}>
-                    Domestic Purchase of Services
-                  </option>
-                  <option value="purchases_not_qualified_for_input_vat" {{ old('vat_category') ?? ($journalEntry->vat_category ?? '') == 'purchases_not_qualified_for_input_vat' ? 'selected' : '' }}>
-                    Purchases Not Qualified For Input VAT
-                  </option>
-                  <option value="importations_of_goods" {{ old('vat_category') ?? ($journalEntry->vat_category ?? '') == 'importations_of_goods' ? 'selected' : '' }}>
-                    Importations of Goods
-                  </option>
-                  <option value="others" {{ old('vat_category') ?? ($journalEntry->vat_category ?? '') == 'others' ? 'selected' : '' }}>
-                    Others
-                  </option>
-                  <option value="non_deductible" {{ old('vat_category') ?? ($journalEntry->vat_category ?? '') == 'non_deductible' ? 'selected' : '' }}>
-                    Non-Deductible
-                  </option>
-                </select>
-                @include('_partials.validation', [])
+            @if (
+              $model instanceof \App\Models\Outflows\PaymentRequest || 
+              $model instanceof \App\Models\Outflows\CashAdvance ||
+              $model instanceof \App\Models\Outflows\ProjectCashAdvance ||
+              $model instanceof \App\Models\Outflows\CashVoucher ||
+              $model instanceof \App\Models\Outflows\CheckVoucher ||
+              $model instanceof \App\Models\Outflows\PettyCashVoucher ||
+              $model instanceof \App\Models\Outflows\TelexVoucher ||
+              $model instanceof \App\Models\Outflows\Voucher ||
+              $model instanceof \App\Models\Outflows\BudgetAllocation
+            )
+              <div class="row mb-3 g-2">
+                <div class="col-12 col-sm-6">
+                  <label for="vat_category" class="form-label">VAT Category</label>
+                  <select
+                    class="form-control form-select"
+                    name="vat_category"
+                    id="vat_category">
+                    <option value="">-- Select VAT Category --</option>
+                    <option value="domestic_purchase_of_goods" {{ old('vat_category') ?? ($journalEntry->vat_category ?? '') == 'domestic_purchase_of_goods' ? 'selected' : '' }}>
+                      Domestic Purchase of Goods
+                    </option>
+                    <option value="domestic_purchase_of_services" {{ old('vat_category') ?? ($journalEntry->vat_category ?? '') == 'domestic_purchase_of_services' ? 'selected' : '' }}>
+                      Domestic Purchase of Services
+                    </option>
+                    <option value="purchases_not_qualified_for_input_vat" {{ old('vat_category') ?? ($journalEntry->vat_category ?? '') == 'purchases_not_qualified_for_input_vat' ? 'selected' : '' }}>
+                      Purchases Not Qualified For Input VAT
+                    </option>
+                    <option value="importations_of_goods" {{ old('vat_category') ?? ($journalEntry->vat_category ?? '') == 'importations_of_goods' ? 'selected' : '' }}>
+                      Importations of Goods
+                    </option>
+                    <option value="others" {{ old('vat_category') ?? ($journalEntry->vat_category ?? '') == 'others' ? 'selected' : '' }}>
+                      Others
+                    </option>
+                    <option value="non_deductible" {{ old('vat_category') ?? ($journalEntry->vat_category ?? '') == 'non_deductible' ? 'selected' : '' }}>
+                      Non-Deductible
+                    </option>
+                  </select>
+                  @include('_partials.validation', [])
+                </div>
+                <div class="col-12 col-sm-6">
+                  <label for="deductibility" class="form-label">Deductibility</label>
+                  <select
+                    class="form-control form-select"
+                    name="deductibility"
+                    id="deductibility">
+                    <option value="">-- Select Deductibility --</option>
+                    <option value="deductible" {{ old('deductibility') ?? ($journalEntry->deductibility ?? '') == 'deductible' ? 'selected' : '' }}>Deductible</option>
+                    <option value="non_deductible" {{ old('deductibility') ?? ($journalEntry->deductibility ?? '') == 'non_deductible' ? 'selected' : '' }}>Non-Deductible</option>
+                  </select>
+                  @include('_partials.validation', [])
+                </div>
               </div>
-              <div class="col-12 col-sm-6">
-                <label for="deductibility" class="form-label">Deductibility</label>
-                <select
-                  class="form-control form-select"
-                  name="deductibility"
-                  id="deductibility">
-                  <option value="">-- Select Deductibility --</option>
-                  <option value="deductible" {{ old('deductibility') ?? ($journalEntry->deductibility ?? '') == 'deductible' ? 'selected' : '' }}>Deductible</option>
-                  <option value="non_deductible" {{ old('deductibility') ?? ($journalEntry->deductibility ?? '') == 'non_deductible' ? 'selected' : '' }}>Non-Deductible</option>
-                </select>
-                @include('_partials.validation', [])
+
+              <div class="row mb-3 g-2">
+                <div class="col-12 col-sm-6">
+                  <label for="receipt_date" class="form-label">Receipt Date</label>
+                  <input type="date" 
+                    name="receipt_date" 
+                    id="receipt_date"
+                    class="form-control"
+                    value="{{ old('receipt_date') ?? (isset($journalEntry) && $journalEntry->receipt_date ? $journalEntry->receipt_date->format('Y-m-d') : '') }}">
+                </div>
+                <div class="col-12 col-sm-6">
+                  <label for="expense_type" class="form-label">Expense Type</label>
+                  <select name="expense_type" id="expense_type" class="form-control select2_input">
+                    <option value="" disabled selected>Select Expense Type</option>
+                    @foreach ($expenseTypes as $expense)
+                      <option value="{{ $expense->label_name }}" {{ old('expense_type') ?? ($journalEntry->expense_type ?? '') == $expense->label_name ? 'selected' : '' }}>
+                        {{ $expense->label_name }}
+                      </option>
+                    @endforeach
+                  </select>
+                </div>
               </div>
-            </div>
+            @endif
+
+            @if (
+              $model instanceof \App\Models\Inflows\Invoice || 
+              $model instanceof \App\Models\Inflows\AcknowledgementReceipt ||
+              $model instanceof \App\Models\Inflows\OtherInflow
+            )
+              <div class="row mb-3 g-2">
+                <div class="col-12 col-sm-6">
+                  <label for="government_number" class="form-label">
+                    Government Number
+                    <span class="form-help" data-bs-toggle="popover" data-bs-placement="top"
+                    data-bs-content="Enter the official government registration number associated with this record.."
+                    data-bs-html="true" data-bs-trigger="hover focus">?</span>
+                  </label>
+                  <input 
+                    type="text" 
+                    name="government_number" 
+                    id="governement_number"
+                    class="form-control"
+                    value="{{ old('government_number') ?? (isset($journalEntry) && $journalEntry->government_number ? $journalEntry->government_number : '') }}"
+                    >
+                </div>
+              </div>
+            @endif
 
             <div class="row mb-3 g-2">
-              <div class="col-12">
+              <div class="col-12 col-sm-6">
+                <label for="remarks" class="form-label">Remarks</label>
+                <input 
+                  name="remarks" 
+                  class="form-control"
+                  id="remarks"
+                  value="{{ old('remarks') ?? ($journalEntry->remarks ?? '') }}"
+                  maxlength="255"
+                  row="3"
+                  >
+              </div>
+              <div class="col-12 col-sm-6">
                 <label for="supporting_document" class="form-label">Supporting Document</label>
-                <textarea
+                <input
                   name="supporting_document"
                   class="form-control"
                   id="supporting_document"
-                  rows="3">{{ old('supporting_document') ?? ($journalEntry->supporting_document ?? '') }}</textarea>
+                  maxlength="255"
+                  value="{{ old('supporting_document') ?? ($journalEntry->supporting_document ?? '') }}"
+                  rows="3">
                 {{-- <small class="form-text text-muted">Accepted formats: PDF, DOC, DOCX, XLS, XLSX, JPG, PNG</small> --}}
                 @include('_partials.validation', [])
               </div>
@@ -285,6 +356,11 @@
 
 @section('page-scripts')
 <script>
+  $('.select2_input').select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+  });
+
   $('#draft-btn').click(function() {
     addHiddenInput('submit_status', 'draft');
     const form = document.getElementById('journalEntryForm');

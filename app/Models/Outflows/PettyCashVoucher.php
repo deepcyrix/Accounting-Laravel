@@ -79,7 +79,7 @@ class PettyCashVoucher extends Model
         'payment_approver',
         'payment_receiver',
         'received_from',
-    ];      
+    ];
 
     protected $searchableFields = [
         'code',
@@ -125,6 +125,21 @@ class PettyCashVoucher extends Model
     public function getRouteLinkAttribute()
     {
         return route('portal.petty-cash-vouchers.show', encrypt($this->code));
+    }
+
+    public function journalRequiredTaxFields(): array
+    {
+        return [
+            'vat_category',
+            'deductibility',
+            'tax_date',
+            'supporting_document',
+            'vat_quarter_filled',
+            'itr_quarter',
+            'ewt_quarter',
+            'expense_type',
+            'receipt_date'
+        ];
     }
 
     public function moneyable()
@@ -287,7 +302,7 @@ class PettyCashVoucher extends Model
         return floatval($amount);
     }
 
-    public function getDetails() 
+    public function getDetails()
     {
         return [
             'url' => route(userSide().".petty-cash-vouchers.show", encrypt($this->code)),

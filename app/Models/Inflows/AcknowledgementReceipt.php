@@ -122,6 +122,18 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
         return route('portal.acknowledgement-receipts.show', encrypt($this->code));
     }
 
+    public function journalRequiredTaxFields(): array
+    {
+        return [
+            'government_number',
+            'tax_date',
+            'supporting_document',
+            'vat_quarter_filled',
+            'itr_quarter',
+            'ewt_quarter'
+        ];
+    }
+
     public function moneyable()
     {
         return $this->morphOne(Money::class, 'moneyable');
@@ -198,7 +210,7 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
     {
         $this->fireModelEvent('uploaded');
     }
-    
+
 
     public function mirrorCategory()
     {
@@ -219,7 +231,7 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
         return floatval($amount);
     }
 
-    public function getDetails() 
+    public function getDetails()
     {
         return [
             'url' => route(userSide().".acknowledgement-receipts.show", encrypt($this->code)),

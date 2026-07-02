@@ -119,6 +119,21 @@ class TelexVoucher extends Model implements ReconTransactionDetails
         return route('portal.telex-vouchers.show', encrypt($this->code));
     }
 
+    public function journalRequiredTaxFields(): array
+    {
+        return [
+            'vat_category',
+            'deductibility',
+            'tax_date',
+            'supporting_document',
+            'vat_quarter_filled',
+            'itr_quarter',
+            'ewt_quarter',
+            'expense_type',
+            'receipt_date'
+        ];
+    }
+
     public function moneyable()
     {
         return $this->morphOne(Money::class, 'moneyable');
@@ -264,7 +279,7 @@ class TelexVoucher extends Model implements ReconTransactionDetails
         return floatval($amount);
     }
 
-    public function getDetails() 
+    public function getDetails()
     {
         return [
             'url' => route(userSide().".telex-vouchers.show", encrypt($this->code)),

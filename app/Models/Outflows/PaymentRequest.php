@@ -177,6 +177,21 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         return 'Payment Request';
     }
 
+    public function journalRequiredTaxFields(): array
+    {
+        return [
+            'vat_category',
+            'deductibility',
+            'tax_date',
+            'supporting_document',
+            'vat_quarter_filled',
+            'itr_quarter',
+            'ewt_quarter',
+            'expense_type',
+            'receipt_date'
+        ];
+    }
+
     public function hasWtFile()
     {
         return $this->attachments()->whereRemarks('wt_doc')->exists();
@@ -371,8 +386,8 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         ];
 
         foreach ($relationships as $relationship) {
-            
-            $relationshipData = $this->$relationship; 
+
+            $relationshipData = $this->$relationship;
             // dump($relationshipData);
             if ($relationshipData && $relationshipData->isNotEmpty()) {
                 return $relationshipData;
@@ -417,7 +432,7 @@ class PaymentRequest extends Model implements ReconTransactionDetails
 
         foreach ($relationships as $relationship) {
             $relationshipData = $this->$relationship;  // This will trigger lazy loading if not eager-loaded
-        
+
             if ($relationshipData && $relationshipData->isNotEmpty()) {
                 return $relationshipData;
             }
@@ -468,7 +483,7 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         // return floatval($this->total_amt);
     }
 
-    public function getDetails() 
+    public function getDetails()
     {
         return [
             'url' => route(userSide().".payment-requests.show", encrypt($this->code)),
@@ -502,7 +517,7 @@ class PaymentRequest extends Model implements ReconTransactionDetails
                         'details' => [
                             // 'project' => $voucher->project->name ?? 'N/A',
                             'vendor' => $voucher->payee->entry ?? 'N/A',
-                            // 'Allocated Amount' => $allocated_amount 
+                            // 'Allocated Amount' => $allocated_amount
                         ],
                     ];
                 })

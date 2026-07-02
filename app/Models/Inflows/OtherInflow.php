@@ -95,8 +95,8 @@ class OtherInflow extends Model implements ReconTransactionDetails
     //Custom Event observable
     protected $observables = [
         'uploaded',
-        'submitted', 
-        'received', 
+        'submitted',
+        'received',
         'setCompleted',
         'approvedChild',
         'revertStatus',
@@ -143,6 +143,18 @@ class OtherInflow extends Model implements ReconTransactionDetails
     public function getAmountAttribute()
     {
         return $this->total_expected_amt;
+    }
+
+    public function journalRequiredTaxFields(): array
+    {
+        return [
+            'government_number',
+            'tax_date',
+            'supporting_document',
+            'vat_quarter_filled',
+            'itr_quarter',
+            'ewt_quarter'
+        ];
     }
 
     public function moneyable()
@@ -289,7 +301,7 @@ class OtherInflow extends Model implements ReconTransactionDetails
         return floatval($this->total_expected_amt);
     }
 
-    public function getDetails() 
+    public function getDetails()
     {
         return [
             'url' => route(userSide().".other-inflows.show", encrypt($this->code)),

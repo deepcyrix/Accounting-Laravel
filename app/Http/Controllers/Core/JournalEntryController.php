@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\JournalEntryFormRequest;
 use App\Models\Activity;
+use App\Models\Core\ChartAccount;
 use App\Models\Core\JournalEntry;
 use App\Models\Core\JournalEntryLine;
 use App\Models\StatusFlag;
@@ -96,6 +97,29 @@ class JournalEntryController extends Controller
         $action_url = route('portal.journal-entries.store', ['model' => $modelClass, 'id' => $cipher]);
         $form_type = 'create';
 
+        $leaves = ChartAccount::defaultOrder()
+            ->organizationWide()
+            ->whereIsLeaf()
+            ->withDepth() // adds a `depth` attribute to each model in the collection
+            ->get();
+
+        // find the maximum depth among the leaf nodes
+        $maxDepth = $leaves->max('depth');
+
+        $tree = ChartAccount::defaultOrder()
+            ->with([
+                'descendants',
+                'ancestors'
+            ])
+            ->withDepth()
+            ->having('depth', $maxDepth)
+            ->organizationWide()
+            ->get();
+
+        $expenseTypes = collect($tree)->filter(function ($acc) {
+            return optional($acc->ancestors->first())->label_name === 'Expenses';
+        });
+
         $counterparties = $this->formService->resolveCounterparties($document);
 
         return view('accounting.journal-entries.create', [
@@ -105,6 +129,7 @@ class JournalEntryController extends Controller
             'action_url' => $action_url,
             'form_type' => $form_type,
             'cipher' => $cipher,
+            'expenseTypes' => $expenseTypes,
             ...$counterparties,
         ]);
     }
@@ -148,6 +173,8 @@ class JournalEntryController extends Controller
                 "Error Creating Journal Entry {$e->getMessage()}",
                 ['stack' => $e->getTraceAsString()]
             );
+
+            report($e);
 
             return redirect()
                 ->route('portal.journal-entries.documentIndex', [
@@ -253,6 +280,29 @@ class JournalEntryController extends Controller
         $action_url = route('portal.journal-entries.update', ['journal_entry' => $journalEntry,'model' => $modelClass, 'id' => $cipher, 'type' => $type]);
         $form_type = 'edit';
 
+        $leaves = ChartAccount::defaultOrder()
+            ->organizationWide()
+            ->whereIsLeaf()
+            ->withDepth() // adds a `depth` attribute to each model in the collection
+            ->get();
+
+        // find the maximum depth among the leaf nodes
+        $maxDepth = $leaves->max('depth');
+
+        $tree = ChartAccount::defaultOrder()
+            ->with([
+                'descendants',
+                'ancestors'
+            ])
+            ->withDepth()
+            ->having('depth', $maxDepth)
+            ->organizationWide()
+            ->get();
+
+        $expenseTypes = collect($tree)->filter(function ($acc) {
+            return optional($acc->ancestors->first())->label_name === 'Expenses';
+        });
+
         $counterparties = $this->formService->resolveCounterparties($document);
 
         return view('accounting.journal-entries.create', [
@@ -263,6 +313,7 @@ class JournalEntryController extends Controller
             'form_type' => $form_type,
             'cipher' => $cipher,
             'journalEntry' => $journalEntry,
+            'expenseTypes' => $expenseTypes,
             ...$counterparties,
         ]);
 
@@ -296,7 +347,8 @@ class JournalEntryController extends Controller
 
             if ($type == 'journal-entry') {
                 return redirect()
-                    ->route('portal.journal-entries.documentIndex', [
+                    ->route('portal.journal-entries.show', [
+                        'journal_entry' => $journalEntry,
                         'model' => $modelClass,
                         'id' => $cipher
                     ])
@@ -310,8 +362,10 @@ class JournalEntryController extends Controller
                     ])
                     ->withSuccess("Successfully updated Journal Entry");
             }
+
             return redirect()
-                ->route('portal.journal-entries.documentIndex', [
+                ->route('portal.journal-entries.show', [
+                    'journal_entry' => $journalEntry,
                     'model' => $modelClass,
                     'id' => $cipher
                 ])
@@ -558,7 +612,7 @@ class JournalEntryController extends Controller
             array_merge($request->all(), [
                 //
             ]),
-            $journalEntry
+            $journalEntry,
         );
         return redirect()
                 ->route('portal.journal-entries.show', [

@@ -69,13 +69,21 @@ class JournalEntryFormRequest extends FormRequest
             ],
 
             // Optional Fields
-            'vat_category' => ['nullable', 'string'],
-            'deductibility' => ['nullable', 'string'],
+            'remarks' => ['nullable', 'string', 'max:255'],
             'tax_date' => ['nullable', 'date'],
             'supporting_document' => ['nullable', 'string'],
             'vat_quarter_filled' => ['nullable', 'in:q1,q2,q3,q4'],
             'itr_quarter' => ['nullable', 'in:q1,q2,q3,q4'],
             'ewt_quarter' => ['nullable', 'in:q1,q2,q3,q4'],
+
+            // Optional Fields Inflows
+            'government_number' => ['nullable', 'string'],
+
+            // Optional Fields Outflows
+            'vat_category' => ['nullable', 'string'],
+            'deductibility' => ['nullable', 'string'],
+            'expense_type' => ['nullable', 'string'],
+            'receipt_date' => ['nullable', 'date'],
         ];
     }
 
@@ -108,6 +116,10 @@ class JournalEntryFormRequest extends FormRequest
             'vat_quarter_filled.in' => 'The VAT quarter filled must be one of the following: q1, q2, q3, q4.',
             'itr_quarter.in' => 'The ITR quarter must be one of the following: q1, q2, q3, q4.',
             'ewt_quarter.in' => 'The EWT quarter must be one of the following: q1, q2, q3, q4.',
+            'expense_type.string' => 'The expense type must be a valid text.',
+            'receipt_date.date' => 'Please provide a valid date for the receipt date.',
+            'government_number.string' => 'The government number must be a valid text.',
+
         ];
     }
 

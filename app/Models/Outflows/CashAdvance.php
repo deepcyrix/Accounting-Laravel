@@ -114,6 +114,21 @@ class CashAdvance extends Model
         return route('portal.cash-advances.show', encrypt($this->code));
     }
 
+    public function journalRequiredTaxFields(): array
+    {
+        return [
+            'vat_category',
+            'deductibility',
+            'tax_date',
+            'supporting_document',
+            'vat_quarter_filled',
+            'itr_quarter',
+            'ewt_quarter',
+            'expense_type',
+            'receipt_date'
+        ];
+    }
+
     public function moneyable()
     {
         return $this->morphOne(Money::class, 'moneyable');
@@ -144,7 +159,7 @@ class CashAdvance extends Model
         return $this->statusFlags()
             ->where('name', 'liquidated')
             ->latest('id')
-            ->value('date'); 
+            ->value('date');
     }
 
     public function getFfUuidAttribute()

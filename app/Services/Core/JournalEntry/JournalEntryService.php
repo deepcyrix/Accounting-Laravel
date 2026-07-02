@@ -5,6 +5,7 @@ namespace App\Services\Core\JournalEntry;
 use App\Models\Core\JournalEntry;
 use App\Models\Core\JournalEntryLine;
 use App\Models\StatusFlag;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -83,9 +84,17 @@ class JournalEntryService
             $entry->ledger_amount = $data['total_debit'];
             $entry->creator_id = auser()->id;
 
-            // optional fields here
+            // optional fields inflow
+            $entry->government_number = $data['government_number'] ?? null;
+
+            // optional fields outflow
             $entry->vat_category = $data['vat_category'] ?? null;
             $entry->deductibility = $data['deductibility'] ?? null;
+            $entry->receipt_date = $data['receipt_date'] ?? null;
+            $entry->expense_type = $data['expense_type'] ?? null;
+
+            // optional fields here
+            $entry->remarks = $data['remarks'] ?? null;
             $entry->tax_date = $data['tax_date'] ?? null;
             $entry->supporting_document = $data['supporting_document'] ?? null;
             $entry->vat_quarter_filled = $data['vat_quarter_filled'] ?? null;
@@ -140,6 +149,8 @@ class JournalEntryService
                 'organization_id' => $organization->id
             ]);
 
+            report($e);
+
             throw new \Exception(
                 "Journal entry could not be saved. No changes were made. " .
                 "Please contact your system administrator if the issue continues."
@@ -184,9 +195,17 @@ class JournalEntryService
                 $journalEntry->ledger_amount = $data['total_debit'];
             }
 
-            // optional fields here
+            // optional fields inflow
+            $journalEntry->government_number = $data['government_number'] ?? null;
+
+            // optional fields outflow
             $journalEntry->vat_category = $data['vat_category'] ?? null;
             $journalEntry->deductibility = $data['deductibility'] ?? null;
+            $journalEntry->receipt_date = $data['receipt_date'] ?? null;
+            $journalEntry->expense_type = $data['expense_type'] ?? null;
+
+            // optional fields here
+            $journalEntry->remarks = $data['remarks'] ?? null;
             $journalEntry->tax_date = $data['tax_date'] ?? null;
             $journalEntry->supporting_document = $data['supporting_document'] ?? null;
             $journalEntry->vat_quarter_filled = $data['vat_quarter_filled'] ?? null;
@@ -306,18 +325,29 @@ class JournalEntryService
 
     public function posting(array $data, JournalEntry $journalEntry)
     {
-        if (
-            $journalEntry->vat_category == null ||
-            $journalEntry->deductibility == null ||
-            $journalEntry->tax_date == null ||
-            $journalEntry->supporting_document == null ||
-            $journalEntry->vat_quarter_filled == null ||
-            $journalEntry->itr_quarter == null ||
-            $journalEntry->ewt_quarter == null
-        )
-        {
-            throw ValidationException::withMessages(['error' => 'All tax fields must be filled out before posting.']);
+        $model = $journalEntry->journable;
+        // Validate required tax fields defined by the model
+        if ($model !== null) {
+            if (method_exists($model, 'journalRequiredTaxFields')) {
+                $requiredFields = $model->journalRequiredTaxFields();
+
+                if (!empty($requiredFields)) {
+                    $missingFields = [];
+                    foreach ($requiredFields as $field) {
+                        if ($journalEntry->{$field} === null) {
+                            $missingFields[] = $field;
+                        }
+                    }
+
+                    if (!empty($missingFields)) {
+                        throw ValidationException::withMessages([
+                            'error' => 'All tax fields must be filled out before posting.'
+                        ]);
+                    }
+                }
+            }
         }
+
         $this->setFlags($journalEntry, $data, '');
     }
 
@@ -353,18 +383,25 @@ class JournalEntryService
                 continue;
             }
 
-            // Check if all required tax fields are filled
-            if (
-                $journalEntry->vat_category == null ||
-                $journalEntry->deductibility == null ||
-                $journalEntry->tax_date == null ||
-                $journalEntry->supporting_document == null ||
-                $journalEntry->vat_quarter_filled == null ||
-                $journalEntry->itr_quarter == null ||
-                $journalEntry->ewt_quarter == null
-            ) {
-                $invalidDataCount++;
-                continue;
+            $model = $journalEntry->journable;
+            // Check if all required tax fields are filled using the model's definition
+            if (method_exists($model, 'journalRequiredTaxFields')) {
+                $requiredFields = $model->journalRequiredTaxFields();
+
+                if (!empty($requiredFields)) {
+                    $allFieldsFilled = true;
+                    foreach ($requiredFields as $field) {
+                        if ($journalEntry->{$field} === null) {
+                            $allFieldsFilled = false;
+                            break;
+                        }
+                    }
+
+                    if (!$allFieldsFilled) {
+                        $invalidDataCount++;
+                        continue;
+                    }
+                }
             }
 
             // Perform the posting

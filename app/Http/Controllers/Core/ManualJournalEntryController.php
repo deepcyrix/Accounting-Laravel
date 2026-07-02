@@ -7,6 +7,7 @@ use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\JournalEntryFormRequest;
 use App\Models\Activity;
 use App\Models\Core\Category;
+use App\Models\Core\ChartAccount;
 use App\Models\Core\JournalEntry;
 use App\Services\Core\JournalEntry\JournalEntryService;
 use App\Services\Reports\JournalReport\QueryService;
@@ -25,6 +26,29 @@ class ManualJournalEntryController extends Controller
         $this->authorize('create', JournalEntry::class);
         $organization = auser()->organization;
 
+        $leaves = ChartAccount::defaultOrder()
+            ->organizationWide()
+            ->whereIsLeaf()
+            ->withDepth() // adds a `depth` attribute to each model in the collection
+            ->get();
+
+        // find the maximum depth among the leaf nodes
+        $maxDepth = $leaves->max('depth');
+
+        $tree = ChartAccount::defaultOrder()
+            ->with([
+                'descendants',
+                'ancestors'
+            ])
+            ->withDepth()
+            ->having('depth', $maxDepth)
+            ->organizationWide()
+            ->get();
+
+        $expenseTypes = collect($tree)->filter(function ($acc) {
+            return optional($acc->ancestors->first())->label_name === 'Expenses';
+        });
+
         return view('accounting.manual-journal-entries.create', [
             'breadcrumbs' => [
                 ['link' => '/', 'name' => 'Home'],
@@ -42,6 +66,7 @@ class ManualJournalEntryController extends Controller
             'cipher'      => null,
             'hasCustomer' => request()->get('hasCustomer', false),
             'hasVendor'   => request()->get('hasVendor', false),
+            'expenseTypes' => $expenseTypes,
         ]);
     }
 
@@ -69,6 +94,29 @@ class ManualJournalEntryController extends Controller
     public function edit(Request $request, JournalEntry $journalEntry, $type = 'manual-journal')
     {
         $organization = auser()->organization;
+
+        $leaves = ChartAccount::defaultOrder()
+            ->organizationWide()
+            ->whereIsLeaf()
+            ->withDepth() // adds a `depth` attribute to each model in the collection
+            ->get();
+
+        // find the maximum depth among the leaf nodes
+        $maxDepth = $leaves->max('depth');
+
+        $tree = ChartAccount::defaultOrder()
+            ->with([
+                'descendants',
+                'ancestors'
+            ])
+            ->withDepth()
+            ->having('depth', $maxDepth)
+            ->organizationWide()
+            ->get();
+
+        $expenseTypes = collect($tree)->filter(function ($acc) {
+            return optional($acc->ancestors->first())->label_name === 'Expenses';
+        });
 
         if ($type == 'manual-journal') {
             $breakcrumbs = [
@@ -116,6 +164,7 @@ class ManualJournalEntryController extends Controller
             'journalEntry' => $journalEntry,
             'hasCustomer' => $journalEntry->has_customer,
             'hasVendor'   => $journalEntry->has_vendor,
+            'expenseTypes' => $expenseTypes,
         ]);
     }
 

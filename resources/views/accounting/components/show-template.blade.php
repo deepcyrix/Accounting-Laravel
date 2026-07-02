@@ -112,21 +112,100 @@
               </div>
               <div class="card-body pt-3 pb-2">
                 <div class="row g-3">
-                  <div class="col-md-6">
-                    <div class="row mb-2">
-                      <div class="col-6">
-                        <label class="form-label summary-label"><i class="ti ti-receipt-tax me-1 text-info"></i> VAT Category</label>
-                        <div class="mb-0 text-muted">
-                          {{ $journalEntry->vat_category ? str_replace('_', ' ', ucwords($journalEntry->vat_category, '_')) : '—' }}
+                  @if (
+                    $model instanceof \App\Models\Outflows\PaymentRequest || 
+                    $model instanceof \App\Models\Outflows\CashAdvance ||
+                    $model instanceof \App\Models\Outflows\ProjectCashAdvance ||
+                    $model instanceof \App\Models\Outflows\CashVoucher ||
+                    $model instanceof \App\Models\Outflows\CheckVoucher ||
+                    $model instanceof \App\Models\Outflows\PettyCashVoucher ||
+                    $model instanceof \App\Models\Outflows\TelexVoucher ||
+                    $model instanceof \App\Models\Outflows\Voucher ||
+                    $model instanceof \App\Models\Outflows\BudgetAllocation
+                  )
+                    <div class="col-md-6">
+                      <div class="row mb-3">
+                        <div class="col-6">
+                          <label class="form-label summary-label"><i class="ti ti-receipt-tax me-1 text-info"></i> VAT Category</label>
+                          <div class="mb-0 text-muted">
+                            {{ $journalEntry->vat_category ? str_replace('_', ' ', ucwords($journalEntry->vat_category, '_')) : '—' }}
+                          </div>
+                        </div>
+                        <div class="col-6">
+                          <label class="form-label summary-label"><i class="ti ti-percentage me-1 text-info"></i> Deductibility</label>
+                          <div class="mb-0 text-muted">
+                            {{ $journalEntry->deductibility ? str_replace('_', ' ', ucwords($journalEntry->deductibility, '_')) : '—' }}
+                          </div>
                         </div>
                       </div>
-                      <div class="col-6">
-                        <label class="form-label summary-label"><i class="ti ti-percentage me-1 text-info"></i> Deductibility</label>
-                        <div class="mb-0 text-muted">
-                          {{ $journalEntry->deductibility ? str_replace('_', ' ', ucwords($journalEntry->deductibility, '_')) : '—' }}
+                      <div class="row mb-3">
+                        <div class="col-6">
+                          <label class="form-label summary-label"><i class="ti ti-receipt-tax me-1 text-info"></i> Receipt Date</label>
+                          <div class="mb-0 text-muted">
+                            {{ $journalEntry->receipt_date ? date('F d Y', strtotime($journalEntry->receipt_date)) : '—' }}
+                          </div>
+                        </div>
+                        <div class="col-6">
+                          <label class="form-label summary-label"><i class="ti ti-percentage me-1 text-info"></i> Expense Type</label>
+                          <div class="mb-0 text-muted">
+                            {{ $journalEntry->expense_type ? str_replace('_', ' ', ucwords($journalEntry->expense_type, '_')) : '—' }}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="row mb-2">
+                        <div class="col-12 mb-2">
+                          <label class="form-label summary-label"><i class="ti ti-file-description me-1 text-info"></i> Remarks</label>
+                          <div class="mb-0 text-muted border rounded p-2 bg-white" style="max-height: 100px; overflow-y: auto;">
+                            @if ($journalEntry->remarks)
+                              {!! nl2br($journalEntry->remarks) !!}
+                            @else
+                              —
+                            @endif
+                          </div>
+                        </div>
+                        <div class="col-12">
+                          <label class="form-label summary-label"><i class="ti ti-file-description me-1 text-info"></i> Supporting Document</label>
+                          <div class="mb-0 text-muted border rounded p-2 bg-white" style="max-height: 100px; overflow-y: auto;">
+                            @if ($journalEntry->supporting_document)
+                              {!! nl2br($journalEntry->supporting_document) !!}
+                            @else
+                              —
+                            @endif
+                          </div>
                         </div>
                       </div>
                     </div>
+                  @endif
+                  
+                  @if (
+                    $model instanceof \App\Models\Inflows\Invoice || 
+                    $model instanceof \App\Models\Inflows\AcknowledgementReceipt ||
+                    $model instanceof \App\Models\Inflows\OtherInflow
+                  )
+                  <div class="col-md-6">
+                    <div class="row mb-2">
+                      <div class="col-12">
+                        <label class="form-label summary-label"><i class="ti ti-file-description me-1 text-info"></i> Government Number</label>
+                        <div class="mb-0 text-muted border rounded p-2 bg-white" style="max-height: 100px; overflow-y: auto;">
+                          @if ($journalEntry->government_number)
+                            {!! nl2br($journalEntry->government_number) !!}
+                          @else
+                            —
+                          @endif
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label summary-label"><i class="ti ti-file-description me-1 text-info"></i> Remarks</label>
+                      <div class="mb-0 text-muted border rounded p-2 bg-white" style="max-height: 100px; overflow-y: auto;">
+                        @if ($journalEntry->remarks)
+                          {!! nl2br($journalEntry->remarks) !!}
+                        @else
+                          —
+                        @endif
+                      </div>
+                    </div>
+
                     <div class="row mb-2">
                       <div class="col-12">
                         <label class="form-label summary-label"><i class="ti ti-file-description me-1 text-info"></i> Supporting Document</label>
@@ -140,6 +219,7 @@
                       </div>
                     </div>
                   </div>
+                  @endif
                   <div class="col-md-6">
                     <div class="row mb-2">
                       <div class="col-6">

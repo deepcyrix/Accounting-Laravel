@@ -99,10 +99,10 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
     ];
 
     protected $observables = [
-        'approved', 
+        'approved',
         'approvedReview',
-        'revertStatus', 
-        'approvedChild', 
+        'revertStatus',
+        'approvedChild',
         'setCompleted',
         'addToScenario',
     ];
@@ -122,6 +122,21 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
     public function getJournalAmountColumnAttribute()
     {
         return 'total_amt';
+    }
+
+    public function journalRequiredTaxFields(): array
+    {
+        return [
+            'vat_category',
+            'deductibility',
+            'tax_date',
+            'supporting_document',
+            'vat_quarter_filled',
+            'itr_quarter',
+            'ewt_quarter',
+            'expense_type',
+            'receipt_date'
+        ];
     }
 
     public function moneyable()
@@ -260,7 +275,7 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
         return floatval($this->total_amt);
     }
 
-    public function getDetails() 
+    public function getDetails()
     {
         return [
             'url' => route(userSide().".budget-allocations.show", encrypt($this->code)),

@@ -44,7 +44,7 @@ class JournalEntry extends Model
         'remarks',
 
         // Optional Fields Inflows
-        'bir_invoice',
+        'government_number',
 
         // Optional fields Outflows
         'vat_category',
@@ -61,6 +61,7 @@ class JournalEntry extends Model
     protected $casts = [
         'journal_date' => 'datetime',
         'tax_date' => 'date',
+        'receipt_date' => 'date',
     ];
 
     /**
@@ -78,26 +79,8 @@ class JournalEntry extends Model
         ],
         'debit_amount' => ['label' => 'Total Debit Amount', 'type' => 'decimal'],
         'credit_amount' => ['label' => 'Total Credit Amount', 'type' => 'decimal'],
-        'vat_category' => [
-            'label' => 'VAT Category',
-            'type' => 'option',
-            'options' => [
-                'domestic_purchase_of_goods' => 'Domestic Purchase of Goods',
-                'domestic_purchase_of_services' => 'Domestic Purchase of Services',
-                'purchases_not_qualified_for_input_vat' => 'Purchases Not Qualified For Input VAT',
-                'importations_of_goods' => 'Importation of Goods',
-                'others' => 'others',
-                'non_deductible' => 'Non-Deductible'
-            ]
-        ],
-        'deductibility' => [
-            'label' => 'Deductibility',
-            'type' => 'option',
-            'options' => [
-                'deductible' => 'Deductible',
-                'non_deductible' => 'Non-Deductible'
-            ]
-        ],
+
+        // Optional Fields
         'tax_date' => ['label' => 'Tax Date', 'type' => 'date'],
         'supporting_document' => ['label' => 'Supporting Document', 'type' => 'string'],
         'vat_quarter_filled' => [
@@ -130,6 +113,37 @@ class JournalEntry extends Model
                 'q4' => 'Q4 (Oct - Dec)',
             ]
         ],
+        'remarks' => ['label' => 'Remarks', 'type' => 'string'],
+
+        // Optional Fields Inflows
+        'government_number' => ['label' => 'Government Number', 'type' => 'string'],
+
+        // Optional fields Outflows
+        'vat_category' => [
+            'label' => 'VAT Category', 
+            'type' => 'option',
+            'options' => [
+                'domestic_purchase_of_goods' => 'Domestic Purchase of Goods',
+                'domestic_purchase_of_services' => 'Domestic Purchase of Services',
+                'purchases_not_qualified_for_input_vat' => 'Purchases Not Qualified For Input VAT',
+                'importations_of_goods' => 'Importation of Goods',
+                'others' => 'others',
+                'non_deductible' => 'Non-Deductible'
+            ]
+        ],
+        'deductibility' => [
+            'label' => 'Deductibility', 
+            'type' => 'option',
+            'options' => [
+                'deductible' => 'Deductible',
+                'non_deductible' => 'Non-Deductible'
+            ]
+        ],
+        'expense_type' => [
+            'label' => 'Expense Type', 
+            'type' => 'string'
+        ],
+        'receipt_date' => ['label' => 'Receipt Date', 'type' => 'date'],
     ];
 
     protected $searchableFields = [

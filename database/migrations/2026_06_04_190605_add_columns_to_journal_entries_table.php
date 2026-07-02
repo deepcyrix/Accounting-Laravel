@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('expense_type')->nullable()->after('remarks');
             $table->date('receipt_date')->nullable()->after('expense_type');
             $table->string('or_number')->nullable()->after('receipt_date');
-            $table->string('bir_invoice')->nullable()->after('or_number');
+            $table->string('government_number')->nullable()->after('or_number');
         });
     }
 
@@ -30,7 +30,7 @@ return new class extends Migration
             $table->dropColumn('expense_type');
             $table->dropColumn('receipt_date');
             $table->dropColumn('or_number');
-            $table->dropColumn('bir_invoice');
+            $table->dropColumn('government_number');
         });
     }
 };
