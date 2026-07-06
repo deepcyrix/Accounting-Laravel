@@ -35,6 +35,10 @@
                 @case('rental')
                   Rental
                   @break
+
+                @case('milestone_payment')
+                  Milestone Payment
+                  @break
                 @default
                   None
               @endswitch
