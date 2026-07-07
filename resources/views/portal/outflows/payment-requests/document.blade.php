@@ -124,25 +124,27 @@
                             <input class="form-check-input" type="radio" id="caid" name="request_type" value="ca" {{ $pr->type == 'ca'? 'checked':'disabled' }}>
                             <span for="caid" class="form-check-label">Cash Advance (For Liquidation)</span>
                           </label>
-                          <label class="form-check mb-0">
+                          <label class="form-check">
                             <input class="form-check-input" type="radio" id="pcaid" name="request_type" value="pca" {{ $pr->type == 'pca'? 'checked':'disabled' }}>
                             <span for="pcaid" class="form-check-label">Project Cash Advance (For Liquidation)</span>
                           </label>
-                        </div>
-                        <div class="col-auto">
                           <label class="form-check">
                             <input class="form-check-input" type="radio" id="invp" name="request_type" value="ip" {{ $pr->type == 'ip'? 'checked':'disabled' }}>
                             <span for="invp" class="form-check-label">Invoice Payment</span>
                           </label>
+                        </div>
+                        <div class="col-auto">
                           <label class="form-check mb-2">
                             <input class="form-check-input" type="radio" id="reid" name="request_type" value="re" {{ $pr->type == 're'? 'checked':'disabled' }}>
                             <span for="reid" class="form-check-label">Reimbursement</span>
                           </label>
-                        </div>
-                        <div class="col-6">
                           <label class="form-check">
                             <input class="form-check-input" type="radio" id="drp" name="request_type" value="dr" {{ $pr->type == 'dr'? 'checked':'disabled' }}>
-                            <span for="invp" class="form-check-label">Disbursement Request</span>
+                            <span for="drp" class="form-check-label">Disbursement Request</span>
+                          </label>
+                          <label class="form-check">
+                            <input class="form-check-input" type="radio" id="tpid" name="request_type" value="tp" {{ $pr->type == 'tp'? 'checked':'disabled' }}>
+                            <span for="tpid" class="form-check-label">Telex Payment</span>
                           </label>
                         </div>
                       </div>
@@ -183,7 +185,7 @@
                   </tr>
                   <tr class="row">
                     <td class="col-3"><label class="form-label mb-0">Purpose of Request:</label></td>
-                    <td class="col">{{ $pr->purpose }}</td>
+                    <td class="col">{!! nl2br($pr->purpose) !!}</td>
                   </tr>
                   <tr class="row">
                     <td class="col-3"><label class="form-label mb-0">Required Payment Date:</label></td>
@@ -424,7 +426,7 @@
 
                   <tr class="row">
                     <td class="col-3"><label class="form-label mb-0">Special Instructions:</label></td>
-                    <td class="col">{{ $pr->instructions }}</td>
+                    <td class="col">{!! nl2br($pr->instructions) !!}</td>
                   </tr>
                   <tr class="row">
                     <td class="col-3"><label class="form-label mb-0">Project/Client Name:</label></td>

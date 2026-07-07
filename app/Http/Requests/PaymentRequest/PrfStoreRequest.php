@@ -51,20 +51,20 @@ class PrfStoreRequest extends FormRequest
             'cash_advance_id' => 'required_if:request_type,ca|exists:cash_advances,id',
             'project_cash_advance_id' => 'required_if:request_type,pca|exists:project_cash_advances,id',
 
-            'request_type' => 'required|in:ca,re,pca,ip,dr',
+            'request_type' => 'required|in:ca,re,pca,ip,dr,tp',
             'mop' => 'required|in:chv,wt,cav,pcv,txv',
             'status' => 'required|in:draft,submitted',
 
-            'purpose' => 'nullable|required_if:request_type,re,ip,dr|string|max:255',
-            'requestor' => 'required_if:request_type,re,ip,dr|max:255',
-            'project_id' => 'required_if:request_type,re,ip,dr,pca|exists:projects,id',
-            'total_amt_breakdown_inp' => 'required_if:request_type,re,ip,dr|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
+            'purpose' => 'nullable|required_if:request_type,re,ip,dr,tp|string',
+            'requestor' => 'required_if:request_type,re,ip,dr,tp|max:255',
+            'project_id' => 'required_if:request_type,re,ip,dr,pca,tp|exists:projects,id',
+            'total_amt_breakdown_inp' => 'required_if:request_type,re,ip,dr,tp|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
 
             'request_date' => 'required|date',
             'req_payment_date' => 'required|date',
             'vendor_id' => 'required|exists:vendors,id',
             'pr_item_group' => [
-                'required_if:request_type,re,ip,dr',
+                'required_if:request_type,re,ip,dr,tp',
                 'array',
                 // 'min:1', 
                 new PrfItemRule($this->request_type, $this->status)

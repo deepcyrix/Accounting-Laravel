@@ -61,6 +61,7 @@ class PaymentRequestReconExport implements FromView, ShouldAutoSize, WithColumnF
             'ip' => 'Invoice Payment',
             're' => 'Reimbursement',
             'dr' => 'Disbursement Request',
+            'tp' => 'Telex Payment',
         ];
 
         $mops = [

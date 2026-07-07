@@ -115,6 +115,10 @@
                                       <input class="cb-custom me-1" type="radio" id="drid" name="request_type" value="dr" {{ $pr->type == 'dr' ? 'checked' : 'disabled' }} required>
                                       <label for="drid">Disbursement Request</label>
                                     </td>
+                                    <td class="ps-1">
+                                      <input class="cb-custom me-1" type="radio" id="tpid" name="request_type" value="tp" {{ $pr->type == 'tp' ? 'checked' : 'disabled' }} required>
+                                      <label for="tpid">Telex Payment</label>
+                                    </td>
                                   </tr>
                                 </tbody>
                               </table>
@@ -161,8 +165,12 @@
                               <span id="purpose_readonly_span"></span>
                             </td>
                             <td class="col-8 p-1" id="ca_purpose_required">
-                              <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" placeholder="Enter purpose.." required
-                              value="{{ $pr->purpose ?? '-' }}">
+                              <textarea class="form-control" data-bs-toggle="autosize" name="purpose"
+                                placeholder="Enter purpose..…"
+                                style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"
+                                required>{{ $pr->purpose ?? '-' }}</textarea>
+                              {{-- <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" placeholder="Enter purpose.." required
+                              value="{{ $pr->purpose ?? '-' }}"> --}}
                               @include('_partials.validation', [
                                 'invalid' => 'enter the purpose of your request',
                               ])

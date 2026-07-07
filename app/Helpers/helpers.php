@@ -241,6 +241,7 @@ function prTypeStr($val)
         're' => 'Reimbursement',
         'ip' => 'Invoice Payment',
         'dr' => 'Disbursement Request',
+        'tp' => 'Telex Payment',
     ];
 
     return $arr[$val];
