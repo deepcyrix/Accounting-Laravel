@@ -100,14 +100,21 @@ class CheckVoucherController extends BaseVoucherController
             $entitiesIds = $bulkids;
         }
 
+        // Gather PDF options from the modal (optional)
+        $pdfOptions = $request->input('options', []);
+        if (isset($pdfOptions['include_document_stamp'])) {
+            $pdfOptions['include_document_stamp'] = filter_var($pdfOptions['include_document_stamp'], FILTER_VALIDATE_BOOLEAN);
+        }
+
         $exportClass = new CheckVoucherZipExport(
             $organization->id,
-            $entitiesIds
+            $entitiesIds,
+            $pdfOptions
         );
 
         ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('pdf_zip_export');
+            ->onQueue("pdf_zip_export");
 
         return redirect()
             ->route(userSide().'.check-vouchers.index', array_merge(request()->all()))
@@ -128,9 +135,9 @@ class CheckVoucherController extends BaseVoucherController
         return compact('organization', 'voucher', 'documentView', 'viewType');
     }
 
-    private function generatePdfContent($cipher)
+    private function generatePdfContent($cipher, array $pdfOptions = [])
     {
-        $data = $this->preparePdf($cipher);
+        $data = array_merge($this->preparePdf($cipher), $pdfOptions);
 
         // Create temporary file path
         $tempPdfPath = tempnam(sys_get_temp_dir(), 'pdf_');
@@ -164,10 +171,11 @@ class CheckVoucherController extends BaseVoucherController
     public function viewPdf(Request $request, $cipher)
     {
         $voucher = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $pdfOptions = getPdfRequestOptions($request);
         $cacheKey = PdfCacheManager::getCacheKey($voucher->id, $voucher->updated_at);
 
         // Get or generate cached PDF
-        $pdfPath = PdfCacheManager::getOrGenerate($voucher->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+        $pdfPath = PdfCacheManager::getOrGenerate($voucher->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher, $pdfOptions));
 
         return response()->file($pdfPath, [
             'Content-Type' => 'application/pdf',
@@ -178,11 +186,12 @@ class CheckVoucherController extends BaseVoucherController
     public function downloadPdf(Request $request, $cipher)
     {
         $voucher = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $pdfOptions = getPdfRequestOptions($request);
         $cacheKey = PdfCacheManager::getCacheKey($voucher->id, $voucher->updated_at);
 
         // Get or generate cached PDF
         try {
-            $pdfPath = PdfCacheManager::getOrGenerate($voucher->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+            $pdfPath = PdfCacheManager::getOrGenerate($voucher->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher, $pdfOptions));
         } catch (\RuntimeException $e) {
             return redirect()
                 ->route(userSide().'.check-vouchers.show', $cipher)
@@ -194,14 +203,15 @@ class CheckVoucherController extends BaseVoucherController
         return response()->download($pdfPath, "Check_Voucher-{$voucher->code}.pdf");
     }
 
-    public function printPdf($cipher)
+    public function printPdf(Request $request, $cipher)
     {
         $voucher = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $pdfOptions = getPdfRequestOptions($request);
         $cacheKey = PdfCacheManager::getCacheKey($voucher->id, $voucher->updated_at);
 
         // Get or generate cached PDF
         try {
-            $pdfPath = PdfCacheManager::getOrGenerate($voucher->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+            $pdfPath = PdfCacheManager::getOrGenerate($voucher->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher, $pdfOptions));
         } catch (\RuntimeException $e) {
             return redirect()
                 ->route(userSide().'.check-vouchers.show', $cipher)

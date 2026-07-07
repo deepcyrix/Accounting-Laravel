@@ -16,14 +16,17 @@ class CashAdvanceZipExport
 
     public $organization_id;
     public $entryIds;
+    public $options;
 
     public function __construct(
         $organization_id,
-        $entryIds = []
+        $entryIds = [],
+        $options,
     )
     {
         $this->organization_id = $organization_id;
         $this->entryIds = $entryIds;
+        $this->options = $options;
     }
 
     /**
@@ -53,11 +56,15 @@ class CashAdvanceZipExport
     {
         try {
             $cacheKey = PdfCacheManager::getCacheKey($item->id, $item->updated_at);
+            // Incorporate options in cache key to avoid stale mismatches (e.g. document stamp)
+            if (isset($this->options['include_document_stamp'])) {
+                $cacheKey .= '_stamp_' . ($this->options['include_document_stamp'] ? '1' : '0');
+            }
 
             // Check if cached
             if (PdfCacheManager::isCached($item->organization->code, $cacheKey)) {
                 $cachedPath = PdfCacheManager::getCachedFile($item->organization->code, $cacheKey);
-                return file_get_contents($cachedPath);
+                // return file_get_contents($cachedPath);
             }
 
             // Wait for rate limit availability (respects Cloudflare free tier: 1 per 10 seconds)
@@ -77,7 +84,11 @@ class CashAdvanceZipExport
             try {
                 // Generate and save PDF to temporary location
                 // Template automatically converts SFTP images to data URIs via org-info.blade.php
-                Pdf::view('_partials.displays.pdf-generation-template', ['organization' => $organization, 'advanceEntry' => $item, 'documentView' => $documentView])
+                $viewData = ['organization' => $organization, 'advanceEntry' => $item, 'documentView' => $documentView, 'viewType' => 'pdf'];
+                if (!empty($this->options)) {
+                    $viewData = array_merge($viewData, $this->options);
+                }
+                Pdf::view('_partials.displays.pdf-generation-template', $viewData)
                     ->format('A4')
                     ->margins(5, 5, 5, 5)
                     ->save($tempPdfPath);

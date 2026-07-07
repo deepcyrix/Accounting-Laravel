@@ -5,6 +5,7 @@ use App\Models\Permission;
 use App\Models\Signatory;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -626,6 +627,23 @@ if (! function_exists('hasReachedStatus')) {
 
         // Allow JE only if current >= target
         return $currentIndex >= $targetIndex;
+    }
+}
+
+if (! function_exists('getPdfRequestOptions')) {
+    /**
+     * Get PDF generation options from the request.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return array
+     */
+    function getPdfRequestOptions(Request $request): array
+    {
+        $includeDocumentStamp = $request->query('include_document_stamp', '1');
+
+        return [
+            'include_document_stamp' => filter_var($includeDocumentStamp, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) !== false,
+        ];
     }
 }
 

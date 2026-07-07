@@ -205,11 +205,22 @@
       @endif
     </section>
     <!--DOCUMENT STAMP COMPONENT -->
-    @if($advanceEntry->approvers)
-      @include('_partials.displays.document-stamp', [
-        'entity' => $advanceEntry,
-        'withReviewer' => true
-      ])
+    @if (isset($viewType))
+      @if ($viewType === 'pdf')
+        @if(isset($include_document_stamp) && $include_document_stamp && $advanceEntry->approvers)
+          @include('_partials.displays.document-stamp', [
+            'entity' => $advanceEntry,
+            'withReviewer' => true
+          ])
+        @endif
+      @endif
+    @else
+      @if($advanceEntry->approvers)
+        @include('_partials.displays.document-stamp', [
+          'entity' => $advanceEntry,
+          'withReviewer' => true
+        ])
+      @endif
     @endif
 
     @include('_partials.signatories.show-page', ['entry' => $advanceEntry])

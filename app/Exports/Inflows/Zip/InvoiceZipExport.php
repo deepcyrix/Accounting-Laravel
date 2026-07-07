@@ -3,7 +3,6 @@
 namespace App\Exports\Inflows\Zip;
 
 use App\Models\Inflows\Invoice;
-use App\Models\User;
 use App\Services\PdfCacheManager;
 use App\Services\PdfGenerationRateLimiter;
 use Illuminate\Support\Collection;
@@ -17,16 +16,19 @@ class InvoiceZipExport
     public int $organization_id;
     public array $entryIds;
     public string $category;
+    public array $options = [];
 
     public function __construct(
         int $organization_id,
         array $entryIds = [],
-        string $category = 'sales' // default to 'sales', can be 'service' or 'progress'
+        string $category = 'sales', // default to 'sales', can be 'service' or 'progress'
+        array $options = []
     )
     {
         $this->organization_id = $organization_id;
         $this->entryIds = $entryIds;
         $this->category = $category;
+        $this->options = $options;
     }
 
     /**
@@ -41,11 +43,11 @@ class InvoiceZipExport
         // If specific IDs are provided, use them
         if (!empty($this->entryIds)) {
             $query->whereIn('id', $this->entryIds);
-        } 
+        }
 
         return $query->latest()->get();
     }
-    
+
     /**
      * Generate PDF for a single model (using cache when available)
      * Respects Cloudflare rate limit (1 per 10 seconds) by waiting if necessary
@@ -55,11 +57,15 @@ class InvoiceZipExport
     {
         try {
             $cacheKey = PdfCacheManager::getCacheKey($item->id, $item->updated_at);
+            // Incorporate options in cache key to avoid stale mismatches (e.g. document stamp)
+            if (isset($this->options['include_document_stamp'])) {
+                $cacheKey .= '_stamp_' . ($this->options['include_document_stamp'] ? '1' : '0');
+            }
 
             // Check if cached
             if (PdfCacheManager::isCached($item->organization->code, $cacheKey)) {
                 $cachedPath = PdfCacheManager::getCachedFile($item->organization->code, $cacheKey);
-                return file_get_contents($cachedPath);
+                // return file_get_contents($cachedPath);
             }
 
             // Wait for rate limit availability (respects Cloudflare free tier: 1 per 10 seconds)
@@ -91,7 +97,13 @@ class InvoiceZipExport
             try {
                 // Generate and save PDF to temporary location
                 // Template automatically converts SFTP images to data URIs via org-info.blade.php
-                Pdf::view('_partials.displays.pdf-generation-template', ['organization' => $organization, 'invoice' => $item, 'documentView' => $documentView, 'viewType' => 'pdf', 'for_unbilled' => $for_unbilled, 'contractTerm' => $contractTerm])
+                // Merge options into view data so templates can react (e.g. hide/show stamp)
+                $viewData = ['organization' => $organization, 'invoice' => $item, 'documentView' => $documentView, 'viewType' => 'pdf', 'for_unbilled' => $for_unbilled, 'contractTerm' => $contractTerm];
+                if (!empty($this->options)) {
+                    $viewData = array_merge($viewData, $this->options);
+                }
+
+                Pdf::view('_partials.displays.pdf-generation-template', $viewData)
                     ->format('A4')
                     ->margins(5, 5, 5, 5)
                     ->save($tempPdfPath);
@@ -159,7 +171,7 @@ class InvoiceZipExport
                     $zip->addFromString($pdfFileName, $pdfContent);
                     $countSuccess++;
                     $successExport->push($entity);
-                    
+
                 } catch (\Exception $e) {
                     $categoryName = Str::title(str_replace('-', ' ', $this->category));
                     \Illuminate\Support\Facades\Log::warning("Skipping {$categoryName} {$entity->code} due to PDF generation error: " . $e->getMessage());

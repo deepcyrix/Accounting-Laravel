@@ -6,6 +6,7 @@
   'bulkids' => 'bulkids',
   'note_message' => null,
   'has_selected_entries' => false,
+  'options' => [],
 ])
 <div class="modal modal-blur fade" id="{{ isset($modal_id) ? $modal_id : 'entity-export' }}" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-md" role="document">
@@ -28,6 +29,23 @@
               <div class="input-group custom-file-button">
                 <input type="text" name="file_name" id="file_name" class="form-control" required>
               </div>
+              @if(!empty($options) && is_array($options))
+                <hr />
+                <div class="mb-3 text-start">
+                  <label class="form-label">Export Options</label>
+                  @foreach($options as $optKey => $opt)
+                    @php
+                      $label = is_array($opt) ? ($opt['label'] ?? $optKey) : $opt;
+                      $default = is_array($opt) ? ($opt['default'] ?? false) : false;
+                    @endphp
+                    <div class="form-check">
+                      <input type="hidden" name="options[{{ $optKey }}]" value="0">
+                      <input class="form-check-input exclude-from-export-selection" type="checkbox" name="options[{{ $optKey }}]" id="export_opt_{{ $optKey }}" value="1" {{ $default ? 'checked' : '' }}>
+                      <label class="form-check-label" for="export_opt_{{ $optKey }}">{{ $label }}</label>
+                    </div>
+                  @endforeach
+                </div>
+              @endif
               @error('file_name') <small><span class="text-danger">{{ $message }}</span> </small>@enderror
               @if ($has_selected_entries)
                 <input type="hidden" name="bulkids" id="{{$bulkids}}">
@@ -41,7 +59,7 @@
                   </small>
                 </i>
               @endif
-              
+
             </div>
           </div>
           <div class="modal-footer">
@@ -65,6 +83,7 @@
 </div>
 
 @push('scripts')
+  @if ($has_selected_entries)
   <script>
     $('#{{$modal_id}}').on('show.bs.modal', function(e) {
       var link = $(e.relatedTarget), modal = $(this);
@@ -74,6 +93,11 @@
       var models = {};
       $('input:checkbox.form-check-input:checked').each(function() {
         var $inp = $(this);
+
+        if ($inp.hasClass('exclude-from-export-selection')) {
+          return;
+        }
+
         var val = $inp.val();
         if (val === undefined || val === 'on' || !Number.isInteger(Number(val))) return; // skip if no value
         ids.push(val);
@@ -83,22 +107,19 @@
 
       // Fallback to legacy #entitybody selector if none found
       if (ids.length === 0) {
-        console.log('sample')
         ids = $("#entitybody input:checkbox:checked").map(function(){ return $(this).val(); }).get();
         // assume period for compatibility
         modal.find('#model_type').val('period');
       } else {
-        
         var modelKeys = Object.keys(models);
         // If all selected checkboxes belong to a single model, set that model; otherwise mark as mixed
         var modelType = (modelKeys.length === 1) ? modelKeys[0] : 'mixed';
         modal.find('#model_type').val(modelType);
-
-        console.log('sample 2',ids.length, modelType, models);
       }
 
       modal.find('.idLength').html(ids.length);
       modal.find('#{{$bulkids}}').val(ids);
     });
   </script>
+  @endif
 @endpush

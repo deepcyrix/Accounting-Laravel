@@ -950,15 +950,23 @@ class BaseCashAdvanceController extends Controller
             $entitiesIds = $bulkids;
         }
 
+        // Gather PDF options from the modal (optional)
+        $pdfOptions = $request->input('options', []);
+        if (isset($pdfOptions['include_document_stamp'])) {
+            $pdfOptions['include_document_stamp'] = filter_var($pdfOptions['include_document_stamp'], FILTER_VALIDATE_BOOLEAN);
+        }
+
         if ($this->kbModulePlural == 'cash-advances') {
             $exportClass = new CashAdvanceZipExport(
                 $organization->id,
-                $entitiesIds
+                $entitiesIds,
+                $pdfOptions
             );
         } else if ($this->kbModulePlural == 'project-cash-advances') {
             $exportClass = new ProjectCashAdvanceZipExport(
                 $organization->id,
-                $entitiesIds
+                $entitiesIds,
+                $pdfOptions
             );
         } else {
             return redirect()
@@ -969,7 +977,7 @@ class BaseCashAdvanceController extends Controller
 
         ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('pdf_zip_export');
+            ->onQueue("pdf_zip_export");
 
         return redirect()
             ->route($this->getReturnPath('index'), array_merge(request()->all()))

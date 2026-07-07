@@ -534,9 +534,16 @@ class AcknowledgementReceiptController extends Controller
             $entitiesIds = $bulkids;
         }
 
+        // Gather PDF options from the modal (optional)
+        $pdfOptions = $request->input('options', []);
+        if (isset($pdfOptions['include_document_stamp'])) {
+            $pdfOptions['include_document_stamp'] = filter_var($pdfOptions['include_document_stamp'], FILTER_VALIDATE_BOOLEAN);
+        }
+
         $exportClass = new AcknowledgementReceiptZipExport(
             $organization->id,
             $entitiesIds,
+            $pdfOptions,
         );
 
         ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')
@@ -562,9 +569,9 @@ class AcknowledgementReceiptController extends Controller
         return compact('organization', 'receipt', 'documentView', 'viewType');
     }
 
-    private function generatePdfContent($cipher)
+    private function generatePdfContent($cipher, array $pdfOptions = [])
     {
-        $data = $this->preparePdf($cipher);
+        $data = array_merge($this->preparePdf($cipher), $pdfOptions);
 
         // Create temporary file path
         $tempPdfPath = tempnam(sys_get_temp_dir(), 'pdf_');
@@ -598,10 +605,11 @@ class AcknowledgementReceiptController extends Controller
     public function viewPdf(Request $request, $cipher)
     {
         $receipt = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $pdfOptions = getPdfRequestOptions($request);
         $cacheKey = PdfCacheManager::getCacheKey($receipt->id, $receipt->updated_at);
 
         // Get or generate cached PDF
-        $pdfPath = PdfCacheManager::getOrGenerate($receipt->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+        $pdfPath = PdfCacheManager::getOrGenerate($receipt->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher, $pdfOptions));
 
         return response()->file($pdfPath, [
             'Content-Type' => 'application/pdf',
@@ -612,11 +620,12 @@ class AcknowledgementReceiptController extends Controller
     public function downloadPdf(Request $request, $cipher)
     {
         $receipt = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $pdfOptions = getPdfRequestOptions($request);
         $cacheKey = PdfCacheManager::getCacheKey($receipt->id, $receipt->updated_at);
 
         // Get or generate cached PDF
         try {
-            $pdfPath = PdfCacheManager::getOrGenerate($receipt->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+            $pdfPath = PdfCacheManager::getOrGenerate($receipt->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher, $pdfOptions));
         } catch (\RuntimeException $e) {
             return redirect()
                 ->route(userSide().'.acknowledgement-receipts.show', $cipher)
@@ -628,14 +637,15 @@ class AcknowledgementReceiptController extends Controller
         return response()->download($pdfPath, "Acknowledgement_Receipt-{$receipt->code}.pdf");
     }
 
-    public function printPdf($cipher)
+    public function printPdf(Request $request, $cipher)
     {
         $receipt = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $pdfOptions = getPdfRequestOptions($request);
         $cacheKey = PdfCacheManager::getCacheKey($receipt->id, $receipt->updated_at);
 
         // Get or generate cached PDF
         try {
-            $pdfPath = PdfCacheManager::getOrGenerate($receipt->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+            $pdfPath = PdfCacheManager::getOrGenerate($receipt->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher, $pdfOptions));
         } catch (\RuntimeException $e) {
             return redirect()
                 ->route(userSide().'.acknowledgement-receipts.show', $cipher)

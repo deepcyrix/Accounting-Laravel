@@ -140,10 +140,22 @@
       </div>
     </section>
     <!--DOCUMENT STAMP COMPONENT -->
-    @if($period->approvers)
-      @include('_partials.displays.document-stamp', [
-        'entity' => $period
-      ])
+    @if (isset($viewType))
+      @if ($viewType === 'pdf')
+        @if(isset($include_document_stamp) && $include_document_stamp && $period->approvers)
+          @include('_partials.displays.document-stamp', [
+            'entity' => $period,
+            'withReviewer' => true
+          ])
+        @endif
+      @endif
+    @else
+      @if($period->approvers)
+        @include('_partials.displays.document-stamp', [
+          'entity' => $period,
+          'withReviewer' => true
+        ])
+      @endif
     @endif
     <div class="row d-flex justify-content-center">
       @include('_partials.signatories.show-page', ['entry' => $period])

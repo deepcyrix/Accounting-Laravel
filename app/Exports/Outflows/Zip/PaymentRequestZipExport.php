@@ -24,6 +24,7 @@ class PaymentRequestZipExport
     public $has_voucher;
     public $has_tax_code;
     public $paymentRequestIds;
+    public $options;
 
     public function __construct(
         $organization_id,
@@ -36,7 +37,8 @@ class PaymentRequestZipExport
         $selectedReviewer = '',
         $has_voucher = null,
         $has_tax_code = null,
-        $paymentRequestIds = []
+        $paymentRequestIds = [],
+        $options = [],
     ) {
         $this->organization_id = $organization_id;
         $this->search = $search;
@@ -49,6 +51,7 @@ class PaymentRequestZipExport
         $this->has_voucher = $has_voucher;
         $this->has_tax_code = $has_tax_code;
         $this->paymentRequestIds = $paymentRequestIds;
+        $this->options = $options;
     }
 
     /**
@@ -110,11 +113,15 @@ class PaymentRequestZipExport
     {
         try {
             $cacheKey = PdfCacheManager::getCacheKey($pr->id, $pr->updated_at);
+            // Incorporate options in cache key to avoid stale mismatches (e.g. document stamp)
+            if (isset($this->options['include_document_stamp'])) {
+                $cacheKey .= '_stamp_' . ($this->options['include_document_stamp'] ? '1' : '0');
+            }
 
             // Check if cached
             if (PdfCacheManager::isCached($pr->organization->code, $cacheKey)) {
                 $cachedPath = PdfCacheManager::getCachedFile($pr->organization->code, $cacheKey);
-                return file_get_contents($cachedPath);
+                // return file_get_contents($cachedPath);
             }
 
             // Wait for rate limit availability (respects Cloudflare free tier: 1 per 10 seconds)
@@ -134,7 +141,11 @@ class PaymentRequestZipExport
             try {
                 // Generate and save PDF to temporary location
                 // Template automatically converts SFTP images to data URIs via org-info.blade.php
-                Pdf::view('_partials.displays.pdf-generation-template', compact('organization', 'pr', 'documentView'))
+                $viewData = ['organization' => $organization, 'pr' => $pr, 'documentView' => $documentView, 'viewType' => 'pdf'];
+                if (!empty($this->options)) {
+                    $viewData = array_merge($viewData, $this->options);
+                }
+                Pdf::view('_partials.displays.pdf-generation-template', $viewData)
                     ->format('A4')
                     ->margins(5, 5, 5, 5)
                     ->save($tempPdfPath);

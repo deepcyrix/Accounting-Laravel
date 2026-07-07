@@ -36,15 +36,22 @@ class ServiceInvoiceController extends BaseInvoiceController
             $entitiesIds = $bulkids;
         }
 
+        // Gather PDF options from the modal (optional)
+        $pdfOptions = $request->input('options', []);
+        if (isset($pdfOptions['include_document_stamp'])) {
+            $pdfOptions['include_document_stamp'] = filter_var($pdfOptions['include_document_stamp'], FILTER_VALIDATE_BOOLEAN);
+        }
+
         $exportClass = new InvoiceZipExport(
             $organization->id,
             $entitiesIds,
             $category,
+            $pdfOptions,
         );
 
         ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('pdf_zip_export');
+            ->onQueue("pdf_zip_export");
 
         return redirect()
             ->route(userSide().'.service-invoices.index', array_merge(request()->all()))
@@ -83,9 +90,9 @@ class ServiceInvoiceController extends BaseInvoiceController
         return compact('organization', 'invoice', 'documentView', 'viewType');
     }
 
-    private function generatePdfContent($cipher)
+    private function generatePdfContent($cipher, array $pdfOptions = [])
     {
-        $data = $this->preparePdf($cipher);
+        $data = array_merge($this->preparePdf($cipher), $pdfOptions);
 
         // Create temporary file path
         $tempPdfPath = tempnam(sys_get_temp_dir(), 'pdf_');
@@ -116,13 +123,21 @@ class ServiceInvoiceController extends BaseInvoiceController
         }
     }
 
+    private function getPdfCacheKey($invoice, bool $includeDocumentStamp): string
+    {
+        $baseKey = PdfCacheManager::getCacheKey($invoice->id, $invoice->updated_at);
+
+        return $baseKey . '_stamp_' . ($includeDocumentStamp ? '1' : '0');
+    }
+
     public function viewPdf(Request $request, $cipher)
     {
         $invoice = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
-        $cacheKey = PdfCacheManager::getCacheKey($invoice->id, $invoice->updated_at);
+        $pdfOptions = getPdfRequestOptions($request);
+        $cacheKey = $this->getPdfCacheKey($invoice, $pdfOptions['include_document_stamp']);
 
         // Get or generate cached PDF
-        $pdfPath = PdfCacheManager::getOrGenerate($invoice->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+        $pdfPath = PdfCacheManager::getOrGenerate($invoice->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher, $pdfOptions));
 
         return response()->file($pdfPath, [
             'Content-Type' => 'application/pdf',
@@ -133,11 +148,12 @@ class ServiceInvoiceController extends BaseInvoiceController
     public function downloadPdf(Request $request, $cipher)
     {
         $invoice = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
-        $cacheKey = PdfCacheManager::getCacheKey($invoice->id, $invoice->updated_at);
+        $pdfOptions = getPdfRequestOptions($request);
+        $cacheKey = $this->getPdfCacheKey($invoice, $pdfOptions['include_document_stamp']);
 
         // Get or generate cached PDF
         try {
-            $pdfPath = PdfCacheManager::getOrGenerate($invoice->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+            $pdfPath = PdfCacheManager::getOrGenerate($invoice->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher, $pdfOptions));
         } catch (\RuntimeException $e) {
             return redirect()
                 ->route(userSide().'.service-invoices.show', $cipher)
@@ -149,14 +165,15 @@ class ServiceInvoiceController extends BaseInvoiceController
         return response()->download($pdfPath, "Service_Billing-{$invoice->code}.pdf");
     }
 
-    public function printPdf($cipher)
+    public function printPdf(Request $request, $cipher)
     {
         $invoice = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
-        $cacheKey = PdfCacheManager::getCacheKey($invoice->id, $invoice->updated_at);
+        $pdfOptions = getPdfRequestOptions($request);
+        $cacheKey = $this->getPdfCacheKey($invoice, $pdfOptions['include_document_stamp']);
 
         // Get or generate cached PDF
         try {
-            $pdfPath = PdfCacheManager::getOrGenerate($invoice->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+            $pdfPath = PdfCacheManager::getOrGenerate($invoice->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher, $pdfOptions));
         } catch (\RuntimeException $e) {
             return redirect()
                 ->route(userSide().'.service-invoices.show', $cipher)

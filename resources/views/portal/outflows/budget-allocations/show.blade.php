@@ -182,7 +182,7 @@
         @livewire('core.category.attach-card', ['module' => $allocation])
 
         @can('print budget-allocations')
-          @include('_particles.print-doc', ['routePrefix' => 'budget-allocations', 'cipher' => $cipher])
+          @include('_particles.print-doc', ['routePrefix' => 'budget-allocations', 'cipher' => $cipher, 'optionsEnable' => false])
         @endcan
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Budget Allocation'])
       </div>

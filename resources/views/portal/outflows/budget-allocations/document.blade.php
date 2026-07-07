@@ -91,11 +91,22 @@
             </div>
           </section>
           <!--DOCUMENT STAMP COMPONENT -->
-          @if($allocation->approvers)
-            @include('_partials.displays.document-stamp', [
-              'entity' => $allocation,
-              'withReviewer' => true
-            ])
+          @if (isset($viewType))
+            @if ($viewType === 'pdf')
+              @if(isset($include_document_stamp) && $include_document_stamp && $allocation->approvers)
+                @include('_partials.displays.document-stamp', [
+                  'entity' => $allocation,
+                  'withReviewer' => true
+                ])
+              @endif
+            @endif
+          @else
+            @if($allocation->approvers)
+              @include('_partials.displays.document-stamp', [
+                'entity' => $allocation,
+                'withReviewer' => true
+              ])
+            @endif
           @endif
           <div class="row d-flex justify-content-center">
             @include('_partials.signatories.show-page', ['entry' => $allocation])

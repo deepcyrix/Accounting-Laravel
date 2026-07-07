@@ -122,7 +122,7 @@
           @livewire('core.category.attach-card', ['module' => $order])
 
           @can('print job-orders')
-            @include('_particles.print-doc', ['routePrefix' => 'job-orders', 'cipher' => $cipher])
+            @include('_particles.print-doc', ['routePrefix' => 'job-orders', 'cipher' => $cipher, 'optionsEnable' => false])
           @endcan
           @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Job Order'])
         </div>

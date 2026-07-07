@@ -96,7 +96,7 @@ class PdfCacheManager
         // Check if cached
         $cachedPath = self::getCachedFile($organization_code, $cacheKey);
         if ($cachedPath && file_exists($cachedPath)) {
-            return $cachedPath;
+            // return $cachedPath;
         }
 
         // Generate new PDF

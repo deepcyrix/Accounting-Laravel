@@ -91,9 +91,9 @@
       <!-- Attach Category -->
       @livewire('core.category.attach-card', ['module' => $period])
 
-        @can('print other-inflows')
+        {{-- @can('print other-inflows')
           @include('_particles.print-doc', ['routePrefix' => 'other-inflows', 'cipher' => $cipher])
-        @endcan
+        @endcan --}}
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Other Inflow'])
       </div>
     </div>

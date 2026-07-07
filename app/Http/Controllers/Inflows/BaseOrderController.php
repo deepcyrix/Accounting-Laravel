@@ -688,7 +688,7 @@ class BaseOrderController extends Controller
         ];
     }
 
-    public function printPdf($cipher)
+    public function printPdf(Request $request, $cipher)
     {
         $data = $this->preparePdf($cipher);
 

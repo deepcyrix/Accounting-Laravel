@@ -39,7 +39,7 @@
             @livewire('task-select', [
               'name'        => 'customer',
               'placeholder' => '--Select Customer--',
-              'required'    => false,
+              'required'    => true,
               'searchable'  => true,
               'clearable'   => false,
               'options'     => $customers,

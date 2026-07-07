@@ -22,13 +22,14 @@ class ProjectCashAdvanceController extends BaseCashAdvanceController
         $organization = auser()->organization;
         $advanceEntry = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
         $documentView = "portal.outflows.project-cash-advances.document-pdf";
+        $viewType = 'pdf';
 
-        return compact('organization', 'advanceEntry', 'documentView');
+        return compact('organization', 'advanceEntry', 'documentView', 'viewType');
     }
 
-    private function generatePdfContent($cipher)
+    private function generatePdfContent($cipher, array $pdfOptions = [])
     {
-        $data = $this->preparePdf($cipher);
+        $data = array_merge($this->preparePdf($cipher), $pdfOptions);
 
         // Create temporary file path
         $tempPdfPath = tempnam(sys_get_temp_dir(), 'pdf_');
@@ -62,10 +63,11 @@ class ProjectCashAdvanceController extends BaseCashAdvanceController
     public function viewPdf(Request $request, $cipher)
     {
         $advanceEntry = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $pdfOptions = getPdfRequestOptions($request);
         $cacheKey = PdfCacheManager::getCacheKey($advanceEntry->id, $advanceEntry->updated_at);
 
         // Get or generate cached PDF
-        $pdfPath = PdfCacheManager::getOrGenerate($advanceEntry->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+        $pdfPath = PdfCacheManager::getOrGenerate($advanceEntry->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher, $pdfOptions));
 
         return response()->file($pdfPath, [
             'Content-Type' => 'application/pdf',
@@ -76,11 +78,12 @@ class ProjectCashAdvanceController extends BaseCashAdvanceController
     public function downloadPdf(Request $request, $cipher)
     {
         $advanceEntry = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $pdfOptions = getPdfRequestOptions($request);
         $cacheKey = PdfCacheManager::getCacheKey($advanceEntry->id, $advanceEntry->updated_at);
 
         // Get or generate cached PDF
         try {
-            $pdfPath = PdfCacheManager::getOrGenerate($advanceEntry->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+            $pdfPath = PdfCacheManager::getOrGenerate($advanceEntry->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher, $pdfOptions));
         } catch (\RuntimeException $e) {
             return redirect()
                 ->route($this->getReturnPath('show'), $cipher)
@@ -92,14 +95,15 @@ class ProjectCashAdvanceController extends BaseCashAdvanceController
         return response()->download($pdfPath, "Project_Cash_Advance-{$advanceEntry->code}.pdf");
     }
 
-    public function printPdf($cipher)
+    public function printPdf(Request $request, $cipher)
     {
         $advanceEntry = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $pdfOptions = getPdfRequestOptions($request);
         $cacheKey = PdfCacheManager::getCacheKey($advanceEntry->id, $advanceEntry->updated_at);
 
         // Get or generate cached PDF
         try {
-            $pdfPath = PdfCacheManager::getOrGenerate($advanceEntry->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher));
+            $pdfPath = PdfCacheManager::getOrGenerate($advanceEntry->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher, $pdfOptions));
         } catch (\RuntimeException $e) {
             return redirect()
                 ->route($this->getReturnPath('show'), $cipher)

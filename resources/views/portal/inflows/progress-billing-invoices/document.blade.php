@@ -290,11 +290,22 @@
               </div>
               <div class="col-6">
                 <!--DOCUMENT STAMP COMPONENT -->
-                @if($invoice->approvers)
-                  @include('_partials.displays.document-stamp', [
-                    'entity' => $invoice,
-                    'withReviewer' => true
-                  ])
+                @if (isset($viewType))
+                  @if ($viewType === 'pdf')
+                    @if(isset($include_document_stamp) && $include_document_stamp && $invoice->approvers)
+                      @include('_partials.displays.document-stamp', [
+                        'entity' => $invoice,
+                        'withReviewer' => true
+                      ])
+                    @endif
+                  @endif
+                @else
+                  @if($invoice->approvers)
+                    @include('_partials.displays.document-stamp', [
+                      'entity' => $invoice,
+                      'withReviewer' => true
+                    ])
+                  @endif
                 @endif
               </div>
             </div>

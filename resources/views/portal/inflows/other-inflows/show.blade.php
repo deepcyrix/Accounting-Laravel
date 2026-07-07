@@ -123,7 +123,7 @@
         @livewire('core.category.attach-card', ['module' => $ot])
 
         @can('print other-inflows')
-          @include('_particles.print-doc', ['routePrefix' => 'other-inflows', 'cipher' => $cipher])
+          @include('_particles.print-doc', ['routePrefix' => 'other-inflows', 'cipher' => $cipher, 'optionsEnable' => false])
         @endcan
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Other Inflow'])
       </div>
