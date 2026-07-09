@@ -46,6 +46,11 @@ class InvoiceDueNotification extends Notification
             : $this->entity->getTable()
         );
 
+        $module_parameter = str_replace('-', '_', Str::singular($route));
+        if ($module_parameter === 'service_invoice') {
+            $module_parameter = 'invoice';
+        }
+
         $user = $this->entity->creator;
         $link = route($this->getUserType().'.'.$route.'.show', encrypt($this->entity->code));
 
@@ -57,7 +62,7 @@ class InvoiceDueNotification extends Notification
             'namespace' => get_class($this->entity->getModel()), // Namespace e.g App\Models\Model
             'side' => $this->getUserType(), // first part of route e.g core,portal,deep,account
             'method' => 'show', // Method will be used
-            'parameters' => [str_replace('-', '_', Str::singular($route)) => encrypt($this->entity->code)],
+            'parameters' => [$module_parameter => encrypt($this->entity->code)],
             'title' => $title,
             'message' => $message,
             'organization' => $user->active_organization_id,
