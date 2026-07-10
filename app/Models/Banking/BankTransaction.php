@@ -58,6 +58,7 @@ class BankTransaction extends Model
     protected $sortable = [
         'organization_id',
         'code',
+        'code_optional',
         'date',
         'desc',
         'withdrawal',

@@ -43,6 +43,7 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
 
     protected $fillable = [
         'code',
+        'code_optional',
         'organization_id',
         'received_from',
         'amount',

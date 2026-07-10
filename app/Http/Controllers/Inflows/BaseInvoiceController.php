@@ -871,6 +871,7 @@ class BaseInvoiceController extends Controller
         $invoice->customer_id = $request->customer_id;
 
         $invoice->project_id = $request->project_id;
+        $invoice->code_optional = $request->code_optional;
 
         $invoice->tax_code_id = $request->tax_code_id;
         $invoice->creator_id = auser()->id;

@@ -52,6 +52,22 @@
                       </div>
                     </div>
                     <div class="form-group row">
+                      <label class="form-label col col-3">Reference Code: </label>
+                      <div class="col">
+                        <input type="text"
+                          id="code_optional_field"
+                          name="code_optional"
+                          value="{{ old('code_optional') }}"
+                          class="form-control"
+                          maxlength="30"
+                          pattern="^[A-Za-z0-9 _\\-()]{0,30}$"
+                          placeholder="Enter reference code" />
+                        @include('_partials.validation', [
+                          'invalid' => 'enter reference code'
+                        ])
+                      </div>
+                    </div>
+                    <div class="form-group row">
                       <label class="form-label col col-3">Date: </label>
                       <div class="col">
                         <input type="date" name="request_date" class="form-control form-control-sm" id="datepicker-2" value="{{ old('request_date', date('Y-m-d')) }}" required/>

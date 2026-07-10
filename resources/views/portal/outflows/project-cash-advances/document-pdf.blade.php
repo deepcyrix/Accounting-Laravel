@@ -29,11 +29,17 @@
     <section id="calf-body" class="outflow-body px-5 mb-3">
       <div class="table-responsive px-2">
         <table id="tbl-info" class="table-vcenter w-100">
-              <tbody>
+          <tbody>
+            @if ($advanceEntry->code_optional)
+              <tr class="row">
+                <td class="col-3"><label class="form-label mb-0">Reference Code:</label></td>
+                <td class="col">{{ $advanceEntry->code_optional ?? '-' }}</td>
+              </tr>
+            @endif
             <tr class="row">
               <td class="col-3"><label class="form-label mb-0">Project Name:</label></td>
               <td class="col">{{ $advanceEntry->project?->name }}</td>
-                </tr>
+            </tr>
             <tr class="row">
               <td class="col-3"><label class="form-label mb-0">Requested By:</label></td>
               <td class="col">{{ $advanceEntry->requestor }}</td>

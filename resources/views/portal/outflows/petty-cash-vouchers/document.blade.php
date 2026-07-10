@@ -60,6 +60,12 @@
                   </div>
                 </div>
                 <div class="form-group row">
+                  <label class="form-label col-2">R.C.No.</label>
+                  <div class="col">
+                    <b>{{ $voucher->code_optional }}</b>
+                  </div>
+                </div>
+                <div class="form-group row">
                   <label class="form-label col-2">Date: </label>
                   <div class="col">
                     <strong>{{ date('M d, Y', strtotime($voucher->date)) }}</strong>

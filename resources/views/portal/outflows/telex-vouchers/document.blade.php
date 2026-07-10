@@ -70,6 +70,14 @@
               <strong>{{ $voucher->code }}</strong>
             </div>
           </div>
+          @if ($voucher->code_optional)
+            <div class="form-group row">
+              <label class="form-label col-2">R.C No.:</label>
+              <div class="col">
+                <strong>{{ $voucher->code_optional }}</strong>
+              </div>
+            </div>
+          @endif
           <div class="form-group mb-3 row text-nowrap">
             <label class="form-label col col-2">Date: </label>
             <div class="col">

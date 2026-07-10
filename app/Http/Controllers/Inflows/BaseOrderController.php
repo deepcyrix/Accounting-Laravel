@@ -473,6 +473,7 @@ class BaseOrderController extends Controller
         $order->amount = $request->total_amount;
         $order->customer_id = $request->customer_id;
         $order->project_id = $request->project_id;
+        $order->code_optional = $request->code_optional;
 
         // Address
         $order->address_id = $request->selected_customer_address_id;
@@ -533,6 +534,7 @@ class BaseOrderController extends Controller
         $order->amount = $request->total_amount;
         $order->customer_id = $request->customer_id;
         $order->project_id = $request->project_id;
+        $order->code_optional = $request->code_optional;
         $order->save();
         createSignatories($order, $request);
 
@@ -623,7 +625,7 @@ class BaseOrderController extends Controller
             ]);
             $order->attachments()->save($media);
             tracelog($order, 'uploaded with form file');
-        } 
+        }
     }
 
     public function removeItem($id)
@@ -646,11 +648,11 @@ class BaseOrderController extends Controller
         $status = $request->get('status', '');
 
         $exportClass = new OrderExport(
-            $organization->id, 
+            $organization->id,
             $search,
-            $startdate, 
-            $enddate, 
-            $this->getCategory(), 
+            $startdate,
+            $enddate,
+            $this->getCategory(),
             $status
         );
 
@@ -694,8 +696,8 @@ class BaseOrderController extends Controller
 
         $pdfPath = storage_path("app/public/{$data['order']->code}.pdf");
 
-        file_put_contents($pdfPath, $data['pdfContent']); 
-        
+        file_put_contents($pdfPath, $data['pdfContent']);
+
         $pdfUrl = asset("storage/{$data['order']->code}.pdf");
 
         return view('_partials.functions.pdf-print', compact('pdfUrl'));

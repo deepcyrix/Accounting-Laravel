@@ -194,6 +194,7 @@ class PaymentRequestController extends Controller
             $pr = new PaymentRequest();
             $pr->organization_id = $organization->id;
             $pr->creator_id = auser()->id;
+            $pr->code_optional = $request->code_optional;
             $pr->request_date = $request->request_date;
             $pr->mop = $request->mop;
             $pr->type = $request->request_type;
@@ -512,6 +513,7 @@ class PaymentRequestController extends Controller
             $this->authorize('update', $pr, $this->moduleClass);
             $pr->organization_id = $organization->id;
             // $pr->creator_id = auser()->id;
+            $pr->code_optional = $request->code_optional;
             $pr->request_date = $request->request_date;
             $pr->mop = $request->mop;
             $pr->type = $request->request_type;

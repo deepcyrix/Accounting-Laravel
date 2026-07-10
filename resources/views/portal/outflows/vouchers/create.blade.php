@@ -33,19 +33,19 @@
                 <div class="row d-flex justify-content-between">
                   <div class="col-lg-4 col-sm-12 order-2 order-md-1">
                     <div class="form-group row">
-                      <label class="form-label col-3">R.C No.</label>
+                      {{-- <label class="form-label col-3">R.C No.</label> --}}
                       <div class="col">
                         {{-- <input type="text" class="form-control form-control-sm"> --}}
                       </div>
                     </div>
                     <div class="form-group row">
-                      <label class="form-label col col-3">Date: </label>
+                      {{-- <label class="form-label col col-3">Date: </label> --}}
                       <div class="col">
                         {{-- <input class="form-control form-control-sm" id="datepicker-1" value=""/> --}}
                       </div>
                     </div>
                     <div class="form-group  row">
-                      <label class="form-label col-3">Place</label>
+                      {{-- <label class="form-label col-3">Place</label> --}}
                       <div class="col">
                         {{-- <input type="text" class="form-control form-control-sm"> --}}
                       </div>
@@ -74,6 +74,22 @@
                       <label class="form-label col-3">CAV No.</label>
                       <div class="col">
                         <small>{{ '<<Auto>>' }}</small>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="form-label col-3">Reference Code:</label>
+                      <div class="col">
+                        <input type="text"
+                          id="code_optional_field"
+                          name="code_optional"
+                          value="{{ old('code_optional') }}"
+                          class="form-control"
+                          maxlength="30"
+                          pattern="^[A-Za-z0-9 _\\-()]{0,30}$"
+                          placeholder="Enter reference code" />
+                        @include('_partials.validation', [
+                          'invalid' => "enter reference code"
+                        ])
                       </div>
                     </div>
                     <div class="form-group row">

@@ -49,6 +49,7 @@ class ProjectCashAdvance extends Model
         'actual_amt',
         'purpose',
         'code',
+        'code_optional',
         'project_id',
         'creator_id',
         'requestor',

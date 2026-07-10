@@ -47,6 +47,7 @@ class PrfStoreRequest extends FormRequest
     public function rules()
     {
         $rules = [
+            'code_optional' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9 _\-()]+$/'],
             'tax_code_id' => 'nullable|required_if:with_form,yes|exists:mysql2.tax_codes,id',
             'cash_advance_id' => 'required_if:request_type,ca|exists:cash_advances,id',
             'project_cash_advance_id' => 'required_if:request_type,pca|exists:project_cash_advances,id',
@@ -84,6 +85,8 @@ class PrfStoreRequest extends FormRequest
     public function messages()
     {
         $messages = [
+            'code_optional.max' => 'Reference code must not exceed 30 characters.',
+            'code_optional.regex' => 'Reference code may only contain letters, numbers, spaces, underscores, dashes, and parentheses.',
             'tax_code_id.required_if' => 'ATC is required if with BIR form 2307.',
             'tax_code_id.exists' => 'Tax Code does not exists.',
             'vendor_id.required' => 'Payee is required',

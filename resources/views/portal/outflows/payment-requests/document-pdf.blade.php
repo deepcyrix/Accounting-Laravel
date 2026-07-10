@@ -64,6 +64,14 @@
       <div class="table-responsive px-2">
         <table id="tbl-info" class="table table-vcenter mb-3">
           <tbody>
+            @if ($pr->code_optional)
+              <tr class="row">
+                <td class="col-3"><label class="form-label mb-0">Reference Code:</label></td>
+                <td class="col-9">
+                  {{ $pr->code_optional }}
+                </td>
+              </tr>
+            @endif
             @if($pr->type == 'ca' || $pr->type == 'pca')
               @if($pr->type == 'ca' && $pr->cashAdvance)
                 <tr class="row">

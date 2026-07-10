@@ -19,12 +19,32 @@
         @forelse ($invoices as $item)
         <tr data-cy="sales-invoice-entries">
           <td class="text-primary">
-            <input class="form-check-input align-middle me-3 my-0" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
-            @if($item->deleted_at)
-            {{ $item->code }}
-            @else
-            <a class="show-record" href="{{ route('portal.sales-invoices.show',encrypt($item->code)) }}">{{ $item->code }}</a>
-            @endif
+            <div class="d-flex align-items-start">
+              <div>
+                <input class="form-check-input align-middle me-3 my-0" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
+              </div>
+              <div class="flex-grow-1">
+                @if($item->deleted_at)
+                  <div>
+                    {{ $item->code }}
+                    @if ($item->code_optional)
+                      <div class="mt-1">
+                        <i class="fs-6 wrap-requestor">Reference Code: {{ $item->code_optional }}</i>
+                      </div>
+                    @endif
+                  </div>
+                @else
+                  <div>
+                    <a class="show-record" href="{{ route('portal.sales-invoices.show',encrypt($item->code)) }}">{{ $item->code }}</a>
+                    @if ($item->code_optional)
+                      <div class="mt-1">
+                        <i class="fs-6 wrap-requestor">Reference Code: {{ $item->code_optional }}</i>
+                      </div>
+                    @endif
+                  </div>
+                @endif
+              </div>
+            </div>
           </td>
           <td class="text-start">
             @switch($item->currentStatus()?->name)

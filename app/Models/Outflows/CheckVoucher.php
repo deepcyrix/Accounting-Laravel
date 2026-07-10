@@ -50,6 +50,7 @@ class CheckVoucher extends Model implements ReconTransactionDetails
         'payment_request_id',
         'organization_id',
         'code',
+        'code_optional',
         'date',
         'payee_id',
         'bank_id',

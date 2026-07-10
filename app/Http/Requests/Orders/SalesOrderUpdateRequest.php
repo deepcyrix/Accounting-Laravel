@@ -30,6 +30,7 @@ class SalesOrderUpdateRequest extends FormRequest
             'status' => 'required|in:draft,sent',
             'customer_id' => 'required|exists:customers,id',
             'project_id' => 'nullable|exists:projects,id',
+            'code_optional' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9 _\-()]+$/'],
             'so_lines' => ['required', new OrderItemJsonRule],
         ];
         $rules = array_merge($rules, getSignatoryRules());
@@ -46,6 +47,8 @@ class SalesOrderUpdateRequest extends FormRequest
             'project_id.exists' => "Project doesn't exist.",
             'customer_id.required' => 'Customer field is required.',
             'customer_id.exists' => "Customer doesn't exist.",
+            'code_optional.max' => 'Reference code must not exceed 30 characters.',
+            'code_optional.regex' => 'Reference code may only contain letters, numbers, spaces, underscores, dashes, and parentheses.',
             'total_amount.required' => 'Total Amount field is required.',
             'total_amount.max' => 'Total Amount field must not exceed hundred trillion digits.',
             'total_amount.regex' => 'Total Amount invalid format. (use XX.XX format)',

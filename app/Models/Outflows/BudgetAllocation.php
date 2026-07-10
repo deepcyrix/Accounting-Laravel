@@ -53,6 +53,7 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
         'payee_id',
         'budget_allocation_period_id',
         'code',
+        'code_optional',
         'requestor',
         'purpose',
         'request_date',

@@ -47,6 +47,7 @@ class TelexVoucher extends Model implements ReconTransactionDetails
 
     protected $fillable = [
         'code',
+        'code_optional',
         'date',
         'address',
         'payment_request_id',

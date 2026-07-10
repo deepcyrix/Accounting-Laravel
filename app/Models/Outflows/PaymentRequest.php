@@ -54,6 +54,7 @@ class PaymentRequest extends Model implements ReconTransactionDetails
     protected $fillable = [
         'organization_id',
         'code',
+        'code_optional',
         'requestor',
         'type',
         'mop',

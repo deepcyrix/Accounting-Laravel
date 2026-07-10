@@ -71,6 +71,14 @@
                   <span class="me-1">ID:</span>
                   <span id="form-control-no"><strong>{{ $invoice->code }}</strong></span>
                 </div>
+
+                @if($invoice->code_optional)
+                <div class="mb-2">
+                  <span class="me-1">Reference Code:</span>
+                  <span class="fw-bold">{{ $invoice->code_optional }}</span>
+                </div>
+                @endif
+
                 <div class="mb-2">
                   <span class="me-1">Date Issued:</span>
                   <span class="fw-semibold">{{ date('M d, Y', strtotime($invoice->inv_date)) }}</span>
@@ -306,7 +314,7 @@
                     ])
                   @endif
                 @endif
-                
+
               </div>
             </div>
             @include('_partials.signatories.show-page', ['entry' => $invoice])

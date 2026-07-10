@@ -44,6 +44,25 @@
                       <table class="table table-bordered table-vcenter" style="border-color: black;">
                         <tbody>
                           <tr>
+                            <td class="col-3 trlabel no-bb ps-2">
+                              Reference Code: <br>
+                              <span class="text-muted fs-6">(Optional)</span>
+                            </td>
+                            <td class="col-9 p-1 no-bb">
+                              <input type="text"
+                                id="code_optional_field"
+                                name="code_optional"
+                                value="{{ $advanceEntry->code_optional ?? old('code_optional') }}"
+                                class="form-control"
+                                maxlength="30"
+                                pattern="^[A-Za-z0-9 _\\-()]{0,30}$"
+                                placeholder="Enter reference code" />
+                              @include('_partials.validation', [
+                                'invalid' => 'enter reference code'
+                              ])
+                            </td>
+                          </tr>
+                          <tr>
                             <td class="col-3 trlabel no-bb ps-2">Requested By:<x-req /></td>
                             <td class="col-9 p-1 no-bb">
                               <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ $advanceEntry->requestor ?? old('requestor') }}"  placeholder="Enter requestor name.." required>

@@ -48,6 +48,7 @@ class CashAdvance extends Model
         'actual_amt',
         'purpose',
         'code',
+        'code_optional',
         'creator_id',
         'requestor',
         'request_date',

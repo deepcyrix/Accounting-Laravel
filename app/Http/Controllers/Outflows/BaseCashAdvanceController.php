@@ -223,6 +223,7 @@ class BaseCashAdvanceController extends Controller
             $advanceEntry = new $this->moduleClass();
             $advanceEntry->organization_id = $organization->id;
             $advanceEntry->creator_id = auser()->id;
+            $advanceEntry->code_optional = $request->code_optional;
             $advanceEntry->request_date = $request->request_date;
             $advanceEntry->requestor = $request->requestor;
             // $advanceEntry->status = $request->status;
@@ -282,6 +283,7 @@ class BaseCashAdvanceController extends Controller
             $advanceEntry = new $this->moduleClass();
             $advanceEntry->organization_id = $organization->id;
             $advanceEntry->creator_id = auser()->id;
+            $advanceEntry->code_optional = $request->code_optional;
             $advanceEntry->request_date = $request->request_date;
             $advanceEntry->requestor = $request->requestor;
             // $advanceEntry->status = $request->status;
@@ -428,6 +430,7 @@ class BaseCashAdvanceController extends Controller
                 ->whereCode(decrypt($cipher))
                 ->lockForUpdate()->first();
             $this->authorize('update', $advanceEntry, $this->moduleClass);
+            $advanceEntry->code_optional = $request->code_optional;
             $advanceEntry->request_date = $request->request_date;
             $advanceEntry->requestor = $request->requestor;
             // $advanceEntry->status = $request->status;

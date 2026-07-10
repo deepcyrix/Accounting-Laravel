@@ -31,6 +31,12 @@
             <div class="card-table table-responsive px-2">
               <table id="tbl-info" class="table table-vcenter w-100">
                 <tbody>
+                  @if ($advanceEntry->code_optional)
+                    <tr class="row">
+                      <td class="col-3"><label class="form-label mb-0">Reference Code:</label></td>
+                      <td class="col">{{ $advanceEntry->code_optional ?? '-' }}</td>
+                    </tr>
+                  @endif
                   <tr class="row">
                     <td class="col-3"><label class="form-label mb-0">Requested By:</label></td>
                     <td class="col">{{ $advanceEntry->requestor }}</td>

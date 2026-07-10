@@ -22,8 +22,16 @@
           <td class="text-primary">
             @if($item->deleted_at)
             {{ $item->code }}
+            @if ($item->code_optional)
+              <br>
+              <i class="fs-6 wrap-requestor">Reference Code: {{ $item->code_optional }}</i>
+            @endif
             @else
             <a class="show-record" href="{{ route('portal.sales-orders.show', encrypt($item->code)) }}">{{ $item->code }}</a>
+            @if ($item->code_optional)
+              <br>
+              <i class="fs-6 wrap-requestor">Reference Code: {{ $item->code_optional }}</i>
+            @endif
             @endif
           </td>
           <td>

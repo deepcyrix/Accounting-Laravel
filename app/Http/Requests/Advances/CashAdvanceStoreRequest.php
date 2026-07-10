@@ -24,6 +24,7 @@ class CashAdvanceStoreRequest extends FormRequest
     public function rules()
     {
         $rules = [
+            'code_optional' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9 _\-()]+$/'],
             'requestor' => 'required|max:255|string',
             'payment_request_id' => 'nullable|exists:payment_requests,id',
             'status' => 'required|in:draft,submitted',
@@ -44,6 +45,8 @@ class CashAdvanceStoreRequest extends FormRequest
     public function messages()
     {
         $messages = [
+            'code_optional.max' => 'Reference code must not exceed 30 characters.',
+            'code_optional.regex' => 'Reference code may only contain letters, numbers, spaces, underscores, dashes, and parentheses.',
             'purpose.required' => 'Purpose field is required.',
             'purpose.max' => 'Purpose has reached maximum characters.',
             'purpose.string' => 'Purpose field must be string.',

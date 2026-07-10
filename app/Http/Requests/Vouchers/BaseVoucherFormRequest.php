@@ -147,6 +147,7 @@ class BaseVoucherFormRequest extends FormRequest
         }
 
         $rules = [
+            'code_optional' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9 _\-()]+$/'],
             'prid' => 'nullable|exists:payment_requests,id',
             'request_date' => 'required|date',
             'vendor_id' => 'required|exists:vendors,id',
@@ -289,6 +290,8 @@ class BaseVoucherFormRequest extends FormRequest
         }
 
         $messages = [
+            'code_optional.max' => 'Reference code must not exceed 30 characters.',
+            'code_optional.regex' => 'Reference code may only contain letters, numbers, spaces, underscores, dashes, and parentheses.',
             'prid.exists' => 'Payment Request does not exists.',
             'request_date.required' => 'Request Date is required.',
             'request_date.date' => 'Request Date invalid format. (MM/DD/YYYY)',

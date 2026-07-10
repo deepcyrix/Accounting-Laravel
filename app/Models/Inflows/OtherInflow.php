@@ -48,6 +48,7 @@ class OtherInflow extends Model implements ReconTransactionDetails
         'creator_id',
         'other_inflow_period_id',
         'code',
+        'code_optional',
         'description',
         'expected_date',
         'start_date',

@@ -75,6 +75,22 @@
                         </div>
                     </dd>
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
+                      <span class="fw-normal">Reference Code:</span>
+                    </dt>
+                    <dd class="col-sm-6 d-flex justify-content-md-end">
+                      <div class="w-100">
+                        <input type="text"
+                          id="code_optional_field"
+                          name="code_optional"
+                          value="{{ old('code_optional', $invoice->code_optional) }}"
+                          class="form-control"
+                          maxlength="30"
+                          pattern="^[A-Za-z0-9 _\\-()]{0,30}$"
+                          placeholder="Enter reference code" />
+                        <small class="text-muted">Up to 30 alphanumeric characters, spaces, underscores, dashes, and parentheses.</small>
+                      </div>
+                    </dd>
+                    <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
                       <span class="fw-normal">Invoice Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
@@ -111,7 +127,7 @@
                 </div>
               </div>
               <hr class="my-2"/>
-              
+
               <div>
                 @livewire('inflows.inflow-components.inflow-item-input', [
                   'customer_id' => old('customer_id'),
@@ -140,7 +156,7 @@
                   ])
                 </div>
               </div>
-              
+
 
               @include('_partials.signatories.create-page')
             </div>
@@ -156,7 +172,7 @@
         @include('_partials.danger-alert')
         @include('_partials.info-alert')
       </div>
-      {{-- @include('_partials.form-group-buttons', 
+      {{-- @include('_partials.form-group-buttons',
         [
           'hasKnockout' => true,
           // 'hasDirectEmail' => true,
@@ -190,7 +206,7 @@
       @endif
 
       {{-- !! This is the email-invoice feature component !! --}}
-      @include('_partials.components.email-invoice-form', 
+      @include('_partials.components.email-invoice-form',
       [
         'category' => 'progress-billing',
         'organization' => $organization

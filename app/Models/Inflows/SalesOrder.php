@@ -35,6 +35,7 @@ class SalesOrder extends Model
     protected $fillable = [
         'organization_id',
         'code',
+        'code_optional',
         'date',
         'amount',
         'category',

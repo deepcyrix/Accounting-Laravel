@@ -24,6 +24,10 @@
               @if(!$item->deleted_at)
               <div>
                 <a href="{{ route('portal.petty-cash-vouchers.show', encrypt($item->code)) }}">{{ $item->code }}</a>
+                @if ($item->code_optional)
+                  <br>
+                  <i class="fs-6 wrap-requestor">Reference Code: {{ $item->code_optional }}</i>
+                @endif
               </div>
 
               <div class="px-2">
@@ -37,7 +41,13 @@
                 </button>
               </div>
               @else
-                {{ $item->code }}
+                <div>
+                  {{ $item->code }}
+                  @if ($item->code_optional)
+                    <br>
+                    <i class="fs-6 wrap-requestor">Reference Code: {{ $item->code_optional }}</i>
+                  @endif
+                </div>
               @endif
               
             </div>

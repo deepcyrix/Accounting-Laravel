@@ -76,6 +76,13 @@
             <span class="fw-semibold">{{ date('M d, Y', strtotime($order->date)) }}</span>
           </div>
 
+          @if($order->code_optional)
+          <div class="mb-2">
+            <span class="me-1">Reference Code:</span>
+            <span class="fw-semibold">{{ $order->code_optional }}</span>
+          </div>
+          @endif
+
           <div class="mb-2">
             <span class="me-1">Project:</span>
             <span class="fw-semibold">

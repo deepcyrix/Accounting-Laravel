@@ -44,6 +44,19 @@
                       <table class="table table-bordered table-vcenter" style="border-color: black;">
                         <tbody>
                           <tr>
+                            <td class="col-3 trlabel ps-2 no-bb">Reference Code:</td>
+                            <td class="col-9 p-2 no-bb">
+                              <input type="text"
+                                id="code_optional_field"
+                                name="code_optional"
+                                value="{{ old('code_optional') }}"
+                                class="form-control"
+                                maxlength="30"
+                                pattern="^[A-Za-z0-9 _\\-()]{0,30}$"
+                                placeholder="Enter reference code" />
+                            </td>
+                          </tr>
+                          <tr>
                             <td class="col-3 trlabel no-bb ps-2">Project Name:<x-req /></td>
                             <td class="col-9 p-1 no-bb">
                               @livewire('masterlist.projects.component.select-input', [

@@ -72,6 +72,22 @@
                       <span class="text-muted fs-4 fw-bold"><<<span> Auto <span>>></span>
                     </dd>
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
+                      <span class="fw-normal">Reference Code:</span>
+                    </dt>
+                    <dd class="col-sm-6 d-flex justify-content-md-end">
+                      <div class="w-100">
+                        <input type="text"
+                          id="code_optional_field"
+                          name="code_optional"
+                          value="{{ old('code_optional') }}"
+                          class="form-control"
+                          maxlength="30"
+                          pattern="^[A-Za-z0-9 _\\-()]{0,30}$"
+                          placeholder="Enter reference code" />
+                        <small class="text-muted">Up to 30 alphanumeric characters, spaces, underscores, dashes, and parentheses.</small>
+                      </div>
+                    </dd>
+                    <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
                       <span class="fw-normal">Invoice Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
@@ -88,10 +104,10 @@
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-100">
                         {{-- <input type="date" id="due_date_field" name="due_date" value="{{ old('due_date  ',date( 'Y-m-d', strtotime( '+5 days' ) )) }}" class="form-control" /> --}}
-                        <input type="date" 
-                          id="due_date_field" 
-                          name="due_date" 
-                          value="{{ old('due_date') ?? date('Y-m-d', strtotime('+'. ($organization->paymentTerms->where('is_global', true)->first()?->number_in_days ?? 7) .' days')) }}" 
+                        <input type="date"
+                          id="due_date_field"
+                          name="due_date"
+                          value="{{ old('due_date') ?? date('Y-m-d', strtotime('+'. ($organization->paymentTerms->where('is_global', true)->first()?->number_in_days ?? 7) .' days')) }}"
                           class="form-control" required />
                         @include('_partials.validation', [
                           'invalid' => 'Enter due date',
@@ -131,7 +147,7 @@
                     <textarea class="editor form-control border-0" name="public_notes" id="public-notes-editor" placeholder="Invoice public notes.."></textarea>
                   </div>
                 </div>
-                
+
                 <div class="col-md-6 d-flex justify-content-end">
                   @livewire('inflows.inflow-components.inflow-vat-breakdown', [
                       'selected_atc' => old('tax_code_id'),
@@ -154,7 +170,7 @@
         @include('_partials.danger-alert')
         @include('_partials.info-alert')
       </div>
-      @include('_partials.form-group-buttons', 
+      @include('_partials.form-group-buttons',
         [
           // 'hasDirectEmail' => true,
           'submitText' => 'Set For Approval',
@@ -164,7 +180,7 @@
       )
 
       {{-- !! This is the email-invoice feature component !! --}}
-      @include('_partials.components.email-invoice-form', 
+      @include('_partials.components.email-invoice-form',
       [
         'category' => 'progress-billing',
         'organization' => $organization

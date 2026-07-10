@@ -47,9 +47,9 @@ class OrderComponent extends Component
                 'item' => $item->item,
                 'description' => $item->description,
                 'quantity' => $item->qty,
-                'unit_cost' => $item->amount,
-                'unit_cost_display' => $item->amount,
-                'subtotal' => $item->subtotal,
+                'unit_cost' => $item->unit_cost,
+                'unit_cost_display' => $item->unit_cost,
+                'subtotal' => $item->amount,
                 'breakdowns' => $item->breakdowns->count() > 0 ?
                     $item->breakdowns->map(function ($breakdown) {
                         return [

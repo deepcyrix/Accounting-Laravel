@@ -84,6 +84,19 @@
                               ])
                             </td>
                           </tr>
+                          <tr>
+                            <td class="col-3 trlabel ps-2 no-bb">Reference Code:</td>
+                            <td class="col-9 p-1 no-bb">
+                              <input type="text"
+                                name="code_optional"
+                                class="form-control"
+                                maxlength="30"
+                                pattern="^[A-Za-z0-9 _\\-()]{0,30}$"
+                                value="{{ old('code_optional', $order->code_optional) }}"
+                                placeholder="Enter reference code" />
+                              <small class="text-muted">Up to 30 alphanumeric characters, spaces, underscores, dashes, and parentheses.</small>
+                            </td>
+                          </tr>
                           <input type="hidden" id="so-status" name="status" value="{{ $order->currentStatus()->name }}">
                           <tr>
                             <td class="col-3"></td>

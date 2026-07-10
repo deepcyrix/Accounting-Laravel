@@ -245,6 +245,7 @@ class BaseVoucherController extends Controller
 
             $voucher->organization_id = $organization->id;
             $voucher->creator_id = auser()->id;
+            $voucher->code_optional = $request->code_optional;
             $voucher->date = $request->request_date;
 
             if ($request->payor) {
@@ -483,6 +484,7 @@ class BaseVoucherController extends Controller
 
             $voucher->organization_id = $organization->id;
             // $voucher->creator_id = auser()->id;
+            $voucher->code_optional = $request->code_optional;
             $voucher->date = $request->request_date;
 
             if ($request->payor) {

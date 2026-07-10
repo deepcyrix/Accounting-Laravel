@@ -24,6 +24,7 @@ class ProjectCashAdvanceQuickRequest extends FormRequest
     public function rules()
     {
         $rules = [
+            'code_optional' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9 _\-()]+$/'],
             'project_id' => 'required||exists:projects,id',
             'requestor' => 'required|max:255|string',
             'status' => 'required|in:draft,submitted',
@@ -39,6 +40,8 @@ class ProjectCashAdvanceQuickRequest extends FormRequest
     public function messages()
     {
         $messages = [
+            'code_optional.max' => 'Reference code must not exceed 30 characters.',
+            'code_optional.regex' => 'Reference code may only contain letters, numbers, spaces, underscores, dashes, and parentheses.',
             'project_id.required' => 'Project field is required.',
             'project_id.exists' => "Project doesn't exist.",
             'purpose.required' => 'Purpose field is required.',

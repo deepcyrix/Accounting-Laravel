@@ -45,7 +45,7 @@ class Invoice extends Model implements ReconTransactionDetails
     use HasPermissionTrait;
 
     protected $fillable = [
-        'organization_id', 'customer_id', 'sales_order_id', 'code', 'inv_date', 'due_date', 'vatable',
+        'organization_id', 'customer_id', 'sales_order_id', 'code', 'code_optional', 'inv_date', 'due_date', 'vatable',
         'exvat', 'vat', 'vatz', 'vatx', 'wth', 'subtotal', 'subtotal_sales', 'total', 'ewt',
         'partial_payment', 'ptd', 'balance', 'status', 'public_notes', 'private_notes', 'project_id',
         'attachment', 'uploaded_date', 'uuid', 'category',

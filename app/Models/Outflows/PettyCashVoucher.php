@@ -48,6 +48,7 @@ class PettyCashVoucher extends Model
 
     protected $fillable = [
         'code',
+        'code_optional',
         'date',
         'organization_id',
         'total_amt',
