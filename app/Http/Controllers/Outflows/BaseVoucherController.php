@@ -57,7 +57,7 @@ class BaseVoucherController extends Controller
             kebabToPascal($this->kbModulePlural).'StoreRequest';
         $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
         $this->ucModuleSingle = singularize($this->ucModulePlural);
-        
+
         switch ($this->ucModuleSingle) {
             case "Check Voucher":
                 $this->mop = 'chv';
@@ -216,15 +216,15 @@ class BaseVoucherController extends Controller
         return view(
             $this->getReturnPath('create', 1),
             compact(
-                'breadcrumbs', 
-                'organization', 
-                'payees', 
-                'prid', 
-                'pr', 
-                'banks', 
-                'approvers', 
-                'custodians', 
-                'receivers', 
+                'breadcrumbs',
+                'organization',
+                'payees',
+                'prid',
+                'pr',
+                'banks',
+                'approvers',
+                'custodians',
+                'receivers',
                 'maxDisbursementAmt'
             )
         );
@@ -264,13 +264,13 @@ class BaseVoucherController extends Controller
                 $voucher->payment_approver = $request->payment_approver;
                 $voucher->approved_payment_by = ($request->approved_payment_by === 'custom'
                     && !is_null($request->approved_payment_by))
-                    ? null 
+                    ? null
                     : deobfuscate($request->approved_payment_by);
 
                 $voucher->payment_receiver = $request->payment_receiver;
                 $voucher->received_payment_by = ($request->received_payment_by === 'custom'
                     && !is_null($request->received_payment_by))
-                    ? null 
+                    ? null
                     : deobfuscate($request->received_payment_by);
             }
 
@@ -503,13 +503,13 @@ class BaseVoucherController extends Controller
                 $voucher->payment_approver = $request->payment_approver;
                 $voucher->approved_payment_by = ($request->approved_payment_by === 'custom'
                     && !is_null($request->approved_payment_by))
-                    ? null 
+                    ? null
                     : deobfuscate($request->approved_payment_by);
 
                 $voucher->payment_receiver = $request->payment_receiver;
                 $voucher->received_payment_by = ($request->received_payment_by === 'custom'
                     && !is_null($request->received_payment_by))
-                    ? null 
+                    ? null
                     : deobfuscate($request->received_payment_by);
             }
 
@@ -735,7 +735,7 @@ class BaseVoucherController extends Controller
             $review->reviewed_at = now();
 
             $voucher->reviews()->save($review);
-            
+
             // If approval policy is enabled, check if all approvers approved
             if ($voucher->isApprovalPolicyEnabled()) {
                 if (! $voucher->allApproversApproved()) {
@@ -758,8 +758,8 @@ class BaseVoucherController extends Controller
                 $this->setFlags($voucher, $request, '',  date('Y-m-d H:i:s'));
                 Notification::send($voucher->creator, new StatusChangedNotification($voucher));
             }
-            
-            
+
+
             $voucher->approved(); // Fire event approved for Observer class
         }
 
@@ -848,17 +848,58 @@ class BaseVoucherController extends Controller
 
     public function close(Request $request, $cipher)
     {
-        $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+        $voucher = $this->moduleClass::whereCode(decrypt($cipher))
+            ->with('paymentRequests')
+            ->firstOrFail();
+
         if ($voucher) {
-            // $voucher->status = 'approved';
-            $request->merge([
-                'status' => 'approved'
-            ]);
+            // mark the voucher as approved/closed first
+            $request->merge(['status' => 'approved']);
             $voucher->approved_date = date('Y-m-d H:i:s');
             $voucher->save();
             $this->setFlags($voucher, $request, '', date('Y-m-d H:i:s'));
             tracelog($voucher, 'closed');
             Notification::send($voucher->creator, new StatusChangedNotification($voucher));
+
+            // for each related payment request, check if ALL of its related vouchers are closed/approved
+            foreach ($voucher->paymentRequests as $paymentRequest) {
+                // gather all voucher relations for the payment request
+                $related = collect([]);
+                $related = $related->merge($paymentRequest->checkVouchers ?? collect());
+                $related = $related->merge($paymentRequest->cashVouchers ?? collect());
+                $related = $related->merge($paymentRequest->pettyCashVouchers ?? collect());
+                $related = $related->merge($paymentRequest->telexVouchers ?? collect());
+                $related = $related->merge($paymentRequest->disbursementVouchers ?? collect());
+
+                // if there are no related vouchers, skip
+                if ($related->isEmpty()) {
+                    continue;
+                }
+
+                // consider a voucher "closed" when its latest status name is 'approved' (adjust if your workflow uses a different terminal status)
+                $allClosed = $related->every(function ($v) {
+                    return optional($v->latestStatus)->name === 'approved';
+                });
+
+                $allocatedAmount = $related->sum(function ($v) {
+                    return floatval($v->pivot->amount ?? 0);
+                });
+
+                $requestAmount = floatval($paymentRequest->total_amt ?? 0);
+                $amountMatches = abs($allocatedAmount - $requestAmount) < 0.01;
+
+                // if all related vouchers are closed and allocation matches the request amount, close the payment request
+                if ($allClosed && $amountMatches && optional($paymentRequest->latestStatus)->name !== 'Closed') {
+
+                    $status = new StatusFlag([
+                        'name' => 'Closed',
+                        'remarks' => "Payment Request closed because all related vouchers closed and allocation matches request amount",
+                    ]);
+                    $paymentRequest->statusFlags()->save($status);
+                    tracelog($paymentRequest, 'closed');
+                    Notification::send($paymentRequest->creator, new StatusChangedNotification($paymentRequest));
+                }
+            }
         }
 
         return redirect()
@@ -1039,7 +1080,7 @@ class BaseVoucherController extends Controller
             ->withSuccess('Selected entries have been restored!');
     }
 
-    public function attachPrf(AttachPrfRequest $request, $cipher) 
+    public function attachPrf(AttachPrfRequest $request, $cipher)
     {
         $voucher = $this->moduleClass::organizationWide()
                 ->with('bankTransactions')
@@ -1056,7 +1097,7 @@ class BaseVoucherController extends Controller
         // }
 
         $remaining_balance = $paymentRequest->total_amt - $paymentRequest->relatedVoucher()->sum('pivot.amount');
-        
+
         // Prevent duplicate attach: check if already exists in pivot
         $alreadyAttached = $voucher
             ->paymentRequests() // assuming the reverse side is defined
