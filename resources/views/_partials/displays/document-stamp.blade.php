@@ -99,11 +99,17 @@
             <div class="col-auto mb-4">
               <div class="title-approve text-center fw-bold">
                 <span class="bg-white p-2">
-                  @if (isset($isCustom) && $isCustom)
-                    {{ $customTitle }}
-                  @else
-                    APPROVED
-                  @endif
+                  @switch($approver->type)
+                    @case('preparer')
+                    PREPARED
+                    @break
+                  @default
+                    @if (isset($isCustom) && $isCustom)
+                      {{ $customTitle }}
+                    @else
+                      APPROVED
+                    @endif
+                  @endswitch
                 </span>
               </div>
               <div class="approval-body">
@@ -111,11 +117,11 @@
                   <span class="sign-name">{{ $approver->creator?->full_name }}</span>
                 </div>
                 <div class="sign-line"></div>
-                @if (isset($approver->position) )
+                {{-- @if (isset($approver->position) )
                   <div><span class="fw-bold">Position: </span>
                     {{ $approver->position }}
                   </div>
-                @endif
+                @endif --}}
                 <div><span class="fw-bold"> SIG ID: </span>
                   <span class="approval-id"> {{ $approver->code }}</span>
                 </div>

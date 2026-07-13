@@ -99,6 +99,7 @@ class ObserverServiceProvider extends ServiceProvider
 
         foreach ($models as $model) {
             $model::observe(InflowObserver::class);
+            $model::observe(DocumentStampObserver::class);
         }
 
         foreach ($subModels as $subModel) {

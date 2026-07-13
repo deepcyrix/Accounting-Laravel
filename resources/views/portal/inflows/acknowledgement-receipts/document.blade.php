@@ -49,7 +49,7 @@
       @endif
 
       <section id="ar-receiver" class="pt-3">
-        @if ($receipt->latestStatus->name == 'Received')
+        {{-- @if ($receipt->latestStatus->name == 'Received') --}}
           @if ($receipt->approvers->count() > 0)
             @include('_partials.displays.document-stamp', [
               'entity' => $receipt,
@@ -62,7 +62,7 @@
             </div>
           @endif
           
-        @endif
+        {{-- @endif --}}
         
       </section>
 
