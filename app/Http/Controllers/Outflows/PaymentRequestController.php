@@ -1236,8 +1236,16 @@ class PaymentRequestController extends Controller
         // $this->authorize('export', $this->getCategoryPolicy());
         $organization = auser()->organization;
 
-        $startdate = $request->get('startdate', '');
-        $enddate = $request->get('enddate', '');
+        $startDate = '';
+        $endDate = '';
+        if ($request->daterange) {
+            $ranges = explode(' - ', $request->daterange);
+            $startDate = Carbon::createFromFormat('m/d/Y', $ranges[0])->startOfDay();
+            $endDate = Carbon::createFromFormat('m/d/Y', $ranges[1])->endOfDay();
+        }
+
+        $startdate = $startDate;
+        $enddate = $endDate;
         $search = $request->get('search', '');
 
         $status = $request->get('status', '');
@@ -1261,10 +1269,9 @@ class PaymentRequestController extends Controller
             $has_tax_code,
         );
 
-
         ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('export');
+            ->onQueue("export");
 
         return redirect()
             ->route($this->getReturnPath('index'), array_merge(request()->all()))
@@ -1276,8 +1283,16 @@ class PaymentRequestController extends Controller
         $organization = auser()->organization;
 
         // Filter
-        $startdate = $request->get('startdate', '');
-        $enddate = $request->get('enddate', '');
+        $startDate = '';
+        $endDate = '';
+        if ($request->daterange) {
+            $ranges = explode(' - ', $request->daterange);
+            $startDate = Carbon::createFromFormat('m/d/Y', $ranges[0])->startOfDay();
+            $endDate = Carbon::createFromFormat('m/d/Y', $ranges[1])->endOfDay();
+        }
+
+        $startdate = $startDate;
+        $enddate = $endDate;
         $search = $request->get('search', '');
 
         $status = $request->get('status', '');

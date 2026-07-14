@@ -553,7 +553,8 @@ class BaseCashAdvanceController extends Controller
         if ($advanceEntry && $advanceEntry->organization_id == auser()->active_organization_id) {
             if (
                 ($advanceEntry->latestStatus->name != 'uploaded' &&
-                $advanceEntry->latestStatus->name != 'post-liquidated') ||
+                $advanceEntry->latestStatus->name != 'post-liquidated' &&
+                $advanceEntry->latestStatus->name != 'liquidated') ||
                 $advanceEntry->paymentRequest->latestStatus->name != 'Closed'
             ) {
                 return redirect()
@@ -904,8 +905,16 @@ class BaseCashAdvanceController extends Controller
         // $this->authorize('export', $this->getCategoryPolicy());
         $organization = auser()->organization;
 
-        $startdate = $request->get('startdate', '');
-        $enddate = $request->get('enddate', '');
+        $startDate = '';
+        $endDate = '';
+        if ($request->daterange) {
+            $ranges = explode(' - ', $request->daterange);
+            $startDate = Carbon::createFromFormat('m/d/Y', $ranges[0])->startOfDay();
+            $endDate = Carbon::createFromFormat('m/d/Y', $ranges[1])->endOfDay();
+        }
+
+        $startdate = $startDate;
+        $enddate = $endDate;
         $search = $request->get('search', '');
 
         $status = $request->get('status', '');
@@ -928,7 +937,7 @@ class BaseCashAdvanceController extends Controller
 
         ProcessExport::dispatch($exportClass, $request->file_name, auth()->user(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('export');
+            ->onQueue("export");
 
         return redirect()
             ->route($this->getReturnPath('index'), array_merge(request()->all()))

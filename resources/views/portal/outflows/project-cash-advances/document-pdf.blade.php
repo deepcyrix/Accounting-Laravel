@@ -14,9 +14,12 @@
   .card-table.table-responsive {
       overflow-x: hidden !important;
   }
+  .page-break {
+    page-break-after: always;
+  }
 </style>
 
-<div id="outflows-doc" class="doc-preview card border-0 mb-3">
+<div id="outflows-doc" class="doc-preview card border-0 mb-3 page-break">
   <div id="form-printable" class="card-body">
       @include('_partials.displays.org-info', ['organization' => $organization])
     <section id="doc-title">
@@ -120,96 +123,6 @@
       </section>
     @endif
 
-    <section class="outflow-body px-5 mt-3">
-      @if($advanceEntry->actual_amt > 0)
-        <div id="liquidation-form">
-          <!-- Liquidation Breakdown Start -->
-          <div class="row mt-3">
-            <div class="col-3">
-            </div>
-            <section id="doc-title">
-              <h1 class="text-center">LIQUIDATION BREAKDOWN</h1>
-            </section>
-            <div class="col-3">
-            </div>
-          </div>
-          <div class="row mb-3">
-            <div class="col-1"></div>
-            <div class="col-10">
-              <div class="card-table table-responsive">
-                <table class="table table-bordered table-vcenter" style="border-color:black;">
-                  <tbody>
-
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <div class="col-1"></div>
-          </div>
-
-          <div class="row mb-3">
-            <div class="col-1"></div>
-            <div class="col-10">
-              <div class="card-table table-responsive">
-                <ol>
-                  @foreach($advanceEntry->liquidations as $lq)
-                  <li>
-                    <strong>Budget Item:</strong> {{ $lq->budget_item }}<br>
-                    <strong>Purpose:</strong> {{ $lq->purpose }}<br>
-                    <strong>Supplier:</strong> {{ $lq->supplier }}<br>
-                    <strong>Date:</strong> {{ date('M d Y', strtotime($lq->date)) }}<br>
-                    <strong>Budget Amount:</strong> {{ monefy($lq->budget_amt, getDocSymbol($lq)) }}<br>
-                    <strong>Actual Amount:</strong> {{ monefy($lq->actual_amt, getDocSymbol($lq)) }}<br>
-                    <strong>(Over)/Under Budget:</strong>
-                    @if($lq->variance_value < 0)
-                      <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($lq->variance_value), getDocSymbol($lq)) }})</span>
-                    @elseif($lq->variance_value > 0)
-                      <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($lq->variance_value), getDocSymbol($lq)) }})</span>
-                    @else
-                      -
-                    @endif
-                    <br>
-                    <strong>Ref No:</strong> {{ $lq->ref_no }}<br>
-                    <strong>Project:</strong>
-                    @if ($lq->project)
-                      <span class="badge badge-outline text-primary text-capitalize">
-                        {{ ucwords(str_replace('_', ' ', $lq->project?->name)) }}
-                      </span>
-                    @else
-                      <span class="badge badge-outline text-danger text-capitalize">
-                        Missing Project
-                      </span>
-                    @endif
-                    <br>
-                    <strong>VAT Category:</strong>
-                    <span class="badge badge-outline text-primary text-capitalize">
-                      {{ ucwords(str_replace('_', ' ', $lq->vat_category)) }}
-                    </span>
-                    <br>
-                    <strong>Deductibility:</strong>
-                    <span class="badge badge-outline text-primary text-capitalize">
-                      {{ ucwords(str_replace('_', ' ', $lq->deductibility)) }}
-                    </span>
-                    <br>
-                    <strong>SD ID:</strong> SD{{ $lq->code }}<br>
-                  </li>
-                  @endforeach
-                </ol>
-              </div>
-            </div>
-            <div class="col-1"></div>
-          </div>
-          <!-- Liquidation Breakdown End -->
-
-          <!-- CALF Validation Start -->
-          @if($advanceEntry->variance_value != 0)
-            @livewire('outflows.cash-advance.calf-validation', ['advanceEntry' => $advanceEntry, 'type' => 'pca', 'viewType' => 'pdf'])
-          @endif
-          <!-- CALF Validation End -->
-
-        </div>
-      @endif
-    </section>
     <!--DOCUMENT STAMP COMPONENT -->
     @if (isset($viewType))
       @if ($viewType === 'pdf')
@@ -233,3 +146,101 @@
     </div>
   </div>
 </div>
+
+@if ($advanceEntry->liquidations->count() > 0)
+  <div class="doc-preview card border-0 mb-3 page-break">
+    <div class="card-body">
+      @include('_partials.displays.org-info', ['organization' => $organization])
+
+      <section id="doc-title">
+        <h1 class="text-center">Liquidation Breakdown</h1>
+        <div id="doc-id" class="text-center mb-3">
+          <strong>PCALF No. <u>{{ $advanceEntry->code }}</u></strong>
+        </div>
+      </section>
+
+      <!-- Liquidation Breakdown Start -->
+
+      <section class="liquidation-body px-5">
+        <div class="card-table table-responsive">
+          <table class="table table-bordered table-vcenter table-sm" style="border-color:black; font-size: 0.85rem;">
+            <thead class="table-light">
+              <tr>
+                <th class="p-1" style="width: 5%;">NO.</th>
+                <th class="p-1" style="width: 15%;">SUPPLIER</th>
+                <th class="p-1" style="width: 15%;">DESCRIPTION</th>
+                <th class="p-1" style="width: 15%;">PROJECT</th>
+                <th class="p-1" style="width: 10%;">DATE</th>
+                <th class="p-1" style="width: 12%; text-align: center;">BUDGET</th>
+                <th class="p-1" style="width: 12%; text-align: center;">ACTUAL</th>
+                <th class="p-1" style="width: 10%; text-align: center;">VARIANCE</th>
+                <th class="p-1" style="width: 11%;">REF NO.</th>
+              </tr>
+            </thead>
+            <tbody>
+              @forelse($advanceEntry->liquidations as $index => $lq)
+                <tr>
+                  <td class="p-1">{{ $index + 1 }}</td>
+                  <td class="p-1" style="word-break: break-word;">{{ $lq->supplier }}</td>
+                  <td class="p-1" style="word-break: break-word;">
+                    <strong>{{ $lq->budget_item }}</strong><br>
+                    <small class="text-muted">{{ $lq->purpose }}</small>
+                  </td>
+                  <td class="p-1" style="word-break: break-word;">{{ $lq->project->name ?? '-' }}</td>
+                  <td class="p-1" style="font-size: 0.8rem;">{{ date('M d, Y', strtotime($lq->date)) }}</td>
+                  <td class="p-1 text-center" style="font-size: 0.8rem;">{{ monefy($lq->budget_amt, getDocSymbol($lq)) }}</td>
+                  <td class="p-1 text-center" style="font-size: 0.8rem;">{{ monefy($lq->actual_amt, getDocSymbol($lq)) }}</td>
+                  <td class="p-1 text-center" style="font-size: 0.8rem;">
+                    @if($lq->variance_value < 0)
+                      <span class="text-danger">(<i class="ti ti-arrow-narrow-up"></i> {{ monefy(abs($lq->variance_value), getDocSymbol($lq)) }})</span>
+                    @elseif($lq->variance_value > 0)
+                      <span class="text-success">(<i class="ti ti-arrow-narrow-down"></i> {{ monefy(abs($lq->variance_value), getDocSymbol($lq)) }})</span>
+                    @else
+                      -
+                    @endif
+                  </td>
+                  <td class="p-1" style="font-size: 0.8rem;">{{ $lq->ref_no }}</td>
+                </tr>
+              @empty
+                <tr>
+                  <td colspan="8" class="text-center p-3">No liquidation records available</td>
+                </tr>
+              @endforelse
+              @if($advanceEntry->liquidations->count() > 0)
+                <tr class="table-light fw-bold">
+                  <td colspan="5" class="p-1 text-end">TOTAL:</td>
+                  <td class="p-1 text-center">{{ monefy($advanceEntry->liquidations->sum('budget_amt'), getDocSymbol($advanceEntry)) }}</td>
+                  <td class="p-1 text-center">{{ monefy($advanceEntry->liquidations->sum('actual_amt'), getDocSymbol($advanceEntry)) }}</td>
+                  <td class="p-1 text-center">
+                    @if($advanceEntry->liquidations->sum('variance_value') < 0)
+                      <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($advanceEntry->liquidations->sum('variance_value')), getDocSymbol($advanceEntry)) }})</span>
+                    @elseif($advanceEntry->liquidations->sum('variance_value') > 0)
+                      <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($advanceEntry->liquidations->sum('variance_value')), getDocSymbol($advanceEntry)) }})</span>
+                    @else
+                      -
+                    @endif
+                  </td>
+                  <td class="p-1"></td>
+                </tr>
+              @endif
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Liquidation Breakdown End -->
+
+      <section class="outflow-body px-5 mt-3">
+        <!-- Liquidation Attachments Start -->
+
+        <!-- CALF Validation Start -->
+          @if($advanceEntry->variance_value != 0)
+            @livewire('outflows.cash-advance.calf-validation', ['advanceEntry' => $advanceEntry, 'type' => 'pca', 'viewType' => 'pdf'])
+          @endif
+        <!-- CALF Validation End -->
+
+        <!-- Liquidation Attachments End -->
+      </section>
+    </div>
+  </div>
+@endif

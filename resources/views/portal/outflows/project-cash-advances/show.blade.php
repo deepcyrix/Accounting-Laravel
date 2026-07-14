@@ -65,34 +65,62 @@
         </div>
       @endif
 
-        <!-- statuses -->
+      <!-- statuses -->
       <div class="row">
         <div class="col-12 text-center px-2">
             @include('_partials.steps', ['statuses' => $statuses, 'model' => $advanceEntry])
         </div>
-        </div>
-        <!-- /statuses -->
-        @include('portal.outflows.project-cash-advances.document')
-        <div class="col-md-12 col-lg-3">
-          <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
-            @include('_partials.error-alert')
-            @include('_partials.warning-alert')
-            @include('_partials.danger-alert')
-            @include('_partials.info-alert')
-          </div>
-        <div class="col-md-6 col-lg-12">
+      </div>
+      <!-- /statuses -->
+      @include('portal.outflows.project-cash-advances.document')
+    </div>
+    <div class="col-md-12 col-lg-3">
+      <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
+        @include('_partials.error-alert')
+        @include('_partials.warning-alert')
+        @include('_partials.danger-alert')
+        @include('_partials.info-alert')
+      </div>
+
+      <div class="col-md-6 col-lg-12">
+        @if(
+          $advanceEntry->latestStatus->name == 'draft' ||
+          $advanceEntry->latestStatus->name == 'review' ||
+          $advanceEntry->latestStatus->name == 'submitted'
+          )
+          @include('_particles.outflows-cta.pca-draft', [
+            'side' => 'portal',
+            'entry' => $advanceEntry,
+            'currentStatus' => $advanceEntry->latestStatus->name,
+            'button_label' => $advanceEntry->isApprovalPolicyEnabled() ? 'Set For Review' : ' Set For Approval'
+          ])
+        @endif
+
+        @if($advanceEntry->paymentRequest && $advanceEntry->paymentRequest->latestStatus->name == 'Closed')
           @if(
-            $advanceEntry->latestStatus->name == 'draft' ||
-            $advanceEntry->latestStatus->name == 'review' ||
-            $advanceEntry->latestStatus->name == 'submitted'
+              $advanceEntry->latestStatus->name == 'uploaded' ||
+              $advanceEntry->latestStatus->name == 'post-liquidated' ||
+              $advanceEntry->latestStatus->name == 'liquidated'
             )
-            @include('_particles.outflows-cta.pca-draft', [
-              'side' => 'portal',
-              'entry' => $advanceEntry,
-              'currentStatus' => $advanceEntry->latestStatus->name,
-              'button_label' => $advanceEntry->isApprovalPolicyEnabled() ? 'Set For Review' : ' Set For Approval'
-            ])
+            @if(empty($advanceEntry->reimbursement) && empty($advanceEntry->cashReturn))
+              <div class="card border-0 mb-3">
+                <div class="card-body row m-1">
+                  <div class="d-grid gap-2">
+                    @php
+                      $liquidation_url = route('portal.project-cash-advances.liquidize', $cipher);
+                    @endphp
+                    <a id="attach-liquidation-link" href="{{ $liquidation_url }}" class="btn btn-outline-primary mb-1">
+                      <i class="ti ti-layout-grid-add icon"></i>
+                      <span>
+                        Attach Liquidation
+                      </span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            @endif
           @endif
+        @endif
 
         <div class="card border-0 mb-3
           @if ($advanceEntry->latestStatus->name == 'submitted' || $advanceEntry->latestStatus->name == 'draft') d-none @endif">
@@ -142,130 +170,105 @@
           </div>
         </div>
 
-          @if($advanceEntry->latestStatus->name == 'liquidated' && $advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed' && $advanceEntry->liquidations->whereNotNull('actual_amt')->count() > 0)
-            @if($advanceEntry->reimbursement || $advanceEntry->cashReturn || $advanceEntry->variance_value == 0)
-              @if ($variance_value == 0)
-                @include('_partials.forms.approve-entry', [
-                'url' => route('portal.project-cash-advances.close', $cipher)
-                  ])
-              @endif
+        @if($advanceEntry->latestStatus->name == 'liquidated' && $advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed' && $advanceEntry->liquidations->whereNotNull('actual_amt')->count() > 0)
+          @if($advanceEntry->reimbursement || $advanceEntry->cashReturn || $advanceEntry->variance_value == 0)
+            @if ($variance_value == 0)
+              @include('_partials.forms.approve-entry', [
+              'url' => route('portal.project-cash-advances.close', $cipher)
+                ])
             @endif
           @endif
+        @endif
 
-            @if($advanceEntry->payment_request_id)
-              @include('_particles.related-prf', [
-                'side' => 'portal',
-                'prs' => collect([$advanceEntry->paymentRequest])
-              ])
-            @else
-              @if($advanceEntry->latestStatus->name == 'uploaded')
-                @include('_partials.forms.prf-create', [
-                  'side' => 'portal',
-                  'entry' => $advanceEntry,
-                  'model_type' => encrypt("ProjectCashAdvance")
-                ])
-              @endif
-            @endif
+        @if($advanceEntry->payment_request_id)
+          @include('_particles.related-prf', [
+            'side' => 'portal',
+            'prs' => collect([$advanceEntry->paymentRequest])
+          ])
+        @else
+          @if($advanceEntry->latestStatus->name == 'uploaded')
+            @include('_partials.forms.prf-create', [
+              'side' => 'portal',
+              'entry' => $advanceEntry,
+              'model_type' => encrypt("ProjectCashAdvance")
+            ])
+          @endif
+        @endif
 
-            @if($advanceEntry->latestStatus->name == 'submitted')
-              @can('approver project-cash-advances')
-                @if ($advanceEntry->isApprovalPolicyEnabled())
-                  {{-- Approval Policy Enabled: Check assignment and include canProceed --}}
-                  @if ($advanceEntry->isAssignedApprover(auser()))
-                    @if ($advanceEntry->hasAlreadyActed(auser(), 'approver'))
-                      <div class="card border-0 mb-3 border-success border-2">
-                        <div class="card-body row m-1">
-                          <div class="fs-5 text-success">
-                            <i class="ti ti-check-circle"></i> You have already approved this document.
-                          </div>
-                        </div>
-                      </div>
-                    @else
-                      @include('_partials.forms.file-upload', [
-                        // 'url' => route('portal.project-cash-advances.upload', $cipher),
-                        'entity' => 'Project Cash Advance',
-                        'approveUrl' => route('portal.project-cash-advances.approve', $cipher),
-                        'canProceed' => $advanceEntry->allApprovedReviewer(),
-                      ])
-                    @endif
-                  @else
-                    <div class="card border-0 mb-3">
-                      <div class="card-body row m-1">
-                        <div class="fs-3 text-primary">
-                          You are not assigned as an approver for this document.
-                        </div>
+        @if($advanceEntry->latestStatus->name == 'submitted')
+          @can('approver project-cash-advances')
+            @if ($advanceEntry->isApprovalPolicyEnabled())
+              {{-- Approval Policy Enabled: Check assignment and include canProceed --}}
+              @if ($advanceEntry->isAssignedApprover(auser()))
+                @if ($advanceEntry->hasAlreadyActed(auser(), 'approver'))
+                  <div class="card border-0 mb-3 border-success border-2">
+                    <div class="card-body row m-1">
+                      <div class="fs-5 text-success">
+                        <i class="ti ti-check-circle"></i> You have already approved this document.
                       </div>
                     </div>
-                  @endif
+                  </div>
                 @else
-                  {{-- Approval Policy NOT Enabled: Skip assignment check, no canProceed --}}
-                  @if ($advanceEntry->hasAlreadyActed(auser(), 'approver'))
-                    <div class="card border-0 mb-3 border-success border-2">
-                      <div class="card-body row m-1">
-                        <div class="fs-5 text-success">
-                          <i class="ti ti-check-circle"></i> You have already approved this document.
-                        </div>
-                      </div>
-                    </div>
-                  @else
-                    @include('_partials.forms.file-upload', [
-                      'entity' => 'Project Cash Advance',
-                      'approveUrl' => route('portal.project-cash-advances.approve', $cipher),
-                    ])
-                  @endif
+                  @include('_partials.forms.file-upload', [
+                    // 'url' => route('portal.project-cash-advances.upload', $cipher),
+                    'entity' => 'Project Cash Advance',
+                    'approveUrl' => route('portal.project-cash-advances.approve', $cipher),
+                    'canProceed' => $advanceEntry->allApprovedReviewer(),
+                  ])
                 @endif
-              @endcan
-              @cannot('approver project-cash-advances')
+              @else
                 <div class="card border-0 mb-3">
                   <div class="card-body row m-1">
                     <div class="fs-3 text-primary">
-                      Please wait for this document to be approved.
+                      You are not assigned as an approver for this document.
                     </div>
                   </div>
                 </div>
-              @endcannot
-            @endif
-
-            @if ($advanceEntry->latestStatus->name !== 'draft' && $advanceEntry->isApprovalPolicyEnabled())
-              <!-- Approver List -->
-              @livewire('core.document-trail.document-trail-list', [
-                'reviewableType' => get_class($advanceEntry),
-                'reviewableId' => $advanceEntry->id,
-                'organizationId' => $advanceEntry->organization_id,
-                'enableCreate' => $advanceEntry->allowsApprovalActions(['review', 'submitted']),
-              'enableRequest' => $advanceEntry->allowsApprovalActions(['review', 'submitted']),
-              ])
-            @endif
-
-            @if($advanceEntry->paymentRequest && $advanceEntry->paymentRequest->latestStatus->name == 'Closed')
-              @if(
-                  $advanceEntry->latestStatus->name == 'uploaded' ||
-                  $advanceEntry->latestStatus->name == 'post-liquidated'
-                )
-                @if(empty($advanceEntry->reimbursement) && empty($advanceEntry->cashReturn))
-                  <div class="card border-0 mb-3">
-                    <div class="card-body row m-1">
-                      <div class="d-grid gap-2">
-                        @php
-                          $liquidation_url = route('portal.project-cash-advances.liquidize', $cipher);
-                        @endphp
-                        <a id="attach-liquidation-link" href="{{ $liquidation_url }}" class="btn btn-outline-primary mb-1">
-                          <i class="ti ti-layout-grid-add icon"></i>
-                          <span>
-                            Attach Liquidation
-                          </span>
-                        </a>
-                      </div>
+              @endif
+            @else
+              {{-- Approval Policy NOT Enabled: Skip assignment check, no canProceed --}}
+              @if ($advanceEntry->hasAlreadyActed(auser(), 'approver'))
+                <div class="card border-0 mb-3 border-success border-2">
+                  <div class="card-body row m-1">
+                    <div class="fs-5 text-success">
+                      <i class="ti ti-check-circle"></i> You have already approved this document.
                     </div>
                   </div>
-                @endif
+                </div>
+              @else
+                @include('_partials.forms.file-upload', [
+                  'entity' => 'Project Cash Advance',
+                  'approveUrl' => route('portal.project-cash-advances.approve', $cipher),
+                ])
               @endif
             @endif
+          @endcan
+          @cannot('approver project-cash-advances')
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="fs-3 text-primary">
+                  Please wait for this document to be approved.
+                </div>
+              </div>
+            </div>
+          @endcannot
+        @endif
 
-            @include('_partials.multiple-uploads', [
-              'folder' => 'Outflows',
-              'model' => $advanceEntry
-            ])
+        @if ($advanceEntry->latestStatus->name !== 'draft' && $advanceEntry->isApprovalPolicyEnabled())
+          <!-- Approver List -->
+          @livewire('core.document-trail.document-trail-list', [
+            'reviewableType' => get_class($advanceEntry),
+            'reviewableId' => $advanceEntry->id,
+            'organizationId' => $advanceEntry->organization_id,
+            'enableCreate' => $advanceEntry->allowsApprovalActions(['review', 'submitted']),
+          'enableRequest' => $advanceEntry->allowsApprovalActions(['review', 'submitted']),
+          ])
+        @endif
+
+        @include('_partials.multiple-uploads', [
+          'folder' => 'Outflows',
+          'model' => $advanceEntry
+        ])
 
         <!-- Attach Category -->
         @livewire('core.category.attach-card', ['module' => $advanceEntry])
@@ -274,8 +277,8 @@
           @include('_particles.print-doc', ['tgi' => $hasImage ?? false, 'routePrefix' => 'project-cash-advances', 'cipher' => $cipher])
         @endcan
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Project Cash Advance'])
-        </div>
       </div>
+    </div>
   </div>
 </div>
 @endsection

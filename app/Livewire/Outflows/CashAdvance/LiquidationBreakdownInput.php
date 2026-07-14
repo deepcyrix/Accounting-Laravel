@@ -66,8 +66,6 @@ class LiquidationBreakdownInput extends Component
             "itemArray.$index.lq_actual_amt" => 'required|numeric|min:1|max:999999999999999.99',
             "itemArray.$index.lq_supplier" => 'required|string|max:255',
             "itemArray.$index.lq_ref" => 'required|string|max:255',
-            "itemArray.$index.lq_vat_category" => 'required|in:domestic_purchase_of_goods,domestic_purchase_of_services,purchases_not_qualified_for_input_vat,non_deductible',
-            "itemArray.$index.lq_deductibility" => 'required|in:deductible,non_deductible',
             // "itemArray.$index.lq_attachment" => "nullable|required_if:itemArray.$index.lq_mode,create|file|mimes:docx,doc,txt,jpg,jpeg,png,pdf|max:10240",
             "itemArray.$index.lq_attachment" => [
                 'nullable',
@@ -115,12 +113,6 @@ class LiquidationBreakdownInput extends Component
             "itemArray.*.lq_ref.required" => "The reference number is required.",
             "itemArray.*.lq_ref.max" => "The reference number must not exceed 255 characters.",
 
-            "itemArray.*.lq_vat_category.required" => "The VAT category is required.",
-            "itemArray.*.lq_vat_category.in" => "The selected VAT category is invalid.",
-
-            "itemArray.*.lq_deductibility.required" => "The deductibility option is required.",
-            "itemArray.*.lq_deductibility.in" => "The selected deductibility option is invalid.",
-
             "itemArray.*.lq_attachment.required_if" => "An attachment is required.",
             'itemArray.*.lq_attachment.required_without' => 'Please enter a document link or upload a file.',
             "itemArray.*.lq_attachment.file" => "The attachment must be a valid file.",
@@ -152,8 +144,6 @@ class LiquidationBreakdownInput extends Component
                     'lq_actual_amt' => decimy($liquidation->actual_amt),
                     'lq_supplier' => $liquidation->supplier,
                     'lq_ref' => $liquidation->ref_no,
-                    'lq_vat_category' => $liquidation->vat_category,
-                    'lq_deductibility' => $liquidation->deductibility,
                     'lq_attachment_collections' => $liquidation->attachments,
                     'lq_attachment' => null,
                     'lq_document_link' => $liquidation->document_link,
@@ -174,8 +164,6 @@ class LiquidationBreakdownInput extends Component
                     'lq_actual_amt' => null,
                     'lq_supplier' => null,
                     'lq_ref' => null,
-                    'lq_vat_category' => '',
-                    'lq_deductibility' => '',
                     'lq_attachment_collections' => null,
                     'lq_attachment' => null,
                     'lq_document_link' => null,
@@ -202,8 +190,6 @@ class LiquidationBreakdownInput extends Component
             'lq_actual_amt' => null,
             'lq_supplier' => null,
             'lq_ref' => null,
-            'lq_vat_category' => '',
-            'lq_deductibility' => '',
             'lq_attachment_collections' => null,
             'lq_attachment' => null,
             'lq_document_link' => null,
@@ -293,8 +279,6 @@ class LiquidationBreakdownInput extends Component
             'lq_actual_amt' => decimy($liquidation->actual_amt),
             'lq_supplier' => $liquidation->supplier,
             'lq_ref' => $liquidation->ref_no,
-            'lq_vat_category' => $liquidation->vat_category,
-            'lq_deductibility' => $liquidation->deductibility,
             'lq_attachment_collections' => $liquidation->attachments,
             'lq_attachment' => null,
             'lq_document_link' => $liquidation->document_link,
@@ -338,8 +322,6 @@ class LiquidationBreakdownInput extends Component
             'lq_actual_amt' => decimy($liquidation->actual_amt),
             'lq_supplier' => $liquidation->supplier,
             'lq_ref' => $liquidation->ref_no,
-            'lq_vat_category' => $liquidation->vat_category,
-            'lq_deductibility' => $liquidation->deductibility,
             'lq_attachment_collections' => $liquidation->attachments,
             'lq_attachment' => null,
             'lq_document_link' => $liquidation->document_link,
@@ -370,8 +352,6 @@ class LiquidationBreakdownInput extends Component
         $liquidation->supplier = $item['lq_supplier'];
         $liquidation->date = $item['lq_date'];
         $liquidation->ref_no = $item['lq_ref'];
-        $liquidation->vat_category = $item['lq_vat_category'];
-        $liquidation->deductibility = $item['lq_deductibility'];
         $liquidation->actual_amt = $actual_amt;
 
         if ($budget_amt > $actual_amt) {
@@ -440,8 +420,6 @@ class LiquidationBreakdownInput extends Component
         $liquidation->supplier = $item['lq_supplier'];
         $liquidation->date = $item['lq_date'];
         $liquidation->ref_no = $item['lq_ref'];
-        $liquidation->vat_category = $item['lq_vat_category'];
-        $liquidation->deductibility = $item['lq_deductibility'];
         $liquidation->actual_amt = $actual_amt;
 
         if ($budget_amt > $actual_amt) {

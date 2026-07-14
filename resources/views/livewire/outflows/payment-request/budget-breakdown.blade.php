@@ -15,16 +15,10 @@
     </div>
     <hr class="m-0 mt-0">
     @foreach ($items as $item)
-      <div class="row" id="liquid-breakdown">
-        <div class="col-5">
-          {{ $item['budget_item'] }}
-        </div>
-        <div class="col-5">
-          SD {{ $item['purpose'] }}
-        </div>
-        <div class="col-2 text-end">
-          {{ decimy($item['budget_amt']) }}
-        </div>
+      <div class="row">
+        <div class="col-5">{{ $item['budget_item'] }}</div>
+        <div class="col-5">{{ $item['purpose'] }}</div>
+        <div class="col-2 text-end">{{ decimy($item['budget_amt']) }}</div>
       </div>
     @endforeach
     

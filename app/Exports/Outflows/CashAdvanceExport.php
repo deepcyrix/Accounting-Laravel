@@ -2,16 +2,10 @@
 
 namespace App\Exports\Outflows;
 
-use App\Models\User;
-use Carbon\Carbon;
-use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\Exportable;
-use Maatwebsite\Excel\Concerns\FromView;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
-use Maatwebsite\Excel\Concerns\WithColumnFormatting;
-use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
-class CashAdvanceExport implements FromView, ShouldAutoSize, WithColumnFormatting
+class CashAdvanceExport implements WithMultipleSheets
 {
     use Exportable;
 
@@ -44,62 +38,37 @@ class CashAdvanceExport implements FromView, ShouldAutoSize, WithColumnFormattin
         $this->selectedReviewer = $selectedReviewer;
     }
 
-    public function view(): View
+    /**
+     * @return array
+     */
+    public function sheets(): array
     {
-        $listedStatus = listStatuses('cash-advances', null);
-        $selectedApprover = $this->selectedApprover;
-        $selectedReviewer = $this->selectedReviewer;
+        $sheets = [];
 
-        $advances = $this->moduleClass::query()
-            ->where('organization_id', $this->organization_id)
-            ->statusSort($this->status, $listedStatus)
-            ->journalEntryFilter($this->has_journal_entry, 'budget_amt')
-            ->when($this->selectedApprover, function ($query) use($selectedApprover) {
-                $user = User::findOrFail($selectedApprover);
-                $query->assignedToUser($user, 'approver');
-            })
-            ->when($selectedReviewer, function ($query) use($selectedReviewer) {
-                $user = User::findOrFail($selectedReviewer);
-                $query->assignedToUser($user, 'reviewer');
-            })
-            ->search($this->search)
-            ->with('liquidations')
-            ->latest();
-        if ($this->startDate && $this->endDate) {
-            $advances = $advances->whereBetween('request_date', [$this->startDate, $this->endDate]);
-        } 
+        $sheets['Cash Advance Transactions'] = new PerCashAdvanceTransaction(
+            $this->organization_id,
+            $this->search,
+            $this->startDate,
+            $this->endDate,
+            $this->moduleClass,
+            $this->status,
+            $this->has_journal_entry,
+            $this->selectedApprover,
+            $this->selectedReviewer,
+        );
 
-        $startDate = $this->startDate;
-        $endDate = $this->endDate;
-        $rows = collect();
-        $advances->chunk(1000, function ($results) use ($rows) {
-            foreach ($results as $row) {
-                $rows->push($row);
-            }
-        });
-        $project = false;
-        if ($this->moduleClass == "App\Models\Outflows\ProjectCashAdvance") {
-            $project = true;
-        }
+        $sheets['Liquidation Breakdowns'] = new PerCashAdvanceLiquidation(
+            $this->organization_id,
+            $this->search,
+            $this->startDate,
+            $this->endDate,
+            $this->moduleClass,
+            $this->status,
+            $this->has_journal_entry,
+            $this->selectedApprover,
+            $this->selectedReviewer,
+        );
 
-        return view('exports.outflows.advances', compact(
-            'rows', 
-            'project',
-            'startDate',
-            'endDate',
-        ));
-    }
-
-    public function columnFormats(): array
-    {
-        return [
-            'B' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
-            'D' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // CA Budget Amount Column e.g 12,000.00
-            'E' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // CA Actual Amount Column e.g 12,000.00
-            'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Variance Value Column e.g 12,000.00
-            'T' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Budget Amount Column e.g 12,000.00
-            'U' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Actual Amount Column e.g 12,000.00
-            'W' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Input Tax Column e.g 12,000.00
-        ];
+        return $sheets;
     }
 }

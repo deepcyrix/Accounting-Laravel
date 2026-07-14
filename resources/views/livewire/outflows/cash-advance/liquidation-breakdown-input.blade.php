@@ -171,65 +171,6 @@
                             </div>
                           </div>
 
-                          <div class="col-6">
-                            <div class="form-floating mb-3">
-                              <select  
-                                id=""
-                                class="form-control @error("itemArray.{$itemIndex}.lq_vat_category") is-invalid @enderror"
-                                wire:model="itemArray.{{ $itemIndex }}.lq_vat_category"
-                                @disabled($item['lq_mode'] == 'saved')
-                                >
-                                <option value="" selected disabled>
-                                  Select VAT Category
-                                </option>
-                                <option value="domestic_purchase_of_goods">
-                                  Domestic Purchase of Goods
-                                </option>
-                                <option value="domestic_purchase_of_services">
-                                  Domestic Purchase of Services
-                                </option>
-                                <option value="purchases_not_qualified_for_input_vat">
-                                  Purchases Not Qualified For Input VAT
-                                </option>
-                                <option value="non_deductible">
-                                  Non-Deductible
-                                </option>
-                              </select>
-                              <label for="" class="form-label required">VAT Category</label>
-                              @error("itemArray.{$itemIndex}.lq_vat_category")
-                                <span class="text-danger" role="alert">
-                                  <small><strong>{{ $message }}</strong></small>
-                                </span>
-                              @enderror
-                            </div>
-                          </div>
-
-                          <div class="col-6">
-                            <div class="form-floating mb-3">
-                              <select 
-                                class="form-control @error("itemArray.{$itemIndex}.lq_deductibility") is-invalid @enderror"
-                                wire:model="itemArray.{{ $itemIndex }}.lq_deductibility"
-                                @disabled($item['lq_mode'] == 'saved')
-                                >
-                                <option value="" selected disabled>
-                                  Select Deductibility
-                                </option>
-                                <option value="non_deductible">
-                                  Non-Deductible
-                                </option>
-                                <option value="deductible">
-                                  Deductible
-                                </option>
-                              </select>
-                              <label for="" class="form-label required">Deductibility</label>
-                              @error("itemArray.{$itemIndex}.lq_deductibility")
-                                <span class="text-danger" role="alert">
-                                  <small><strong>{{ $message }}</strong></small>
-                                </span>
-                              @enderror
-                            </div>
-                          </div>
-
                           <div class="col-12">
                             @if ($item['lq_id'] !== null && $item['lq_mode'] == 'saved')
                               @forelse($item['lq_attachment_collections'] as $attachment)

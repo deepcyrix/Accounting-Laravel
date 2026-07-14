@@ -1090,8 +1090,16 @@ class BaseInvoiceController extends Controller
         // $this->authorize('export', $this->getCategoryPolicy());
         $organization = auser()->organization;
 
-        $startdate = $request->get('startdate', '');
-        $enddate = $request->get('enddate', '');
+        $startDate = '';
+        $endDate = '';
+        if ($request->daterange) {
+            $ranges = explode(' - ', $request->daterange);
+            $startDate = Carbon::createFromFormat('m/d/Y', $ranges[0])->startOfDay();
+            $endDate = Carbon::createFromFormat('m/d/Y', $ranges[1])->endOfDay();
+        }
+
+        $startdate = $startDate;
+        $enddate = $endDate;
         $search = $request->get('search', '');
 
         $status = $request->get('status', '');

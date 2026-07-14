@@ -75,7 +75,7 @@
       @include('portal.outflows.cash-advances.document')
     </div>
     <div class="col-md-12 col-lg-3">
-    <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
+      <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
         @include('_partials.error-alert')
         @include('_partials.warning-alert')
         @include('_partials.danger-alert')
@@ -93,6 +93,33 @@
             'currentStatus' => $advanceEntry->latestStatus->name,
             'button_label' => $advanceEntry->isApprovalPolicyEnabled() ? 'Set For Review' : ' Set For Approval'
           ])
+        @endif
+
+        <!-- Attach Liquidation all related data closed -->
+        @if($advanceEntry->paymentRequest && $advanceEntry->paymentRequest->latestStatus->name == 'Closed')
+          @if(
+            $advanceEntry->latestStatus->name == 'uploaded' ||
+            $advanceEntry->latestStatus->name == 'post-liquidated' ||
+            $advanceEntry->latestStatus->name == 'liquidated'
+          )
+            {{-- @if(empty($advanceEntry->reimbursement) && empty($advanceEntry->cashReturn)) --}}
+              <div class="card border-0 mb-3">
+                <div class="card-body row m-1">
+                  <div class="d-grid gap-2">
+                    @php
+                      $liquidation_url = route('portal.cash-advances.liquidize', $cipher);
+                    @endphp
+                    <a id="attach-liquidation-link" href="{{ $liquidation_url }}" class="btn btn-outline-primary mb-1">
+                      <i class="ti ti-layout-grid-add icon"></i> 
+                      <span>
+                        Attach Liquidation
+                      </span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            {{-- @endif --}}
+          @endif
         @endif
 
         <div class="card border-0 mb-3
@@ -237,32 +264,6 @@
             'enableCreate' => $advanceEntry->allowsApprovalActions(['review', 'submitted']),
             'enableRequest' => $advanceEntry->allowsApprovalActions(['review', 'submitted']),
           ])
-        @endif
-
-        <!-- Attach Liquidation all related data closed -->
-        @if($advanceEntry->paymentRequest && $advanceEntry->paymentRequest->latestStatus->name == 'Closed')
-          @if(
-            $advanceEntry->latestStatus->name == 'uploaded' ||
-            $advanceEntry->latestStatus->name == 'post-liquidated'
-          )
-            @if(empty($advanceEntry->reimbursement) && empty($advanceEntry->cashReturn))
-              <div class="card border-0 mb-3">
-                <div class="card-body row m-1">
-                  <div class="d-grid gap-2">
-                    @php
-                      $liquidation_url = route('portal.cash-advances.liquidize', $cipher);
-                    @endphp
-                    <a id="attach-liquidation-link" href="{{ $liquidation_url }}" class="btn btn-outline-primary mb-1">
-                      <i class="ti ti-layout-grid-add icon"></i> 
-                      <span>
-                        Attach Liquidation
-                      </span>
-                    </a>
-                  </div>
-                </div>
-              </div>
-            @endif
-          @endif
         @endif
 
         @include('_partials.multiple-uploads', [

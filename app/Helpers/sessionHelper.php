@@ -17,7 +17,9 @@ function setSessionDateRangePaginate(Request $request, $key, $model, $columnName
         $endDate = Carbon::createFromFormat('m/d/Y', $ranges[1])->endOfDay();
         $request->merge([
             'startdate' => $startDate,
-            'enddate'=> $endDate
+            'enddate'=> $endDate,
+            'string_startdate' => $startDate->format('m/d/Y'),
+            'string_enddate' => $endDate->format('m/d/Y'),
         ]);
         $model = $model->whereBetween($columnName, [$startDate, $endDate]);
     }

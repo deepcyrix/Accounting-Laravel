@@ -104,7 +104,9 @@ class BaseLiquidationController extends Controller
         $request->merge([
             'status' => 'liquidated'
         ]);
-        $this->setFlags($advanceEntry, $request, '', date('Y-m-d H:i:s'));
+        if ($advanceEntry->latestStatus->name !== 'liquidated') {
+            $this->setFlags($advanceEntry, $request, '', date('Y-m-d H:i:s'));
+        }
 
         tracelog($advanceEntry, 'attached with liquidations');
         Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));

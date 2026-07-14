@@ -50,6 +50,7 @@ class BudgetBreakdown extends Component
                     ]);
                 }
             }
+            // dump($this->items);
         }
     }
 
