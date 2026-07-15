@@ -1,4 +1,20 @@
 <div x-data>
+  {{-- Loader Overlay --}}
+  <div class="invoice-calculations position-relative" >
+
+  
+  <div wire:loading.delay wire:target="loadItemData,selectProductItem,selectServiceItem">
+    <div
+      class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+      style="background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(4px); border-radius: inherit; z-index: 1000;">
+      <div class="text-center">
+        <div class="spinner-border text-primary mb-3" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="text-muted fw-semibold">Recalculating VAT breakdown...</p>
+      </div>
+    </div>
+  </div>
   <table class="table">
     <thead>
       <tr>
@@ -27,6 +43,7 @@
             'required'    => true,
             'searchable'  => true,
             'clearable'   => false,
+            // 'disabled'    => true, // Sample option to disable/enable
             'options'     => $productItems,
             'preselected' => $item['item_id'] ?? null,
           ], key('task-select-'.$index.'-'.$taskSelectRefreshKey))
@@ -158,9 +175,12 @@
           <td class="text-end" style="vertical-align: top; padding-top: 10px;">
             <input type="hidden"
               name="item_group[{{ $index }}][subtotal]"
-              value="{{ $item['totals'] ?? 0 }}">
+              {{-- value="{{ $item['totals'] ?? 0 }}" --}}
+              value="{{ $total[$index] ?? 0 }}"
+              >
             <h4 class="mt-2 text-end" data-cy="sub_total" style="white-space: nowrap;">
-              {{ getCurrencySymbol() }} {{ number_format($item['totals'] ?? 0, 2) }}
+              {{-- {{ getCurrencySymbol() }} {{ number_format($item['totals'] ?? 0, 2) }} --}}
+              {{ getCurrencySymbol() }} {{ number_format($total[$index] ?? 0, 2) }}
             </h4>
           </td>
         @endif
@@ -192,7 +212,7 @@
               data-cy="term_select">
               <option value="" disabled selected>Select %</option>
               @foreach($contractTerms as $termId => $termData)
-                <option value="{{ $termId }}" 
+                <option value="{{ $termId }}"
                 @selected(($item['percentage'] ?? null) == $termId)
                 @disabled($termData['invoice_id'] != null || $termData['invoice_id'] != null ? $termData['invoice_id'] != $invoice_id : false)
                 >
@@ -219,7 +239,9 @@
 
               <input type="hidden"
                 name="item_group[{{ $index }}][subtotal]"
-                value="{{ $item['totals'] ?? 0 }}">
+                {{-- value="{{ $item['totals'] ?? 0 }}" --}}
+                value="{{ $total[$index] ?? 0 }}"
+                >
               <input type="hidden"
                 name="item_group[{{ $index }}][quantity]"
                 value="{{ $item['quantity'] ?? 0 }}">
@@ -239,6 +261,7 @@
       @endforeach
     </tbody>
   </table>
+  </div>
 
   <div class="row">
     <div class="col-12">

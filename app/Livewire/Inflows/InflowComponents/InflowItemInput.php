@@ -18,7 +18,7 @@ class InflowItemInput extends Component
         'item_id'               => '',
         'item_name'             => '',
         'description'           => '',
-        'quantity'              => 1,
+        'quantity'              => null,
         'unit_cost'             => null,
         'amount'                => null,
         'vat_type'              => '',
@@ -30,7 +30,7 @@ class InflowItemInput extends Component
         'errors'                => [],
     ]];
     public ?int  $customer_id      = null;
-    public float $total            = 0;
+    public array $total            = [];
     public array $productItems     = [];
     public array $contractTerms    = [];
     public array $validationErrors = [];
@@ -85,9 +85,22 @@ class InflowItemInput extends Component
         // Initialize valid count tracker
         $this->lastValidCount = count($this->items);
     }
-
-    protected function loadItemData($invoice_id, $oldItems = null)
+    protected function dispatchTaskSelectSelections(): void
     {
+        foreach ($this->items as $index => $item) {
+            if (!empty($item['item_id'])) {
+                $this->dispatch('setTaskSelect', "product_select_{$index}", $item['item_id']);
+            }
+        }
+    }
+    public function loadItemData($invoice_id = null, $oldItems = null)
+    {
+        $invoice_id = $invoice_id ?? $this->invoice_id;
+
+        if (!$invoice_id) {
+            return;
+        }
+
         $invoice = Invoice::with(
                 'invoiceItems',
                 'invoiceItems.itemBreakdowns',
@@ -122,6 +135,7 @@ class InflowItemInput extends Component
                     })->toArray() : [],
                 ];
             })->toArray();
+            $this->dispatchTaskSelectSelections();
         } else if ($oldItems !== null) {
 
             $this->items = $itemsFromDB->map(function ($item) use ($oldItems, $invoice) {
@@ -391,7 +405,8 @@ class InflowItemInput extends Component
         $this->items[$index]['item_name']  = $dataItem->name ?? '';
         $this->items[$index]['description']= $dataItem->description ?? '';
         $this->items[$index]['vat_type']   = $dataItem->vat_type ?? '';
-        $this->items[$index]['quantity']   = floatval($dataItem->duration ?? 1);
+        // $this->items[$index]['quantity']   = floatval($dataItem->duration ?? 1);
+        $this->items[$index]['quantity']   = 1; // Service dataItem
         $this->items[$index]['amount']  = floatval(
             $dataItem->project?->amount
             ?? 0
@@ -510,13 +525,13 @@ class InflowItemInput extends Component
     {
         $total = 0;
         foreach ($this->items as $index => $item) {
-            $qty  = floatval(str_replace(',', '', $item['quantity']  ?? 1));
-            $cost = floatval(str_replace(',', '', $item['unit_cost'] ?? 0));
+            $qty      = floatval(str_replace(',', '', $item['quantity'] ?? 1));
+            $cost     = floatval(str_replace(',', '', $item['unit_cost'] ?? 0));
+            $subtotal = $qty * $cost;
 
-            $this->items[$index]['totals'] = $qty * $cost;
-            // $total += $qty * $cost;
+            // $this->items[$index]['totals'] = $subtotal;
+            $this->total[$index] = $subtotal;
         }
-        // $this->total = $total;
     }
 
     #[On('dispatchItemsUpdatedEvent')]

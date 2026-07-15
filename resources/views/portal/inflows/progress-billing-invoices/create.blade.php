@@ -180,11 +180,11 @@
       )
 
       {{-- !! This is the email-invoice feature component !! --}}
-      @include('_partials.components.email-invoice-form',
+      {{-- @include('_partials.components.email-invoice-form',
       [
         'category' => 'progress-billing',
         'organization' => $organization
-      ])
+      ]) --}}
     </div>
   </div>
 </div>

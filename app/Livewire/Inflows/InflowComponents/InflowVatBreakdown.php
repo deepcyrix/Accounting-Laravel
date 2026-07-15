@@ -118,7 +118,8 @@ class InflowVatBreakdown extends Component
         if ($this->discount_type === 'percent') {
             $ratio = $this->getDiscountRatio();
             foreach ($items as $item) {
-                $amount = $this->parseMoney($item['totals'] ?? 0);
+                $amount = $this->parseMoney($item['quantity']) * $this->parseMoney($item['unit_cost']);
+                // $amount = $this->parseMoney($item['totals'] ?? 0);
                 $type = $item['vat_type'] ?? null;
 
                 if (!$type || $amount <= 0) continue;
@@ -161,7 +162,8 @@ class InflowVatBreakdown extends Component
             // 2. Prepare a copy of item amounts
             $item_amounts = [];
             foreach ($items as $idx => $item) {
-                $item_amounts[$idx] = $this->parseMoney($item['totals'] ?? 0);
+                $item_amounts[$idx] = $this->parseMoney($item['quantity']) * $this->parseMoney($item['unit_cost']);
+                // $item_amounts[$idx] = $this->parseMoney($item['totals'] ?? 0);
             }
 
             $remaining_discount = $this->discount_amount;
@@ -217,7 +219,8 @@ class InflowVatBreakdown extends Component
     {
         $this->total_vat_inc = 0;
         foreach ($items as $item) {
-            $amount = $this->parseMoney($item['totals'] ?? 0);
+            $amount = $this->parseMoney($item['quantity']) * $this->parseMoney($item['unit_cost']);
+            // $amount = $this->parseMoney($item['totals'] ?? 0);
             if ($amount <= 0) continue;
             $this->total_vat_inc += $amount;
         }

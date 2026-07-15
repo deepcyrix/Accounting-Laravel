@@ -220,11 +220,11 @@
       @endif
 
       {{-- !! This is the email-invoice feature component !! --}}
-      @include('_partials.components.email-invoice-form',
+      {{-- @include('_partials.components.email-invoice-form',
       [
         'category' => 'sales',
         'organization' => $organization
-      ])
+      ]) --}}
     </div>
   </div>
 </div>
