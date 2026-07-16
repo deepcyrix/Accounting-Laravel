@@ -173,12 +173,10 @@
         </div>
 
         @if($advanceEntry->latestStatus->name == 'liquidated' && $advanceEntry->paymentRequest && $advanceEntry->paymentRequest->latestStatus->name == 'Closed' && $advanceEntry->liquidations->whereNotNull('actual_amt')->count() > 0)
-          @if($advanceEntry->reimbursement || $advanceEntry->cashReturn || $advanceEntry->variance_value == 0)
-            @if ($variance_value == 0)
-              @include('_partials.forms.approve-entry', [
-                'url' => route('portal.cash-advances.close', $cipher)
-              ])
-            @endif
+          @if($advanceEntry->reimbursement || $advanceEntry->cashReturn)
+            @include('_partials.forms.approve-entry', [
+              'url' => route('portal.cash-advances.close', $cipher)
+            ])
           @endif
         @endif
 

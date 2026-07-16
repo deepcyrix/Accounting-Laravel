@@ -63,6 +63,17 @@ class CashAdvances extends AbstractBaseWidget
             })
             ->sum('budget_amt');
 
+        $postLiquidatedCount = CashAdvance::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'post-liquidated');
+            })
+            ->count();
+        $postLiquidatedAmt = CashAdvance::organizationWide()
+            ->whereHas('latestStatus', function ($query_status) {
+                $query_status->where('name', 'post-liquidated');
+            })
+            ->sum('budget_amt');
+
         $liquidatedCount = CashAdvance::organizationWide()
             ->whereHas('latestStatus', function ($query_status) {
                 $query_status->where('name', 'liquidated');
@@ -125,6 +136,14 @@ class CashAdvances extends AbstractBaseWidget
                 'content' => $this->formatNumber($uploadedAmt),
                 'subheader' => "{$uploadedCount} entries",
                 'url' => appendQueryParams(['status' => 'uploaded']),
+            ],
+            [
+                'icon' => 'ti-file-like',
+                'iconbg' => 'bg-primary-lt',
+                'header' => 'Post Liquidation',
+                'content' => $this->formatNumber($postLiquidatedAmt),
+                'subheader' => "{$postLiquidatedCount} entries",
+                'url' => appendQueryParams(['status' => 'post-liquidated']),
             ],
             [
                 'icon' => 'ti-file-like',

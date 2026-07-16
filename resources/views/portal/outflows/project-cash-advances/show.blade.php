@@ -102,7 +102,7 @@
               $advanceEntry->latestStatus->name == 'post-liquidated' ||
               $advanceEntry->latestStatus->name == 'liquidated'
             )
-            @if(empty($advanceEntry->reimbursement) && empty($advanceEntry->cashReturn))
+            {{-- @if(empty($advanceEntry->reimbursement) && empty($advanceEntry->cashReturn)) --}}
               <div class="card border-0 mb-3">
                 <div class="card-body row m-1">
                   <div class="d-grid gap-2">
@@ -118,7 +118,7 @@
                   </div>
                 </div>
               </div>
-            @endif
+            {{-- @endif --}}
           @endif
         @endif
 
@@ -171,12 +171,10 @@
         </div>
 
         @if($advanceEntry->latestStatus->name == 'liquidated' && $advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed' && $advanceEntry->liquidations->whereNotNull('actual_amt')->count() > 0)
-          @if($advanceEntry->reimbursement || $advanceEntry->cashReturn || $advanceEntry->variance_value == 0)
-            @if ($variance_value == 0)
-              @include('_partials.forms.approve-entry', [
+          @if($advanceEntry->reimbursement || $advanceEntry->cashReturn)
+            @include('_partials.forms.approve-entry', [
               'url' => route('portal.project-cash-advances.close', $cipher)
-                ])
-            @endif
+            ])
           @endif
         @endif
 

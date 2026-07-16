@@ -191,11 +191,18 @@
                       <tr>
                         <!-- INV ID --> 
                         <td>
-                          <strong>{{ $invoice->code }}</strong><br>
+                          <a href="{{ $invoice->route_link }}" target="_blank">
+                            <strong>
+                              {{ $invoice->code }}
+                            </strong>
+                          </a>
+                          <br>
 
-                          <small>
-                            Project: {{ $invoice->project?->name }}
-                          </small>
+                          @if ($invoice->project)
+                            <small>
+                              Project: {{ $invoice->project?->name }}
+                            </small>
+                          @endif
 
                           {{-- @if($invoice->journal_description)
                             <br>
