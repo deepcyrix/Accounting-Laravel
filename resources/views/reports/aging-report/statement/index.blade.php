@@ -194,7 +194,7 @@
                           <strong>{{ $invoice->code }}</strong><br>
 
                           <small>
-                            Project: {{ $invoice->project->name }}
+                            Project: {{ $invoice->project?->name }}
                           </small>
 
                           {{-- @if($invoice->journal_description)
