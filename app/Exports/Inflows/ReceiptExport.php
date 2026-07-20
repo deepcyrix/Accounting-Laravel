@@ -68,7 +68,8 @@ class ReceiptExport implements FromView, ShouldAutoSize, WithColumnFormatting
     public function columnFormats(): array
     {
         return [
-            'G' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Amount Column e.g 12,000.00
+            'H' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Amount Column e.g 12,000.00
+            'I' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
         ];
     }
 }

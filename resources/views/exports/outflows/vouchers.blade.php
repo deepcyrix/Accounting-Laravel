@@ -2,6 +2,7 @@
   <thead>
     <tr>
         <th>CAVID</th>
+        <th>Reference Code</th>
         <th>Organization</th>
         <th>Status</th>
         <th>Date</th>
@@ -38,6 +39,7 @@
       @foreach($row->voucherItems as $cvi)
         <tr>
           <td>{{ $row->code }}</td>
+          <td>{{ $row->code_optional ?? '-' }}</td>
           <td>{{ $row->organization->name }}</td>
           <td>{{ $row->status }}</td>
           <td>{{ $row->date ? date('m/d/Y', strtotime($row->date)) : null }}</td>

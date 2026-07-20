@@ -83,8 +83,7 @@ class VoucherExport implements FromView, ShouldAutoSize, WithColumnFormatting
     public function columnFormats(): array
     {
         return [
-            'B' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
-            'G' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
+            'B' => NumberFormat::FORMAT_NUMBER,
             'H' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Amount Requested Column e.g 12,000.00
             'I' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
             'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
@@ -92,9 +91,10 @@ class VoucherExport implements FromView, ShouldAutoSize, WithColumnFormatting
             'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
             'M' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
             'N' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
-            'P' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
+            'O' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
             'Q' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
-            'T' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
+            'R' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
+            'U' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
         ];
     }
 }

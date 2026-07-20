@@ -2,6 +2,7 @@
   <thead>
     <tr>
         <th>PRID</th>
+        <th>Reference Code</th>
         <th>Organization</th>
         <th>Requestor</th>
         <th>Status</th>
@@ -56,6 +57,7 @@
           @foreach ($breakdowns as $pri)
             <tr>
               <td>{{ $row->code }}</td>
+              <td>{{ $row->code_optional ?? '-' }}</td>
               <td>{{ $row->organization->name }}</td>
               <td>{{ $row->requestor }}</td>
               <td>{{ $row->status }}</td>
@@ -119,6 +121,7 @@
         @else
           <tr>
             <td>{{ $row->code }}</td>
+            <td>{{ $row->code_optional ?? '-' }}</td>
             <td>{{ $row->organization->name }}</td>
             <td>{{ $row->requestor }}</td>
             <td>{{ $row->status }}</td>
@@ -167,6 +170,7 @@
         @foreach ($row->paymentRequestItems as $pri)
         <tr>
           <td>{{ $row->code }}</td>
+          <td>{{ $row->code_optional ?? '-' }}</td>
           <td>{{ $row->organization->name }}</td>
           <td>{{ $row->requestor }}</td>
           <td>{{ $row->status }}</td>
@@ -230,7 +234,7 @@
     @endswitch
   @endforeach
   <tr>
-    <td colspan="11">Overall Total Amount Requested</td>
+    <td colspan="12">Overall Total Amount Requested</td>
     <td>{{ $rows->sum('total_amt') }}</td>
   </tr>
   @if ($startDate && $endDate)

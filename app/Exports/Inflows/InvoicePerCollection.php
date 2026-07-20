@@ -83,8 +83,8 @@ class InvoicePerCollection implements FromView, ShouldAutoSize, WithColumnFormat
     public function columnFormats(): array
     {
         return [
-            'G' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
-            'H' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Unit Cost Column e.g 12,000.00
+            'H' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
+            'I' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Unit Cost Column e.g 12,000.00
         ];
     }
 

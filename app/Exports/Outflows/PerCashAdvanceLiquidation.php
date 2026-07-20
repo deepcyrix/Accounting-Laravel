@@ -99,7 +99,7 @@ class PerCashAdvanceLiquidation implements FromView, ShouldAutoSize, WithColumnF
     public function columnFormats(): array
     {
         return [
-            'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
+            'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
             'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
         ];
     }

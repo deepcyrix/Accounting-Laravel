@@ -125,9 +125,9 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
     {
         return [
             'B' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
-            'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Amount Requested Column e.g 12,000.00
-            'P' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Amount Column e.g 12,000.00
-            'V' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Breakdown Amount Column e.g 12,000.00
+            'M' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Amount Requested Column e.g 12,000.00
+            'Q' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Amount Column e.g 12,000.00
+            'W' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Breakdown Amount Column e.g 12,000.00
         ];
     }
 }

@@ -2,6 +2,7 @@
   <thead>
     <tr>
         <th>TVID</th>
+        <th>Reference Code</th>
         <th>Organization</th>
         <th>Status</th>
         <th>Date</th>
@@ -39,6 +40,8 @@
         <tr>
           <!-- Code -->
           <td>{{ $row->code }}</td>
+          <!-- Reference Code -->
+          <td>{{ $row->code_optional ?? '-' }}</td>
           <!-- Organization -->
           <td>{{ $row->organization->name }}</td>
           <!-- Status -->

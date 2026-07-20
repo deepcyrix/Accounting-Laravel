@@ -2,6 +2,7 @@
   <thead>
     <tr>
         <th>PCVID</th>
+        <th>Reference Code</th>
         <th>Organization</th>
         <th>Status</th>
         <th>Date</th>
@@ -38,6 +39,7 @@
       @foreach($row->pettyCashItems as $cvi)
         <tr>
           <td>{{ $row->code }}</td>
+          <td>{{ $row->code_optional ?? '-' }}</td>
           <td>{{ $row->organization->name }}</td>
           @switch($row->latestStatus?->name)
             @case('draft')

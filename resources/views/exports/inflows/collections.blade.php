@@ -2,6 +2,7 @@
   <thead>
     <tr>
         <th>INVID</th>
+        <th>Reference Code</th>
         <th>Organization</th>
         <th>Due Date</th>
         <th>Collection Date</th>
@@ -27,6 +28,8 @@
           <tr>
             {{-- INVID --}}
             <td>{{ $row->code }}</td>
+            {{-- Reference Code --}}
+            <td>{{ $row->code_optional ?? '-' }}</td>
             {{-- Organization --}}
             <td>{{ $row->organization->name }}</td>
             {{-- Due Date --}}
@@ -73,6 +76,8 @@
           <tr>
             {{-- INVID --}}
             <td>{{ $row->code }}</td>
+            {{-- Reference Code --}}
+            <td>{{ $row->code_optional ?? '-' }}</td>
             {{-- Organization --}}
             <td>{{ $row->organization->name }}</td>
             {{-- Due Date --}}

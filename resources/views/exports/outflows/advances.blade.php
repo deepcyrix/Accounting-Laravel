@@ -2,6 +2,7 @@
   <thead>
     <tr>
         <th>CAID</th>
+        <th>Reference Code</th>
         <th>Organization</th>
         <th>Status</th>
         <th>CA Budget Amount</th>
@@ -48,6 +49,8 @@
       <tr>
         <!-- CAID -->
         <td>{{ $row->code }}</td>
+        <!-- Reference Code -->
+        <td>{{ $row->code_optional ?? '-' }}</td>
         <!-- Organization -->
         <td>{{ $row->organization->name }}</td>
         <!-- Status -->
@@ -96,7 +99,7 @@
       
     @endforeach
     <tr>
-      <td colspan="3">Total Budget Amount</td>
+      <td colspan="4">Total Budget Amount</td>
       <td><b>{{ $rows->sum('budget_amt') }}</b></td>
       <td><b>{{ $rows->sum('actual_amt') }}</b></td>
     </tr>

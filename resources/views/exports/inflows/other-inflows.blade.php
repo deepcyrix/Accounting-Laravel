@@ -2,6 +2,7 @@
   <thead>
   <tr>
       <th>OTID</th>
+      <th>Reference Code</th>
       <th>Organization</th>
       <th>Status</th>
       <th>Project</th>
@@ -36,6 +37,7 @@
       @endphp
       <tr>
         <td>{{ $row->code ?? '-' }}</td>
+        <td>{{ $row->code_optional ?? '-' }}</td>
         <td>{{ $row->organization->name }}</td>
         <td>{{ $status ?? '-' }}</td>
         <td>{{ $row->project->name ?? '-' }}</td>
@@ -70,7 +72,7 @@
     @endforeach
   @endforeach
   <tr>
-    <td colspan="11">Overall Total Expected Amount</td>
+    <td colspan="12">Overall Total Expected Amount</td>
     <td>{{ $rows->sum('total_expected_amt') }}</td>
   </tr>
   </tbody>

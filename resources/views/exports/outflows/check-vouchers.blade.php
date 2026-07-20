@@ -2,6 +2,7 @@
   <thead>
     <tr>
         <th>CHVID</th>
+        <th>Reference Code</th>
         <th>Organization</th>
         <th>Status</th>
         <th>Date</th>
@@ -41,6 +42,7 @@
       @foreach($row->checkItems as $cvi)
         <tr>
           <td>{{ $row->code }}</td>
+          <td>{{ $row->code_optional ?? '-' }}</td>
           <td>{{ $row->organization->name }}</td>
           @switch($row->latestStatus?->name)
             @case('draft')
@@ -117,7 +119,7 @@
       @endforeach
     @endforeach
     <tr>
-      <td colspan="6">Overall Total Amount</td>
+      <td colspan="7">Overall Total Amount</td>
       <td>{{ $rows->sum('total_amt') }}</td>
     </tr>
     @if ($startDate && $endDate)

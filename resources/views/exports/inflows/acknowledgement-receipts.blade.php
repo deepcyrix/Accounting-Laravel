@@ -2,6 +2,7 @@
   <thead>
   <tr>
       <th>ARID</th>
+      <th>Reference Code</th>
       <th>Organization</th>
       <th>Status</th>
       <th>Received From</th>
@@ -20,6 +21,7 @@
   @foreach($rows as $row)
     <tr>
       <td>{{ $row->code ?? '-' }}</td>
+      <td>{{ $row->code_optional ?? '-' }}</td>
       <td>{{ $row->organization->name }}</td>
       <td>{{ $row->currentStatus()->name ?? '-' }}</td>
       <td>{{ $row->received_from ?? '-' }}</td>
@@ -50,7 +52,7 @@
     </tr>
   @endforeach
   <tr>
-    <td colspan="6">Total Amount</td>
+    <td colspan="7">Total Amount</td>
     <td>{{ $rows->sum('amount') }}</td>
   </tr>
   @if ($startdate && $enddate)

@@ -2,6 +2,7 @@
   <thead>
     <tr>
         <th>CHVID</th>
+        <th>Reference code</th>
         <th>Bank Recon ID</th>
         <th>Bank Transaction Code</th>
         <th>Total Allocated Amount</th>
@@ -21,6 +22,10 @@
           {{-- CHID --}}
           <td>
             {{ $entry->code ?? null }}
+          </td>
+          {{-- Reference Code --}}
+          <td>
+            {{ $entry->code_optional ?? '-' }}
           </td>
           {{-- Bank Recon ID --}}
           <td>

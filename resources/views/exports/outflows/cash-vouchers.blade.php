@@ -2,6 +2,7 @@
   <thead>
     <tr>
         <th>CAVID</th>
+        <th>Reference Code</th>
         <th>Organization</th>
         <th>Status</th>
         <th>Date</th>
@@ -40,6 +41,8 @@
         <tr>
           <!-- Code -->
           <td>{{ $row->code }}</td>
+          <!-- Reference Code -->
+          <td>{{ $row->code_optional ?? '-' }}</td>
           <!-- Organization -->
           <td>{{ $row->organization->name }}</td>
           <!-- Status -->
@@ -124,7 +127,7 @@
       @endforeach
     @endforeach
     <tr>
-      <td colspan="7">Overall Total Amount Requested</td>
+      <td colspan="8">Overall Total Amount Requested</td>
       <td>{{ $rows->sum('total_amt') }}</td>
     </tr>
     @if ($startDate && $endDate)

@@ -2,6 +2,7 @@
   <thead>
   <tr>
       <th>INVID</th>
+      <th>Reference Code</th>
       <th>Organization</th>
       <th>Status</th>
       <th>Customer</th>
@@ -32,6 +33,7 @@
       @forelse ($item->itemBreakdowns as $ib)
         <tr>
           <td>{{ $row->code }}</td>
+          <td>{{ $row->code_optional ?? '-' }}</td>
           <td>{{ $row->organization->name }}</td>
           <td>{{ $row->currentStatus()->name ?? '-' }}</td>
           <td>{{ ucwords($row->customer?->entry ?? '-') }}</td>
@@ -73,6 +75,7 @@
       @empty
         <tr>
           <td>{{ $row->code }}</td>
+          <td>{{ $row->code_optional ?? '-' }}</td>
           <td>{{ $row->organization->name }}</td>
           <td>{{ $row->currentStatus()->name ?? '-' }}</td>
           <td>{{ ucwords($row->customer?->entry ?? '-') }}</td>
@@ -115,7 +118,7 @@
     @endforeach
   @endforeach
   <tr>
-    <td colspan="17">Total Amount</td>
+    <td colspan="18">Total Amount</td>
     <td>{{ $rows->sum('total') }}</td>
   </tr>
   @if ($startdate && $enddate)

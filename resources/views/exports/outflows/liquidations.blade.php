@@ -2,6 +2,7 @@
   <thead>
     <tr>
         <th>CAID</th>
+        <th>Reference Code</th>
         <th>Organization</th>
         <th>Status</th>
         <th>Requestor</th>
@@ -47,6 +48,8 @@
         <tr>
           <!-- CAID -->
           <td>{{ $row->code }}</td>
+          <!-- Reference Code --> 
+          <td>{{ $row->code_optional ?? '-' }}</td>
           <!-- Organization -->
           <td>{{ $row->organization->name }}</td>
           <!-- Status -->
