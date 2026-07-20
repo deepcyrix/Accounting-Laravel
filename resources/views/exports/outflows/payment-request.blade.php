@@ -40,8 +40,20 @@
     @switch($row->type)
       @case('ca')
       @case('pca')
-        @if ($row->cashAdvance?->liquidations)
-          @foreach ($row->cashAdvance->liquidations as $pri)
+        @if ($row->cashAdvance?->liquidations || $row->projectCashAdvance?->liquidations)
+          @php
+            $breakdowns = collect([]);
+            if ($row->cashAdvance?->liquidations) {
+              foreach ($row->cashAdvance?->cashAdvanceBudgetItems as $budget_item) {
+                $breakdowns->push($budget_item);
+              }
+            } else {
+              foreach ($row->projectCashAdvance?->projectBudgetItems as $budget_item) {
+                $breakdowns->push($budget_item);
+              }
+            }
+          @endphp
+          @foreach ($breakdowns as $pri)
             <tr>
               <td>{{ $row->code }}</td>
               <td>{{ $row->organization->name }}</td>
