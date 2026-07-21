@@ -127,6 +127,7 @@ class AcknowledgementReceiptController extends Controller
         $organization = $this->getOrganization();
         $receipt = $this->moduleClass::create([
             'organization_id' => $organization->id,
+            'code_optional' => $request->code_optional,
             'received_from' => $request->received_from,
             'amount' => $request->amount,
             'bank_id' => $request->bank_id,
@@ -239,6 +240,7 @@ class AcknowledgementReceiptController extends Controller
         $this->authorize('update', $receipt, $this->moduleClass);
         $receipt->update([
             'organization_id' => auser()->active_organization_id,
+            'code_optional' => $request->code_optional,
             'received_from' => $request->received_from,
             'amount' => $request->amount,
             'bank_id' => $request->bank_id,

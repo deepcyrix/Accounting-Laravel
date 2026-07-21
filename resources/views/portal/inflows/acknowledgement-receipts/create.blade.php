@@ -55,6 +55,20 @@
                 </section>
                 <p align="center" style="margin:0 50px; ">&nbsp;</p>
                 <div class="container py-3">
+                  <div class="row mb-3">
+                    <div class="col-md-6">
+                      <label class="form-label fw-semibold">Reference Code</label>
+                      <input type="text"
+                        id="code_optional_field"
+                        name="code_optional"
+                        value="{{ old('code_optional') }}"
+                        class="form-control"
+                        maxlength="30"
+                        pattern="^[A-Za-z0-9 _\\-()]{0,30}$"
+                        placeholder="Enter reference code" />
+                      @include('_partials.validation', ['invalid' => 'enter where you received from'])
+                    </div>
+                  </div>
                   <!-- Row: Received From + Amount -->
                   <div class="row mb-3">
                     <div class="col-md-6">

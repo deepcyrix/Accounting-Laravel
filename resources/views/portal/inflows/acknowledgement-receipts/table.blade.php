@@ -21,12 +21,28 @@
         @forelse ($receipts as $item)
         <tr>
           <td class="text-primary">
-            <input class="form-check-input align-middle my-0 me-3" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
-            @if($item->deleted_at)
-            {{ $item->code }}
-            @else
-            <a class="show-record" href="{{ route('portal.acknowledgement-receipts.show', encrypt($item->code)) }}">{{ $item->code }}</a>
-            @endif
+            <div class="d-flex align-items-start">
+              <div>
+                <input class="form-check-input align-middle my-0 me-3" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
+              </div>
+              <div class="flex-grow-1">
+                @if($item->deleted_at)
+                  {{ $item->code }}
+                  @if ($item->code_optional)
+                    <div class="mt-1">
+                      <i class="fs-6 wrap-requestor">Reference Code: {{ $item->code_optional }}</i>
+                    </div>
+                  @endif
+                @else
+                  <a class="show-record" href="{{ route('portal.acknowledgement-receipts.show', encrypt($item->code)) }}">{{ $item->code }}</a>
+                  @if ($item->code_optional)
+                    <div class="mt-1">
+                      <i class="fs-6 wrap-requestor">Reference Code: {{ $item->code_optional }}</i>
+                    </div>
+                  @endif
+                @endif
+              </div>
+            </div>
           </td>
           <td>
             @switch($item->currentStatus()->name)

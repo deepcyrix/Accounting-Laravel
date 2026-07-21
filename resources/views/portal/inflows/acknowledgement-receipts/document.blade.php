@@ -3,7 +3,8 @@
     @include('_partials.displays.org-info', ['organization' => $organization])
     <section id="doc-header" class="text-center pb-3">
       <h1 class="doc-title">ACKNOWLEDGEMENT RECEIPT</h1>
-      <div id="ack-code"><strong>AR No. <u>{{ $receipt->code }}</u></strong></div>
+      <div id="ack-code"><strong>AR No. <u>{{ $receipt->code }}</u></strong></div><br>
+      <div id="ack-code" class="fs-5"><strong>Reference Code <u>{{ $receipt->code_optional }}</u></strong></div>
     </section>
     <div id="ack-rep-body">
       <section id="ar-content" class="mt-3">

@@ -24,6 +24,7 @@ class AckReceiptStoreRequest extends FormRequest
     public function rules()
     {
         $rules = [
+            'code_optional' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9 _\-()]+$/'],
             'received_from' => 'required|max:255|string',
             'amount' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
             'bank_id' => 'nullable|exists:mysql2.banks,id',
@@ -45,6 +46,8 @@ class AckReceiptStoreRequest extends FormRequest
     public function messages()
     {
         $messages = [
+            'code_optional.max' => 'Reference code must not exceed 30 characters.',
+            'code_optional.regex' => 'Reference code may only contain letters, numbers, spaces, underscores, dashes, and parentheses.',
             'received_from.required' => 'Received from field is required',
             'received_from.max' => 'Received from field must not exceed :max characters.',
             'received_from.string' => 'Received from field invalid format',
