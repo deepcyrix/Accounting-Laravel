@@ -41,7 +41,7 @@
     @switch($row->type)
       @case('ca')
       @case('pca')
-        @if ($row->cashAdvance?->liquidations || $row->projectCashAdvance?->liquidations)
+        @if ($row->cashAdvance?->liquidations->isNotEmpty() || $row->projectCashAdvance?->liquidations->isNotEmpty())
           @php
             $breakdowns = collect([]);
             if ($row->cashAdvance?->liquidations) {
