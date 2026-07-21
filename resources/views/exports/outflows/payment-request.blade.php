@@ -41,10 +41,10 @@
     @switch($row->type)
       @case('ca')
       @case('pca')
-        @if ($row->cashAdvance?->liquidations->isNotEmpty() || $row->projectCashAdvance?->liquidations->isNotEmpty())
+        @if ($row->cashAdvance?->cashAdvanceBudgetItems->isNotEmpty() || $row->projectCashAdvance?->projectBudgetItems->isNotEmpty())
           @php
             $breakdowns = collect([]);
-            if ($row->cashAdvance?->liquidations) {
+            if ($row->cashAdvance?->cashAdvanceBudgetItems->isNotEmpty()) {
               foreach ($row->cashAdvance?->cashAdvanceBudgetItems as $budget_item) {
                 $breakdowns->push($budget_item);
               }
