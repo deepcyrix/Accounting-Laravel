@@ -122,11 +122,11 @@
 
                       <!-- Row: Date Received -->
                       <div class="row mb-3">
-                        {{-- <div class="col-md-4">
+                        <div class="col-md-4">
                           <label class="form-label fw-semibold required">Date Received</label>
                           <input type="date" name="received_date" value="{{ date('Y-m-d', strtotime($receipt->received_date)) }}" class="form-control" required>
                           @include('_partials.validation', ['invalid' => 'enter the date received'])
-                        </div> --}}
+                        </div>
                       </div>
 
                       <!-- Row: Payment Info -->
