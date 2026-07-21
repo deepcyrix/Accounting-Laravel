@@ -40,7 +40,7 @@ class MediaController extends Controller
             ];
 
         }
-        
+
         return view('core.uploader', compact('breadcrumbs', 'modelClass', 'folder'));
     }
 
@@ -56,7 +56,7 @@ class MediaController extends Controller
         $modelClass = $modelClass::where('code', $decipher)->first();
         $moduleTitleSingular = snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()));
         $moduleTitlePlural = snakeToWords(pluralize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()));
-        
+
         if ($moduleTitleSingular == 'Service Invoice') {
             $moduleTitleSingular = 'Service Billing';
             $moduleTitlePlural = 'Service Billings';
@@ -184,6 +184,47 @@ class MediaController extends Controller
         }
     }
 
+    public function attachLinks(Request $request, $folder, $model, $cipher)
+    {
+        $request->validate([
+            'links' => ['required', 'array', 'min:1'],
+            'links.*.name' => ['required', 'string', 'max:255'],
+            'links.*.link' => ['required', 'url'],
+        ]);
+
+        $decipher = decrypt($cipher);
+        $modelClass = 'App\\Models\\'.$folder.'\\'.ucfirst($model);
+
+        if (! class_exists($modelClass)) {
+            abort(404);
+        }
+
+        $modelEntry = $modelClass::where('code', $decipher)->firstOrFail();
+
+        foreach ($request->input('links', []) as $linkData) {
+            $name = trim($linkData['name'] ?? '');
+            $link = trim($linkData['link'] ?? '');
+
+            if ($name === '' || $link === '') {
+                continue;
+            }
+
+            $modelEntry->attachments()->create([
+                'name' => $name,
+                'uuid' => Str::uuid(),
+                'document_link' => $link,
+                'remarks' => 'link',
+                'type' => 'sf',
+                'creator_id' => auser()->id,
+            ]);
+        }
+
+        tracelog($modelEntry, 'attached document links');
+
+        return redirect()->back()
+            ->withSuccess('Document link(s) attached successfully.');
+    }
+
     public function replacewt(Request $request, $uuid)
     {
         $request->validate([
@@ -257,10 +298,10 @@ class MediaController extends Controller
             return redirect()->back()
                 ->withWarning("Invalid. Unknown replace type");
         }
-        
+
     }
 
-    protected function changeLink($uuid) 
+    protected function changeLink($uuid)
     {
         $organization = auser()->organization;
         $decipher = decrypt(request()->modelCode);
@@ -276,8 +317,15 @@ class MediaController extends Controller
         $media = MediaFile::where('uuid', $uuid)->firstOrFail();
 
         if ($media) {
-            if (request()->get('entity_document_link')) {
+            if (request()->filled('entity_link_name')) {
+                $media->name = trim(request()->get('entity_link_name'));
+            }
+
+            if (request()->filled('entity_document_link')) {
                 $media->document_link = request()->get('entity_document_link');
+            }
+
+            if (request()->filled('entity_link_name') || request()->filled('entity_document_link')) {
                 $media->saveQuietly();
                 tracelog($modelEntry, 'updated alternative doc reference link');
             }
@@ -312,15 +360,15 @@ class MediaController extends Controller
                 $obfuscateFilename = obfuscate($modelEntry->code);
                 $combinedName = $cleanFilename . '_' . $obfuscateFilename;
                 $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
-                
+
                 $parentFolder =  isset($modelEntry->parent_folder) ? $modelEntry->parent_folder : '';
                 $categoryFolder = isset($modelEntry->category_folder) ? $modelEntry->category_folder : $modelName;
 
                 $folderStructure = obfuscate($organization->code) . "/{$parentFolder}{$categoryFolder}/{$obfusedEntryCode}/{$ftype}";
                 // Structure: Organization code / Current Model Folder / Current Code / Type / Filename
                 $filename = $folderStructure."/".$basicName;
-                
-                
+
+
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -336,14 +384,17 @@ class MediaController extends Controller
     public function destroy(Request $request, $id)
     {
         $media = MediaFile::findOrFail(decrypt($id));
-        deleteSftpFile($media->attachment);
+        if ($media->attachment != null) {
+            deleteSftpFile($media->attachment);
+        }
+        
         $media->delete();
 
         return redirect()->back()
             ->withSuccess('Media file deleted successfully!');
     }
 
-    public function destroyFile(Request $request, string $modelType, string $model_id, $uuid) 
+    public function destroyFile(Request $request, string $modelType, string $model_id, $uuid)
     {
         $media = MediaFile::where('uuid', decrypt($uuid))
             ->lockForUpdate()->firstOrFail();
@@ -357,13 +408,13 @@ class MediaController extends Controller
         $current_status = $model->latestStatus->name;
         if (
                 in_array(
-                    $current_status, 
+                    $current_status,
                     [
                         'Received'
                         // add more status
                     ]
                 )
-            ) { 
+            ) {
             $model->revertStatus();
         }
 
@@ -386,7 +437,7 @@ class MediaController extends Controller
             $status->delete();
             tracelog($invoice, 'reverse to tax certificate receivable');
         }
-        
+
         deleteSftpFile($media->attachment);
         $media->delete();
 
@@ -397,7 +448,7 @@ class MediaController extends Controller
     public function retrieve($uuid)
     {
         $file = MediaFile::where('uuid',$uuid)->firstOrFail();
-        
+
         if ($file->attachment != null && sftpFileExists($file->attachment)) {
             $pathToFile = getSftpFile($file);
 
@@ -426,7 +477,7 @@ class MediaController extends Controller
     protected function renameTheFile ($uuid)
     {
         $file = MediaFile::whereUuid($uuid)->firstOrFail();
-    
+
         if ($file->attachment != null && sftpFileExists($file->attachment)) {
             $currentPath = $file->attachment;
 

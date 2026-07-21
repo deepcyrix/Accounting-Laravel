@@ -8,16 +8,18 @@
     <div class="col-12">
       <div class="d-grid gap-2 mb-3">
         <div class="mt-1">
-          <div class="form-label">Multiple Upload</div>
+          <div class="form-label">Supporting Documents</div>
         </div>
 
         <a href="{{ route(userside() .'.media-files.index', array_merge([
-            'folder'=> $folder, 
+            'folder'=> $folder,
             'model'=> class_basename($model),
             'id' => encrypt($model->code)]
             , isset($breadcrumbs) ? ['breadcrumbs' => json_encode($breadcrumbs)] : [])
           ) }}"
         class="btn btn-outline-primary">Upload</a>
+
+        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#attach-link-modal">Attach Link</button>
 
       </div>
       @if($model->hasFormFile() || $model->attachments->count() > 0)
@@ -95,7 +97,7 @@
                           'modelClass' => class_basename($model),
                           'modelCode' => encrypt($model->code)
                         ])
-                        <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" 
+                        <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete"
                           data-url="{{ route('portal.media-files.destroyCwt', ['invoice' => encrypt($model->id) ,'uuid' => encrypt($model->ewt_uuid)]) }}">
                           <i class="ti ti-x text-danger" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Delete"></i>
                         </a>
@@ -111,6 +113,9 @@
           <div class="form-label mt-1 mb-0">Supporting Files</div>
           @foreach($model->attachments as $file)
             @if(strpos($file->remarks, 'Tax certificate') !== false)
+              @continue
+            @endif
+            @if(!empty($file->document_link))
               @continue
             @endif
             @if($file->type == 'sf')
@@ -157,6 +162,7 @@
           <div class="text-center">
             <span class="text-center">
 
+              @if($model->hasFormFile())
               <div class="form-label mb-0">Form File</div>
               <div class="d-flex justify-content-center align-items-center">
 
@@ -187,6 +193,7 @@
                   @endif
                 </div>
               </div>
+              @endif
 
               @if(isset($statuses))
                 @if (in_array("Tax certificate on-hand", $statuses))
@@ -194,7 +201,7 @@
 
                     <div class="form-label mb-0">CWT File</div>
                     <div class="d-flex justify-content-center align-items-center">
-                      
+
                       <!-- View Links -->
                       <div class="me-2">
                         @if ($model->attachmentEwtFile && $model->attachmentEwtFile->document_link)
@@ -219,7 +226,7 @@
                             'modelClass' => class_basename($model),
                             'modelCode' => encrypt($model->code)
                           ])
-                          <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" 
+                          <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete"
                             data-url="{{ route('portal.media-files.destroyCwt', ['invoice' => encrypt($model->id) ,'uuid' => encrypt($model->ewt_uuid)]) }}">
                             <i class="ti ti-x text-danger" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Delete"></i>
                           </a>
@@ -231,7 +238,26 @@
                   @endif
                 @endif
               @endif
-              
+
+              @foreach($model->attachments->where(fn($attachment) => !empty($attachment->document_link)) as $linkAttachment)
+                @if($linkAttachment->uuid === ($model->ff_uuid ?? null) || $linkAttachment->uuid === ($model->ewt_uuid ?? null))
+                  @continue
+                @endif
+                <div class="form-label mb-0">Supporting Links</div>
+                <div class="d-flex justify-content-center align-items-center mt-2">
+                  <div class="me-2">
+                    <a href="{{ $linkAttachment->document_link }}" target="_blank">
+                      <i class="link ti ti-external-link me-1"></i> {{ $linkAttachment->name }}
+                    </a>
+                  </div>
+                  <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#replace-link-entry-{{ $linkAttachment->uuid }}" class="ms-2">
+                    <i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" title="Replace"></i>
+                  </a>
+                  <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.media-files.destroy', encrypt($linkAttachment->id)) }}"><i class="ti ti-x text-danger" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Delete"></i>
+                  </a>
+                </div>
+              @endforeach
+
             </span>
           </div>
         @endif
@@ -241,6 +267,80 @@
 @endif
 
 @push('modals-push')
+  <div class="modal modal-blur fade" id="attach-link-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Attach Document Link(s)</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form action="{{ route(userside().'.media-files.attach-links', [
+            'folder' => $folder,
+            'model' => class_basename($model),
+            'id' => encrypt($model->code),
+        ]) }}" method="POST">
+          @csrf
+          <div class="modal-body">
+            <div id="link-repeater-items"></div>
+            <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="add-link-row"><i class="ti ti-plus me-1"></i>Add Another Link</button>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Links</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+@endpush
+
+@push('modals-push')
+  @foreach($model->attachments->where(fn($attachment) => !empty($attachment->document_link)) as $linkAttachment)
+    @if($linkAttachment->uuid === ($model->ff_uuid ?? null) || $linkAttachment->uuid === ($model->ewt_uuid ?? null))
+      @continue
+    @endif
+    <div class="modal modal-blur fade" id="replace-link-entry-{{ $linkAttachment->uuid }}" tabindex="-1" role="dialog" aria-hidden="true">
+      <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <div class="modal-status bg-danger"></div>
+          <form action="{{ route('portal.media-files.replace', ['uuid' => $linkAttachment->uuid, 'type' => 'replace-link']) }}" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+            @csrf
+            <input type="hidden" name="modelFolder" value="{{ $folder }}">
+            <input type="hidden" name="modelClass" value="{{ class_basename($model) }}">
+            <input type="hidden" name="modelCode" value="{{ encrypt($model->code) }}">
+            <div class="modal-body py-4">
+              <div class="text-center mb-3">
+                <h3>Replace Link Entry</h3>
+                <div class="text-muted small">Update the link name and URL for this attachment.</div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label required">Link Name</label>
+                <input type="text" name="entity_link_name" class="form-control" value="{{ $linkAttachment->name }}" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label required">Document Link</label>
+                <input type="url" name="entity_document_link" class="form-control" value="{{ $linkAttachment->document_link }}" placeholder="https://" required>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <div class="w-100">
+                <div class="row">
+                  <div class="col">
+                    <a href="#" class="btn w-100" data-bs-dismiss="modal">Cancel</a>
+                  </div>
+                  <div class="col">
+                    <button type="submit" class="btn btn-danger w-100">Save Changes</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  @endforeach
+
   <div class="modal modal-blur fade" id="multiple-rename" tabindex="-1" role="dialog" aria-hidden="true" data-cy="entity-delete">
     <div class="modal-dialog modal-sm" role="document">
       <div class="modal-content">
@@ -318,6 +418,52 @@
   </script>
   <script>
     $(document).ready(function() {
+      function addLinkRow() {
+        var index = $('#link-repeater-items').find('[data-link-row]').length;
+        var row = $('<div class="row g-2 mb-2 align-items-end" data-link-row></div>');
+
+        row.append('<div class="col-md-4"><label class="form-label">Name</label><input type="text" name="links[' + index + '][name]" class="form-control" required></div>');
+        row.append('<div class="col-md-7"><label class="form-label">Link</label><input type="url" name="links[' + index + '][link]" class="form-control" placeholder="https://" required></div>');
+        row.append('<div class="col-md-1"><button type="button" class="btn btn-outline-danger btn-sm remove-link-row"><i class="ti ti-x"></i></button></div>');
+
+        $('#link-repeater-items').append(row);
+      }
+
+      function reindexLinkRows() {
+        $('#link-repeater-items').find('[data-link-row]').each(function(index) {
+          $(this).find('input').each(function() {
+            var name = $(this).attr('name');
+            if (name) {
+              $(this).attr('name', name.replace(/\[(\d+)\]/, '[' + index + ']'));
+            }
+          });
+        });
+      }
+
+      addLinkRow();
+
+      $('#add-link-row').on('click', function(e) {
+        e.preventDefault();
+        addLinkRow();
+      });
+
+      $(document).on('click', '.remove-link-row', function(e) {
+        e.preventDefault();
+        var rows = $('#link-repeater-items').find('[data-link-row]');
+
+        if (rows.length > 1) {
+          $(this).closest('[data-link-row]').remove();
+          reindexLinkRows();
+        } else {
+          $(this).closest('[data-link-row]').find('input').val('');
+        }
+      });
+
+      $('#attach-link-modal').on('hidden.bs.modal', function() {
+        $('#link-repeater-items').empty();
+        addLinkRow();
+      });
+
       $('#multiple-rename').on('show.bs.modal', function(e) {
         var link = $(e.relatedTarget),
           url = link.data('url'),
