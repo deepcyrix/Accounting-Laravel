@@ -118,7 +118,7 @@
                     </div>
 
                     <div class="col-md-4">
-                      <label class="form-label fw-semibold">Reference #</label>
+                      <label class="form-label fw-semibold">Bank Account #</label>
                       <input type="text" name="reference" value="{{ old('reference') }}" placeholder="Reference number" class="form-control">
                       @include('_partials.validation', ['invalid' => 'enter reference#'])
                     </div>

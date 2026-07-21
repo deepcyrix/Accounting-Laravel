@@ -9,7 +9,7 @@
           <th class="dtheader">@sortablelink('bank_id','Bank')</th>
           <th class="dtheader">@sortablelink('receiver')</th>
           <th class="dtheader text-end">@sortablelink('amount')</th>
-          <th class="dtheader">@sortablelink('reference')</th>
+          <th class="dtheader">@sortablelink('reference', 'Bank Account Number')</th>
           <th class="dtheader">@sortablelink('purpose')</th>
           <th class="dtheader">@sortablelink('received_date','Received Date')</th>
           <th class="dtheader">@sortablelink('created_at', 'Created At')</th>

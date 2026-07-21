@@ -9,7 +9,7 @@
       <th>Bank</th>
       <th>Receiver</th>
       <th>Amount</th>
-      <th>Reference</th>
+      <th>Bank Account #</th>
       <th>Purpose</th>
       <th>Received Date</th>
       <th>Form File</th>
