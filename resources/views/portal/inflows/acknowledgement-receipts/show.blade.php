@@ -98,9 +98,13 @@
           ])
         @endcan
 
-        @cannot('approver acknowledgement-receipts')
-          <div class="fs-3 text-primary mt-2">
-            Please wait for this document to be received.
+        @cannot('approver acknowledgment-receipts')
+          <div class="card mb-3">
+            <div class="card-body text-center">
+              <div class="fs-3 text-primary mt-2">
+                Please wait for this document to be received.
+              </div>
+            </div>
           </div>
         @endcannot
 
@@ -135,7 +139,7 @@
       @livewire('core.category.attach-card', ['module' => $receipt])
 
       @can('print acknowledgment-receipts')
-        @include('_particles.print-doc', ['routePrefix' => 'acknowledgement-receipts', 'cipher' => $cipher, 'optionsEnable' => false])
+        @include('_particles.print-doc', ['routePrefix' => 'acknowledgement-receipts', 'cipher' => $cipher, 'optionsEnable' => true])
       @endcan
       @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Acknowledgement Receipt'])
     </div>
