@@ -184,8 +184,8 @@
           <td>{{ $row->total_amt }}</td>
           <td>{{ $row->instructions }}</td>
           <td>{{ $pri->code }}</td>
-          <td>{{ $pri->budget_item }}</td>
-          <td>{{ $pri->budget_amt }}</td>
+          <td>{{ $pri->name }}</td>
+          <td>{{ $pri->amt }}</td>
           <td>{{ $pri->purpose }}</td>
           <td>{{ $pri->input_tax_type ? inputTaxType($pri->input_tax_type) : '-' }}</td>
           <td>{{ $pri->input_tax ?? '-' }}</td>
