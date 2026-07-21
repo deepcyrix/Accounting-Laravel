@@ -50,16 +50,28 @@
 
       <section id="ar-receiver" class="pt-3">
         {{-- @if ($receipt->latestStatus->name == 'Received') --}}
-          @if ($receipt->approvers->count() > 0)
-            @include('_partials.displays.document-stamp', [
-              'entity' => $receipt,
-              'isCustom' => true,
-              'customTitle' => 'RECEIVED',
-            ])
+          @if (isset($viewType))
+            @if ($viewType === 'pdf')
+              @if(isset($include_document_stamp) && $include_document_stamp && $receipt->approvers)
+                @include('_partials.displays.document-stamp', [
+                  'entity' => $receipt,
+                  'isCustom' => true,
+                  'customTitle' => 'RECEIVED',
+                ])
+              @endif
+            @endif
           @else
-            <div class="alert alert-info">
-              This document is marked as received but has no receiver information.
-            </div>
+            @if ($receipt->approvers->count() > 0)
+              @include('_partials.displays.document-stamp', [
+                'entity' => $receipt,
+                'isCustom' => true,
+                'customTitle' => 'RECEIVED',
+              ])
+            @else
+              <div class="alert alert-info">
+                This document is marked as received but has no receiver information.
+              </div>
+            @endif
           @endif
           
         {{-- @endif --}}
