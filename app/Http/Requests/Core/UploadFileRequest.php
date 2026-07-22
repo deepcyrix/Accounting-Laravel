@@ -33,6 +33,7 @@ class UploadFileRequest extends FormRequest
                 'nullable',
                 'required_without:entity_upload_file',
                 'url',
+                'active_url',
             ],
         ];
     }
@@ -47,6 +48,8 @@ class UploadFileRequest extends FormRequest
 
             'entity_document_link.required_without' => 'Please enter a document link or upload a file.',
             'entity_document_link.url' => 'The document link must be a valid URL (e.g., https://example.com).',
+            
+            'entity_document_link.active_url' => 'The document link must be an active URL that can be reached from the internet.',
         ];
     }
 }

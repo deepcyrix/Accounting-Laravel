@@ -189,7 +189,10 @@ class MediaController extends Controller
         $request->validate([
             'links' => ['required', 'array', 'min:1'],
             'links.*.name' => ['required', 'string', 'max:255'],
-            'links.*.link' => ['required', 'url'],
+            'links.*.link' => ['required', 'url', 'active_url'],
+        ], [
+            'links.*.link.url' => 'Please enter a valid URL for the document link, for example https://example.com.',
+            'links.*.link.active_url' => 'Please enter an active document link URL that can be reached from the internet.',
         ]);
 
         $decipher = decrypt($cipher);
@@ -387,7 +390,7 @@ class MediaController extends Controller
         if ($media->attachment != null) {
             deleteSftpFile($media->attachment);
         }
-        
+
         $media->delete();
 
         return redirect()->back()
