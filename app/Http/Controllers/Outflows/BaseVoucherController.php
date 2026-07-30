@@ -116,6 +116,7 @@ class BaseVoucherController extends Controller
                 'moneyable.currency',
                 'payee',
                 'creator',
+                'organization',
             ])
             ->sortable()
             ->search($search)

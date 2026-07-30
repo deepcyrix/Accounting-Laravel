@@ -35,7 +35,7 @@
                 <button class="btn btn-sm btn-outline-primary modal-trigger-breakdown"
                   type="button"
                   data-bs-toggle="modal"
-                  data-bs-target="#breakdownModal{{ $loop->index }}"
+                  data-bs-target="#breakdownModal"
                   data-item_id="{{ $item->id }}"
                   >
                   <i class="ti ti-zoom-in"></i>
@@ -77,11 +77,18 @@
             {{ ucwords($item->payee?->entry) }}
           </td>
           <td class="text-end">
-            @if ($item->ewt_amount > 0 || $item->total_lewt > 0)
-              {{ accting_format($item->total_lewt) }}
-            @else
-              {{ accting_format($item->total_amt) }}
-            @endif
+            <a class="modal-trigger-particular"
+                type="button"
+                data-bs-toggle="modal"
+                data-bs-target="#particularModal"
+                data-item_id="{{ $item->id }}"
+                >
+              @if ($item->ewt_amount > 0 || $item->total_lewt > 0)
+                {{ accting_format($item->total_lewt) }}
+              @else
+                {{ accting_format($item->total_amt) }}
+              @endif
+            </a>
           </td>
           <td class="wrap-requestor">
             {{ ucwords($item->received_from) }}
@@ -197,24 +204,20 @@
 </div>
 
 @push('modals-push')
-  @forelse ($vouchers as $voucher)
-  <!-- Modal for Voucher Breakdown -->
-  <div class="modal fade" id="breakdownModal{{ $loop->index }}" tabindex="-1" role="dialog" aria-labelledby="breakdownModalLabel{{ $loop->index }}" aria-hidden="true">
+  <div class="modal fade" id="breakdownModal" tabindex="-1" role="dialog" aria-labelledby="breakdownModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-full-width modal-dialog-scrollable" role="document">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="breakdownModalLabel{{ $loop->index }}">
-            Telex Voucher Breakdown - {{ $voucher->code }}
+          <h5 class="modal-title" id="breakdownModalLabel">
+            Telex Voucher Breakdown
           </h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          @if (!$voucher->deleted_at)
-            @livewire('outflows.components.voucher-breakdown-modal', [
-              'item_id' => $voucher->id,
-              'modelClass' => \App\Models\Outflows\TelexVoucher::class
-            ], key('modal-' . $voucher->id))
-          @endif
+          @livewire('outflows.components.voucher-breakdown-modal', [
+            'item_id' => null,
+            'modelClass' => \App\Models\Outflows\TelexVoucher::class
+          ], key('voucher-breakdown-modal'))
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -222,8 +225,29 @@
       </div>
     </div>
   </div>
-  @empty
-  @endforelse
+
+  <div class="modal fade" id="particularModal" tabindex="-1" role="dialog" aria-labelledby="particularModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-full-width modal-dialog-scrollable" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="particularModalLabel">
+            Telex Voucher Particular Items
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          @livewire('outflows.components.voucher-particular-modal', [
+            'item_id' => null,
+            'modelClass' => \App\Models\Outflows\TelexVoucher::class,
+            'itemRelation' => 'telexItems'
+          ], key('voucher-particular-modal'))
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
 @endpush
 
 @push('scripts')
@@ -231,7 +255,7 @@
     document.addEventListener('show.bs.modal', function (event) {
       var button = event.relatedTarget;
 
-      if (!button || !button.classList.contains('modal-trigger-breakdown')) {
+      if (!button) {
         return;
       }
 
@@ -241,8 +265,20 @@
         return;
       }
 
+      var eventName = null;
+
+      if (button.classList.contains('modal-trigger-particular')) {
+        eventName = `loadParticularModal`;
+      } else if (button.classList.contains('modal-trigger-breakdown')) {
+        eventName = `loadBreakdownModal`;
+      }
+
+      if (!eventName) {
+        return;
+      }
+
       if (typeof Livewire !== 'undefined') {
-        Livewire.dispatch(`loadBreakdownModal.${itemId}`, itemId);
+        Livewire.dispatch(eventName, itemId);
       } else {
         console.error('Livewire is not loaded.');
       }

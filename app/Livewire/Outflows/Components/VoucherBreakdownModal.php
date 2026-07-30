@@ -15,14 +15,22 @@ class VoucherBreakdownModal extends Component
 
     public $modelClass;
 
-    public function mount($item_id, $modelClass)
+    public function mount($item_id = null, $modelClass = null)
     {
         $this->item_id = $item_id;
         $this->modelClass = $modelClass;
-        $this->fetchData();
+
+        if ($this->item_id) {
+            $this->fetchData();
+            return;
+        }
+
+        $this->voucher = null;
+        $this->paymentRequests = collect();
+        $this->loaded = true;
     }
 
-    #[On('loadBreakdownModal.{item_id}')]
+    #[On('loadBreakdownModal')]
     public function loadBreakdown($item_id)
     {
         $this->item_id = $item_id;
@@ -31,6 +39,13 @@ class VoucherBreakdownModal extends Component
 
     protected function fetchData()
     {
+        if (!$this->item_id || !$this->modelClass) {
+            $this->voucher = null;
+            $this->paymentRequests = collect();
+            $this->loaded = true;
+            return;
+        }
+
         $voucher = $this->modelClass::with(['payee', 'paymentRequests.payee', 'paymentRequests.latestStatus'])
             ->find($this->item_id);
 
@@ -41,7 +56,7 @@ class VoucherBreakdownModal extends Component
             return;
         }
 
-        
+
 
         $this->voucher = $voucher;
         $this->paymentRequests = $voucher->paymentRequests;
