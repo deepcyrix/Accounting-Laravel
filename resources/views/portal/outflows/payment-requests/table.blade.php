@@ -107,6 +107,9 @@
               @case('ip')
                 <span class="text-capitalize">Invoice Payment</span>
                 @break
+              @case('tp')
+                <span class="text-capitalize"> Telex Payment</span>
+                @break
               @case('dr')
                 <span class="text-capitalize">Disbursement Request</span>
                 @break

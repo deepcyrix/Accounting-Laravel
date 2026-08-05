@@ -227,67 +227,11 @@
                             </td>
                           </tr>
 
-                          <!-- With BIR 2307 Form portion --> 
+                          <!-- With BIR 2307 Form portion -->
                           @livewire('outflows.payment-request.atc-breakdown-portion', [
                             'form_type' => 'edit',
                             'payment_request_id' => $pr->id,
                           ])
-
-                          {{-- <tr id="cwt-information" class="d-none">
-                            <td class="col-4 trlabel ps-2">Fill up CWT Information</td>
-                            <td class="col-2 trstrong p-1">
-                              <div class="row mt-2">
-                                <div class="col-2 mt-2">
-                                  <label for="" class="form-label required">Total Withheld</label>
-                                </div>
-                                <div class="col-10 mx-0">
-                                  <input class="maskedInput form-control expense_item_amt input-right-radius" data-hidden-input="totalEwt" placeholder="Amount" step="0.01" required oninput="checkZero(this)" 
-                                  value="{{ $pr->ewt }}"/>
-                                  <input type="hidden"  class="totalEwt" id="totalEwt" name="ewt" required/>
-                                </div>
-                              </div>
-                              <div class="row">
-                                <div class="col-2 mt-2">
-                                  <label for="" class="form-label required">Year</label>
-                                </div>
-                                <div class="col-10 mt-2">
-                                  <select id="select-period" name="ewt_year" class="form-select">
-                                    @php
-                                      $currentYear = now()->year;
-                                      $startYear = $currentYear - 10;
-                                    @endphp
-                                    @for ($year = $currentYear; $year >= $startYear; $year--)
-                                      <option value="{{ $year }}"
-                                      {{ $year == $pr->ewt_year ? 'selected' : '' }}>
-                                        {{ $year }}
-                                      </option>
-                                    @endfor
-                                  </select>
-                                </div>
-                              </div>
-                              <div class="row">
-                                <div class="col-2 mt-2">
-                                  <label for="" class="form-label required">Quarter</label>
-                                </div>
-                                <div class="col-10 mt-2">
-                                  <select id="quarter" name="ewt_quarter" class="form-control">
-                                    <option value="Q1" {{ $pr->ewt_quarter == 'Q1' ? 'selected' : '' }}>1st Quarter (Jan - Mar)</option>
-                                    <option value="Q2" {{ $pr->ewt_quarter == 'Q2' ? 'selected' : '' }}>2nd Quarter (Apr - Jun)</option>
-                                    <option value="Q3" {{ $pr->ewt_quarter == 'Q3' ? 'selected' : '' }}>3rd Quarter (Jul - Sep)</option>
-                                    <option value="Q4" {{ $pr->ewt_quarter == 'Q4' ? 'selected' : '' }}>4th Quarter (Oct - Dec)</option>
-                                  </select>
-                                </div>
-                              </div>
-                              <div class="row mt-2">
-                                <div class="col-2 mt-2">
-                                  <label for="" class="form-label required">Period</label>
-                                </div>
-                                <div class="col-10 mx-0">
-                                  <input type="text" name="ewt_period" class="form-control floating-daterange" id="daterange" autocomplete="off">
-                                </div>
-                              </div>
-                            </td>
-                          </tr> --}}
 
                           <tr>
                             <td class="col-4 trlabel ps-2">Special Instructions:<br><i class="trnorm">(add bank details, etc.)</i></td>
@@ -355,6 +299,16 @@
             'removeSubmit' => true
           ])
         @endif
+
+        <div class="card">
+          <div class="card-body">
+            <div id="item-removal-warning" class="alert alert-warning small mb-2" role="alert" style="display:none;"></div>
+            <div class="text-muted small">
+              <i class="ti ti-alert-circle me-1"></i>
+              Removing an expense item with an uploaded attachment will also remove that attachment file when the form is saved.
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -463,6 +417,9 @@
     else if(document.getElementById('drid').checked){
       $('#drid').click();
     }
+    else if(document.getElementById('tpid').checked){
+      $('#tpid').click();
+    }
   });
 
   $(document).ready(function () {
@@ -560,7 +517,7 @@
     });
     function addHiddenInput(name, value) {
       let input = $('#prf-form').find('input[name="' + name + '"]');
-      
+
       if (input.length === 0) {
         $('#prf-form').append('<input type="hidden" name="' + name + '" value="' + value + '">');
       } else {
@@ -581,6 +538,33 @@
   });
 </script>
 
+
+<script>
+  $(document).on('click', '.pr-item-delete', function (e) {
+    e.preventDefault();
+
+    const $button = $(this);
+    const hasAttachments = $button.data('has-attachments') === true || $button.data('has-attachments') === 'true';
+    const itemIndex = $button.data('item-index');
+    const message = hasAttachments
+      ? 'This expense item has an uploaded attachment. Removing it here will also remove that attachment file when the form is saved. Continue?'
+      : 'Remove this expense item?';
+
+    Swal.fire({
+      title: 'Confirm removal',
+      text: message,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, remove it',
+      cancelButtonText: 'Cancel',
+      reverseButtons: true,
+    }).then((result) => {
+      if (result.isConfirmed) {
+        Livewire.dispatch('remove-item', { index: itemIndex });
+      }
+    });
+  });
+</script>
 
 <script>
   $(document).ready(function () {
