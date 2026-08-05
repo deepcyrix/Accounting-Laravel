@@ -31,6 +31,12 @@ class InvoiceStoreRequest extends FormRequest
             if (isset($item["subtotal"])) {
                 $item_group[$index]["subtotal"] = $this->parseMoney($item["subtotal"]);
             }
+            if (isset($item["discounts"])) {
+                foreach($item['discounts'] as $dIndex => $discount) {
+                    $item_group[$index]["discounts"][$dIndex]["discount_amount"] = $this->parseMoney($discount["discount_amount"]);
+                    $item_group[$index]['discounts'][$dIndex]['discount_value'] = $this->parseMoney($discount['discount_value']);
+                }
+            }
             $item_group[$index] = array_merge($item_group[$index], ['category' => $this->category]);
         }
 

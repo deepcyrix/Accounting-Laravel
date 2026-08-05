@@ -58,44 +58,15 @@ class InflowVatBreakdown extends Component
      * DISCOUNT METHODS START
      */
 
-    protected function computeDiscount()
+    #[On('discount-updated')]
+    public function setDiscountAmount($items)
     {
-        if ($this->discount_type === 'percent') {
-            $percent = min(100, max(0, floatval($this->discount_value)));
-            $this->discount_amount = ($percent / 100) * $this->total_vat_inc;
-            $this->discount_total_vat_inc = $this->total_vat_inc - $this->discount_amount; // Convert to total after discount
-        } else {
-            // Waterfall discount logic for 'amount' type
-            $amount = floatval($this->parseMoney($this->discount_value));
-            $this->discount_value = $amount; // Ensure discount_value is numeric
-            $this->discount_amount = min($amount, $this->total_vat_inc);
-            // discount_total_vat_inc will be computed in recalculateBreakdown
-        }
-    }
-
-    public function updatedDiscountValue()
-    {
-        $this->computeDiscount();
-        $this->recalculateBreakdown($this->items);
-        $this->computeNetTotalVatInc();
-    }
-
-    public function updatedDiscountType()
-    {
-        $this->discount_value = 0;
         $this->discount_amount = 0;
-        $this->computeDiscount();
-        $this->recalculateBreakdown($this->items);
-        $this->computeNetTotalVatInc();
-    }
-
-    protected function getDiscountRatio(): float
-    {
-        if ($this->discount_type !== 'percent') return 1;
-
-        $percent = min(100, max(0, floatval($this->discount_value)));
-
-        return (100 - $percent) / 100;
+        foreach ($items as $item) {
+            $discounts = $item['discounts'];
+            $this->discount_amount += array_sum(array_column($discounts, 'discount_amount'));
+        }
+        // $this->discount_amount = $this->parseMoney();
     }
 
     /**
@@ -114,103 +85,34 @@ class InflowVatBreakdown extends Component
         $this->non_vat = 0;
         $this->vat = 0;
 
-        // For percent, use ratio; for amount, use waterfall
-        if ($this->discount_type === 'percent') {
-            $ratio = $this->getDiscountRatio();
-            foreach ($items as $item) {
-                $amount = $this->parseMoney($item['quantity']) * $this->parseMoney($item['unit_cost']);
-                // $amount = $this->parseMoney($item['totals'] ?? 0);
-                $type = $item['vat_type'] ?? null;
+        foreach ($items as $item) {
+            $amount = $this->parseMoney($item['quantity']) * $this->parseMoney($item['unit_cost']);
+            // $amount = $this->parseMoney($item['totals'] ?? 0);
+            $type = $item['vat_type'] ?? null;
 
-                if (!$type || $amount <= 0) continue;
-                $amount = $amount * $ratio;
+            if (!$type || $amount <= 0) continue;
 
-                switch ($type) {
-                    case 'VATable':
-                        $vat_base = $amount / (1 + $this->vat_rate);
-                        $vat_amount = $vat_base * $this->vat_rate;
-                        $this->vat_sales += $vat_base;
-                        $this->vat += $vat_amount;
-                        break;
-                    case 'VAT Zero_Rated':
-                        $this->vat_zero_rated += $amount;
-                        break;
-                    case 'VAT Exempt':
-                        $this->vat_exempt += $amount;
-                        break;
-                    case 'NVS':
-                        $this->non_vat += $amount;
-                        break;
-                }
+            $amount -= array_sum(array_column($item['discounts'], 'discount_amount'));
+
+            switch ($type) {
+                case 'VATable':
+                    $vat_base = $amount / (1 + $this->vat_rate);
+                    $vat_amount = $vat_base * $this->vat_rate;
+                    $this->vat_sales += $vat_base;
+                    $this->vat += $vat_amount;
+                    break;
+                case 'VAT Zero_Rated':
+                    $this->vat_zero_rated += $amount;
+                    break;
+                case 'VAT Exempt':
+                    $this->vat_exempt += $amount;
+                    break;
+                case 'NVS':
+                    $this->non_vat += $amount;
+                    break;
             }
-        } else {
-            // Waterfall discount for 'amount' type
-            // 1. Gather all items by vat_type in order
-            $vat_types = [
-                'VATable' => [],
-                'VAT Zero_Rated' => [],
-                'VAT Exempt' => [],
-                'NVS' => [],
-            ];
-            foreach ($items as $idx => $item) {
-                $type = $item['vat_type'] ?? null;
-                if ($type && isset($vat_types[$type])) {
-                    $vat_types[$type][] = $idx;
-                }
-            }
-
-            // 2. Prepare a copy of item amounts
-            $item_amounts = [];
-            foreach ($items as $idx => $item) {
-                $item_amounts[$idx] = $this->parseMoney($item['quantity']) * $this->parseMoney($item['unit_cost']);
-                // $item_amounts[$idx] = $this->parseMoney($item['totals'] ?? 0);
-            }
-
-            $remaining_discount = $this->discount_amount;
-
-            // 3. Apply discount in order
-            foreach ([
-                'VATable',
-                'VAT Zero_Rated',
-                'VAT Exempt',
-                'NVS',
-            ] as $type) {
-                foreach ($vat_types[$type] as $idx) {
-                    if ($remaining_discount <= 0) break 2;
-                    $amt = $item_amounts[$idx];
-                    if ($amt <= 0) continue;
-                    $deduct = min($amt, $remaining_discount);
-                    $item_amounts[$idx] -= $deduct;
-                    $remaining_discount -= $deduct;
-                }
-            }
-
-            // 4. Recompute breakdown using discounted item_amounts
-            foreach ($items as $idx => $item) {
-                $amount = $item_amounts[$idx];
-                $type = $item['vat_type'] ?? null;
-                if (!$type || $amount <= 0) continue;
-                switch ($type) {
-                    case 'VATable':
-                        $vat_base = $amount / (1 + $this->vat_rate);
-                        $vat_amount = $vat_base * $this->vat_rate;
-                        $this->vat_sales += $vat_base;
-                        $this->vat += $vat_amount;
-                        break;
-                    case 'VAT Zero_Rated':
-                        $this->vat_zero_rated += $amount;
-                        break;
-                    case 'VAT Exempt':
-                        $this->vat_exempt += $amount;
-                        break;
-                    case 'NVS':
-                        $this->non_vat += $amount;
-                        break;
-                }
-            }
-            // Set discount_total_vat_inc for display (total after discount)
-            $this->discount_total_vat_inc = array_sum($item_amounts);
         }
+
         $this->computeTotalVatEx();
     }
 
@@ -224,7 +126,8 @@ class InflowVatBreakdown extends Component
             if ($amount <= 0) continue;
             $this->total_vat_inc += $amount;
         }
-        $this->computeDiscount();
+        // $this->computeDiscount();
+        $this->discount_total_vat_inc = $this->total_vat_inc - $this->discount_amount;
         $this->computeNetTotalVatInc();
         // $this->computeTotalEwt();
     }

@@ -63,7 +63,7 @@
 @section('content')
 <div class="container-fluid px-4">
   <div class="row">
-    <div class="col-9">
+    <div class="col-md-9 col-sm-12">
       <div class="row invoice-add">
         <div class="card invoice-preview-card">
           <form class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('portal.sales-invoices.store', ['category' => 'sales']) }}" method="POST" enctype="multipart/form-data">
@@ -182,7 +182,7 @@
       </div>
     </div>
 
-    <div class="col-3">
+    <div class="col-md-3 col-sm-3">
       <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
         @include('_partials.error-alert')
         @include('_partials.warning-alert')

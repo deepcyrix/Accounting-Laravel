@@ -18,6 +18,33 @@ class InvoiceItemRule implements ValidationRule
         $datas = $value;
         foreach($datas as $data){
 
+            if (isset($date['discounts'])){
+                foreach ($data['discounts'] as $discount) {
+                    $discountMessages = [
+                        'discount_amount.regex' => 'Discount Amount field invalid format. (use XX.XX format)',
+                        'discount_amount.numeric' => 'Discount Amount field must be numeric',
+
+                        'discount_value.numeric' => 'Discount Value field must be numeric.',
+
+                        'discount_name.in' => 'Invalid Discount name entered.',
+                        'discount_type.in' => 'Invalid Discount type entered.'
+                    ];
+
+                    
+
+                    $discountValidator = Validator::make($discount, [
+                        'discount_name' => ['nullable', 'string', 'in:regular_discount, special_discount, senior_citizen_discount, pwd_discount'],
+                        'discount_type' => ['nullable', 'string', 'in:amount,percent'],
+                        'discount_amount' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+                        'discount_value' => ['nullable', 'numeric'],
+                    ], $discountMessages);
+
+                    if ($discountValidator->fails()) {
+                        $fail('Please fill out all the fields in the Discounts.');
+                    }
+                }
+            }
+
             $messages = [
                 'item_name.required' => 'The Item field is required.',
                 'item_name.max' => 'The Item field has reached maximum character.',
@@ -51,7 +78,7 @@ class InvoiceItemRule implements ValidationRule
                 'description' => ['required','string','max:255'],
                 'quantity' => ['required','numeric','regex:/^\d+(\.\d{1,2})?$/'],
                 'unit_cost' => ['required','numeric','regex:/^\d+(\.\d{1,2})?$/'],
-                'subtotal' => ['required','numeric','regex:/^\d+(\.\d{1,2})?$/'],
+                'subtotal' => ['nullable','numeric','regex:/^\d+(\.\d{1,2})?$/'],
                 'percentage' => ['nullable','required_if:category,progress-billing'],
             ], $messages);
 

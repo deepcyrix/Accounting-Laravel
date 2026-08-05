@@ -25,6 +25,8 @@ class InvoiceItem extends Model
         'description',
         'unit_cost',
         'subtotal',
+        'discount',
+        'special_discount',
         'item_id',
     ];
 
@@ -50,6 +52,11 @@ class InvoiceItem extends Model
     public function itemBreakdowns()
     {
         return $this->hasMany(ItemBreakdown::class);
+    }
+
+    public function discountItems()
+    {
+        return $this->hasMany(DiscountItem::class);
     }
 
     public function contractTerm()

@@ -113,25 +113,29 @@
             </div>
           </section>
 
-          <section id="doc-items" class="pt-4">
+          <section id="" class="pt-4">
             <div class="table-responsive px-2">
-              <table id="doc-items-list" class="table border-top">
+              <table id="" class="table border-top">
                 <thead>
                   <tr>
-                    <th class="dtheader">Item</th>
-                    <th class="dtheader">Description</th>
-                    <th class="dtheader text-end">Qty</th>
-                    <th class="dtheader text-end">PROJECT CONTRACT AMOUNT</th>
-                    <th class="text-center dtheader">Contract Payment Terms</th>
+                    <th style="background: #fff; color: #206bc4;" class="dtheader">Item</th>
+                    <th style="background: #fff; color: #206bc4;" class="dtheader">Description</th>
+                    <th style="background: #fff; color: #206bc4;" class="dtheader text-end">Qty</th>
+                    <th style="background: #fff; color: #206bc4;" class="dtheader text-end">PROJECT CONTRACT AMOUNT</th>
+                    <th style="background: #fff; color: #206bc4;" class="text-center dtheader">Contract Payment Terms</th>
+                    @if($invoice->discounts->isNotEmpty())
+                      <th style="background: #fff; color: #206bc4;" class="text-end">Discount</th>
+                    @endif
                     {{-- <th class="text-center">Unit Price</th> --}}
-                    <th class="text-end dtheader">Amount</th>
+                    <th style="background: #fff; color: #206bc4;" class="text-end dtheader">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
                   @foreach($invoice->invoiceItems as $invi)
                     <tr>
+                      <!-- Item -->
                       <td>
-                        {{ $invi->serviceItem?->name ?? $invi->item }}
+                        {{ $invi->serviceItem?->name ?? $invi->item }} <br>
                         @switch($invi->vat_type)
                           @case('VATable')
                             <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">VAT Sales</span>
@@ -150,6 +154,7 @@
 
                         @endswitch
                       </td>
+                      <!-- Description -->
                       @if($invi->itemBreakdowns()->count() > 0)
                         <td>
                           <div class="main-item fw-bold">{{ $invi->description }}</div>
@@ -168,12 +173,21 @@
                           @endforeach
                         </td>
                       @else
-                      <td class="text-end">1</td>
+                        <td class="text-end">1</td>
                       @endif
+                      <!-- Project Contract Amount -->
                       <td class="text-end">
                         {{ monefy($invoice->project?->amount, getDocSymbol($invoice->project)) }}
                       </td>
-                      <td class="text-center">{{ $contractTerm?->term }} {{ $contractTerm->percentage }}%</td>
+                      <!-- Contract Payment Terms --> 
+                      <td class="text-center">{{ $contractTerm?->term }} {{ $contractTerm?->percentage }}%</td>
+                      <!-- Discount -->
+                      @if($invoice->discounts->isNotEmpty())
+                        <td class="text-end text-danger">
+                          -{{ monefy($invi->discount) }}
+                        </td>
+                      @endif
+                      <!-- Amount -->
                       <td class="text-end">{{ monefy($invi->subtotal, getDocSymbol($invi)) }}</td>
                     </tr>
                   @endforeach

@@ -24,6 +24,7 @@ class InflowItemInput extends Component
         'vat_type'              => '',
         'totals'                => 1,
         'percentage'            => null,
+        'discounts'             => [],
         'breakdowns'            => [],
         'breakdowns_total'      => 0,
         'breakdowns_validation' => [],
@@ -105,6 +106,7 @@ class InflowItemInput extends Component
                 'invoiceItems',
                 'invoiceItems.itemBreakdowns',
                 'invoiceItems.contractTerm',
+                'invoiceItems.discountItems',
                 'project',
             )
             ->findOrFail($invoice_id);
@@ -114,6 +116,7 @@ class InflowItemInput extends Component
             $this->items = $itemsFromDB->map(function ($item) use ($invoice) {
                 $breakdowns = $item->itemBreakdowns;
                 $contractTerm = $item->contractTerm;
+                $discountItems = $item->discountItems;
 
                 return [
                     'id'         => $item->id,
@@ -126,6 +129,14 @@ class InflowItemInput extends Component
                     'vat_type'   => $item->vat_type ?? '',
                     'totals'     => floatval($item->quantity ?? 1) * floatval($item->unit_cost ?? 0),
                     'percentage' => $contractTerm->id ?? null,
+                    'discounts'  => $discountItems ? $discountItems->map(function ($discount) {
+                        return [
+                            'discount_name' => $discount->document_type ?? '',
+                            'discount_type' => $discount->type ?? '',
+                            'discount_amount' => floatval($discount->amount ?? 0),
+                            'discount_value' => floatval($discount->value ?? 0),
+                        ];
+                    })->toArray() : [],
                     'breakdowns' => $breakdowns ? $breakdowns->map(function ($breakdown) {
                         return [
                             'description' => $breakdown->description,
@@ -153,6 +164,7 @@ class InflowItemInput extends Component
                     'vat_type'   => $oldItems['vat_type'] ?? $item->vat_type ?? '',
                     'totals'     => $oldItems['totals'] ?? floatval($item->quantity ?? 1) * floatval($item->unit_cost ?? 0),
                     'percentage' => $contractTerm->id ?? null,
+                    'discounts'  => $oldItems['discounts'] ?? [],
                     'breakdowns' => isset($oldItems['breakdowns'])
                         ? $oldItems['breakdowns']
                         : ($breakdowns
@@ -286,6 +298,7 @@ class InflowItemInput extends Component
             'vat_type'              => '',
             'totals'                => 1,
             'percentage'            => null,
+            'discounts'             => [],
             'breakdowns'            => [],
             'breakdowns_total'      => 0,
             'breakdowns_validation' => [],
@@ -319,6 +332,7 @@ class InflowItemInput extends Component
         );
         $this->items[$index]['totals'] = $this->items[$index]['quantity'] * $this->items[$index]['unit_cost'];
 
+        $this->items[$index]['discounts'] = [];
         $this->items[$index]['errors'] = [];
         unset($this->validationErrors["items.{$index}"]);
 
@@ -482,6 +496,17 @@ class InflowItemInput extends Component
         $this->lastValidCount = count($this->items);
     }
 
+    public function removeItemDiscounts(int $itemIndex): void
+    {
+        if (!isset($this->items[$itemIndex])) {
+            return;
+        }
+
+        $this->items[$itemIndex]['discounts'] = [];
+        $this->calculateTotals();
+        $this->dispatchItemsUpdated();
+    }
+
     public function addBreakdown(int $itemIndex): void
     {
         $this->items[$itemIndex]['breakdowns'][] = [
@@ -523,15 +548,14 @@ class InflowItemInput extends Component
 
     protected function calculateTotals(): void
     {
-        $total = 0;
         foreach ($this->items as $index => $item) {
             $qty      = floatval(str_replace(',', '', $item['quantity'] ?? 1));
             $cost     = floatval(str_replace(',', '', $item['unit_cost'] ?? 0));
             $subtotal = $qty * $cost;
 
-            // $this->items[$index]['totals'] = $subtotal;
-            $this->total[$index] = $subtotal;
+            $this->total[$index] = $subtotal - array_sum(array_column($item['discounts'], 'discount_amount'));
         }
+        $this->dispatch('discount-updated', items: $this->items);
     }
 
     #[On('dispatchItemsUpdatedEvent')]
@@ -539,6 +563,19 @@ class InflowItemInput extends Component
     {
         $this->dispatch('vat-item-updated', items: $this->items);
         $this->dispatch('compute_total_inc', items: $this->items);
+        $this->dispatch('subtotal_item', items: $this->items);
+    }
+
+    #[On('saveItemDiscounts')]
+    public function saveItemDiscounts(int $itemIndex, array $discounts): void
+    {
+        if (!isset($this->items[$itemIndex])) {
+            return;
+        }
+
+        $this->items[$itemIndex]['discounts'] = $discounts;
+        $this->calculateTotals();
+        $this->dispatchItemsUpdated();
     }
 
     #[On('validate-form')]

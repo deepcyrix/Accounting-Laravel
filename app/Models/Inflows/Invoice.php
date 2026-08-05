@@ -50,6 +50,7 @@ class Invoice extends Model implements ReconTransactionDetails
         'partial_payment', 'ptd', 'balance', 'status', 'public_notes', 'private_notes', 'project_id',
         'attachment', 'uploaded_date', 'uuid', 'category',
         'address_id',
+        'discount', 'special_discount', 'senior_citizen_amount', 'pwd_amount'
     ];
 
     protected $searchableFields = [

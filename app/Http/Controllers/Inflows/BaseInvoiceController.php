@@ -15,6 +15,7 @@ use App\Mail\InvoiceEmail;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
+use App\Models\Inflows\DiscountItem;
 use App\Models\User;
 use App\Models\Core\Review;
 use App\Models\Inflows\ContractTerm;
@@ -319,7 +320,10 @@ class BaseInvoiceController extends Controller
     public function edit($cipher)
     {
         $organization = $this->getOrganization();
-        $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
+        $invoice = $this->moduleClass::with([
+                'invoiceItems.itemBreakdowns',
+                'invoiceItems.discountItems'
+            ])
             ->where('organization_id', $organization->id)
             ->whereCode(decrypt($cipher))
             ->firstOrFail();
@@ -899,17 +903,18 @@ class BaseInvoiceController extends Controller
         $invoice->address_id = $request->selected_customer_address_id;
         $invoice->save();
 
-        if ($invoice->discounts) {
-            if ($request->discount_amount > 0 && $request->discount_value > 0) {
-                Discount::updateOrCreate(
-                    ['invoice_id' => $invoice->id ?? ''],
-                    [
-                        'invoice_id' => $invoice->id,
-                        'amount' => $request->discount_value,
-                        'type' => $request->discount_type ?? 'percent',
-                    ]
-                );
-            } else {
+        if ($request->discount_amount > 0) {
+            Discount::updateOrCreate(
+                ['invoice_id' => $invoice->id ?? ''],
+                [
+                    'invoice_id' => $invoice->id,
+                    'amount' => $request->discount_value,
+                    'type' => $request->discount_type ?? 'percent',
+                    'document_type' => 'regular' // fix value at the moment
+                ]
+            );
+        } else {
+            if ($invoice->discounts) {
                 $invoice->discounts()->delete();
             }
         }
@@ -978,6 +983,12 @@ class BaseInvoiceController extends Controller
             $invi->subtotal = $item['subtotal'];
             $invi->vat_type = $item['vat_type'];
             $invi->item_id = $item['item_id'] ?? null;
+
+            // Discount
+            if (isset($item['discounts'])) {
+                $invi->discount = array_sum(array_column($item['discounts'], 'discount_amount'));
+            }
+
             $invi->save();
 
             if ($this->kbModulePlural == 'progress-billing-invoices') {
@@ -996,6 +1007,19 @@ class BaseInvoiceController extends Controller
                         $bri->qty = $brk['quantity'] ?? null;
                         $bri->save();
                     }
+                }
+            }
+
+            $countDiscount = isset($item['discounts']) ? count($item['discounts']) : 0;
+            if ($countDiscount > 0) {
+                foreach ($item['discounts'] as $discount) {
+                    $discountItem = new DiscountItem();
+                    $discountItem->invoice_item_id = $invi->id;
+                    $discountItem->amount = $discount['discount_amount'];
+                    $discountItem->value = $discount['discount_value'];
+                    $discountItem->type = $discount['discount_type'];
+                    $discountItem->document_type = $discount['discount_name'];
+                    $discountItem->save();
                 }
             }
         }
@@ -1026,6 +1050,10 @@ class BaseInvoiceController extends Controller
                 }
             }
 
+            // if (isset($item['discounts'])) {
+            //     $invi->discount = array_sum(array_column($item['discounts'], 'discount_amount'));
+            // }
+
             $invi = InvoiceItem::updateOrCreate(
                 ['id' => $item['id'] ?? ''],
                 [
@@ -1036,6 +1064,7 @@ class BaseInvoiceController extends Controller
                     'unit_cost' => $item['unit_cost'],
                     'subtotal' => $item['subtotal'],
                     'vat_type' => $item['vat_type'],
+                    'discount' => isset($item['discounts']) ? array_sum(array_column($item['discounts'], 'discount_amount')) : null,
                     'item_id' => $item['item_id'] ?? null,
                 ]
             );
@@ -1064,6 +1093,28 @@ class BaseInvoiceController extends Controller
             }
             ItemBreakdown::where('invoice_item_id', $invi->id)
                 ->whereNotIn('id', $existingIdsBreak)
+                ->forceDelete();
+
+            $countDiscount = isset($item['discounts']) ? count($item['discounts']) : 0;
+            $existingIdsDiscount = [];
+            if ($countDiscount > 0) {
+                foreach ($item['discounts'] as $discount) {
+                    $discountItem = DiscountItem::updateOrCreate(
+                        ['id' => $discount['id'] ?? ''],
+                        [
+                            'invoice_item_id' => $invi->id,
+                            'amount' => $discount['discount_amount'],
+                            'value' => $discount['discount_value'],
+                            'type' => $discount['discount_type'],
+                            'document_type' => $discount['discount_name'],
+                        ]
+                    );
+                    $existingIdsDiscount[] = $discountItem->id;
+                }
+            }
+
+            DiscountItem::where('invoice_item_id', $invi->id)
+                ->whereNotIn('id', $existingIdsDiscount)
                 ->forceDelete();
         }
 

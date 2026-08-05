@@ -68,22 +68,46 @@
             </div>
           </section>
 
-          <section id="doc-items" class="pt-4">
+          <section id="" class="pt-4">
             <div class="table-responsive px-2">
-              <table id="doc-items-list" class="table border-top">
+              <table id="" class="table border-top">
                 <thead>
                   <tr>
-                    <th>Item</th>
-                    <th>Description</th>
-                    <th class="text-center">Qty</th>
-                    <th class="text-end">Unit Price</th>
-                    <th class="text-end">Amount</th>
+                    <th style="background: #fff; color: #206bc4;">Item</th>
+                    <th style="background: #fff; color: #206bc4;">Description</th>
+                    <th style="background: #fff; color: #206bc4;" class="text-center">Qty</th>
+                    <th style="background: #fff; color: #206bc4;" class="text-end">Unit Price</th>
+                    @if($invoice->discounts->isNotEmpty())
+                      <th style="background: #fff; color: #206bc4;" class="text-end">Discount</th>
+                    @endif
+                    <th style="background: #fff; color: #206bc4;" class="text-end">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
                   @foreach($invoice->invoiceItems as $invi)
                     <tr>
-                      <td>{{ $invi->item }}</td>
+                      <!-- Item --> 
+                      <td>
+                        {{ $invi->item }} <br>
+                        @switch($invi->vat_type)
+                          @case('VATable')
+                            <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">VAT Sales</span>
+                            @break
+                          @case('VAT Exempt')
+                            <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">VAT Exempt</span>
+                            @break
+                          @case('VAT Zero_Rated')
+                            <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">VAT Zero Rated</span>
+                            @break
+                          @case('NVS')
+                            <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">Non VAT</span>
+                            @break
+                        
+                          @default
+                            
+                        @endswitch
+                      </td>
+                      <!-- Description -->
                       @if($invi->itemBreakdowns()->count() > 0)
                         <td>
                           <div class="main-item fw-bold">{{ $invi->description }}</div>
@@ -94,6 +118,7 @@
                       @else
                         <td>{{ $invi->description }}</td>
                       @endif
+                      <!-- Qty -->
                       @if($invi->itemBreakdowns()->count() > 0)
                         <td class="text-center">
                           <div class="main-item">{{ remDec($invi->qty) }}</div>
@@ -104,7 +129,15 @@
                       @else
                         <td class="text-center">{{ remDec($invi->qty) }}</td>
                       @endif
+                      <!-- Unit Price -->
                       <td class="text-end">{{ monefy($invi->unit_cost, getDocSymbol($invi)) }}</td>
+                      <!-- Discount -->
+                      @if($invoice->discounts->isNotEmpty())
+                        <td class="text-end text-danger">
+                          -{{ monefy($invi->discount) }}
+                        </td>
+                      @endif
+                      <!-- Amount -->
                       <td class="text-end">{{ monefy($invi->subtotal, getDocSymbol($invi)) }}</td>
                     </tr>
                   @endforeach

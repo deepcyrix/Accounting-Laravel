@@ -14,6 +14,7 @@ class Discount extends Model
         'invoice_id',
         'amount',
         'type',
+        'document_type',
     ];
 
     public function invoice()

@@ -1,13 +1,13 @@
 <div>
 
   <!-- DISCOUNT INPUT -->
-  <div class="d-flex justify-content-end align-items-center gap-2 mb-2">
+  {{-- <div class="d-flex justify-content-end align-items-center gap-2 mb-2">
 
     <span class="fw-semibold">Discount:</span>
 
     <div class="input-group" style="width: 220px;">
 
-      {{-- INPUT --}}
+      <!-- INPUT -->
       @if($discount_type === 'percent')
         <input
           type="number"
@@ -47,7 +47,7 @@
         >
       @endif
 
-      {{-- DROPDOWN --}}
+      <!-- DROPDOWN -->
       <button
         class="btn btn-outline-secondary dropdown-toggle"
         type="button"
@@ -75,7 +75,7 @@
 
     </div>
 
-  </div>
+  </div> --}}
 
   <div class="invoice-calculations ms-5 position-relative" >
     {{-- Loader Overlay --}}
