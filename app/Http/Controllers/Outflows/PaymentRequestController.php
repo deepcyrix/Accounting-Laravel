@@ -512,27 +512,15 @@ class PaymentRequestController extends Controller
                 ->lockForUpdate()->first();
             $this->authorize('update', $pr, $this->moduleClass);
             $pr->organization_id = $organization->id;
-            // $pr->creator_id = auser()->id;
             $pr->code_optional = $request->code_optional;
             $pr->request_date = $request->request_date;
             $pr->mop = $request->mop;
             $pr->type = $request->request_type;
-            // $pr->status = $request->status;
             $pr->req_payment_date = $request->req_payment_date;
             $pr->instructions = $request->instructions;
             $pr->payee_id = $request->vendor_id;
             $pr->tax_code_id = $request->tax_code_id;
             $pr->project_id = $request->project_id;
-            // if ($request->tax_code_id) {
-            //     $pr->ewt = $request->ewt;
-            //     $pr->ewt_year = $request->ewt_year;
-            //     $pr->ewt_quarter = $request->ewt_quarter;
-            //     if ($request->ewt_period) {
-            //         $dateRange = explode(' - ', $request->ewt_period);
-            //         $pr->ewt_period_start = Carbon::parse($dateRange[0]);
-            //         $pr->ewt_period_end = Carbon::parse($dateRange[1]);
-            //     }
-            // }
             $pr->save();
             createSignatories($pr, $request);
 
@@ -691,6 +679,10 @@ class PaymentRequestController extends Controller
         }
     }
 
+    /**
+     * Method that proceeds the PR to next step after Draft status
+     * @param mixed $cipher
+     */
     public function submit($cipher)
     {
         $pr = $this->moduleClass::whereCode(decrypt($cipher))
@@ -869,8 +861,20 @@ class PaymentRequestController extends Controller
         $user = auser();
 
         $verb = 'approved';
-        $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+        $pr = $this->moduleClass::whereCode(decrypt($cipher))
+            ->with('paymentRequestItems')
+            ->firstOrFail();
         $this->authorize('approve', $this->moduleClass);
+
+        $hasAnyAttachment = $pr->paymentRequestItems->some(function ($item) {
+            return $item->attachments->count() > 0;
+        });
+
+        if (! $hasAnyAttachment && $pr->type !== 'ca' && $pr->type !== 'pca') {
+            return redirect()
+                ->route($this->getReturnPath('show'), encrypt($pr->code))
+                ->withDanger('At least one item must have an uploaded attachment.');
+        }
 
         // If approval policy is enabled, check assignment
         if ($pr->isApprovalPolicyEnabled()) {
@@ -929,6 +933,7 @@ class PaymentRequestController extends Controller
         $approvedCount = 0;
         $invalidStatusCount = 0;
         $notAssignedCount = 0;
+        $noAttachmentFileCount = 0;
         $user = auser();
 
         foreach ($paymentRequests as $pr) {
@@ -945,6 +950,15 @@ class PaymentRequestController extends Controller
                     $notAssignedCount++;
                     continue; // Skip this document
                 }
+            }
+
+            $hasAnyAttachment = $pr->paymentRequestItems->some(function ($item) {
+                return $item->attachments->count() > 0;
+            });
+
+            if (! $hasAnyAttachment && $pr->type !== 'ca' && $pr->type !== 'pca') {
+                $noAttachmentFileCount++;
+                continue; // Skip this document
             }
 
             $review = new Review();
@@ -987,6 +1001,9 @@ class PaymentRequestController extends Controller
         }
         if ($notAssignedCount > 0) {
             $skippedDetails[] = "$notAssignedCount (not assigned approver)";
+        }
+        if ($noAttachmentFileCount > 0) {
+            $skippedDetails[] = "$noAttachmentFileCount no attachment file or link found in the document";
         }
         if (!empty($skippedDetails)) {
             $message .= ", skipped: " . implode(", ", $skippedDetails);
