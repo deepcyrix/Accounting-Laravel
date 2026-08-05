@@ -107,6 +107,19 @@
     'table_type' => 'normal'
   ]) --}}
 
+  @livewire('components.status-select', [
+    'label_name' => 'Select Invoices to view',
+    'name' => 'select_invoices',
+    'options' => [
+        '' => 'All',
+        'sales' => 'Sales Invoice',
+        'service' => 'Service Billing',
+        'progress-billing' => 'Progress Billing Invoice'
+    ],
+    'selected' => request()->get('select_invoices') ?? '',
+    'table_type' => 'normal'
+  ])
+
   @livewire('reports.filter-components.as-of-date-input', [
     'name' => 'report_date'
   ])

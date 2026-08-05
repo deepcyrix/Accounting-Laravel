@@ -271,7 +271,7 @@ class AgingReportController extends Controller
         ];
 
         $search = $request->get('search', '');
-        // $invoiceCategory = $request->get('select_invoices', '');
+        $invoiceCategory = $request->get('select_invoices', '');
         session()->forget('reportDate');
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         session()->put('reportDate', $reportDate);
@@ -293,11 +293,14 @@ class AgingReportController extends Controller
             ->sortable()
             ->search($search)
             ->with([
-                'invoices' => function ($query) use ($reportDate, $allCategoryIds){
+                'invoices' => function ($query) use ($reportDate, $allCategoryIds, $invoiceCategory){
                     $query->organizationWide();
                     $query->withValidStatus($reportDate);
                     $query->where('inv_date', '<=', $reportDate->copy());
                     $query->orderBy('due_date');
+                    $query->when($invoiceCategory, function ($query, $invoiceCategory) {
+                        return $query->where('category', $invoiceCategory);
+                    });
                     $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                         $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                             $q->whereIn('categories.id', $allCategoryIds);
@@ -328,27 +331,39 @@ class AgingReportController extends Controller
                     }], 'debit_notes.total_amount');
                 },
             ])
-            ->whereHas('invoices', function ($query) use ($reportDate) {
+            ->whereHas('invoices', function ($query) use ($reportDate, $invoiceCategory) {
                 $query->organizationWide();
+                $query->when($invoiceCategory, function ($query, $invoiceCategory) {
+                    return $query->where('category', $invoiceCategory);
+                });
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy());
                 $query->orderBy('due_date');
             })
-            ->withSum(['invoices as unpaidTotal' => function ($query) use ($reportDate) {
+            ->withSum(['invoices as unpaidTotal' => function ($query) use ($reportDate, $invoiceCategory) {
+                $query->when($invoiceCategory, function ($query, $invoiceCategory) {
+                    return $query->where('category', $invoiceCategory);
+                });
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->selectRaw('SUM(total - (SELECT COALESCE(SUM(ch.pivot_amount), 0)
                                     FROM collection_histories ch
                                     WHERE ch.invoice_id = invoices.id
                                     AND ch.date <= ?))', [$reportDate]);
             }], 'total')
-            ->withSum(['invoices as taxOnHand' => function ($query) use ($reportDate) {
+            ->withSum(['invoices as taxOnHand' => function ($query) use ($reportDate, $invoiceCategory) {
+                $query->when($invoiceCategory, function ($query, $invoiceCategory) {
+                    return $query->where('category', $invoiceCategory);
+                });
                 $query->withValidStatus($reportDate);
                 $query->whereHas('statusFlags', function ($q) use ($reportDate) {
                     $q->where('name', 'Tax certificate on-hand')
                         ->where('date', '<=', $reportDate);
                 });
             }], 'ewt')
-            ->withSum(['invoices as currentx' => function ($query) use ($reportDate, $allCategoryIds) {
+            ->withSum(['invoices as currentx' => function ($query) use ($reportDate, $allCategoryIds, $invoiceCategory) {
+                $query->when($invoiceCategory, function ($query, $invoiceCategory) {
+                    return $query->where('category', $invoiceCategory);
+                });
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->where('due_date', '>=', $reportDate->copy());
@@ -358,7 +373,10 @@ class AgingReportController extends Controller
                     });
                 });
             }], 'total')
-            ->withSum(['invoices as days30' => function ($query) use ($reportDate, $allCategoryIds) {
+            ->withSum(['invoices as days30' => function ($query) use ($reportDate, $allCategoryIds, $invoiceCategory) {
+                $query->when($invoiceCategory, function ($query, $invoiceCategory) {
+                    return $query->where('category', $invoiceCategory);
+                });
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->whereBetween('due_date', [$reportDate->copy()->subDays(30), $reportDate->copy()->subDays(1)]);
@@ -368,7 +386,10 @@ class AgingReportController extends Controller
                     });
                 });
             }], 'total')
-            ->withSum(['invoices as days60' => function ($query) use ($reportDate, $allCategoryIds) {
+            ->withSum(['invoices as days60' => function ($query) use ($reportDate, $allCategoryIds, $invoiceCategory) {
+                $query->when($invoiceCategory, function ($query, $invoiceCategory) {
+                    return $query->where('category', $invoiceCategory);
+                });
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->whereBetween('due_date', [$reportDate->copy()->subDays(60), $reportDate->copy()->subDays(30)]);
@@ -378,7 +399,10 @@ class AgingReportController extends Controller
                     });
                 });
             }], 'total')
-            ->withSum(['invoices as days90' => function ($query) use ($reportDate, $allCategoryIds) {
+            ->withSum(['invoices as days90' => function ($query) use ($reportDate, $allCategoryIds, $invoiceCategory) {
+                $query->when($invoiceCategory, function ($query, $invoiceCategory) {
+                    return $query->where('category', $invoiceCategory);
+                });
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->whereBetween('due_date', [$reportDate->copy()->subDays(90), $reportDate->copy()->subDays(60)]);
@@ -388,7 +412,10 @@ class AgingReportController extends Controller
                     });
                 });
             }], 'total')
-            ->withSum(['invoices as over90' => function ($query) use ($reportDate, $allCategoryIds) {
+            ->withSum(['invoices as over90' => function ($query) use ($reportDate, $allCategoryIds, $invoiceCategory) {
+                $query->when($invoiceCategory, function ($query, $invoiceCategory) {
+                    return $query->where('category', $invoiceCategory);
+                });
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->where('due_date', '<', $reportDate->copy()->subDays(90));
@@ -398,7 +425,10 @@ class AgingReportController extends Controller
                     });
                 });
             }], 'total')
-            ->withSum(['invoices as grandTotal' => function ($query) use ($reportDate, $allCategoryIds) {
+            ->withSum(['invoices as grandTotal' => function ($query) use ($reportDate, $allCategoryIds, $invoiceCategory) {
+                $query->when($invoiceCategory, function ($query, $invoiceCategory) {
+                    return $query->where('category', $invoiceCategory);
+                });
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy());
                 $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
@@ -413,6 +443,9 @@ class AgingReportController extends Controller
         $customers = $perCustomerService->sortAndPaginate($query, $isPaginated, $reportDate);
 
         $invoiceRep = Invoice::organizationWide()
+            ->when($invoiceCategory, function ($query, $invoiceCategory) {
+                return $query->where('category', $invoiceCategory);
+            })
             ->withSum(['histories as paid_amount' => function ($query) use ($reportDate) {
                 $query->where('date', '<=', $reportDate);
             }], 'collection_history_invoice.amount')

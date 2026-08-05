@@ -54,7 +54,11 @@
             $grandTotal = $item->adjusted_grandTotal - $item->invoices->sum('paid_amount');
           @endphp
           <tr>
-            <td>{{ $item->entry }}</td>
+            <td>
+              <a href="{{ route('portal.customers.show', encrypt($item->code)) }}" target="_blank">
+                {{ $item->entry }} <i class="ti ti-external-link me-2"></i>
+              </a>
+            </td>
             <td class="text-end"><div class="mb-3">{{ $currentx > 0 ?  numReport($currentx) : '' }}</div></td>
             <td class="text-end"><div class="mb-3">{{ $days30 > 0 ? numReport($days30) : '' }}</div></td>
             <td class="text-end"><div class="mb-3">{{ $days60 > 0 ? numReport($days60) : '' }}</div></td>
