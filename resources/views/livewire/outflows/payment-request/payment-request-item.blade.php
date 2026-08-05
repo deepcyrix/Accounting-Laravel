@@ -15,7 +15,7 @@
             <input type="hidden" name="pr_item_group[{{ $loop->iteration }}][particular_id]" value="{{ $item['particular_id'] ?? '' }}">
             <div class="d-flex flex-row">
               <div class="me-1">
-                <input
+                <input 
                   type="text"
                   name="pr_item_group[{{ $loop->iteration }}][expense_item]"
                   wire:model.defer="itemArray.{{ $itemIndex }}.expense_item"
@@ -64,9 +64,9 @@
                   @endif
                 </div>
               @endif --}}
-
+          
               <div class="d-flex flex-column flex-fill expense_purpose">
-                  <input
+                  <input 
                     type="text"
                     name="pr_item_group[{{ $loop->iteration }}][expense_item_purpose]"
                     wire:model.defer="itemArray.{{ $itemIndex }}.expense_item_purpose"
@@ -89,28 +89,19 @@
                   $attachments = collect([]);
                 }
               @endphp
-              <div class="">
+              <div class="d-flex flex-row mb-1 with_attachments">
                 @if(count($attachments) > 0)
                   <div class="d-flex flex-row">
-                    <div>
-                      <h3>PRF No. {{ $item['item_code'] }}
-                        {{-- <small class="no-print">
-                          <a class="me-1 rename-record" href="javascript:void(0);" data-bs-toggle="modal"
-                            data-bs-target="#atmt-rename" data-url="{{ route('portal.media-files.rename', $attachments->first()?->uuid) }}"
-                            data-filename="{{ $attachments->first()?->name }}"
-                            >
-                            <i class="ti ti-edit text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rename Filename"></i>
-                          </a>
-                        </small> --}}
-                      </h3>
-                    </div>
-                  </div>
-                  <div>
-                    <small class="fs-5">
-                      <a href="{{ $attachments->first()->document_link }}" target="_blank">
-                        <i class="ti ti-external-link icon me-1"></i>View Link
-                      </a>
-                    </small>
+                    <h3>PRF No. {{ $item['payment_request_code'] }}.{{ $item['item_code'] }}
+                      <small class="no-print">
+                        <a class="me-1 rename-record" href="javascript:void(0);" data-bs-toggle="modal" 
+                          data-bs-target="#atmt-rename" data-url="{{ route('portal.media-files.rename', $attachments->first()?->uuid) }}" 
+                          data-filename="{{ $attachments->first()?->name }}"
+                          >
+                          <i class="ti ti-edit text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rename Filename"></i>
+                        </a>
+                      </small>
+                    </h3>
                   </div>
                 @endif
               </div>
@@ -121,18 +112,18 @@
                     $isImage = in_array($extension, ['jpeg', 'jpg', 'png', 'gif']);
                     $isDocument = in_array($extension, ['pdf', 'doc', 'docx', 'txt']);
                   @endphp
-
+                  
                   @if ($isImage)
                     @php
                       $hasImage = true;
                     @endphp
                     <div class="item">
-                      <a href="{{ route('portal.media-files.retrieve', $attachments->first()->uuid) }}" class="imageLink" target="_blank">
+                      <a href="{{ route('portal.media-files.retrieve', $attachments->first()->uuid) }}" class="imageLink">
                         <i class="ti ti-external-link icon me-1"></i>View {{ $attachments->first()->name }}
                       </a>
                     </div>
                   @elseif ($isDocument)
-                    <a href="{{ route('portal.media-files.retrieve', $attachments->first()->uuid) }}" target="_blank">
+                    <a href="{{ route('portal.media-files.retrieve', $attachments->first()->uuid) }}">
                       <i class="ti ti-external-link icon me-1"></i>View {{ $attachments->first()->name }}
                     </a>
                   @endif
@@ -143,16 +134,9 @@
         </div>
 
         <div class="col-md-1 col-1">
-          @php
-            $hasItemAttachments = collect($item['attachments'] ?? [])->filter(function ($attachment) {
-              return !empty($attachment->attachment) || !empty($attachment->document_link) || !empty($attachment->uuid);
-            })->count() > 0;
-          @endphp
-          @if (count($itemArray) > 1)
-            <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-item-index="{{ $itemIndex }}" data-has-attachments="{{ $hasItemAttachments ? 'true' : 'false' }}">
-              <i class="ti ti-trash icon"></i>
-            </button>
-          @endif
+          <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" wire:click="removeItem({{ $itemIndex }})">
+            <i class="ti ti-trash icon"></i>
+          </button>
         </div>
       </div>
     @endforeach

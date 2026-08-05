@@ -216,14 +216,14 @@
                                   <th>SD ID</th>
                                   <th>Expense Item</th>
                                   <th>Purpose</th>
-                                  <th class="text-end">Amount</th>
+                                  <th>Amount</th>
                                 </tr>
                               </thead>
                               <tbody>
                                 @isset($pr->cashAdvance)
                                   @forelse($pr->cashAdvance->cashAdvanceBudgetItems as $lq)
                                   <tr>
-                                    <td>{{ $lq->code }}</td>
+                                    <td>SD{{ $lq->code }}</td>
                                     <td>{{ $lq->budget_item }}</td>
                                     <td>{{ $lq->purpose }}</td>
                                     <td class="text-end">{{ monefy($lq->budget_amt, getDocSymbol($lq)) }}</td>
@@ -252,14 +252,14 @@
                                   <th>SD ID</th>
                                   <th>Expense Item</th>
                                   <th>Purpose</th>
-                                  <th class="text-end">Amount</th>
+                                  <th>Amount</th>
                                 </tr>
                               </thead>
                               <tbody>
                                 @if($pr->projectCashAdvance)
                                 @forelse($pr->projectCashAdvance->projectBudgetItems as $lq)
                                 <tr>
-                                  <td>{{ $lq->code }}</td>
+                                  <td>SD{{ $lq->code }}</td>
                                   <td>{{ $lq->budget_item }}</td>
                                   <td>{{ $lq->purpose }}</td>
                                   <td class="text-end">{{ monefy($lq->budget_amt, getDocSymbol($lq)) }}</td>
@@ -291,13 +291,13 @@
                                   <th>SD ID</th>
                                   <th>Expense Item</th>
                                   <th>Purpose</th>
-                                  <th class="text-end">Amount</th>
+                                  <th>Amount</th>
                                 </tr>
                               </thead>
                               <tbody>
                                 @forelse($pr->paymentRequestItems as $pri)
                                 <tr>
-                                  <td>{{ $pri->code }}</td>
+                                  <td>SD{{ $pri->code }}</td>
                                   <td>{{ $pri->name }}</td>
                                   <td>{{ $pri->purpose }}</td>
                                   <td class="text-end">{{ monefy($pri->amt, getDocSymbol($pri)) }}</td>

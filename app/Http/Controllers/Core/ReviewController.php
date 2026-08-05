@@ -105,19 +105,11 @@ class ReviewController extends Controller
 
         if ($request->decision == "reviewed" || $request->decision == "needs_revision") {
 
-
-            if ($model instanceof \App\Models\Outflows\PaymentRequest && $request->decision == "reviewed") {
-                $hasAnyAttachment = $model->paymentRequestItems->some(function ($item) {
-                    return $item->attachments->count() > 0;
-                });
-
-                if (! $hasAnyAttachment && $model->type !== 'ca' && $model->type !== 'pca') {
-                    return redirect()
-                        ->route('portal.payment-requests.show', encrypt($model->code))
-                        ->withDanger('At least one item must have an uploaded attachment.');
-                }
-            }
-
+            // if(isset($model->category)) {
+            //     $this->authorize('review', $this->getCategoryPolicy($model->category));
+            // } else {
+            //     $this->authorize('review', $modelClass);
+            // }
             /**
              * VALIDATION: Ensure current user is an assigned reviewer
              */
