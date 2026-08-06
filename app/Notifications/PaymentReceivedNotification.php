@@ -56,7 +56,7 @@ class PaymentReceivedNotification extends Notification
     public function toArray($notifiable)
     {
         $user = auser();
-        $user_side = $this->entity->creator->type == 'deepend' ? 'deep' : 'portal';
+        $user_side = 'portal';
         $amount = $this->entity->histories()->latest()->first();
 
         return [

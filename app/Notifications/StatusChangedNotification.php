@@ -64,7 +64,7 @@ class StatusChangedNotification extends Notification
     public function toArray($notifiable)
     {
         $user = auser();
-        $user_side = $this->entity->creator->type == 'deepend' ? 'deep' : 'portal';
+        $user_side = 'portal';
         
         if ($this->url) {
             $url_build = $this->url;

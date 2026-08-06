@@ -40,7 +40,7 @@ class BudgetAllocationProcessedNotification extends Notification
     public function toArray($notifiable)
     {
         $user = auser();
-        $user_side = $this->entity->creator->type == 'deepend' ? 'deep' : 'portal';
+        $user_side = 'portal';
         $amount = $this->entity->total_expected_amt;
 
         return [

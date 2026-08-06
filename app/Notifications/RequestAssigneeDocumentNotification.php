@@ -26,7 +26,7 @@ class RequestAssigneeDocumentNotification extends Notification
     
     public function toArray($notifiable)
     {
-        $user_side = $notifiable->type == 'deepend' ? 'deep' : 'portal';
+        $user_side = 'portal';
 
         $module = underscoreToDash(
             method_exists($this->document, 'getTableName')

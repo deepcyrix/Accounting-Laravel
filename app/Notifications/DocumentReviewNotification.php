@@ -28,7 +28,7 @@ class DocumentReviewNotification extends Notification
     {
         $user = auser();
         $creator = $this->entity->creator;
-        $user_side = ($creator && $creator->type === 'deepend') ? 'deep' : 'portal';
+        $user_side = 'portal';
 
         $routeName = $user_side . '.' . underscoreToDash(
             method_exists($this->entity, 'getTableName')
