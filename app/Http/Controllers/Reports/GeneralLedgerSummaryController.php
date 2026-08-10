@@ -89,7 +89,7 @@ class GeneralLedgerSummaryController extends Controller
         request()->request->remove('exclude_zero_amount_accounts');
 
         $exportClass = new SummaryReport(
-            $organization->id, 
+            $organization->id,
             $period_range,
             $categories,
             $is_excluded
@@ -97,7 +97,7 @@ class GeneralLedgerSummaryController extends Controller
 
         ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('export');
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()
             ->route('portal.general-ledger-summaries.index', array_merge( request()->all()))

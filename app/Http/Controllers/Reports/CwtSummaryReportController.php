@@ -115,7 +115,7 @@ class CwtSummaryReportController extends Controller
                     });
                 }
             ], 'ewt');
-        
+
         $customerService = new CustomerService();
         $allCustomers = $query->get();
         $customers = $customerService->sortAndPaginate($query, $isPaginated);
@@ -188,13 +188,13 @@ class CwtSummaryReportController extends Controller
         }
 
         ProcessExport::dispatch(
-            $exportClass, 
-            $request->file_name, 
-            $user, 
+            $exportClass,
+            $request->file_name,
+            $user,
             'local_public'
         )
         ->onConnection('redis')
-        ->onQueue('export');
+        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()
             ->route($returnRoute, array_merge(request()->all()))

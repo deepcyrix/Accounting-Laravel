@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
 
 class SalesDetailController extends Controller
 {
-    
+
     public function prepareIndexData($request, $isPaginated)
     {
         $organization = auser()->organization;
@@ -79,11 +79,11 @@ class SalesDetailController extends Controller
             'project' => $project,
         ], $totals);
     }
-    
+
     public function index(Request $request)
     {
         $data = $this->prepareIndexData($request, true);
-        
+
         return view('reports.sales-details.index',$data);
     }
 
@@ -106,11 +106,11 @@ class SalesDetailController extends Controller
 
 
         $exportClass = new Consolidated(
-            organization_id: $organization->id, 
-            category: $category, 
-            startDate: $startDate, 
-            endDate: $endDate, 
-            search: $search, 
+            organization_id: $organization->id,
+            category: $category,
+            startDate: $startDate,
+            endDate: $endDate,
+            search: $search,
             // $categories,
             customer: $customer,
             project: $project
@@ -118,13 +118,13 @@ class SalesDetailController extends Controller
         $returnRoute = 'portal.sales-details.index';
 
         ProcessExport::dispatch(
-            $exportClass, 
-            $request->file_name, 
-            $user, 
+            $exportClass,
+            $request->file_name,
+            $user,
             'local_public'
         )
         ->onConnection('redis')
-        ->onQueue('export');
+        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()
             ->route($returnRoute, array_merge(request()->all()))

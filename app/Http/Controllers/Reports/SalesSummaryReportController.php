@@ -68,7 +68,7 @@ class SalesSummaryReportController extends Controller
     {
         $this->authorize('view-any', \App\Policies\SalesSummaryReportPolicy::class);
         $data = $this->prepareByPeriod($request, false);
-        
+
         return view('reports.sales-summary.index',$data);
     }
 
@@ -139,7 +139,7 @@ class SalesSummaryReportController extends Controller
 
         $perCustomerService = new PrepareDataService();
         $totals = $perCustomerService->calculatePerCustomer($organization->id, $startDate, $endDate, true);
-        
+
 
         return array_merge([
             'organization' => $organization,
@@ -226,7 +226,7 @@ class SalesSummaryReportController extends Controller
             ['key' => 'categories'],
             [
                 'organization_id' => $organization->id,
-                'value' => json_encode($request->categories), 
+                'value' => json_encode($request->categories),
                 'value_type' => 'json'
             ]
             );
@@ -245,7 +245,7 @@ class SalesSummaryReportController extends Controller
         return redirect()
             ->route('portal.sales-summaries.byCategory')
             ->withDanger(
-                "Report could not be saved. No changes were made. 
+                "Report could not be saved. No changes were made.
                 Please contact your system administrator if the issue continues."
             );
     }
@@ -258,7 +258,7 @@ class SalesSummaryReportController extends Controller
             ->where('id', $cipher)
             ->with('configurations')
             ->firstOrFail();
-        
+
         return response()->json([
             'report' => $report
         ]);
@@ -286,7 +286,7 @@ class SalesSummaryReportController extends Controller
             ['key' => 'categories'],
             [
                 'organization_id' => $organization->id,
-                'value' => json_encode($request->categories), 
+                'value' => json_encode($request->categories),
                 'value_type' => 'json'
             ]
             );
@@ -305,7 +305,7 @@ class SalesSummaryReportController extends Controller
         return redirect()
             ->route('portal.sales-summaries.byCategory')
             ->withDanger(
-                "Report could not be updated. No changes were made. 
+                "Report could not be updated. No changes were made.
                 Please contact your system administrator if the issue continues."
             );
     }
@@ -380,7 +380,7 @@ class SalesSummaryReportController extends Controller
                 $exportClass = new ByCustomer($organization->id, $start_year, $range);
                 $returnRoute = 'portal.sales-summaries.byCustomer';
                 break;
-            
+
             default:
                 $exportClass = new ByPeriod($organization->id, $start_year, $range);
                 $returnRoute = 'portal.sales-summaries.index';
@@ -388,13 +388,13 @@ class SalesSummaryReportController extends Controller
         }
 
         ProcessExport::dispatch(
-            $exportClass, 
-            $request->file_name, 
-            $user, 
+            $exportClass,
+            $request->file_name,
+            $user,
             'local_public'
         )
         ->onConnection('redis')
-        ->onQueue('export');
+        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()
             ->route($returnRoute, array_merge(request()->all()))
@@ -411,7 +411,7 @@ class SalesSummaryReportController extends Controller
                 $reportTitle = "Sales Summary Report (By Period)";
                 $filename = "{$data['organization']->name} Sales Summary Report (By Period)";
                 $orientation = 'landscape';
-                
+
                 break;
             case 'by-vat-sales':
                 $data = $this->prepareByVatSales(request(), false);

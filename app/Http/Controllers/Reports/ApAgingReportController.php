@@ -99,7 +99,7 @@ class ApAgingReportController extends Controller
             ->orderBy('request_date')
             ->get()
             ;
-        
+
         $gross_amount = $paymentRequestsRep->sum('total_amt');
         $unpaid_amount = $gross_amount - $paymentRequestsRep
             ->flatMap(function ($paymentRequest) use($reportDate){
@@ -369,7 +369,7 @@ class ApAgingReportController extends Controller
     public function perVendor(Request $request)
     {
         $this->authorize('view-any', ApAgingReportPolicy::class);
-        
+
         $data = $this->preparePerVendorData($request);
 
         return view('reports.ap-aging-report.per-vendor.index', $data);
@@ -387,7 +387,7 @@ class ApAgingReportController extends Controller
 
         ProcessExport::dispatch(new Detailed($organization->id, $reportDate, $categories), $request->file_name, $user, 'local_public')
             ->onConnection('redis')
-            ->onQueue('export');
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()->route('portal.accounts-payable-aging-reports.detailedReport', array_merge(request()->all()))
             ->withInfo('Your Export has begun and will processed in background.');
@@ -405,7 +405,7 @@ class ApAgingReportController extends Controller
 
         ProcessExport::dispatch(new PerVendor($organization->id, $reportDate, $categories), $request->file_name, $user, 'local_public')
             ->onConnection('redis')
-            ->onQueue('export');
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()->route('portal.accounts-payable-aging-reports.perVendor', array_merge(request()->all()))
             ->withInfo('Your Export has begun and will processed in background.');

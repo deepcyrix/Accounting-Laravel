@@ -1288,7 +1288,7 @@ class PaymentRequestController extends Controller
 
         ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue("export");
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()
             ->route($this->getReturnPath('index'), array_merge(request()->all()))
@@ -1324,7 +1324,8 @@ class PaymentRequestController extends Controller
 
         ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('export');
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
+
 
         return redirect()
             ->route($this->getReturnPath('index'), array_merge(request()->all()))
@@ -1381,7 +1382,7 @@ class PaymentRequestController extends Controller
 
         ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue("pdf_zip_export");
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_pdf_zip_export');
 
         return redirect()
             ->route($this->getReturnPath('index'), array_merge(request()->all()))

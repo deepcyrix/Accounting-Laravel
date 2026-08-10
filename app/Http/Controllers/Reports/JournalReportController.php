@@ -113,7 +113,7 @@ class JournalReportController extends Controller
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Reports'],
             ['name' => 'Cash Receipts Journal for '.$organization->name],
-        ];        
+        ];
 
         // ==========================================================
         // Filter Request
@@ -466,7 +466,7 @@ class JournalReportController extends Controller
             'local_public'
         )
         ->onConnection('redis')
-        ->onQueue('export');
+        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
 
         return redirect()

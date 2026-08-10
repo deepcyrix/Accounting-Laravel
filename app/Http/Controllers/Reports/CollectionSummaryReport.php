@@ -126,7 +126,7 @@ class CollectionSummaryReport extends Controller
             'breadcrumbs',
             'type',
             'period',
-            'dateRanges', 
+            'dateRanges',
             'invoice_collections',
             'sum_invoice_collections'
         );
@@ -279,7 +279,7 @@ class CollectionSummaryReport extends Controller
         } else {
             $requestCustomer = null;
         }
-        
+
 
         $query = Customer::select([
                 'id',
@@ -375,13 +375,13 @@ class CollectionSummaryReport extends Controller
         }
 
         ProcessExport::dispatch(
-            $exportClass, 
-            $request->file_name, 
-            $user, 
+            $exportClass,
+            $request->file_name,
+            $user,
             'local_public'
         )
         ->onConnection('redis')
-        ->onQueue('export');
+        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()
             ->route($returnRoute, array_merge(request()->all()))

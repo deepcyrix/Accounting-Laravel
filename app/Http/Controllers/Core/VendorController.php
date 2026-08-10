@@ -204,7 +204,7 @@ class VendorController extends MasterlistController
 
             ProcessImport::dispatch(new VendorImport($organization, $creator), $file, auth()->user(), 'local_public')
                 ->onConnection('redis')
-                ->onQueue('import');
+                ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_import');
         } else {
             return redirect()
                 ->route('portal.vendors.index')
@@ -222,7 +222,7 @@ class VendorController extends MasterlistController
 
         ProcessExport::dispatch(new VendorExport($organization->id), $request->file_name, auth()->user(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('export');
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()
             ->route('portal.vendors.index')

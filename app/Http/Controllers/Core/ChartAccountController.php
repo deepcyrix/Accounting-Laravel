@@ -207,7 +207,7 @@ class ChartAccountController extends Controller
     {
         $coa = ChartAccount::findOrFail(decrypt($id));
         $this->authorize('delete', $coa, ChartAccount::class);
-        
+
         $coa->delete();
 
         return redirect()
@@ -282,7 +282,7 @@ class ChartAccountController extends Controller
     {
         $coa = ChartAccount::withTrashed()->findOrFail(decrypt($cipher));
         $this->authorize('restore', $coa, ChartAccount::class);
-        
+
         $coa->restore();
 
         return redirect()
@@ -302,21 +302,21 @@ class ChartAccountController extends Controller
         $period_range = request()->get('period_range');
 
         $search = request()->get('search');
-        
+
         $coa = ChartAccount::where('code', $decipher)->firstOrFail();
         $categories = request()->get('categories', []);
 
         $exportClass = new GeneralLedger(
-            $organization->id, 
-            $cipher, 
-            $period_range, 
+            $organization->id,
+            $cipher,
+            $period_range,
             $search,
             $categories
         );
 
         ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('export');
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()
             ->route('portal.chart-accounts.show', array_merge(['chart_account' => encrypt($coa->code)], request()->all()))

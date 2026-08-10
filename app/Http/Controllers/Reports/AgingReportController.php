@@ -758,7 +758,7 @@ class AgingReportController extends Controller
 
         ProcessExport::dispatch(new Detailed($organization->id, $category, $reportDate, $categories), $request->file_name, $user, 'local_public')
             ->onConnection('redis')
-            ->onQueue('export');
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()->route('portal.aging-reports.detailedReport', array_merge(request()->all()))
             ->withInfo('Your Export has begun and will processed in background.');
@@ -776,7 +776,7 @@ class AgingReportController extends Controller
 
         ProcessExport::dispatch(new PerCustomer($organization->id, $reportDate, $categories), $request->file_name, $user, 'local_public')
             ->onConnection('redis')
-            ->onQueue('export');
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()->route('portal.aging-reports.perCustomer', array_merge(request()->all()))
             ->withInfo('Your Export has begun and will processed in background.');

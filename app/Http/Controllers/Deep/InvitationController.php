@@ -195,7 +195,9 @@ class InvitationController extends Controller
                 DB::commit();
 
                 // dispatch(new SendWelcomeEmail($user->email, $user));
-                SendWelcomeEmail::dispatch($user->email, $user)->onConnection('redis')->onQueue('emails');
+                SendWelcomeEmail::dispatch($user->email, $user)
+                    ->onConnection('redis')
+                    ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_emails');
                 Notification::send($user, new WelcomeNotification($user));
 
                 return redirect()->route('login')

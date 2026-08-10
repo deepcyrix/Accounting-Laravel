@@ -1173,7 +1173,7 @@ class BaseInvoiceController extends Controller
 
         ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('export');
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()
             ->route($this->getReturnPath('index'), array_merge(request()->all()))
@@ -1202,7 +1202,7 @@ class BaseInvoiceController extends Controller
 
         ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('export');
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()
             ->route($this->getReturnPath('index'), array_merge(request()->all()))
@@ -1390,7 +1390,7 @@ class BaseInvoiceController extends Controller
                 $history->save();
             })
             ->onConnection('redis')
-            ->onQueue('emails')
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_emails')
             ->dispatch();
 
 

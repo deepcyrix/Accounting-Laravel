@@ -21,7 +21,7 @@
         <td>{{ $row->label }}</td>
         <td>{{ $row->currency->country_symbol }}</td>
         <td>{{ $row->previous_balance }}</td>
-        <td>{{ date('M j, Y', strtotime($bankAccount->previous_transaction_date)) }}</td>
+        <td>{{ date('M j, Y', strtotime($row->previous_transaction_date)) }}</td>
       </tr>
   @endforeach
   </tbody>

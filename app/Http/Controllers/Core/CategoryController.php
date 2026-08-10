@@ -87,7 +87,7 @@ class CategoryController extends Controller
     {
         $category = Category::findOrFail(decrypt($id));
         $this->authorize('delete', $category, Category::class);
-        
+
         $category->delete();
 
         return redirect()
@@ -117,7 +117,7 @@ class CategoryController extends Controller
 
         ProcessExport::dispatch(new CategorySettingExport($organization->id, $search), $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('export');
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()
             ->route('portal.categories.index', array_merge(request()->all()))
@@ -137,7 +137,7 @@ class CategoryController extends Controller
 
             ProcessImport::dispatch(new CategorySettingImport($organization, $creator), $file, auser(), 'local_public')
                 ->onConnection('redis')
-                ->onQueue('import');
+                ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_import');
 
         } else {
             return redirect()

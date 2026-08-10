@@ -76,8 +76,8 @@ class BankAccountController extends Controller
         return view(
             'banking.accounts.index',
             compact(
-                'breadcrumbs', 
-                'banks', 
+                'breadcrumbs',
+                'banks',
                 'bankAccounts',
                 'accountTypes',
                 'currencies',
@@ -227,7 +227,7 @@ class BankAccountController extends Controller
             if ($request->ajax()) {
                 return view('banking.accounts.table', compact('bankAccounts'));
             }
-    
+
             return view(
                 'banking.accounts.archives',
                 compact('breadcrumbs', 'bankAccounts')
@@ -252,7 +252,7 @@ class BankAccountController extends Controller
     {
         $voucher = BankAccount::organizationWide()->withTrashed()->findOrFail($id);
         $this->authorize('restore', $voucher, BankAccount::class);
-        
+
         $voucher->restore();
         tracelog($voucher, 'restored');
 
@@ -307,7 +307,7 @@ class BankAccountController extends Controller
 
         ProcessExport::dispatch(new BankAccountExport($organization->id), $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('export');
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()
             ->route(userside().'.bank-accounts.index')

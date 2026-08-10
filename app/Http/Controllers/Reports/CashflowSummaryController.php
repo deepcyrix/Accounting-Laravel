@@ -95,7 +95,7 @@ class CashflowSummaryController extends Controller
             ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
-        
+
 
         $invoicesQuery = Invoice::organizationWide()
             ->with([
@@ -111,7 +111,7 @@ class CashflowSummaryController extends Controller
                         // $query->whereIn('date', $validRanges);
                         $query->orWhereBetween('date', [$rng['start_date'], $rng['end_date']]);
                     }
-                    
+
                 });
             })
             ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
@@ -183,7 +183,7 @@ class CashflowSummaryController extends Controller
                     });
             })
             ->get();
-        
+
         $preloadCashVouchers = CashVoucher::organizationWide()
             ->with([
                 'bankTransactions'
@@ -205,7 +205,7 @@ class CashflowSummaryController extends Controller
                 $query_status->whereIn('name', ['uploaded', 'approved']);
             })
             ->get();
-        
+
         $preloadCheckVouchers = CheckVoucher::organizationWide()
             ->with([
                 'bankTransactions'
@@ -226,7 +226,7 @@ class CashflowSummaryController extends Controller
                 $query_status->whereIn('name', ['uploaded', 'approved']);
             })
             ->get();
-        
+
         $preloadTelexVouchers = TelexVoucher::organizationWide()
             ->with([
                 'bankTransactions'
@@ -452,7 +452,7 @@ class CashflowSummaryController extends Controller
             $disbursementVouchers = $disbursementVouchers->merge($disbursementVouchersForRange);
             $paymentRequests = $paymentRequests->merge($paymentRequestsForRange);
             $disbursements[$range['end_date']] = $paymentRequests->sum('pivot.allocated_amount')
-                + $cashVouchers->sum('pivot.allocated_amount') 
+                + $cashVouchers->sum('pivot.allocated_amount')
                 + $checkVouchers->sum('pivot.allocated_amount')
                 + $telexVouchers->sum('pivot.allocated_amount')
                 + $disbursementVouchers->sum('pivot.allocated_amount')
@@ -511,35 +511,35 @@ class CashflowSummaryController extends Controller
                 }
                 $maxBalance += $previousBalance;
             }
-            
-        
+
+
             $beginnings[$date['end_date']] = $maxBalance;
             $endings[$date['end_date']] = $beginnings[$date['end_date']] + ($net_cash_flow[$date['end_date']] ?? 0); // Ensure $net_cash_flow[$date] is defined
         }
 
-        return compact('organization', 
-            'breadcrumbs', 
-            'type', 
-            'dateRanges', 
-            'actual_invoice_collection', 
+        return compact('organization',
+            'breadcrumbs',
+            'type',
+            'dateRanges',
+            'actual_invoice_collection',
             'actual_receipts',
-            'actual_other_inflows', 
-            'sumActualInflows', 
-            'disbursements', 
-            'vat_collections', 
-            'net_cash_flow', 
-            'beginnings', 
-            'endings', 
+            'actual_other_inflows',
+            'sumActualInflows',
+            'disbursements',
+            'vat_collections',
+            'net_cash_flow',
+            'beginnings',
+            'endings',
             'period'
         );
     }
     public function index(Request $request)
     {
         $this->authorize('view-any', CashFlowSummaryPolicy::class);
-        
+
         $data = $this->prepareConsolidatedData($request);
 
-        return view('reports.cashflow-summary.index', 
+        return view('reports.cashflow-summary.index',
             $data
             );
     }
@@ -619,7 +619,7 @@ class CashflowSummaryController extends Controller
             ->whereBetween('request_date', [$startDate, $endDate])
             ->get()
             ;
-        
+
         $allProjectsService = new AllProjectsService();
         $projects = $allProjectsService->sortAndPaginate($projects, false);
 
@@ -638,7 +638,7 @@ class CashflowSummaryController extends Controller
                 $query->where('recon_status', 'reconciled');
             })
             ->get();
-        
+
         $otherInflowsQuery = OtherInflow::organizationWide()
             ->with([
                 'bankTransactions'
@@ -723,7 +723,7 @@ class CashflowSummaryController extends Controller
         return [
             'organization' => $organization,
             'breadcrumbs' => $breadcrumbs,
-            'type' => $type, 
+            'type' => $type,
             'projects' => $projects,
             'endDate' => $endDate,
             'actual_invoice_collections' => $actual_invoice_collections,
@@ -742,7 +742,7 @@ class CashflowSummaryController extends Controller
     public function projects(Request $request)
     {
         $this->authorize('view-any', CashFlowSummaryPolicy::class);
-        
+
         $data = $this->prepareProjectsData(request());
 
         return view('reports.cashflow-summary.index', $data);
@@ -826,7 +826,7 @@ class CashflowSummaryController extends Controller
             ['key' => 'categories'],
             [
                 'organization_id' => $organization->id,
-                'value' => json_encode($request->categories), 
+                'value' => json_encode($request->categories),
                 'value_type' => 'json'
             ]
             );
@@ -845,7 +845,7 @@ class CashflowSummaryController extends Controller
         return redirect()
             ->route('portal.cashflow.by-category')
             ->withDanger(
-                "Report could not be saved. No changes were made. 
+                "Report could not be saved. No changes were made.
                 Please contact your system administrator if the issue continues."
             );
     }
@@ -858,7 +858,7 @@ class CashflowSummaryController extends Controller
             ->where('id', $cipher)
             ->with('configurations')
             ->firstOrFail();
-        
+
         return response()->json([
             'report' => $report
         ]);
@@ -886,7 +886,7 @@ class CashflowSummaryController extends Controller
             ['key' => 'categories'],
             [
                 'organization_id' => $organization->id,
-                'value' => json_encode($request->categories), 
+                'value' => json_encode($request->categories),
                 'value_type' => 'json'
             ]
             );
@@ -905,13 +905,13 @@ class CashflowSummaryController extends Controller
         return redirect()
             ->route('portal.cashflow.by-category')
             ->withDanger(
-                "Report could not be updated. No changes were made. 
+                "Report could not be updated. No changes were made.
                 Please contact your system administrator if the issue continues."
             );
     }
 }
 
-    
+
     public function destroy($id)
     {
         $cipher = decrypt($id);
@@ -978,6 +978,7 @@ class CashflowSummaryController extends Controller
         }
 
         $period = $request->period ? strtolower($request->period) : 'daily';
+        request()->merge(['period' => $period]);
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
 
@@ -1073,7 +1074,7 @@ class CashflowSummaryController extends Controller
         foreach ($validRanges as $range) {
             $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay();
             $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay();
-            
+
             array_push($endOfRanges, $range['end_date']);
 
             $invoicesForRange = $preloadInvoices
@@ -1085,7 +1086,7 @@ class CashflowSummaryController extends Controller
                             return Carbon::parse($transaction->date)->between($timeStampStart, $timeStampEnd);
                         });
                 });
-                
+
             $filteredInvoices = $invoicesForRange->map(function ($invoice) use ($range, $timeStampStart, $timeStampEnd) {
                 $filteredBankTransactions = $invoice
                     ->bankTransactions
@@ -1203,7 +1204,7 @@ class CashflowSummaryController extends Controller
     public function detailed(Request $request)
     {
         $this->authorize('view-any', CashFlowSummaryPolicy::class);
-        
+
         $data = $this->prepareDetailedData(request());
         // Check if $data is an instance of RedirectResponse
         if ($data instanceof \Illuminate\Http\RedirectResponse) {
@@ -1269,13 +1270,13 @@ class CashflowSummaryController extends Controller
         }
 
         ProcessExport::dispatch(
-            $exportClass, 
-            $request->file_name, 
-            $user, 
+            $exportClass,
+            $request->file_name,
+            $user,
             'local_public'
         )
         ->onConnection('redis')
-        ->onQueue('export');
+        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()
             ->route($returnRoute,array_merge(request()->all()))

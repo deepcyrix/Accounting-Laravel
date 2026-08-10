@@ -115,7 +115,7 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
 
         $projectCollection = [];
         $projectCwt = [];
-        $projecTcr = [];
+        $projectTcr = [];
         $projectCollected = [];
         $projectPercent = [];
         foreach ($projectQuery as $project) {

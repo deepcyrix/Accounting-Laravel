@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 
 class TrialBalanceController extends Controller
 {
-    
+
     public function index(Request $request)
     {
         $this->authorize('view-any', \App\Policies\TrialBalancePolicy::class);
@@ -117,7 +117,7 @@ class TrialBalanceController extends Controller
             ['name' => 'Reports'],
             ['name' => "Trial Balance for {$organization->name}"]
         ];
-        
+
         $type = 'monthly-posted';
         $request->merge(['type' => $type]);
 
@@ -212,7 +212,7 @@ class TrialBalanceController extends Controller
 
         $period_range = request()->get('period_range');
         $reportDate = request()->get('reportDate');
-        
+
         $start_year = request()->get('start_year');
         $categories = request()->get('categories', []);
 
@@ -221,7 +221,7 @@ class TrialBalanceController extends Controller
                 $has_breakdowns = request()->get('has_breakdowns_excel') ?? false;
                 request()->request->remove('has_breakdowns_excel'); // Resets has_breakdown request
                 $exportClass = new SummaryReport(
-                    $organization->id, 
+                    $organization->id,
                     $reportDate,
                     $has_breakdowns,
                     $categories
@@ -264,7 +264,7 @@ class TrialBalanceController extends Controller
                     $has_breakdowns,
                     $categories,
                 );
-                
+
                 $returnRoute = "portal.trial-balances.monthly-for-posting";
                 break;
 
@@ -272,7 +272,7 @@ class TrialBalanceController extends Controller
                 $has_breakdowns = request()->get('has_breakdowns_excel') ?? false;
                 request()->request->remove('has_breakdowns_excel'); // Resets has_breakdown request
                 $exportClass = new SummaryReport(
-                    $organization->id, 
+                    $organization->id,
                     $reportDate,
                     $has_breakdowns,
                     $categories
@@ -281,13 +281,13 @@ class TrialBalanceController extends Controller
         }
 
         ProcessExport::dispatch(
-                $exportClass, 
-                $request->file_name, 
-                $user, 
+                $exportClass,
+                $request->file_name,
+                $user,
                 'local_public'
             )
             ->onConnection('redis')
-            ->onQueue('export');
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()
             ->route($returnRoute, array_merge(request()->all()))

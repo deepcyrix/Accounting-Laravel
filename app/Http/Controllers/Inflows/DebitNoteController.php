@@ -167,7 +167,7 @@ class DebitNoteController extends Controller
                 $module->statusFlags()->save($status);
             }
             tracelog($module, "draft $action");
-            
+
         } else if ($request->submit_status == 'for_approval') {
             if(!$module->statusFlags->contains(fn($status) => $status->name === 'For Approval')){
                 $status = new StatusFlag([
@@ -289,7 +289,7 @@ class DebitNoteController extends Controller
         $category = "$invoice->category-invoices";
         $this->setModuleName($category);
         try {
-            
+
             $debit_note = DebitNote::where('code', decrypt($debit_note_code))->firstOrFail();
             // $debit_note->organization_id = auser()->organization->id;
             // $debit_note->invoice_id = $invoice->id;
@@ -446,7 +446,7 @@ class DebitNoteController extends Controller
 
         ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('pdf_zip_export');
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_pdf_zip_export');
 
         return redirect()
             ->route(userSide().'.progress-billing-invoices.index', array_merge(request()->all()))

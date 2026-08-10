@@ -57,15 +57,15 @@ class OrganizationUserController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return view('portal.organization.users.index', 
+        return view('portal.organization.users.index',
         compact(
-            'breadcrumbs', 
-            'organization', 
-            'users', 
-            'search', 
-            'roles', 
-            'modules', 
-            'verbs', 
+            'breadcrumbs',
+            'organization',
+            'users',
+            'search',
+            'roles',
+            'modules',
+            'verbs',
             'availableUsers',
             'activities'
         ));
@@ -91,7 +91,9 @@ class OrganizationUserController extends Controller
         ]);
 
         // dispatch(new SendInvitationEmail($details->email, $details));
-        SendInvitationEmail::dispatch($details->email, $details)->onConnection('redis')->onQueue('emails');
+        SendInvitationEmail::dispatch($details->email, $details)
+            ->onConnection('redis')
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_emails');
 
         return redirect()->route('portal.organization.users')
             ->withSuccess('New user has been invited!');
@@ -234,7 +236,8 @@ class OrganizationUserController extends Controller
         $object->organization = $organization;
 
         SendAddUserJob::dispatch($user->email, $object, $roles)
-            ->onConnection('redis')->onQueue('emails');
+            ->onConnection('redis')
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_emails');
 
         session()->flash('success', 'User has been added to the organization!');
 
@@ -289,7 +292,7 @@ class OrganizationUserController extends Controller
         $user = User::findOrFail($id);
         if ($user) {
             $status = Password::sendResetLink(['email' => $user->email]);
-        
+
             if ($status === Password::RESET_LINK_SENT) {
                 session()->flash('success', 'Reset password has been sent!');
                 return redirect()->route('portal.organization.users');

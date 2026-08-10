@@ -125,7 +125,7 @@ class ProfileController extends Controller
             'local_public'
         )
         ->onConnection('redis')
-        ->onQueue('export');
+        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()->route('account.approvedEntries')
             ->with('info', 'Your export has been initiated and will be processed in the background.');
@@ -181,7 +181,7 @@ class ProfileController extends Controller
             'local_public'
         )
         ->onConnection('redis')
-        ->onQueue('export');
+        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()->route('account.reviewedEntries')
             ->with('info', 'Your export has been initiated and will be processed in the background.');
@@ -244,7 +244,9 @@ class ProfileController extends Controller
             abort(404);
         }
 
-        SendEmailVerify::dispatch($decryptedNewEmail, $user->first_name)->onConnection('redis')->onQueue('auth');
+        SendEmailVerify::dispatch($decryptedNewEmail, $user->first_name)
+            ->onConnection('redis')
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_auth');
         $user->email = $decryptedNewEmail;
         $user->email_verified_at = null;
         $user->last_email_update_at = Carbon::now();

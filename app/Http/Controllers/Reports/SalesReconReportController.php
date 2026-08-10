@@ -126,7 +126,7 @@ class SalesReconReportController extends Controller
         else{
             $invoices = $queryGet;
         }
-        
+
 
         return compact(
             'organization',
@@ -147,7 +147,7 @@ class SalesReconReportController extends Controller
     {
         $this->authorize('view-any', \App\Policies\SalesReconReportPolicy::class);
         $data = $this->prepareIndexData($request, true);
-        
+
         return view('reports.sales-recon.index',$data);
     }
 
@@ -169,24 +169,24 @@ class SalesReconReportController extends Controller
 
 
         $exportClass = new Detailed(
-            $organization->id, 
-            $category, 
-            $startDate, 
-            $endDate, 
-            $search, 
+            $organization->id,
+            $category,
+            $startDate,
+            $endDate,
+            $search,
             $categories,
             $customer,
         );
         $returnRoute = 'portal.sales-recons.index';
 
         ProcessExport::dispatch(
-            $exportClass, 
-            $request->file_name, 
-            $user, 
+            $exportClass,
+            $request->file_name,
+            $user,
             'local_public'
         )
         ->onConnection('redis')
-        ->onQueue('export');
+        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()
             ->route($returnRoute, array_merge(request()->all()))

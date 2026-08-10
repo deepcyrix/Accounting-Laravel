@@ -74,7 +74,7 @@ class OrganizationLogController extends Controller
             'local_public'
         )
         ->onConnection('redis')
-        ->onQueue('export');
+        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()->route('portal.organization.approved-entries')
             ->with('info', 'Your export has been initiated and will be processed in the background.');
@@ -125,7 +125,7 @@ class OrganizationLogController extends Controller
             'local_public'
         )
         ->onConnection('redis')
-        ->onQueue('export');
+        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()->route('portal.organization.reviewed-entries')
             ->with('info', 'Your export has been initiated and will be processed in the background.');

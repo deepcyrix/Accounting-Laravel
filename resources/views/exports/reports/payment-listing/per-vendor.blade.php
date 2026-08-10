@@ -58,7 +58,7 @@
     @empty
       <tr>
         <td colspan="{{ count($dateRanges) +  5}}">
-          @include('_partials.empty-state')
+          
         </td>
       </tr>
     @endforelse

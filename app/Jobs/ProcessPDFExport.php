@@ -31,7 +31,7 @@ class ProcessPDFExport implements ShouldQueue
         public ?array $additionalParams = [],
         public ?string $disk = 'local_public'
     ) {
-        $this->onConnection('redis')->onQueue('exportpdf');
+
     }
 
     /**
@@ -43,44 +43,44 @@ class ProcessPDFExport implements ShouldQueue
     {
         // Set up the authenticated user for the job
         auth()->setUser($this->user);
-        
+
         // If your app uses a custom auser() helper, set it in the container
         app()->instance('auth_user', $this->user);
-        
+
         // Set organization context if available
         if ($this->organizationId) {
             $organization = Organization::find($this->organizationId);
             session(['organization_id' => $this->organizationId]);
         }
-        
+
         // Reconstruct request from stored data
         request()->merge($this->requestData);
-        
+
         // Create an instance of the specified controller
         $controller = app()->make($this->controllerClass);
-        
+
         // Prepare parameters for the controller method
         $params = $this->additionalParams ?? [];
-        
+
         // Call the controller method dynamically
         $pdfData = call_user_func_array([$controller, $this->controllerMethod], $params);
-        
+
         // Check if pdfData has the expected structure
         if (!isset($pdfData['pdfContent']) || !isset($pdfData['filename'])) {
             throw new \Exception('PDF data structure is invalid');
         }
-        
+
         // Store the PDF
         $storagePath = "exports/temp/{$this->fileName}.pdf";
         Storage::disk($this->disk)->put($storagePath, $pdfData['pdfContent']);
-        
+
         // Prepare download action
         $this->actions[] = [
             'type' => 'url',
             'display' => 'Download PDF File',
             'link' => Storage::url($storagePath),
         ];
-        
+
         // Send notification
         Notification::send(
             $this->user,
@@ -101,7 +101,7 @@ class ProcessPDFExport implements ShouldQueue
             'user_id' => $this->user->id ?? null,
             'file_name' => $this->fileName
         ]);
-        
+
         Notification::send(
             $this->user,
             new FailedExportNotification(

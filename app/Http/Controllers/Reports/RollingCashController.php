@@ -649,7 +649,7 @@ class RollingCashController extends Controller
             'custom_reports'
         );
     }
-    
+
     public function byCategory(Request $request)
     {
         $this->authorize('view-any', RollingCashPolicy::class);
@@ -690,7 +690,7 @@ class RollingCashController extends Controller
             ['key' => 'categories'],
             [
                 'organization_id' => $organization->id,
-                'value' => json_encode($request->categories), 
+                'value' => json_encode($request->categories),
                 'value_type' => 'json'
             ]
             );
@@ -709,7 +709,7 @@ class RollingCashController extends Controller
         return redirect()
             ->route('portal.rolling-cashflow.by-category')
             ->withDanger(
-                "Report could not be saved. No changes were made. 
+                "Report could not be saved. No changes were made.
                 Please contact your system administrator if the issue continues."
             );
     }
@@ -722,7 +722,7 @@ class RollingCashController extends Controller
             ->where('id', $cipher)
             ->with('configurations')
             ->firstOrFail();
-        
+
         return response()->json([
             'report' => $report
         ]);
@@ -750,7 +750,7 @@ class RollingCashController extends Controller
             ['key' => 'categories'],
             [
                 'organization_id' => $organization->id,
-                'value' => json_encode($request->categories), 
+                'value' => json_encode($request->categories),
                 'value_type' => 'json'
             ]
             );
@@ -769,13 +769,13 @@ class RollingCashController extends Controller
         return redirect()
             ->route('portal.rolling-cashflow.by-category')
             ->withDanger(
-                "Report could not be updated. No changes were made. 
+                "Report could not be updated. No changes were made.
                 Please contact your system administrator if the issue continues."
             );
     }
 }
 
-    
+
     public function destroy($id)
     {
         $cipher = decrypt($id);
@@ -1070,13 +1070,13 @@ class RollingCashController extends Controller
         }
 
         ProcessExport::dispatch(
-                $exportClass, 
-                $request->file_name, 
-                $user, 
+                $exportClass,
+                $request->file_name,
+                $user,
                 'local_public'
             )
             ->onConnection('redis')
-            ->onQueue('export');
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()
             ->route($returnRoute, array_merge(request()->all()))
@@ -1198,16 +1198,16 @@ class RollingCashController extends Controller
         $request->validate([
             'file_name' => 'required|string|max:255',
         ]);
-        
+
         $user = auser();
         $organization = auser()->organization;
-        
+
         // Store all request data to reconstruct later
         $requestData = $request->except(['_token', 'file_name']);
         $type = $request->get('type', 'conso');
 
         $env = env('APP_ENV');
-        
+
         // Dispatch PDF export job with controller class and method
         ProcessPDFExport::dispatch(
             'App\Http\Controllers\Reports\RollingCashController', // controller class
@@ -1220,8 +1220,7 @@ class RollingCashController extends Controller
             'local_public'
         )
         ->onConnection('redis')
-        ->onQueue("export");
-        // ->onQueue("export_{$env}");
+        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         // Determine return route based on type
         switch($type) {
@@ -1253,7 +1252,7 @@ class RollingCashController extends Controller
         if ($request->has('background_export')) {
             return $this->exportPdfForecast($request);
         }
-        
+
         // Original direct PDF generation for preview/download
         $data = $this->preparePdf($request->type);
 

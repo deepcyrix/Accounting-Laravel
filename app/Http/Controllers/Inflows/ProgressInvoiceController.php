@@ -165,7 +165,7 @@ class ProgressInvoiceController extends BaseInvoiceController
 
         ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue("pdf_zip_export");
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()
             ->route(userSide().'.progress-billing-invoices.index', array_merge(request()->all()))

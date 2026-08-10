@@ -217,7 +217,7 @@ class ArcReportController extends Controller
         $categories = request()->get('categories', []);
         ProcessExport::dispatch(new ArcExport($organization->id, $reportDate, $project_status, $categories), $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('export');
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()->route('portal.arc-reports.index',array_merge(request()->all()))
             ->withInfo('Your Export has begun and will processed in background.');

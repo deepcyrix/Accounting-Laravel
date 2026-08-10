@@ -93,7 +93,7 @@ class CashPositionController extends Controller
                     if ($status === 'unreconciled') {
                         $accountReconciled = false;
                     }
-                    
+
                 } elseif ($opening_date->between(Carbon::parse($startDate), Carbon::parse($endDate))) {
                     if ($ba->currency->iso_code === "PHP") {
                         $balance = $ba->opening_balance;
@@ -102,7 +102,7 @@ class CashPositionController extends Controller
                         $converted_balance = $ba->opening_balance;
                     }
                     $status = 'beginning';
-                } 
+                }
                 else {
                     $balance = 0;
                     $previous_transaction = $ba->transactions()
@@ -113,7 +113,7 @@ class CashPositionController extends Controller
                         })
                         ->orderByDesc('level')
                         ->first();
-                    
+
                     if ($previous_transaction) {
                         if ($ba->currency->iso_code === "PHP") {
                             $balance = $previous_transaction->balance;
@@ -140,7 +140,7 @@ class CashPositionController extends Controller
                         $status = null;
                     }
                 }
-        
+
                 // Store the balance in the format "start - end" as the key
                 $dayBalances["$endDate"][$ba->id] = [
                     'balance' => $balance,
@@ -148,7 +148,7 @@ class CashPositionController extends Controller
                     'status' => $status,
                     'account_status' => $accountReconciled ? 'reconciled' : 'unreconciled'
                 ];
-                
+
                 $statuses->push($status);
                 // $effectiveBalance = $balance !== 0 ? $balance : ($previous_balance ?? 0);
                 $totalBalances["$endDate"]['total'] += $balance;
@@ -158,14 +158,14 @@ class CashPositionController extends Controller
         }
 
         return compact(
-            'organization', 
-            'breadcrumbs', 
-            'type', 
+            'organization',
+            'breadcrumbs',
+            'type',
             'dateRanges',
-            'endOfRanges', 
-            'bankAccounts', 
-            'period', 
-            'dayBalances', 
+            'endOfRanges',
+            'bankAccounts',
+            'period',
+            'dayBalances',
             'totalBalances'
         );
     }
@@ -400,7 +400,7 @@ class CashPositionController extends Controller
         $bankAccounts = BankAccount::organizationWide()
             ->with('transactions')
             ->get();
-        
+
         $totalBalances = [
             'total' => 0,
             'status' => 'reconciled'
@@ -426,12 +426,12 @@ class CashPositionController extends Controller
                     $balance = $transaction->balance_converted_to_php;
                     $converted_balance = $transaction->balance;
                 }
-                
+
                 $status = $transaction->recon_status;
                 if ($status === 'unreconciled') {
                     $accountReconciled = false;
                 }
-                
+
             } elseif ($opening_date->lessThanOrEqualTo(Carbon::parse($reportDate))) {
                 if ($ba->currency->iso_code == "PHP") {
                     $balance = $ba->opening_balance;
@@ -439,9 +439,9 @@ class CashPositionController extends Controller
                     $balance = $ba->opening_balance_converted_to_php;
                     $converted_balance = $ba->opening_balance;
                 }
-                
+
                 $status = 'beginning';
-            } 
+            }
             else {
                 $balance = 0;
                 $status = null;
@@ -459,7 +459,7 @@ class CashPositionController extends Controller
         }
         $containsUnrecon = $statuses->contains(fn($status) => in_array($status, ['unreconciled']));
         $totalBalances['status'] = $containsUnrecon ? 'unreconciled' : 'reconciled';
-        
+
 
         return compact(
             'breadcrumbs',
@@ -544,7 +544,7 @@ class CashPositionController extends Controller
                 ]);
                 break;
         }
-        
+
         $html = view('reports._partials.report-layout', $data + [
             'documentView' => $documentView,
             'reportTitle' => $reportTitle,
@@ -627,13 +627,13 @@ class CashPositionController extends Controller
         }
 
         ProcessExport::dispatch(
-            $exportClass, 
-            $request->file_name, 
-            $user, 
+            $exportClass,
+            $request->file_name,
+            $user,
             'local_public'
         )
         ->onConnection('redis')
-        ->onQueue('export');
+        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()
             ->route($returnRoute, array_merge(request()->all()))

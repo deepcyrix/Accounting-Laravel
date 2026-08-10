@@ -1052,7 +1052,7 @@ class BankTransactionController extends Controller
         $creator = auser()->id;
         ProcessImport::dispatch(new BankTransactionImport($bank_account_id, $organization->id, $creator), $file, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('import');
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_import');
 
         return redirect()->back()->withInfo('Your Import has begun and will be processed in background.');
     }
@@ -1108,7 +1108,7 @@ class BankTransactionController extends Controller
 
         ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('export');
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()->back()->withInfo('Your Export has begun and will processed in background.');
     }

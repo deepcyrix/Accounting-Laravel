@@ -100,7 +100,7 @@ class PaymentListingReportController extends Controller
     public function index(Request $request)
     {
         $this->authorize('view-any', PaymentListingReportPolicy::class);
-        
+
         $data = $this->prepareConsolidatedData($request, false);
 
         return view('reports.payment-listing.index', $data);
@@ -175,7 +175,7 @@ class PaymentListingReportController extends Controller
             startDate: $startDate,
             endDate: $endDate,
         );
-        
+
         return array_merge([
             'organization' => $organization,
             'breadcrumbs' => $breadcrumbs,
@@ -259,7 +259,7 @@ class PaymentListingReportController extends Controller
 
         foreach ($vendors as $vendor) {
             $vendorPaymentRequests = collect(); // Vendor-specific collection for PaymentRequests
-        
+
             // Fetch payment requests for this vendor based on selected voucher categories
             foreach ($categories as $voucherType) {
                 $vendorPaymentRequests = $vendorPaymentRequests->merge(
@@ -284,14 +284,14 @@ class PaymentListingReportController extends Controller
                         ->get()
                 );
             }
-        
+
             // Process each PaymentRequest for the vendor
             foreach ($vendorPaymentRequests as $paymentRequest) {
-        
+
                 foreach ($validRanges as $range) {
                     $timeStampStart = Carbon::createFromFormat('Y-m-d', $range['start_date'])->startOfDay();
                     $timeStampEnd = Carbon::createFromFormat('Y-m-d', $range['end_date'])->endOfDay();
-        
+
                     // Calculate the total amounts for related vouchers within the date range
                     $amounts = $paymentRequest->relatedVoucher()
                         ->whereBetween('date', [$timeStampStart, $timeStampEnd])
@@ -301,7 +301,7 @@ class PaymentListingReportController extends Controller
                             return $amount - $ewt;
                         });
                         // ->pluck('pivot.amount');
-                    
+
                     if($amounts->sum() > 0) {
                         $record = [
                             'code' => $paymentRequest->code,
@@ -317,7 +317,7 @@ class PaymentListingReportController extends Controller
                 }
             }
         }
-        
+
         $dateRanges = array_map(fn($range) => $range['end_date'], $validRanges);
 
         return compact(
@@ -335,7 +335,7 @@ class PaymentListingReportController extends Controller
     public function detailed(Request $request)
     {
         $this->authorize('view-any', PaymentListingReportPolicy::class);
-        
+
         $data = $this->prepareDetailedData($request, true);
 
         return view('reports.payment-listing.index', $data);
@@ -520,7 +520,7 @@ class PaymentListingReportController extends Controller
         }
         return view('reports.payment-listing.index', $data);
 
-    } 
+    }
 
     public function export(Request $request)
     {
@@ -561,13 +561,13 @@ class PaymentListingReportController extends Controller
         }
 
         ProcessExport::dispatch(
-            $exportClass, 
-            $request->file_name, 
-            $user, 
+            $exportClass,
+            $request->file_name,
+            $user,
             'local_public'
         )
         ->onConnection('redis')
-        ->onQueue('export');
+        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()
             ->route($returnRoute, array_merge(request()->all()))

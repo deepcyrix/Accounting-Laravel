@@ -57,12 +57,12 @@ class ExpenseSummaryReportController extends Controller
             'periods' => $periods
         ], $totals);
     }
-    
+
     public function index(Request $request)
     {
         $this->authorize('view-any', \App\Policies\ExpenseSummaryReportPolicy::class);
         $data = $this->prepareByPeriod($request, false);
-        
+
         return view('reports.expense-summary-report.index',$data);
     }
 
@@ -105,7 +105,7 @@ class ExpenseSummaryReportController extends Controller
     {
         $this->authorize('view-any', \App\Policies\ExpenseSummaryReportPolicy::class);
         $data = $this->prepareByVendorData($request, true);
-        
+
         return view('reports.expense-summary-report.index',$data);
     }
 
@@ -142,7 +142,7 @@ class ExpenseSummaryReportController extends Controller
     {
         $this->authorize('view-any', \App\Policies\ExpenseSummaryReportPolicy::class);
         $data = $this->prepareByCategoryData($request, false);
-        
+
         return view('reports.expense-summary-report.index',$data);
     }
 
@@ -177,7 +177,7 @@ class ExpenseSummaryReportController extends Controller
             ['key' => 'categories'],
             [
                 'organization_id' => $organization->id,
-                'value' => json_encode($request->categories), 
+                'value' => json_encode($request->categories),
                 'value_type' => 'json'
             ]
             );
@@ -196,7 +196,7 @@ class ExpenseSummaryReportController extends Controller
         return redirect()
             ->route('portal.expense-summaries.byCategory')
             ->withDanger(
-                "Report could not be saved. No changes were made. 
+                "Report could not be saved. No changes were made.
                 Please contact your system administrator if the issue continues."
             );
     }
@@ -209,7 +209,7 @@ class ExpenseSummaryReportController extends Controller
             ->where('id', $cipher)
             ->with('configurations')
             ->firstOrFail();
-        
+
         return response()->json([
             'report' => $report
         ]);
@@ -237,7 +237,7 @@ class ExpenseSummaryReportController extends Controller
             ['key' => 'categories'],
             [
                 'organization_id' => $organization->id,
-                'value' => json_encode($request->categories), 
+                'value' => json_encode($request->categories),
                 'value_type' => 'json'
             ]
             );
@@ -256,13 +256,13 @@ class ExpenseSummaryReportController extends Controller
         return redirect()
             ->route('portal.expense-summaries.byCategory')
             ->withDanger(
-                "Report could not be updated. No changes were made. 
+                "Report could not be updated. No changes were made.
                 Please contact your system administrator if the issue continues."
             );
     }
 }
 
-    
+
     public function destroy($id)
     {
         $cipher = decrypt($id);
@@ -292,7 +292,7 @@ class ExpenseSummaryReportController extends Controller
                 $reportTitle = "Expense Summary Report (By Period)";
                 $filename = "{$data['organization']->name} Expense Summary Report (By Period)";
                 $orientation = 'landscape';
-                
+
                 break;
 
             case 'by-vendor':
@@ -428,13 +428,13 @@ class ExpenseSummaryReportController extends Controller
         }
 
         ProcessExport::dispatch(
-            $exportClass, 
-            $request->file_name, 
-            $user, 
+            $exportClass,
+            $request->file_name,
+            $user,
             'local_public'
         )
         ->onConnection('redis')
-        ->onQueue('export');
+        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
         return redirect()
             ->route($returnRoute, array_merge(request()->all()))
