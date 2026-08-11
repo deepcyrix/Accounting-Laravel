@@ -205,7 +205,7 @@ class BudgetAllocationPeriod extends Model
 
         static::forceDeleted(function ($model) {
             $model->scenarios()->detach();
-            $model->attachments()->delete();
+
             foreach ($model->signatories as $entry) {
                 $entry->forceDelete();
             }
