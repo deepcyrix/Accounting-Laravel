@@ -108,7 +108,7 @@ class ParticularItemInput extends Component
 
         switch ($payment_request->type) {
             case 'ca':
-                $itemsFromDB = $payment_request->cashAdvance->cashAdvanceBudgetItems;
+                $itemsFromDB = $payment_request->cashAdvance?->cashAdvanceBudgetItems ?? [];
                 if (count($itemsFromDB) > 0) {
                     $itemsFromDB = $payment_request->cashAdvance->cashAdvanceBudgetItems;
                     $this->itemArray = $itemsFromDB->map(function ($item) use($payment_request) {
@@ -124,8 +124,8 @@ class ParticularItemInput extends Component
                 }
                 else {
 
-                    $budget_item = $payment_request->cashAdvance->purpose;
-                    $budget_amount = $payment_request->cashAdvance->budget_amt;
+                    $budget_item = $payment_request->cashAdvance?->purpose;
+                    $budget_amount = $payment_request->cashAdvance?->budget_amt;
 
                     $this->itemArray = [
                         [
@@ -139,7 +139,7 @@ class ParticularItemInput extends Component
                 $this->calculateTotals();
                 break;
             case 'pca':
-                $itemsFromDB = $payment_request->projectCashAdvance->projectBudgetItems;
+                $itemsFromDB = $payment_request->projectCashAdvance?->projectBudgetItems ?? [];
                 if (count($itemsFromDB) > 0) {
                     $itemsFromDB = $payment_request->projectCashAdvance->projectBudgetItems;
                     $this->itemArray = $itemsFromDB->map(function ($item) use($payment_request) {
@@ -155,8 +155,8 @@ class ParticularItemInput extends Component
                 }
                 else {
 
-                    $budget_item = $payment_request->projectCashAdvance->purpose;
-                    $budget_amount = $payment_request->projectCashAdvance->budget_amt;
+                    $budget_item = $payment_request->projectCashAdvance?->purpose;
+                    $budget_amount = $payment_request->projectCashAdvance?->budget_amt;
 
                     $this->itemArray = [
                         [
