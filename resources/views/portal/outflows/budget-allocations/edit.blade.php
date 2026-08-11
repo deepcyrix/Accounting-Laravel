@@ -102,7 +102,7 @@
                         <td class="col-4 trlabel ps-2">Request Date:</td>
                         <td class="col-8 p-1">
                           <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" required
-                          value="{{ date('Y-m-d',strtotime($ba->budgetAllocations->first()->request_date)) ?? date('Y-m-d') }}">
+                          value="{{ $ba->budgetAllocations->first()?->request_date ? date('Y-m-d',strtotime($ba->budgetAllocations->first()?->request_date)) : date('Y-m-d') }}">
                           @include('_partials.validation', [
                             'invalid' => 'enter request date'
                           ])
