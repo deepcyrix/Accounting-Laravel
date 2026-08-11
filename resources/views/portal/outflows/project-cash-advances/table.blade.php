@@ -98,7 +98,7 @@
             @endif
           </td>
           <td>
-            @if($item->payment_request_id)
+            @if($item->paymentRequest)
             <strong>
               <a href="{{ route('portal.payment-requests.show', encrypt($item->paymentRequest->code)) }}">{{ $item->paymentRequest->code }}</a>
             </strong>
