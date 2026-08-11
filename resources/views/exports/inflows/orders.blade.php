@@ -53,7 +53,7 @@
           </td>
           <td>
             @if ($row->hasFormFile())
-              @if ($row->attachmentFormFile->attachment)
+              @if ($row->attachmentFormFile?->attachment)
                 <a href="{{ route('portal.media-files.retrieve', $row->ff_uuid) }}">
                   {{ route('portal.media-files.retrieve', $row->ff_uuid) }}
                 </a>
@@ -82,7 +82,7 @@
           <td></td> {{-- Breakdown Quantity --}}
           <td>
             @if ($row->hasFormFile())
-              @if ($row->attachmentFormFile->attachment)
+              @if ($row->attachmentFormFile?->attachment)
                 <a href="{{ route('portal.media-files.retrieve', $row->ff_uuid) }}">
                   {{ route('portal.media-files.retrieve', $row->ff_uuid) }}
                 </a>

@@ -397,6 +397,7 @@ class CashPositionController extends Controller
         $type = 'as-of-date';
         $request->merge(['type'=>$type]);
         $balanceStatus = $request->bank_options == 'onlyReconciled' ? 'reconciled' : null;
+        $request->merge(['balanceStatus'=>$balanceStatus]);
         $bankAccounts = BankAccount::organizationWide()
             ->with('transactions')
             ->get();

@@ -45,7 +45,7 @@ class SummaryReportExport implements FromView, ShouldAutoSize, WithColumnFormatt
         $period = $this->period ? strtolower($this->period) : 'daily';
         $start_date = date('Y-m-d', strtotime($this->startDate ?? '-6 days'));
         $end_date = date('Y-m-d', strtotime($this->endDate ?? 'now'));
-        $balanceStatus = $this->balanceStatus == 'onlyReconciled' ? 'reconciled' : null;
+        $balanceStatus = $this->balanceStatus == 'reconciled' ? 'reconciled' : null;
         $dateRanges = getDateRange($period, $start_date, $end_date);
         $endOfRanges = $dateRanges['end'];
         $this->dateRanges = $endOfRanges;
