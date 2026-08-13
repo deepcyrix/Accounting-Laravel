@@ -224,6 +224,17 @@
               'side' => 'portal',
               'ca' => $pr->cashAdvance
             ])
+          @else
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="col-12">
+                  <div class="fs-3">Related PCA No.:</div>
+                  <div class="fs-3">
+                    <span>Entry Missing sample</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           @endif
         @endif
         @if($pr->type == 'pca')
@@ -238,7 +249,7 @@
                 <div class="col-12">
                   <div class="fs-3">Related PCA No.:</div>
                   <div class="fs-3">
-                    <span>Entry Missing</span>
+                    <span>Entry Missing sample</span>
                   </div>
                 </div>
               </div>
@@ -264,12 +275,14 @@
                 @endif
               @endif
             @else
-              @if($currentStatus->name == 'Approved')
-                @include('_partials.forms.voucher-create', [
-                  'entity' => 'Cash Voucher',
-                  'url' => route('portal.cash-vouchers.create'),
-                  'cipher' => $cipher
-                ])
+              @if($pr->projectCashAdvance && $pr->type == 'pca' || $pr->cashAdvance && $pr->type == 'ca')
+                @if($currentStatus->name == 'Approved')
+                  @include('_partials.forms.voucher-create', [
+                    'entity' => 'Cash Voucher',
+                    'url' => route('portal.cash-vouchers.create'),
+                    'cipher' => $cipher
+                  ])
+                @endif
               @endif
             @endif
             @break
@@ -290,12 +303,14 @@
                 @endif
               @endif
             @else
-              @if($currentStatus->name == 'Approved')
-                @include('_partials.forms.voucher-create', [
-                  'entity' => 'Check Voucher',
-                  'url' => route('portal.check-vouchers.create'),
-                  'cipher' => $cipher
-                ])
+              @if($pr->projectCashAdvance && $pr->type == 'pca' || $pr->cashAdvance && $pr->type == 'ca')
+                @if($currentStatus->name == 'Approved')
+                  @include('_partials.forms.voucher-create', [
+                    'entity' => 'Check Voucher',
+                    'url' => route('portal.check-vouchers.create'),
+                    'cipher' => $cipher
+                  ])
+                @endif
               @endif
             @endif
             @break
@@ -316,12 +331,14 @@
                 @endif
               @endif
             @else
-              @if($currentStatus->name == 'Approved')
-                @include('_partials.forms.voucher-create', [
-                  'entity' => 'Petty Cash Voucher',
-                  'url' => route('portal.petty-cash-vouchers.create'),
-                  'cipher' => $cipher
-                ])
+              @if($pr->projectCashAdvance && $pr->type == 'pca' || $pr->cashAdvance && $pr->type == 'ca')
+                @if($currentStatus->name == 'Approved')
+                  @include('_partials.forms.voucher-create', [
+                    'entity' => 'Petty Cash Voucher',
+                    'url' => route('portal.petty-cash-vouchers.create'),
+                    'cipher' => $cipher
+                  ])
+                @endif
               @endif
             @endif
             @break
@@ -342,12 +359,14 @@
                 @endif
               @endif
             @else
-              @if($currentStatus->name == 'Approved')
-                @include('_partials.forms.voucher-create', [
-                  'entity' => 'Telex Voucher',
-                  'url' => route('portal.telex-vouchers.create'),
-                  'cipher' => $cipher
-                ])
+              @if($pr->projectCashAdvance && $pr->type == 'pca' || $pr->cashAdvance && $pr->type == 'ca')
+                @if($currentStatus->name == 'Approved')
+                  @include('_partials.forms.voucher-create', [
+                    'entity' => 'Telex Voucher',
+                    'url' => route('portal.telex-vouchers.create'),
+                    'cipher' => $cipher
+                  ])
+                @endif
               @endif
             @endif
             @break
@@ -372,12 +391,14 @@
                 @endif
               @endif
             @else
-              @if($currentStatus->name == 'Approved')
-                @include('_partials.forms.voucher-create', [
-                  'entity' => 'Disbursement Voucher',
-                  'url' => route('portal.vouchers.create'),
-                  'cipher' => $cipher
-                ])
+              @if($pr->projectCashAdvance && $pr->type == 'pca' || $pr->cashAdvance && $pr->type == 'ca')
+                @if($currentStatus->name == 'Approved')
+                  @include('_partials.forms.voucher-create', [
+                    'entity' => 'Disbursement Voucher',
+                    'url' => route('portal.vouchers.create'),
+                    'cipher' => $cipher
+                  ])
+                @endif
               @endif
             @endif
             @break

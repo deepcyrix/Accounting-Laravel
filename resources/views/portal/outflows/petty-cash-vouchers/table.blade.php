@@ -9,6 +9,7 @@
           <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt')</th>
           <th class="dtheader">@sortablelink('payor', 'Payor')</th>
           <th class="dtheader">@sortablelink('payee', 'Payee')</th>
+          <th class="dtheader">Date</th>
           <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader">Created By</th>
           <th class="dtheader text-end">Actions</th>
@@ -85,6 +86,9 @@
           </td>
           <td class="wrap-requestor">
             {{ $item->payee?->entry ? ucwords($item->payee?->entry) : "-" }}
+          </td>
+          <td>
+            {{ date('M j, Y', strtotime($item->date)) }}
           </td>
           <td>{{ date('M j, Y h:i A', strtotime($item->created_at)) }}</td>
           <td>

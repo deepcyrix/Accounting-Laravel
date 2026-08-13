@@ -7,6 +7,7 @@
           <th class="dtheader">@sortablelink('code', 'DVCHCK ID')</th>
           <th class="dtheader">@sortablelink('status', 'Status')</th>
           <th class="dtheader">Payee</th>
+          <th class="dtheader">Date</th>
           <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt')</th>
           <th class="dtheader">@sortablelink('received_from', 'Received From')</th>
           <th class="dtheader">@sortablelink('receiver', 'Receiver')</th>
@@ -81,6 +82,10 @@
           <!-- Payee -->
           <td class="wrap-requestor">
             {{ ucwords($item->payee?->entry) }}
+          </td>
+          <!-- Date -->
+          <td>
+            {{ date('M j, Y', strtotime($item->date)) }}
           </td>
           <!-- Total Amt -->
           <td class="text-end">

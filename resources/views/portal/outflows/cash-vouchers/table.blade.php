@@ -7,6 +7,7 @@
           <th class="dtheader">@sortablelink('code', 'DVCASH ID')</th>
           <th class="dtheader">@sortablelink('status', 'Status')</th>
           <th class="dtheader">Payee</th>
+          <th class="dtheader">Date</th>
           <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt')</th>
           <th class="dtheader">@sortablelink('received_from', 'Received From')</th>
           <th class="dtheader">@sortablelink('receiver', 'Receiver')</th>
@@ -75,6 +76,9 @@
           </td>
           <td class="wrap-requestor">
             {{ ucwords($item->payee?->entry) }}
+          </td>
+          <td>
+            {{ date('M j, Y', strtotime($item->date)) }}
           </td>
           <td class="text-end">
             <a class="modal-trigger-particular"
