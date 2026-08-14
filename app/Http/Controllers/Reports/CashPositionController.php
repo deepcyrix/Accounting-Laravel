@@ -461,6 +461,12 @@ class CashPositionController extends Controller
         $containsUnrecon = $statuses->contains(fn($status) => in_array($status, ['unreconciled']));
         $totalBalances['status'] = $containsUnrecon ? 'unreconciled' : 'reconciled';
 
+        $bankAccounts = $this->sortAsOfDateBankAccounts(
+            $bankAccounts,
+            $dayBalances,
+            $request->input('sort'),
+            $request->input('direction', 'asc'),
+        );
 
         return compact(
             'breadcrumbs',
@@ -471,6 +477,37 @@ class CashPositionController extends Controller
             'totalBalances',
             'reportDate'
         );
+    }
+
+    protected function sortAsOfDateBankAccounts($bankAccounts, $dayBalances, $sort, $direction)
+    {
+        $descending = $direction === 'desc';
+
+        if ($sort === 'balance') {
+            return $bankAccounts
+                ->sortBy(function ($ba) use ($dayBalances) {
+                    return (float) ($dayBalances[$ba->id]['balance'] ?? 0);
+                }, SORT_REGULAR, $descending)
+                ->values();
+        }
+
+        if ($sort === 'purpose') {
+            return $bankAccounts
+                ->sortBy(function ($ba) {
+                    return strtolower($ba->description ?? '');
+                }, SORT_REGULAR, $descending)
+                ->values();
+        }
+
+        if ($sort === 'bank_account') {
+            return $bankAccounts
+                ->sortBy(function ($ba) {
+                    return strtolower($ba->bank_filter ?? '');
+                }, SORT_REGULAR, $descending)
+                ->values();
+        }
+
+        return $bankAccounts;
     }
 
     public function asOfDate(Request $request)
@@ -610,7 +647,7 @@ class CashPositionController extends Controller
                 $returnRoute = 'portal.cash-positions.index';
                 break;
             case 'as-of-date':
-                $exportClass = new AsOfDateReportExport($organization->id, $reportDate, $balanceStatus);
+                $exportClass = new AsOfDateReportExport($organization->id, $reportDate, $balanceStatus, request()->get('sort'), request()->get('direction', 'asc'));
                 $returnRoute = 'portal.cash-positions.asOfDate';
                 break;
             // case 'detailed':

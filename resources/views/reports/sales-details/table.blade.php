@@ -51,49 +51,28 @@
   <div class="table-scroll">
     <table class="table card-table table-responsive table-vcenter text-nowrap">
       <thead>
+        @php
+          $salesDetailColumns = [
+            'code' => ['label' => 'INVID', 'class' => ''],
+            'status' => ['label' => 'Status', 'class' => 'text-start'],
+            'customer' => ['label' => 'Customer', 'class' => ''],
+            'project' => ['label' => 'Project', 'class' => ''],
+            'inv_date' => ['label' => 'Invoice Date', 'class' => 'text-end'],
+            'subtotal' => ['label' => 'Billed Amount', 'class' => 'text-end'],
+            'total_non_vat' => ['label' => 'Non VAT', 'class' => 'text-end'],
+            'vatx' => ['label' => 'VAT Exempt', 'class' => 'text-end'],
+            'vatz' => ['label' => 'VAT Zero Rated', 'class' => 'text-end'],
+            'vatable' => ['label' => 'Ex of VAT', 'class' => 'text-end'],
+            'vat' => ['label' => 'VAT', 'class' => 'text-end'],
+            'subtotal_sales' => ['label' => 'Total Sales', 'class' => 'text-end'],
+          ];
+        @endphp
         <tr>
-          <th class="dtheader">
-            INVID
-            <br>
-          </th>
-          <th class="dtheader text-start">
-            Status
-            <br>
-          </th>
-          <th class="dtheader">
-            Customer
-            <br>
-          </th>
-          <th class="dtheader">
-            Project
-            <br>
-          </th>
-          <th class="dtheader text-end">
-            Invoice Date
-            <br>
-          </th>
-          <th class="dtheader text-end">
-            Billed Amount
-          </th>
-          <th class="dtheader text-end">
-            Non VAT
-          </th>
-          <th class="dtheader text-end">
-            VAT Exempt
-          </th>
-          <th class="dtheader text-end">
-            VAT Zero Rated
-          </th>
-          <th class="dtheader text-end">
-            Ex of VAT
-          </th>
-          <th class="dtheader text-end">
-            VAT
-            <br>
-          </th>
-          <th class="dtheader text-end">
-            Total Sales
-          </th>
+          @foreach ($salesDetailColumns as $key => $col)
+            <th class="dtheader {{ $col['class'] }}">
+              <x-sortable-header :column="$key" :label="$col['label']" :default="'inv_date'" />
+            </th>
+          @endforeach
         </tr>
       </thead>
       <tbody id="entitybody">

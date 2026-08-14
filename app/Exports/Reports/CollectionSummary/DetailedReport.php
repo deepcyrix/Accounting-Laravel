@@ -27,8 +27,11 @@ class DetailedReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
 
     public $dateRanges;
     public $categories;
+    public $sort;
 
-    public function __construct($organization_id, $startDate, $endDate, $period, $category, $categories)
+    public $direction;
+
+    public function __construct($organization_id, $startDate, $endDate, $period, $category, $categories, $sort = 'collection_date', $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
@@ -36,6 +39,8 @@ class DetailedReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
         $this->period = $period;
         $this->category = $category;
         $this->categories = $categories;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function title(): string
@@ -68,7 +73,9 @@ class DetailedReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
             isPaginated: false,
             startDate: $startDate,
             endDate: $endDate,
-            allCategoryIds: $allCategoryIds
+            allCategoryIds: $allCategoryIds,
+            sort: $this->sort,
+            direction: $this->direction,
         );
 
         return view('exports.reports.collection-summary.detailed', array_merge([

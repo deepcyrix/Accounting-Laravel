@@ -44,17 +44,17 @@
         <thead>
           <tr>
             @php
-              $headerFormats = [
-                'daily' => 'M d',
-                'weekly' => 'M d',
-                'monthly' => 'M Y',
-                'quarterly' => 'M Y',
-                'annually' => 'Y'
-            ];
+              $asOfDateColumns = [
+                'bank_account' => 'Bank Account Number',
+                'purpose' => 'Bank Account Purpose',
+                'balance' => date('M d Y', strtotime($reportDate)),
+              ];
             @endphp
-            <th class="dtheader vheader-label text-center">Bank Account Number</th>
-            <th class="dtheader vheader-label text-center">Bank Account Purpose</th>
-            <th class="dtheader vheader-label text-center">{{ date('M d Y', strtotime($reportDate)) }}</th>
+            @foreach ($asOfDateColumns as $key => $label)
+              <th class="dtheader vheader-label text-center">
+                <x-sortable-header :column="$key" :label="$label" />
+              </th>
+            @endforeach
           </tr>
         </thead>
         <tbody>

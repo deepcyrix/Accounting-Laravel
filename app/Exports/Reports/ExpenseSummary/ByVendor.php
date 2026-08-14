@@ -17,11 +17,17 @@ class ByVendor implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
 
     public $range;
 
-    public function __construct($organization_id, $start_year, $range)
+    public $sort;
+
+    public $direction;
+
+    public function __construct($organization_id, $start_year, $range, $sort = null, $direction = null)
     {
         $this->organization_id = $organization_id;
         $this->start_year = $start_year;
         $this->range = $range;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function title(): string
@@ -46,7 +52,9 @@ class ByVendor implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
         $totals = $perVendorService->calculatePerVendor(
             $this->organization_id, 
             false, 
-            $startDate
+            $startDate,
+            $this->sort,
+            $this->direction,
         );
 
         return view('exports.reports.expense-summary.by-vendor', array_merge([

@@ -9,7 +9,9 @@
         'startDate' => $startDate,
         'endDate' => $endDate,
         'allCategoryIds' => $allCategoryIds,
-        'currentPage' => request()->input('page')
+        'currentPage' => request()->input('page'),
+        'sortBy' => request()->get('sort', 'collection_date'),
+        'sortDirection' => request()->get('direction', 'asc')
       ])
     </div>
   @empty

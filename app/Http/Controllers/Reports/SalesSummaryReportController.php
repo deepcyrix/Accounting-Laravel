@@ -138,7 +138,14 @@ class SalesSummaryReportController extends Controller
         [$startDate, $endDate] = $service->getDateRange();
 
         $perCustomerService = new PrepareDataService();
-        $totals = $perCustomerService->calculatePerCustomer($organization->id, $startDate, $endDate, true);
+        $totals = $perCustomerService->calculatePerCustomer(
+            $organization->id,
+            $startDate,
+            $endDate,
+            $isPaginated,
+            $request->input('sort', 'customer'),
+            $request->input('direction', 'asc'),
+        );
 
 
         return array_merge([
@@ -377,7 +384,13 @@ class SalesSummaryReportController extends Controller
                 break;
 
             case 'by-customer':
-                $exportClass = new ByCustomer($organization->id, $start_year, $range);
+                $exportClass = new ByCustomer(
+                    $organization->id,
+                    $start_year,
+                    $range,
+                    request()->get('sort', 'customer'),
+                    request()->get('direction', 'asc'),
+                );
                 $returnRoute = 'portal.sales-summaries.byCustomer';
                 break;
 

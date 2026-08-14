@@ -60,7 +60,7 @@ class BankAccount extends Model
     protected $table = 'bank_accounts';
 
     protected $appends = [
-        'bank_filter', 
+        'bank_filter',
         'previous_balance',
         'previous_transaction_date',
         'opening_balance_converted_to_php',
@@ -85,7 +85,7 @@ class BankAccount extends Model
         return $computed;
     }
 
-    public function getPreviousBalanceAttribute($date = null) 
+    public function getPreviousBalanceAttribute($date = null)
     {
         $running_balance = 0;
         if ($date === null) {
@@ -94,7 +94,7 @@ class BankAccount extends Model
         else {
             $date = Carbon::parse($date);
         }
-        
+
         // Try to find a transaction for the exact date
         $transaction = $this->transactions()
             ->where('date', '<=', $date)
@@ -116,13 +116,13 @@ class BankAccount extends Model
             } else {
                 $running_balance = $this->opening_balance_converted_to_php;
             }
-            
+
         }
 
         return $running_balance;
     }
 
-    public function getPreviousTransactionDateAttribute($date = null) 
+    public function getPreviousTransactionDateAttribute($date = null)
     {
         if ($date === null) {
             $date = Carbon::now()->format('Y-m-d');
@@ -130,7 +130,7 @@ class BankAccount extends Model
         else {
             $date = Carbon::parse($date);
         }
-        
+
         // Try to find a transaction for the exact date
         $transaction = $this->transactions()
             ->where('date', '<=', $date)

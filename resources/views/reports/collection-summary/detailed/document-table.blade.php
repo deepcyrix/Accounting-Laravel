@@ -8,7 +8,6 @@
       border: 1px solid #ddd;
       margin-bottom: 20px;
   }
-
   .table {
       width: 100%;
       border-collapse: collapse;

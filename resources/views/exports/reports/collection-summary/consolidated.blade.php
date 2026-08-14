@@ -19,24 +19,21 @@
     </tr>
   </thead>
   <tbody>
-    <tr>
-      <th>Sales Invoice Collections</th>
-      @foreach($dateRanges as $date)
-        <td>{{ numReport($invoice_collections['sales'][$date]) }}</td>
-      @endforeach
-    </tr>
-    <tr>
-      <th>Service Billing Collections</th>
-      @foreach($dateRanges as $date)
-        <td>{{ numReport($invoice_collections['service'][$date]) }}</td>
-      @endforeach
-    </tr>
-    <tr>
-      <th>Progress Billing Invoice Collections</th>
-      @foreach($dateRanges as $date)
-        <td>{{ numReport($invoice_collections['progress-billing'][$date]) }}</td>
-      @endforeach
-    </tr>
+    @php
+      $categoryLabels = [
+        'sales' => 'Sales Invoice Collections',
+        'service' => 'Service Billing Collections',
+        'progress-billing' => 'Progress Billing Invoice Collections',
+      ];
+    @endphp
+    @foreach($categoryOrder as $categoryKey)
+      <tr>
+        <th>{{ $categoryLabels[$categoryKey] }}</th>
+        @foreach($dateRanges as $date)
+          <td>{{ numReport($invoice_collections[$categoryKey][$date]) }}</td>
+        @endforeach
+      </tr>
+    @endforeach
   </tbody>
   <tfoot>
     <tr>

@@ -121,6 +121,16 @@ class CollectionSummaryReport extends Controller
 
         $dateRanges = $endOfRanges;
 
+        $categoryOrder = ['sales', 'service', 'progress-billing'];
+        $sortDate = $request->get('sort');
+        $direction = strtolower($request->get('direction', 'asc')) === 'desc' ? 'desc' : 'asc';
+        if ($sortDate && in_array($sortDate, $dateRanges, true)) {
+            usort($categoryOrder, function ($a, $b) use ($invoice_collections, $sortDate, $direction) {
+                $cmp = $invoice_collections[$a][$sortDate] <=> $invoice_collections[$b][$sortDate];
+                return $direction === 'desc' ? -$cmp : $cmp;
+            });
+        }
+
         return compact(
             'organization',
             'breadcrumbs',
@@ -128,7 +138,8 @@ class CollectionSummaryReport extends Controller
             'period',
             'dateRanges',
             'invoice_collections',
-            'sum_invoice_collections'
+            'sum_invoice_collections',
+            'categoryOrder'
         );
     }
 
@@ -195,7 +206,9 @@ class CollectionSummaryReport extends Controller
             isPaginated: $isPaginated,
             startDate: $startDate,
             endDate: $endDate,
-            allCategoryIds: $allCategoryIds
+            allCategoryIds: $allCategoryIds,
+            sort: $request->get('sort', 'collection_date'),
+            direction: $request->get('direction', 'asc'),
         );
 
 
@@ -350,6 +363,8 @@ class CollectionSummaryReport extends Controller
 
         $startDate = $request->start_date;
         $endDate = $request->end_date;
+        $sort = $request->get('sort', 'collection_date');
+        $direction = $request->get('direction', 'asc');
 
         $customer_code = $request->customer_code;
 
@@ -357,19 +372,19 @@ class CollectionSummaryReport extends Controller
 
         switch($type) {
             case 'consolidated':
-                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period, $categories);
+                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period, $categories, $sort, $direction);
                 $returnRoute = 'portal.collection-summaries.index';
                 break;
             case 'detailed':
-                $exportClass = new DetailedReport($organization->id,$startDate,$endDate, $period, $category, $categories);
+                $exportClass = new DetailedReport($organization->id,$startDate,$endDate, $period, $category, $categories, $sort, $direction);
                 $returnRoute = 'portal.collection-summaries.detailed';
                 break;
             case 'per-customer':
-                $exportClass = new PerCustomerReport($organization->id, $startDate, $endDate, $period, $customer_code, $categories);
+                $exportClass = new PerCustomerReport($organization->id, $startDate, $endDate, $period, $customer_code, $categories, $sort, $direction);
                 $returnRoute = 'portal.collection-summaries.perCustomer';
                 break;
             default:
-                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period, $categories);
+                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period, $categories, $sort, $direction);
                 $returnRoute = 'portal.collection-summaries.index';
                 break;
         }

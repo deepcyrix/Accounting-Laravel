@@ -97,7 +97,7 @@
       </tbody>
       <tfoot>
         <tr>
-          <td colspan="3" style="text-align: right">Total Balance</td>
+          <td colspan="2" style="text-align: right">Total Balance</td>
           <td style="text-align: right">
             <h2>{{ numReport($totalBalances['total']) }}</h2>
           </td>

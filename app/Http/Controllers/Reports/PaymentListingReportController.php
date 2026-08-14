@@ -174,6 +174,8 @@ class PaymentListingReportController extends Controller
             vouchers: $categories, // Vouchers
             startDate: $startDate,
             endDate: $endDate,
+            sort: $request->input('sort', 'code'),
+            direction: $request->input('direction', 'asc'),
         );
 
         return array_merge([
@@ -320,6 +322,12 @@ class PaymentListingReportController extends Controller
 
         $dateRanges = array_map(fn($range) => $range['end_date'], $validRanges);
 
+        $paymentRequests = $this->sortVendorPaymentRequests(
+            $paymentRequests,
+            $request->input('sort', 'code'),
+            $request->input('direction', 'asc'),
+        );
+
         return compact(
             'organization',
             'breadcrumbs',
@@ -330,6 +338,30 @@ class PaymentListingReportController extends Controller
             'paymentRequests',
             'vendors',
         );
+    }
+
+    protected function sortVendorPaymentRequests($paymentRequests, $sort, $direction)
+    {
+        $descending = $direction === 'desc';
+
+        return $paymentRequests
+            ->sortBy(function ($record) use ($sort) {
+                switch ($sort) {
+                    case 'code':
+                        return strtolower($record['code'] ?? '');
+                    case 'request_date':
+                        return $record['request_date'] ?? '';
+                    case 'vendor':
+                        return strtolower($record['vendor'] ?? '');
+                    case 'req_payment_date':
+                        return $record['req_payment_date'] ?? '';
+                    case 'total':
+                        return (float) ($record['voucher_amount'] ?? 0);
+                    default:
+                        return $record['date_range'] ?? '';
+                }
+            }, SORT_REGULAR, $descending)
+            ->values();
     }
 
     public function detailed(Request $request)
@@ -547,7 +579,7 @@ class PaymentListingReportController extends Controller
                 $returnRoute = 'portal.payment-listings.index';
                 break;
             case 'detailed':
-                $exportClass = new DetailedReport($organization->id,$startDate,$endDate, $period , $select_vouchers, $categories);
+                $exportClass = new DetailedReport($organization->id, $startDate, $endDate, $period, $select_vouchers, $categories, request()->get('sort', 'code'), request()->get('direction', 'asc'));
                 $returnRoute = 'portal.payment-listings.detailed';
                 break;
             case 'perVendor':

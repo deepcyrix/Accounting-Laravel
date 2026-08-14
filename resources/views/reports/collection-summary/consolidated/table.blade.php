@@ -13,52 +13,40 @@
       @endphp
       @foreach($dateRanges as $date)
         <th class="dtheader">
-          {{ date($headerFormats[$period], strtotime($date)) }}
+          <x-sortable-header :column="$date" :label="date($headerFormats[$period], strtotime($date))" />
         </th>
       @endforeach
     </tr>
   </thead>
   <tbody class="text-end">
-    <tr>
-      <th class="text-primary text-start fw-normal">Sales Invoice Collections</th>
-      @foreach($dateRanges as $date)
-        <td>{{ numReport($invoice_collections['sales'][$date]) }}</td>
-      @endforeach
-    </tr>
-    <tr>
-      <th class="text-primary text-start fw-normal">Service Billing Collections</th>
-      @foreach($dateRanges as $date)
-        <td>{{ numReport($invoice_collections['service'][$date]) }}</td>
-      @endforeach
-    </tr>
-    <tr>
-      <th class="text-primary text-start fw-normal">Progress Billing Invoice Collections</th>
-      @foreach($dateRanges as $date)
-        <td>{{ numReport($invoice_collections['progress-billing'][$date]) }}</td>
-      @endforeach
-    </tr>
+    @php
+      $categoryLabels = [
+        'sales' => 'Sales Invoice Collections',
+        'service' => 'Service Billing Collections',
+        'progress-billing' => 'Progress Billing Invoice Collections',
+      ];
+    @endphp
+    @foreach($categoryOrder as $category)
+      <tr>
+        <th class="text-primary text-start fw-normal">{{ $categoryLabels[$category] }}</th>
+        @foreach($dateRanges as $date)
+          <td>
+            {{ numReport($invoice_collections[$category][$date]) }}
+          </td>
+        @endforeach
+      </tr>
+    @endforeach
   </tbody>
   <tfoot class="ar-totals-footer text-end">
     <tr>
       <th class="subheader fs-5 text-start">
         Total Collected
       </th>
-      @foreach($dateRanges as $index => $date)
+      @foreach($dateRanges as $date)
         <td class="ar-total fw-bold">
           {{ format2Dec($sum_invoice_collections[$date]) }}
         </td>
       @endforeach
     </tr>
-    {{-- <tr>
-      <th class="subheader fs-5 text-start">
-        Actual Invoice Collection
-      </th>
-    </tr>
-    <tr>
-      <th class="subheader fs-5 text-start">
-        Variance
-        <span class="text-green">Increase </span>/<span class="text-pink"> Decrease</span>
-      </th>
-    </tr> --}}
   </tfoot>
 </table>

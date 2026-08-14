@@ -21,6 +21,9 @@ class Table extends Component
     public $startDate;
     public $endDate;
     public $allCategoryIds;
+    public $sortBy = 'collection_date';
+
+    public $sortDirection = 'asc';
 
 
     public function mount(
@@ -31,7 +34,9 @@ class Table extends Component
         $startDate,
         $endDate,
         $allCategoryIds,
-        $currentPage = 1
+        $currentPage = 1,
+        $sortBy = 'collection_date',
+        $sortDirection = 'asc',
     )
     {
         $this->customer_id = $customer_id;
@@ -41,6 +46,12 @@ class Table extends Component
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->allCategoryIds = $allCategoryIds;
+        if ($sortBy !== 'collection_date') {
+            $this->sortBy = $sortBy;
+        }
+        if ($sortDirection !== 'asc') {
+            $this->sortDirection = $sortDirection;
+        }
 
         if ($currentPage != 1) {
             $this->forcePageOne();
@@ -52,7 +63,6 @@ class Table extends Component
     {
         $this->gotoPage(1);
     }
-
 
     public function render()
     {
@@ -69,7 +79,9 @@ class Table extends Component
             isPaginated: $this->isPaginated,
             startDate: $this->startDate,
             endDate: $this->endDate,
-            allCategoryIds: $this->allCategoryIds
+            allCategoryIds: $this->allCategoryIds,
+            sort: $this->sortBy,
+            direction: $this->sortDirection,
         );
 
         return view('livewire.reports.collection-summary.per-customer.table', array_merge([

@@ -21,7 +21,9 @@ class DetailedService
         array $vouchers,
         $startDate,
         $endDate,
-        $isPaginated = true
+        $isPaginated = true,
+        $sort = 'code',
+        $direction = 'asc'
     )
     {
         $payment_listings = [];
@@ -134,11 +136,8 @@ class DetailedService
                 )->sum();
         }
 
-        if ($isPaginated) {
-            $paymentRequests = CollectionHelper::paginate($paymentRequests, 25);
-        }
-
-        foreach($paymentRequests as $paymentRequest)
+        $payment_listings = [];
+        foreach($allPaymentRequests as $paymentRequest)
         {
             $payment_listings[$paymentRequest->code] = [];
             foreach($validRanges as $range) {
@@ -157,6 +156,13 @@ class DetailedService
                 $payment_listings[$paymentRequest->code][$range['end_date']] = $amounts->sum();
             }
         }
+
+        $paymentRequests = $this->sortPaymentRequests($allPaymentRequests, $payment_listings, $sort, $direction);
+
+        if ($isPaginated) {
+            $paymentRequests = CollectionHelper::paginate($paymentRequests, 25);
+        }
+
         $dateRanges = array_map(fn($range) => $range['end_date'], $validRanges);
 
         return [
@@ -166,5 +172,33 @@ class DetailedService
             'totalPaymentRequest' => $totalPaymentRequest,
             'allPaymentRequests' => $allPaymentRequests,
         ];
+    }
+
+    protected function sortPaymentRequests($paymentRequests, $payment_listings, $sort, $direction)
+    {
+        $descending = $direction === 'desc';
+
+        return $paymentRequests
+            ->sortBy(function ($paymentRequest) use ($sort, $payment_listings) {
+                switch ($sort) {
+                    case 'code':
+                        return strtolower($paymentRequest->code);
+                    case 'request_date':
+                        return $paymentRequest->request_date;
+                    case 'vendor':
+                        return strtolower($paymentRequest->payee?->entry ?? '');
+                    case 'req_payment_date':
+                        return $paymentRequest->req_payment_date;
+                    case 'total':
+                        return (float) (($paymentRequest->total_check_vouchers ?? 0)
+                            + ($paymentRequest->total_cash_vouchers ?? 0)
+                            + ($paymentRequest->total_petty_cash_vouchers ?? 0)
+                            + ($paymentRequest->total_telex_vouchers ?? 0)
+                            + ($paymentRequest->total_disbursement_vouchers ?? 0));
+                    default:
+                        return (float) ($payment_listings[$paymentRequest->code][$sort] ?? 0);
+                }
+            }, SORT_REGULAR, $descending)
+            ->values();
     }
 }

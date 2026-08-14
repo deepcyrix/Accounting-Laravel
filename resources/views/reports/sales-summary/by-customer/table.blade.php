@@ -5,9 +5,13 @@
   <table id="tbl-rolling-cf" class="table card-table table-fixed-width table-vcenter text-nowrap">
     <thead style="background-color: white">
       <tr class="text-center">
-        <th class="dtheader col-break">By Customer</th>
+        <th class="dtheader col-break">
+          <x-sortable-header :column="'customer'" label="By Customer" :default="'customer'" />
+        </th>
         @foreach ($periods['years'] as $year)
-          <th class="dtheader text-end">{{ $year }}</th>
+          <th class="dtheader text-end">
+            <x-sortable-header :column="(string) $year" :label="(string) $year" />
+          </th>
         @endforeach
       </tr>
     </thead>

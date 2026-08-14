@@ -24,6 +24,8 @@ class QueryService
         $allCategoryIds = null,
         $isPaginated = false,
         $selectedCategories = [],
+        $sort = 'collection_date',
+        $direction = 'asc',
     )
     {
         $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
@@ -67,9 +69,7 @@ class QueryService
             });
         })->values();
 
-        $invoiceRows = $invoiceRows->sortBy(function($query){
-            return $query['collection_date'];
-        });
+        $invoiceRows = (new InvoiceRowSorter())->sort($invoiceRows, $sort, $direction);
 
         if ($isPaginated) {
             $invoices = CollectionHelper::paginate($invoiceRows, 25);
@@ -90,6 +90,8 @@ class QueryService
         $customer, // Selected customer
         $allCategoryIds = null,
         $isPaginated = false,
+        $sort = 'collection_date',
+        $direction = 'asc',
     )
     {
         $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
@@ -131,9 +133,7 @@ class QueryService
             });
         })->values();
 
-        $invoiceRows = $invoiceRows->sortBy(function($query){
-            return $query['collection_date'];
-        });
+        $invoiceRows = (new InvoiceRowSorter())->sort($invoiceRows, $sort, $direction);
 
         if ($isPaginated) {
             $invoices = CollectionHelper::paginate($invoiceRows, 10);

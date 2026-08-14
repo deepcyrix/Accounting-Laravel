@@ -27,13 +27,19 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
 
     public $categories;
 
-    public function __construct($organization_id, $startDate, $endDate, $period, $categories)
+    public $sort;
+
+    public $direction;
+
+    public function __construct($organization_id, $startDate, $endDate, $period, $categories, $sort = null, $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->period = $period;
         $this->categories = $categories;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function title(): string
@@ -114,11 +120,22 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
 
         $dateRanges = $endOfRanges;
 
+        $categoryOrder = ['sales', 'service', 'progress-billing'];
+        $sortDate = $this->sort;
+        $direction = strtolower($this->direction) === 'desc' ? 'desc' : 'asc';
+        if ($sortDate && in_array($sortDate, $dateRanges, true)) {
+            usort($categoryOrder, function ($a, $b) use ($invoice_collections, $sortDate, $direction) {
+                $cmp = $invoice_collections[$a][$sortDate] <=> $invoice_collections[$b][$sortDate];
+                return $direction === 'desc' ? -$cmp : $cmp;
+            });
+        }
+
         return view('exports.reports.collection-summary.consolidated', [
             'period' => $period,
             'dateRanges' => $dateRanges, 
             'invoice_collections' => $invoice_collections,
-            'sum_invoice_collections' => $sum_invoice_collections
+            'sum_invoice_collections' => $sum_invoice_collections,
+            'categoryOrder' => $categoryOrder
         ]);
     }
 

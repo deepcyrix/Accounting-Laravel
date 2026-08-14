@@ -62,7 +62,7 @@
       <a class="dropdown-item" data-bs-target="#entity-export" data-bs-toggle="modal">
         <i class="ti ti-file-type-xls icon me-2"></i> Excel
       </a>
-      <a class="dropdown-item" href="{{ route('portal.collection-summaries.generatePdf', array_merge(request()->all(), [])) }}" target="_blank">
+      <a class="dropdown-item" id="pdf-export-link" href="{{ route('portal.collection-summaries.generatePdf', array_merge(request()->all(), [])) }}" target="_blank">
         <i class="ti ti-file-type-pdf icon me-2"></i> PDF
       </a>
     </div>

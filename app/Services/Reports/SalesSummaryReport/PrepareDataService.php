@@ -85,7 +85,7 @@ class PrepareDataService
         ];
     }
 
-    public function calculatePerCustomer(int $organization_id, $startDate, $endDate, $isPaginated = false)
+    public function calculatePerCustomer(int $organization_id, $startDate, $endDate, $isPaginated = false, $sort = 'customer', $direction = 'asc')
     {
         // Eager load invoices for each customer, limited by date range
         $customers = Customer::where('organization_id', $organization_id)
@@ -93,11 +93,7 @@ class PrepareDataService
                 $query->whereBetween('inv_date', [$startDate, $endDate])
                     ->select('id', 'customer_id', 'subtotal_sales', 'inv_date');
             }])
-            ->get(['id', 'code', 'first_name', 'last_name', 'company_name'])
-            ->sortBy(function ($customer) {
-                return strtolower($customer->entry); // sort by custom accessor
-            })
-            ->values();
+            ->get(['id', 'code', 'first_name', 'last_name', 'company_name']);
 
         $totalsByCustomerYear = [];
 
@@ -112,6 +108,8 @@ class PrepareDataService
                 ->toArray();
         }
 
+        $customers = $this->sortCustomers($customers, $totalsByCustomerYear, $sort, $direction);
+
         $paginate_customers = $customers;
         if ($isPaginated) {
             $paginate_customers = CollectionHelper::paginate($customers, 25);
@@ -122,6 +120,25 @@ class PrepareDataService
             'totalsByCustomerYear' => $totalsByCustomerYear,
             'paginate_customers' => $paginate_customers,
         ];
+    }
+
+    protected function sortCustomers($customers, $totalsByCustomerYear, $sort, $direction)
+    {
+        $descending = $direction === 'desc';
+
+        if ($sort === 'customer') {
+            return $customers
+                ->sortBy(function ($customer) {
+                    return strtolower($customer->entry);
+                }, SORT_REGULAR, $descending)
+                ->values();
+        }
+
+        return $customers
+            ->sortBy(function ($customer) use ($totalsByCustomerYear, $sort) {
+                return (float) ($totalsByCustomerYear[$customer->id][$sort] ?? 0);
+            }, SORT_REGULAR, $descending)
+            ->values();
     } 
 
     public static function calculateByCategory(int $organization_id, $categories, $periods)

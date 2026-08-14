@@ -21,6 +21,8 @@ class PrepareDataService
         $customer = null,
         $project = null,
         $isPaginated = false,
+        $sort = 'inv_date',
+        $direction = 'asc',
     )
     {
         $query = Invoice::where('organization_id', $organization_id)
@@ -44,10 +46,11 @@ class PrepareDataService
                 $query->where('vat_type', 'NVS');
             }], 'invoice_items.subtotal')
             ->orderBy('inv_date', 'asc')
-            ->sortable()
             ;
 
             $queryGet = $query->get();
+
+            $queryGet = $this->sortInvoices($queryGet, $sort, $direction);
 
             $totalSubtotal = $query->sum('subtotal');
             $totalVat = $queryGet->sum('vat');
@@ -74,5 +77,41 @@ class PrepareDataService
             'totalNonVat' => $totalNonVat,
             'totalSubtotalSales' => $totalSubtotalSales
         ];
+    }
+
+    protected function sortInvoices($invoices, $sort, $direction)
+    {
+        $descending = $direction === 'desc';
+
+        return $invoices
+            ->sortBy(function ($item) use ($sort) {
+                switch ($sort) {
+                    case 'code':
+                        return strtolower($item->code ?? '');
+                    case 'inv_date':
+                        return $item->inv_date;
+                    case 'customer':
+                        return strtolower($item->customer?->entry ?? '');
+                    case 'project':
+                        return strtolower($item->project?->name ?? '');
+                    case 'status':
+                        return strtolower($item->currentStatus()->name ?? '');
+                    case 'subtotal':
+                        return (float) $item->subtotal;
+                    case 'total_non_vat':
+                        return (float) $item->total_non_vat;
+                    case 'vatx':
+                        return (float) $item->vatx;
+                    case 'vatz':
+                        return (float) $item->vatz;
+                    case 'vatable':
+                        return (float) $item->vatable;
+                    case 'vat':
+                        return (float) $item->vat;
+                    default:
+                        return (float) $item->subtotal_sales;
+                }
+            }, SORT_REGULAR, $descending)
+            ->values();
     }
 }

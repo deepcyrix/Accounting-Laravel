@@ -49,31 +49,36 @@
 <div class="card mb-3 bg-white">
   <table class="table card-table table-vcenter text-nowrap">
     <thead style="background-color: white">
-      <tr class="text-end">
-        <th class="dtheader" style="text-align: left">Date</th>
-        <th class="dtheader text-end">Sales Invoice Collections</th>
-        <th class="dtheader text-end">Service Billing Collections</th>
-        <th class="dtheader text-end">Progress Billing Invoice Collections</th>
-      </tr>
-    </thead>
-    <tbody class="text-end">
       @php
+        $categoryLabels = [
+          'sales' => 'Sales Invoice Collections',
+          'service' => 'Service Billing Collections',
+          'progress-billing' => 'Progress Billing Invoice Collections',
+        ];
         $headerFormats = [
           'daily' => 'M d',
           'weekly' => 'M d',
           'monthly' => 'M Y',
           'quarterly' => 'M Y',
           'annually' => 'Y'
-      ];
+        ];
       @endphp
+      <tr class="text-end">
+        <th class="dtheader" style="text-align: left">Date</th>
+        @foreach($categoryOrder as $categoryKey)
+          <th class="dtheader text-end">{{ $categoryLabels[$categoryKey] }}</th>
+        @endforeach
+      </tr>
+    </thead>
+    <tbody class="text-end">
       @foreach ($dateRanges as $date)
         <tr>
           <td class="text-primary text-end fw-normal" style="text-align: left; font-weight: bold;">
             {{ date($headerFormats[$period], strtotime($date)) }}
           </td>
-          <td style="text-align: right">{{ numReport($invoice_collections['sales'][$date]) }}</td>
-          <td style="text-align: right">{{ numReport($invoice_collections['service'][$date]) }}</td>
-          <td style="text-align: right">{{ numReport($invoice_collections['progress-billing'][$date]) }}</td>
+          @foreach($categoryOrder as $categoryKey)
+            <td style="text-align: right">{{ numReport($invoice_collections[$categoryKey][$date]) }}</td>
+          @endforeach
         </tr>
       @endforeach
     </tbody>
@@ -82,15 +87,11 @@
         <th class="subheader fs-4 text-end">
           Total Collected
         </th>
-        <td class="ar-total">
-          {{ format2Dec(array_sum($invoice_collections['sales'])) }}
-        </td>
-        <td class="ar-total">
-          {{ format2Dec(array_sum($invoice_collections['service'])) }}
-        </td>
-        <td class="ar-total">
-          {{ format2Dec(array_sum($invoice_collections['progress-billing'])) }}
-        </td>
+        @foreach($categoryOrder as $categoryKey)
+          <td class="ar-total">
+            {{ format2Dec(array_sum($invoice_collections[$categoryKey])) }}
+          </td>
+        @endforeach
       </tr>
       {{-- <tr>
         <th class="subheader fs-5 text-start">

@@ -40,7 +40,8 @@
   </tbody>
   <tfoot>
     <tr>
-      <th colspan="2">Total</th>
+      <th></th>
+      <th colspan="1">Total</th>
         @php
           $status = $totalBalances['status'];
         @endphp

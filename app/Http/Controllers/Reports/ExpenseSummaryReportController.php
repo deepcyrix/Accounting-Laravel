@@ -90,7 +90,13 @@ class ExpenseSummaryReportController extends Controller
         [$startDate, $endDate] = $service->getDateRange();
 
         $perVendorService = new PrepareDataService();
-        $totals = $perVendorService->calculatePerVendor($organization->id, true, $startDate);
+        $totals = $perVendorService->calculatePerVendor(
+            $organization->id,
+            $isPaginated,
+            $startDate,
+            $request->input('sort', $periods['years']->first()),
+            $request->input('direction', 'desc'),
+        );
 
 
         return array_merge([
@@ -398,7 +404,13 @@ class ExpenseSummaryReportController extends Controller
 
                 break;
             case 'by-vendor':
-                $exportClass = new ByVendor($organization->id, $start_year, $range);
+                $exportClass = new ByVendor(
+                    $organization->id,
+                    $start_year,
+                    $range,
+                    request()->get('sort'),
+                    request()->get('direction'),
+                );
                 $returnRoute = 'portal.expense-summaries.byVendor';
 
                 break;

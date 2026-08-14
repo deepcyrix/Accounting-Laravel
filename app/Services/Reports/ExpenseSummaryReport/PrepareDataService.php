@@ -100,7 +100,7 @@ class PrepareDataService
         ];
     }
 
-    public function calculatePerVendor(int $organization_id, $isPaginated = false, $startDate = null)
+    public function calculatePerVendor(int $organization_id, $isPaginated = false, $startDate = null, $sort = null, $direction = null)
     {
         $vendors = Vendor::where('organization_id', $organization_id)
             ->get(['id', 'code', 'first_name', 'last_name', 'company_name']);
@@ -159,9 +159,7 @@ class PrepareDataService
         // Sorted out to highest amount by the selected year
         $firstPeriodKey = Carbon::parse($startDate)->format('Y');
 
-        $vendors = $vendors->sortByDesc(function ($vendor) use ($totalsByVendorYear, $firstPeriodKey) {
-            return $totalsByVendorYear[$vendor->id][$firstPeriodKey] ?? 0;
-        })->values();
+        $vendors = $this->sortVendors($vendors, $totalsByVendorYear, $sort, $direction, $firstPeriodKey);
 
         $paginate_vendors = $vendors;
         if ($isPaginated) {
@@ -174,6 +172,26 @@ class PrepareDataService
             'paginate_vendors' => $paginate_vendors,
         ];
 
+    }
+
+    protected function sortVendors($vendors, $totalsByVendorYear, $sort, $direction, $firstPeriodKey)
+    {
+        $effectiveSort = $sort ?: $firstPeriodKey;
+        $effectiveDirection = $direction ?: ($sort === null ? 'desc' : 'asc');
+
+        if ($effectiveSort === 'vendor') {
+            return $vendors
+                ->sortBy(function ($vendor) {
+                    return strtolower($vendor->entry);
+                }, SORT_REGULAR, $effectiveDirection === 'desc')
+                ->values();
+        }
+
+        return $vendors
+            ->sortBy(function ($vendor) use ($totalsByVendorYear, $effectiveSort) {
+                return (float) ($totalsByVendorYear[$vendor->id][$effectiveSort] ?? 0);
+            }, SORT_REGULAR, $effectiveDirection === 'desc')
+            ->values();
     }
 
     public static function calculateByCategory(int $organization_id, $categories, $periods)

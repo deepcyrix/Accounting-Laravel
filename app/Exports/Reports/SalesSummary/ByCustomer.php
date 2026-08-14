@@ -18,11 +18,17 @@ class ByCustomer implements FromView, ShouldAutoSize, WithColumnFormatting,WithT
 
     public $range;
 
-    public function __construct($organization_id, $start_year, $range)
+    public $sort;
+
+    public $direction;
+
+    public function __construct($organization_id, $start_year, $range, $sort = 'customer', $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->start_year = $start_year;
         $this->range = $range;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function title(): string
@@ -44,7 +50,14 @@ class ByCustomer implements FromView, ShouldAutoSize, WithColumnFormatting,WithT
         [$startDate, $endDate] = $service->getDateRange();
 
         $perVatService = new PrepareDataService();
-        $totals = $perVatService->calculatePerCustomer($this->organization_id, $startDate, $endDate,false);
+        $totals = $perVatService->calculatePerCustomer(
+            $this->organization_id,
+            $startDate,
+            $endDate,
+            false,
+            $this->sort,
+            $this->direction,
+        );
 
         return view('exports.reports.sales-summary.by-customer',array_merge([
             'periods' => $periods,

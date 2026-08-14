@@ -70,7 +70,9 @@
       'isPaginated' => false,
       'startDate' => $startDate,
       'endDate' => $endDate,
-      'allCategoryIds' => $allCategoryIds
+      'allCategoryIds' => $allCategoryIds,
+      'sortBy' => request()->get('sort', 'collection_date'),
+      'sortDirection' => request()->get('direction', 'asc'),
     ])
   </div>
 @endforeach

@@ -35,6 +35,10 @@ class Consolidated implements FromView, ShouldAutoSize, WithColumnFormatting,Wit
 
     public $project;
 
+    public $sort;
+
+    public $direction;
+
     public function __construct($organization_id,
         $category, 
         $startDate, 
@@ -42,7 +46,9 @@ class Consolidated implements FromView, ShouldAutoSize, WithColumnFormatting,Wit
         $search, 
         // $categories, 
         $customer = null,
-        $project = null
+        $project = null,
+        $sort = 'inv_date',
+        $direction = 'asc'
     )
     {
         $this->organization_id = $organization_id;
@@ -53,6 +59,8 @@ class Consolidated implements FromView, ShouldAutoSize, WithColumnFormatting,Wit
         // $this->categories = $categories;
         $this->customer = $customer;
         $this->project = $project;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function title(): string
@@ -88,7 +96,9 @@ class Consolidated implements FromView, ShouldAutoSize, WithColumnFormatting,Wit
             category: $this->category,
             customer: $customer,
             project: $project,
-            isPaginated: false
+            isPaginated: false,
+            sort: $this->sort,
+            direction: $this->direction,
         );
 
         return view('exports.reports.sales-details.consolidated', array_merge([

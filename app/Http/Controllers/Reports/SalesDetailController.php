@@ -69,7 +69,9 @@ class SalesDetailController extends Controller
             category: $category,
             customer: $customer,
             project: $project,
-            isPaginated: true
+            isPaginated: true,
+            sort: $request->input('sort', 'inv_date'),
+            direction: $request->input('direction', 'asc'),
         );
 
         return array_merge([
@@ -113,7 +115,9 @@ class SalesDetailController extends Controller
             search: $search,
             // $categories,
             customer: $customer,
-            project: $project
+            project: $project,
+            sort: request()->get('sort', 'inv_date'),
+            direction: request()->get('direction', 'asc'),
         );
         $returnRoute = 'portal.sales-details.index';
 

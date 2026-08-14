@@ -24,11 +24,20 @@
 @endpush
 <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
   <thead style="background-color: white">
+    @php
+      $detailedColumns = [
+        'code' => 'PRID',
+        'request_date' => 'Request Date',
+        'vendor' => 'Vendor',
+        'req_payment_date' => 'Required Payment Date',
+      ];
+    @endphp
     <tr class="text-end">
-      <th class="dtheader text-start">PRID</th>
-      <th class="dtheader">Request Date</th>
-      <th class="dtheader text-center">Vendor</th>
-      <th class="dtheader">Required Payment Date</th>
+      @foreach ($detailedColumns as $key => $label)
+        <th class="dtheader @if($key == 'code') text-start @endif @if($key == 'vendor') text-center @endif">
+          <x-sortable-header :column="$key" :label="$label" :default="'code'" />
+        </th>
+      @endforeach
       <th class="dtheader ar-item"></th>
       @php
         $headerFormats = [
@@ -41,11 +50,11 @@
       @endphp
       @foreach($dateRanges as $date)
         <th class="dtheader">
-          {{ date($headerFormats[$period], strtotime($date)) }}
+          <x-sortable-header :column="$date" :label="date($headerFormats[$period], strtotime($date))" />
         </th>
       @endforeach
       <th id="grand-total" class="dtheader text-end">
-        Grand Total
+        <x-sortable-header :column="'total'" label="Grand Total" />
       </th>
     </tr>
   </thead>

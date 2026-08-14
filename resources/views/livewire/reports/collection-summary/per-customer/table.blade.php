@@ -7,12 +7,21 @@
       <div class="table-scroll">
         <table class="table card-table table-responsive table-vcenter text-nowrap datatable fixed-table">
           <thead style="background-color: white">
+            @php
+              $perCustomerSortableColumns = [
+                  'code' => ['label' => 'INVID', 'class' => 'text-start'],
+                  'collection_date' => ['label' => 'Collection Date', 'class' => 'text-center'],
+                  'inv_date' => ['label' => 'Invoice Date', 'class' => 'text-center'],
+                  'project' => ['label' => 'Project', 'class' => 'text-center'],
+                  'collection_amount' => ['label' => 'Collected Amount', 'class' => '', 'id' => 'grand-total'],
+              ];
+            @endphp
             <tr class="text-end">
-              <th class="dtheader text-start">INVID</th>
-              <th class="dtheader text-center">Collection Date</th>
-              <th class="dtheader text-center">Invoice Date</th>
-              <th class="dtheader text-center">Project</th>
-              <th class="dtheader" id="grand-total">Collected Amount</th>
+              @foreach($perCustomerSortableColumns as $key => $column)
+                <th class="dtheader {{ $column['class'] }}" @if(!empty($column['id'])) id="{{ $column['id'] }}" @endif>
+                  <x-sortable-header :column="$key" :label="$column['label']" default="collection_date" />
+                </th>
+              @endforeach
             </tr>
           </thead>
           <tbody class="text-center">

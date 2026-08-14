@@ -30,7 +30,11 @@ class PerCustomerReport implements FromView, ShouldAutoSize, WithColumnFormattin
 
     public $categories;
 
-    public function __construct($organization_id, $startDate, $endDate, $period, $customer_code, $categories)
+    public $sort;
+
+    public $direction;
+
+    public function __construct($organization_id, $startDate, $endDate, $period, $customer_code, $categories, $sort = 'collection_date', $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
@@ -38,6 +42,8 @@ class PerCustomerReport implements FromView, ShouldAutoSize, WithColumnFormattin
         $this->period = $period;
         $this->customer_code = $customer_code;
         $this->categories = $categories;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function title(): string
@@ -101,10 +107,13 @@ class PerCustomerReport implements FromView, ShouldAutoSize, WithColumnFormattin
                     'invoice' => $invoiceData['invoice'],
                     'collection' => $invoiceData['collection'],
                     'collection_amount' => $invoiceData['collection_amount'],
+                    'collection_date' => $invoiceData['collection_date'],
                     'customer' => $customer->entry
                 ]);
             }
         }
+
+        $allInvoices = (new \App\Services\Reports\CollectionSummary\InvoiceRowSorter())->sort($allInvoices, $this->sort, $this->direction);
 
         return view('exports.reports.collection-summary.per-customer', [
             'invoices' => $allInvoices,
