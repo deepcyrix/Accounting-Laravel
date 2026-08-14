@@ -19,6 +19,9 @@
         <th>Approved By</th>
         <th>Approved On</th>
         <th>Approval ID</th>
+        @foreach($parentColumns as $rootName)
+          <th>{{ $rootName }}</th>
+        @endforeach
         <th>Creator</th>
         <th>Created At</th>
     </tr>
@@ -79,6 +82,7 @@
         @php
           $approver = $row->approvers->first();
         @endphp
+        <!-- Approver Details -->
         @if($approver)
           <!-- Approved By -->
           <td>{{ $approver->creator?->full_name }}</td>
@@ -91,6 +95,12 @@
           <td></td>
           <td></td>
         @endif
+        <!-- Category Level Columns (all empty) -->
+        @foreach($parentColumns as $rootId => $rootName)
+          <td>
+            {{ $row->categoryColumns[$rootId] ?? '-' }}
+          </td>
+        @endforeach
         <!-- Created By -->
         <td>{{ $row->creator?->full_name }}</td>
         <!-- Created At -->

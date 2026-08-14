@@ -2,6 +2,7 @@
 
 namespace App\Exports\Outflows;
 
+use App\Helpers\CategoryHelper;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\User;
 use Carbon\Carbon;
@@ -112,12 +113,20 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
             'txv' => 'Telex Voucher',
         ];
 
+        // Process category hierarchies
+        $categoryHelper = new CategoryHelper();
+        $parentColumns = $categoryHelper->getParentCategoryColumns($this->organization_id);
+        $processedRows = $categoryHelper->mapEntryCategories($rows, $parentColumns);
+        $maxCategoryDepth = $categoryHelper->getMaxCategoryDepth($rows);
+
         return view('exports.outflows.payment-request',[
-            'rows' => $rows, 
+            'rows' => $processedRows, 
             'prTypes' => $prTypes, 
             'mops' => $mops,
             'startDate' => $startDate,
-            'endDate' => $endDate
+            'endDate' => $endDate,
+            'parentColumns' => $parentColumns,
+            'maxCategoryDepth' => $maxCategoryDepth
         ]);
     }
 

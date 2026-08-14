@@ -2,6 +2,7 @@
 
 namespace App\Exports\Inflows;
 
+use App\Helpers\CategoryHelper;
 use App\Models\Inflows\OtherInflow;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -61,7 +62,17 @@ class OtherInflowExport implements FromView, ShouldAutoSize, WithColumnFormattin
             }
         });
 
-        return view('exports.inflows.other-inflows', compact('rows'));
+        // Process category hierarchies
+        $categoryHelper = new CategoryHelper();
+        $parentColumns = $categoryHelper->getParentCategoryColumns($this->organization_id);
+        $processedRows = $categoryHelper->mapEntryCategories($rows, $parentColumns);
+        $maxCategoryDepth = $categoryHelper->getMaxCategoryDepth($rows);
+
+        return view('exports.inflows.other-inflows', [
+            'rows' => $processedRows,
+            'parentColumns' => $parentColumns,
+            'maxCategoryDepth' => $maxCategoryDepth,
+        ]);
     }
 
     public function columnFormats(): array

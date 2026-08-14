@@ -2,6 +2,8 @@
 
 namespace App\Exports\Outflows;
 
+use App\Helpers\CategoryHelper;
+use App\Models\Core\Category;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\FromView;
@@ -70,7 +72,7 @@ class PerCashAdvanceTransaction implements FromView, ShouldAutoSize, WithColumnF
             ->latest();
         if ($this->startDate && $this->endDate) {
             $advances = $advances->whereBetween('request_date', [$this->startDate, $this->endDate]);
-        } 
+        }
 
         $startDate = $this->startDate;
         $endDate = $this->endDate;
@@ -85,12 +87,20 @@ class PerCashAdvanceTransaction implements FromView, ShouldAutoSize, WithColumnF
             $project = true;
         }
 
-        return view('exports.outflows.advances', compact(
-            'rows', 
-            'project',
-            'startDate',
-            'endDate',
-        ));
+        // Process category hierarchies
+        $categoryHelper = new CategoryHelper();
+        $parentColumns = $categoryHelper->getParentCategoryColumns($this->organization_id);
+        $processedRows = $categoryHelper->mapEntryCategories($rows, $parentColumns);
+        $maxCategoryDepth = $categoryHelper->getMaxCategoryDepth($rows);
+
+        return view('exports.outflows.advances', [
+            'rows' => $processedRows,
+            'project' => $project,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'parentColumns' => $parentColumns,
+            'maxCategoryDepth' => $maxCategoryDepth
+        ]);
     }
 
     public function columnFormats(): array

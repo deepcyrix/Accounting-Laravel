@@ -2,6 +2,7 @@
 
 namespace App\Exports\Outflows;
 
+use App\Helpers\CategoryHelper;
 use App\Models\Outflows\TelexVoucher;
 use App\Models\User;
 use Carbon\Carbon;
@@ -73,11 +74,19 @@ class TelexVoucherExport implements FromView, ShouldAutoSize, WithColumnFormatti
             }
         });
 
-        return view('exports.outflows.telex-vouchers', compact(
-            'rows',
-            'startDate',
-            'endDate',
-        ));
+        // Process category hierarchies
+        $categoryHelper = new CategoryHelper();
+        $parentColumns = $categoryHelper->getParentCategoryColumns($this->organization_id);
+        $processedRows = $categoryHelper->mapEntryCategories($rows, $parentColumns);
+        $maxCategoryDepth = $categoryHelper->getMaxCategoryDepth($rows);
+
+        return view('exports.outflows.telex-vouchers', [
+            'rows' => $processedRows,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'parentColumns' => $parentColumns,
+            'maxCategoryDepth' => $maxCategoryDepth,
+        ]);
     }
 
     public function columnFormats(): array

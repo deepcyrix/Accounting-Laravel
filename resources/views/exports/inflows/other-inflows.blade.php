@@ -67,6 +67,12 @@
             </a>
           @endif
         </td>
+        <!-- Category Level Columns (all empty) -->
+        @foreach($parentColumns as $rootId => $rootName)
+          <td>
+            {{ $row->categoryColumns[$rootId] ?? '-' }}
+          </td>
+        @endforeach
         <td>{{ $row->creator?->full_name }}</td>
       </tr>
     @endforeach

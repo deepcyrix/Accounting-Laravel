@@ -2,6 +2,7 @@
 
 namespace App\Exports\Inflows;
 
+use App\Helpers\CategoryHelper;
 use App\Models\Inflows\AcknowledgementReceipt;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -58,10 +59,18 @@ class ReceiptExport implements FromView, ShouldAutoSize, WithColumnFormatting
             }
         });
 
+        // Process category hierarchies
+        $categoryHelper = new CategoryHelper();
+        $parentColumns = $categoryHelper->getParentCategoryColumns($this->organization_id);
+        $processedRows = $categoryHelper->mapEntryCategories($rows, $parentColumns);
+        $maxCategoryDepth = $categoryHelper->getMaxCategoryDepth($rows);
+
         return view('exports.inflows.acknowledgement-receipts', [
-            'rows' => $rows,
+            'rows' => $processedRows,
             'startdate' => $this->startDate,
             'enddate' => $this->endDate,
+            'parentColumns' => $parentColumns,
+            'maxCategoryDepth' => $maxCategoryDepth,
         ]);
     }
 

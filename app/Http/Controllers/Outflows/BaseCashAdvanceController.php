@@ -13,6 +13,7 @@ use App\Http\Requests\Core\ExportRequest;
 use App\Jobs\ProcessExport;
 use App\Jobs\ProcessExportZip;
 use App\Models\Activity;
+use App\Models\Core\Category;
 use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
 use App\Models\User;
@@ -105,6 +106,9 @@ class BaseCashAdvanceController extends Controller
 
         $listedStatus = listStatuses('cash-advances', null);
 
+        // ==========================================================
+        // Filter Request
+        // ==========================================================
         $search = $request->get('search', '');
         $status = $request->get('status', '');
         $selectedApprover = $request->get('approver_select', '');

@@ -29,6 +29,9 @@
         <th>Approved By</th>
         <th>Approved On</th>
         <th>Approval ID</th>
+        @foreach($parentColumns as $rootName)
+          <th>{{ $rootName }}</th>
+        @endforeach
         <th>Creator</th>
         {{-- <th>Date Drafted</th>
         <th>Date Submitted</th> --}}
@@ -111,6 +114,12 @@
                 <td></td>
                 <td></td>
               @endif
+              <!-- Category Level Columns (all empty) -->
+              @foreach($parentColumns as $rootId => $rootName)
+                <td>
+                  {{ $row->categoryColumns[$rootId] ?? '-' }}
+                </td>
+              @endforeach
               <td>{{ $row->creator?->full_name }}</td>
               {{-- <td>{{ $row->drafted_date ? date('m/d/Y H:i:s', strtotime($row->drafted_date)) : null }}</td>
               <td>{{ $row->submitted_date ? date('m/d/Y H:i:s', strtotime($row->submitted_date)) : null }}</td> --}}
@@ -158,6 +167,12 @@
               <td></td>
               <td></td>
             @endif
+            <!-- Category Level Columns (all empty) -->
+            @foreach($parentColumns as $rootId => $rootName)
+              <td>
+                {{ $row->categoryColumns[$rootId] ?? '-' }}
+              </td>
+            @endforeach
             <td>{{ $row->creator?->full_name }}</td>
             {{-- <td>{{ $row->drafted_date ? date('m/d/Y H:i:s', strtotime($row->drafted_date)) : null }}</td>
             <td>{{ $row->submitted_date ? date('m/d/Y H:i:s', strtotime($row->submitted_date)) : null }}</td> --}}
@@ -224,6 +239,12 @@
             <td></td>
             <td></td>
           @endif
+          <!-- Category Level Columns (all empty) -->
+          @foreach($parentColumns as $rootId => $rootName)
+            <td>
+              {{ $row->categoryColumns[$rootId] ?? '-' }}
+            </td>
+          @endforeach
           <td>{{ $row->creator?->full_name }}</td>
           {{-- <td>{{ $row->drafted_date ? date('m/d/Y H:i:s', strtotime($row->drafted_date)) : null }}</td>
           <td>{{ $row->submitted_date ? date('m/d/Y H:i:s', strtotime($row->submitted_date)) : null }}</td> --}}

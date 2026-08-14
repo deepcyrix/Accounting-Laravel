@@ -19,6 +19,9 @@
         <th>Reference No.</th>
         <th>Attachment</th>
         <th>Alternative Reference Doc Link</th>
+        @foreach($parentColumns as $rootName)
+          <th>{{ $rootName }}</th>
+        @endforeach
     </tr>
   </thead>
   <tbody>
@@ -96,6 +99,12 @@
               @endif
             @endif
           </td>
+          <!-- Category Level Columns (all empty) -->
+          @foreach($parentColumns as $rootId => $rootName)
+            <td>
+              {{ $row->categoryColumns[$rootId] ?? '-' }}
+            </td>
+          @endforeach
         </tr>
       @empty
         <tr>

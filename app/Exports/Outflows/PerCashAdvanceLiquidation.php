@@ -2,6 +2,7 @@
 
 namespace App\Exports\Outflows;
 
+use App\Helpers\CategoryHelper;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\FromCollection;
@@ -87,12 +88,20 @@ class PerCashAdvanceLiquidation implements FromView, ShouldAutoSize, WithColumnF
             $project = true;
         }
 
-        return view('exports.outflows.liquidations', compact(
-            'rows', 
-            'project',
-            'startDate',
-            'endDate',
-        ));
+        // Process category hierarchies
+        $categoryHelper = new CategoryHelper();
+        $parentColumns = $categoryHelper->getParentCategoryColumns($this->organization_id);
+        $processedRows = $categoryHelper->mapEntryCategories($rows, $parentColumns);
+        $maxCategoryDepth = $categoryHelper->getMaxCategoryDepth($rows);
+
+        return view('exports.outflows.liquidations', [
+            'rows' => $processedRows,
+            'project' => $project,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'parentColumns' => $parentColumns,
+            'maxCategoryDepth' => $maxCategoryDepth
+        ]);
     }
 
 

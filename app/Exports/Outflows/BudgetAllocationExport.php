@@ -2,6 +2,7 @@
 
 namespace App\Exports\Outflows;
 
+use App\Helpers\CategoryHelper;
 use App\Models\Outflows\BudgetAllocation;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -57,11 +58,19 @@ class BudgetAllocationExport implements FromView, ShouldAutoSize, WithColumnForm
             }
         });
 
-        return view('exports.outflows.budget-allocations', compact(
-            'rows',
-            'startDate',
-            'endDate',
-        ));
+        // Process category hierarchies
+        $categoryHelper = new CategoryHelper();
+        $parentColumns = $categoryHelper->getParentCategoryColumns($this->organization_id);
+        $processedRows = $categoryHelper->mapEntryCategories($rows, $parentColumns);
+        $maxCategoryDepth = $categoryHelper->getMaxCategoryDepth($rows);
+
+        return view('exports.outflows.budget-allocations', [
+            'rows' => $processedRows,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'parentColumns' => $parentColumns,
+            'maxCategoryDepth' => $maxCategoryDepth,
+        ]);
     }
 
     public function columnFormats(): array

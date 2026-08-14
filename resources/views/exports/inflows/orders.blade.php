@@ -19,6 +19,9 @@
       <th>Breakdown Quantity</th>
       <th>Form File</th>
       <th>Alternative Doc Reference Links</th>
+      @foreach($parentColumns as $rootName)
+        <th>{{ $rootName }}</th>
+      @endforeach
       <th>Creator</th>
   </tr>
   </thead>
@@ -60,6 +63,12 @@
               @endif
             @endif
           </td>
+          <!-- Category Level Columns (all empty) -->
+          @foreach($parentColumns as $rootId => $rootName)
+            <td>
+              {{ $row->categoryColumns[$rootId] ?? '-' }}
+            </td>
+          @endforeach
           <td>{{ $row->creator?->full_name }}</td>
         </tr>
       @empty
@@ -97,6 +106,12 @@
               </a>
             @endif
           </td>
+          <!-- Category Level Columns (all empty) -->
+          @foreach($parentColumns as $rootId => $rootName)
+            <td>
+              {{ $row->categoryColumns[$rootId] ?? '-' }}
+            </td>
+          @endforeach
           <td>{{ $row->creator?->full_name }}</td>
         </tr>
       @endforelse

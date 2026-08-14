@@ -17,6 +17,9 @@
         <th>Approved By</th>
         <th>Approved On</th>
         <th>Approval ID</th>
+        @foreach($parentColumns as $rootName)
+          <th>{{ $rootName }}</th>
+        @endforeach
         <th>Creator</th>
         <th>Created At</th>
         <th>Last Udpate</th>
@@ -67,6 +70,12 @@
             <td></td>
             <td></td>
           @endif
+          <!-- Category Level Columns (all empty) -->
+          @foreach($parentColumns as $rootId => $rootName)
+            <td>
+              {{ $row->categoryColumns[$rootId] ?? '-' }}
+            </td>
+          @endforeach
           <td>{{ $row->creator?->full_name }}</td>
           <td>{{ date('m/d/Y H:i A', strtotime($item->created_at)) }}</td>
           <td>{{ date('m/d/Y H:i A', strtotime($item->updated_at)) }}</td>

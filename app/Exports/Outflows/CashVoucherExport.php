@@ -2,6 +2,7 @@
 
 namespace App\Exports\Outflows;
 
+use App\Helpers\CategoryHelper;
 use App\Models\Outflows\CashVoucher;
 use App\Models\User;
 use Carbon\Carbon;
@@ -75,11 +76,19 @@ class CashVoucherExport implements FromView, ShouldAutoSize, WithColumnFormattin
             }
         });
 
-        return view('exports.outflows.cash-vouchers', compact(
-            'rows',
-            'startDate',
-            'endDate',
-        ));
+        // Process category hierarchies
+        $categoryHelper = new CategoryHelper();
+        $parentColumns = $categoryHelper->getParentCategoryColumns($this->organization_id);
+        $processedRows = $categoryHelper->mapEntryCategories($rows, $parentColumns);
+        $maxCategoryDepth = $categoryHelper->getMaxCategoryDepth($rows);
+
+        return view('exports.outflows.cash-vouchers', [
+            'rows' => $processedRows,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'parentColumns' => $parentColumns,
+            'maxCategoryDepth' => $maxCategoryDepth,
+        ]);
     }
 
     public function columnFormats(): array

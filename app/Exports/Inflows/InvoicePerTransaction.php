@@ -2,6 +2,7 @@
 
 namespace App\Exports\Inflows;
 
+use App\Helpers\CategoryHelper;
 use App\Models\Inflows\Invoice;
 use App\Models\User;
 use Carbon\Carbon;
@@ -101,11 +102,19 @@ class InvoicePerTransaction implements FromView, ShouldAutoSize, WithColumnForma
             $header = 'Percentage';
         }
 
+        // Process category hierarchies
+        $categoryHelper = new CategoryHelper();
+        $parentColumns = $categoryHelper->getParentCategoryColumns($this->organization_id);
+        $processedRows = $categoryHelper->mapEntryCategories($rows, $parentColumns);
+        $maxCategoryDepth = $categoryHelper->getMaxCategoryDepth($rows);
+
         return view('exports.inflows.invoices', [
-            'rows' => $rows,
+            'rows' => $processedRows,
             'header' => $header,
             'startdate' => $this->startDate,
             'enddate' => $this->endDate,
+            'parentColumns' => $parentColumns,
+            'maxCategoryDepth' => $maxCategoryDepth,
         ]);
     }
 

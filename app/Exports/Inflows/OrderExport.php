@@ -2,6 +2,7 @@
 
 namespace App\Exports\Inflows;
 
+use App\Helpers\CategoryHelper;
 use App\Models\Inflows\SalesOrder;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -74,7 +75,17 @@ class OrderExport implements FromView, ShouldAutoSize, WithColumnFormatting
             }
         });
 
-        return view('exports.inflows.orders', compact('rows'));
+        // Process category hierarchies
+        $categoryHelper = new CategoryHelper();
+        $parentColumns = $categoryHelper->getParentCategoryColumns($this->organization_id);
+        $processedRows = $categoryHelper->mapEntryCategories($rows, $parentColumns);
+        $maxCategoryDepth = $categoryHelper->getMaxCategoryDepth($rows);
+
+        return view('exports.inflows.orders', [
+            'rows' => $processedRows,
+            'parentColumns' => $parentColumns,
+            'maxCategoryDepth' => $maxCategoryDepth,
+        ]);
     }
 
     public function columnFormats(): array
