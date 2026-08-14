@@ -7,7 +7,7 @@
           <th class="dtheader">@sortablelink('code', 'DVCHCK ID')</th>
           <th class="dtheader">@sortablelink('status', 'Status')</th>
           <th class="dtheader">Payee</th>
-          <th class="dtheader">Date</th>
+          <th class="dtheader">Required Date</th>
           <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt')</th>
           <th class="dtheader">@sortablelink('received_from', 'Received From')</th>
           <th class="dtheader">@sortablelink('receiver', 'Receiver')</th>
@@ -85,7 +85,11 @@
           </td>
           <!-- Date -->
           <td>
-            {{ date('M j, Y', strtotime($item->date)) }}
+            @if ($item->paymentRequests->count() > 0)
+              <span class="text-muted" data-bs-toggle="tooltip" data-bs-placement="top" title="This voucher is linked to a payment request. The date shown is the required date of the payment request.">
+                {{ date('M j, Y', strtotime($item->paymentRequests->first()->req_payment_date)) }}
+              </span>
+            @endif
           </td>
           <!-- Total Amt -->
           <td class="text-end">

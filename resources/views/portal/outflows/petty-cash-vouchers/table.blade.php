@@ -9,7 +9,7 @@
           <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt')</th>
           <th class="dtheader">@sortablelink('payor', 'Payor')</th>
           <th class="dtheader">@sortablelink('payee', 'Payee')</th>
-          <th class="dtheader">Date</th>
+          <th class="dtheader">Required Date</th>
           <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader">Created By</th>
           <th class="dtheader text-end">Actions</th>
@@ -88,7 +88,11 @@
             {{ $item->payee?->entry ? ucwords($item->payee?->entry) : "-" }}
           </td>
           <td>
-            {{ date('M j, Y', strtotime($item->date)) }}
+            @if ($item->paymentRequests->count() > 0)
+              <span class="text-muted" data-bs-toggle="tooltip" data-bs-placement="top" title="This voucher is linked to a payment request. The date shown is the required date of the payment request.">
+                {{ date('M j, Y', strtotime($item->paymentRequests->first()->req_payment_date)) }}
+              </span>
+            @endif
           </td>
           <td>{{ date('M j, Y h:i A', strtotime($item->created_at)) }}</td>
           <td>
