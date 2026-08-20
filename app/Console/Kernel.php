@@ -41,7 +41,7 @@ class Kernel extends ConsoleKernel
         $schedule->job(new \App\Jobs\CleanupPdfCacheJob())->dailyAt('02:00');
 
         //Daily optimize
-        $schedule->command('optimize:clear')->dailyAt('00:00');
+        $schedule->command('maxima:purge-notifications --days=730')->monthly();
     }
 
     /**
