@@ -94,7 +94,6 @@ class ObserverServiceProvider extends ServiceProvider
 
             DebitNote::class,
             OtherInflow::class,
-            \App\Models\Inflows\OtherInflowPeriod::class
         ];
 
         foreach ($models as $model) {
@@ -127,15 +126,22 @@ class ObserverServiceProvider extends ServiceProvider
             TelexVoucher::class,
             Voucher::class,
             BudgetAllocation::class,
-            \App\Models\Outflows\BudgetAllocationPeriod::class,
-
             // ...... more models here
+        ];
+
+        $modelsBudgetAlloc = [
+            \App\Models\Outflows\BudgetAllocationPeriod::class,
         ];
 
         foreach ($modelsCustom as $model) {
             $model::observe(MorphObserver::class);
             $model::observe(DocumentStampObserver::class);
             $model::observe(CategoryTagObserver::class);
+        }
+
+        foreach ($modelsBudgetAlloc as $model) {
+            $model::observe(MorphObserver::class);
+            $model::observe(DocumentStampObserver::class);
         }
 
         // PDF Cache management for PaymentRequest
