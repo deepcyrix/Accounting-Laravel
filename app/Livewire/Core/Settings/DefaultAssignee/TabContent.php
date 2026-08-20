@@ -13,6 +13,7 @@ class TabContent extends Component
 {
 
     public string $documentType;
+    public $modelClass;
 
     // Reviewer / Approver state
     public array $reviewers = [];
@@ -39,9 +40,13 @@ class TabContent extends Component
 
     public bool $isEnabled = true;
 
-    public function mount(string $documentType)
+    public function mount(
+        string $documentType,
+        $modelClass
+    )
     {
         $this->documentType = $documentType;
+        $this->modelClass = $modelClass;
 
         $this->loadSettings();
     }

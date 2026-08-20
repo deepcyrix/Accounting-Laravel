@@ -47,7 +47,12 @@
                     {{-- @if ($loop->first) active @endif --}}
                     @if (request()->get('moduleTab') == $module->slug_name) active @endif
                     "
-                    href="{{ route('portal.organization.assignee-settings.index', ['moduleTab' => $module->slug_name]) }}"
+                    href="{{ 
+                      route('portal.organization.assignee-settings.index', [
+                        'moduleTab' => $module->slug_name,
+                        'modelClass' => $module->model_class
+                      ]) 
+                    }}"
                     {{-- href="#doc-{{ $module->slug_name }}" --}}
                     {{-- data-bs-toggle="tab" --}}
                     {{-- data-module="{{ $module->slug_name }}"
@@ -84,7 +89,8 @@
                   @livewire(
                     'core.settings.default-assignee.tab-content',
                     [
-                      'documentType' => request()->get('moduleTab')
+                      'documentType' => request()->get('moduleTab'),
+                      'modelClass' => request()->get('modelClass')
                     ],
                     key(request()->get('moduleTab'))
                   )

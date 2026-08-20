@@ -76,7 +76,7 @@ class CheckVoucher extends AbstractBaseWidget
             })
             ->sum('total_amt');
 
-        $this->setLayout([
+        $layouts = [
             [
                 'icon' => 'ti-file-text',
                 'iconbg' => 'bg-blue-lt',
@@ -92,14 +92,6 @@ class CheckVoucher extends AbstractBaseWidget
                 'content' => $this->formatNumber($draftAmt),
                 'subheader' => "{$draftCount} entries",
                 'url' => appendQueryParams(['status' => 'draft']),
-            ],
-            [
-                'icon' => 'ti-file-arrow-right',
-                'iconbg' => 'bg-primary-lt',
-                'header' => 'For Review',
-                'content' => $this->formatNumber($reviewAmt),
-                'subheader' => "{$reviewCount} entries",
-                'url' => appendQueryParams(['status' => 'review']),
             ],
             [
                 'icon' => 'ti-file-alert',
@@ -125,7 +117,24 @@ class CheckVoucher extends AbstractBaseWidget
                 'subheader' => "{$approvedCount} entries",
                 'url' => appendQueryParams(['status' => 'approved']),
             ],
-        ]);
+        ];
+
+        if (isApprovalPolicyEnabledForDocType('check-vouchers')) {
+            $layouts = array_merge(
+                array_slice($layouts, 0, 2),
+                [[
+                    'icon' => 'ti-file-arrow-right',
+                    'iconbg' => 'bg-primary-lt',
+                    'header' => 'For Review',
+                    'content' => $this->formatNumber($reviewAmt),
+                    'subheader' => "{$reviewCount} entries",
+                    'url' => appendQueryParams(['status' => 'For Review', 'is_tax_cert' => null]),
+                ]],
+                array_slice($layouts, 2)
+            );
+        }
+
+        $this->setLayout($layouts);
 
         return view('widgets.check_voucher', [
             'config' => $this->config,

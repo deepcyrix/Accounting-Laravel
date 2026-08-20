@@ -13,7 +13,7 @@
             <form action="{{ $for_approval_url }}" method="POST">
               @csrf
               <div class="d-grid gap-2">
-                <button type="submit" class="btn btn-success mb-1"><i class="ti ti-circle-dashed-check icon"></i> <span>Set For Approval</span></button>
+                <button type="submit" class="btn btn-success mb-1"><i class="ti ti-circle-dashed-check icon"></i> <span>Set For Review</span></button>
               </div>
             </form>
           @else

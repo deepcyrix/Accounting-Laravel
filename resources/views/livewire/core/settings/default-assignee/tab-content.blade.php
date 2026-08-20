@@ -1,6 +1,8 @@
 <div>
 
-  <form action="{{ route('portal.organization.assignee-settings.saved', ['documentType' => $documentType]) }}" method="POST">
+  <form id="assignee-settings-form" 
+    action="{{ route('portal.organization.assignee-settings.saved', ['documentType' => $documentType, 'modelClass' => $modelClass]) }}" 
+    method="POST">
     @csrf
 
     <div class="mb-3">
@@ -281,6 +283,7 @@
     $(document).ready(function () {
       const $toggle = $('#toggle-review-approval');
       const $settings = $('#review-approval-settings');
+      const $form = $('#assignee-settings-form');
 
       function toggleSettings() {
         if ($toggle.is(':checked')) {
@@ -290,8 +293,31 @@
         }
       }
 
-      // Initial state on page load
-      // toggleSettings();
+      $form.on('submit', function (e) {
+        e.preventDefault();
+
+        const isEnabled = $toggle.is(':checked');
+        const title = isEnabled
+          ? 'Switch to Review Status?'
+          : 'Switch to Approved Status?';
+        const text = isEnabled
+          ? 'This will convert all documents currently marked as For Approval to For Review.'
+          : 'This will convert all documents currently marked as For Review to For Approval.';
+
+        Swal.fire({
+          title: title,
+          text: text,
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Yes, continue',
+          cancelButtonText: 'Cancel',
+          reverseButtons: true,
+        }).then((result) => {
+          if (result.isConfirmed) {
+            $form.off('submit').submit();
+          }
+        });
+      });
 
       // On toggle change
       $toggle.on('change', toggleSettings);

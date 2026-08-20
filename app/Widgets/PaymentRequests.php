@@ -42,7 +42,7 @@ class PaymentRequests extends AbstractBaseWidget
         $withEwtCount = $this->queryStatusCount('EWT File Uploaded');
         $withEwtAmt = $this->queryStatusAmt('EWT File Uploaded');
 
-        $this->setLayout([
+        $layouts = [
             [
                 'icon' => 'ti-file-description',
                 'iconbg' => 'bg-blue-lt',
@@ -58,14 +58,6 @@ class PaymentRequests extends AbstractBaseWidget
                 'content' => $this->formatNumber($draftAmt),
                 'subheader' => "{$draftCount} entries",
                 'url' => appendQueryParams(['status' => 'Draft']),
-            ],
-            [
-                'icon' => 'ti-file-arrow-right',
-                'iconbg' => 'bg-primary-lt',
-                'header' => 'For Review',
-                'content' => $this->formatNumber($reviewAmt),
-                'subheader' => "{$reviewCount} entries",
-                'url' => appendQueryParams(['status' => 'For Review']),
             ],
             [
                 'icon' => 'ti-file-alert',
@@ -91,7 +83,7 @@ class PaymentRequests extends AbstractBaseWidget
                 'subheader' => "{$closedCount} entries",
                 'url' => appendQueryParams(['status' => 'Closed']),
             ],
-        ]);
+        ];
 
         $deepLayouts = [
             [
@@ -111,6 +103,23 @@ class PaymentRequests extends AbstractBaseWidget
                 'url' => appendQueryParams(['status' => 'EWT File Uploaded']),
             ],
         ];
+
+        if (isApprovalPolicyEnabledForDocType('payment-requests')) {
+            $layouts = array_merge(
+                array_slice($layouts, 0, 2),
+                [[
+                    'icon' => 'ti-file-arrow-right',
+                    'iconbg' => 'bg-primary-lt',
+                    'header' => 'For Review',
+                    'content' => $this->formatNumber($reviewAmt),
+                    'subheader' => "{$reviewCount} entries",
+                    'url' => appendQueryParams(['status' => 'For Review', 'is_tax_cert' => null]),
+                ]],
+                array_slice($layouts, 2)
+            );
+        }
+
+        $this->setLayout($layouts);
 
         return view('widgets.payment_requests', [
             'config' => $this->config,

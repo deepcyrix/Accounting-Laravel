@@ -3,7 +3,6 @@
 namespace App\Widgets;
 
 use App\Models\Inflows\Invoice;
-use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class ProgressBillingInvoice extends AbstractBaseWidget
@@ -22,8 +21,11 @@ class ProgressBillingInvoice extends AbstractBaseWidget
         $draftCount = $this->queryStatusCount('Draft');
         $draftAmt = $this->queryStatusAmt('Draft');
 
-        $reviewCount = $this->queryStatusCount('For review');
-        $reviewAmt = $this->queryStatusAmt('For review');
+        $reviewCount = $this->queryStatusCount('For Review');
+        $reviewAmt = $this->queryStatusAmt('For Review');
+
+        $forApproveCount = $this->queryStatusCount('For Approval');
+        $forApproveAmt = $this->queryStatusAmt('For Approval');
 
         $approvedCount = $this->queryStatusCount('Approved');
         $approvedAmt = $this->queryStatusAmt('Approved');
@@ -60,7 +62,7 @@ class ProgressBillingInvoice extends AbstractBaseWidget
         $taxOnHandCount = $this->queryStatusCount('Tax Certificate on-hand');
         $taxOnHandAmt = $this->queryStatusAmt('Tax Certificate on-hand', 'ewt');
 
-        $this->setLayout([
+        $layouts = [
             [
                 'icon' => 'ti-file-description',
                 'iconbg' => 'bg-blue-lt',
@@ -80,10 +82,10 @@ class ProgressBillingInvoice extends AbstractBaseWidget
             [
                 'icon' => 'ti-eye',
                 'iconbg' => 'bg-red-lt',
-                'header' => 'For Review',
-                'content' => $this->formatNumber($reviewAmt),
-                'subheader' => "{$reviewCount} entries",
-                'url' => appendQueryParams(['status' => 'For Review', 'is_tax_cert' => null]),
+                'header' => 'For Approval',
+                'content' => $this->formatNumber($forApproveAmt),
+                'subheader' => "{$forApproveCount} entries",
+                'url' => appendQueryParams(['status' => 'For Approval', 'is_tax_cert' => null]),
             ],
             [
                 'icon' => 'ti-thumb-up',
@@ -133,7 +135,24 @@ class ProgressBillingInvoice extends AbstractBaseWidget
                 'subheader' => "{$taxOnHandCount} entries",
                 'url' => appendQueryParams(['status' => 'Tax certificate on-hand', 'is_tax_cert' => null]),
             ],
-        ]);
+        ];
+
+        if (isApprovalPolicyEnabledForDocType('progress-billing-invoices')) {
+            $layouts = array_merge(
+                array_slice($layouts, 0, 2),
+                [[
+                    'icon' => 'ti-file-arrow-right',
+                    'iconbg' => 'bg-primary-lt',
+                    'header' => 'For Review',
+                    'content' => $this->formatNumber($reviewAmt),
+                    'subheader' => "{$reviewCount} entries",
+                    'url' => appendQueryParams(['status' => 'For Review', 'is_tax_cert' => null]),
+                ]],
+                array_slice($layouts, 2)
+            );
+        }
+
+        $this->setLayout($layouts);
 
         return view('widgets.progress_billing_invoice', [
             'config' => $this->config,
