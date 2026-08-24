@@ -98,6 +98,7 @@ trait AssigneeAndReviewTrait
                     ->from('reviews')
                     ->where('reviewable_id', $this->id)
                     ->where('reviewable_type', get_class($this))
+                    ->whereNot('decision', 'comment')
                     ->groupBy('reviewer_id');
             });
     }
