@@ -6,6 +6,7 @@ use App\Concerns\ApprovableTrait;
 use App\Concerns\AssigneeAndReviewTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
+use App\Concerns\PdfDocumentSettingTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Address;
@@ -45,6 +46,7 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
     use ApprovableTrait;
     use StatusFlagTrait;
     use HasPermissionTrait;
+    use PdfDocumentSettingTrait;
 
     protected $fillable = [
         'organization_id',
@@ -138,6 +140,11 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
             'expense_type',
             'receipt_date'
         ];
+    }
+
+    public function getDocumentTypeAttribute()
+    {
+        return "budget-allocations";
     }
 
     public function moneyable()

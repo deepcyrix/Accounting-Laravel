@@ -1130,7 +1130,7 @@ class OtherInflowController extends Controller
         try {
             // Generate and save PDF to temporary location
             Pdf::view('_partials.displays.pdf-generation-template', $data)
-                ->format('A4')
+                ->format('legal')
                 ->margins(5, 5, 5, 5)
                 ->save($tempPdfPath);
 

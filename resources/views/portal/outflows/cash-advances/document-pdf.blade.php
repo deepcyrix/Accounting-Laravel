@@ -43,6 +43,14 @@
               <td class="col-3"><label class="form-label mb-0">Requested By:</label></td>
               <td class="col">{{ $advanceEntry->requestor }}</td>
             </tr>
+            @if ($advanceEntry->isCategorySettings())
+              <tr class="row">
+                <td class="col-3"><label class="form-label mb-0">Categories:</label></td>
+                <td class="col">
+                  @livewire('core.document.pdf-category-display', ['document' => $advanceEntry])
+                </td>
+              </tr>
+            @endif
             <tr class="row">
               <td class="col-3"><label class="form-label mb-0">Request Date:</label></td>
               <td class="col">{{ date('M d, Y', strtotime($advanceEntry->request_date)) }}</td>

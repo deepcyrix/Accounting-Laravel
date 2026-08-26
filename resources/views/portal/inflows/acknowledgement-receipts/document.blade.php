@@ -13,6 +13,11 @@
         <p>Received from <strong>{{ $receipt->received_from }}</strong> the total amount of <strong>{{ wordify($receipt->amount) }} ({{ monefy($receipt->amount, getDocSymbol($receipt)) }})</strong> Philippine Currency ({{ $receipt->bank->alias ?? '' }} {{ $receipt->branch ?? '' }} #{{ $receipt->reference }}) received on {{ date('M d, Y', strtotime($receipt->received_date)) }} <strong><u>{{ $receipt->terms ? 'representing the payment of '. $receipt->terms : '' }}</u></strong> <u>{{ $receipt->purpose ? ' for '.$receipt->purpose . '.': '' }}</u></p>
       </section>
 
+      @if ($receipt->isCategorySettings())
+        <section class="pt-3">
+          <p>Categories: @livewire('core.document.pdf-category-display', ['document' => $receipt])</p>
+        </section>
+      @endif
       @if ($receipt->project)
         <section id="ar-project" class="pt-3">
           <p>Project: <b>{{ $receipt->project?->name }}</b> </p>

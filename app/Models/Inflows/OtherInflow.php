@@ -4,6 +4,7 @@ namespace App\Models\Inflows;
 
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
+use App\Concerns\PdfDocumentSettingTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Address;
@@ -40,6 +41,7 @@ class OtherInflow extends Model implements ReconTransactionDetails
     use StatusSortable;
     use StatusFlagTrait;
     use HasPermissionTrait;
+    use PdfDocumentSettingTrait;
 
     protected $fillable = [
         'organization_id',
@@ -144,6 +146,11 @@ class OtherInflow extends Model implements ReconTransactionDetails
     public function getAmountAttribute()
     {
         return $this->total_expected_amt;
+    }
+
+    public function getDocumentTypeAttribute()
+    {
+        return "other-inflows";
     }
 
     public function journalRequiredTaxFields(): array

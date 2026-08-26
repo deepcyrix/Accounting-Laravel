@@ -23,11 +23,19 @@
       <div id="paymentRequestsContent" class="accordion-collapse collapse show" data-bs-parent="#relatedPaymentRequestsAccordion">
         <div class="accordion-body p-0">
           <table class="table table-sm table-bordered mb-0" style="table-layout: fixed;">
+            <thead>
+              <tr>
+                <th style="width: 25%; background: #fff !important; !important;" class="text-center">PRF Code</th>
+                <th style="width: 25%; background: #fff !important; !important;" class="text-center">Project</th>
+                <th style="width: 50%; background: #fff !important; !important;" class="text-center">Purpose / Description</th>
+              </tr>
+            </thead>
             <tbody>
               @foreach($entity->paymentRequests as $pr)
                 <tr>
                   <td style="width: 25%;" class="fw-bold text-center">{{ $pr->code }} </td>
-                  <td style="width: 75%; text-align: right;">{{ $pr->purpose ?? $pr->description ?? '-' }}</td>
+                  <td style="width: 25%" class="text-center">{{ $pr->project->name ?? '-' }}</td>
+                  <td style="width: 50%; text-align: right;">{{ $pr->purpose ?? $pr->description ?? '-' }}</td>
                 </tr>
               @endforeach
             </tbody>

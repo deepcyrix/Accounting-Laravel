@@ -73,7 +73,7 @@
           @include('_partials.displays.org-info', ['organization' => $organization])
           <section id="doc-header">
             <div class="d-flex justify-content-between ">
-              @include('_partials.displays.customer-info', ['customer' => $invoice->customer])
+              @include('_partials.displays.customer-info', ['customer' => $invoice->customer, 'document' => $invoice])
               <div class="invoice-info px-4" style="margin-top:-6px;">
                 <span class="fw-bold form-title-pbi">PROGRESS BILLING <br> INVOICE</span>
                 <div class="mb-2">

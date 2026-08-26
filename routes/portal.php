@@ -14,6 +14,7 @@ use App\Http\Controllers\Core\ProjectController;
 use App\Http\Controllers\Core\ReviewController;
 use App\Http\Controllers\Core\VendorController;
 use App\Http\Controllers\Core\Settings\DefaultAssigneeController;
+use App\Http\Controllers\Core\Settings\PdfDocumentSettingController;
 use App\Http\Controllers\Core\VendorFileController;
 use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\Organization\ApproverController;
@@ -73,6 +74,18 @@ Route::group([
         });
         Route::resource('document-settings', SettingsController::class)->middleware('guide:manage-org/signatories-settings');
 
+        Route::controller(PdfDocumentSettingController::class)
+            ->prefix('pdf-document-settings')
+            ->name('pdf-document-settings.')
+            ->middleware([])
+            ->group(function(){
+                // View
+                Route::get('/', 'index')->name('index');
+
+                // Process
+                Route::post('saved', 'saved')->name('saved');
+            });
+
         Route::controller(DefaultAssigneeController::class)
             ->prefix('assignee-settings')
             ->name('assignee-settings.')
@@ -80,6 +93,7 @@ Route::group([
             ->group(function(){
                 Route::post('saved', 'saved')->name('saved');
             });
+
         Route::resource('assignee-settings', DefaultAssigneeController::class)
             ->middleware('guide:manage-org/reviewapprovalsettings')
             ->only(['index', 'store', 'update', 'destroy']);

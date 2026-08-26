@@ -38,11 +38,11 @@
             <div class="row d-flex justify-content-between">
               @include('_partials.displays.org-info', ['organization' => $organization])
               <div class="col-7 mt-3">
-                <div class="d-flex">
-                  <label class="form-label ms-2 me-3">To:</label>
+                <div class="d-flex fs-4">
+                  <label class=" ms-2 me-3">To:</label>
                   <div class="col">
                     <strong>{{ strtoupper($voucher->payee?->entry) }}</strong>
-                    <label class="form-label">
+                    <label class="">
                       @php
                         $primaryAddress = $voucher->address ?? $voucher->payee?->activeAddress();
                         echo $primaryAddress?->entry_display ?? '';
@@ -50,23 +50,31 @@
                     </label>
                   </div>
                 </div>
+                @if ($voucher->isCategorySettings())
+                  <div class="row mt-2">
+                    <div class="d-flex">
+                      <label class="fs-5 ms-2 me-3">Categories:</label>
+                      @livewire('core.document.pdf-category-display', ['document' => $voucher])
+                    </div>
+                  </div>
+                @endif
               </div>
-              <div class="col-5">
+              <div class="col-5 fs-3">
                 <h1>PETTY CASH VOUCHER</h1>
                 <div class="form-group row">
-                  <label class="form-label col-2">No.</label>
+                  <label class="fs-3 col-3">No.</label>
                   <div class="col">
                     <b>{{ $voucher->code }}</b>
                   </div>
                 </div>
                 <div class="form-group row">
-                  <label class="form-label col-2">R.C.No.</label>
+                  <label class="fs-3 col-3">R.C.No.</label>
                   <div class="col">
                     <b>{{ $voucher->code_optional }}</b>
                   </div>
                 </div>
                 <div class="form-group row">
-                  <label class="form-label col-2">Date: </label>
+                  <label class="fs-3 col-3">Date: </label>
                   <div class="col">
                     <strong>{{ date('M d, Y', strtotime($voucher->date)) }}</strong>
                   </div>

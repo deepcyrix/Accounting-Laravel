@@ -41,42 +41,50 @@
           <div class="card-body scroll  p-3" id="form-printable">
             @include('_partials.displays.org-info', ['organization' => $organization])
             <div class="row">
-              <div class="col-8 my-auto">
+              <div class="col-7 my-auto">
                 <div class="form-group {{-- my-auto --}}">
-                  <div class="row mb-2">
+                  <div class="row mb-2 fs-4">
                     <div class="d-flex">
-                      <label class="form-label ms-2 me-3">Paid To:</label>
+                      <label class=" ms-2 me-3">Paid To:</label>
                       <div class="col">
                         <strong>{{ $voucher->payee?->entry }}</strong>
                       </div>
                     </div>
                     <div class="d-flex">
-                      <label class="form-label ms-2 me-3">Address:</label>
+                      <label class=" ms-2 me-3">Address:</label>
                       <div class="col">
-                        <label for="" class="form-label"><strong>{{ $voucher->address }}</strong></label>
+                        <label for="" class=""><strong>{{ $voucher->address }}</strong></label>
                       </div>
                     </div>
                   </div>
+                  @if ($voucher->isCategorySettings())
+                    <div class="row mt-2">
+                      <div class="d-flex">
+                        <label class="fs-5 ms-2 me-3">Categories:</label>
+                        @livewire('core.document.pdf-category-display', ['document' => $voucher])
+                      </div>
+                    </div>
+                  @endif
                 </div>
               </div>
-              <div class="col-4">
+              <div class="col-5 fs-3">
                 <h1>DISBURSEMENT VOUCHER</h1>
                 <div class="form-group row">
-                  <label class="form-label col-2">No.:</label>
+                  <label class="fs-3 col-3">No.:</label>
                   <div class="col">
                     <strong>{{ $voucher->code }}</strong>
                   </div>
                 </div>
                 @if ($voucher->code_optional)
                   <div class="form-group row">
-                    <label class="form-label col-2">R.C. No.:</label>
+                    <label class="fs-3 col-3">R.C. No.:</label>
                     <div class="col">
                       <strong>{{ $voucher->code_optional }}</strong>
                     </div>
                   </div>
                 @endif
                 <div class="form-group mb-3 row text-nowrap">
-                  <label class="form-label col col-2">Date: </label>
+                  <label class="fs-3 col-3">Date: </label>
                   <div class="col">
                     <strong>{{ date('M d, Y', strtotime($voucher->date)) }}</strong>
                   </div>

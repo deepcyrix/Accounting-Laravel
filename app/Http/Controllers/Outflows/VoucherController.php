@@ -136,7 +136,7 @@ class VoucherController extends BaseVoucherController
     protected function preparePdf($cipher)
     {
         $organization = auser()->organization;
-        $voucher = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $voucher = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->firstOrFail();
         $documentView = "portal.outflows.vouchers.document";
         $viewType = 'pdf';
 
@@ -153,7 +153,7 @@ class VoucherController extends BaseVoucherController
         try {
             // Generate and save PDF to temporary location
             Pdf::view('_partials.displays.pdf-generation-template', $data)
-                ->format('A4')
+                ->format('legal')
                 ->margins(5, 5, 5, 5)
                 ->save($tempPdfPath);
 
@@ -178,7 +178,7 @@ class VoucherController extends BaseVoucherController
 
     public function viewPdf(Request $request, $cipher)
     {
-        $voucher = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $voucher = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->firstOrFail();
         $pdfOptions = getPdfRequestOptions($request);
         $cacheKey = PdfCacheManager::getCacheKey($voucher->id, $voucher->updated_at);
 
@@ -193,7 +193,7 @@ class VoucherController extends BaseVoucherController
 
     public function downloadPdf(Request $request, $cipher)
     {
-        $voucher = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $voucher = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->firstOrFail();
         $pdfOptions = getPdfRequestOptions($request);
         $cacheKey = PdfCacheManager::getCacheKey($voucher->id, $voucher->updated_at);
 
@@ -213,7 +213,7 @@ class VoucherController extends BaseVoucherController
 
     public function printPdf(Request $request, $cipher)
     {
-        $voucher = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $voucher = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->firstOrFail();
         $pdfOptions = getPdfRequestOptions($request);
         $cacheKey = PdfCacheManager::getCacheKey($voucher->id, $voucher->updated_at);
 

@@ -38,7 +38,7 @@ class BudgetBreakdown extends Component
             $model = $modelTypeMapping[$model_classname]::where('id',$id)
                     ->with($relationship)
                     ->first();
-            $this->budget_amt = $model->budget_amt;
+            $this->budget_amt = $model?->budget_amt;
             // $this->dispatch('amount-updated', total: $this->budget_amt);
             $this->items = collect([]);
             if ($relationship && $model?->$relationship) {

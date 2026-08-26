@@ -33,6 +33,14 @@
                   @endif
                 </td>
               </tr>
+              @if ($ot->isCategorySettings())
+                <tr>
+                  <td class="col-4 trlabel ps-2">Categories:</td>
+                  <td class="col-8 p-1">
+                    @livewire('core.document.pdf-category-display', ['document' => $ot])
+                  </td>
+                </tr>
+              @endif
               <tr>
                 <td class="col-4 trlabel ps-2">Description:</td>
                 <td class="col-8 p-1">

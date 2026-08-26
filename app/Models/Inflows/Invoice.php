@@ -6,6 +6,7 @@ use App\Concerns\ApprovableTrait;
 use App\Concerns\AssigneeAndReviewTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
+use App\Concerns\PdfDocumentSettingTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Address;
@@ -43,6 +44,7 @@ class Invoice extends Model implements ReconTransactionDetails
     use ApprovableTrait;
     use StatusFlagTrait;
     use HasPermissionTrait;
+    use PdfDocumentSettingTrait;
 
     protected $fillable = [
         'organization_id', 'customer_id', 'sales_order_id', 'code', 'code_optional', 'inv_date', 'due_date', 'vatable',

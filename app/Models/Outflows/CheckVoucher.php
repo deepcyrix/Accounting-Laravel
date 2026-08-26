@@ -6,6 +6,7 @@ use App\Concerns\ApprovableTrait;
 use App\Concerns\AssigneeAndReviewTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
+use App\Concerns\PdfDocumentSettingTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Address;
@@ -45,6 +46,7 @@ class CheckVoucher extends Model implements ReconTransactionDetails
     use ApprovableTrait;
     use StatusFlagTrait;
     use HasPermissionTrait;
+    use PdfDocumentSettingTrait;
 
     protected $fillable = [
         'payment_request_id',

@@ -5,6 +5,7 @@ namespace App\Models\Inflows;
 use App\Concerns\ApprovableTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
+use App\Concerns\PdfDocumentSettingTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Bank;
@@ -40,6 +41,7 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
     use JournalEntryTrait;
     use StatusFlagTrait;
     use HasPermissionTrait;
+    use PdfDocumentSettingTrait;
 
     protected $fillable = [
         'code',
@@ -121,6 +123,11 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
     public function getRouteLinkAttribute()
     {
         return route('portal.acknowledgement-receipts.show', encrypt($this->code));
+    }
+
+    public function getDocumentTypeAttribute()
+    {
+        return "acknowledgment-receipts";
     }
 
     public function journalRequiredTaxFields(): array

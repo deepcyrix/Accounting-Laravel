@@ -64,7 +64,7 @@
     @include('_partials.displays.org-info', ['organization' => $organization])
     <section id="doc-header">
       <div class="d-flex justify-content-between">
-        @include('_partials.displays.customer-info', ['customer' => $order->customer])
+        @include('_partials.displays.customer-info', ['customer' => $order->customer, 'document' => $order])
         <div class="invoice-info px-4" style="margin-top:-6px;">
           <span class="fw-bold form-title">JOB ORDER</span>
           <div class="mb-2">

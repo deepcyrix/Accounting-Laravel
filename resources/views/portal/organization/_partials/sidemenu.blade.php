@@ -81,6 +81,19 @@
       'description' => 'View data-related options',
       'icon' => 'database'
     ]) --}}
+
+  <hr>
+  <h4 class="subheader d-none d-md-block mt-4">Document Settings</h4>
+  <div class="list-group list-group-transparent">
+    @can('view organizations')
+      @include('_partials.sidemenu-item', [
+        'route' => 'portal.organization.pdf-document-settings.index',
+        'label' => 'PDF Settings',
+        'description' => 'Setup PDF document settings',
+        'icon' => 'file-type-pdf'
+      ])
+    @endcan
+  </div>
   <hr>
   @canany([
     'list organizations',

@@ -153,8 +153,8 @@ class CheckVoucherController extends BaseVoucherController
         try {
             // Generate and save PDF to temporary location
             Pdf::view('_partials.displays.pdf-generation-template', $data)
-                ->format('A4')
-                ->margins(5, 5, 5, 5)
+                ->format('legal')
+                ->margins(0, 0, 0, 0)
                 ->save($tempPdfPath);
 
             // Read the PDF content
@@ -178,7 +178,7 @@ class CheckVoucherController extends BaseVoucherController
 
     public function viewPdf(Request $request, $cipher)
     {
-        $voucher = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $voucher = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->firstOrFail();
         $pdfOptions = getPdfRequestOptions($request);
         $cacheKey = PdfCacheManager::getCacheKey($voucher->id, $voucher->updated_at);
 
@@ -193,7 +193,7 @@ class CheckVoucherController extends BaseVoucherController
 
     public function downloadPdf(Request $request, $cipher)
     {
-        $voucher = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $voucher = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->firstOrFail();
         $pdfOptions = getPdfRequestOptions($request);
         $cacheKey = PdfCacheManager::getCacheKey($voucher->id, $voucher->updated_at);
 
@@ -213,7 +213,7 @@ class CheckVoucherController extends BaseVoucherController
 
     public function printPdf(Request $request, $cipher)
     {
-        $voucher = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $voucher = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->firstOrFail();
         $pdfOptions = getPdfRequestOptions($request);
         $cacheKey = PdfCacheManager::getCacheKey($voucher->id, $voucher->updated_at);
 

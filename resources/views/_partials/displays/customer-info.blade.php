@@ -60,4 +60,13 @@
       <span id="customer-contact">{{ $customer?->contact_num }}</span>
   </div>
   @endif
+
+  @if ($document->isCategorySettings())
+    <div class="row mt-2">
+      <div class="d-flex">
+        <label class="fs-5 me-3">Categories:</label>
+        @livewire('core.document.pdf-category-display', ['document' => $document])
+      </div>
+    </div>
+  @endif
 </div>

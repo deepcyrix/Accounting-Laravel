@@ -20,7 +20,7 @@ class CashAdvanceController extends BaseCashAdvanceController
     protected function preparePdf($cipher)
     {
         $organization = auser()->organization;
-        $advanceEntry = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $advanceEntry = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->firstOrFail();
         $documentView = "portal.outflows.cash-advances.document-pdf";
         $viewType = 'pdf';
 
@@ -37,7 +37,7 @@ class CashAdvanceController extends BaseCashAdvanceController
         try {
             // Generate and save PDF to temporary location
             Pdf::view('_partials.displays.pdf-generation-template', $data)
-                ->format('A4')
+                ->format('legal')
                 ->margins(5, 5, 5, 5)
                 ->save($tempPdfPath);
 
@@ -62,7 +62,7 @@ class CashAdvanceController extends BaseCashAdvanceController
 
     public function viewPdf(Request $request, $cipher)
     {
-        $advanceEntry = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $advanceEntry = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->firstOrFail();
         $pdfOptions = getPdfRequestOptions($request);
         $cacheKey = PdfCacheManager::getCacheKey($advanceEntry->id, $advanceEntry->updated_at);
 
@@ -77,7 +77,7 @@ class CashAdvanceController extends BaseCashAdvanceController
 
     public function downloadPdf(Request $request, $cipher)
     {
-        $advanceEntry = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $advanceEntry = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->firstOrFail();
         $pdfOptions = getPdfRequestOptions($request);
         $cacheKey = PdfCacheManager::getCacheKey($advanceEntry->id, $advanceEntry->updated_at);
 
@@ -97,7 +97,7 @@ class CashAdvanceController extends BaseCashAdvanceController
 
     public function printPdf(Request $request, $cipher)
     {
-        $advanceEntry = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $advanceEntry = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->firstOrFail();
         $pdfOptions = getPdfRequestOptions($request);
         $cacheKey = PdfCacheManager::getCacheKey($advanceEntry->id, $advanceEntry->updated_at);
 

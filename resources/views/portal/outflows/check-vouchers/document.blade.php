@@ -50,14 +50,14 @@
           <div class="card-body p-3" id="form-printable">
             @include('_partials.displays.org-info', ['organization' => $organization])
             <div class="row">
-              <div class="col-8 my-auto">
+              <div class="col-7 my-auto">
                 <div class="form-group my-auto">
                   <div class="row mb-2">
                     <div class="d-flex">
-                      <label class="form-label ms-2 me-3">Payee:</label>
-                      <div class="col">
+                      <label class="fs-5 ms-2 me-3">Payee:</label>
+                      <div class="col fs-5">
                         <strong>{{ $voucher->payee?->entry }}</strong>
-                        <label class="form-label">
+                        <label class="fs-5">
                           @php
                             $primaryAddress = $voucher->address ?? $voucher->payee?->activeAddress();
                             echo $primaryAddress?->entry_display ?? '';
@@ -69,26 +69,34 @@
                       </div>
                     </div>
                   </div>
+                  @if ($voucher->isCategorySettings())
+                    <div class="row mt-2">
+                      <div class="d-flex">
+                        <label class="fs-5 ms-2 me-3">Categories:</label>
+                        @livewire('core.document.pdf-category-display', ['document' => $voucher])
+                      </div>
+                    </div>
+                  @endif
                 </div>
               </div>
-              <div class="col-4">
+              <div class="col-5 fs-3">
                 <h1>CHECK VOUCHER</h1>
                 <div class="form-group row">
-                  <label class="form-label col-2">No.:</label>
+                  <label class="fs-3 col-3">No.:</label>
                   <div class="col">
                     <strong>{{ $voucher->code }}</strong>
                   </div>
                 </div>
                 @if ($voucher->code_optional)
                   <div class="form-group row">
-                    <label class="form-label col-2">R.C No.: </label>
+                    <label class="fs-3 col-3">R.C No.: </label>
                     <div class="col">
                       <strong>{{ $voucher->code_optional }}</strong>
                     </div>
                   </div>
                 @endif
                 <div class="form-group mb-3 row text-nowrap">
-                  <label class="form-label col col-2">Date: </label>
+                  <label class="fs-3 col-3">Date: </label>
                   <div class="col">
                     <strong>{{ date('M d, Y', strtotime($voucher->date)) }}</strong>
                   </div>
@@ -120,9 +128,9 @@
                         @case('NVS')
                           <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">Non VAT</span>
                           @break
-                      
+
                         @default
-                          
+
                       @endswitch
                     </td>
                     <td class="p-2 text-end"><span style="float:right;">{{ monefy($checkItem->amt, getDocSymbol($checkItem)) }}</span></td>

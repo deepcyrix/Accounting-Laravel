@@ -1392,7 +1392,7 @@ class PaymentRequestController extends Controller
     protected function preparePdf($cipher)
     {
         $organization = $this->getOrganization();
-        $pr = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $pr = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->firstOrFail();
         $documentView = "portal.outflows.{$this->kbModulePlural}.document-pdf";
         $viewType = 'pdf';
 
@@ -1412,7 +1412,7 @@ class PaymentRequestController extends Controller
         try {
             // Generate and save PDF to temporary location
             Pdf::view('_partials.displays.pdf-generation-template', $data)
-                ->format('A4')
+                ->format('legal')
                 ->margins(5, 5, 5, 5)
                 ->save($tempPdfPath);
 
@@ -1437,7 +1437,7 @@ class PaymentRequestController extends Controller
 
     public function viewPdf(Request $request, $cipher)
     {
-        $pr = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $pr = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->firstOrFail();
         $pdfOptions = getPdfRequestOptions($request);
         $cacheKey = PdfCacheManager::getCacheKey($pr->id, $pr->updated_at);
 
@@ -1452,7 +1452,7 @@ class PaymentRequestController extends Controller
 
     public function downloadPdf(Request $request, $cipher)
     {
-        $pr = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $pr = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->firstOrFail();
         $pdfOptions = getPdfRequestOptions($request);
         $cacheKey = PdfCacheManager::getCacheKey($pr->id, $pr->updated_at);
 
@@ -1472,7 +1472,7 @@ class PaymentRequestController extends Controller
 
     public function printPdf(Request $request, $cipher)
     {
-        $pr = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
+        $pr = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->firstOrFail();
         $pdfOptions = getPdfRequestOptions($request);
         $cacheKey = PdfCacheManager::getCacheKey($pr->id, $pr->updated_at);
 
