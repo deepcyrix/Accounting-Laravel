@@ -1,3 +1,4 @@
+<!-- AI-CONTEXT-NOTE:{"R":"New Payment Request create form; hosts payment-request-item Livewire component and its expense item delete handler.","IDD":[{"?":"Expense item deletion handled via delegated jQuery click dispatching Livewire remove-item event to PaymentRequestItem component"}],"A":[{"!!!":"resources/views/livewire/outflows/payment-request/payment-request-item.blade.php","CRITICAL":"Delete button class/data attributes must stay in sync with .pr-item-delete handler here"}],"AB":[{"?":"sweetalert2 CDN include in this file","What changes impact Swal availability for delete confirm"}],"E":[{"!!!":"Manual: create PR page, add second expense item, delete icon must show Swal confirm and remove row","*":"Verify request_type radio toggles still enable/disable expense-portion"}]} -->
 @extends('_layouts.portal')
 @section('title', 'New Payment Request')
 @section('vendor-styles')
@@ -678,6 +679,28 @@
             // Update date range when quarter or year changes
             $('#quarter, #select-period').change(function() {
                 updateDateRangePicker();
+            });
+        });
+    </script>
+    <script>
+        $(document).on('click', '.pr-item-delete', function(e) {
+            e.preventDefault();
+
+            const $button = $(this);
+            const itemIndex = $button.data('item-index');
+
+            Swal.fire({
+                title: 'Confirm removal',
+                text: 'Remove this expense item?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, remove it',
+                cancelButtonText: 'Cancel',
+                reverseButtons: true,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Livewire.dispatch('remove-item', { index: itemIndex });
+                }
             });
         });
     </script>
