@@ -1,3 +1,4 @@
+<!-- AI-CONTEXT-NOTE:{"R":"Printable/PDF document view for progress billing invoices; renders item rows using each item's own contractTerm relation.","IDD":[{"?":"Contract Payment Terms column reads $invi->contractTerm per row, not the invoice-level $contractTerm, so multi-term invoices show the correct term per line"}],"A":[{"!!!":"app/Http/Controllers/Inflows/ProgressInvoiceController.php","CRITICAL":"preparePdf passes invoice + eager-loads invoiceItems.contractTerm; removing that eager load causes N+1 here"}],"AB":[{"?":"app/Models/Inflows/InvoiceItem.php","What changes to the contractTerm relation impact term display"},{"?":"helpers monefy/getDocSymbol","Changes to formatting helpers alter output"}],"E":[{"!!!":"Manual: create draft PBI with two items on different project terms (e.g. dp1 10%, dp2 10%) and verify show page shows each row's own term","*":"Check PDF export renders same per-row terms"}]} -->
 @push('styles')
     <style>
       .project-value,
@@ -179,8 +180,8 @@
                       <td class="text-end">
                         {{ monefy($invoice->project?->amount, getDocSymbol($invoice->project)) }}
                       </td>
-                      <!-- Contract Payment Terms --> 
-                      <td class="text-center">{{ $contractTerm?->term }} {{ $contractTerm?->percentage }}%</td>
+                      <!-- Contract Payment Terms -->
+                      <td class="text-center">{{ $invi->contractTerm?->term }} {{ $invi->contractTerm?->percentage }}%</td>
                       <!-- Discount -->
                       @if($invoice->discounts->isNotEmpty())
                         <td class="text-end text-danger">
