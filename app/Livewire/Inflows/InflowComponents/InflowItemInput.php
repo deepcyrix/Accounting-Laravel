@@ -553,7 +553,12 @@ class InflowItemInput extends Component
             $cost     = floatval(str_replace(',', '', $item['unit_cost'] ?? 0));
             $subtotal = $qty * $cost;
 
-            $this->total[$index] = $subtotal - array_sum(array_column($item['discounts'], 'discount_amount'));
+            $discountTotal = 0;
+            if (isset($item['discounts'])) {
+                $discountTotal = array_sum(array_column($item['discounts'], 'discount_amount'));
+            }
+
+            $this->total[$index] = $subtotal - $discountTotal;
         }
         $this->dispatch('discount-updated', items: $this->items);
     }

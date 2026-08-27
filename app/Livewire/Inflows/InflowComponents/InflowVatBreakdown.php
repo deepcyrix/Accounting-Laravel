@@ -63,8 +63,11 @@ class InflowVatBreakdown extends Component
     {
         $this->discount_amount = 0;
         foreach ($items as $item) {
-            $discounts = $item['discounts'];
-            $this->discount_amount += array_sum(array_column($discounts, 'discount_amount'));
+            if (isset($item['discounts'])) {
+                $discounts = $item['discounts'];
+                $discountAmount = array_sum(array_column($discounts, 'discount_amount'));
+            }
+            $this->discount_amount += $discountAmount ?? 0;
         }
         // $this->discount_amount = $this->parseMoney();
     }
@@ -91,8 +94,12 @@ class InflowVatBreakdown extends Component
             $type = $item['vat_type'] ?? null;
 
             if (!$type || $amount <= 0) continue;
-
-            $amount -= array_sum(array_column($item['discounts'], 'discount_amount'));
+            
+            $itemDiscount = 0;
+            if (isset($item['discounts'])) {
+                $itemDiscount = array_sum(array_column($item['discounts'], 'discount_amount'));
+            }
+            $amount -= $itemDiscount;
 
             switch ($type) {
                 case 'VATable':
