@@ -1,4 +1,5 @@
 <?php
+// AI-CONTEXT-NOTE:{"R":"Excel export for the Detailed AP Aging Report rendering exports/reports/ap-aging/detailed with bucket totals, honoring search and categories filters to match the web table.","IDD":[{"?":"Constructor receives (organization_id, reportDate, categories, search); reportDate comes from session set by prepareDetailedReportData"},{"?":"search must be applied to BOTH the row query and the paymentRequestsRep totals query, matching ApAgingReportController@prepareDetailedReportData"}],"A":[{"!!!":"app/Http/Controllers/Reports/ApAgingReportController.php","CRITICAL":"exportDetailed() builds this class; constructor arg order changes break the export"},{"!":"resources/views/exports/reports/ap-aging/detailed.blade.php","How it's affected":"consumes paymentRequests + bucket totals produced here"}],"AB":[{"?":"PaymentRequest scopes (search) and latestStatus/categories relations","What changes to it impact this file":"alter exported rows/totals"}],"E":[{"!!!":"Export with a search term active must contain only matching rows/totals like the filtered web table"},{"!!":"Categories filter still applied when provided"},{"*":"php -l after edits"}]}
 
 namespace App\Exports\Reports\ApAging;
 
@@ -21,16 +22,20 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public $categories;
 
-    public function __construct($organization_id, $reportDate, $categories)
+    public $search;
+
+    public function __construct($organization_id, $reportDate, $categories, $search = '')
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->categories = $categories;
+        $this->search = $search;
     }
 
     public function view(): View
     {
         $organization = $this->organization_id;
+        $search = $this->search;
 
         $reportDate = $this->reportDate ? date('Y-m-d', strtotime($this->reportDate)) : date('Y-m-d');
         $reportDate = Carbon::parse($reportDate);
@@ -46,6 +51,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
 
 
         $paymentRequests = PaymentRequest::where('organization_id', $this->organization_id)
+            ->search($search)
             ->with('payee')
             ->where('request_date', '<=', $reportDate->copy())
             ->sortable()
@@ -62,6 +68,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
             ;
 
         $paymentRequestsRep = PaymentRequest::where('organization_id', $this->organization_id)
+            ->search($search)
             ->with([
                 'payee',
                 'checkVouchers',

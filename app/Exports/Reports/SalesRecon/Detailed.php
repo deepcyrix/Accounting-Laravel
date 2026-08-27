@@ -1,4 +1,5 @@
 <?php
+// AI-CONTEXT-NOTE:{"R":"Excel export class for the Sales Recon Report rendering exports/reports/sales-recon/detailed with rows and totals, honoring search/select_invoices/period dates/category/customer filters to stay in sync with the web table.","IDD":[{"?":"All filters are injected via constructor and resolved in view(); never read request() here — this runs in a queue worker with no HTTP context"},{"?":"customer is a plain customer code (no decrypt), matching SalesReconReportController@prepareIndexData lookup"}],"A":[{"!!!":"app/Http/Controllers/Reports/SalesReconReportController.php","CRITICAL":"export() builds this class; constructor arg order/meaning changes break the export"},{"!":"resources/views/exports/reports/sales-recon/detailed.blade.php","How it's affected":"consumes invoices + total* variables produced here"}],"AB":[{"?":"App\\Models\\Invoice scopes (search) and debitNotes latestStatus","What changes to it impact this file":"alter exported amounts"},{"?":"categories table codes/descendants","What changes to it impact this file":"category filter resolution"}],"E":[{"!!!":"Export Excel with all filters active must equal filtered web table rows/totals","!!":"Verify customer filter works from queue context (uses $this->customer not request())"},{"*":"php -l after edits; check date fallback -5 years..now when no range given"}]}
 
 namespace App\Exports\Reports\SalesRecon;
 
@@ -54,8 +55,8 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
         $endDate = date('Y-m-d', strtotime($this->endDate ?? 'now'));
 
         $customer = null;
-        if (request()->customer_code) {
-            $customer = Customer::where('code', decrypt(request()->customer_code))->firstOrFail();
+        if ($this->customer) {
+            $customer = Customer::where('code', $this->customer)->firstOrFail();
         }
 
         $category = $this->category;

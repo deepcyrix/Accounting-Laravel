@@ -121,7 +121,7 @@
   ])
 
   @livewire('reports.filter-components.as-of-date-input', [
-    'name' => 'report_date'
+    'name' => 'reportDate'
   ])
   {{-- @livewire('reports.filter-components.invoice-to-view-select') --}}
   @livewire('reports.filter-components.category-filter')

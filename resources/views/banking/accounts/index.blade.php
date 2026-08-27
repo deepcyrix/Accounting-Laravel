@@ -204,7 +204,7 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route(userside() . '.bank-accounts.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Bank'])
-@include('_partials.modals.export', ['url' => route(userside(). '.bank-accounts.export')])
+@include('_partials.modals.export', ['url' => route(userside(). '.bank-accounts.export', array_merge(request()->all()))])
 
 <div class="modal modal-blur fade" id="entity-activity-logs" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="entity-activity-logs">

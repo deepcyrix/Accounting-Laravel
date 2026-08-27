@@ -384,8 +384,9 @@ class ApAgingReportController extends Controller
         $user = auser();
         $reportDate = session()->get('reportDate');
         $categories = request()->get('categories');
+        $search = $request->get('search', '');
 
-        ProcessExport::dispatch(new Detailed($organization->id, $reportDate, $categories), $request->file_name, $user, 'local_public')
+        ProcessExport::dispatch(new Detailed($organization->id, $reportDate, $categories, $search), $request->file_name, $user, 'local_public')
             ->onConnection('redis')
             ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
@@ -402,8 +403,9 @@ class ApAgingReportController extends Controller
         $user = auser();
         $reportDate = session()->get('reportDate');
         $categories = request()->get('categories');
+        $search = $request->get('search', '');
 
-        ProcessExport::dispatch(new PerVendor($organization->id, $reportDate, $categories), $request->file_name, $user, 'local_public')
+        ProcessExport::dispatch(new PerVendor($organization->id, $reportDate, $categories, $search), $request->file_name, $user, 'local_public')
             ->onConnection('redis')
             ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 

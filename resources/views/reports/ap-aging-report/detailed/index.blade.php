@@ -97,7 +97,7 @@
     'table_type' => 'normal'
   ]) --}}
   @livewire('reports.filter-components.as-of-date-input', [
-    'name' => 'report_date'
+    'name' => 'reportDate'
   ])
   @livewire('reports.filter-components.category-filter')
 @endpush

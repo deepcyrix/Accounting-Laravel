@@ -1,4 +1,5 @@
 <?php
+// AI-CONTEXT-NOTE:{"R":"Excel export class for the AR Aging Report (per customer) rendering exports/reports/aging/per-customer.blade.php with bucket totals and footer percentages, honoring search/select_invoices/categories filters to stay in sync with the web table.","IDD":[{"?":"Footer percentage denominator must match the web controller: gross_amount uses adjusted_total (debit-note adjusted) so web and Excel percentages are identical"},{"?":"Export mirrors preparePerCustomerData filters: search + select_invoices applied to customer query, invoice eager-load, all bucket withSum aggregates and invoiceRep totals query"}],"A":[{"!!!":"resources/views/exports/reports/aging/per-customer.blade.php","CRITICAL":"Blade divides bucket totals by unpaid_amount for tfoot percentages; changing how unpaid_amount/gross_amount is computed changes every footer %"},{"!":"app/Http/Controllers/Reports/AgingReportController.php","How it's affected":"preparePerCustomerData is the web counterpart whose figures the export must match; exportPerCustomer passes search + select_invoices into this class"},{"?":"app/Jobs/ProcessExport.php","How it's affected":"dispatches this export on the redis export queue"}],"AB":[{"?":"App\\Models\\Invoice scopes (withValidStatus, organizationWide, search)","What changes to it impact this file":"scope changes alter which invoices feed totals"},{"?":"collection_histories / debit_notes / status_flags data","What changes to it impact this file":"paid_amount, increases/decreases and ewt drive all amounts"}],"E":[{"!!!":"Compare AR aging per-customer tfoot percentages between web table and Excel export — they must match to 2 decimals","!!":"Verify gross_amount = sum(adjusted_total) not sum(total)"},{"!!":"Export with search and/or select_invoices filters active must return the same rows/totals as the filtered web table"},{"*":"Check buckets with zero rows render 0% and no division-by-zero when unpaid_amount <= 0"}]}
 
 namespace App\Exports\Reports\Aging;
 
@@ -24,11 +25,17 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public $categories;
 
-    public function __construct($organization_id, $reportDate, $categories)
+    public $search;
+
+    public $invoiceCategory;
+
+    public function __construct($organization_id, $reportDate, $categories, $search = null, $invoiceCategory = null)
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->categories = $categories;
+        $this->search = $search;
+        $this->invoiceCategory = $invoiceCategory;
     }
 
     /**
@@ -37,6 +44,8 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
     public function view(): View
     {
         $organization = $this->organization_id;
+        $search = $this->search;
+        $invoiceCategory = $this->invoiceCategory;
 
         $reportDate = $this->reportDate ? date('Y-m-d', strtotime($this->reportDate)) : date('Y-m-d');
         $reportDate = Carbon::parse($reportDate);
@@ -53,13 +62,17 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
         DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
         $query = Customer::where('organization_id', $this->organization_id)
             ->sortable()
+            ->search($search)
             // ->search($search)
             ->with([
-                'invoices' => function ($query) use ($reportDate, $allCategoryIds){
+                'invoices' => function ($query) use ($reportDate, $allCategoryIds, $invoiceCategory){
                     $query->where('organization_id', $this->organization_id);
                     $query->withValidStatus($reportDate);
                     $query->where('inv_date', '<=', $reportDate->copy());
                     $query->orderBy('due_date');
+                    $query->when($invoiceCategory, function ($query, $invoiceCategory) {
+                        return $query->where('category', $invoiceCategory);
+                    });
                     $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                         $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                             $q->whereIn('categories.id', $allCategoryIds);
@@ -90,28 +103,40 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
                     }], 'debit_notes.total_amount');
                 },
             ])
-            ->whereHas('invoices', function ($query) use ($reportDate) {
+            ->whereHas('invoices', function ($query) use ($reportDate, $invoiceCategory) {
                 $query->where('organization_id', $this->organization_id);
+                $query->when($invoiceCategory, function ($query, $invoiceCategory) {
+                    return $query->where('category', $invoiceCategory);
+                });
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy());
                 $query->orderBy('due_date')
                 ;
             })
-            ->withSum(['invoices as unpaidTotal' => function ($query) use ($reportDate) {
+            ->withSum(['invoices as unpaidTotal' => function ($query) use ($reportDate, $invoiceCategory) {
+                $query->when($invoiceCategory, function ($query, $invoiceCategory) {
+                    return $query->where('category', $invoiceCategory);
+                });
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->selectRaw('SUM(total - (SELECT COALESCE(SUM(ch.pivot_amount), 0) 
                                     FROM collection_histories ch 
                                     WHERE ch.invoice_id = invoices.id 
                                     AND ch.date <= ?))', [$reportDate]);
             }], 'total')
-            ->withSum(['invoices as taxOnHand' => function ($query) use ($reportDate) {
+            ->withSum(['invoices as taxOnHand' => function ($query) use ($reportDate, $invoiceCategory) {
+                $query->when($invoiceCategory, function ($query, $invoiceCategory) {
+                    return $query->where('category', $invoiceCategory);
+                });
                 $query->withValidStatus($reportDate);
                 $query->whereHas('statusFlags', function ($q) use ($reportDate) {
                     $q->where('name', 'Tax certificate on-hand')
                         ->where('date', '<=', $reportDate);
                 });
             }], 'ewt')
-            ->withSum(['invoices as currentx' => function ($query) use ($reportDate, $allCategoryIds) {
+            ->withSum(['invoices as currentx' => function ($query) use ($reportDate, $allCategoryIds, $invoiceCategory) {
+                $query->when($invoiceCategory, function ($query, $invoiceCategory) {
+                    return $query->where('category', $invoiceCategory);
+                });
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->where('due_date', '>=', $reportDate->copy());
@@ -121,7 +146,10 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
                     });
                 });
             }], 'total')
-            ->withSum(['invoices as days30' => function ($query) use ($reportDate, $allCategoryIds) {
+            ->withSum(['invoices as days30' => function ($query) use ($reportDate, $allCategoryIds, $invoiceCategory) {
+                $query->when($invoiceCategory, function ($query, $invoiceCategory) {
+                    return $query->where('category', $invoiceCategory);
+                });
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->whereBetween('due_date', [$reportDate->copy()->subDays(30), $reportDate->copy()->subDays(1)]);
@@ -131,7 +159,10 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
                     });
                 });
             }], 'total')
-            ->withSum(['invoices as days60' => function ($query) use ($reportDate, $allCategoryIds) {
+            ->withSum(['invoices as days60' => function ($query) use ($reportDate, $allCategoryIds, $invoiceCategory) {
+                $query->when($invoiceCategory, function ($query, $invoiceCategory) {
+                    return $query->where('category', $invoiceCategory);
+                });
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->whereBetween('due_date', [$reportDate->copy()->subDays(60), $reportDate->copy()->subDays(30)]);
@@ -141,7 +172,10 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
                     });
                 });
             }], 'total')
-            ->withSum(['invoices as days90' => function ($query) use ($reportDate, $allCategoryIds) {
+            ->withSum(['invoices as days90' => function ($query) use ($reportDate, $allCategoryIds, $invoiceCategory) {
+                $query->when($invoiceCategory, function ($query, $invoiceCategory) {
+                    return $query->where('category', $invoiceCategory);
+                });
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->whereBetween('due_date', [$reportDate->copy()->subDays(90), $reportDate->copy()->subDays(60)]);
@@ -151,7 +185,10 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
                     });
                 });
             }], 'total')
-            ->withSum(['invoices as over90' => function ($query) use ($reportDate, $allCategoryIds) {
+            ->withSum(['invoices as over90' => function ($query) use ($reportDate, $allCategoryIds, $invoiceCategory) {
+                $query->when($invoiceCategory, function ($query, $invoiceCategory) {
+                    return $query->where('category', $invoiceCategory);
+                });
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy())
                     ->where('due_date', '<', $reportDate->copy()->subDays(90));
@@ -161,7 +198,10 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
                     });
                 });
             }], 'total')
-            ->withSum(['invoices as grandTotal' => function ($query) use ($reportDate, $allCategoryIds) {
+            ->withSum(['invoices as grandTotal' => function ($query) use ($reportDate, $allCategoryIds, $invoiceCategory) {
+                $query->when($invoiceCategory, function ($query, $invoiceCategory) {
+                    return $query->where('category', $invoiceCategory);
+                });
                 $query->withValidStatus($reportDate);
                 $query->where('inv_date', '<=', $reportDate->copy());
                 $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
@@ -177,6 +217,10 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
 
         $invoiceRep = Invoice::where('organization_id', $this->organization_id)
             // ->search($search)
+            ->search($search)
+            ->when($invoiceCategory, function ($query, $invoiceCategory) {
+                return $query->where('category', $invoiceCategory);
+            })
             ->withSum(['histories as paid_amount' => function ($query) use ($reportDate) {
                 $query->where('date', '<=', $reportDate);
             }], 'collection_history_invoice.amount')
@@ -215,7 +259,7 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
                 return $unpaidAmount > 0;
             });
         $taxCred = $invoiceRep->sum('ewt');
-        $gross_amount = $invoiceRep->sum('total');
+        $gross_amount = $invoiceRep->sum('adjusted_total');
         // $unpaid_amount = $gross_amount - $invoiceRep->sum('ptd');
         $unpaid_amount = $gross_amount - $invoiceRep->sum('paid_amount');
         $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;

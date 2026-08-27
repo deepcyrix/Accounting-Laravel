@@ -1,4 +1,5 @@
 <?php
+// AI-CONTEXT-NOTE:{"R":"Excel export for the Per Vendor AP Aging Report rendering exports/reports/ap-aging/per-vendor with vendor rows and bucket totals, honoring search and categories filters to match the web table.","IDD":[{"?":"Constructor receives (organization_id, reportDate, categories, search); reportDate comes from session set by preparePerVendorData"},{"?":"search must be applied to the Vendor query AND the paymentRequestsRep totals query, matching ApAgingReportController@preparePerVendorData"}],"A":[{"!!!":"app/Http/Controllers/Reports/ApAgingReportController.php","CRITICAL":"exportPerVendor() builds this class; constructor arg order changes break the export"},{"!":"resources/views/exports/reports/ap-aging/per-vendor.blade.php","How it's affected":"consumes vendors + bucket totals produced here"}],"AB":[{"?":"Vendor/PaymentRequest scopes (search) and latestStatus/categories relations","What changes to it impact this file":"alter exported rows/totals"}],"E":[{"!!!":"Export with a search term active must contain only matching vendors/totals like the filtered web table"},{"!!":"Categories filter still applied when provided"},{"*":"php -l after edits"}]}
 
 namespace App\Exports\Reports\ApAging;
 
@@ -22,11 +23,14 @@ class PerVendor implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public $categories;
 
-    public function __construct($organization_id, $reportDate, $categories)
+    public $search;
+
+    public function __construct($organization_id, $reportDate, $categories, $search = '')
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->categories = $categories;
+        $this->search = $search;
     }
 
     /**
@@ -35,6 +39,7 @@ class PerVendor implements FromView, ShouldAutoSize, WithColumnFormatting
     public function view(): View
     {
         $organization = $this->organization_id;
+        $search = $this->search;
 
         $reportDate = $this->reportDate ? date('Y-m-d', strtotime($this->reportDate)) : date('Y-m-d');
         $reportDate = Carbon::parse($reportDate);
@@ -49,7 +54,7 @@ class PerVendor implements FromView, ShouldAutoSize, WithColumnFormatting
             ->toArray();
 
         $vendors = Vendor::where('organization_id', $this->organization_id)
-            // ->search($search)
+            ->search($search)
             ->with([
                 'paymentRequests' => function ($query) use ($reportDate, $allCategoryIds){
                     $query->where('organization_id', $this->organization_id);
@@ -82,6 +87,7 @@ class PerVendor implements FromView, ShouldAutoSize, WithColumnFormatting
             ;
 
         $paymentRequestsRep = PaymentRequest::where('organization_id', $this->organization_id)
+            ->search($search)
             ->with([
                 'payee',
                 'checkVouchers',

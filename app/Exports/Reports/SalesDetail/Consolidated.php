@@ -1,4 +1,5 @@
 <?php
+// AI-CONTEXT-NOTE:{"R":"Excel export class for the Sales Detail Report rendering exports/reports/sales-details/consolidated via PrepareDataService, honoring search/select_invoices/date range/customer/project filters.","IDD":[{"?":"customer and project arrive as PLAIN codes (same as web lookup) — never decrypt() them; decrypting non-encrypted strings throws DecryptException and fails the queued job"},{"?":"Runs in a queue worker — must not read request(); all filters injected via constructor"}],"A":[{"!!!":"app/Http/Controllers/Reports/SalesDetailController.php","CRITICAL":"export() builds this class with named args; constructor signature changes break the export"},{"!":"resources/views/exports/reports/sales-details/consolidated.blade.php","How it's affected":"consumes totals array from calculateIndexData"},{"?":"app/Services/Reports/SalesDetailReport/PrepareDataService.php","How it's affected":"does all querying; keep its params in sync"}],"AB":[{"?":"Livewire filter components param names (search/select_invoices/period_range/customer_code/project_code)","What changes to it impact this file":"controller passes them straight through"},{"?":"Invoice scopes used by PrepareDataService","What changes to it impact this file":"alter exported rows/totals"}],"E":[{"!!!":"Export Excel WITH customer and/or project filter applied — must succeed and match the filtered web table (regression: decrypt() crashed the job)"},{"!!":"Export without filters still works (fallback dates -5 years..now)"},{"*":"php -l after edits"}]}
 
 namespace App\Exports\Reports\SalesDetail;
 
@@ -79,12 +80,12 @@ class Consolidated implements FromView, ShouldAutoSize, WithColumnFormatting,Wit
 
         $customer = null;
         if ($this->customer) {
-            $customer = Customer::where('code', decrypt($this->customer))->firstOrFail();
+            $customer = Customer::where('code', $this->customer)->firstOrFail();
         }
 
         $project = null;
         if ($this->project) {
-            $project = Project::where('code', decrypt($this->project))->firstOrFail();
+            $project = Project::where('code', $this->project)->firstOrFail();
         }
 
         $prepareDataService = new PrepareDataService();

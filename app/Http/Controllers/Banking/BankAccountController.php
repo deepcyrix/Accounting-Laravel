@@ -1,8 +1,10 @@
 <?php
+// AI-CONTEXT-NOTE:{"R":"CRUD + export controller for Banking > Bank Accounts; index serves both the All Bank Accounts tab and the Ending Balance Per Month tab.","IDD":[{"?":"export() branches on request tab param: endingBalancePerMonth dispatches BankAccountEndingBalanceExport (with year/search), otherwise BankAccountExport"}],"A":[{"!!!":"app/Exports/Banking/BankAccountEndingBalanceExport.php","CRITICAL":"instantiated when tab=endingBalancePerMonth"},{"!":"resources/views/banking/accounts/index.blade.php","How it's affected":"export modal URL forwards request params incl. tab/year; tabs drive index() branching"},{"?":"resources/views/banking/accounts/table-ending-balance.blade.php","How it's affected":"web view of the ending balance data"}],"AB":[{"?":"listStatuses('bank-accounts') config and BankAccount scopes (search, statusSort)","What changes to it impact this file":"row filtering/ordering on both tabs"}],"E":[{"!!!":"XLS export from Ending Balance Per Month tab must contain month-per-column balances, not the All Bank Accounts layout"},{"!!":"All Bank Accounts export unchanged"},{"*":"php -l after edits"}]}
 
 namespace App\Http\Controllers\Banking;
 
 use App\Exports\Banking\BankAccountExport;
+use App\Exports\Banking\BankAccountEndingBalanceExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Banking\BankAccountStoreRequest;
 use App\Http\Requests\Banking\BankAccountUpdateRequest;
@@ -305,7 +307,19 @@ class BankAccountController extends Controller
         // $this->authorize('export', $this->getCategoryPolicy());
         $organization = auser()->organization;
 
-        ProcessExport::dispatch(new BankAccountExport($organization->id), $request->file_name, auser(), 'local_public')
+        // Export must match the active tab: "Ending Balance Per Month" has its own layout
+        if ($request->get('tab') === 'endingBalancePerMonth') {
+            $export = new BankAccountEndingBalanceExport(
+                $organization->id,
+                $request->get('year'),
+                $request->get('search', ''),
+                $request->get('status', ''),
+            );
+        } else {
+            $export = new BankAccountExport($organization->id);
+        }
+
+        ProcessExport::dispatch($export, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
             ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
