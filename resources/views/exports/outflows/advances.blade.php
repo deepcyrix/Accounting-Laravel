@@ -1,9 +1,11 @@
+{{-- AI-CONTEXT-NOTE:{"R":"Blade view for the Cash Advance (CAID) Excel export with a Branch Code column.","A":[{"!!!":"App\\Exports\\Outflows\\CashAdvanceExport","CRITICAL":"Excel export renders from this view"}],"AB":[{"?":"CashAdvance/ProjectCashAdvance model","organizationBranch relation supplies branch_code"}],"E":[{"?":"Verify Branch Code appears after Organization in exported xlsx"}]} --}}
 <table>
   <thead>
     <tr>
         <th>CAID</th>
         <th>Reference Code</th>
         <th>Organization</th>
+        <th>Branch Code</th>
         <th>Status</th>
         <th>CA Budget Amount</th>
         <th>CA Actual Amount</th>
@@ -56,6 +58,8 @@
         <td>{{ $row->code_optional ?? '-' }}</td>
         <!-- Organization -->
         <td>{{ $row->organization->name }}</td>
+        <!-- Branch Code -->
+        <td>{{ $row->organizationBranch?->branch_code ?? '-' }}</td>
         <!-- Status -->
         <td>{{ $status }}</td>
         <!-- CA Budget Amount -->

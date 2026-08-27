@@ -4,6 +4,7 @@ namespace App\Models\Outflows;
 
 use App\Concerns\ApprovableTrait;
 use App\Concerns\AssigneeAndReviewTrait;
+use App\Concerns\BranchCodeTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
 use App\Concerns\PdfDocumentSettingTrait;
@@ -45,6 +46,7 @@ class PettyCashVoucher extends Model
     use AssigneeAndReviewTrait;
     use ApprovableTrait;
     use StatusFlagTrait;
+    use BranchCodeTrait;
     use HasPermissionTrait;
     use PdfDocumentSettingTrait;
 
@@ -53,6 +55,7 @@ class PettyCashVoucher extends Model
         'code_optional',
         'date',
         'organization_id',
+        'organization_branch_id',
         'total_amt',
         'ewt',
         'remarks',

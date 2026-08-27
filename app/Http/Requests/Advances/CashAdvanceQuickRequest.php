@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Advances;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class CashAdvanceQuickRequest extends FormRequest
 {
@@ -24,6 +25,11 @@ class CashAdvanceQuickRequest extends FormRequest
     public function rules()
     {
         $rules = [
+            'organization_branch_id' => [
+                'nullable',
+                Rule::exists('mysql2.organization_branches', 'id')
+                    ->where('organization_id', auser()->active_organization_id),
+            ],
             'code_optional' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9 _\-()]+$/'],
             'requestor' => 'required|max:255|string',
             'status' => 'required|in:draft,submitted',

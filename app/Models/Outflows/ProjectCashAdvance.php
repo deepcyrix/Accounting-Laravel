@@ -4,6 +4,7 @@ namespace App\Models\Outflows;
 
 use App\Concerns\ApprovableTrait;
 use App\Concerns\AssigneeAndReviewTrait;
+use App\Concerns\BranchCodeTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
 use App\Concerns\PdfDocumentSettingTrait;
@@ -41,11 +42,13 @@ class ProjectCashAdvance extends Model
     use AssigneeAndReviewTrait;
     use ApprovableTrait;
     use StatusFlagTrait;
+    use BranchCodeTrait;
     use HasPermissionTrait;
     use PdfDocumentSettingTrait;
 
     protected $fillable = [
         'organization_id',
+        'organization_branch_id',
         'payment_request_id',
         'budget_amt',
         'actual_amt',

@@ -4,6 +4,7 @@ namespace App\Models\Outflows;
 
 use App\Concerns\ApprovableTrait;
 use App\Concerns\AssigneeAndReviewTrait;
+use App\Concerns\BranchCodeTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
 use App\Concerns\PdfDocumentSettingTrait;
@@ -44,6 +45,7 @@ class TelexVoucher extends Model implements ReconTransactionDetails
     use AssigneeAndReviewTrait;
     use ApprovableTrait;
     use StatusFlagTrait;
+    use BranchCodeTrait;
     use HasPermissionTrait;
     use PdfDocumentSettingTrait;
 
@@ -54,6 +56,7 @@ class TelexVoucher extends Model implements ReconTransactionDetails
         'address',
         'payment_request_id',
         'organization_id',
+        'organization_branch_id',
         'payee_id',
         'total_amt',
         'ewt',

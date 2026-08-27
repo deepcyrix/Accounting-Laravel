@@ -1,9 +1,11 @@
+{{-- AI-CONTEXT-NOTE:{"R":"Blade view for the Cash Voucher (CAVID) Excel export with a Branch Code column.","A":[{"!!!":"App\\Exports\\Outflows\\CashVoucherExport","CRITICAL":"Excel export renders from this view"}],"AB":[{"?":"CashVoucher model","organizationBranch relation supplies branch_code"}],"E":[{"?":"Verify Branch Code appears after Organization in exported xlsx"}]} --}}
 <table>
   <thead>
     <tr>
         <th>CAVID</th>
         <th>Reference Code</th>
         <th>Organization</th>
+        <th>Branch Code</th>
         <th>Status</th>
         <th>Date</th>
         <th>Address</th>
@@ -48,6 +50,8 @@
           <td>{{ $row->code_optional ?? '-' }}</td>
           <!-- Organization -->
           <td>{{ $row->organization->name }}</td>
+          <!-- Branch Code -->
+          <td>{{ $row->organizationBranch?->branch_code ?? '-' }}</td>
           <!-- Status -->
           @switch($row->latestStatus?->name)
             @case('draft')

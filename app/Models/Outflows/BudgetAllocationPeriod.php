@@ -2,6 +2,7 @@
 
 namespace App\Models\Outflows;
 
+use App\Concerns\BranchCodeTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Models\Address;
@@ -33,9 +34,11 @@ class BudgetAllocationPeriod extends Model
     use StatusSortable;
     use StatusFlagTrait;
     use HasPermissionTrait;
+    use BranchCodeTrait;
 
     protected $fillable = [
         'organization_id',
+        'organization_branch_id',
         'payee_id',
         'project_id',
         'creator_id',

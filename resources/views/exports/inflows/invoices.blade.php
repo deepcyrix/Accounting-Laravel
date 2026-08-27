@@ -4,6 +4,7 @@
       <th>INVID</th>
       <th>Reference Code</th>
       <th>Organization</th>
+      <th>Branch Code</th>
       <th>Status</th>
       <th>Customer</th>
       <th>Invoice Date</th>
@@ -38,6 +39,7 @@
           <td>{{ $row->code }}</td>
           <td>{{ $row->code_optional ?? '-' }}</td>
           <td>{{ $row->organization->name }}</td>
+          <td>{{ $row->organizationBranch?->branch_code ?? '-' }}</td>
           <td>{{ $row->currentStatus()->name ?? '-' }}</td>
           <td>{{ ucwords($row->customer?->entry ?? '-') }}</td>
           <td>{{ date('m/d/Y', strtotime($row->inv_date)) }}</td>
@@ -86,6 +88,7 @@
           <td>{{ $row->code }}</td>
           <td>{{ $row->code_optional ?? '-' }}</td>
           <td>{{ $row->organization->name }}</td>
+          <td>{{ $row->organizationBranch?->branch_code ?? '-' }}</td>
           <td>{{ $row->currentStatus()->name ?? '-' }}</td>
           <td>{{ ucwords($row->customer?->entry ?? '-') }}</td>
           <td>{{ date('m/d/Y', strtotime($row->inv_date)) }}</td>
@@ -133,7 +136,7 @@
     @endforeach
   @endforeach
   <tr>
-    <td colspan="18">Total Amount</td>
+    <td colspan="19">Total Amount</td>
     <td>{{ $rows->sum('total') }}</td>
   </tr>
   @if ($startdate && $enddate)

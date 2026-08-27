@@ -13,9 +13,29 @@
     </div>
     <div id="company-info" class="w-100 text-center text-lg-start">
       @if($organization->profile)
-        @if($organization->profile->tin)
-          <div>TIN: <strong>{{ $organization->profile->tin }}</strong></div>
-        @endif
+        <div>
+            @php
+              $branchExpected = false;
+              if (! isset($branch)) {
+                  foreach (['invoice', 'order', 'receipt', 'ot', 'period', 'voucher', 'pr', 'advanceEntry', 'ba', 'allocation'] as $var) {
+                      if (isset($$var) && method_exists($$var, 'organizationBranch')) {
+                          $branch = $$var->organizationBranch;
+                          $branchExpected = ! empty($$var->organization_branch_id);
+                          break;
+                      }
+                  }
+              } else {
+                  $branchExpected = true;
+              }
+            @endphp
+            @if($organization->profile->tin)
+            TIN: <strong>
+              {{ $organization->profile->tin }}@if(($branch ?? null)?->branch_code)-{{ $branch->branch_code }}@elseif($branchExpected)
+                <i class="ti ti-alert-triangle text-warning" data-bs-toggle="tooltip" data-bs-placement="top" title="Missing Branch code kindly contact admin"></i>
+              @endif
+            </strong>
+            @endif
+        </div>
         <div class="text-break">{{ $organization->profile->website }}</div>
         <div class="text-break">{{ $organization->profile->email }}</div>
         <div>{{ $organization->profile->telephone }}</div>

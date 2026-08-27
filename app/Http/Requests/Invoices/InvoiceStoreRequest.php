@@ -5,6 +5,7 @@ namespace App\Http\Requests\Invoices;
 use App\Rules\Inflows\InvoiceItemRule;
 use App\Rules\InvoiceItemJsonRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class InvoiceStoreRequest extends FormRequest
 {
@@ -76,6 +77,11 @@ class InvoiceStoreRequest extends FormRequest
             'due_date' => 'required|date',
             'tax_code_id' => 'nullable|exists:mysql2.tax_codes,id',
             'customer_id' => 'required|exists:customers,id',
+            'organization_branch_id' => [
+                'nullable',
+                Rule::exists('mysql2.organization_branches', 'id')
+                    ->where('organization_id', auser()->active_organization_id),
+            ],
             'project_id' => 'nullable|exists:projects,id',
             'code_optional' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9 _\-()]+$/'],
             'private_notes' => 'nullable|min:3|max:3000',

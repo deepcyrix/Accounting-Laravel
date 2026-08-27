@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Concerns\BranchCodeTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\PdfDocumentSettingTrait;
 use App\Concerns\StatusFlagTrait;
@@ -30,12 +31,14 @@ class SalesOrder extends Model
     use HasFactory, OrganizationTrait, Searchable, SoftDeletes, Sortable, StatusSortable;
     use StatusFlagTrait;
     use HasPermissionTrait;
+    use BranchCodeTrait;
     use PdfDocumentSettingTrait;
 
     protected $connection = 'mysql';
 
     protected $fillable = [
         'organization_id',
+        'organization_branch_id',
         'code',
         'code_optional',
         'date',

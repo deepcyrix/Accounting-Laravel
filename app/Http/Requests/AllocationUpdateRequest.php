@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Rules\AllocationItemJsonRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class AllocationUpdateRequest extends FormRequest
 {
@@ -25,6 +26,11 @@ class AllocationUpdateRequest extends FormRequest
     public function rules()
     {
         $rules = [
+            'organization_branch_id' => [
+                'nullable',
+                Rule::exists('mysql2.organization_branches', 'id')
+                    ->where('organization_id', auser()->active_organization_id),
+            ],
             'status' => 'required|in:draft,active',
             'purpose' => 'required|string|max:255',
             'requestor' => 'required|string|max:255',

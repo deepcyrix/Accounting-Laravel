@@ -125,6 +125,12 @@
                         'defaultValue' => old('customer_id') ?? ($duplicate_invoice?->project_id ? $duplicate_invoice->project_id : null),
                       ])
                     </dd>
+                    <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
+                      <span class="fw-normal">Branch Code:</span>
+                    </dt>
+                    <dd class="col-sm-6 d-flex justify-content-md-end">
+                      @include('_partials.displays.org-branch')
+                    </dd>
                   </dl>
                 </div>
               </div>

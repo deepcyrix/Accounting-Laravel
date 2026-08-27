@@ -80,6 +80,12 @@
                                 ])
                             </td>
                           </tr>
+                          <tr>
+                            <td class="col-4 trlabel ps-2" style="border: none;">Branch Code:</td>
+                            <td class="col-8 p-2" style="border: none;">
+                              @include('_partials.displays.org-branch')
+                            </td>
+                          </tr>
                           @if (request()->type == 'weekly')
                             <tr id="approx-date-weekly-tr">
                               <td class="col-4 trlabel ps-2" style="border: none;">Weekday:</td>

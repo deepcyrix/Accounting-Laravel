@@ -87,6 +87,12 @@
                                 ])
                             </td>
                           </tr>
+                          <tr>
+                            <td class="col-4 trlabel ps-2 pe-3" style="border: none;">Branch Code:</td>
+                            <td class="col-8 p-2 wrap-requestor" style="border: none;">
+                              @include('_partials.displays.org-branch', ['branchOwner' => $ot])
+                            </td>
+                          </tr>
                           @if (request()->type == 'weekly')
                             @php
                               $weekdayMap = [

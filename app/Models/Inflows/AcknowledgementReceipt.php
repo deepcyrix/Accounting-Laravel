@@ -3,6 +3,7 @@
 namespace App\Models\Inflows;
 
 use App\Concerns\ApprovableTrait;
+use App\Concerns\BranchCodeTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
 use App\Concerns\PdfDocumentSettingTrait;
@@ -41,12 +42,14 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
     use JournalEntryTrait;
     use StatusFlagTrait;
     use HasPermissionTrait;
+    use BranchCodeTrait;
     use PdfDocumentSettingTrait;
 
     protected $fillable = [
         'code',
         'code_optional',
         'organization_id',
+        'organization_branch_id',
         'received_from',
         'amount',
         'bank_id',

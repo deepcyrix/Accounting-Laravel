@@ -78,6 +78,12 @@
                           @include('_partials.validation', ['invalid' => 'enter where you received from'])
                         </div>
                       </div>
+                      <div class="row mb-3">
+                        <div class="col-md-6">
+                          <label class="form-label fw-semibold">Branch Code</label>
+                          @include('_partials.displays.org-branch', ['branchOwner' => $receipt])
+                        </div>
+                      </div>
                       <!-- Row: Received From + Amount -->
                       <div class="row mb-3">
                         <div class="col-md-6">

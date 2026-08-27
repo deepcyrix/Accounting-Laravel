@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Concerns\BranchCodeTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
 use App\Concerns\PdfDocumentSettingTrait;
@@ -41,10 +42,12 @@ class OtherInflow extends Model implements ReconTransactionDetails
     use StatusSortable;
     use StatusFlagTrait;
     use HasPermissionTrait;
+    use BranchCodeTrait;
     use PdfDocumentSettingTrait;
 
     protected $fillable = [
         'organization_id',
+        'organization_branch_id',
         'customer_id',
         'project_id',
         'creator_id',

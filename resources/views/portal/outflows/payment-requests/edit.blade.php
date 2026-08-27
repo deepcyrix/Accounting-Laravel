@@ -58,6 +58,12 @@
                             ])
                           </tr>
                           <tr>
+                            <td class="col-3 trlabel ps-2">Branch Code:</td>
+                            <td class="col-9 ps-2">
+                              @include('_partials.displays.org-branch', ['branchOwner' => $pr])
+                            </td>
+                          </tr>
+                          <tr>
                             <td class="col-3 trlabel ps-2">
                               Reference Code: <br>
                               <span class="text-muted fs-6">(Optional)</span>

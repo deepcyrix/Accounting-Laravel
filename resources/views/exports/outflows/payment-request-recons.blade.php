@@ -1,8 +1,10 @@
+{{-- AI-CONTEXT-NOTE:{"R":"Blade view for the Payment Request bank recon Excel export with a Branch Code column.","A":[{"!!!":"App\\Exports\\Outflows\\PaymentRequestReconExport","CRITICAL":"Excel export renders from this view"}],"AB":[{"?":"PaymentRequest model","organizationBranch relation supplies branch_code"}],"E":[{"?":"Verify Branch Code appears after Reference Code in exported xlsx"}]} --}}
 <table>
   <thead>
     <tr>
         <th>PRID</th>
         <th>Reference Code</th>
+        <th>Branch Code</th>
         <th>Bank Recon ID</th>
         <th>Bank Transaction Code</th>
         <th>Total Allocated Amount</th>
@@ -26,6 +28,10 @@
           {{-- Reference Code --}}
           <td>
             {{ $entry->code_optional ?? '-' }}
+          </td>
+          {{-- Branch Code --}}
+          <td>
+            {{ $entry->organizationBranch?->branch_code ?? '-' }}
           </td>
           {{-- Bank Recon ID --}}
           <td>

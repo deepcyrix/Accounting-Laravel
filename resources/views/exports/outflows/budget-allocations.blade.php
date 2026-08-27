@@ -1,9 +1,11 @@
+{{-- AI-CONTEXT-NOTE:{"R":"Blade view for the Budget Allocation (BAID) Excel export with a Branch Code column.","A":[{"!!!":"App\\Exports\\Outflows\\BudgetAllocationExport","CRITICAL":"Excel export renders from this view"}],"AB":[{"?":"BudgetAllocation model","organizationBranch relation supplies branch_code"}],"E":[{"?":"Verify Branch Code appears after Organization in exported xlsx"}]} --}}
 <table>
   <thead>
     <tr>
         <th>BAID</th>
         <th>Reference Code</th>
         <th>Organization</th>
+        <th>Branch Code</th>
         <th>Status</th>
         <th>Date</th>
         <th>Requestor</th>
@@ -32,6 +34,7 @@
           <td>{{ $row->code }}</td>
           <td>{{ $row->code_optional ?? '-' }}</td>
           <td>{{ $row->organization->name }}</td>
+          <td>{{ $row->organizationBranch?->branch_code ?? '-' }}</td>
           @switch($row->latestStatus?->name)
             @case('Draft')
               <td>Draft</td>

@@ -46,6 +46,12 @@
                   <table class="table table-bordered table-vcenter" style="border-color: black;">
                     <tbody>
                       <tr>
+                        <td class="col-4 trlabel ps-2">Branch Code:</td>
+                        <td class="col-8 p-1">
+                          @include('_partials.displays.org-branch')
+                        </td>
+                      </tr>
+                      <tr>
                         <td class="col-4 trlabel ps-2">Project/Client Name:</td>
                         <td class="col-8 ps-2" id="ca_project_readonly" style="display:none;">
                           <span id="project_readonly_span"></span>

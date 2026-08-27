@@ -60,7 +60,7 @@
 @endpush
 <div id="salesinvoice-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
-          @include('_partials.displays.org-info', ['organization' => $organization])
+          @include('_partials.displays.org-info', ['organization' => $organization, 'invoice' => $invoice])
           <section id="doc-header">
             <div class="d-flex justify-content-between">
               @include('_partials.displays.customer-info', ['customer' => $invoice->customer, 'document' => $invoice])

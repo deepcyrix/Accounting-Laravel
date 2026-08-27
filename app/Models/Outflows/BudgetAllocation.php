@@ -4,6 +4,7 @@ namespace App\Models\Outflows;
 
 use App\Concerns\ApprovableTrait;
 use App\Concerns\AssigneeAndReviewTrait;
+use App\Concerns\BranchCodeTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
 use App\Concerns\PdfDocumentSettingTrait;
@@ -44,12 +45,14 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
     use StatusSortable;
     use AssigneeAndReviewTrait;
     use ApprovableTrait;
+    use BranchCodeTrait;
     use StatusFlagTrait;
     use HasPermissionTrait;
     use PdfDocumentSettingTrait;
 
     protected $fillable = [
         'organization_id',
+        'organization_branch_id',
         'creator_id',
         'project_id',
         'payee_id',

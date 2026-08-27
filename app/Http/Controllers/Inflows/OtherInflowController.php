@@ -189,6 +189,7 @@ class OtherInflowController extends Controller
 
         $period->project_id = $request->project_id;
         $period->customer_id = $request->customer_id;
+        $period->organization_branch_id = $request->organization_branch_id;
 
         $period->period = $request->type;
         $period->start_date = $startDate;
@@ -238,6 +239,7 @@ class OtherInflowController extends Controller
         $ot->weekday = $request->weekday;
         $ot->project_id = $request->project_id;
         $ot->customer_id = $request->customer_id;
+        $ot->organization_branch_id = $request->organization_branch_id;
         $ot->notes = $request->notes;
         $ot->other_inflow_period_id = $parent_period->id;
 

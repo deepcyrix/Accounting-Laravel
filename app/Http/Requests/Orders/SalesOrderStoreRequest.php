@@ -4,6 +4,7 @@ namespace App\Http\Requests\Orders;
 
 use App\Rules\OrderItemJsonRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class SalesOrderStoreRequest extends FormRequest
 {
@@ -30,6 +31,7 @@ class SalesOrderStoreRequest extends FormRequest
             'status' => 'required|in:draft,sent',
             'customer_id' => 'required|exists:customers,id',
             'project_id' => 'nullable|exists:projects,id',
+            'organization_branch_id' => ['nullable', Rule::exists('mysql2.organization_branches', 'id')->where('organization_id', auser()->active_organization_id)],
             'code_optional' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9 _\-()]+$/'],
             'so_lines' => ['required', new OrderItemJsonRule],
         ];

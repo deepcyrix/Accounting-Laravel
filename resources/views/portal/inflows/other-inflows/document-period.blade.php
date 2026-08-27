@@ -42,7 +42,7 @@
 @endpush
 <div class="card card-lg">
   <div class="card-body p-3" id="form-printable">
-    @include('_partials.displays.org-info', ['organization' => $organization])
+    @include('_partials.displays.org-info', ['organization' => $organization, 'period' => $period])
     <section id="doc-header" class="text-center pb-3">
       <h1 class="doc-title">OTHER INFLOW PERIOD</h1>
       <div id="doc-code"><strong>OTP No. <u>{{ $period->code }}</u></strong></div>

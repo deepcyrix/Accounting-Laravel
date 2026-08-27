@@ -4,6 +4,7 @@
       <th>ARID</th>
       <th>Reference Code</th>
       <th>Organization</th>
+      <th>Branch Code</th>
       <th>Status</th>
       <th>Received From</th>
       <th>Bank</th>
@@ -26,6 +27,7 @@
       <td>{{ $row->code ?? '-' }}</td>
       <td>{{ $row->code_optional ?? '-' }}</td>
       <td>{{ $row->organization->name }}</td>
+      <td>{{ $row->organizationBranch?->branch_code ?? '-' }}</td>
       <td>{{ $row->currentStatus()->name ?? '-' }}</td>
       <td>{{ $row->received_from ?? '-' }}</td>
       <td>{{ $row->bank->name ?? '-' }}</td>
@@ -61,7 +63,7 @@
     </tr>
   @endforeach
   <tr>
-    <td colspan="7">Total Amount</td>
+    <td colspan="8">Total Amount</td>
     <td>{{ $rows->sum('amount') }}</td>
   </tr>
   @if ($startdate && $enddate)

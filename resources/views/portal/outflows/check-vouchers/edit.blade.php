@@ -81,6 +81,12 @@
                     </div>
                   </div>
                 </div>
+                <div class="form-group row">
+                  <label class="form-label col-3">Branch Code:</label>
+                  <div class="col">
+                    @include('_partials.displays.org-branch', ['branchOwner' => $voucher])
+                  </div>
+                </div>
                 <div class="row cvitem-repeater repeater">
                   @livewire('outflows.outflow-components.particular-item-input', [
                     'form_type' => 'edit',

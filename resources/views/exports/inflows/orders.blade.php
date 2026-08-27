@@ -4,6 +4,7 @@
       <th>SOID</th>
       <th>Reference Code</th>
       <th>Organization</th>
+      <th>Branch Code</th>
       <th>Status</th>
       <th>Customer</th>
       <th>Amount</th>
@@ -33,6 +34,7 @@
           <td>{{ $row->code }}</td>
           <td>{{ $row->code_optional ?? '-' }}</td>
           <td>{{ $row->organization->name }}</td>
+          <td>{{ $row->organizationBranch?->branch_code ?? '-' }}</td>
           <td>{{ $row->currentStatus()->name ?? '-' }}</td>
           <td>{{ ucwords($row->customer?->entry ?? '-') }}</td>
           <td>{{ $row->amount }}</td>
@@ -56,7 +58,7 @@
           </td>
           <td>
             @if ($row->hasFormFile())
-              @if ($row->attachmentFormFile?->attachment)
+              @if ($row->attachmentFormFile && $row->attachmentFormFile->attachment)
                 <a href="{{ route('portal.media-files.retrieve', $row->ff_uuid) }}">
                   {{ route('portal.media-files.retrieve', $row->ff_uuid) }}
                 </a>
@@ -76,6 +78,7 @@
           <td>{{ $row->code }}</td>
           <td>{{ $row->code_optional ?? '-' }}</td>
           <td>{{ $row->organization->name }}</td>
+          <td>{{ $row->organizationBranch?->branch_code ?? '-' }}</td>
           <td>{{ $row->currentStatus()->name ?? '-' }}</td>
           <td>{{ ucwords($row->customer?->entry ?? '-') }}</td>
           <td>{{ $row->amount }}</td>
@@ -91,7 +94,7 @@
           <td></td> {{-- Breakdown Quantity --}}
           <td>
             @if ($row->hasFormFile())
-              @if ($row->attachmentFormFile?->attachment)
+              @if ($row->attachmentFormFile && $row->attachmentFormFile->attachment)
                 <a href="{{ route('portal.media-files.retrieve', $row->ff_uuid) }}">
                   {{ route('portal.media-files.retrieve', $row->ff_uuid) }}
                 </a>

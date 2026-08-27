@@ -177,9 +177,29 @@ class PaymentRequestController extends Controller
             })
             ->whereNull('payment_request_id')->get();
 
+        $branchOwner = null;
+        if ($request->has('model_type') && $request->has('caid')) {
+            $modelType = null;
+            $code = null;
+            try {
+                $modelType = decrypt($request->get('model_type'));
+                $code = decrypt($request->get('caid'));
+            } catch (\Throwable $e) {
+                $modelType = null;
+                $code = null;
+            }
+            if ($code) {
+                $branchOwner = match ($modelType) {
+                    'CashAdvance' => CashAdvance::whereCode($code)->first(),
+                    'ProjectCashAdvance' => ProjectCashAdvance::whereCode($code)->first(),
+                    default => null,
+                };
+            }
+        }
+
         return view(
             $this->getReturnPath('create', 1),
-            compact('breadcrumbs', 'organization', 'cashAdvances', 'projectCashAdvances', 'taxCodes')
+            compact('breadcrumbs', 'organization', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'branchOwner')
         );
     }
 
@@ -195,6 +215,7 @@ class PaymentRequestController extends Controller
             $pr->organization_id = $organization->id;
             $pr->creator_id = auser()->id;
             $pr->code_optional = $request->code_optional;
+            $pr->organization_branch_id = $request->organization_branch_id;
             $pr->request_date = $request->request_date;
             $pr->mop = $request->mop;
             $pr->type = $request->request_type;
@@ -513,6 +534,7 @@ class PaymentRequestController extends Controller
             $this->authorize('update', $pr, $this->moduleClass);
             $pr->organization_id = $organization->id;
             $pr->code_optional = $request->code_optional;
+            $pr->organization_branch_id = $request->organization_branch_id;
             $pr->request_date = $request->request_date;
             $pr->mop = $request->mop;
             $pr->type = $request->request_type;

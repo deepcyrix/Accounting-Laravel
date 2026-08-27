@@ -1,3 +1,4 @@
+{{-- AI-CONTEXT-NOTE:{"R":"Livewire view rendering the invoice items input rows for sales, service and progress billing invoices with item task-select wiring.","IDD":[{"?":"Item selection is driven by a global taskSelectChanged JS listener whitelisted to product_select_{index} names only, so unrelated selects (e.g. organization_branch_id) cannot trigger item methods"}],"A":[{"!!!":"App\\Livewire\\Inflows\\InflowComponents\\InflowItemInput","CRITICAL":"JS calls selectProductItem/selectServiceItem/selectProgressBillingItem on this component; renaming item select names or methods breaks row autofill"},{"!!":"portal/inflows service-invoices, sales-invoices, progress-billing-invoices create/edit views","Render this component"},{"!":"resources/views/_partials/displays/org-branch.blade.php","Its organization_branch_id task-select dispatches taskSelectChanged which this script must ignore"}],"AB":[{"?":"app/Livewire/TaskSelect.php","Dispatches taskSelectChanged payloads consumed here"}],"E":[{"!!!":"On Service Billing / Progress Billing Invoice create+edit, selecting a branch code must not throw an internal server error (selectServiceItem string index TypeError)"},{"!!":"Selecting a product/service/progress item still autofills quantity, unit cost, vat type and breakdowns"},{"!":"Add item / remove item still recalculate totals"},{"?":"Contract term wire:change still sets unit cost per percentage"}],"*":"Verify no console/Laravel log TypeError from InflowItemInput after any select changes"}} --}}
 <div x-data>
   {{-- Loader Overlay --}}
   <div class="invoice-calculations position-relative" >
@@ -423,12 +424,12 @@
 
     Livewire.on('taskSelectChanged', function (payload) {
       const data = Array.isArray(payload) ? payload[0] : payload;
-      if (data.name == 'project_id') return;
-      if (data.name == 'customer_id') return;
-      if (data.name == 'tax_code_id') return;
-      const index = data.name.split('_').pop();
+      // Only react to item row selects; ignore other selects on the page
+      // (e.g. organization_branch_id, customer_id, project_id, tax_code_id).
+      const match = /^product_select_(\d+)$/.exec(data.name ?? '');
+      if (!match) return;
 
-      handleSelectItem(index, data.value);
+      handleSelectItem(match[1], data.value);
     });
 
     document.addEventListener('livewire:initialized', () => {

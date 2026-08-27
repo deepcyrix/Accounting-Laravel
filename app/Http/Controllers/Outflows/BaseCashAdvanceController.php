@@ -233,6 +233,7 @@ class BaseCashAdvanceController extends Controller
             // $advanceEntry->status = $request->status;
             $advanceEntry->budget_amt = $request->budget_amt;
             $advanceEntry->purpose = $request->purpose;
+            $advanceEntry->organization_branch_id = $request->organization_branch_id;
 
             if ($this->kbModulePlural == 'project-cash-advances') {
                 $advanceEntry->project_id = $request->project_id;
@@ -293,6 +294,7 @@ class BaseCashAdvanceController extends Controller
             // $advanceEntry->status = $request->status;
             $advanceEntry->budget_amt = $request->budget_amt;
             $advanceEntry->purpose = $request->purpose;
+            $advanceEntry->organization_branch_id = $request->organization_branch_id;
             if ($this->kbModulePlural == 'project-cash-advances') {
                 $advanceEntry->project_id = $request->project_id;
             }
@@ -440,6 +442,7 @@ class BaseCashAdvanceController extends Controller
             // $advanceEntry->status = $request->status;
             $advanceEntry->budget_amt = $request->budget_amt;
             $advanceEntry->purpose = $request->purpose;
+            $advanceEntry->organization_branch_id = $request->organization_branch_id;
             $advanceEntry->approved_by = $request->approved_by;
             $advanceEntry->released_by = $request->released_by;
             $advanceEntry->validated_by = $request->validated_by;

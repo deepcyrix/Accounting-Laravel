@@ -316,6 +316,7 @@ class BaseVoucherController extends Controller
             $voucher->ewt = $request->ewt ?? 0;
             $voucher->remarks = $request->remarks;
             $voucher->tax_code_id = $request->tax_code_id;
+            $voucher->organization_branch_id = $request->organization_branch_id;
             // $voucher->status = $request->status;
 
             // VAT Breakdown
@@ -537,6 +538,7 @@ class BaseVoucherController extends Controller
             $voucher->ewt = $request->ewt ?? 0;
             $voucher->remarks = $request->remarks;
             $voucher->tax_code_id = $request->tax_code_id;
+            $voucher->organization_branch_id = $request->organization_branch_id;
 
             // VAT Breakdown
             $voucher->total_vat_inc = $request->subtotal_amount;
@@ -1155,9 +1157,20 @@ class BaseVoucherController extends Controller
             'amount' => $request->amount_allocate
         ]);
 
-        return redirect()
+        $prBranch = $paymentRequest->organizationBranch?->branch_code;
+        $voucherBranch = $voucher->organizationBranch?->branch_code;
+
+        $redirect = redirect()
             ->route($this->getReturnPath('show'), $cipher)
             ->withSuccess("$this->ucModuleSingle entry has been attached to a Payment Request.");
+
+        if ($prBranch && $voucherBranch && $prBranch !== $voucherBranch) {
+            $redirect->withWarning(
+                "Linked PR {$paymentRequest->code} is on branch {$prBranch} while this $this->ucModuleSingle is branch {$voucherBranch}."
+            );
+        }
+
+        return $redirect;
     }
 
     private function setFlags($module, $request, $action, $date = null)

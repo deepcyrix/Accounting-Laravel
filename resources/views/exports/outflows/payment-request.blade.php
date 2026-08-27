@@ -1,9 +1,11 @@
+{{-- AI-CONTEXT-NOTE:{"R":"Blade view for the Payment Request (PRID) Excel export with a Branch Code column.","A":[{"!!!":"App\\Exports\\Outflows\\PaymentRequestExport","CRITICAL":"Excel export renders from this view"}],"AB":[{"?":"PaymentRequest model","organizationBranch relation supplies branch_code"}],"E":[{"?":"Verify Branch Code appears after Organization in exported xlsx"}]} --}}
 <table>
   <thead>
     <tr>
         <th>PRID</th>
         <th>Reference Code</th>
         <th>Organization</th>
+        <th>Branch Code</th>
         <th>Requestor</th>
         <th>Status</th>
         <th>Type</th>
@@ -62,7 +64,7 @@
               <td>{{ $row->code }}</td>
               <td>{{ $row->code_optional ?? '-' }}</td>
               <td>{{ $row->organization->name }}</td>
-              <td>{{ $row->requestor }}</td>
+              <td>{{ $row->organizationBranch?->branch_code ?? '-' }}</td>
               <td>{{ $row->status }}</td>
               <td>{{ $prTypes[$row->type] }}</td>
               <td>{{ $mops[$row->mop] }}</td>
@@ -131,8 +133,9 @@
           <tr>
             <td>{{ $row->code }}</td>
             <td>{{ $row->code_optional ?? '-' }}</td>
-            <td>{{ $row->organization->name }}</td>
-            <td>{{ $row->requestor }}</td>
+<td>{{ $row->organization->name }}</td>
+              <td>{{ $row->organizationBranch?->branch_code ?? '-' }}</td>
+              <td>{{ $row->requestor }}</td>
             <td>{{ $row->status }}</td>
             <td>{{ $prTypes[$row->type] }}</td>
             <td>{{ $mops[$row->mop] }}</td>
@@ -187,6 +190,7 @@
           <td>{{ $row->code }}</td>
           <td>{{ $row->code_optional ?? '-' }}</td>
           <td>{{ $row->organization->name }}</td>
+          <td>{{ $row->organizationBranch?->branch_code ?? '-' }}</td>
           <td>{{ $row->requestor }}</td>
           <td>{{ $row->status }}</td>
           <td>{{ $prTypes[$row->type] }}</td>

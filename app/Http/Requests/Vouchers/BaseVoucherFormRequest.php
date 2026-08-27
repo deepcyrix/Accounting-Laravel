@@ -6,6 +6,7 @@ use App\Models\DisbursementSetting;
 use App\Rules\Outflows\VoucherItemRule;
 use App\Rules\TotalAmountExceedsBalance;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class BaseVoucherFormRequest extends FormRequest
 {
@@ -147,6 +148,11 @@ class BaseVoucherFormRequest extends FormRequest
         }
 
         $rules = [
+            'organization_branch_id' => [
+                'nullable',
+                Rule::exists('mysql2.organization_branches', 'id')
+                    ->where('organization_id', auser()->active_organization_id),
+            ],
             'code_optional' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9 _\-()]+$/'],
             'prid' => 'nullable|exists:payment_requests,id',
             'request_date' => 'required|date',

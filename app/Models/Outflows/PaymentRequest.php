@@ -4,6 +4,7 @@ namespace App\Models\Outflows;
 
 use App\Concerns\ApprovableTrait;
 use App\Concerns\AssigneeAndReviewTrait;
+use App\Concerns\BranchCodeTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
 use App\Concerns\PdfDocumentSettingTrait;
@@ -51,10 +52,12 @@ class PaymentRequest extends Model implements ReconTransactionDetails
     use AssigneeAndReviewTrait;
     use ApprovableTrait;
     use HasPermissionTrait;
+    use BranchCodeTrait;
     use PdfDocumentSettingTrait;
 
     protected $fillable = [
         'organization_id',
+        'organization_branch_id',
         'code',
         'code_optional',
         'requestor',

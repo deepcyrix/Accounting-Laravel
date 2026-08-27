@@ -72,7 +72,7 @@ class InvoicePerTransaction implements FromView, ShouldAutoSize, WithColumnForma
 
         $invoices = Invoice::query()
             ->where('organization_id', $this->organization_id)
-            ->with('invoiceItems')
+            ->with(['invoiceItems', 'organizationBranch'])
             ->search($this->search)
             ->statusSort($this->status, $listedStatus)
             ->journalEntryFilter($this->has_journal_entry, 'total')
@@ -121,15 +121,15 @@ class InvoicePerTransaction implements FromView, ShouldAutoSize, WithColumnForma
     public function columnFormats(): array
     {
         return [
-            'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Unit Cost Column e.g 12,000.00
-            'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Subtotal Column e.g 12,000.00
-            'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // VAT Sales Column e.g 12,000.00
-            'N' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // VAT Zero Rated Column e.g 12,000.00
-            'O' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // VAT Exempt Column e.g 12,000.00
-            'P' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Subtotal Sales Column e.g 12,000.00
-            'Q' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // VAT Column e.g 12,000.00
-            'R' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Amount Column e.g 12,000.00
-            'S' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Amount Column e.g 12,000.00
+            'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Quantity/Percentage
+            'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Unit Cost Column e.g 12,000.00
+            'M' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Subtotal Column e.g 12,000.00
+            'O' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // VAT Sales Column e.g 12,000.00
+            'P' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // VAT Zero Rated Column e.g 12,000.00
+            'Q' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // VAT Exempt Column e.g 12,000.00
+            'R' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Subtotal Sales Column e.g 12,000.00
+            'S' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // VAT Column e.g 12,000.00
+            'T' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Amount Column e.g 12,000.00
         ];
     }
 }

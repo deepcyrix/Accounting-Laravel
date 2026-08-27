@@ -4,6 +4,7 @@
       <th>OTID</th>
       <th>Reference Code</th>
       <th>Organization</th>
+      <th>Branch Code</th>
       <th>Status</th>
       <th>Project</th>
       <th>Description</th>
@@ -39,6 +40,7 @@
         <td>{{ $row->code ?? '-' }}</td>
         <td>{{ $row->code_optional ?? '-' }}</td>
         <td>{{ $row->organization->name }}</td>
+        <td>{{ $row->organizationBranch?->branch_code ?? '-' }}</td>
         <td>{{ $status ?? '-' }}</td>
         <td>{{ $row->project->name ?? '-' }}</td>
         <td>{{ $row->description }}</td>
@@ -78,7 +80,7 @@
     @endforeach
   @endforeach
   <tr>
-    <td colspan="12">Overall Total Expected Amount</td>
+    <td colspan="13">Overall Total Expected Amount</td>
     <td>{{ $rows->sum('total_expected_amt') }}</td>
   </tr>
   </tbody>

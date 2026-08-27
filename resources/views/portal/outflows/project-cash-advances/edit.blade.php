@@ -44,6 +44,12 @@
                       <table class="table table-bordered" style="border-color:black;">
                         <tbody>
                           <tr>
+                            <td class="col-3 trlabel no-bb ps-2">Branch Code:</td>
+                            <td class="col-9 p-1 no-bb">
+                              @include('_partials.displays.org-branch', ['branchOwner' => $advanceEntry])
+                            </td>
+                          </tr>
+                          <tr>
                             <td class="col-3 trlabel ps-2 no-bb">Reference Code:</td>
                             <td class="col-9 p-2 no-bb">
                               <input type="text"

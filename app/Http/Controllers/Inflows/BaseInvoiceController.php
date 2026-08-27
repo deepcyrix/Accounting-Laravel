@@ -873,6 +873,7 @@ class BaseInvoiceController extends Controller
         $invoice->inv_date = $request->inv_date;
         $invoice->due_date = $request->due_date;
         $invoice->customer_id = $request->customer_id;
+        $invoice->organization_branch_id = $request->organization_branch_id;
 
         $invoice->project_id = $request->project_id;
         $invoice->code_optional = $request->code_optional;

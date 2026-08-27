@@ -5,6 +5,7 @@ namespace App\Http\Requests\PaymentRequest;
 use App\Rules\PrfItemRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Validation\Rule;
 
 class PrfStoreRequest extends FormRequest
 {
@@ -47,6 +48,11 @@ class PrfStoreRequest extends FormRequest
     public function rules()
     {
         $rules = [
+            'organization_branch_id' => [
+                'nullable',
+                Rule::exists('mysql2.organization_branches', 'id')
+                    ->where('organization_id', auser()->active_organization_id),
+            ],
             'code_optional' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9 _\-()]+$/'],
             'tax_code_id' => 'nullable|required_if:with_form,yes|exists:mysql2.tax_codes,id',
             'cash_advance_id' => 'required_if:request_type,ca|exists:cash_advances,id',

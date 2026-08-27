@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class AckReceiptStoreRequest extends FormRequest
 {
@@ -25,6 +26,7 @@ class AckReceiptStoreRequest extends FormRequest
     {
         $rules = [
             'code_optional' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9 _\-()]+$/'],
+            'organization_branch_id' => ['nullable', Rule::exists('mysql2.organization_branches', 'id')->where('organization_id', auser()->active_organization_id)],
             'received_from' => 'required|max:255|string',
             'amount' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
             'bank_id' => 'nullable|exists:mysql2.banks,id',

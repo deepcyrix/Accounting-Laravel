@@ -94,6 +94,12 @@
                               <small class="text-muted">Up to 30 alphanumeric characters, spaces, underscores, dashes, and parentheses.</small>
                             </td>
                           </tr>
+                          <tr>
+                            <td class="col-3 trlabel ps-2 no-bb" style="border:none">Branch Code:</td>
+                            <td class="col-9 p-1 no-bb" style="border:none">
+                              @include('_partials.displays.org-branch')
+                            </td>
+                          </tr>
                           <input type="hidden" id="so-status" name="status" value="draft">
                         </tbody>
                       </table>

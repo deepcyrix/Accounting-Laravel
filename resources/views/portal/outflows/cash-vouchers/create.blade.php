@@ -104,6 +104,12 @@
                     </div>
                   </div>
                 </div>
+                <div class="form-group row">
+                  <label class="form-label col-3">Branch Code:</label>
+                  <div class="col">
+                    @include('_partials.displays.org-branch', ['branchOwner' => $pr ?? null])
+                  </div>
+                </div>
                 <div class="row">
                   @livewire('outflows.outflow-components.particular-item-input', [
                     'form_type' => 'create',

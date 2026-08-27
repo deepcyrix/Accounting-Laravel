@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Rules\OtherItemJsonRule;
 use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class OtherInflowStoreRequest extends FormRequest
 {
@@ -52,6 +53,7 @@ class OtherInflowStoreRequest extends FormRequest
             'customer_id' => 'required|numeric',
             'description' => 'required|string',
             'status' => 'required|in:draft,active',
+            'organization_branch_id' => ['nullable', Rule::exists('mysql2.organization_branches', 'id')->where('organization_id', auser()->active_organization_id)],
 
             'brk_lines' => ['required', 'json', new OtherItemJsonRule],
             'total_amt_breakdown_inp' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',

@@ -157,6 +157,7 @@ class BudgetAllocationController extends Controller
         $period->purpose = $request->purpose;
         $period->requestor = $request->requestor;
         $period->notes = $request->notes;
+        $period->organization_branch_id = $request->organization_branch_id;
 
         $period->save();
         tracelog($period, $log);
@@ -200,6 +201,7 @@ class BudgetAllocationController extends Controller
         $ba->end_date = $endDate;
         $ba->total_amt = $request->total_amt_breakdown_inp;
         $ba->notes = $request->notes;
+        $ba->organization_branch_id = $request->organization_branch_id;
 
         $ba->save();
         tracelog($ba, $log);
@@ -1032,9 +1034,20 @@ class BudgetAllocationController extends Controller
         // MorphObserver.php
         $allocation->approvedChild();
 
-        return redirect()
+        $prBranch = $paymentRequest->organizationBranch?->branch_code;
+        $allocationBranch = $allocation->organizationBranch?->branch_code;
+
+        $redirect = redirect()
             ->route($this->getReturnPath('show'), $cipher)
             ->withSuccess("$this->ucModuleSingle entry has been attached to a Payment Request.");
+
+        if ($prBranch && $allocationBranch && $prBranch !== $allocationBranch) {
+            $redirect->withWarning(
+                "Linked PR {$paymentRequest->code} is on branch {$prBranch} while this $this->ucModuleSingle is branch {$allocationBranch}."
+            );
+        }
+
+        return $redirect;
     }
 
     public function exportZip(ExportRequest $request)

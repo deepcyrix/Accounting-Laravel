@@ -1,9 +1,11 @@
+{{-- AI-CONTEXT-NOTE:{"R":"Blade view for the Petty Cash Voucher (PCVID) Excel export with a Branch Code column.","A":[{"!!!":"App\\Exports\\Outflows\\PettyCashVoucherExport","CRITICAL":"Excel export renders from this view"}],"AB":[{"?":"PettyCashVoucher model","organizationBranch relation supplies branch_code"}],"E":[{"?":"Verify Branch Code appears after Organization in exported xlsx"}]} --}}
 <table>
   <thead>
     <tr>
         <th>PCVID</th>
         <th>Reference Code</th>
         <th>Organization</th>
+        <th>Branch Code</th>
         <th>Status</th>
         <th>Date</th>
         {{-- <th>PRID</th> --}}
@@ -44,6 +46,7 @@
           <td>{{ $row->code }}</td>
           <td>{{ $row->code_optional ?? '-' }}</td>
           <td>{{ $row->organization->name }}</td>
+          <td>{{ $row->organizationBranch?->branch_code ?? '-' }}</td>
           @switch($row->latestStatus?->name)
             @case('draft')
               <td>Draft</td>

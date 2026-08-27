@@ -49,6 +49,12 @@
                                         <div class="card-table">
                                             <table class="table table-bordered table-vcenter" style="border-color:black;">
                                                 <tbody>
+                                                    <tr>
+                                                        <td class="col-3 trlabel ps-2">Branch Code:</td>
+                                                        <td class="col-9 ps-2">
+                                                            @include('_partials.displays.org-branch', ['branchOwner' => $branchOwner ?? null])
+                                                        </td>
+                                                    </tr>
                                                     <tr id="ca-widget" style="display:none;">
                                                         @livewire('outflows.payment-request.cash-advance-select', [
                                                             'caid' => request()->get('caid'),

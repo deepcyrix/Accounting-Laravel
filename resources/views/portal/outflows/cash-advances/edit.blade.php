@@ -44,6 +44,12 @@
                       <table class="table table-bordered table-vcenter" style="border-color: black;">
                         <tbody>
                           <tr>
+                            <td class="col-3 trlabel no-bb ps-2">Branch Code:</td>
+                            <td class="col-9 p-1 no-bb">
+                              @include('_partials.displays.org-branch', ['branchOwner' => $advanceEntry])
+                            </td>
+                          </tr>
+                          <tr>
                             <td class="col-3 trlabel no-bb ps-2">
                               Reference Code: <br>
                               <span class="text-muted fs-6">(Optional)</span>
