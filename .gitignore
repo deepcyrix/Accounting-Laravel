@@ -28,5 +28,3 @@ tests/Coverage/
 /playwright/.cache/
 /loginAuth.json
 .DS_Store
-.agents/sdd/
-.agents/test-issue/

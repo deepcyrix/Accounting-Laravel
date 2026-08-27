@@ -1,3 +1,4 @@
+<!-- AI-CONTEXT-NOTE:{"R":"Edit form for Job Orders using Knockout.js repeater lines with per-line AJAX-loaded service item selects.","IDD":[{"?":"Each ItemLine loads its own availableItems via AJAX (options binding), unlike create form which uses global getServiceItems() jQuery filler - do NOT reintroduce getServiceItems() here, its race with per-line loads corrupts existing lines' itemText (all items get renamed to first list item on save)"}],"A":[{"!!!":"app/Http/Controllers/Inflows/BaseOrderController.php","CRITICAL":"update() persists so_lines JSON built by grandTotal computed - renaming fields breaks save"},{"!!":"resources/views/_partials/order-service-items.blade.php","How":"defines getServiceItems(), intentionally not called on this page"},{"!":"routes/core.php","How":"serviceItems.fetch and service.fetch endpoints feed the selects"}],"AB":[{"!!!":"App\Models\Inflows\ServiceItem list via InterfaceController@getServiceItems/getServiceDetails","CRITICAL":"response shape (id/text/itemText/description/quantity/amount/breakdowns) is consumed directly by ItemLine"},{"?":"_layouts.portal","How":"layout sections vendor-scripts/page-scripts"}],"E":[{"!!!":"Open edit page for an order with multiple distinct items, wait for load, verify each line keeps its own name (inspect input[name=so_lines] JSON) - regression here renames all items to the first service item","!!":"Add a new line, select an item, change an unrelated field, save draft, verify DB sales_order_items names/item_ids stay correct","!":"Verify select2 dropdowns populate and selecting an item autofills description/cost/breakdowns","*":"Verify removing a line works"}]} -->
 @extends('_layouts.portal')
 
 @section('title', 'Edit Job Order')
@@ -137,10 +138,11 @@
                           </tr>
                         </thead>
                         <tbody data-bind='foreach: lines'>
+                          <tr valign="top">
                           <td>
                             <select name="item" class="orderservices form-select form-control mt-1"
                               {{-- data-bind='value: item'  --}}
-                              data-bind="options: availableItems, optionsText: 'text', optionsValue: 'id', value: item"
+                              data-bind="options: availableItems, optionsText: 'text', optionsValue: 'id', optionsCaption: 'Select Item', value: item"
                               required>
                               <option value="" disabled>Select Item</option>
                             </select>
@@ -208,6 +210,7 @@
                               <i class="ti ti-trash icon"></i>
                             </button>
                           </td>
+                          </tr>
                         </tbody>
                         <tfoot>
                           <td colspan="4" class="text-end">Total Amount:</td>
@@ -301,11 +304,9 @@
 
 @include('_partials.jshelpers.currency-format-js')
 
-<script>
-  $(document).ready(function (){
-    getServiceItems();
-  });
-</script>
+{{-- NOTE: do NOT call getServiceItems() on this page. Every line populates its own
+     options via the per-line availableItems AJAX (options binding). The global jQuery
+     filler races with those loads and causes change events that rename existing items. --}}
 
 <script type="text/javascript">
   $(document).ready(function () {
@@ -363,6 +364,8 @@ var ItemLine = function(soItem) {
   self.availableItems = ko.observableArray([]);
   self.isExistingItem = soItem ? true : false;  // Track if this is existing data
   self.triggerSub = true;
+  self.resolvedId = null;      // Authoritative item id once availableItems load resolves
+  self.detailsReqSeq = 0;      // Token to discard stale service-details responses
   // Load available items via AJAX
   $.ajax({
     url: route('serviceItems.fetch'),
@@ -375,6 +378,7 @@ var ItemLine = function(soItem) {
       if (item) {
         self.triggerSub = false;
         self.item(item.id);
+        self.resolvedId = item.id;
         self.triggerSub = true;
       }
     }
@@ -382,11 +386,19 @@ var ItemLine = function(soItem) {
 
   self.item.subscribe(function (serviceItemId) {
     if (serviceItemId && self.triggerSub == true) {
+      if (self.isExistingItem && (self.resolvedId === null || serviceItemId == self.resolvedId)) {
+        // Existing line still initializing or no real user change: never refetch,
+        // otherwise a spurious change event overwrites this line's saved name/cost.
+        return;
+      }
+      var reqSeq = ++self.detailsReqSeq;
+      self.resolvedId = serviceItemId;
       $.ajax({
         url: route('service.fetch', serviceItemId),
         method: 'GET',
         dataType: 'json',
         success: function (data) {
+          if (reqSeq !== self.detailsReqSeq) return; // a newer selection superseded this response
           self.itemText(data.itemText);
           self.description(data.description);
           self.breakdowns.removeAll();
@@ -411,7 +423,7 @@ var ItemLine = function(soItem) {
       });
     }
     if(self.triggerSub == false) {
-      self.triggerSub == true;
+      self.triggerSub = true;
     }
   }, self);
 
@@ -505,9 +517,12 @@ var ItemTotal = function() {
           var brkdowns = $.map(line.breakdowns(), function(brkline) {
             return { brk_desc: brkline.brk_desc(), brk_qty: brkline.brk_qty() }
           });
+          // Resolve the item name from the options list so a stale UI value can
+          // never persist the wrong name against this line's item_id.
+          var opt = ko.utils.arrayFirst(line.availableItems(), function(o) { return o.id == line.item(); });
           return {
             id: line.id(),
-            item: line.itemText(),
+            item: opt ? opt.text : line.itemText(),
             description: line.description(),
             quantity: line.quantity(),
             unit_cost: line.unit_cost(),
@@ -573,12 +588,13 @@ var ItemTotal = function() {
     self.addLine = function() {
       self.lines.push(new ItemLine())
       setTimeout(function () {
-        $('.orderservices').select2({
+        // Only initialize select2 on selects that don't have it yet; re-initializing
+        // existing ones can fire change events that corrupt line state.
+        $('.orderservices').not('.select2-hidden-accessible').select2({
           dropdownAutoWidth: true,
           width: '100%',
         });
       }, 100);
-      getServiceItems();
     };
     self.removeLine = function(line) {
       if(line.id()){
