@@ -208,6 +208,7 @@ class InflowItemInput extends Component
                 'unit_cost'  => floatval($item->unit_cost ?? 0),
                 'vat_type'   => $dataItem->vat_type ?? '',
                 'totals'     => floatval($item->quantity ?? 1) * floatval($item->unit_cost ?? 0),
+                'discounts'  => [],
                 'breakdowns' => $breakdowns ? $breakdowns->map(function ($breakdown) {
                     return [
                         'description' => $breakdown->description,
