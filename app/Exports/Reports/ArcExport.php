@@ -25,12 +25,18 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public $categories;
 
-    public function __construct($organization_id, $reportDate, $project_status, $categories)
+    public $sort;
+
+    public $direction;
+
+    public function __construct($organization_id, $reportDate, $project_status, $categories, $sort = 'defaultSort', $direction = 'desc')
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->project_status = $project_status;
         $this->categories = $categories;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function view(): View
@@ -95,7 +101,7 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
                     });
                 });
             }],'ewt')
-            ->where('amount', '!=', 0)
+            ->where('amount', '!=', 0);
             // ->whereHas('invoices', function ($query) use($reportDate, $allCategoryIds) {
             //     $query->where('inv_date', '<=', $reportDate);
             //     $query->where('category', 'progress-billing');
@@ -106,12 +112,11 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
             //     });
             // })
             // ->search($search)
-            ->sortable();
 
         $arcReportService = new ArcReportService();
-        $projectQuery = $arcReportService->sortAndPaginate($query, false, $this->project_status);
+        $projectQuery = $arcReportService->sortAndPaginate($query, false, $this->project_status, $this->sort, $this->direction);
 
-        $projects = $arcReportService->sortAndPaginate($query, false, $this->project_status);
+        $projects = $arcReportService->sortAndPaginate($query, false, $this->project_status, $this->sort, $this->direction);
 
         $projectCollection = [];
         $projectCwt = [];

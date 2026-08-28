@@ -118,7 +118,12 @@ class CwtSummaryReportController extends Controller
 
         $customerService = new CustomerService();
         $allCustomers = $query->get();
-        $customers = $customerService->sortAndPaginate($query, $isPaginated);
+        $customers = $customerService->sortAndPaginate(
+            $query,
+            $isPaginated,
+            $request->get('sort', 'defaultSort'),
+            $request->get('direction', 'asc'),
+        );
 
         $totalTaxCertReceivable = $customers->pluck('total_tax_cert_receivable', 'code');
         $totalTaxCertOnHand = $customers->pluck('total_tax_cert_on_hand', 'code');
@@ -178,11 +183,15 @@ class CwtSummaryReportController extends Controller
 
         switch($type) {
             case 'customers':
-                $exportClass = new CustomerTabSheet($organization->id, $category, $startDate, $endDate);
+                $exportClass = new CustomerTabSheet($organization->id, $category, $startDate, $endDate,
+                    request()->get('sort', 'defaultSort'),
+                    request()->get('direction', 'asc'));
                 $returnRoute = 'portal.cwt-summaries.index';
                 break;
             default:
-                $exportClass = new CustomerTabSheet($organization->id, $category,$startDate, $endDate);
+                $exportClass = new CustomerTabSheet($organization->id, $category,$startDate, $endDate,
+                    request()->get('sort', 'defaultSort'),
+                    request()->get('direction', 'asc'));
                 $returnRoute = 'portal.cwt-summaries.index';
                 break;
         }

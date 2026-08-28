@@ -3,6 +3,7 @@
 namespace App\Exports\Reports\RollingCash\AllProjects;
 
 use App\Models\Project;
+use App\Services\Reports\RollingForecast\AllProjectsService;
 use App\Models\Banking\BankAccount;
 use App\Models\Core\Category;
 use App\Models\Inflows\Invoice;
@@ -28,13 +29,19 @@ class ProjectsReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
 
     public $search;
 
-    public function __construct($organization_id, $startDate, $endDate, $search, $categories)
+    public $sort;
+
+    public $direction;
+
+    public function __construct($organization_id, $startDate, $endDate, $search, $categories, $sort = 'defaultSort', $direction = 'desc')
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->search = $search;
         $this->categories = $categories;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function title(): string
@@ -208,6 +215,9 @@ class ProjectsReport implements FromView, ShouldAutoSize, WithColumnFormatting, 
                 return $project;
             })
             ;
+
+        $allProjectsService = new AllProjectsService();
+        $projects = $allProjectsService->sortAndPaginate($projects, false, $this->sort, $this->direction);
 
         // Footer Totals Here
         $grand_total_invoice_actuals = $projects->sum('total_invoice_actuals');

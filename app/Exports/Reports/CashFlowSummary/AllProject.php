@@ -7,6 +7,7 @@ use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Project;
+use App\Services\Reports\CashflowSummary\AllProjectsService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\Exportable;
@@ -26,13 +27,19 @@ class AllProject implements FromView, ShouldAutoSize, WithColumnFormatting, With
 
     public $categories;
 
+    public $sort;
 
-    public function __construct($organization_id, $startDate, $endDate, $categories)
+    public $direction;
+
+
+    public function __construct($organization_id, $startDate, $endDate, $categories, $sort = 'defaultSort', $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->categories = $categories;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function title(): string
@@ -65,6 +72,8 @@ class AllProject implements FromView, ShouldAutoSize, WithColumnFormatting, With
                 'paymentRequests.bankTransactions',
             ])
             ->get();
+        $allProjectsService = new AllProjectsService();
+        $projects = $allProjectsService->sortAndPaginate($projects, false, $this->sort, $this->direction);
         $preloadPaymentRequests = PaymentRequest::
             where('organization_id', $this->organization_id)
             ->whereHas('project')

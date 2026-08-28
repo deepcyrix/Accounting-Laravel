@@ -1,5 +1,4 @@
 <?php
-// AI-CONTEXT-NOTE:{"R":"Excel export class for the Sales Recon Report rendering exports/reports/sales-recon/detailed with rows and totals, honoring search/select_invoices/period dates/category/customer filters to stay in sync with the web table.","IDD":[{"?":"All filters are injected via constructor and resolved in view(); never read request() here — this runs in a queue worker with no HTTP context"},{"?":"customer is a plain customer code (no decrypt), matching SalesReconReportController@prepareIndexData lookup"}],"A":[{"!!!":"app/Http/Controllers/Reports/SalesReconReportController.php","CRITICAL":"export() builds this class; constructor arg order/meaning changes break the export"},{"!":"resources/views/exports/reports/sales-recon/detailed.blade.php","How it's affected":"consumes invoices + total* variables produced here"}],"AB":[{"?":"App\\Models\\Invoice scopes (search) and debitNotes latestStatus","What changes to it impact this file":"alter exported amounts"},{"?":"categories table codes/descendants","What changes to it impact this file":"category filter resolution"}],"E":[{"!!!":"Export Excel with all filters active must equal filtered web table rows/totals","!!":"Verify customer filter works from queue context (uses $this->customer not request())"},{"*":"php -l after edits; check date fallback -5 years..now when no range given"}]}
 
 namespace App\Exports\Reports\SalesRecon;
 
@@ -33,7 +32,11 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
 
     public $customer;
 
-    public function __construct($organization_id, $category, $startDate, $endDate, $search, $categories, $customer = null)
+    public $sort;
+
+    public $direction;
+
+    public function __construct($organization_id, $category, $startDate, $endDate, $search, $categories, $customer = null, $sort = 'inv_date', $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->category = $category;
@@ -42,6 +45,8 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
         $this->search = $search;
         $this->categories = $categories;
         $this->customer = $customer;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function title(): string
@@ -102,8 +107,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
                 $query->whereHas('latestStatus', function ($query_status) {
                     $query_status->where('name', 'Approve');
                 });
-            }], 'debit_notes.total_amount')
-            ->sortable();
+            }], 'debit_notes.total_amount');
 
         $queryGet = $query
             ->get()
@@ -113,6 +117,8 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
                 $invoice->debit_compute = $invoice->total_increase - $invoice->total_decrease;
                 return $invoice;
             });
+
+        $queryGet = (new \App\Services\Reports\SalesRecon\InvoiceRowSorter())->sort($queryGet, $this->sort, $this->direction);
 
         $totalVat = $queryGet->sum('vat');
 

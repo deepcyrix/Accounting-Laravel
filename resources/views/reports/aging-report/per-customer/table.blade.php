@@ -5,25 +5,25 @@
         <tr>
           {{-- <th class="dtheader">@sortablelink('id','Customer')</th> --}}
           <th class="dtheader">
-            <x-sortable-custom column="getEntry" label="Customer" direction="{{ request()->direction }}"></x-sortable-custom>
+            <x-sortable-header :column="'getEntry'" label="Customer" />
           </th>
           <th class="dtheader text-end">
-            <x-sortable-custom column="getCurrent" label="Current" direction="{{ request()->direction }}"></x-sortable-custom>
+            <x-sortable-header :column="'getCurrent'" label="Current" />
           </th>
           <th class="dtheader text-end">
-            <x-sortable-custom column="getOneThirty" label="1-30 Days" direction="{{ request()->direction }}"></x-sortable-custom>
+            <x-sortable-header :column="'getOneThirty'" label="1-30 Days" />
           </th>
           <th class="dtheader text-end">
-            <x-sortable-custom column="getThirtySixty" label="31-60 Days" direction="{{ request()->direction }}"></x-sortable-custom>
+            <x-sortable-header :column="'getThirtySixty'" label="31-60 Days" />
           </th>
           <th class="dtheader text-end">
-            <x-sortable-custom column="getSixtyNinety" label="61-90 Days" direction="{{ request()->direction }}"></x-sortable-custom>
+            <x-sortable-header :column="'getSixtyNinety'" label="61-90 Days" />
           </th>
           <th class="dtheader text-end">
-            <x-sortable-custom column="getOverNinety" label="Over 90 Days" direction="{{ request()->direction }}"></x-sortable-custom>
+            <x-sortable-header :column="'getOverNinety'" label="Over 90 Days" />
           </th>
           <th id="grand-total" class="dtheader text-end">
-            <x-sortable-custom column="getGrandTotal" label="Total" direction="{{ request()->direction }}"></x-sortable-custom>
+            <x-sortable-header :column="'getGrandTotal'" label="Total" />
           </th>
         </tr>
       </thead>
@@ -43,7 +43,7 @@
               ->where('due_date', '<', $reportDate->copy()->subDays(30))
               ->where('due_date', '>=', $reportDate->copy()->subDays(60))
               ->sum('paid_amount');
-            $days90 = $item->adjuste_days90 - $item->invoices
+            $days90 = $item->adjusted_days90 - $item->invoices
               ->where('due_date', '<', $reportDate->copy()->subDays(60))
               ->where('due_date', '>=', $reportDate->copy()->subDays(90))
               ->sum('paid_amount');

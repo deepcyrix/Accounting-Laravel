@@ -6,7 +6,9 @@
       <tr class="text-center">
         <th class="dtheader">By Period</th>
         @foreach ($periods['years'] as $year)
-          <th class="dtheader text-end">{{ $year }}</th>
+          <th class="dtheader text-end">
+            <x-sortable-header :column="(string) $year" :label="(string) $year" />
+          </th>
         @endforeach
       </tr>
     </thead>

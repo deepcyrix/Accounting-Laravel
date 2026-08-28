@@ -51,72 +51,19 @@
     <table class="table card-table table-responsive table-vcenter text-nowrap">
       <thead>
         <tr>
-          <th class="dtheader">
-            @sortablelink('code','INVID')
-            <br>
-            <span class="text-muted fw-normal fw-4 text-lowercase">a</span>
-          </th>
-          <th class="dtheader text-start">
-            @sortablelink('inv_date', 'Status')
-            <br>
-            <span class="text-muted fw-normal fw-4 text-lowercase">b</span>
-          </th>
-          <th class="dtheader">
-            @sortablelink('customer_id','Customer')
-            <br>
-            <span class="text-muted fw-normal fw-4 text-lowercase">c</span>
-          </th>
-          <th class="dtheader">
-            Project
-            <br>
-            <span class="text-muted fw-normal fw-4 text-lowercase">d</span>
-          </th>
-          <th class="dtheader text-end">
-            @sortablelink('inv_date', 'Invoice Date')
-            <br>
-            <span class="text-muted fw-normal fw-4 text-lowercase">e</span>
-          </th>
-          <th class="dtheader text-end">
-            @sortablelink('due_date', 'Due Date')
-            <br>
-            <span class="text-muted fw-normal fw-4 text-lowercase">f</span>
-          </th>
-          <th class="dtheader text-end">
-            @sortablelink('ewt', "CWT (2307)")
-            <br>
-            <span class="text-muted fw-normal fw-4 text-lowercase">g</span>
-          </th>
-          <th class="dtheader text-end">
-            @sortablelink('vat', "VAT")
-            <br>
-            <span class="text-muted fw-normal fw-4 text-lowercase">h</span>
-          </th>
-          <th class="dtheader text-end">
-            @sortablelink('balance', "Balance")
-            <br>
-            <span class="text-muted fw-normal fw-4 text-lowercase">i</span>
-          </th>
-          <th class="dtheader text-end">
-            @sortablelink('subtotal_sales', 'Invoice Amount')
-            <br>
-            <span class="text-muted fw-normal fw-4 text-lowercase">j</span>
-          </th>
-          <th class="dtheader text-end">
-            Debit Notes
-            <span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span>
-            <br>
-            <span class="text-muted fw-normal fw-4 text-lowercase">k</span>
-          </th>
-          <th class="dtheader text-end">
-            @sortablelink('ptd', "Collected")
-            <br>
-            <span class="text-muted fw-normal fw-4 text-lowercase">l</span>
-          </th>
-          <th id="grand-total" class="dtheader text-end">
-            <x-sortable-custom column="getGrandTotal" label="Total" direction="{{ request()->direction }}"></x-sortable-custom>
-            <br>
-            <span class="text-muted fw-normal fw-4 text-lowercase">Total = (j + h) {± k} </span>
-          </th>
+          <th class="dtheader"><x-sortable-header :column="'code'" label="INVID<br><span class='text-muted fw-normal fw-4 text-lowercase'>a</span>" :default="'inv_date'" /></th>
+          <th class="dtheader text-start"><x-sortable-header :column="'status'" label="Status<br><span class='text-muted fw-normal fw-4 text-lowercase'>b</span>" :default="'inv_date'" /></th>
+          <th class="dtheader"><x-sortable-header :column="'customer'" label="Customer<br><span class='text-muted fw-normal fw-4 text-lowercase'>c</span>" :default="'inv_date'" /></th>
+          <th class="dtheader"><x-sortable-header :column="'project'" label="Project<br><span class='text-muted fw-normal fw-4 text-lowercase'>d</span>" :default="'inv_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'inv_date'" label="Invoice Date<br><span class='text-muted fw-normal fw-4 text-lowercase'>e</span>" :default="'inv_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'due_date'" label="Due Date<br><span class='text-muted fw-normal fw-4 text-lowercase'>f</span>" :default="'inv_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'ewt'" label="CWT (2307)<br><span class='text-muted fw-normal fw-4 text-lowercase'>g</span>" :default="'inv_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'vat'" label="VAT<br><span class='text-muted fw-normal fw-4 text-lowercase'>h</span>" :default="'inv_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'balance'" label="Balance<br><span class='text-muted fw-normal fw-4 text-lowercase'>i</span>" :default="'inv_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'subtotal_sales'" label="Invoice Amount<br><span class='text-muted fw-normal fw-4 text-lowercase'>j</span>" :default="'inv_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'debit_notes'" label="Debit Notes <span class='ms-1 text-green'>+</span>/<span class='text-pink'>(-)</span><br><span class='text-muted fw-normal fw-4 text-lowercase'>k</span>" :default="'inv_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'ptd'" label="Collected<br><span class='text-muted fw-normal fw-4 text-lowercase'>l</span>" :default="'inv_date'" /></th>
+          <th id="grand-total" class="dtheader text-end"><x-sortable-header :column="'getGrandTotal'" label="Total<br><span class='text-muted fw-normal fw-4 text-lowercase'>Total = (j + h) {± k}</span>" :default="'inv_date'" /></th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -128,9 +75,18 @@
           </td>
           <!-- Status -->
           <td class="text-start">
-            @switch($item->currentStatus()->name)
+            @switch($item->currentStatus()?->name)
               @case('Draft')
-                <span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">Draft</span>
+                <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">Draft</span>
+                @break
+              @case('For Review')
+                <span class="badge badge-outline text-primary text-capitalize fw-normal fs-6">For Review</span>
+                @break
+              @case('For Approval')
+                <span class="badge badge-outline text-warning text-capitalize fw-normal fs-6">For Approval</span>
+                @break
+              @case('Approved')
+                <span class="badge badge-outline text-primary text-capitalize fw-normal fs-6">Approved</span>
                 @break
               @case('Sent to client')
                 <span class="badge badge-outline text-cyan text-capitalize fw-normal fs-6">Sent to client</span>
@@ -149,7 +105,7 @@
                 <span class="badge badge-outline text-azure text-capitalize fw-normal fs-6">Tax cert on-hand</span>
                 @break
               @default
-                <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">Draft</span>
+                <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
           <!-- Customer -->

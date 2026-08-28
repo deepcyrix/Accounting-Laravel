@@ -1,9 +1,9 @@
 <?php
-// AI-CONTEXT-NOTE:{"R":"Controller for the Sales Recon Report: renders the filtered web table (prepareIndexData) and dispatches the Excel export (export) and PDF (generatePdf).","IDD":[{"?":"export() must resolve filters identically to prepareIndexData so Excel matches the filtered web table: period_range parsed to start/end dates, select_invoices as invoice-type filter, plus search/categories/customer_code"}],"A":[{"!!!":"app/Exports/Reports/SalesRecon/Detailed.php","CRITICAL":"Receives all filters from export(); param names/semantics must stay in sync or Excel diverges from web"},{"!":"resources/views/reports/sales-recon/index.blade.php","How it's affected":"filter form and export modal URL define which query params arrive here"},{"?":"resources/views/reports/sales-recon/table.blade.php","How it's affected":"renders data from prepareIndexData"}],"AB":[{"?":"Livewire filter components (search-input, status-select, period-range-select, category-filter, entity-select)","What changes to it impact this file":"param names (search/select_invoices/period_range/categories/customer_code) are contractual"},{"?":"Invoice scopes organizationWide/search","What changes to it impact this file":"alter row filtering"}],"E":[{"!!!":"Export Excel with search + select_invoices + period_range + customer filters active; rows and totals must equal the filtered web table","!!":"period_range must be parsed in export() not just start_date/end_date"},{"*":"php -l after edits; verify no decrypt() on customer_code (plain code lookup)"}]}
 
 namespace App\Http\Controllers\Reports;
 
 use App\Exports\Reports\SalesRecon\Detailed;
+use App\Services\Reports\SalesRecon\InvoiceRowSorter;
 use App\Helpers\CollectionHelper;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
@@ -49,8 +49,6 @@ class SalesReconReportController extends Controller
 
 
         $search = $request->get('search', '');
-        $sort = $request->get('sort', 'default_column');
-        $direction = $request->get('direction', 'asc');
         $category = $request->get('select_invoices', '');
 
         $customer = null;
@@ -100,8 +98,7 @@ class SalesReconReportController extends Controller
                 $query->whereHas('latestStatus', function ($query_status) {
                     $query_status->where('name', 'Approve');
                 });
-            }], 'debit_notes.total_amount')
-            ->sortable();
+            }], 'debit_notes.total_amount');
 
         $queryGet = $query
             ->get()
@@ -111,6 +108,12 @@ class SalesReconReportController extends Controller
                 $invoice->debit_compute = $invoice->total_increase - $invoice->total_decrease;
                 return $invoice;
             });
+
+        $queryGet = (new InvoiceRowSorter())->sort(
+            $queryGet,
+            $request->get('sort', 'inv_date'),
+            $request->get('direction', 'asc'),
+        );
         $totalVat = $queryGet->sum('vat');
 
         // $totalInvoiceExVat = $query->sum('subtotal_sales') - $totalVat;
@@ -188,6 +191,8 @@ class SalesReconReportController extends Controller
             $search,
             $categories,
             $customer,
+            $request->get('sort', 'inv_date'),
+            $request->get('direction', 'asc'),
         );
         $returnRoute = 'portal.sales-recons.index';
 

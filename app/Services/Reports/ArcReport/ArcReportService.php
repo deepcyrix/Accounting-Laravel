@@ -28,91 +28,103 @@ class ArcReportService
         return $project->invoices->sum('vat');
     }
 
-    public function getInvoiceAmount($project)
-    {
-        return $project->invoices->sum('total');
-    }
-
     public function getCollection($project)
     {
-        $totalCash = $project->invoices->flatMap(function ($invoice) {
-            return $invoice->histories->pluck('pivot.amount');
-        })->sum();
-
-        return $totalCash;
+        return $project->invoices->sum('paid_cash');
     }
 
     public function getCwtOnHand($project)
     {
-        $totalCwt = $project->invoices->filter(function ($invoice) {
-            return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
-        })->sum('ewt');
-
-        return $totalCwt;
+        return $project->invoices->sum('total_cwt');
     }
 
     public function getAmountCollected($project)
     {
-        $totalCash = $project->invoices->flatMap(function ($invoice) {
-            return $invoice->histories->pluck('pivot.amount');
-        })->sum();
-
-        $totalCwt = $project->invoices->filter(function ($invoice) {
-            return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
-        })->sum('ewt');
-
-        return floatval($totalCash) + floatval($totalCwt);
+        return $project->invoices->sum('paid_cash') + $project->invoices->sum('total_cwt');
     }
 
     public function getCwtReceivable($project)
     {
-        $totalTcr = $project->invoices->filter(function ($invoice) {
-            return $invoice->tax_code_id !== null
-                && ! $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
-        })->sum('ewt');
-
-        return $totalTcr;
+        return $project->total_tcr;
     }
 
     public function getArPerInvoice($project)
     {
-        $total = $project->invoices->sum('total');
-        $paid_to_date = $project->invoices->sum('ptd');
-        $totalCwt = $project->invoices->filter(function ($invoice) {
-            return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
-        })->sum('ewt');
-
-        $computation = floatval($total - (floatval($paid_to_date + $totalCwt)));
-        return $computation;
+        return $project->adjusted_invoice_total - ($project->invoices->sum('paid_cash') + $project->invoices->sum('total_cwt'));
     }
 
     public function getUnbilledAmount($project)
     {
-        $total = $project->amount - $project->invoices->sum('total');
+        return max(0, $project->amount - $project->invoices->sum('total'));
+    }
 
-        return $total;
+    /**
+     * Sort rows in-memory without running the query or pagination pipeline.
+     */
+    public function sortRows($rows, $sort, $direction)
+    {
+        $sort = method_exists($this, $sort) || in_array($sort, ['code','name','customer_id','tax_type','contract_date','exvat','vat','amount','getInvoiceAmount','expected_date','percentage','remarks'], true)
+            ? $sort : 'defaultSort';
+
+        return $rows->sort(function ($a, $b) use ($sort, $direction) {
+            $valueA = $this->sortValue($a, $sort);
+            $valueB = $this->sortValue($b, $sort);
+
+            if ($valueA === null && $valueB === null) return 0;
+            if ($valueA === null) return 1;
+            if ($valueB === null) return -1;
+
+            $cmp = is_numeric($valueA) && is_numeric($valueB)
+                ? $valueA <=> $valueB
+                : strcasecmp((string) $valueA, (string) $valueB);
+
+            return $direction === 'asc' ? $cmp : -$cmp;
+        })->values();
+    }
+
+    protected function sortValue($project, $sort)
+    {
+        return match ($sort) {
+            'code' => $project->code,
+            'name' => $project->name,
+            'customer_id' => $project->customer?->code,
+            'tax_type' => $project->tax_type,
+            'contract_date' => $project->contract_date,
+            'exvat' => $project->exvat,
+            'vat' => $project->vat,
+            'amount' => $project->amount,
+            'expected_date' => $project->arc?->expected_date,
+            'remarks' => $project->arc?->remarks,
+            'percentage' => $this->percentage($project),
+            'getEntry' => $project->customer?->entry,
+            'getInvoiceExOfVat' => $project->invoices->sum('subtotal_sales'),
+            'getInvoiceVat' => $project->invoices->sum('vat'),
+            'getInvoiceAmount' => $project->adjusted_invoice_total,
+            'getCollection' => $project->invoices->sum('paid_cash'),
+            'getCwtOnHand' => $project->invoices->sum('total_cwt'),
+            'getAmountCollected' => $project->invoices->sum('paid_cash') + $project->invoices->sum('total_cwt'),
+            'getCwtReceivable' => $project->total_tcr,
+            'getArPerInvoice' => $project->adjusted_invoice_total - ($project->invoices->sum('paid_cash') + $project->invoices->sum('total_cwt')),
+            'getUnbilledAmount' => max(0, $project->amount - $project->invoices->sum('total')),
+            default => $project->contract_date,
+        };
+    }
+
+    protected function percentage($project)
+    {
+        $denominator = $project->amount ?? 1;
+        if ($project->invoices->isNotEmpty() && $denominator != 0) {
+            return round(($project->invoices->sum('total') / $denominator) * 100);
+        }
+        return 0;
     }
 
     /**
      * Handle sorting and pagination.
      */
-    public function sortAndPaginate($query, bool $isPaginated, $project_status = null)
+    public function sortAndPaginate($query, bool $isPaginated, $project_status = null, $sort = 'defaultSort', $direction = 'desc')
     {
-        $sort = request()->get('sort', 'defaultSort');
-        $direction = request()->get('direction', 'desc');
-
-        // Fetch data as a collection and sort
-        $sorted = $query->get()
-            ->sort(function ($a, $b) use ($sort, $direction) {
-                $method = method_exists($this, $sort) ? $sort : 'defaultSort';
-
-                $valueA = $this->$method($a);
-                $valueB = $this->$method($b);
-
-                return $direction === 'asc'
-                    ? $valueA <=> $valueB
-                    : $valueB <=> $valueA;
-            });
+        $sorted = $query->get();
 
         $sorted = $sorted
             ->map(function ($project) {
@@ -129,13 +141,8 @@ class ArcReportService
 
         if ($project_status) {
             $sorted = $sorted->filter(function($project) use ($project_status) {
-                $percentOfValue = 0;
-                $denominator = $project->amount ?? 1;
+                $percentOfValue = $this->percentage($project);
 
-                if ($project->invoices->isNotEmpty() && $denominator != 0) {
-                    $percentOfValue = round(($project->invoices->sum('total') / $denominator) * 100);
-                }
-                
                 if ($project_status == 'ongoing') {
                     return $percentOfValue < 100;
                 } else if ($project_status == 'completed') {
@@ -145,6 +152,8 @@ class ArcReportService
                 return true; // If status isn't recognized, include the project
             });
         }
+
+        $sorted = $this->sortRows($sorted, $sort, $direction);
 
         // Handle pagination if required
         if ($isPaginated) {

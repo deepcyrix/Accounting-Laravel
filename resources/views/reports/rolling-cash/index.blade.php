@@ -242,4 +242,27 @@
 
 @section('page-scripts')
 @include('_particles.print-doc-js', ['entity' => 'Rolling Cash Forecast'])
+<script type="text/javascript">
+  (function () {
+    if (typeof window.URL !== 'function') return;
+
+    var modal = document.getElementById('pdf-export');
+    var form = document.getElementById('pdf-export-form');
+    if (!modal || !form) return;
+
+    modal.addEventListener('shown.bs.modal', function () {
+      var actionUrl = new URL(form.action, window.location.href);
+      var liveUrl = new URL(window.location.href);
+
+      liveUrl.searchParams.forEach(function (value, key) {
+        actionUrl.searchParams.delete(key);
+        actionUrl.searchParams.append(key, value);
+      });
+
+      actionUrl.searchParams.set('background_export', 'true');
+
+      form.action = actionUrl.toString();
+    });
+  })();
+</script>
 @endsection

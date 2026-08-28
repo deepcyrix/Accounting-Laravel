@@ -86,6 +86,8 @@ class PaymentListingReportController extends Controller
             vouchers: $categories, // Vouchers
             startDate: $startDate,
             endDate: $endDate,
+            sort: $request->input('sort'),
+            direction: $request->input('direction', 'asc'),
         );
 
 
@@ -528,7 +530,9 @@ class PaymentListingReportController extends Controller
             validRanges: $validRanges,
             // vouchers: $categories, // Vouchers
             vendor: $requestVendor,
-            isPaginated: $isPaginated
+            isPaginated: $isPaginated,
+            sort: $request->input('sort', 'code'),
+            direction: $request->input('direction', 'asc'),
         );
 
         return array_merge([
@@ -575,7 +579,9 @@ class PaymentListingReportController extends Controller
 
         switch($type) {
             case 'consolidated':
-                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period, $categories);
+                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period, $categories,
+                    request()->get('sort'),
+                    request()->get('direction', 'asc'));
                 $returnRoute = 'portal.payment-listings.index';
                 break;
             case 'detailed':
@@ -583,11 +589,15 @@ class PaymentListingReportController extends Controller
                 $returnRoute = 'portal.payment-listings.detailed';
                 break;
             case 'perVendor':
-                $exportClass = new PerVendorReport($organization->id, $startDate, $endDate, $period, $vendor, $categories);
+                $exportClass = new PerVendorReport($organization->id, $startDate, $endDate, $period, $vendor, $categories,
+                    request()->get('sort', 'code'),
+                    request()->get('direction', 'asc'));
                 $returnRoute = 'portal.payment-listings.perVendor';
                 break;
             default:
-                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period, $categories);
+                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period, $categories,
+                    request()->get('sort'),
+                    request()->get('direction', 'asc'));
                 $returnRoute = 'portal.payment-listings.index';
                 break;
         }

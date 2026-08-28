@@ -18,24 +18,23 @@
     <tr>
       <th colspan="2"><span><i>Anticipated Addition to Cash</i></span></th>
     </tr>
-    <tr>
-      <th>Projected Invoice Collections (Schedule 1)</th>
-      @foreach($rollingCashData as $data)
-        <td>{{ $data['invoices'] }}</td>
-      @endforeach
-    </tr>
-    <tr>
-      <th>Other Inflows (Schedule 2)</th>
-      @foreach($rollingCashData as $data)
-        <td>{{ $data['receipts'] }}</td>
-      @endforeach
-    </tr>
-    <tr>
-      <th>Other Inflows (Schedule 3)</th>
-      @foreach($rollingCashData as $data)
-        <td>{{ $data['other_inflows'] }}</td>
-      @endforeach
-    </tr>
+    @php
+      $rollingForecastRowLabels = [
+        'invoices' => 'Projected Invoice Collections (Schedule 1)',
+        'receipts' => 'Other Inflows (Schedule 2)',
+        'other_inflows' => 'Other Inflows (Schedule 3)',
+        'payment_requests' => 'Forecasted Disbursements (Schedule 4)',
+        'budget_allocations' => 'Budget Allocations (Schedule 5)',
+      ];
+    @endphp
+    @foreach($rowOrderAddition as $rowKey)
+      <tr>
+        <th>{{ $rollingForecastRowLabels[$rowKey] }}</th>
+        @foreach($rollingCashData as $data)
+          <td>{{ $data[$rowKey] }}</td>
+        @endforeach
+      </tr>
+    @endforeach
     <tr>
       <th>Subtotal Expected Available Cash</th>
       @foreach($rollingCashData as $data)
@@ -45,17 +44,14 @@
     <tr>
       <th colspan="2"><span><i>Anticipated Subtractions from Cash</i></span></th>
     </tr>
-    <tr>
-    <th>Forecasted Disbursements (Schedule 4)</th>
-      @foreach($rollingCashData as $data)
-        <td>{{ -abs($data['payment_requests']) }}</td>
-      @endforeach
-    <tr>
-      <th>Budget Allocations (Schedule 5)</th>
-      @foreach($rollingCashData as $data)
-        <td>{{ -abs($data['budget_allocations']) }}</td>
-      @endforeach
-    </tr>
+    @foreach($rowOrderSubtraction as $rowKey)
+      <tr>
+        <th>{{ $rollingForecastRowLabels[$rowKey] }}</th>
+        @foreach($rollingCashData as $data)
+          <td>{{ -abs($data[$rowKey]) }}</td>
+        @endforeach
+      </tr>
+    @endforeach
     <tr>
       <th>Subtotal Expected Disbursements</th>
       @foreach($rollingCashData as $data)

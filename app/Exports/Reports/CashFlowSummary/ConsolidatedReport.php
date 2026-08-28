@@ -2,6 +2,7 @@
 
 namespace App\Exports\Reports\CashFlowSummary;
 
+use App\Http\Controllers\Reports\CashflowSummaryController;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
 use App\Models\Core\Category;
@@ -39,7 +40,11 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
 
     public $categories;
 
-    public function __construct($organization_id, $startDate, $endDate, $period, $perspective, $categories)
+    public $sort;
+
+    public $direction;
+
+    public function __construct($organization_id, $startDate, $endDate, $period, $perspective, $categories, $sort = null, $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
@@ -47,6 +52,8 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
         $this->period = $period;
         $this->perspective = $perspective;
         $this->categories = $categories;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function title(): string
@@ -490,6 +497,27 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
             $endings[$date['end_date']] = $beginnings[$date['end_date']] + ($net_cash_flow[$date['end_date']] ?? 0); // Ensure $net_cash_flow[$date] is defined
         }
 
+        $consoRowKeys = ['invoice_collection', 'advance_collection', 'other_inflow', 'cash_inflow', 'disbursement'];
+        if ($this->perspective == 'excluding_vat_perspective') {
+            $consoRowKeys[] = 'vat';
+        }
+        $consoRowValues = [
+            'invoice_collection' => $actual_invoice_collection,
+            'advance_collection' => $actual_receipts,
+            'other_inflow' => $actual_other_inflows,
+            'cash_inflow' => $sumActualInflows,
+            'disbursement' => $disbursements,
+        ];
+        if ($this->perspective == 'excluding_vat_perspective') {
+            $consoRowValues['vat'] = $vat_collections;
+        }
+        $rowOrder = (new CashflowSummaryController())->sortConsoRows(
+            $consoRowKeys,
+            $consoRowValues,
+            $this->sort,
+            $this->direction,
+        );
+
         return view('exports.reports.cashflow-summary.consolidated', [
             // 'organization' => $organization,  
             'dateRanges' => $dateRanges, 
@@ -503,7 +531,9 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
             'beginnings' => $beginnings, 
             'endings' => $endings, 
             'period' => $period,
-            'perspective' => $this->perspective
+            'perspective' => $this->perspective,
+            'rowOrder' => $rowOrder,
+            'consoRowValues' => $consoRowValues
         ]);
     }
 

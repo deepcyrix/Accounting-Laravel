@@ -3,6 +3,7 @@
 namespace App\Livewire\Reports\RollingCashFlow;
 
 use App\Helpers\CollectionHelper;
+use App\Livewire\Reports\RollingCashFlow\Concerns\SortsScheduleRecords;
 use App\Models\Core\Category;
 use App\Models\Outflows\PaymentRequest;
 use Livewire\Component;
@@ -13,6 +14,14 @@ class SchedulePaymentRequest extends Component
 {
     use WithPagination;
     use WithoutUrlPagination;
+    use SortsScheduleRecords;
+
+    public $sortBy = 'req_payment_date';
+
+    protected $queryString = [
+        'sortBy' => ['as' => 'sched_pr_sort', 'except' => 'req_payment_date'],
+        'sortDirection' => ['as' => 'sched_pr_direction', 'except' => 'asc'],
+    ];
 
     public $date;
     public $endRangeFromNow;
@@ -27,6 +36,19 @@ class SchedulePaymentRequest extends Component
         $this->project_id = $project_id;
         $this->isPaginated = $isPaginated;
         $this->categories = $categories;
+    }
+
+    public function sortValue($record, $column)
+    {
+        return match ($column) {
+            'project' => $record->project?->name,
+            'payee' => $record->payee?->entry,
+            'code' => $record->code,
+            'purpose' => $record->purpose,
+            'req_payment_date' => $record->req_payment_date,
+            'amount' => $record->total_amt,
+            default => $record->{$column} ?? null,
+        };
     }
 
     public function render()
@@ -72,6 +94,9 @@ class SchedulePaymentRequest extends Component
             ;
 
         $total_amount = $queryPaymentRequests->sum('total_amt');
+
+        $queryPaymentRequests = $this->applySort($queryPaymentRequests);
+
         if ($this->isPaginated) {
             $paymentRequests = CollectionHelper::paginate($queryPaymentRequests, 50);
         }

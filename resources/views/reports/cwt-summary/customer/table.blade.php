@@ -2,17 +2,11 @@
   <thead style="background-color: white">
     <tr class="text-end">
       <th class="dtheader"></th>
-      <th class="dtheader text-start">@sortablelink('code', 'ID')</th>
-      <th class="dtheader text-center">
-        <x-sortable-custom column="getEntry" label="Customer" direction="{{ request()->direction }}"></x-sortable-custom>
-      </th>
+      <th class="dtheader text-start"><x-sortable-header column="code" label="ID" /></th>
+      <th class="dtheader text-center"><x-sortable-header column="getEntry" label="Customer" /></th>
       <th class="dtheader ar-item"></th>
-      <th class="dtheader">
-        <x-sortable-custom column="getTotalTaxCertReceivable" label="Total Tax Cert Receivables" direction="{{ request()->direction }}"></x-sortable-custom>
-      </th>
-      <th class="dtheader">
-        <x-sortable-custom column="getTotalTaxCertOnHand" label="Total Tax Cert On-hand" direction="{{ request()->direction }}"></x-sortable-custom>
-      </th>
+      <th class="dtheader"><x-sortable-header column="getTotalTaxCertReceivable" label="Total Tax Cert Receivables" /></th>
+      <th class="dtheader"><x-sortable-header column="getTotalTaxCertOnHand" label="Total Tax Cert On-hand" /></th>
     </tr>
   </thead>
   <tbody class="text-end">

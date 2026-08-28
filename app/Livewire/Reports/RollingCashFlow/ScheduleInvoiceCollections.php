@@ -3,6 +3,7 @@
 namespace App\Livewire\Reports\RollingCashFlow;
 
 use App\Helpers\CollectionHelper;
+use App\Livewire\Reports\RollingCashFlow\Concerns\SortsScheduleRecords;
 use App\Models\Core\Category;
 use App\Models\Inflows\Invoice;
 use Livewire\Component;
@@ -13,6 +14,14 @@ class ScheduleInvoiceCollections extends Component
 {
     use WithPagination;
     use WithoutUrlPagination;
+    use SortsScheduleRecords;
+
+    public $sortBy = 'due_date';
+
+    protected $queryString = [
+        'sortBy' => ['as' => 'sched_invoice_sort', 'except' => 'due_date'],
+        'sortDirection' => ['as' => 'sched_invoice_direction', 'except' => 'asc'],
+    ];
 
     public $date;
     public $endRangeFromNow;
@@ -95,6 +104,8 @@ class ScheduleInvoiceCollections extends Component
             });
         $total_expected_collections = $queryInvoices->sum('grand_total');
 
+        $queryInvoices = $this->applySort($queryInvoices);
+
         if ($this->isPaginated) {
             $invoices = CollectionHelper::paginate($queryInvoices, 50);
         }
@@ -107,5 +118,19 @@ class ScheduleInvoiceCollections extends Component
             'total_expected_collections' => $total_expected_collections,
             'isPaginated' => $this->isPaginated,
         ]);
+    }
+
+    public function sortValue($record, $column)
+    {
+        return match ($column) {
+            'project' => $record->project?->name,
+            'customer' => $record->customer?->entry,
+            'code' => $record->code,
+            'description' => $record->invoiceItems->first()?->description,
+            'category' => kebabToWords($record->category),
+            'due_date' => $record->due_date,
+            'amount' => $record->total - $record->histories->sum('amount') - $record->ewt,
+            default => $record->{$column} ?? null,
+        };
     }
 }

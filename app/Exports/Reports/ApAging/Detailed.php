@@ -1,10 +1,10 @@
 <?php
-// AI-CONTEXT-NOTE:{"R":"Excel export for the Detailed AP Aging Report rendering exports/reports/ap-aging/detailed with bucket totals, honoring search and categories filters to match the web table.","IDD":[{"?":"Constructor receives (organization_id, reportDate, categories, search); reportDate comes from session set by prepareDetailedReportData"},{"?":"search must be applied to BOTH the row query and the paymentRequestsRep totals query, matching ApAgingReportController@prepareDetailedReportData"}],"A":[{"!!!":"app/Http/Controllers/Reports/ApAgingReportController.php","CRITICAL":"exportDetailed() builds this class; constructor arg order changes break the export"},{"!":"resources/views/exports/reports/ap-aging/detailed.blade.php","How it's affected":"consumes paymentRequests + bucket totals produced here"}],"AB":[{"?":"PaymentRequest scopes (search) and latestStatus/categories relations","What changes to it impact this file":"alter exported rows/totals"}],"E":[{"!!!":"Export with a search term active must contain only matching rows/totals like the filtered web table"},{"!!":"Categories filter still applied when provided"},{"*":"php -l after edits"}]}
 
 namespace App\Exports\Reports\ApAging;
 
 use App\Models\Core\Category;
 use App\Models\Outflows\PaymentRequest;
+use App\Services\Reports\ApAgingReport\DetailedService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
@@ -22,14 +22,20 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public $categories;
 
+    public $sort;
+
+    public $direction;
+
     public $search;
 
-    public function __construct($organization_id, $reportDate, $categories, $search = '')
+    public function __construct($organization_id, $reportDate, $categories, $sort = 'defaultSort', $direction = 'asc', $search = '')
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->categories = $categories;
         $this->search = $search;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function view(): View
@@ -54,7 +60,6 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
             ->search($search)
             ->with('payee')
             ->where('request_date', '<=', $reportDate->copy())
-            ->sortable()
             ->whereHas('latestStatus', function ($query_status) {
                 $query_status->whereIn('name', ['For Approval', 'Approved']);
             })
@@ -63,9 +68,10 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
                     $q->whereIn('categories.id', $allCategoryIds);
                 });
             })
-            ->orderBy('req_payment_date')
-            ->get()
-            ;
+            ->orderBy('req_payment_date');
+
+        $detailedService = new \App\Services\Reports\ApAgingReport\DetailedService();
+        $paymentRequests = $detailedService->sortAndPaginate($paymentRequests, false, $reportDate, $this->sort, $this->direction);
 
         $paymentRequestsRep = PaymentRequest::where('organization_id', $this->organization_id)
             ->search($search)
@@ -78,7 +84,6 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
                 'disbursementVouchers'
             ])
             ->where('request_date', '<=', $reportDate->copy())
-            ->sortable()
             ->whereHas('latestStatus', function ($query_status) {
                 $query_status->whereIn('name', ['For Approval', 'Approved']);
             })

@@ -19,36 +19,23 @@
     </tr>
   </thead>
   <tbody>
-    <tr>
-      <th>Cash Vouchers</th>
-      @foreach($dateRanges as $date)
-        <td>{{ numReport($payment_listings['cashVouchers'][$date]) }}</td>
-      @endforeach
-    </tr>
-    <tr>
-      <th>Check Vouchers</th>
-      @foreach($dateRanges as $date)
-        <td>{{ numReport($payment_listings['checkVouchers'][$date]) }}</td>
-      @endforeach
-    </tr>
-    <tr>
-      <th>Petty Cash Vouchers</th>
-      @foreach($dateRanges as $date)
-        <td>{{ numReport($payment_listings['pettyCashVouchers'][$date]) }}</td>
-      @endforeach
-    </tr>
-    <tr>
-      <th>Telex Vouchers</th>
-      @foreach($dateRanges as $date)
-        <td>{{ numReport($payment_listings['telexVouchers'][$date]) }}</td>
-      @endforeach
-    </tr>
-    <tr>
-      <th>Disbursement Vouchers</th>
-      @foreach($dateRanges as $date)
-        <td>{{ numReport($payment_listings['disbursementVouchers'][$date]) }}</td>
-      @endforeach
-    </tr>
+    @php
+      $voucherLabels = [
+        'cashVouchers' => 'Cash Vouchers',
+        'checkVouchers' => 'Check Vouchers',
+        'pettyCashVouchers' => 'Petty Cash Vouchers',
+        'telexVouchers' => 'Telex Vouchers',
+        'disbursementVouchers' => 'Disbursement Vouchers',
+      ];
+    @endphp
+    @foreach ($voucherOrder as $voucherType)
+      <tr>
+        <th>{{ $voucherLabels[$voucherType] }}</th>
+        @foreach($dateRanges as $date)
+          <td>{{ numReport($payment_listings[$voucherType][$date]) }}</td>
+        @endforeach
+      </tr>
+    @endforeach
   </tbody>
   <tfoot>
     <tr>

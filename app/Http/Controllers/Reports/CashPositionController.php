@@ -157,6 +157,13 @@ class CashPositionController extends Controller
             $totalBalances["$endDate"]['status'] = $containsUnrecon ? 'unreconciled' : 'reconciled';
         }
 
+        $bankAccounts = $this->sortSummaryRows(
+            $bankAccounts,
+            $dayBalances,
+            $request->input('sort'),
+            $request->input('direction', 'asc'),
+        );
+
         return compact(
             'organization',
             'breadcrumbs',
@@ -510,6 +517,37 @@ class CashPositionController extends Controller
         return $bankAccounts;
     }
 
+    public function sortSummaryRows($bankAccounts, $dayBalances, $sort, $direction)
+    {
+        $descending = $direction === 'desc';
+
+        if ($sort && isset($dayBalances[$sort])) {
+            return $bankAccounts
+                ->sortBy(function ($ba) use ($dayBalances, $sort) {
+                    return (float) ($dayBalances[$sort][$ba->id]['balance'] ?? 0);
+                }, SORT_REGULAR, $descending)
+                ->values();
+        }
+
+        if ($sort === 'purpose') {
+            return $bankAccounts
+                ->sortBy(function ($ba) {
+                    return strtolower($ba->description ?? '');
+                }, SORT_REGULAR, $descending)
+                ->values();
+        }
+
+        if ($sort === 'bank_account') {
+            return $bankAccounts
+                ->sortBy(function ($ba) {
+                    return strtolower($ba->bank_filter ?? '');
+                }, SORT_REGULAR, $descending)
+                ->values();
+        }
+
+        return $bankAccounts;
+    }
+
     public function asOfDate(Request $request)
     {
         $this->authorize('view-any', CashPositionPolicy::class);
@@ -643,7 +681,9 @@ class CashPositionController extends Controller
 
         switch($type) {
             case 'summary':
-                $exportClass = new SummaryReportExport($organization->id, $startDate, $endDate, $period, $balanceStatus);
+                $exportClass = new SummaryReportExport($organization->id, $startDate, $endDate, $period, $balanceStatus,
+                    request()->get('sort'),
+                    request()->get('direction', 'asc'));
                 $returnRoute = 'portal.cash-positions.index';
                 break;
             case 'as-of-date':
@@ -659,7 +699,9 @@ class CashPositionController extends Controller
             //     $returnRoute = 'portal.collection-summaries.perCustomer';
             //     break;
             default:
-                $exportClass = new SummaryReportExport($organization->id, $startDate, $endDate, $period, $balanceStatus);
+                $exportClass = new SummaryReportExport($organization->id, $startDate, $endDate, $period, $balanceStatus,
+                    request()->get('sort'),
+                    request()->get('direction', 'asc'));
                 $returnRoute = 'portal.cash-positions.index';
                 break;
         }

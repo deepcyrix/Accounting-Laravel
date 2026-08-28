@@ -18,13 +18,19 @@ class CustomerTabSheet implements WithMultipleSheets
 
     public $endDate;
 
+    public $sort;
 
-    public function __construct($organization_id, $category, $startDate, $endDate)
+    public $direction;
+
+
+    public function __construct($organization_id, $category, $startDate, $endDate, $sort = 'defaultSort', $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->category = $category;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
 
@@ -37,6 +43,8 @@ class CustomerTabSheet implements WithMultipleSheets
             $this->category,
             $this->startDate,
             $this->endDate,
+            $this->sort,
+            $this->direction,
         );
 
         $category = $this->category ?? '';
@@ -61,7 +69,6 @@ class CustomerTabSheet implements WithMultipleSheets
                                     ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
                             });
                     });
-                    $query->where('tax_code_id', '!=', null);
                     $query->whereBetween('inv_date', [$timeStampStart, $timeStampEnd]);
                 }
             ])
@@ -76,7 +83,6 @@ class CustomerTabSheet implements WithMultipleSheets
                                 ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
                         });
                 });
-                $query->where('tax_code_id', '!=', null);
                 $query->whereBetween('inv_date', [$timeStampStart, $timeStampEnd]);
             })
             ->get();

@@ -23,11 +23,11 @@
             <table id="tbl-cash-pos" class="table card-table table-vcenter text-nowrap">
               <thead>
                 <tr>
-                  <th class="dtheader"><span class="text-muted">*Amounts in PHP</span></th>
-                  <th class="dtheader">Bank Account Purpose</th>
+                  <th class="dtheader"><x-sortable-header column="bank_account" label="*Amounts in PHP" /></th>
+                  <th class="dtheader"><x-sortable-header column="purpose" label="Bank Account Purpose" /></th>
                   @php sort($rangeBefore) @endphp
                   @foreach($rangeBefore as $date)
-                    <th class="dtheader text-end">{{ aesDate($date, request()->period) }}</th>
+                    <th class="dtheader text-end"><x-sortable-header :column="$date" :label="aesDate($date, request()->period)" /></th>
                   @endforeach
                 </tr>
               </thead>
@@ -110,11 +110,20 @@
                   <th class="dtheader"></th>
                   @php sort($rangeFromNow) @endphp
                   @foreach($rangeFromNow as $date)
-                    <th class="dtheader text-end">{{ aesDate($date, request()->period) }}</th>
+                    <th class="dtheader text-end"><x-sortable-header :column="$date" :label="aesDate($date, request()->period)" /></th>
                   @endforeach
                 </tr>
               </thead>
               <tbody>
+                @php
+                  $rollingForecastRowLabels = [
+                    'invoices' => 'Projected Invoice Collections (Schedule 1)',
+                    'receipts' => 'Advance Collections (Schedule 2)',
+                    'other_inflows' => 'Other Inflows (Schedule 3)',
+                    'payment_requests' => 'Forecasted Disbursements (Schedule 4)',
+                    'budget_allocations' => 'Budget Allocations (Schedule 5)',
+                  ];
+                @endphp
                 <tr>
                   <th class="text-primary">Cash Position/Running Balance</th>
                   @foreach($rollingCashData as $data)
@@ -126,24 +135,14 @@
                 <tr class="sublabel">
                   <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Anticipated Addition to Cash</i></span></th>
                 </tr>
-                <tr>
-                  <th class="text-primary">Projected Invoice Collections (Schedule 1)</th>
-                  @foreach($rollingCashData as $data)
-                    <td class="text-end">{{ decimy($data['invoices']) }}</td>
-                  @endforeach
-                </tr>
-                <tr>
-                  <th class="text-primary">Advance Collections (Schedule 2)</th>
-                  @foreach($rollingCashData as $data)
-                    <td class="text-end">{{ decimy($data['receipts']) }}</td>
-                  @endforeach
-                </tr>
-                <tr>
-                  <th class="text-primary">Other Inflows (Schedule 3)</th>
-                  @foreach($rollingCashData as $data)
-                    <td class="text-end">{{ decimy($data['other_inflows']) }}</td>
-                  @endforeach
-                </tr>
+                @foreach($rowOrderAddition as $rowKey)
+                  <tr>
+                    <th class="text-primary">{{ $rollingForecastRowLabels[$rowKey] }}</th>
+                    @foreach($rollingCashData as $data)
+                      <td class="text-end">{{ decimy($data[$rowKey]) }}</td>
+                    @endforeach
+                  </tr>
+                @endforeach
                 <tr class="sub-total-print single-rule">
                   <th class="text-primary">Subtotal Expected Available Cash</th>
                   @foreach($rollingCashData as $data)
@@ -155,18 +154,14 @@
                 <tr class="sublabel">
                   <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Anticipated Subtractions from Cash</i></span></th>
                 </tr>
-                <tr>
-                  <th class="text-primary">Forecasted Disbursements (Schedule 4)</th>
-                  @foreach($rollingCashData as $data)
-                    <td class="text-end">({{ decimy($data['payment_requests']) }})</td>
-                  @endforeach
-                </tr>
-                <tr>
-                  <th class="text-primary">Budget Allocations (Schedule 5)</th>
-                  @foreach($rollingCashData as $data)
-                    <td class="text-end">({{ decimy($data['budget_allocations']) }})</td>
-                  @endforeach
-                </tr>
+                @foreach($rowOrderSubtraction as $rowKey)
+                  <tr>
+                    <th class="text-primary">{{ $rollingForecastRowLabels[$rowKey] }}</th>
+                    @foreach($rollingCashData as $data)
+                      <td class="text-end">({{ decimy($data[$rowKey]) }})</td>
+                    @endforeach
+                  </tr>
+                @endforeach
                 <tr class="sub-total-print single-rule">
                   <th class="text-primary">Subtotal Expected Disbursements</th>
                   @foreach($rollingCashData as $data)

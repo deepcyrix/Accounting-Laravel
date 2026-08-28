@@ -24,13 +24,19 @@ class CustomerTabExport implements FromView, ShouldAutoSize, WithColumnFormattin
 
     public $endDate;
 
+    public $sort;
 
-    public function __construct($organization_id, $category, $startDate, $endDate)
+    public $direction;
+
+
+    public function __construct($organization_id, $category, $startDate, $endDate, $sort = 'defaultSort', $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->category = $category;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function title(): string
@@ -54,7 +60,7 @@ class CustomerTabExport implements FromView, ShouldAutoSize, WithColumnFormattin
                         return $query->where('category', $category);
                     });
                     $query->whereHas('statusFlags', function ($q) {
-                        $q->whereIn('name', ['Fully collected','Tax certificate on-hand'])
+                        $q->whereIn('name', ['Sent to client', 'Partially collected','Fully collected','Tax certificate on-hand'])
                             ->where('id', function ($q) {
                                 $q->selectRaw('MAX(id)')
                                     ->from('status_flags')
@@ -62,14 +68,13 @@ class CustomerTabExport implements FromView, ShouldAutoSize, WithColumnFormattin
                                     ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
                             });
                     });
-                    $query->where('tax_code_id', '!=', null);
                     $query->whereBetween('inv_date', [$timeStampStart, $timeStampEnd]);
                 }
             ])
             ->whereHas('invoices', function($query) use($timeStampStart, $timeStampEnd){
                 $query->where('organization_id', $this->organization_id);
                 $query->whereHas('statusFlags', function ($q) {
-                    $q->whereIn('name', ['Fully collected','Tax certificate on-hand'])
+                    $q->whereIn('name', ['Sent to client', 'Partially collected','Fully collected','Tax certificate on-hand'])
                         ->where('id', function ($q) {
                             $q->selectRaw('MAX(id)')
                                 ->from('status_flags')
@@ -77,7 +82,6 @@ class CustomerTabExport implements FromView, ShouldAutoSize, WithColumnFormattin
                                 ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
                         });
                 });
-                $query->where('tax_code_id', '!=', null);
                 $query->whereBetween('inv_date', [$timeStampStart, $timeStampEnd]);
             })
             ->withSum([
@@ -113,7 +117,7 @@ class CustomerTabExport implements FromView, ShouldAutoSize, WithColumnFormattin
 
         $customerService = new CustomerService();
         $allCustomers = $query->get();
-        $customers = $customerService->sortAndPaginate($query, false);
+        $customers = $customerService->sortAndPaginate($query, false, $this->sort, $this->direction);
 
         $totalTaxCertReceivable = $customers->pluck('total_tax_cert_receivable', 'code');
         $totalTaxCertOnHand = $customers->pluck('total_tax_cert_on_hand', 'code');

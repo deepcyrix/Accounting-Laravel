@@ -28,13 +28,19 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
 
     public $categories;
 
-    public function __construct($organization_id, $startDate, $endDate, $period, $categories)
+    public $sort;
+
+    public $direction;
+
+    public function __construct($organization_id, $startDate, $endDate, $period, $categories, $sort = null, $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->period = $period;
         $this->categories = $categories;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function title(): string
@@ -76,6 +82,8 @@ class ConsolidatedReport implements FromView, ShouldAutoSize, WithColumnFormatti
             vouchers: $categories, // Vouchers
             startDate: $startDate,
             endDate: $endDate,
+            sort: $this->sort,
+            direction: $this->direction,
         );
 
         return view('exports.reports.payment-listing.consolidated', array_merge([

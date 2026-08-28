@@ -32,12 +32,18 @@ class RollingCashFlowForecast implements FromView, ShouldAutoSize, WithColumnFor
 
     public $categories;
 
-    public function __construct($organization_id, $reportDate, $period, $categories)
+    public $sort;
+
+    public $direction;
+
+    public function __construct($organization_id, $reportDate, $period, $categories, $sort = null, $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->period = $period;
         $this->categories = $categories;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function title(): string
@@ -233,6 +239,26 @@ class RollingCashFlowForecast implements FromView, ShouldAutoSize, WithColumnFor
         }
 
 
+        $rollingForecastRowValues = [
+            'invoices' => $invoiceTotals,
+            'receipts' => $receiptTotals,
+            'other_inflows' => $otherInflowTotals,
+            'payment_requests' => $paymentRequestTotals,
+            'budget_allocations' => $budgetAllocationTotals,
+        ];
+        $rowOrderAddition = $this->sort === null || ! isset($rollingForecastRowValues['invoices'][$this->sort])
+            ? ['invoices', 'receipts', 'other_inflows']
+            : collect(['invoices', 'receipts', 'other_inflows'])
+                ->sortBy(fn($key) => (float) ($rollingForecastRowValues[$key][$this->sort] ?? 0), SORT_REGULAR, $this->direction === 'desc')
+                ->values()
+                ->all();
+        $rowOrderSubtraction = $this->sort === null || ! isset($rollingForecastRowValues['payment_requests'][$this->sort])
+            ? ['payment_requests', 'budget_allocations']
+            : collect(['payment_requests', 'budget_allocations'])
+                ->sortBy(fn($key) => (float) ($rollingForecastRowValues[$key][$this->sort] ?? 0), SORT_REGULAR, $this->direction === 'desc')
+                ->values()
+                ->all();
+
         return view('exports.reports.rolling-cash.consolidated.rolling-cash-flow-forecast',[
             'titleRange' => $titleRange,
             'rangeBefore' => $rangeBefore,
@@ -243,6 +269,8 @@ class RollingCashFlowForecast implements FromView, ShouldAutoSize, WithColumnFor
             'otherInflowTotals' => $otherInflowTotals,
             'paymentRequestTotals' => $paymentRequestTotals,
             'budgetAllocationTotals' => $budgetAllocationTotals,
+            'rowOrderAddition' => $rowOrderAddition,
+            'rowOrderSubtraction' => $rowOrderSubtraction,
             'rollingCashData' => $rollingCashData,
         ]);
     }

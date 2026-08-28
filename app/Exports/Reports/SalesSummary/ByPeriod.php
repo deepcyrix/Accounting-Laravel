@@ -21,12 +21,16 @@ class ByPeriod implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
     public $start_year;
 
     public $range;
+    public $sort;
+    public $direction;
 
-    public function __construct($organization_id, $start_year, $range)
+    public function __construct($organization_id, $start_year, $range, $sort = null, $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->start_year = $start_year;
         $this->range = $range;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
 
@@ -51,6 +55,7 @@ class ByPeriod implements FromView, ShouldAutoSize, WithColumnFormatting,WithTit
         $perPeriodService = new PrepareDataService();
         $totals = $perPeriodService->calculatePerPeriod($this->organization_id, $startDate, $endDate);
 
+        $periods['months'] = $perPeriodService->sortMonths($periods['months'], $totals['groupedSales'], $this->sort, $this->direction);
 
         return view('exports.reports.sales-summary.by-period', array_merge([
             'periods' => $periods,

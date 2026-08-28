@@ -20,7 +20,9 @@ class PerVendorService
         $validRanges,
         // array $vouchers,
         $vendor,
-        $isPaginated = true
+        $isPaginated = true,
+        $sort = 'code',
+        $direction = 'asc'
     )
     {
         $vendors = Vendor::select([
@@ -100,6 +102,9 @@ class PerVendorService
                         })
                 )->sum();
         }
+
+        $paymentRequests = $this->sortPaymentRequests($paymentRequests, $payment_listings, $sort, $direction);
+
         if ($isPaginated == true) {
             $paymentRequests = CollectionHelper::paginate($paymentRequests, 25);
         }
@@ -115,4 +120,31 @@ class PerVendorService
         ];
     }
 
+    public function sortPaymentRequests($paymentRequests, $payment_listings, $sort, $direction)
+    {
+        $descending = $direction === 'desc';
+
+        return $paymentRequests
+            ->sortBy(function ($paymentRequest) use ($sort, $payment_listings) {
+                switch ($sort) {
+                    case 'code':
+                        return strtolower($paymentRequest->code);
+                    case 'request_date':
+                        return $paymentRequest->request_date;
+                    case 'vendor':
+                        return strtolower($paymentRequest->payee?->entry ?? '');
+                    case 'req_payment_date':
+                        return $paymentRequest->req_payment_date;
+                    case 'total':
+                        return (float) (($paymentRequest->total_check_vouchers ?? 0)
+                            + ($paymentRequest->total_cash_vouchers ?? 0)
+                            + ($paymentRequest->total_petty_cash_vouchers ?? 0)
+                            + ($paymentRequest->total_telex_vouchers ?? 0)
+                            + ($paymentRequest->total_disbursement_vouchers ?? 0));
+                    default:
+                        return (float) ($payment_listings[$paymentRequest->code][$sort] ?? 0);
+                }
+            }, SORT_REGULAR, $descending)
+            ->values();
+    }
 }

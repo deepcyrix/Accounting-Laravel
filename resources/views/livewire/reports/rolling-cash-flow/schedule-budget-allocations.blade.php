@@ -3,13 +3,13 @@
     <table class="table card-table vcenter">
       <thead>
         <tr>
-          <th class="dtheader">Project/Client Name</th>
-          <th class="dtheader">Payee</th>
-          <th class="dtheader">BA#</th>
-          <th class="dtheader">Particulars</th>
-          <th class="dtheader">Desc/Purpose</th>
-          <th class="dtheader">Approximate Date</th>
-          <th class="dtheader text-center">Amount</th>
+          @include('livewire.reports.rolling-cash-flow.partials.sortable-header', ['column' => 'project', 'label' => 'Project/Client Name'])
+          @include('livewire.reports.rolling-cash-flow.partials.sortable-header', ['column' => 'payee', 'label' => 'Payee'])
+          @include('livewire.reports.rolling-cash-flow.partials.sortable-header', ['column' => 'code', 'label' => 'BA#'])
+          @include('livewire.reports.rolling-cash-flow.partials.sortable-header', ['column' => 'allocation_items', 'label' => 'Particulars'])
+          @include('livewire.reports.rolling-cash-flow.partials.sortable-header', ['column' => 'purpose', 'label' => 'Desc/Purpose'])
+          @include('livewire.reports.rolling-cash-flow.partials.sortable-header', ['column' => 'approx_date', 'label' => 'Approximate Date'])
+          @include('livewire.reports.rolling-cash-flow.partials.sortable-header', ['column' => 'amount', 'label' => 'Amount', 'align' => 'end'])
         </tr>
       </thead>
       <tbody>

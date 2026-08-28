@@ -35,55 +35,41 @@
       </tr>
     @endif
     {{-- Beginning Cash Balance End --}}
-    <tr>
-      <td> Actual Invoice Collections</td>
-      @foreach($dateRanges as $date)
-        <td>{{ $actual_invoice_collection[$date] }}</td>
-      @endforeach
-    </tr>
-    <tr>
-      <td>Actual Advance Collections</td>
-      @foreach ($dateRanges as $date)
-        <td>{{ $actual_receipts[$date] }}</td>
-      @endforeach
-    </tr>
-    <tr>
-      <td>Actual Other Inflows</td>
-      @foreach($dateRanges as $date)
-        <td>{{ $actual_other_inflows[$date] }}</td>
-      @endforeach
-    </tr>
-    <tr>
-      <td>Actual Cash Inflows</td>
-      @foreach($dateRanges as $date)
-        <td>{{ $sumActualInflows[$date] }}</td>
-      @endforeach
-    </tr>
+    @php
+      $consoRowLabels = [
+        'invoice_collection' => 'Actual Invoice Collections',
+        'advance_collection' => 'Actual Advance Collections',
+        'other_inflow' => 'Actual Other Inflows',
+        'cash_inflow' => 'Actual Cash Inflows',
+        'disbursement' => 'Actual Disbursements',
+        'vat' => 'VAT Collections',
+      ];
+    @endphp
+    @php
+      $lessRendered = false;
+    @endphp
+    @foreach($rowOrder as $rowKey)
+      @php
+        $isDisbursementLike = in_array($rowKey, ['disbursement', 'vat']);
+      @endphp
+      @if($isDisbursementLike && ! $lessRendered)
+        <tr>
+          <td><span><i>Less</i></span></td>
+        </tr>
+        @php $lessRendered = true; @endphp
+      @endif
       <tr>
-        <td><span><i>Less</i></span></td>
-      </tr>
-      <tr>
-        <td>Actual Disbursements</td>
+        <td>{{ $consoRowLabels[$rowKey] }}</td>
         @foreach($dateRanges as $date)
-          @if($disbursements[$date] > 0)
-            <td>{{ $disbursements[$date] }}</td>
+          @php $value = $consoRowValues[$rowKey][$date] ?? 0; @endphp
+          @if($isDisbursementLike)
+            <td>@if($value > 0){{ $value }}@endif</td>
           @else
-            <td></td>
+            <td>{{ $value }}</td>
           @endif
         @endforeach
       </tr>
-      @if($perspective == 'excluding_vat_perspective')
-        <tr>
-          <th>VAT Collections</th>
-          @foreach($dateRanges as $date)
-            @if($vat_collections[$date] > 0)
-              <td>{{ $vat_collections[$date] }}</td>
-            @else
-              <td></td>
-            @endif
-          @endforeach
-        </tr>
-      @endif
+    @endforeach
   </tbody>
   <tfoot>
     <tr>

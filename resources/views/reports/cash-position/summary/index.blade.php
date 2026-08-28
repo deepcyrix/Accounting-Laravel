@@ -68,9 +68,13 @@
                 'annually' => 'Y'
             ];
             @endphp
-            <th class="dtheader vheader-label text-center">*Amounts in {{ getCurrencyCode() }}</th>
+            <th class="dtheader vheader-label text-center">
+              <x-sortable-header column="bank_account" label="*Amounts in {{ getCurrencyCode() }}" />
+            </th>
             @foreach($endOfRanges as $date)
-              <th class="dtheader text-end" data-column="bank-date">{{ date($headerFormats[$period] ?? 'M d', strtotime($date)) }}</th>
+              <th class="dtheader text-end">
+                <x-sortable-header :column="$date" :label="date($headerFormats[$period] ?? 'M d', strtotime($date))" />
+              </th>
             @endforeach
           </tr>
         </thead>

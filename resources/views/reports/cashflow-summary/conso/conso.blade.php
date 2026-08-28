@@ -20,16 +20,26 @@
               @endphp
               @foreach($dateRanges as $date)
                 <th class="dtheader">
-                  {{ date($headerFormats[$period], strtotime($date)) }}
+                  <x-sortable-header :column="$date" :label="date($headerFormats[$period], strtotime($date))" />
                 </th>
               @endforeach
             </tr>
           </thead>
           <tbody class="text-end">
+            @php
+              $consoRowLabels = [
+                'invoice_collection' => 'Actual Invoice Collections',
+                'advance_collection' => 'Actual Advance Collections',
+                'other_inflow' => 'Actual Other Inflows',
+                'cash_inflow' => 'Actual Cash Inflows',
+                'disbursement' => 'Actual Disbursements',
+                'vat' => 'VAT Collections',
+              ];
+            @endphp
             {{-- Beginning Cash Balance Start --}}
             @if (request()->perspective == 'with_cash_balance_perspective')
               <tr class="text-primary fw-500">
-                <th class="text-start">Cash Balance Beginning</i></th>
+                <th class="text-start">Cash Balance Beginning</th>
                 @foreach($dateRanges as $date)
                   <td>{{ numReport($beginnings[$date]) }}</td>
                 @endforeach
@@ -42,55 +52,31 @@
               </tr>
             @endif
             {{-- Beginning Cash Balance End --}}
-            <tr>
-              <th class="text-primary text-start fw-normal"> Actual Invoice Collections</th>
-              @foreach($dateRanges as $date)
-                <td>{{ numReport($actual_invoice_collection[$date]) }}</td>
-              @endforeach
-            </tr>
-            <tr>
-              <th class="text-primary text-start fw-normal">Actual Advance Collections</th>
-              @foreach ($dateRanges as $date)
-                <td>{{ numReport($actual_receipts[$date]) }}</td>
-              @endforeach
-            </tr>
-            <tr>
-              <th class="text-primary text-start fw-normal">Actual Other Inflows</th>
-              @foreach($dateRanges as $date)
-                <td>{{ numReport($actual_other_inflows[$date]) }}</td>
-              @endforeach
-            </tr>
-            <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
-              <th class="text-primary text-start">Actual Cash Inflows</th>
-              @foreach($dateRanges as $date)
-                <td>{{ numReport($sumActualInflows[$date]) }}</td>
-              @endforeach
-              <tr class="sublabel text-start">
-                <th colspan="12" class="pb-1"><span class="fw-normal text-muted small pb-0"><i>Less</i></span></th>
-              </tr>
-              <tr>
-                <th class="text-primary text-start">Actual Disbursements</th>
+            @php
+              $lessRendered = false;
+            @endphp
+            @foreach($rowOrder as $rowKey)
+              @php
+                $isDisbursementLike = in_array($rowKey, ['disbursement', 'vat']);
+              @endphp
+              @if($isDisbursementLike && ! $lessRendered)
+                <tr class="sublabel text-start">
+                  <th colspan="12" class="pb-1"><span class="fw-normal text-muted small pb-0"><i>Less</i></span></th>
+                </tr>
+                @php $lessRendered = true; @endphp
+              @endif
+              <tr @if($rowKey === 'cash_inflow') class="sub-total-print" style="border-top: 2px solid #8cb3cc;" @endif>
+                <th class="text-primary text-start fw-normal">{{ $consoRowLabels[$rowKey] }}</th>
                 @foreach($dateRanges as $date)
-                  @if($disbursements[$date] > 0)
-                    <td>({{ numReport($disbursements[$date]) }})</td>
+                  @php $value = $consoRowValues[$rowKey][$date] ?? 0; @endphp
+                  @if($isDisbursementLike)
+                    <td>@if($value > 0)({{ numReport($value) }})@endif</td>
                   @else
-                    <td></td>
+                    <td>{{ numReport($value) }}</td>
                   @endif
                 @endforeach
               </tr>
-              @if(request()->perspective == 'excluding_vat_perspective')
-                <tr>
-                  <th class="text-primary text-start">VAT Collections</th>
-                  @foreach($dateRanges as $date)
-                    @if($vat_collections[$date] > 0)
-                      <td>({{ numReport($vat_collections[$date]) }})</td>
-                    @else
-                      <td></td>
-                    @endif
-                  @endforeach
-                </tr>
-              @endif
-            </tr>
+            @endforeach
           </tbody>
           <tfoot class="ar-totals-footer text-end">
             <tr>

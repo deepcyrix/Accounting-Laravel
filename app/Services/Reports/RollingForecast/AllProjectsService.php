@@ -3,15 +3,14 @@
 namespace App\Services\Reports\RollingForecast;
 
 use App\Helpers\CollectionHelper;
-use App\Models\Project;
 
-class AllProjectsService 
+class AllProjectsService
 {
-
     public function defaultSort($project)
     {
-        return $project->cash_flow_forecast; // Example default column
+        return $project->cash_flow_forecast;
     }
+
     public function getActualInvoiceCollection($project)
     {
         return $project->total_invoice_actuals;
@@ -29,7 +28,7 @@ class AllProjectsService
 
     public function getActualDisbursement($project)
     {
-        return $project->total_payment_request_actual;
+        return $project->actual_disbursements;
     }
 
     public function getNetCashFlow($project)
@@ -52,31 +51,56 @@ class AllProjectsService
         return $project->cash_flow_forecast;
     }
 
-    /**
-     * Handle sorting and pagination.
-     */
-    public function sortAndPaginate($query, bool $isPaginated)
+    public function sortRows($rows, $sort, $direction)
     {
-        $sort = request()->get('sort', 'defaultSort');
-        $direction = request()->get('direction', 'desc');
+        $sort = in_array($sort, $this->sortKeys(), true) ? $sort : 'defaultSort';
 
+        return $rows->sort(function ($a, $b) use ($sort, $direction) {
+            $valueA = $this->sortValue($a, $sort);
+            $valueB = $this->sortValue($b, $sort);
 
-        // Fetch data as a collection and sort
-        $sorted = $query
-            ->sort(function ($a, $b) use ($sort, $direction) {
-                $method = method_exists($this, $sort) ? $sort : 'defaultSort';
+            if ($valueA === null && $valueB === null) return 0;
+            if ($valueA === null) return 1;
+            if ($valueB === null) return -1;
 
-                $valueA = $this->$method($a);
-                $valueB = $this->$method($b);
+            $cmp = is_numeric($valueA) && is_numeric($valueB)
+                ? $valueA <=> $valueB
+                : strcasecmp((string) $valueA, (string) $valueB);
 
-                return $direction === 'asc'
-                    ? $valueA <=> $valueB
-                    : $valueB <=> $valueA;
-            });
+            return $direction === 'asc' ? $cmp : -$cmp;
+        })->values();
+    }
 
-        // Handle pagination if required
+    protected function sortKeys(): array
+    {
+        return ['name', 'code', 'getActualInvoiceCollection', 'getActualOtherInflow',
+                'getActualCashInflow', 'getActualDisbursement', 'getNetCashFlow',
+                'getExpectedInflow', 'getExpectedOutflow', 'getCashFlowForecast'];
+    }
+
+    protected function sortValue($project, $sort)
+    {
+        return match ($sort) {
+            'name' => $project->name,
+            'code' => $project->code,
+            'getActualInvoiceCollection' => $this->getActualInvoiceCollection($project),
+            'getActualOtherInflow' => $this->getActualOtherInflow($project),
+            'getActualCashInflow' => $this->getActualCashInflow($project),
+            'getActualDisbursement' => $this->getActualDisbursement($project),
+            'getNetCashFlow' => $this->getNetCashFlow($project),
+            'getExpectedInflow' => $this->getExpectedInflow($project),
+            'getExpectedOutflow' => $this->getExpectedOutflow($project),
+            'getCashFlowForecast' => $this->getCashFlowForecast($project),
+            default => $this->defaultSort($project),
+        };
+    }
+
+    public function sortAndPaginate($query, bool $isPaginated, $sort = 'defaultSort', $direction = 'desc')
+    {
+        $rows = $query instanceof \Illuminate\Support\Collection ? $query : $query->get();
+        $sorted = $this->sortRows($rows, $sort, $direction);
+
         if ($isPaginated) {
-
             return CollectionHelper::paginate($sorted, 50);
         }
 

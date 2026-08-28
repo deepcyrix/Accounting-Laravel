@@ -3,31 +3,22 @@
 namespace App\Services\Reports\CwtSummaryReport;
 
 use App\Helpers\CollectionHelper;
-use App\Models\Project;
 
-class CustomerService 
+class CustomerService
 {
-
     public function defaultSort($customer)
     {
-        return null; // Example default column
+        return null;
     }
 
-    /**
-     * Get the full name or company name of Customer
-     * @param mixed $customer
-     * @return string|null
-     */
     public function getEntry($customer)
     {
         $companyName = $customer->company_name ? trim($customer->company_name) : '';
         if ($companyName !== '') {
             return $companyName;
-        } else {
-            $fullName = $customer->first_name ? trim("{$customer->first_name} {$customer->last_name}") : '';
-
-            return $fullName !== '' ? $fullName : null;
         }
+        $fullName = $customer->first_name ? trim("{$customer->first_name} {$customer->last_name}") : '';
+        return $fullName !== '' ? $fullName : null;
     }
 
     public function getTotalTaxCertReceivable($customer)
@@ -40,31 +31,44 @@ class CustomerService
         return $customer->total_tax_cert_on_hand;
     }
 
-    /**
-     * Handle sorting and pagination.
-     */
-    public function sortAndPaginate($query, bool $isPaginated)
+    public function sortRows($rows, $sort, $direction)
     {
-        $sort = request()->get('sort', 'defaultSort');
-        $direction = request()->get('direction', 'asc');
+        $sort = in_array($sort, $this->sortKeys(), true) ? $sort : 'defaultSort';
 
+        return $rows->sort(function ($a, $b) use ($sort, $direction) {
+            $valueA = $this->sortValue($a, $sort);
+            $valueB = $this->sortValue($b, $sort);
 
-        // Fetch data as a collection and sort
-        $sorted = $query->get()
-            ->sort(function ($a, $b) use ($sort, $direction) {
-                $method = method_exists($this, $sort) ? $sort : 'defaultSort';
+            $cmp = is_numeric($valueA) && is_numeric($valueB)
+                ? ($valueA ?? 0) <=> ($valueB ?? 0)
+                : strcasecmp((string) ($valueA ?? ''), (string) ($valueB ?? ''));
 
-                $valueA = $this->$method($a);
-                $valueB = $this->$method($b);
+            return $direction === 'asc' ? $cmp : -$cmp;
+        })->values();
+    }
 
-                return $direction === 'asc'
-                    ? $valueA <=> $valueB
-                    : $valueB <=> $valueA;
-            });
+    protected function sortKeys(): array
+    {
+        return ['code', 'getEntry', 'getTotalTaxCertReceivable', 'getTotalTaxCertOnHand'];
+    }
 
-        // Handle pagination if required
+    protected function sortValue($customer, $sort)
+    {
+        return match ($sort) {
+            'code' => $customer->code,
+            'getEntry' => $this->getEntry($customer),
+            'getTotalTaxCertReceivable' => $this->getTotalTaxCertReceivable($customer),
+            'getTotalTaxCertOnHand' => $this->getTotalTaxCertOnHand($customer),
+            default => null,
+        };
+    }
+
+    public function sortAndPaginate($query, bool $isPaginated, $sort = 'defaultSort', $direction = 'asc')
+    {
+        $rows = $query instanceof \Illuminate\Support\Collection ? $query : $query->get();
+        $sorted = $this->sortRows($rows, $sort, $direction);
+
         if ($isPaginated) {
-
             return CollectionHelper::paginate($sorted, 25);
         }
 

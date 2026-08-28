@@ -54,6 +54,10 @@ class SalesSummaryReportController extends Controller
         $perPeriodService = new PrepareDataService();
         $totals = $perPeriodService->calculatePerPeriod($organization->id, $startDate, $endDate);
 
+        $sort = $request->input('sort');
+        $direction = $request->input('direction', 'asc');
+        $periods['months'] = $perPeriodService->sortMonths($periods['months'], $totals['groupedSales'], $sort, $direction);
+
         return array_merge([
             'organization' => $organization,
             'breadcrumbs' => $breadcrumbs,
@@ -97,6 +101,18 @@ class SalesSummaryReportController extends Controller
 
         $perVatService = new PrepareDataService();
         $totals = $perVatService->calculatePerVatType($organization->id, $startDate, $endDate);
+
+        $sort = $request->input('sort');
+        $direction = $request->input('direction', 'asc');
+
+        $vatRows = [
+            'vat_sales' => ['label' => 'VAT Sales', 'key' => 'vat_sales'],
+            'zero_rated' => ['label' => 'Zero Rated VAT', 'key' => 'zero_rated'],
+            'vat_exempt' => ['label' => 'VAT Exempt', 'key' => 'vat_exempt'],
+            'non_vat' => ['label' => 'Non VAT', 'key' => 'non_vat'],
+        ];
+
+        $totals['vatRows'] = $perVatService->sortVatRows($vatRows, $totals['totalsByYear'], $sort, $direction);
 
         return array_merge([
             'organization' => $organization,
@@ -355,7 +371,8 @@ class SalesSummaryReportController extends Controller
 
         switch ($type) {
             case 'by-period':
-                $exportClass = new ByPeriod($organization->id, $start_year, $range);
+                $exportClass = new ByPeriod($organization->id, $start_year, $range,
+                    request()->get('sort'), request()->get('direction', 'asc'));
                 $returnRoute = 'portal.sales-summaries.index';
                 break;
 
@@ -379,7 +396,8 @@ class SalesSummaryReportController extends Controller
                 break;
 
             case 'by-vat-sales':
-                $exportClass = new ByVatSales($organization->id, $start_year, $range);
+                $exportClass = new ByVatSales($organization->id, $start_year, $range,
+                    request()->get('sort'), request()->get('direction', 'asc'));
                 $returnRoute = 'portal.sales-summaries.byVatSales';
                 break;
 

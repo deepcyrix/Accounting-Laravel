@@ -71,7 +71,7 @@
               ->where('due_date', '<', $reportDate->copy()->subDays(30))
               ->where('due_date', '>=', $reportDate->copy()->subDays(60))
               ->sum('paid_amount');
-            $days90 = $item->adjuste_days90 - $item->invoices
+            $days90 = $item->adjusted_days90 - $item->invoices
               ->where('due_date', '<', $reportDate->copy()->subDays(60))
               ->where('due_date', '>=', $reportDate->copy()->subDays(90))
               ->sum('paid_amount');

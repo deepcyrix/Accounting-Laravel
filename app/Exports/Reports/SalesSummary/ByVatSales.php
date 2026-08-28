@@ -18,12 +18,16 @@ class ByVatSales implements FromView, ShouldAutoSize, WithColumnFormatting,WithT
     public $start_year;
 
     public $range;
+    public $sort;
+    public $direction;
 
-    public function __construct($organization_id, $start_year, $range)
+    public function __construct($organization_id, $start_year, $range, $sort = null, $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->start_year = $start_year;
         $this->range = $range;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function title(): string
@@ -47,10 +51,18 @@ class ByVatSales implements FromView, ShouldAutoSize, WithColumnFormatting,WithT
         $perVatService = new PrepareDataService();
         $totals = $perVatService->calculatePerVatType($this->organization_id, $startDate, $endDate);
 
+        $vatRows = [
+            'vat_sales' => ['label' => 'VAT Sales', 'key' => 'vat_sales'],
+            'zero_rated' => ['label' => 'Zero Rated VAT', 'key' => 'zero_rated'],
+            'vat_exempt' => ['label' => 'VAT Exempt', 'key' => 'vat_exempt'],
+            'non_vat' => ['label' => 'Non VAT', 'key' => 'non_vat'],
+        ];
+        $vatRows = $perVatService->sortVatRows($vatRows, $totals['totalsByYear'], $this->sort, $this->direction);
 
-        return view('exports.reports.sales-summary.by-vat-sales',array_merge([
+        return view('exports.reports.sales-summary.by-vat-sales', array_merge([
             'periods' => $periods,
-        ],$totals));
+            'vatRows' => $vatRows,
+        ], $totals));
     }
 
     public function columnFormats(): array

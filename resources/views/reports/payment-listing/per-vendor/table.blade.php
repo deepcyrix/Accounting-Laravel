@@ -26,10 +26,10 @@
   <table class="table card-table table-responsive table-vcenter text-nowrap datatable">
     <thead style="background-color: white">
       <tr class="text-end">
-        <th class="dtheader text-start">PRID</th>
-        <th class="dtheader">Request Date</th>
-        <th class="dtheader text-center">Vendor</th>
-        <th class="dtheader">Required Payment Date</th>
+        <th class="dtheader text-start"><x-sortable-header :column="'code'" label="PRID" :default="'code'" /></th>
+        <th class="dtheader"><x-sortable-header :column="'request_date'" label="Request Date" :default="'code'" /></th>
+        <th class="dtheader text-center"><x-sortable-header :column="'vendor'" label="Vendor" :default="'code'" /></th>
+        <th class="dtheader"><x-sortable-header :column="'req_payment_date'" label="Required Payment Date" :default="'code'" /></th>
         {{-- <th class="dtheader">Date Paid</th> --}}
         <th class="dtheader ar-item"></th>
         @php
@@ -43,11 +43,11 @@
         @endphp
         @foreach($dateRanges as $date)
           <th class="dtheader">
-            {{ date($headerFormats[$period], strtotime($date)) }}
+            <x-sortable-header :column="$date" :label="date($headerFormats[$period], strtotime($date))" />
           </th>
         @endforeach
         <th id="grand-total" class="dtheader text-end">
-          Grand Total
+          <x-sortable-header :column="'total'" label="Grand Total" />
         </th>
       </tr>
     </thead>

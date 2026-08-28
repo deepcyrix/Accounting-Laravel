@@ -25,12 +25,21 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public $categories;
 
-    public function __construct($organization_id, $category, $reportDate, $categories)
+    public $sort;
+
+    public $direction;
+
+    public $search;
+
+    public function __construct($organization_id, $category, $reportDate, $categories, $sort = 'defaultSort', $direction = 'asc', $search = '')
     {
         $this->organization_id = $organization_id;
         $this->category = $category;
         $this->reportDate = $reportDate;
         $this->categories = $categories;
+        $this->sort = $sort;
+        $this->direction = $direction;
+        $this->search = $search;
     }
 
     /**
@@ -39,6 +48,7 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
     public function view(): View
     {
         $organization = $this->organization_id;
+        $search = $this->search;
 
         $reportDate = $this->reportDate ? date('Y-m-d', strtotime($this->reportDate)) : date('Y-m-d');
         $reportDate = Carbon::parse($reportDate);
@@ -55,9 +65,10 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
 
         DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
         $query = Invoice::where('organization_id', $this->organization_id)
-            // ->search($search)
+            ->search($search)
             ->with([
                 'customer',
+                'project',
                 'histories',
                 'statusFlags' => function ($query) use ($reportDate) {
                     $query->where('date', '<=', $reportDate)
@@ -94,7 +105,6 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
             ->when($category, function ($query, $category) {
                 return $query->where('category', $category);
             })
-            ->sortable()
             ->where(function ($query) use ($reportDate) {
                 // Regular invoices with the allowed statuses
                 $query->whereHas('statusFlags', function ($q) use($reportDate) {
@@ -126,8 +136,8 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
         $detailedService = new DetailedService();
         // $invoiceRep = $query
         //     ->get();
-        $invoices = $detailedService->sortAndPaginate($query, false, $reportDate);
-        $invoiceRep = $detailedService->sortAndPaginate($query, false, $reportDate);
+        $invoices = $detailedService->sortAndPaginate($query, false, $reportDate, $this->sort, $this->direction);
+        $invoiceRep = $detailedService->sortAndPaginate($query, false, $reportDate, $this->sort, $this->direction);
 
         $taxCredOnHand = $invoiceRep->sum('tax_on_hand');
 

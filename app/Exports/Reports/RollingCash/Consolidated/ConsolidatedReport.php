@@ -19,12 +19,18 @@ class ConsolidatedReport implements WithMultipleSheets
 
     public $categories;
 
-    public function __construct($organization_id, $reportDate, $period, $categories)
+    public $sort;
+
+    public $direction;
+
+    public function __construct($organization_id, $reportDate, $period, $categories, $sort = null, $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->period = $period;
         $this->categories = $categories;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function sheets(): array
@@ -35,6 +41,8 @@ class ConsolidatedReport implements WithMultipleSheets
             $this->organization_id,
             $this->reportDate,
             $this->period,
+            $this->sort,
+            $this->direction,
         );
 
         $sheets['Rolling Cash Flow Forecast'] = new RollingCashFlowForecast(
@@ -42,6 +50,8 @@ class ConsolidatedReport implements WithMultipleSheets
             $this->reportDate,
             $this->period,
             $this->categories,
+            $this->sort,
+            $this->direction,
         );
 
         $sheets['Expected Invoice Collections'] = new ExpectedInvoices(

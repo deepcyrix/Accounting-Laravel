@@ -17,41 +17,22 @@
     <table class="table card-table table-vcenter text-nowrap datatable">
       <thead>
         <tr>
-          <th class="dtheader">@sortablelink('code','INVID')</th>
-          <th class="dtheader text-start">@sortablelink('inv_date', 'Invoice Date')</th>
-          <th class="dtheader">
-            <x-sortable-custom column="getEntry" label="Customer" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
-          <th class="dtheader">
-            {{-- <x-sortable-custom column="getEntry" label="Customer" direction="{{ request()->direction }}"></x-sortable-custom> --}}
-            Project
-          </th>
-          <th class="dtheader text-end">@sortablelink('total', 'Invoice Amount')</th>
-          <th class="dtheader text-end">@sortablelink('due_date', 'Due Date')</th>
-          <th class="dtheader text-end">Remaining Cash Balance</th>
-          <th class="dtheader text-end">@sortablelink('ewt', "CWT Receivable(2307)")</th>
-          <th class="dtheader text-end">
-            <x-sortable-custom column="getOutstandingAmount" label="Outstanding Amount" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
-          <th class="dtheader text-center">Days Outstanding</th>
-          <th class="dtheader ar-item text-end">
-            <x-sortable-custom column="getCurrent" label="Current" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
-          <th class="dtheader text-end">
-            <x-sortable-custom column="getOneThirty" label="1-30 Days" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
-          <th class="dtheader text-end">
-            <x-sortable-custom column="getThirtySixty" label="31-60 Days" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
-          <th class="dtheader text-end">
-            <x-sortable-custom column="getSixtyNinety" label="61-90 Days" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
-          <th class="dtheader text-end">
-            <x-sortable-custom column="getOverNinety" label="Over 90 Days" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
-          <th id="grand-total" class="dtheader text-end">
-            <x-sortable-custom column="getGrandTotal" label="Total" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
+          <th class="dtheader"><x-sortable-header :column="'code'" label="INVID" :default="'due_date'" /></th>
+          <th class="dtheader text-start"><x-sortable-header :column="'inv_date'" label="Invoice Date" :default="'due_date'" /></th>
+          <th class="dtheader"><x-sortable-header :column="'getEntry'" label="Customer" :default="'due_date'" /></th>
+          <th class="dtheader"><x-sortable-header :column="'project'" label="Project" :default="'due_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'total'" label="Invoice Amount" :default="'due_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'due_date'" label="Due Date" :default="'due_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'getRemainingCashBalance'" label="Remaining Cash Balance" :default="'due_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'ewt'" label="CWT Receivable(2307)" :default="'due_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'getOutstandingAmount'" label="Outstanding Amount" :default="'due_date'" /></th>
+          <th class="dtheader text-center"><x-sortable-header :column="'getDaysOutstanding'" label="Days Outstanding" :default="'due_date'" /></th>
+          <th class="dtheader ar-item text-end"><x-sortable-header :column="'getCurrent'" label="Current" :default="'due_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'getOneThirty'" label="1-30 Days" :default="'due_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'getThirtySixty'" label="31-60 Days" :default="'due_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'getSixtyNinety'" label="61-90 Days" :default="'due_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'getOverNinety'" label="Over 90 Days" :default="'due_date'" /></th>
+          <th id="grand-total" class="dtheader text-end"><x-sortable-header :column="'getGrandTotal'" label="Total" :default="'due_date'" /></th>
         </tr>
       </thead>
       <tbody id="entitybody">

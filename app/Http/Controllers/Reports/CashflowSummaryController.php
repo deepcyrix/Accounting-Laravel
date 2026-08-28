@@ -34,6 +34,22 @@ use Illuminate\Support\Facades\DB;
 class CashflowSummaryController extends Controller
 {
 
+    public function sortConsoRows(array $keys, array $rowValues, $sort, $direction)
+    {
+        if (! $sort || ! isset($rowValues[$keys[0]][$sort])) {
+            return $keys;
+        }
+
+        $descending = $direction === 'desc';
+
+        return collect($keys)
+            ->sortBy(function ($key) use ($rowValues, $sort) {
+                return (float) ($rowValues[$key][$sort] ?? 0);
+            }, SORT_REGULAR, $descending)
+            ->values()
+            ->all();
+    }
+
     public function prepareConsolidatedData(Request $request)
     {
 
@@ -517,6 +533,27 @@ class CashflowSummaryController extends Controller
             $endings[$date['end_date']] = $beginnings[$date['end_date']] + ($net_cash_flow[$date['end_date']] ?? 0); // Ensure $net_cash_flow[$date] is defined
         }
 
+        $consoRowKeys = ['invoice_collection', 'advance_collection', 'other_inflow', 'cash_inflow', 'disbursement'];
+        if (request()->perspective == 'excluding_vat_perspective') {
+            $consoRowKeys[] = 'vat';
+        }
+        $consoRowValues = [
+            'invoice_collection' => $actual_invoice_collection,
+            'advance_collection' => $actual_receipts,
+            'other_inflow' => $actual_other_inflows,
+            'cash_inflow' => $sumActualInflows,
+            'disbursement' => $disbursements,
+        ];
+        if (request()->perspective == 'excluding_vat_perspective') {
+            $consoRowValues['vat'] = $vat_collections;
+        }
+        $rowOrder = $this->sortConsoRows(
+            $consoRowKeys,
+            $consoRowValues,
+            $request->get('sort'),
+            $request->get('direction', 'asc'),
+        );
+
         return compact('organization',
             'breadcrumbs',
             'type',
@@ -530,7 +567,9 @@ class CashflowSummaryController extends Controller
             'net_cash_flow',
             'beginnings',
             'endings',
-            'period'
+            'period',
+            'rowOrder',
+            'consoRowValues'
         );
     }
     public function index(Request $request)
@@ -621,7 +660,12 @@ class CashflowSummaryController extends Controller
             ;
 
         $allProjectsService = new AllProjectsService();
-        $projects = $allProjectsService->sortAndPaginate($projects, false);
+        $projects = $allProjectsService->sortAndPaginate(
+            $projects,
+            false,
+            $request->get('sort', 'defaultSort'),
+            $request->get('direction', 'asc'),
+        );
 
         $invoicesQuery = Invoice::organizationWide()
             ->with([
@@ -1237,11 +1281,15 @@ class CashflowSummaryController extends Controller
 
         switch($type) {
             case 'conso':
-                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period, $perspective, $categories);
+                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period, $perspective, $categories,
+                    request()->get('sort'),
+                    request()->get('direction', 'asc'));
                 $returnRoute = 'portal.cashflow.summary';
                 break;
             case 'projects':
-                $exportClass = new AllProject($organization->id,$startDate,$endDate, $categories);
+                $exportClass = new AllProject($organization->id, $startDate, $endDate, $categories,
+                    request()->get('sort', 'defaultSort'),
+                    request()->get('direction', 'asc'));
                 $returnRoute = 'portal.cashflow.projects';
                 break;
             case 'detailed':
@@ -1264,7 +1312,9 @@ class CashflowSummaryController extends Controller
 
                 break;
             default:
-                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period, $perspective, $categories);
+                $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period, $perspective, $categories,
+                    request()->get('sort'),
+                    request()->get('direction', 'asc'));
                 $returnRoute = 'portal.cashflow.summary';
                 break;
         }

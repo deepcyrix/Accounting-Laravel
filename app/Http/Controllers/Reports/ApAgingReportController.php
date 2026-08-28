@@ -39,7 +39,7 @@ class ApAgingReportController extends Controller
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         session()->put('reportDate', $reportDate);
         $reportDate = Carbon::parse($reportDate);
-        $sort = $request->get('sort', 'default_column');
+        $sort = $request->get('sort', 'defaultSort');
         $direction = $request->get('direction', 'asc');
 
         $search = $request->get('search', '');
@@ -56,7 +56,6 @@ class ApAgingReportController extends Controller
             ->search($search)
             ->with('payee')
             ->where('request_date', '<=', $reportDate->copy())
-            ->sortable()
             ->whereHas('latestStatus', function ($query_status) {
                 $query_status->whereIn('name', ['For Approval', 'Approved']);
             })
@@ -74,7 +73,7 @@ class ApAgingReportController extends Controller
         //     : $query->get();
 
         $detailedService = new DetailedService();
-        $paymentRequests = $detailedService->sortAndPaginate($query, $isPaginated);
+        $paymentRequests = $detailedService->sortAndPaginate($query, $isPaginated, $reportDate, $sort, $direction);
 
         $paymentRequestsRep = PaymentRequest::organizationWide()
             ->search($search)
@@ -87,7 +86,6 @@ class ApAgingReportController extends Controller
                 'disbursementVouchers'
             ])
             ->where('request_date', '<=', $reportDate->copy())
-            ->sortable()
             ->whereHas('latestStatus', function ($query_status) {
                 $query_status->whereIn('name', ['For Approval', 'Approved']);
             })
@@ -205,8 +203,8 @@ class ApAgingReportController extends Controller
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         session()->put('reportDate', $reportDate);
         $reportDate = Carbon::parse($reportDate);
-        $sort = $request->get('sort', 'default_column');
-        $direction = $request->get('direction', 'asc');
+        $sort = $request->get('sort', 'defaultSort');
+        $direction = $request->get('direction', 'desc');
 
         $encryptedIds = $request->get('categories', []);
 
@@ -251,7 +249,7 @@ class ApAgingReportController extends Controller
             ;
 
         $perVendorService = new PerVendorService();
-        $vendors = $perVendorService->sortAndPaginate($query, $isPaginated);
+        $vendors = $perVendorService->sortAndPaginate($query, $isPaginated, $reportDate, $sort, $direction);
 
         $paymentRequestsRep = PaymentRequest::organizationWide()
             ->search($search)
@@ -264,7 +262,6 @@ class ApAgingReportController extends Controller
                 'disbursementVouchers'
             ])
             ->where('request_date', '<=', $reportDate->copy())
-            ->sortable()
             ->whereHas('latestStatus', function ($query_status) {
                 $query_status->whereIn('name', ['For Approval', 'Approved']);
             })
@@ -386,7 +383,9 @@ class ApAgingReportController extends Controller
         $categories = request()->get('categories');
         $search = $request->get('search', '');
 
-        ProcessExport::dispatch(new Detailed($organization->id, $reportDate, $categories, $search), $request->file_name, $user, 'local_public')
+        ProcessExport::dispatch(new Detailed($organization->id, $reportDate, $categories,
+            $request->get('sort', 'defaultSort'),
+            $request->get('direction', 'asc'), $search), $request->file_name, $user, 'local_public')
             ->onConnection('redis')
             ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
@@ -405,7 +404,9 @@ class ApAgingReportController extends Controller
         $categories = request()->get('categories');
         $search = $request->get('search', '');
 
-        ProcessExport::dispatch(new PerVendor($organization->id, $reportDate, $categories, $search), $request->file_name, $user, 'local_public')
+        ProcessExport::dispatch(new PerVendor($organization->id, $reportDate, $categories,
+            $request->get('sort', 'defaultSort'),
+            $request->get('direction', 'desc'), $search), $request->file_name, $user, 'local_public')
             ->onConnection('redis')
             ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 

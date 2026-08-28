@@ -17,27 +17,13 @@
     <table id="ar-per-cust" class="table card-table table-vcenter text-nowrap datatable">
     <thead>
         <tr>
-          <th class="dtheader">
-            <x-sortable-custom column="getEntry" label="Vendor" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
-          <th class="dtheader text-end">
-            <x-sortable-custom column="getCurrent" label="Current" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
-          <th class="dtheader text-end">
-            <x-sortable-custom column="getOneThirty" label="1-30 Days" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
-          <th class="dtheader text-end">
-            <x-sortable-custom column="getThirtySixty" label="31-60 Days" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
-          <th class="dtheader text-end">
-            <x-sortable-custom column="getSixtyNinety" label="61-90 Days" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
-          <th class="dtheader text-end">
-            <x-sortable-custom column="getOverNinety" label="Over 90 Days" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
-          <th id="grand-total" class="dtheader text-end">
-            <x-sortable-custom column="getGrandTotal" label="Total" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
+          <th class="dtheader"><x-sortable-header :column="'getEntry'" label="Vendor" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'getCurrent'" label="Current" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'getOneThirty'" label="1-30 Days" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'getThirtySixty'" label="31-60 Days" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'getSixtyNinety'" label="61-90 Days" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'getOverNinety'" label="Over 90 Days" /></th>
+          <th id="grand-total" class="dtheader text-end"><x-sortable-header :column="'getGrandTotal'" label="Total" /></th>
         </tr>
       </thead>
       <tbody id="entitybody">

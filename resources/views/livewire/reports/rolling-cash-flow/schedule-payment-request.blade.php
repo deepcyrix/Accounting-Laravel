@@ -25,12 +25,12 @@
     <table class="table card-table vcenter">
       <thead>
         <tr>
-          <th class="dtheader">Project/Client Name</th>
-          <th class="dtheader">Payee</th>
-          <th class="dtheader">PRF#</th>
-          <th class="dtheader">Desc/Purpose</th>
-          <th class="dtheader">Required Payment Date</th>
-          <th class="dtheader text-center">Amount</th>
+          @include('livewire.reports.rolling-cash-flow.partials.sortable-header', ['column' => 'project', 'label' => 'Project/Client Name'])
+          @include('livewire.reports.rolling-cash-flow.partials.sortable-header', ['column' => 'payee', 'label' => 'Payee'])
+          @include('livewire.reports.rolling-cash-flow.partials.sortable-header', ['column' => 'code', 'label' => 'PRF#'])
+          @include('livewire.reports.rolling-cash-flow.partials.sortable-header', ['column' => 'purpose', 'label' => 'Desc/Purpose'])
+          @include('livewire.reports.rolling-cash-flow.partials.sortable-header', ['column' => 'req_payment_date', 'label' => 'Required Payment Date'])
+          @include('livewire.reports.rolling-cash-flow.partials.sortable-header', ['column' => 'amount', 'label' => 'Amount', 'align' => 'end'])
         </tr>
       </thead>
       <tbody>

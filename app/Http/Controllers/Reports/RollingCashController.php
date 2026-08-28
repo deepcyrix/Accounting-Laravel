@@ -245,6 +245,32 @@ class RollingCashController extends Controller
             ]);
         }
 
+        $bankAccounts = $this->sortRollingBankAccounts(
+            $bankAccounts,
+            $request->get('sort'),
+            $request->get('direction', 'asc'),
+        );
+
+        $rollingForecastRowValues = [
+            'invoices' => $invoiceTotals,
+            'receipts' => $receiptTotals,
+            'other_inflows' => $otherInflowTotals,
+            'payment_requests' => $paymentRequestTotals,
+            'budget_allocations' => $budgetAllocationTotals,
+        ];
+        $rowOrderAddition = $this->sortRollingForecastRows(
+            ['invoices', 'receipts', 'other_inflows'],
+            $rollingForecastRowValues,
+            $request->get('sort'),
+            $request->get('direction', 'asc'),
+        );
+        $rowOrderSubtraction = $this->sortRollingForecastRows(
+            ['payment_requests', 'budget_allocations'],
+            $rollingForecastRowValues,
+            $request->get('sort'),
+            $request->get('direction', 'asc'),
+        );
+
         return compact(
             'breadcrumbs',
             'type',
@@ -261,7 +287,9 @@ class RollingCashController extends Controller
             'paymentRequestTotals',
             'budgetAllocationTotals',
             'rollingCashData',
-            'bankAccounts'
+            'bankAccounts',
+            'rowOrderAddition',
+            'rowOrderSubtraction'
         );
     }
 
@@ -298,6 +326,47 @@ class RollingCashController extends Controller
         }
 
         return $totals;
+    }
+
+    public function sortRollingBankAccounts($bankAccounts, $sort, $direction)
+    {
+        $descending = $direction === 'desc';
+
+        if ($sort === 'purpose') {
+            return $bankAccounts
+                ->sortBy(fn($ba) => strtolower($ba->description ?? ''), SORT_REGULAR, $descending)
+                ->values();
+        }
+
+        if ($sort === 'bank_account') {
+            return $bankAccounts
+                ->sortBy(fn($ba) => strtolower($ba->bank_filter ?? ''), SORT_REGULAR, $descending)
+                ->values();
+        }
+
+        if ($sort && strtotime($sort) !== false) {
+            return $bankAccounts
+                ->sortBy(fn($ba) => (float) $ba->getPreviousBalanceAttribute($sort), SORT_REGULAR, $descending)
+                ->values();
+        }
+
+        return $bankAccounts;
+    }
+
+    public function sortRollingForecastRows(array $keys, array $rowValues, $sort, $direction)
+    {
+        if (! $sort || ! isset($rowValues[$keys[0]][$sort])) {
+            return $keys;
+        }
+
+        $descending = $direction === 'desc';
+
+        return collect($keys)
+            ->sortBy(function ($key) use ($rowValues, $sort) {
+                return (float) ($rowValues[$key][$sort] ?? 0);
+            }, SORT_REGULAR, $descending)
+            ->values()
+            ->all();
     }
 
     public function calculateTotalsByDueDateInvoice($items, array $rangeFromNow): array
@@ -531,8 +600,10 @@ class RollingCashController extends Controller
             ;
 
         $allProjectsService = new AllProjectsService();
-        $allProjects = $allProjectsService->sortAndPaginate($projects, false);
-        $projects = $allProjectsService->sortAndPaginate($projects, $isPaginated);
+        $sort = $request->get('sort', 'defaultSort');
+        $direction = $request->get('direction', 'desc');
+        $allProjects = $allProjectsService->sortAndPaginate($projects, false, $sort, $direction);
+        $projects = $allProjectsService->sortAndPaginate($projects, $isPaginated, $sort, $direction);
 
         // Footer Totals Here
         $grand_total_invoice_actuals = $allProjects->sum('total_invoice_actuals');
@@ -1039,15 +1110,19 @@ class RollingCashController extends Controller
 
         switch($type) {
             case 'conso':
-                $exportClass = new ConsolidatedReport($organization->id, $reportDate, $period, $categories);
+                $exportClass = new ConsolidatedReport($organization->id, $reportDate, $period, $categories,
+                    request()->get('sort'),
+                    request()->get('direction', 'asc'));
                 $returnRoute = 'portal.rolling-cashflow.forecast';
                 break;
             case 'projects':
-                $exportClass = new ProjectsReport($organization->id, $startDate, $endDate,$search, $categories);
+                $exportClass = new ProjectsReport($organization->id, $startDate, $endDate, $search, $categories,
+                    request()->get('sort', 'defaultSort'),
+                    request()->get('direction', 'desc'));
                 $returnRoute = 'portal.rolling-cashflow.projects';
                 break;
             case 'detailed':
-                $exportClass = new PerProjectReport($organization->id,$reportDate,$period,$projectCode, $categories);
+                $exportClass = new PerProjectReport($organization->id, $reportDate, $period, $projectCode, $categories);
                 $returnRoute = 'portal.rolling-cashflow.detailed';
                 break;
             case 'by-category':
@@ -1065,7 +1140,9 @@ class RollingCashController extends Controller
                 $returnRoute = "portal.rolling-cashflow.by-category";
                 break;
             default:
-                $exportClass = new ConsolidatedReport($organization->id, $reportDate, $period, $categories);
+                $exportClass = new ConsolidatedReport($organization->id, $reportDate, $period, $categories,
+                    request()->get('sort'),
+                    request()->get('direction', 'asc'));
                 $returnRoute = 'portal.rolling-cashflow.forecast';
         }
 

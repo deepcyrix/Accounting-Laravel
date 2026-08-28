@@ -13,42 +13,29 @@
       @endphp
       @foreach($dateRanges as $date)
         <th class="dtheader">
-          {{ date($headerFormats[$period], strtotime($date)) }}
+          <x-sortable-header :column="$date" :label="date($headerFormats[$period], strtotime($date))" />
         </th>
       @endforeach
     </tr>
   </thead>
   <tbody class="text-end">
-    <tr>
-      <th class="text-primary text-start fw-normal">Cash Vouchers</th>
-      @foreach($dateRanges as $date)
-        <td>{{ numReport($payment_listings['cashVouchers'][$date]) }}</td>
-      @endforeach
-    </tr>
-    <tr>
-      <th class="text-primary text-start fw-normal">Check Vouchers</th>
-      @foreach($dateRanges as $date)
-        <td>{{ numReport($payment_listings['checkVouchers'][$date]) }}</td>
-      @endforeach
-    </tr>
-    <tr>
-      <th class="text-primary text-start fw-normal">Petty Cash Vouchers</th>
-      @foreach($dateRanges as $date)
-        <td>{{ numReport($payment_listings['pettyCashVouchers'][$date]) }}</td>
-      @endforeach
-    </tr>
-    <tr>
-      <th class="text-primary text-start fw-normal">Telex Vouchers</th>
-      @foreach($dateRanges as $date)
-        <td>{{ numReport($payment_listings['telexVouchers'][$date]) }}</td>
-      @endforeach
-    </tr>
-    <tr>
-      <th class="text-primary text-start fw-normal">Disbursement Vouchers</th>
-      @foreach($dateRanges as $date)
-        <td>{{ numReport($payment_listings['disbursementVouchers'][$date]) }}</td>
-      @endforeach
-    </tr>
+    @php
+      $voucherLabels = [
+        'cashVouchers' => 'Cash Vouchers',
+        'checkVouchers' => 'Check Vouchers',
+        'pettyCashVouchers' => 'Petty Cash Vouchers',
+        'telexVouchers' => 'Telex Vouchers',
+        'disbursementVouchers' => 'Disbursement Vouchers',
+      ];
+    @endphp
+    @foreach ($voucherOrder as $voucherType)
+      <tr>
+        <th class="text-primary text-start fw-normal">{{ $voucherLabels[$voucherType] }}</th>
+        @foreach($dateRanges as $date)
+          <td>{{ numReport($payment_listings[$voucherType][$date]) }}</td>
+        @endforeach
+      </tr>
+    @endforeach
   </tbody>
   <tfoot class="ar-totals-footer text-end">
     <tr>

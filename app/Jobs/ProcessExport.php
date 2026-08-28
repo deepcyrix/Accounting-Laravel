@@ -40,6 +40,9 @@ class ProcessExport implements ShouldQueue
      */
     public function handle()
     {
+        auth()->setUser($this->userId);
+        app()->instance('auth_user', $this->userId);
+
         Excel::store($this->excelClass, "exports/temp/{$this->file_name}.xlsx", $this->disk, $this->readerType);
         $fileName = "{$this->file_name}.xlsx";
         $this->actions[] = [

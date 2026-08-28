@@ -30,7 +30,11 @@ class PerVendorReport implements FromView, ShouldAutoSize, WithColumnFormatting,
 
     public $categories;
 
-    public function __construct($organization_id, $startDate, $endDate, $period, $vendor, $categories)
+    public $sort;
+
+    public $direction;
+
+    public function __construct($organization_id, $startDate, $endDate, $period, $vendor, $categories, $sort = 'code', $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
@@ -38,6 +42,8 @@ class PerVendorReport implements FromView, ShouldAutoSize, WithColumnFormatting,
         $this->period = $period;
         $this->vendor = $vendor;
         $this->categories = $categories;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function title(): string
@@ -161,7 +167,9 @@ class PerVendorReport implements FromView, ShouldAutoSize, WithColumnFormatting,
             validRanges: $validRanges,
             // vouchers: $categories, // Vouchers
             vendor: $requestVendor,
-            isPaginated: false
+            isPaginated: false,
+            sort: $this->sort,
+            direction: $this->direction,
         );
         $this->dateRanges = $arrayTotals['dateRanges'];
 

@@ -49,6 +49,10 @@ class ExpenseSummaryReportController extends Controller
         $perPeriodService = new PrepareDataService();
         $totals = $perPeriodService->calculatePerPeriod($organization->id);
 
+        $sort = $request->input('sort');
+        $direction = $request->input('direction', 'asc');
+        $periods['months'] = $perPeriodService->sortMonths($periods['months'], $totals['groupedValues'], $sort, $direction);
+
 
         return array_merge([
             'organization' => $organization,
@@ -399,7 +403,9 @@ class ExpenseSummaryReportController extends Controller
 
         switch ($type) {
             case 'by-period':
-                $exportClass = new ByPeriod($organization->id, $start_year, $range);
+                $exportClass = new ByPeriod($organization->id, $start_year, $range,
+                    request()->get('sort'),
+                    request()->get('direction', 'asc'));
                 $returnRoute = 'portal.expense-summaries.index';
 
                 break;

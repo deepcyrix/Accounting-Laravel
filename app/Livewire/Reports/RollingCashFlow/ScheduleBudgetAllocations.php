@@ -3,6 +3,7 @@
 namespace App\Livewire\Reports\RollingCashFlow;
 
 use App\Helpers\CollectionHelper;
+use App\Livewire\Reports\RollingCashFlow\Concerns\SortsScheduleRecords;
 use App\Models\Core\Category;
 use App\Models\Outflows\BudgetAllocation;
 use Livewire\Component;
@@ -11,6 +12,7 @@ use Livewire\WithPagination;
 
 class ScheduleBudgetAllocations extends Component
 {
+    use SortsScheduleRecords;
     use WithPagination;
     use WithoutUrlPagination;
 
@@ -19,6 +21,12 @@ class ScheduleBudgetAllocations extends Component
     public $project_id;
     public $isPaginated;
     public $categories;
+    public $sortBy = 'approx_date';
+
+    protected $queryString = [
+        'sortBy' => ['as' => 'sched_ba_sort', 'except' => 'approx_date'],
+        'sortDirection' => ['as' => 'sched_ba_direction', 'except' => 'asc'],
+    ];
 
     public function mount($date, $endRangeFromNow, $project_id = null, $isPaginated = true, $categories = [])
     {
@@ -27,6 +35,20 @@ class ScheduleBudgetAllocations extends Component
         $this->project_id = $project_id;
         $this->isPaginated = $isPaginated;
         $this->categories = $categories;
+    }
+
+    public function sortValue($record, $column)
+    {
+        return match ($column) {
+            'project' => $record->project?->name,
+            'payee' => $record->payee?->entry,
+            'code' => $record->code,
+            'allocation_items' => $record->allocationItems->first()?->allocation_item,
+            'purpose' => $record->purpose,
+            'approx_date' => $record->approx_date,
+            'amount' => $record->total_amt,
+            default => $record->{$column} ?? null,
+        };
     }
 
     public function render()
@@ -68,14 +90,15 @@ class ScheduleBudgetAllocations extends Component
             ->orderBy('approx_date')
             ;
 
-        // $total_amount = $queryBudgetAllocations->sum('total_amt');
+        $total_amount = $queryBudgetAllocations->sum('total_amt');
+
+        $budgetAllocations = $this->applySort($queryBudgetAllocations->get());
+
         if ($this->isPaginated) {
-            $total_amount = $queryBudgetAllocations->sum('total_amt');
-            $budgetAllocations = CollectionHelper::paginate($queryBudgetAllocations->get(), 50);
+            $budgetAllocations = CollectionHelper::paginate($budgetAllocations, 50);
         }
         else {
-            $total_amount = $queryBudgetAllocations->sum('total_amt');
-            $budgetAllocations = $queryBudgetAllocations->get()->take(150);
+            $budgetAllocations = $budgetAllocations->take(150);
         }
 
         return view('livewire.reports.rolling-cash-flow.schedule-budget-allocations', [

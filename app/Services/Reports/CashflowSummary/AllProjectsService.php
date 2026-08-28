@@ -3,31 +3,26 @@
 namespace App\Services\Reports\CashflowSummary;
 
 use App\Helpers\CollectionHelper;
-use App\Models\Project;
 
-class AllProjectsService 
+class AllProjectsService
 {
-
     public function defaultSort($project)
     {
-        return $project->name; // Example default column
+        return $project->name;
     }
+
     public function getActualInvoiceCollection($project)
     {
         $invoices = collect([]);
         $projectInvoices = $project->invoices;
         foreach ($projectInvoices as $key => $invoice) {
             $transactions = $invoice->bankTransactions;
-
             if ($transactions->count() > 0) {
                 foreach ($transactions as $transaction) {
-                    // if ($transaction->date->between($startDate, $endDate)) {
-                        $invoices->push($transaction);
-                    // }
+                    $invoices->push($transaction);
                 }
             }
         }
-
         return $invoices->sum('pivot.allocated_amount');
     }
 
@@ -37,16 +32,12 @@ class AllProjectsService
         $projectReceipts = $project->acknowledgementReceipts;
         foreach ($projectReceipts as $key => $receipt) {
             $transactions = $receipt->bankTransactions;
-
             if ($transactions->count() > 0) {
                 foreach ($transactions as $transaction) {
-                    // if ($transaction->date->between($startDate, $endDate)) {
-                        $receipt->push($transaction);
-                    // }
+                    $receipts->push($transaction);
                 }
             }
         }
-
         return $receipts->sum('pivot.allocated_amount');
     }
 
@@ -56,16 +47,12 @@ class AllProjectsService
         $projectOtherInflows = $project->otherInflows;
         foreach ($projectOtherInflows as $key => $other_inflow) {
             $transactions = $other_inflow->bankTransactions;
-
             if ($transactions->count() > 0) {
                 foreach ($transactions as $transaction) {
-                    // if ($transaction->date->between($startDate, $endDate)) {
-                        $other_inflow->push($transaction);
-                    // }
+                    $otherInflows->push($transaction);
                 }
             }
         }
-
         return $otherInflows->sum('pivot.allocated_amount');
     }
 
@@ -73,10 +60,7 @@ class AllProjectsService
     {
         $collectionInvoice = $this->getActualInvoiceCollection($project);
         $otherInflowTotal = $this->getActualOtherInflow($project);
-
-        $totalActualCashInflow = $collectionInvoice + $otherInflowTotal;
-
-        return $totalActualCashInflow;
+        return $collectionInvoice + $otherInflowTotal;
     }
 
     public function getActualDisbursement($project)
@@ -85,54 +69,66 @@ class AllProjectsService
         $projectPaymentRequests = $project->paymentRequests;
         foreach ($projectPaymentRequests as $key => $paymentRequest) {
             $transactions = $paymentRequest->bankTransactions;
-
             if ($transactions->count() > 0) {
                 foreach ($transactions as $transaction) {
-                    // if ($transaction->date->between($startDate, $endDate)) {
-                        $paymentRequests->push($transaction);
-                    // }
+                    $paymentRequests->push($transaction);
                 }
             }
         }
-
         return $paymentRequests->sum('pivot.allocated_amount');
     }
 
     public function getNetCashFlow($project)
     {
-        $totalActualCashInflow = $this->getActualCashInflow($project);
-        $totalActualDisbursement = $this->getActualDisbursement($project);
-
-        $totalNetCashFlow = $totalActualCashInflow - $totalActualDisbursement;
-
-        return $totalNetCashFlow;
+        return $this->getActualCashInflow($project) - $this->getActualDisbursement($project);
     }
 
-    /**
-     * Handle sorting and pagination.
-     */
-    public function sortAndPaginate($query, bool $isPaginated)
+    public function sortRows($rows, $sort, $direction)
     {
-        $sort = request()->get('sort', 'defaultSort');
-        $direction = request()->get('direction', 'asc');
+        $sort = in_array($sort, $this->sortKeys(), true) ? $sort : 'defaultSort';
 
+        return $rows->sort(function ($a, $b) use ($sort, $direction) {
+            $valueA = $this->sortValue($a, $sort);
+            $valueB = $this->sortValue($b, $sort);
 
-        // Fetch data as a collection and sort
-        $sorted = $query->get()
-            ->sort(function ($a, $b) use ($sort, $direction) {
-                $method = method_exists($this, $sort) ? $sort : 'defaultSort';
+            if ($valueA === null && $valueB === null) return 0;
+            if ($valueA === null) return 1;
+            if ($valueB === null) return -1;
 
-                $valueA = $this->$method($a);
-                $valueB = $this->$method($b);
+            $cmp = is_numeric($valueA) && is_numeric($valueB)
+                ? $valueA <=> $valueB
+                : strcasecmp((string) $valueA, (string) $valueB);
 
-                return $direction === 'asc'
-                    ? $valueA <=> $valueB
-                    : $valueB <=> $valueA;
-            });
+            return $direction === 'asc' ? $cmp : -$cmp;
+        })->values();
+    }
 
-        // Handle pagination if required
+    protected function sortKeys(): array
+    {
+        return ['name', 'code', 'getActualInvoiceCollection', 'getActualOtherInflow',
+                'getActualCashInflow', 'getActualDisbursement', 'getNetCashFlow'];
+    }
+
+    protected function sortValue($project, $sort)
+    {
+        return match ($sort) {
+            'name' => $project->name,
+            'code' => $project->code,
+            'getActualInvoiceCollection' => $this->getActualInvoiceCollection($project),
+            'getActualOtherInflow' => $this->getActualOtherInflow($project),
+            'getActualCashInflow' => $this->getActualCashInflow($project),
+            'getActualDisbursement' => $this->getActualDisbursement($project),
+            'getNetCashFlow' => $this->getNetCashFlow($project),
+            default => $this->defaultSort($project),
+        };
+    }
+
+    public function sortAndPaginate($query, bool $isPaginated, $sort = 'defaultSort', $direction = 'asc')
+    {
+        $rows = $query instanceof \Illuminate\Support\Collection ? $query : $query->get();
+        $sorted = $this->sortRows($rows, $sort, $direction);
+
         if ($isPaginated) {
-
             return CollectionHelper::paginate($sorted, 50);
         }
 

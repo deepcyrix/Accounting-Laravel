@@ -7,70 +7,28 @@
       <tr class="text-center">
         <th class="dtheader">By VAT Sales Type</th>
         @foreach ($periods['years'] as $year)
-          <th class="dtheader text-end">{{ $year }}</th>
+          <th class="dtheader text-end">
+            <x-sortable-header :column="(string) $year" :label="(string) $year" />
+          </th>
         @endforeach
       </tr>
     </thead>
     <tbody>
-      <!-- VAT Sales --> 
-      <tr>
-        <td class="text-primary">VAT Sales</td>
-        @foreach ($periods['years'] as $year)
-          <td class="text-end">
-            {{ moneyFormat($totalsByYear[$year]['vat_sales'] ?? 0, true) }}
-            <div class="text-primary fs-6">
-              @if(isset($totalsByYear[$year]) && $totalsByYear[$year]['vat_sales'] > 0 && $totalsByYear[$year]['subtotal_sales'] > 0)
-                {{ number_format($totalsByYear[$year]['vat_sales'] / $totalsByYear[$year]['subtotal_sales'] * 100, 2) . '%' }}
-              @endif
-            </div>
-          </td>
-        @endforeach
-      </tr>
-
-      <!-- Zero Rated VAT -->
-      <tr>
-        <td class="text-primary">Zero Rated VAT</td>
-        @foreach ($periods['years'] as $year)
-          <td class="text-end">
-            {{ moneyFormat($totalsByYear[$year]['zero_rated'] ?? 0, true) }}
-            <div class="text-primary fs-6">
-              @if(isset($totalsByYear[$year]) && $totalsByYear[$year]['zero_rated'] > 0 && $totalsByYear[$year]['subtotal_sales'] > 0)
-                {{ number_format($totalsByYear[$year]['zero_rated'] / $totalsByYear[$year]['subtotal_sales'] * 100, 2) . '%' }}
-              @endif
-            </div>
-          </td>
-        @endforeach
-      </tr>
-      
-      <!-- VAT Exempt -->
-      <tr>
-        <td class="text-primary"> VAT Exempt</td>
-        @foreach ($periods['years'] as $year)
-          <td class="text-end">
-            {{ moneyFormat($totalsByYear[$year]['vat_exempt'] ?? 0, true) }}
-            <div class="text-primary fs-6">
-              @if(isset($totalsByYear[$year]) && $totalsByYear[$year]['vat_exempt'] > 0 && $totalsByYear[$year]['subtotal_sales'] > 0)
-                {{ number_format($totalsByYear[$year]['vat_exempt'] / $totalsByYear[$year]['subtotal_sales'] * 100, 2) . '%' }}
-              @endif
-            </div>
-          </td>
-        @endforeach
-      </tr>
-
-      <!-- Non VAT -->
-      <tr>
-        <td class="text-primary">Non VAT</td>
-        @foreach ($periods['years'] as $year)
-          <td class="text-end">
-            {{ moneyFormat($totalsByYear[$year]['non_vat'] ?? 0, true) }}
-            <div class="text-primary fs-6">
-              @if(isset($totalsByYear[$year]) && $totalsByYear[$year]['non_vat'] > 0 && $totalsByYear[$year]['subtotal_sales'] > 0)
-                {{ number_format($totalsByYear[$year]['non_vat'] / $totalsByYear[$year]['subtotal_sales'] * 100, 2) . '%' }}
-              @endif
-            </div>
-          </td>
-        @endforeach
-      </tr>
+      @foreach ($vatRows as $row)
+        <tr>
+          <td class="text-primary">{{ $row['label'] }}</td>
+          @foreach ($periods['years'] as $year)
+            <td class="text-end">
+              {{ moneyFormat($totalsByYear[$year][$row['key']] ?? 0, true) }}
+              <div class="text-primary fs-6">
+                @if(isset($totalsByYear[$year]) && ($totalsByYear[$year][$row['key']] ?? 0) > 0 && $totalsByYear[$year]['subtotal_sales'] > 0)
+                  {{ number_format($totalsByYear[$year][$row['key']] / $totalsByYear[$year]['subtotal_sales'] * 100, 2) . '%' }}
+                @endif
+              </div>
+            </td>
+          @endforeach
+        </tr>
+      @endforeach
     </tbody>
     <tfoot class="ar-totals-footer">
       

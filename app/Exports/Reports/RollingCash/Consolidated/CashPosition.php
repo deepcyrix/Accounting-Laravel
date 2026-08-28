@@ -20,11 +20,17 @@ class CashPosition implements FromView, ShouldAutoSize, WithColumnFormatting, Wi
 
     public $period;
 
-    public function __construct($organization_id, $reportDate, $period)
+    public $sort;
+
+    public $direction;
+
+    public function __construct($organization_id, $reportDate, $period, $sort = null, $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->period = $period;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function title(): string
@@ -45,6 +51,16 @@ class CashPosition implements FromView, ShouldAutoSize, WithColumnFormatting, Wi
             //     // $query->where('recon_status', 'reconciled');
             // })
             ->get();
+
+
+        $descending = $this->direction === 'desc';
+        if ($this->sort === 'purpose') {
+            $bankAccounts = $bankAccounts->sortBy(fn($ba) => strtolower($ba->description ?? ''), SORT_REGULAR, $descending)->values();
+        } elseif ($this->sort === 'bank_account') {
+            $bankAccounts = $bankAccounts->sortBy(fn($ba) => strtolower($ba->bank_filter ?? ''), SORT_REGULAR, $descending)->values();
+        } elseif ($this->sort && strtotime($this->sort) !== false) {
+            $bankAccounts = $bankAccounts->sortBy(fn($ba) => (float) $ba->getPreviousBalanceAttribute($this->sort), SORT_REGULAR, $descending)->values();
+        }
 
 
         return view('exports.reports.rolling-cash.consolidated.cash-position',[

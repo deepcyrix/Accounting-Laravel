@@ -1,11 +1,11 @@
 <?php
-// AI-CONTEXT-NOTE:{"R":"Excel export for the Per Vendor AP Aging Report rendering exports/reports/ap-aging/per-vendor with vendor rows and bucket totals, honoring search and categories filters to match the web table.","IDD":[{"?":"Constructor receives (organization_id, reportDate, categories, search); reportDate comes from session set by preparePerVendorData"},{"?":"search must be applied to the Vendor query AND the paymentRequestsRep totals query, matching ApAgingReportController@preparePerVendorData"}],"A":[{"!!!":"app/Http/Controllers/Reports/ApAgingReportController.php","CRITICAL":"exportPerVendor() builds this class; constructor arg order changes break the export"},{"!":"resources/views/exports/reports/ap-aging/per-vendor.blade.php","How it's affected":"consumes vendors + bucket totals produced here"}],"AB":[{"?":"Vendor/PaymentRequest scopes (search) and latestStatus/categories relations","What changes to it impact this file":"alter exported rows/totals"}],"E":[{"!!!":"Export with a search term active must contain only matching vendors/totals like the filtered web table"},{"!!":"Categories filter still applied when provided"},{"*":"php -l after edits"}]}
 
 namespace App\Exports\Reports\ApAging;
 
 use App\Models\Core\Category;
 use App\Models\Vendor;
 use App\Models\Outflows\PaymentRequest;
+use App\Services\Reports\ApAgingReport\PerVendorService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
@@ -25,12 +25,18 @@ class PerVendor implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public $search;
 
-    public function __construct($organization_id, $reportDate, $categories, $search = '')
+    public $sort;
+
+    public $direction;
+
+    public function __construct($organization_id, $reportDate, $categories, $sort = 'defaultSort', $direction = 'desc',$search = '')
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->categories = $categories;
         $this->search = $search;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     /**
@@ -82,9 +88,10 @@ class PerVendor implements FromView, ShouldAutoSize, WithColumnFormatting
                 });
                 $query->where('request_date', '<=', $reportDate->copy());
                 $query->orderBy('req_payment_date');
-            })
-            ->get()
-            ;
+            });
+
+        $perVendorService = new \App\Services\Reports\ApAgingReport\PerVendorService();
+        $vendors = $perVendorService->sortAndPaginate($vendors, false, $reportDate, $this->sort, $this->direction);
 
         $paymentRequestsRep = PaymentRequest::where('organization_id', $this->organization_id)
             ->search($search)
@@ -97,7 +104,6 @@ class PerVendor implements FromView, ShouldAutoSize, WithColumnFormatting
                 'disbursementVouchers'
             ])
             ->where('request_date', '<=', $reportDate->copy())
-            ->sortable()
             ->whereHas('latestStatus', function ($query_status) {
                 $query_status->whereIn('name', ['For Approval', 'Approved']);
             })

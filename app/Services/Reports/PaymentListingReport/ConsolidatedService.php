@@ -15,7 +15,9 @@ class ConsolidatedService
         $validRanges,
         array $vouchers,
         $startDate,
-        $endDate
+        $endDate,
+        $sort = null,
+        $direction = 'asc'
     )
     {
 
@@ -79,10 +81,30 @@ class ConsolidatedService
         }
         $dateRanges = $endOfRanges;
 
+        $vouchers = ['cashVouchers', 'checkVouchers', 'pettyCashVouchers', 'telexVouchers', 'disbursementVouchers'];
+        $voucherOrder = $this->sortVoucherRows($vouchers, $payment_listings, $sort, $direction);
+
         return [
             'dateRanges' => $dateRanges,
             'payment_listings' => $payment_listings,
-            'sum_payment_listings' => $sum_payment_listings
+            'sum_payment_listings' => $sum_payment_listings,
+            'voucherOrder' => $voucherOrder,
         ];
+    }
+
+    public function sortVoucherRows($vouchers, $payment_listings, $sort = null, $direction = 'asc')
+    {
+        if (! $sort) {
+            return $vouchers;
+        }
+
+        $descending = $direction === 'desc';
+
+        return collect($vouchers)
+            ->sortBy(function ($voucher) use ($payment_listings, $sort) {
+                return (float) ($payment_listings[$voucher][$sort] ?? 0);
+            }, SORT_REGULAR, $descending)
+            ->values()
+            ->all();
     }
 }

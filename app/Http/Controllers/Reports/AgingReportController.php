@@ -59,7 +59,7 @@ class AgingReportController extends Controller
             ->unique()
             ->toArray();
 
-        $sort = $request->get('sort', 'default_column');
+        $sort = $request->get('sort', 'defaultSort');
         $direction = $request->get('direction', 'asc');
 
         DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
@@ -67,6 +67,7 @@ class AgingReportController extends Controller
             ->search($search)
             ->with([
                 'customer',
+                'project',
                 'histories',
                 'statusFlags' => function ($query) use ($reportDate) {
                     $query->where('date', '<=', $reportDate)
@@ -103,7 +104,6 @@ class AgingReportController extends Controller
             ->when($invoiceCategory, function ($query, $invoiceCategory) {
                 return $query->where('category', $invoiceCategory);
             })
-            ->sortable()
             ->where(function ($query) use ($reportDate) {
                 // Regular invoices with the allowed statuses
                 $query->whereHas('statusFlags', function ($q) use($reportDate) {
@@ -135,8 +135,8 @@ class AgingReportController extends Controller
         $detailedService = new DetailedService();
         // $invoiceRep = $query
         //     ->get();
-        $invoices = $detailedService->sortAndPaginate($query, $isPaginated, $reportDate);
-        $invoiceRep = $detailedService->sortAndPaginate($query, false, $reportDate);
+        $invoices = $detailedService->sortAndPaginate($query, $isPaginated, $reportDate, $sort, $direction);
+        $invoiceRep = $detailedService->sortAndPaginate($query, false, $reportDate, $sort, $direction);
 
         $taxCredOnHand = $invoiceRep->sum('tax_on_hand');
 
@@ -285,12 +285,11 @@ class AgingReportController extends Controller
             ->unique()
             ->toArray();
 
-        $sort = $request->get('sort', 'default_column');
-        $direction = $request->get('direction', 'asc');
+        $sort = $request->get('sort', 'defaultSort');
+        $direction = $request->get('direction', 'desc');
 
         DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
         $query = Customer::organizationWide()
-            ->sortable()
             ->search($search)
             ->with([
                 'invoices' => function ($query) use ($reportDate, $allCategoryIds, $invoiceCategory){
@@ -440,7 +439,7 @@ class AgingReportController extends Controller
             ;
 
         $perCustomerService = new PerCustomerService();
-        $customers = $perCustomerService->sortAndPaginate($query, $isPaginated, $reportDate);
+        $customers = $perCustomerService->sortAndPaginate($query, $isPaginated, $reportDate, $sort, $direction);
 
         $invoiceRep = Invoice::organizationWide()
             ->when($invoiceCategory, function ($query, $invoiceCategory) {
@@ -755,8 +754,14 @@ class AgingReportController extends Controller
         $category = session()->get('category');
         $reportDate = session()->get('reportDate');
         $categories = $request->categories;
+        $search = $request->get('search', '');
 
-        ProcessExport::dispatch(new Detailed($organization->id, $category, $reportDate, $categories), $request->file_name, $user, 'local_public')
+        ProcessExport::dispatch(
+            new Detailed($organization->id, $category, $reportDate, $categories,
+                $request->get('sort', 'defaultSort'),
+                $request->get('direction', 'asc'),
+                $search),
+            $request->file_name, $user, 'local_public')
             ->onConnection('redis')
             ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 
@@ -776,7 +781,12 @@ class AgingReportController extends Controller
         $search = $request->get('search', '');
         $invoiceCategory = $request->get('select_invoices');
 
-        ProcessExport::dispatch(new PerCustomer($organization->id, $reportDate, $categories, $search, $invoiceCategory), $request->file_name, $user, 'local_public')
+        ProcessExport::dispatch(
+            new PerCustomer($organization->id, $reportDate, $categories,
+                $request->get('sort', 'defaultSort'),
+                $request->get('direction', 'desc'),
+                $search, $invoiceCategory),
+            $request->file_name, $user, 'local_public')
             ->onConnection('redis')
             ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
 

@@ -8,16 +8,11 @@ use Carbon\Carbon;
 class PerCustomerService 
 {
 
-    public function defaultSort($customer)
+    public function defaultSort($customer, Carbon $reportDate)
     {
-        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
-        $reportDate = Carbon::parse($reportDate);
-
-        return $customer->invoices
-            ->where('inv_date', '<=', $reportDate->copy())
-            ->sum('grand_total');
+        return $this->getGrandTotal($customer, $reportDate);
     }
-    public function getEntry($customer)
+    public function getEntry($customer, Carbon $reportDate)
     {
         $companyName = $customer->company_name ? trim($customer->company_name) : '';
         if ($companyName !== '') {
@@ -29,140 +24,102 @@ class PerCustomerService
         }
     }
 
-    public function getCurrent($customer): float|int
+    public function getCurrent($customer, Carbon $reportDate): float|int|null
     {
-        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
-        $reportDate = Carbon::parse($reportDate);
-        return $customer->invoices
+        $v = $customer->adjusted_currentx - $customer->invoices
             ->where('inv_date', '<=', $reportDate->copy())
             ->where('due_date', '>=', $reportDate->copy())
-            ->map(function ($item) use($reportDate) {
-                $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+            ->sum('paid_amount');
 
-                return $amount;
-            })
-            ->sum();
+        return $v > 0 ? $v : null;
     }
 
-    public function getOneThirty($customer): float|int
+    public function getOneThirty($customer, Carbon $reportDate): float|int|null
     {
-        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
-        $reportDate = Carbon::parse($reportDate);
-
-        return $customer->invoices
-            ->where('inv_date', '<=', $reportDate->copy())
-            ->where('due_date', '<', $reportDate->copy()->subDays(1))
+        $v = $customer->adjusted_days30 - $customer->invoices
+            ->where('due_date', '<=', $reportDate->copy()->subDays(1))
             ->where('due_date', '>=', $reportDate->copy()->subDays(30))
-            ->map(function ($item) use($reportDate) {
-                $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+            ->sum('paid_amount');
 
-                return $amount;
-            })
-            ->sum();
+        return $v > 0 ? $v : null;
     }
 
-    public function getThirtySixty($customer): float|int
+    public function getThirtySixty($customer, Carbon $reportDate): float|int|null
     {
-        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
-        $reportDate = Carbon::parse($reportDate);
-        
-        return $customer->invoices
-            ->where('inv_date', '<=', $reportDate->copy())
+        $v = $customer->adjusted_days60 - $customer->invoices
             ->where('due_date', '<', $reportDate->copy()->subDays(30))
             ->where('due_date', '>=', $reportDate->copy()->subDays(60))
-            ->map(function ($item) use($reportDate) {
-                $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+            ->sum('paid_amount');
 
-                return $amount;
-            })
-            ->sum();
+        return $v > 0 ? $v : null;
     }
 
-    public function getSixtyNinety($customer): float|int
+    public function getSixtyNinety($customer, Carbon $reportDate): float|int|null
     {
-        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
-        $reportDate = Carbon::parse($reportDate);
-        
-        return $customer->invoices
-            ->where('inv_date', '<=', $reportDate->copy())
+        $v = $customer->adjusted_days90 - $customer->invoices
             ->where('due_date', '<', $reportDate->copy()->subDays(60))
             ->where('due_date', '>=', $reportDate->copy()->subDays(90))
-            ->map(function ($item) use($reportDate) {
-                $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+            ->sum('paid_amount');
 
-                return $amount;
-            })
-            ->sum();
-
+        return $v > 0 ? $v : null;
     }
 
-    public function getOverNinety($customer): float|int
+    public function getOverNinety($customer, Carbon $reportDate): float|int|null
     {
-        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
-        $reportDate = Carbon::parse($reportDate);
-        return $customer->invoices
+        $v = $customer->adjusted_over90 - $customer->invoices
             ->where('inv_date', '<=', $reportDate->copy())
             ->where('due_date', '<', $reportDate->copy()->subDays(90))
-                ->map(function ($item) use($reportDate) {
-                    $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
+            ->sum('paid_amount');
 
-                    return $amount;
-                })
-                ->sum();
+        return $v > 0 ? $v : null;
     }
 
-    public function getGrandTotal($customer)
+    public function getGrandTotal($customer, Carbon $reportDate)
     {
-        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
-        $reportDate = Carbon::parse($reportDate);
-
-        return $customer->invoices
-            ->where('inv_date', '<=', $reportDate)
-            ->map(function($item) use($reportDate) {
-                $amount = $item->total - $item->histories
-                    ->where('date', '<=', $reportDate)
-                    ->pluck('pivot.amount')
-                    ->sum();
-                return $amount;
-            })->sum();
+        return $customer->adjusted_grandTotal - $customer->invoices->sum('paid_amount');
     }
 
     /**
      * Handle sorting and pagination.
      */
-    public function sortAndPaginate($query, bool $isPaginated, $reportDate = null)
+    /**
+     * Sort rows in-memory without running the query or bucket pipeline.
+     */
+    public function sortRows($rows, $sort, $direction, Carbon $reportDate)
     {
-        $reportDate = $reportDate ?: date('Y-m-d');
-        $sort = request()->get('sort', 'defaultSort');
-        $direction = request()->get('direction', 'desc');
+        $sort = method_exists($this, $sort) ? $sort : 'defaultSort';
+
+        return $rows->sort(function ($a, $b) use ($sort, $direction, $reportDate) {
+            $valueA = $this->$sort($a, $reportDate);
+            $valueB = $this->$sort($b, $reportDate);
+
+            if ($valueA === null && $valueB === null) return 0;
+            if ($valueA === null) return 1;
+            if ($valueB === null) return -1;
+
+            $cmp = is_numeric($valueA) && is_numeric($valueB)
+                ? $valueA <=> $valueB
+                : strcasecmp((string) $valueA, (string) $valueB);
+
+            return $direction === 'asc' ? $cmp : -$cmp;
+        })->values();
+    }
+
+    /**
+     * Handle sorting and pagination.
+     */
+    public function sortAndPaginate($query, bool $isPaginated, $reportDate = null, $sort = 'defaultSort', $direction = 'desc')
+    {
+        $reportDate = $reportDate ? Carbon::parse($reportDate) : Carbon::now();
 
         $collection = $query->get();
 
         $filtered = $collection->filter(function ($customer) use ($reportDate) {
             $amount = $customer->invoices->sum('total') - $customer->invoices->sum('paid_amount') - $customer->taxOnHand;
-
-            if ($amount > 0){
-                return true;
-            }
-            else {
-                return false;
-            }
+            return $amount > 0;
         });
 
-        // Fetch data as a collection and sort
-        $sorted = $filtered
-            ->sort(function ($a, $b) use ($sort, $direction) {
-                $method = method_exists($this, $sort) ? $sort : 'defaultSort';
-
-                $valueA = $this->$method($a);
-                $valueB = $this->$method($b);
-
-                return $direction === 'asc'
-                    ? $valueA <=> $valueB
-                    : $valueB <=> $valueA;
-            });
-
-        $sorted = $sorted->map(function ($customer) use ($reportDate) {
+        $mapped = $filtered->map(function ($customer) use ($reportDate) {
             // $invoices = $customer->invoices;
             $invoices = $customer->invoices->map(function ($invoice) use ($reportDate) {
                 $status = $invoice->statusFlags
@@ -213,7 +170,8 @@ class PerCustomerService
 
             return $customer;
         });
-        
+
+        $sorted = $this->sortRows($mapped, $sort, $direction, $reportDate);
 
         // Handle pagination if required
         if ($isPaginated) {

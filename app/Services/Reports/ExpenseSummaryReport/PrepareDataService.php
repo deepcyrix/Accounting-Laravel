@@ -100,6 +100,19 @@ class PrepareDataService
         ];
     }
 
+    public function sortMonths($months, $groupedValues, $sort = null, $direction = 'asc')
+    {
+        if (! $sort) {
+            return $months;
+        }
+
+        $descending = $direction === 'desc';
+
+        return $months->sortBy(function ($month) use ($groupedValues, $sort) {
+            return (float) ($groupedValues["$sort-$month"] ?? 0);
+        }, SORT_REGULAR, $descending)->values();
+    }
+
     public function calculatePerVendor(int $organization_id, $isPaginated = false, $startDate = null, $sort = null, $direction = null)
     {
         $vendors = Vendor::where('organization_id', $organization_id)

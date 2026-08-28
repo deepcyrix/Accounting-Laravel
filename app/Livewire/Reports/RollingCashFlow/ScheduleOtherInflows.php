@@ -3,6 +3,7 @@
 namespace App\Livewire\Reports\RollingCashFlow;
 
 use App\Helpers\CollectionHelper;
+use App\Livewire\Reports\RollingCashFlow\Concerns\SortsScheduleRecords;
 use App\Models\Core\Category;
 use App\Models\Inflows\OtherInflow;
 use Livewire\Component;
@@ -13,6 +14,14 @@ class ScheduleOtherInflows extends Component
 {
     use WithPagination;
     use WithoutUrlPagination;
+    use SortsScheduleRecords;
+
+    public $sortBy = 'expected_date';
+
+    protected $queryString = [
+        'sortBy' => ['as' => 'sched_other_sort', 'except' => 'expected_date'],
+        'sortDirection' => ['as' => 'sched_other_direction', 'except' => 'asc'],
+    ];
 
     public $date;
     public $endRangeFromNow;
@@ -27,6 +36,20 @@ class ScheduleOtherInflows extends Component
         $this->project_id = $project_id;
         $this->isPaginated = $isPaginated;
         $this->categories = $categories;
+    }
+
+    public function sortValue($record, $column)
+    {
+        return match ($column) {
+            'project' => $record->project?->name,
+            'customer' => $record->customer?->entry,
+            'code' => $record->code,
+            'items' => $record->items->first()?->inflow_item,
+            'description' => $record->description,
+            'expected_date' => $record->expected_date,
+            'amount' => $record->total_expected_amt,
+            default => $record->{$column} ?? null,
+        };
     }
 
     public function render()
@@ -67,6 +90,9 @@ class ScheduleOtherInflows extends Component
             ;
 
         $total_expected_amount = $queryOtherInflows->sum('total_expected_amt');
+
+        $queryOtherInflows = $this->applySort($queryOtherInflows);
+
         if ($this->isPaginated) {
             $otherInflows = CollectionHelper::paginate($queryOtherInflows, 50);
         }

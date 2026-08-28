@@ -14,7 +14,7 @@
   <tbody>
     @forelse ($vendors as $item)
     @php
-      $reportDate = dateParse(request()->reportDate);
+      $reportDate = dateParse($reportDate);
       $currentx = $item->paymentRequests
         ->where('request_date', '<=', $reportDate->copy())
         ->where('req_payment_date', '>=', $reportDate->copy())

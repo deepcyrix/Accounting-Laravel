@@ -3,11 +3,11 @@
     <table class="table card-table vcenter">
       <thead>
         <tr>
-          <th class="dtheader">ARID#</th>
-          <th class="dtheader">Purpose</th>
-          <th class="dtheader">Received By</th>
-          <th class="dtheader">Received Date</th>
-          <th class="dtheader text-center">Amount</th>
+          @include('livewire.reports.rolling-cash-flow.partials.sortable-header', ['column' => 'code', 'label' => 'ARID#'])
+          @include('livewire.reports.rolling-cash-flow.partials.sortable-header', ['column' => 'purpose', 'label' => 'Purpose'])
+          @include('livewire.reports.rolling-cash-flow.partials.sortable-header', ['column' => 'receiver', 'label' => 'Received By'])
+          @include('livewire.reports.rolling-cash-flow.partials.sortable-header', ['column' => 'received_date', 'label' => 'Received Date'])
+          @include('livewire.reports.rolling-cash-flow.partials.sortable-header', ['column' => 'amount', 'label' => 'Amount', 'align' => 'end'])
         </tr>
       </thead>
       <tbody>

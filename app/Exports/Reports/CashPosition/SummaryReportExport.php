@@ -26,13 +26,19 @@ class SummaryReportExport implements FromView, ShouldAutoSize, WithColumnFormatt
 
     public $dateRanges;
 
-    public function __construct($organization_id, $startDate, $endDate, $period, $balanceStatus)
+    public $sort;
+
+    public $direction;
+
+    public function __construct($organization_id, $startDate, $endDate, $period, $balanceStatus, $sort = null, $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->period = $period;
         $this->balanceStatus = $balanceStatus;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
     public function title(): string
     {
@@ -145,6 +151,15 @@ class SummaryReportExport implements FromView, ShouldAutoSize, WithColumnFormatt
             }
             $containsUnrecon = $statuses->contains(fn($status) => in_array($status, ['unreconciled']));
             $totalBalances["$endDate"]['status'] = $containsUnrecon ? 'unreconciled' : 'reconciled';
+        }
+
+        $descending = $this->direction === 'desc';
+        if ($this->sort && isset($dayBalances[$this->sort])) {
+            $bankAccounts = $bankAccounts->sortBy(fn($ba) => (float) ($dayBalances[$this->sort][$ba->id]['balance'] ?? 0), SORT_REGULAR, $descending)->values();
+        } elseif ($this->sort === 'purpose') {
+            $bankAccounts = $bankAccounts->sortBy(fn($ba) => strtolower($ba->description ?? ''), SORT_REGULAR, $descending)->values();
+        } elseif ($this->sort === 'bank_account') {
+            $bankAccounts = $bankAccounts->sortBy(fn($ba) => strtolower($ba->bank_filter ?? ''), SORT_REGULAR, $descending)->values();
         }
 
         return view('exports.reports.cash-positions.summaries', [

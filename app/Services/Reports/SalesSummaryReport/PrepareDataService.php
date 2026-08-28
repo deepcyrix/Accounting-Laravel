@@ -85,6 +85,41 @@ class PrepareDataService
         ];
     }
 
+    public function sortMonths($months, $groupedSales, $sort = null, $direction = 'asc')
+    {
+        if (! $sort) {
+            return $months;
+        }
+
+        $descending = $direction === 'desc';
+
+        return $months->sortBy(function ($month) use ($groupedSales, $sort) {
+            return (float) ($groupedSales["$sort-$month"] ?? 0);
+        }, SORT_REGULAR, $descending)->values();
+    }
+
+    public function sortVatRows(array $rows, $totalsByYear, $sort = null, $direction = 'asc')
+    {
+        if (! $sort) {
+            return $rows;
+        }
+
+        $descending = $direction === 'desc';
+
+        $ranked = $rows;
+        uasort($ranked, function ($a, $b) use ($totalsByYear, $sort) {
+            $valueA = (float) ($totalsByYear[$sort][$a['key']] ?? 0);
+            $valueB = (float) ($totalsByYear[$sort][$b['key']] ?? 0);
+            return $valueA <=> $valueB;
+        });
+
+        if ($descending) {
+            $ranked = array_reverse($ranked, true);
+        }
+
+        return $ranked;
+    }
+
     public function calculatePerCustomer(int $organization_id, $startDate, $endDate, $isPaginated = false, $sort = 'customer', $direction = 'asc')
     {
         // Eager load invoices for each customer, limited by date range

@@ -58,7 +58,6 @@ class CustomerInvoiceBreakdown implements FromView, ShouldAutoSize, WithColumnFo
                                 ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
                         });
                 });
-                $query->whereNotNull('tax_code_id');
                 $query->whereBetween('inv_date', [$timeStampStart, $timeStampEnd]);
                 $query->withCount(['statusFlags as total_fully_collected' => function ($q) use ($timeStampEnd) {
                     $q->whereNotExists(function ($statusQuery) use ($timeStampEnd) {

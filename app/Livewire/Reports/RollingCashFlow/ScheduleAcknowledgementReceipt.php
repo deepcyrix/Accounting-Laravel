@@ -3,6 +3,7 @@
 namespace App\Livewire\Reports\RollingCashFlow;
 
 use App\Helpers\CollectionHelper;
+use App\Livewire\Reports\RollingCashFlow\Concerns\SortsScheduleRecords;
 use App\Models\Core\Category;
 use App\Models\Inflows\AcknowledgementReceipt;
 use Livewire\Component;
@@ -14,6 +15,14 @@ class ScheduleAcknowledgementReceipt extends Component
 
     use WithPagination;
     use WithoutUrlPagination;
+    use SortsScheduleRecords;
+
+    public $sortBy = 'received_date';
+
+    protected $queryString = [
+        'sortBy' => ['as' => 'sched_ar_sort', 'except' => 'received_date'],
+        'sortDirection' => ['as' => 'sched_ar_direction', 'except' => 'asc'],
+    ];
 
     public $date;
     public $endRangeFromNow;
@@ -68,6 +77,8 @@ class ScheduleAcknowledgementReceipt extends Component
 
         $total_amount = $queryReceipts->sum('amount');
 
+        $queryReceipts = $this->applySort($queryReceipts);
+
         if ($this->isPaginated) {
             $receipts = CollectionHelper::paginate($queryReceipts, 50);
         }
@@ -80,5 +91,17 @@ class ScheduleAcknowledgementReceipt extends Component
             'total_amount' => $total_amount,
             'isPaginated' => $this->isPaginated,
         ]);
+    }
+
+    public function sortValue($record, $column)
+    {
+        return match ($column) {
+            'code' => $record->code,
+            'purpose' => $record->purpose,
+            'receiver' => $record->receiver,
+            'received_date' => $record->received_date,
+            'amount' => $record->amount,
+            default => $record->{$column} ?? null,
+        };
     }
 }

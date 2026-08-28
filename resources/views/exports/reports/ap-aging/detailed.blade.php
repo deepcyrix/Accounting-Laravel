@@ -19,11 +19,11 @@
   <tbody>
     @forelse ($paymentRequests as $item)
     @php
-      $currentDate = dateParse(request()->reportDate);
+      $currentDate = dateParse($reportDate);
       $dueDate = Carbon\Carbon::parse($item->req_payment_date);
       $amount = $item->total_amt - $item->relatedVoucher()->where('date', '<=', $reportDate->copy())->sum('pivot.amount');
       // $daysDifference = $dueDate->diffInDays($currentDate);
-      $daysDifference = isPastDue($item->req_payment_date, request()->reportDate ?? date('Y-m-d')) ? daysPastDue($item->req_payment_date, request()->reportDate ?? date('Y-m-d')) : 0;
+      $daysDifference = isPastDue($item->req_payment_date, $reportDate ?? date('Y-m-d')) ? daysPastDue($item->req_payment_date, $reportDate ?? date('Y-m-d')) : 0;
       $before30 = $daysDifference >= 1 && $daysDifference <= 30;
       $overdue30 = $daysDifference > 30 && $daysDifference <= 60;
       $overdue60 = $daysDifference > 60 && $daysDifference <= 90;

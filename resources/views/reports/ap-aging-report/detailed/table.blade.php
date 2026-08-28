@@ -16,32 +16,19 @@
     <table class="table card-table table-vcenter text-nowrap datatable">
       <thead>
         <tr>
-          <th class="dtheader">@sortablelink('code','PRID')</th>
-          <th class="dtheader text-start">@sortablelink('request_date', 'Request Date')</th>
-          <th class="dtheader">@sortablelink('vendor_id','Vendor')</th>
-          <th class="dtheader text-end">Total Amount</th>
-          <th class="dtheader text-end">@sortablelink('req_payment_date', 'Required Payment Date')</th>
-          {{-- <th class="dtheader text-end">CWT Receivable(2307)</th> --}}
-          <th class="dtheader text-end">Outstanding Amount</th>
-          <th class="dtheader text-center">Days Outstanding</th>
-          <th class="dtheader ar-item text-end">
-            <x-sortable-custom column="getCurrent" label="Current" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
-          <th class="dtheader text-end">
-            <x-sortable-custom column="getOneThirty" label="1-30 Days" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
-          <th class="dtheader text-end">
-            <x-sortable-custom column="getThirtySixty" label="31-60 Days" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
-          <th class="dtheader text-end">
-            <x-sortable-custom column="getSixtyNinety" label="61-90 Days" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
-          <th class="dtheader text-end">
-            <x-sortable-custom column="getOverNinety" label="Over 90 Days" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
-          <th id="grand-total" class="dtheader text-end">
-            <x-sortable-custom column="getGrandTotal" label="Total" direction="{{ request()->direction }}"></x-sortable-custom>
-          </th>
+          <th class="dtheader"><x-sortable-header :column="'code'" label="PRID" :default="'req_payment_date'" /></th>
+          <th class="dtheader text-start"><x-sortable-header :column="'request_date'" label="Request Date" :default="'req_payment_date'" /></th>
+          <th class="dtheader"><x-sortable-header :column="'vendor'" label="Vendor" :default="'req_payment_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'total'" label="Total Amount" :default="'req_payment_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'req_payment_date'" label="Required Payment Date" :default="'req_payment_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'getOutstandingAmount'" label="Outstanding Amount" :default="'req_payment_date'" /></th>
+          <th class="dtheader text-center"><x-sortable-header :column="'getDaysOutstanding'" label="Days Outstanding" :default="'req_payment_date'" /></th>
+          <th class="dtheader ar-item text-end"><x-sortable-header :column="'getCurrent'" label="Current" :default="'req_payment_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'getOneThirty'" label="1-30 Days" :default="'req_payment_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'getThirtySixty'" label="31-60 Days" :default="'req_payment_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'getSixtyNinety'" label="61-90 Days" :default="'req_payment_date'" /></th>
+          <th class="dtheader text-end"><x-sortable-header :column="'getOverNinety'" label="Over 90 Days" :default="'req_payment_date'" /></th>
+          <th id="grand-total" class="dtheader text-end"><x-sortable-header :column="'getGrandTotal'" label="Total" :default="'req_payment_date'" /></th>
         </tr>
       </thead>
       <tbody id="entitybody">
