@@ -1,4 +1,3 @@
-{{-- AI-CONTEXT-NOTE:{"R":"Blade view for the Check Voucher (CHVID) Excel export with a Branch Code column.","A":[{"!!!":"App\\Exports\\Outflows\\CheckVoucherExport","CRITICAL":"Excel export renders from this view"}],"AB":[{"?":"CheckVoucher model","organizationBranch relation supplies branch_code"}],"E":[{"?":"Verify Branch Code appears after Organization in exported xlsx"}]} --}}
 <table>
   <thead>
     <tr>

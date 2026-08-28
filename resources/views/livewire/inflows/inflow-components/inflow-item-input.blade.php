@@ -1,4 +1,3 @@
-{{-- AI-CONTEXT-NOTE:{"R":"Livewire view rendering the invoice items input rows for sales, service and progress billing invoices with item task-select wiring.","IDD":[{"?":"Item selection is driven by a global taskSelectChanged JS listener whitelisted to product_select_{index} names only, so unrelated selects (e.g. organization_branch_id) cannot trigger item methods"}],"A":[{"!!!":"App\\Livewire\\Inflows\\InflowComponents\\InflowItemInput","CRITICAL":"JS calls selectProductItem/selectServiceItem/selectProgressBillingItem on this component; renaming item select names or methods breaks row autofill"},{"!!":"portal/inflows service-invoices, sales-invoices, progress-billing-invoices create/edit views","Render this component"},{"!":"resources/views/_partials/displays/org-branch.blade.php","Its organization_branch_id task-select dispatches taskSelectChanged which this script must ignore"}],"AB":[{"?":"app/Livewire/TaskSelect.php","Dispatches taskSelectChanged payloads consumed here"}],"E":[{"!!!":"On Service Billing / Progress Billing Invoice create+edit, selecting a branch code must not throw an internal server error (selectServiceItem string index TypeError)"},{"!!":"Selecting a product/service/progress item still autofills quantity, unit cost, vat type and breakdowns"},{"!":"Add item / remove item still recalculate totals"},{"?":"Contract term wire:change still sets unit cost per percentage"}],"*":"Verify no console/Laravel log TypeError from InflowItemInput after any select changes"}} --}}
 <div x-data>
   {{-- Loader Overlay --}}
   <div class="invoice-calculations position-relative" >
@@ -283,7 +282,7 @@
                     </option>
                   @endforeach
                 </select>
-                <input type="hidden" 
+                <input type="hidden"
                   name="item_group[{{ $index }}][percentage]"
                   value="{{ $item['percentage'] ?? '' }}"
                   id="">

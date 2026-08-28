@@ -1,4 +1,3 @@
-<!-- AI-CONTEXT-NOTE:{"R":"Guest-facing document view for progress billing invoices; renders item rows using each item's own contractTerm relation.","IDD":[{"?":"Contract Payment Terms column reads $invi->contractTerm per row (term + percentage), not $invi->qty or invoice-level $contractTerm"}],"A":[{"!!!":"app/Http/Controllers/Deep guest/shared routes rendering this view","CRITICAL":"Controller must provide $invoice with invoiceItems accessible or terms render empty"}],"AB":[{"?":"app/Models/Inflows/InvoiceItem.php","What changes to the contractTerm relation impact term display"}],"E":[{"!!!":"Manual: open a shared/guest PBI link with two items on different terms and verify each row shows its own term percentage","*":"Verify no regression when an item has no contract term (renders blank %)"}]} -->
 @extends('_layouts.guest-user')
 
 @section('title', 'View Progress Billing Invoice')

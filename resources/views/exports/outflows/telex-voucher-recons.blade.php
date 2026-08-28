@@ -1,4 +1,3 @@
-{{-- AI-CONTEXT-NOTE:{"R":"Blade view for the Telex Voucher bank recon Excel export with a Branch Code column.","A":[{"!!!":"App\\Exports\\Outflows\\TelexVoucherReconExport","CRITICAL":"Excel export renders from this view"}],"AB":[{"?":"TelexVoucher model","organizationBranch relation supplies branch_code"}],"E":[{"?":"Verify Branch Code appears after Reference Code in exported xlsx"}]} --}}
 <table>
   <thead>
     <tr>
@@ -43,10 +42,10 @@
           </td>
           {{-- Total Allocated Amount --}}
           <td>
-            @php 
+            @php
               $sumAllocatedAmount = $entry->bankTransactions->sum(function ($value){
                 return $value->pivot->allocated_amount;
-              }) 
+              })
             @endphp
             {{ $sumAllocatedAmount ?? null }}
           </td>

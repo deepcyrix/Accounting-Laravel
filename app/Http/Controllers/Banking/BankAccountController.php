@@ -1,5 +1,4 @@
 <?php
-// AI-CONTEXT-NOTE:{"R":"CRUD + export controller for Banking > Bank Accounts; index serves both the All Bank Accounts tab and the Ending Balance Per Month tab.","IDD":[{"?":"export() branches on request tab param: endingBalancePerMonth dispatches BankAccountEndingBalanceExport (with year/search), otherwise BankAccountExport"}],"A":[{"!!!":"app/Exports/Banking/BankAccountEndingBalanceExport.php","CRITICAL":"instantiated when tab=endingBalancePerMonth"},{"!":"resources/views/banking/accounts/index.blade.php","How it's affected":"export modal URL forwards request params incl. tab/year; tabs drive index() branching"},{"?":"resources/views/banking/accounts/table-ending-balance.blade.php","How it's affected":"web view of the ending balance data"}],"AB":[{"?":"listStatuses('bank-accounts') config and BankAccount scopes (search, statusSort)","What changes to it impact this file":"row filtering/ordering on both tabs"}],"E":[{"!!!":"XLS export from Ending Balance Per Month tab must contain month-per-column balances, not the All Bank Accounts layout"},{"!!":"All Bank Accounts export unchanged"},{"*":"php -l after edits"}]}
 
 namespace App\Http\Controllers\Banking;
 

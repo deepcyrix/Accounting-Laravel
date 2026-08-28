@@ -1,4 +1,3 @@
-{{-- AI-CONTEXT-NOTE:{"R":"Blade view for the Cash Advance (CAID) Excel export with a Branch Code column.","A":[{"!!!":"App\\Exports\\Outflows\\CashAdvanceExport","CRITICAL":"Excel export renders from this view"}],"AB":[{"?":"CashAdvance/ProjectCashAdvance model","organizationBranch relation supplies branch_code"}],"E":[{"?":"Verify Branch Code appears after Organization in exported xlsx"}]} --}}
 <table>
   <thead>
     <tr>
@@ -110,7 +109,7 @@
         <!-- Created At -->
         <td>{{ $row->created_at ? date('m/d/Y H:i A', strtotime($row->created_at)) : '-' }}</td>
       </tr>
-      
+
     @endforeach
     <tr>
       <td colspan="4">Total Budget Amount</td>

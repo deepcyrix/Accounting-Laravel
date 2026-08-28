@@ -28,3 +28,5 @@ tests/Coverage/
 /playwright/.cache/
 /loginAuth.json
 .DS_Store
+.superpowers
+docs
