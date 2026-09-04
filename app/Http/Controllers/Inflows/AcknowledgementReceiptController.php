@@ -14,12 +14,15 @@ use App\Jobs\ProcessExportZip;
 use App\Models\Activity;
 use App\Models\Approvable;
 use App\Models\Bank;
+use App\Models\Banking\BankAccount;
+use App\Models\Customer;
 use App\Models\Project;
 use App\Models\DefaultSignatory;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\MediaFile;
 use App\Models\StatusFlag;
 use App\Models\User;
+use App\Models\Vendor;
 use App\Services\PdfCacheManager;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -131,11 +134,11 @@ class AcknowledgementReceiptController extends Controller
             'code_optional' => $request->code_optional,
             'received_from' => $request->received_from,
             'amount' => $request->amount,
-            'bank_id' => $request->bank_id,
+            // 'bank_id' => $request->bank_id,
             'project_id' => $request->project_id,
             'type' => $request->type,
-            'branch' => $request->branch,
-            'reference' => $request->reference,
+            // 'branch' => $request->branch,
+            // 'reference' => $request->reference,
             'terms' => $request->terms,
             'purpose' => $request->purpose,
             'receiver' => $request->receiver,
@@ -143,6 +146,21 @@ class AcknowledgementReceiptController extends Controller
             'received_date' => $request->received_date ?? date('Y-m-d'),
             'creator_id' => auser()->id,
         ]);
+        if ($request->bankSelectedOption) {
+            $receipt->bank_account_id = $request->bankSelectedOption;
+            $bankAccount = BankAccount::find($request->bankSelectedOption);
+            $receipt->bank_id = $bankAccount->bank_id;
+            $receipt->reference = substr(decrypt($bankAccount->account_number), -4);
+            $receipt->saveQuietly();
+        }
+        if ($request->selectedType == 'customer') {
+            $receipt->customer_id = $request->selectedId;
+            $receipt->saveQuietly();
+        } elseif ($request->selectedType == 'vendor') {
+            $receipt->vendor_id = $request->selectedId;
+            $receipt->saveQuietly();
+        }
+
         $receipt->statusFlags()->save(new StatusFlag([
             'name' => $request->status == 'Draft' ? 'Draft' : 'Pending',
         ]));
@@ -245,17 +263,43 @@ class AcknowledgementReceiptController extends Controller
             'code_optional' => $request->code_optional,
             'received_from' => $request->received_from,
             'amount' => $request->amount,
-            'bank_id' => $request->bank_id,
+            // 'bank_id' => $request->bank_id,
             'project_id' => $request->project_id,
             'type' => $request->type,
-            'branch' => $request->branch,
-            'reference' => $request->reference,
+            // 'branch' => $request->branch,
+            // 'reference' => $request->reference,
             'terms' => $request->terms,
             'purpose' => $request->purpose,
             'receiver' => $request->receiver,
             'receiver_position' => $request->receiver_position,
             'received_date' => $request->received_date ?? date('Y-m-d'),
         ]);
+
+        if ($request->bankSelectedOption) {
+            $receipt->bank_account_id = $request->bankSelectedOption;
+            $bankAccount = BankAccount::find($request->bankSelectedOption);
+            $receipt->bank_id = $bankAccount->bank_id;
+            $receipt->reference = substr(decrypt($bankAccount->account_number), -4);
+            $receipt->saveQuietly();
+        }
+        else {
+            $receipt->bank_account_id = null;
+            $receipt->bank_id = null;
+            $receipt->reference = null;
+            $receipt->saveQuietly();
+        }
+
+        if ($request->selectedType == 'customer') {
+            $receipt->customer_id = $request->selectedId;
+            $receipt->saveQuietly();
+        } elseif ($request->selectedType == 'vendor') {
+            $receipt->vendor_id = $request->selectedId;
+            $receipt->saveQuietly();
+        } else {
+            $receipt->customer_id = null;
+            $receipt->vendor_id = null;
+            $receipt->saveQuietly();
+        }
 
         if ($receipt->currentStatus()->name != $request->status) {
             $receipt->statusFlags()->save(new StatusFlag([

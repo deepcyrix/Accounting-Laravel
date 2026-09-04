@@ -4,9 +4,25 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Override;
 
 class AckReceiptStoreRequest extends FormRequest
 {
+
+    #[Override]
+    public function prepareForValidation()
+    {
+
+        if ($this->input('selectedOption')) {
+            [$type, $id] = explode(':', $this->input('selectedOption'), 2);
+
+            $this->merge([
+                'selectedType' => $type,
+                'selectedId' => $id,
+            ]);
+        }
+        
+    }
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -29,10 +45,10 @@ class AckReceiptStoreRequest extends FormRequest
             'organization_branch_id' => ['nullable', Rule::exists('mysql2.organization_branches', 'id')->where('organization_id', auser()->active_organization_id)],
             'received_from' => 'required|max:255|string',
             'amount' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
-            'bank_id' => 'nullable|exists:mysql2.banks,id',
+            // 'bank_id' => 'nullable|exists:mysql2.banks,id',
             'project_id' => 'nullable|exists:projects,id',
             'type' => 'nullable|required_with:project_id|in:guarantee_deposit,downpayment,customer_deposit,border_payments,rental,milestone_payment',
-            'branch' => 'nullable|max:255|string',
+            // 'branch' => 'nullable|max:255|string',
             'reference' => 'nullable|max:255|string',
             'terms' => 'nullable|required_if:purpose,null|max:2000|string',
             'purpose' => 'nullable|required_if:terms,null|max:2000|string',
@@ -56,7 +72,7 @@ class AckReceiptStoreRequest extends FormRequest
             'amount.required' => 'Amount is required.',
             'amount.regex' => 'Amount invalid format. (use XX.XX format)',
             'amount.max' => 'Amount must not exceed hundred trillion digits.',
-            'bank_id.exists' => 'Bank does not exists.',
+            // 'bank_id.exists' => 'Bank does not exists.',
 
             'project_id.exists' => 'Project does not exists.',
 

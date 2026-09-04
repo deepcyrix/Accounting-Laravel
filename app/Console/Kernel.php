@@ -56,6 +56,7 @@ class Kernel extends ConsoleKernel
         $this->load(__DIR__.'/Commands/Banking');
         $this->load(__DIR__.'/Commands/Checks');
         $this->load(__DIR__.'/Commands/Media');
+        $this->load(__DIR__.'/Commands/OneTimeUse');
 
         require base_path('routes/console.php');
     }

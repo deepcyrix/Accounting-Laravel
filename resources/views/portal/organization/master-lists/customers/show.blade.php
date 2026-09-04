@@ -290,13 +290,17 @@
             @livewire('masterlist.customers.sales-invoice-list', [$customer->code])
           <!-- Sales Invoices List Start -->
 
-          <!-- Sales Invoices List Start -->
+          <!-- Service Invoices List Start -->
             @livewire('masterlist.customers.service-invoice-list', [$customer->code])
           <!-- Sales Invoices List Start -->
 
-          <!-- Sales Invoices List Start -->
+          <!-- Progress Billing Invoices List Start -->
             @livewire('masterlist.customers.progress-billing-invoice-list', [$customer->code])
           <!-- Sales Invoices List Start -->
+
+          <!-- Acknowledgement Receipts List Start -->
+            @livewire('masterlist.customers.acknowledgement-receipt-list', [$customer->code])
+          <!-- Acknowledgement Receipts List End -->
         </div>
       </div>
     </div>

@@ -212,6 +212,12 @@
 
           </div>
 
+          <div class="row mb-3">
+            <!-- Acknowledgement Receipt List Start -->
+            @livewire('masterlist.vendors.acknowledgement-receipt-list', [$vendor->code])
+            <!-- Acknowledgement Receipt List End -->
+          </div>
+
           <div class="row">
             <!-- Cash Voucher List Start -->
               @livewire('masterlist.vendors.cash-voucher-list', [$vendor->code])

@@ -13,6 +13,7 @@ use App\Models\Bank;
 use App\Models\Banking\BankTransaction;
 use App\Models\Core\Category;
 use App\Models\Core\JournalEntry;
+use App\Models\Customer;
 use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
@@ -23,6 +24,7 @@ use App\Models\Scopes\StatusSortable;
 use App\Models\Signatory;
 use App\Models\StatusFlag;
 use App\Models\User;
+use App\Models\Vendor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -53,6 +55,7 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
         'received_from',
         'amount',
         'bank_id',
+        'bank_account_id',
         'project_id',
         'type',
         'branch',
@@ -175,6 +178,16 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
     public function project()
     {
         return $this->belongsTo(Project::class);
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function vendor()
+    {
+        return $this->belongsTo(Vendor::class);
     }
 
     public function categories()

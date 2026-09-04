@@ -87,26 +87,23 @@
                       <!-- Row: Received From + Amount -->
                       <div class="row mb-3">
                         <div class="col-md-6">
-                          <label class="form-label fw-semibold required">Received From</label>
-                          <input type="text" 
-                                name="received_from" 
-                                value="{{ old('received_from') ?? $receipt->received_from }}" 
-                                placeholder="Enter sender name"
-                                class="form-control" 
-                                required>
+                          @livewire('inflows.acknowledgement-receipt.received-from-selector', [
+                              'name' => 'received_from',
+                              'value' => old('received_from', $receipt->received_from),
+                          ])
                           @include('_partials.validation', ['invalid' => 'enter where you received from'])
                         </div>
 
                         <div class="col-md-6">
                           <label class="form-label fw-semibold required">Total Amount</label>
-                          <input class="maskedInput form-control" 
-                                id="budget-amount" 
-                                data-hidden-input="amount" 
-                                min="1" 
-                                placeholder="Amount" 
+                          <input class="maskedInput form-control"
+                                id="budget-amount"
+                                data-hidden-input="amount"
+                                min="1"
+                                placeholder="Amount"
                                 value="{{ old('amount') ?? $receipt->amount }}"
-                                required 
-                                oninput="checkZero(this)" 
+                                required
+                                oninput="checkZero(this)"
                                 step="0.01">
                           <input type="hidden" id="amount" name="amount" value="{{ old('amount') }}" data-bind='value:amount' />
                         </div>
@@ -114,29 +111,11 @@
 
                       <!-- Row: Bank Details -->
                       <div class="row mb-3">
-                        <div class="col-md-4">
-                          <label class="form-label fw-semibold">Bank</label>
-                          <select name="bank_id" class="form-control selectDrop">
-                            <option value="" disabled selected>Select Bank...</option>
-                            @foreach($banks as $bank)
-                              <option value="{{ $bank->id }}" @selected($receipt->bank_id == $bank->id)>
-                                {{ $bank->name }}
-                              </option>
-                            @endforeach
-                          </select>
-                          @include('_partials.validation', ['invalid' => 'select your bank'])
-                        </div>
-
-                        <div class="col-md-4">
-                          <label class="form-label fw-semibold">Branch</label>
-                          <input type="text" name="branch" value="{{ old('branch') ?? $receipt->branch }}" placeholder="Bank branch" class="form-control">
-                          @include('_partials.validation', ['invalid' => 'enter bank branch'])
-                        </div>
-
-                        <div class="col-md-4">
-                          <label class="form-label fw-semibold">Bank Account #</label>
-                          <input type="text" name="reference" value="{{ old('reference') ?? $receipt->reference }}" placeholder="Reference number" class="form-control">
-                          @include('_partials.validation', ['invalid' => 'enter reference#'])
+                        <div class="col-md-12">
+                          @livewire('inflows.acknowledgement-receipt.bank-details-selector', [
+                              'name' => 'bank_id',
+                              'selectedBankAccountId' => old('bankSelectedOption', $receipt->bank_account_id),
+                          ])
                         </div>
                       </div>
 
@@ -186,7 +165,7 @@
                           <select id="project_id" name="project_id" class="form-control select2">
                             <option value="" disabled selected>Select a Project...</option>
                             @foreach($projects as $project)
-                              <option value="{{ $project->id }}" 
+                              <option value="{{ $project->id }}"
                                 @selected($receipt->project_id == $project->id)
                                 >
                                 {{ $project->name }}
@@ -367,14 +346,14 @@ ko.applyBindings(new AckModel());
       const data = {
         received_from: document.querySelector('[name="received_from"]').value,
         amount: document.querySelector('[name="amount"]').value,
-        reference: document.querySelector('[name="reference"]').value,
+        reference: document.querySelector('[name="reference"]').value || '',
         received_date: document.querySelector('[name="received_date"]').value,
-        receiver: document.querySelector('[name="receiver"]').value,
+        receiver: document.querySelector('[name="receiver"]').value || '',
         purpose: document.querySelector('[name="purpose"]').value,
         terms: document.querySelector('[name="terms"]').value,
-        bank: document.querySelector('[name="bank_id"] option:checked')?.textContent || '',
-        branch: document.querySelector('[name="branch"]').value,
-        receiver_position: document.querySelector('[name="receiver_position"]').value,
+        bank: document.querySelector('[name="bank"]').value || '',
+        branch: document.querySelector('[name="branch"]').value || '',
+        receiver_position: document.querySelector('[name="receiver_position"]').value || '',
         project: document.querySelector('[name="project_id"] option:checked')?.textContent || '',
         type: document.querySelector('[name="type"] option:checked')?.textContent || '',
       };

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\BudgetAllocationPeriod;
 use App\Models\Outflows\CashVoucher;
@@ -233,6 +234,11 @@ class Vendor extends Model
     public function budgetAllocations()
     {
         return $this->hasMany(BudgetAllocation::class, 'payee_id');
+    }
+
+    public function acknowledgementReceipts()
+    {
+        return $this->hasMany(AcknowledgementReceipt::class);
     }
 
     public function vendorFiles()

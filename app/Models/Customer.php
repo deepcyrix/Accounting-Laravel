@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\PaymentTerm;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
@@ -198,6 +199,11 @@ class Customer extends Model
     public function invoices()
     {
         return $this->hasMany(Invoice::class);
+    }
+
+    public function acknowledgementReceipts()
+    {
+        return $this->hasMany(AcknowledgementReceipt::class);
     }
 
     public function projects()
