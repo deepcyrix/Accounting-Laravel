@@ -13,7 +13,6 @@ use App\Models\Outflows\CheckVoucher;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\TelexVoucher;
 use App\Models\Outflows\Voucher;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Component;
 use Livewire\WithoutUrlPagination;
 use Livewire\WithPagination;
@@ -92,11 +91,22 @@ class TransactionReconDetails extends Component
         $decipher = decrypt($this->cipher);
         $this->bank_transaction = BankTransaction::where('code', $decipher)
             ->with([
-                'paymentRequests', 
-                'budgetAllocations', 
-                'invoices', 
+                'paymentRequests.bankTransactions',
+                'paymentRequests.cashVouchers.latestStatus',
+                'paymentRequests.checkVouchers.latestStatus',
+                'paymentRequests.pettyCashVouchers.latestStatus',
+                'paymentRequests.telexVouchers.latestStatus',
+                'paymentRequests.disbursementVouchers.latestStatus',
+                'budgetAllocations.bankTransactions',
+                'invoices.bankTransactions',
                 'acknowledgementReceipts',
-                'otherInflows'
+                'acknowledgementReceipts.histories',
+                'acknowledgementReceipts.bankTransactions',
+                'otherInflows.bankTransactions',
+                'cashVouchers.bankTransactions',
+                'checkVouchers.bankTransactions',
+                'telexVouchers.bankTransactions',
+                'disbursementVouchers.bankTransactions',
             ])
             ->first();
         $this->setForAllocationAmount();
@@ -139,7 +149,9 @@ class TransactionReconDetails extends Component
                         'allocated_amount' => $pivot->pivot->allocated_amount,
                         // 'outstanding_balance' => $pivot->pivot->outstanding_amount,
                         'outstanding_balance' => $outstandingBalance,
-                        'bank_transactions' => $transaction->getBankTransactions(),
+                        'bank_transactions' => $transaction->relationLoaded('bankTransactions')
+                            ? $transaction->bankTransactions->toArray()
+                            : [],
                         'acknowledgement_receipts' => $transaction->getAcknowledgementReceipts(),
                         'vouchers' => $transaction->getVouchers(),
                     ];
@@ -196,7 +208,7 @@ class TransactionReconDetails extends Component
         $remainingAmount = $allocatedAmount;
         $this->amount += $allocatedAmount + $this->selectedReconcileds->sum('allocated_amount');
         $reallocatedAmounts = [];
-    
+
         foreach ($this->selectedReconcileds as $reconciled) {
             $currentAllocatedAmount = $reconciled['allocated_amount'];
             $totalAllocatedAmount = collect($reconciled['bank_transactions'])
@@ -214,18 +226,18 @@ class TransactionReconDetails extends Component
             // Update outstanding balance and allocated amount
             $reconciled['allocated_amount'] = $currentAllocatedAmount;
             $reconciled['outstanding_balance'] = $reconciled['amount'] - $totalAllocatedAmount;
-    
+
             $reallocatedAmounts[] = $reconciled;
-    
+
             // If no remaining amount needs to be allocated, break out of the loop
             if ($remainingAmount <= 0) {
                 break;
             }
         }
-    
+
         $this->selectedReconcileds = collect($reallocatedAmounts);
         $this->amount -= $this->selectedReconcileds->sum('allocated_amount');
-    
+
         // Ensure that the remaining amount is zero or positive
         if ($this->amount < 0) {
             $this->amount = 0;
@@ -368,7 +380,9 @@ class TransactionReconDetails extends Component
                                 'code' => $transaction->getCode(),
                                 'amount' => $transaction->getAmount(),
                                 'details' => $transaction->getDetails(),
-                                'bank_transactions' => $transaction->getBankTransactions(),
+                                'bank_transactions' => $transaction->relationLoaded('bankTransactions')
+                                    ? $transaction->bankTransactions->toArray()
+                                    : [],
                                 'acknowledgement_receipts' => $transaction->getAcknowledgementReceipts(),
                                 'vouchers' => $transaction->getVouchers(),
                             ];
@@ -399,7 +413,9 @@ class TransactionReconDetails extends Component
                                 'code' => $transaction->getCode(),
                                 'amount' => $transaction->getAmount(),
                                 'details' => $transaction->getDetails(),
-                                'bank_transactions' => $transaction->getBankTransactions(),
+                                'bank_transactions' => $transaction->relationLoaded('bankTransactions')
+                                    ? $transaction->bankTransactions->toArray()
+                                    : [],
                                 'acknowledgement_receipts' => $transaction->getAcknowledgementReceipts(),
                                 'vouchers' => $transaction->getVouchers(),
                             ];
@@ -429,7 +445,9 @@ class TransactionReconDetails extends Component
                                 'code' => $transaction->getCode(),
                                 'amount' => $transaction->getAmount(),
                                 'details' => $transaction->getDetails(),
-                                'bank_transactions' => $transaction->getBankTransactions(),
+                                'bank_transactions' => $transaction->relationLoaded('bankTransactions')
+                                    ? $transaction->bankTransactions->toArray()
+                                    : [],
                                 'acknowledgement_receipts' => $transaction->getAcknowledgementReceipts(),
                                 'vouchers' => $transaction->getVouchers(),
                             ];
@@ -446,15 +464,16 @@ class TransactionReconDetails extends Component
             }
         }
 
+        $pageSize = 10;
         // First paginator (for $transactions)
-        $transactions = CollectionHelper::paginate($this->mergedTransactions, 10, 'transactionsPage');
+        $transactions = CollectionHelper::paginate($this->mergedTransactions, $pageSize, 'transactionsPage');
 
         // Second paginator (for $matchTransactions)
-        $matchTransactions = CollectionHelper::paginate($this->mergeMatchTransactions, 10, 'matchTransactionsPage');
+        $matchTransactions = CollectionHelper::paginate($this->mergeMatchTransactions, $pageSize, 'matchTransactionsPage');
 
 
         // third paginator (for $partialReconTransactions)
-        $partialReconTransactions = CollectionHelper::paginate($this->partialTransactions, 10, 'partialTransactionsPage');
+        $partialReconTransactions = CollectionHelper::paginate($this->partialTransactions, $pageSize, 'partialTransactionsPage');
 
         return view(
             'livewire.banking.transaction-recon-details',
@@ -474,7 +493,7 @@ class TransactionReconDetails extends Component
             return
                 Invoice::
                     organizationWide()
-                    ->with(['customer','project'])
+                    ->with(['customer', 'project', 'histories.acknowledgementReceipts.project'])
                     ->search($search)
                     ->where(function ($query) {
                         $query->doesntHave('bankTransactions');
@@ -510,7 +529,7 @@ class TransactionReconDetails extends Component
             return
                 AcknowledgementReceipt::
                     organizationWide()
-                    // ->with(['project'])
+                    ->with('project')
                     ->search($search)
                     ->where(function($query){
                         $query->doesntHave('bankTransactions');
@@ -529,7 +548,7 @@ class TransactionReconDetails extends Component
     protected function otherInflowNoBanksQuery($search)
     {
         if ($this->bank_transaction->deposit > 0) {
-            return 
+            return
                 OtherInflow::organizationWide()
                     ->with(['customer','project'])
                     ->search($search)
@@ -555,6 +574,13 @@ class TransactionReconDetails extends Component
             return
                 PaymentRequest::organizationWide()
                     ->with(['payee','project'])
+                    ->with([
+                        'checkVouchers.latestStatus',
+                        'cashVouchers.latestStatus',
+                        'pettyCashVouchers.latestStatus',
+                        'telexVouchers.latestStatus',
+                        'disbursementVouchers.latestStatus',
+                    ])
                     ->search($search)
                     ->where(function ($query) {
                         $query->doesntHave('bankTransactions');
@@ -578,6 +604,7 @@ class TransactionReconDetails extends Component
             return
                 CashVoucher::organizationWide()
                     ->with(['payee'])
+                    ->with('bankTransactions')
                     ->search($search)
                     ->where(function($query){
                         $query->doesntHave('bankTransactions');
@@ -599,7 +626,7 @@ class TransactionReconDetails extends Component
         if ($this->bank_transaction->withdrawal > 0) {
             return
                 CheckVoucher::organizationWide()
-                    ->with(['payee'])
+                    ->with(['payee', 'bankTransactions'])
                     ->search($search)
                     ->where(function($query){
                         $query->doesntHave('bankTransactions');
@@ -621,7 +648,7 @@ class TransactionReconDetails extends Component
         if ($this->bank_transaction->withdrawal > 0) {
             return
                 TelexVoucher::organizationWide()
-                    ->with(['payee'])
+                    ->with(['payee', 'bankTransactions'])
                     ->search($search)
                     ->where(function($query){
                         $query->doesntHave('bankTransactions');
@@ -643,7 +670,7 @@ class TransactionReconDetails extends Component
         if ($this->bank_transaction->withdrawal > 0) {
             return
                 Voucher::organizationWide()
-                    ->with(['payee'])
+                    ->with(['payee', 'bankTransactions'])
                     ->search($search)
                     ->where(function($query){
                         $query->doesntHave('bankTransactions');
@@ -663,7 +690,7 @@ class TransactionReconDetails extends Component
     protected function budgetAllocationNoBanksQuery($search)
     {
         if ($this->bank_transaction->withdrawal > 0) {
-            return 
+            return
                 BudgetAllocation::organizationWide()
                     ->with(['payee','project'])
                     ->search($search)
@@ -691,10 +718,12 @@ class TransactionReconDetails extends Component
                     organizationWide()
                     ->with(['customer','project'])
                     ->search($search)
-                    ->whereHas('bankTransactions')
-                    ->orWhereHas('bankTransactions', function ($subQuery) {
-                        // Include if related to the current bank transaction
-                        $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
+                    ->with('bankTransactions')
+                    ->where(function ($query) {
+                        $query->whereHas('bankTransactions')
+                            ->orWhereHas('bankTransactions', function ($subQuery) {
+                                $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
+                            });
                     })
                     ->whereHas('statusFlags', function ($q) {
                         $q->whereIn('name', ['Fully collected', 'Tax certificate on-hand'])
@@ -718,17 +747,19 @@ class TransactionReconDetails extends Component
     protected function acknowledgementReceiptQuery($search)
     {
         if ($this->bank_transaction->deposit > 0) {
-            return 
+            return
                 AcknowledgementReceipt::organizationWide()
-                    // ->with(['customer','project'])
+                    ->with(['project', 'bankTransactions'])
                     ->search($search)
                     ->where(function($query){
                         $query->doesntHave('histories');
                     })
-                    ->whereHas('bankTransactions')
-                    ->orWhereHas('bankTransactions', function ($subQuery) {
-                        // Include if related to the current bank transaction
-                        $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
+                    ->with('bankTransactions')
+                    ->where(function ($query) {
+                        $query->whereHas('bankTransactions')
+                            ->orWhereHas('bankTransactions', function ($subQuery) {
+                                $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
+                            });
                     })
                     ->whereHas('latestStatus', function ($query_status) {
                         $query_status->where('name', 'Received');
@@ -746,14 +777,16 @@ class TransactionReconDetails extends Component
     protected function otherInflowQuery($search)
     {
         if ($this->bank_transaction->deposit > 0) {
-            return 
+            return
                 OtherInflow::organizationWide()
                     ->with(['customer','project'])
                     ->search($search)
-                    ->whereHas('bankTransactions')
-                    ->orWhereHas('bankTransactions', function ($subQuery) {
-                        // Include if related to the current bank transaction
-                        $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
+                    ->with('bankTransactions')
+                    ->where(function ($query) {
+                        $query->whereHas('bankTransactions')
+                            ->orWhereHas('bankTransactions', function ($subQuery) {
+                                $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
+                            });
                     })
                     // Filtering less than the bank transaction
                     // ->where('total_expected_amt', '<=', $this->bank_transaction->deposit)
@@ -778,10 +811,12 @@ class TransactionReconDetails extends Component
                 PaymentRequest::organizationWide()
                     ->with(['payee','project'])
                     ->search($search)
-                    ->whereHas('bankTransactions')
-                    ->orWhereHas('bankTransactions', function ($subQuery) {
-                        // Include if related to the current bank transaction
-                        $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
+                    ->with('bankTransactions')
+                    ->where(function ($query) {
+                        $query->whereHas('bankTransactions')
+                            ->orWhereHas('bankTransactions', function ($subQuery) {
+                                $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
+                            });
                     })
                     // Filtering less than the bank transaction
                     // ->where('total_amt', '<=', $this->bank_transaction->withdrawal)
@@ -808,14 +843,16 @@ class TransactionReconDetails extends Component
     protected function budgetAllocationQuery($search)
     {
         if ($this->bank_transaction->withdrawal > 0) {
-            return 
+            return
                 BudgetAllocation::organizationWide()
                     ->with(['payee','project'])
                     ->search($search)
-                    ->whereHas('bankTransactions')
-                    ->orWhereHas('bankTransactions', function ($subQuery) {
-                        // Include if related to the current bank transaction
-                        $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
+                    ->with('bankTransactions')
+                    ->where(function ($query) {
+                        $query->whereHas('bankTransactions')
+                            ->orWhereHas('bankTransactions', function ($subQuery) {
+                                $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
+                            });
                     })
                     // Filtering less than the bank transaction
                     // ->where('total_amt', '<=', $this->bank_transaction->withdrawal)
@@ -864,7 +901,7 @@ class TransactionReconDetails extends Component
         if ($this->bank_transaction->withdrawal > 0) {
             return
                 CheckVoucher::organizationWide()
-                    ->with(['payee'])
+                    ->with(['payee', 'bankTransactions'])
                     ->search($search)
                     ->where(function($query){
                         $query->doesntHave('paymentRequests');
@@ -890,7 +927,7 @@ class TransactionReconDetails extends Component
         if ($this->bank_transaction->withdrawal > 0) {
             return
                 TelexVoucher::organizationWide()
-                    ->with(['payee'])
+                    ->with(['payee', 'bankTransactions'])
                     ->search($search)
                     ->where(function($query){
                         $query->doesntHave('paymentRequests');
@@ -916,7 +953,7 @@ class TransactionReconDetails extends Component
         if ($this->bank_transaction->withdrawal > 0) {
             return
                 Voucher::organizationWide()
-                    ->with(['payee'])
+                    ->with(['payee', 'bankTransactions'])
                     ->search($search)
                     ->where(function($query){
                         $query->doesntHave('paymentRequests');

@@ -115,7 +115,7 @@
 	      </div>
 	    </div>
 	  </div>
-    @widget('bank_transaction')
+    {{-- @widget('bank_transaction') --}}
 
 
     @include('_partials.alert-filter', ['allowedQueryParams' => [
