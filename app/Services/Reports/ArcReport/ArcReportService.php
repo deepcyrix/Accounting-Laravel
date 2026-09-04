@@ -74,9 +74,7 @@ class ArcReportService
             if ($valueA === null) return 1;
             if ($valueB === null) return -1;
 
-            $cmp = is_numeric($valueA) && is_numeric($valueB)
-                ? $valueA <=> $valueB
-                : strcasecmp((string) $valueA, (string) $valueB);
+            $cmp = CollectionHelper::compareValues($valueA, $valueB);
 
             return $direction === 'asc' ? $cmp : -$cmp;
         })->values();
@@ -122,7 +120,7 @@ class ArcReportService
     /**
      * Handle sorting and pagination.
      */
-    public function sortAndPaginate($query, bool $isPaginated, $project_status = null, $sort = 'defaultSort', $direction = 'desc')
+    public function sortAndPaginate($query, bool $isPaginated, $project_status = null, $sort = null, $direction = 'desc')
     {
         $sorted = $query->get();
 
@@ -153,7 +151,9 @@ class ArcReportService
             });
         }
 
-        $sorted = $this->sortRows($sorted, $sort, $direction);
+        if ($sort !== null) {
+            $sorted = $this->sortRows($sorted, $sort, $direction);
+        }
 
         // Handle pagination if required
         if ($isPaginated) {

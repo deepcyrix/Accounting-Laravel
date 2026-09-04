@@ -14,11 +14,11 @@
         <tr>
           <th class="dtheader ps-3">@sortablelink('code','Invoice ID')</th>
           <th class="dtheader">
-            <x-sortable-custom column="getEntry" label="Customer" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+            <x-sortable-header column="getEntry" label="Customer" />
           </th>
           <th class="dtheader">@sortablelink('created_at', 'Date Collected')</th>
           <th class="dtheader text-end">
-            <x-sortable-custom column="getAmount" label="Amount" direction="{{ request()->get('direction') }}"></x-sortable-custom>
+            <x-sortable-header column="getAmount" label="Amount" />
           </th>
           <th class="dtheader text-center">Status</th>
           <th class="dtheader">Remarks</th>

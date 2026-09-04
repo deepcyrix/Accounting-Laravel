@@ -93,9 +93,12 @@ class PrepareDataService
 
         $descending = $direction === 'desc';
 
-        return $months->sortBy(function ($month) use ($groupedSales, $sort) {
-            return (float) ($groupedSales["$sort-$month"] ?? 0);
-        }, SORT_REGULAR, $descending)->values();
+        return $months->sort(function ($a, $b) use ($groupedSales, $sort, $descending) {
+            $valA = (float) ($groupedSales["$sort-$a"] ?? 0);
+            $valB = (float) ($groupedSales["$sort-$b"] ?? 0);
+            $cmp = $valA <=> $valB;
+            return $descending ? -$cmp : $cmp;
+        })->values();
     }
 
     public function sortVatRows(array $rows, $totalsByYear, $sort = null, $direction = 'asc')
@@ -104,13 +107,22 @@ class PrepareDataService
             return $rows;
         }
 
+        $hasNull = false;
+        foreach ($rows as $row) {
+            if (!isset($totalsByYear[$sort][$row['key']])) {
+                $hasNull = true;
+                break;
+            }
+        }
+        if ($hasNull) {
+            return $rows;
+        }
+
         $descending = $direction === 'desc';
 
         $ranked = $rows;
         uasort($ranked, function ($a, $b) use ($totalsByYear, $sort) {
-            $valueA = (float) ($totalsByYear[$sort][$a['key']] ?? 0);
-            $valueB = (float) ($totalsByYear[$sort][$b['key']] ?? 0);
-            return $valueA <=> $valueB;
+            return (float) $totalsByYear[$sort][$a['key']] <=> (float) $totalsByYear[$sort][$b['key']];
         });
 
         if ($descending) {
@@ -120,7 +132,7 @@ class PrepareDataService
         return $ranked;
     }
 
-    public function calculatePerCustomer(int $organization_id, $startDate, $endDate, $isPaginated = false, $sort = 'customer', $direction = 'asc')
+    public function calculatePerCustomer(int $organization_id, $startDate, $endDate, $isPaginated = false, $sort = null, $direction = 'asc')
     {
         // Eager load invoices for each customer, limited by date range
         $customers = Customer::where('organization_id', $organization_id)
@@ -159,20 +171,37 @@ class PrepareDataService
 
     protected function sortCustomers($customers, $totalsByCustomerYear, $sort, $direction)
     {
-        $descending = $direction === 'desc';
+        if ($sort === null) {
+            return $customers->values();
+        }
 
         if ($sort === 'customer') {
             return $customers
-                ->sortBy(function ($customer) {
-                    return strtolower($customer->entry);
-                }, SORT_REGULAR, $descending)
+                ->sort(function ($a, $b) {
+                    $valueA = $a->entry;
+                    $valueB = $b->entry;
+
+                    if ($valueA === null && $valueB === null) return 0;
+                    if ($valueA === null) return 1;
+                    if ($valueB === null) return -1;
+
+                    return strcasecmp((string) $valueA, (string) $valueB);
+                })
                 ->values();
         }
 
         return $customers
-            ->sortBy(function ($customer) use ($totalsByCustomerYear, $sort) {
-                return (float) ($totalsByCustomerYear[$customer->id][$sort] ?? 0);
-            }, SORT_REGULAR, $descending)
+            ->sort(function ($a, $b) use ($totalsByCustomerYear, $sort, $direction) {
+                $valueA = $totalsByCustomerYear[$a->id][$sort] ?? null;
+                $valueB = $totalsByCustomerYear[$b->id][$sort] ?? null;
+
+                if ($valueA === null && $valueB === null) return 0;
+                if ($valueA === null) return 1;
+                if ($valueB === null) return -1;
+
+                $cmp = (float) $valueA <=> (float) $valueB;
+                return $direction === 'asc' ? $cmp : -$cmp;
+            })
             ->values();
     } 
 

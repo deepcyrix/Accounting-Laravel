@@ -23,14 +23,60 @@ class ConsolidatedReport implements WithMultipleSheets
 
     public $direction;
 
-    public function __construct($organization_id, $reportDate, $period, $categories, $sort = null, $direction = 'asc')
-    {
+    public $invoiceSort;
+
+    public $invoiceDirection;
+
+    public $receiptSort;
+
+    public $receiptDirection;
+
+    public $otherInflowSort;
+
+    public $otherInflowDirection;
+
+    public $paymentRequestSort;
+
+    public $paymentRequestDirection;
+
+    public $budgetAllocationSort;
+
+    public $budgetAllocationDirection;
+
+    public function __construct(
+        $organization_id,
+        $reportDate,
+        $period,
+        $categories,
+        $sort = null,
+        $direction = 'asc',
+        $invoiceSort = null,
+        $invoiceDirection = 'asc',
+        $receiptSort = null,
+        $receiptDirection = 'asc',
+        $otherInflowSort = null,
+        $otherInflowDirection = 'asc',
+        $paymentRequestSort = null,
+        $paymentRequestDirection = 'asc',
+        $budgetAllocationSort = null,
+        $budgetAllocationDirection = 'asc'
+    ) {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->period = $period;
         $this->categories = $categories;
         $this->sort = $sort;
         $this->direction = $direction;
+        $this->invoiceSort = $invoiceSort;
+        $this->invoiceDirection = $invoiceDirection;
+        $this->receiptSort = $receiptSort;
+        $this->receiptDirection = $receiptDirection;
+        $this->otherInflowSort = $otherInflowSort;
+        $this->otherInflowDirection = $otherInflowDirection;
+        $this->paymentRequestSort = $paymentRequestSort;
+        $this->paymentRequestDirection = $paymentRequestDirection;
+        $this->budgetAllocationSort = $budgetAllocationSort;
+        $this->budgetAllocationDirection = $budgetAllocationDirection;
     }
 
     public function sheets(): array
@@ -59,6 +105,8 @@ class ConsolidatedReport implements WithMultipleSheets
             $this->reportDate,
             $this->period,
             $this->categories,
+            $this->invoiceSort,
+            $this->invoiceDirection,
         );
 
         $sheets['Expected Advance Collections'] = new ExpectedAdvanceCollections(
@@ -66,6 +114,8 @@ class ConsolidatedReport implements WithMultipleSheets
             $this->reportDate,
             $this->period,
             $this->categories,
+            $this->receiptSort,
+            $this->receiptDirection,
         );
 
         $sheets['Expected Other Inflows'] = new ExpectedOtherInflows(
@@ -73,6 +123,8 @@ class ConsolidatedReport implements WithMultipleSheets
             $this->reportDate,
             $this->period,
             $this->categories,
+            $this->otherInflowSort,
+            $this->otherInflowDirection,
         );
 
         $sheets['Anticipated Disbursement'] = new AnticipatedDisbursements(
@@ -80,6 +132,8 @@ class ConsolidatedReport implements WithMultipleSheets
             $this->reportDate,
             $this->period,
             $this->categories,
+            $this->paymentRequestSort,
+            $this->paymentRequestDirection,
         );
 
         $sheets['Anticipated Budget Allocation'] = new AnticipatedBudgetAllocation(
@@ -87,6 +141,8 @@ class ConsolidatedReport implements WithMultipleSheets
             $this->reportDate,
             $this->period,
             $this->categories,
+            $this->budgetAllocationSort,
+            $this->budgetAllocationDirection,
         );
 
         return $sheets;

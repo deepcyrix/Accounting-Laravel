@@ -6,6 +6,7 @@ use App\Exports\Reports\RollingCash\AllProjects\ProjectsReport;
 use App\Exports\Reports\RollingCash\ByCategory\CategorySheets;
 use App\Exports\Reports\RollingCash\Consolidated\ConsolidatedReport;
 use App\Exports\Reports\RollingCash\PerProject\PerProjectReport;
+use App\Helpers\CollectionHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Reports\RollingCashflowForecastRequest;
 use App\Jobs\ProcessExport;
@@ -18,17 +19,18 @@ use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\PaymentRequest;
-use App\Models\Reports\CustomReport;
 use App\Models\Project;
+use App\Models\Reports\CustomReport;
 use App\Policies\RollingCashPolicy;
 use App\Services\Reports\RollingForecast\AllProjectsService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Contracts\Database\Query\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class RollingCashController extends Controller
 {
@@ -42,7 +44,7 @@ class RollingCashController extends Controller
         ];
 
         // report parameters
-        $type = 'conso'; //default rolling cash report tab
+        $type = 'conso'; // default rolling cash report tab
         $period = strtolower($request->period ?? 'daily');
         $reportDate = request()->report_date ?
             date('Y-m-d', strtotime(request()->report_date)) : date('Y-m-d');
@@ -62,7 +64,7 @@ class RollingCashController extends Controller
         $allCategoryIds = Category::with('descendants')
             ->whereIn('code', $encryptedIds)
             ->get()
-            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->flatMap(fn ($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
 
@@ -73,7 +75,7 @@ class RollingCashController extends Controller
             // })
             ->get();
         $balanceSum = 0;
-        if(request()->perspective !== 'inflows_and_outflows_perspective'){
+        if (request()->perspective !== 'inflows_and_outflows_perspective') {
             foreach ($bankAccounts as $account) {
                 $balanceSum += $account->getPreviousBalanceAttribute(reset($rangeBefore));
             }
@@ -89,9 +91,9 @@ class RollingCashController extends Controller
                 'invoiceItems',
                 'statusFlags' => function ($query) use ($reportDate) {
                     $query->where('created_at', '<=', $reportDate);
-                }
+                },
             ])
-            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+            ->when(! empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                 $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                     $q->whereIn('categories.id', $allCategoryIds);
                 });
@@ -112,18 +114,17 @@ class RollingCashController extends Controller
                     $q->where('name', 'Fully collected')
                         ->whereNotNull('tax_code_id');
                 })
-                ->orWhereDoesntHave('statusFlags', function ($q) {
-                    $q->where('name', 'Fully collected');
-                });
+                    ->orWhereDoesntHave('statusFlags', function ($q) {
+                        $q->where('name', 'Fully collected');
+                    });
             })
             ->orderBy('due_date');
 
         $invoicesByDueDate = $invoicesQuery;
         $invoiceTotals = $this->calculateTotalsByDueDateInvoice($invoicesByDueDate, $rangeFromNow);
 
-
         $receiptsQuery = AcknowledgementReceipt::organizationWide()
-            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+            ->when(! empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                 $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                     $q->whereIn('categories.id', $allCategoryIds);
                 });
@@ -143,9 +144,9 @@ class RollingCashController extends Controller
         $otherInflowsQuery = OtherInflow::organizationWide()
             ->with([
                 'customer',
-                'project'
+                'project',
             ])
-            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+            ->when(! empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                 $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                     $q->whereIn('categories.id', $allCategoryIds);
                 });
@@ -164,7 +165,7 @@ class RollingCashController extends Controller
         $eloPaymentRequests = PaymentRequest::organizationWide()
             ->where('req_payment_date', '<=', end($rangeFromNow))
             ->whereHas('statusFlags', function ($q) {
-                $q->whereIn('name', ['Approved','Uploaded PDF'])
+                $q->whereIn('name', ['Approved', 'Uploaded PDF'])
                     ->where('id', function ($q) {
                         $q->selectRaw('MAX(id)')
                             ->from('status_flags')
@@ -172,7 +173,7 @@ class RollingCashController extends Controller
                             ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
                     });
             })
-            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+            ->when(! empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                 $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                     $q->whereIn('categories.id', $allCategoryIds);
                 });
@@ -186,9 +187,9 @@ class RollingCashController extends Controller
             ->with([
                 'project',
                 'payee',
-                'allocationItems'
+                'allocationItems',
             ])
-            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+            ->when(! empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                 $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                     $q->whereIn('categories.id', $allCategoryIds);
                 });
@@ -311,7 +312,7 @@ class RollingCashController extends Controller
             if ($index != 0) {
                 $date = Carbon::parse($date)->addDay()->toDateString();
             }
-             // Clone the query builder to create a new query instance
+            // Clone the query builder to create a new query instance
             $filteredQuery = clone $items;
 
             // Adjust the query for the date range
@@ -334,19 +335,40 @@ class RollingCashController extends Controller
 
         if ($sort === 'purpose') {
             return $bankAccounts
-                ->sortBy(fn($ba) => strtolower($ba->description ?? ''), SORT_REGULAR, $descending)
+                ->sort(function ($a, $b) use ($descending) {
+                    $comparison = CollectionHelper::compareValues(
+                        strtolower($a->description ?? ''),
+                        strtolower($b->description ?? '')
+                    );
+
+                    return $descending ? -$comparison : $comparison;
+                })
                 ->values();
         }
 
         if ($sort === 'bank_account') {
             return $bankAccounts
-                ->sortBy(fn($ba) => strtolower($ba->bank_filter ?? ''), SORT_REGULAR, $descending)
+                ->sort(function ($a, $b) use ($descending) {
+                    $comparison = CollectionHelper::compareValues(
+                        strtolower($a->bank_filter ?? ''),
+                        strtolower($b->bank_filter ?? '')
+                    );
+
+                    return $descending ? -$comparison : $comparison;
+                })
                 ->values();
         }
 
         if ($sort && strtotime($sort) !== false) {
             return $bankAccounts
-                ->sortBy(fn($ba) => (float) $ba->getPreviousBalanceAttribute($sort), SORT_REGULAR, $descending)
+                ->sort(function ($a, $b) use ($sort, $descending) {
+                    $comparison = CollectionHelper::compareValues(
+                        (float) $a->getPreviousBalanceAttribute($sort),
+                        (float) $b->getPreviousBalanceAttribute($sort)
+                    );
+
+                    return $descending ? -$comparison : $comparison;
+                })
                 ->values();
         }
 
@@ -362,9 +384,13 @@ class RollingCashController extends Controller
         $descending = $direction === 'desc';
 
         return collect($keys)
-            ->sortBy(function ($key) use ($rowValues, $sort) {
-                return (float) ($rowValues[$key][$sort] ?? 0);
-            }, SORT_REGULAR, $descending)
+            ->sort(function ($keyA, $keyB) use ($rowValues, $sort, $descending) {
+                $valueA = $rowValues[$keyA][$sort] ?? 0;
+                $valueB = $rowValues[$keyB][$sort] ?? 0;
+                $comparison = CollectionHelper::compareValues($valueA, $valueB);
+
+                return $descending ? -$comparison : $comparison;
+            })
             ->values()
             ->all();
     }
@@ -378,7 +404,7 @@ class RollingCashController extends Controller
             if ($index != 0) {
                 $date = Carbon::parse($date)->addDay()->toDateString();
             }
-             // Clone the query builder to create a new query instance
+            // Clone the query builder to create a new query instance
             $filteredQuery = clone $items;
 
             // Adjust the query for the date range
@@ -390,7 +416,7 @@ class RollingCashController extends Controller
             }
 
             // $totals[$dueDate] = $filteredQuery->sum('total') - $filteredQuery->sum('ptd');
-            $actual_collected = $filteredQuery->get()->flatMap(function ($invoice){
+            $actual_collected = $filteredQuery->get()->flatMap(function ($invoice) {
                 return $invoice->histories->pluck('pivot.amount');
             })->sum();
             $ewt = $filteredQuery->sum('ewt');
@@ -431,9 +457,9 @@ class RollingCashController extends Controller
                 ]);
             }
         }
-        if($request->report_date) {
+        if ($request->report_date) {
             $request->merge([
-                'end_date' => $request->report_date
+                'end_date' => $request->report_date,
             ]);
         }
 
@@ -446,7 +472,7 @@ class RollingCashController extends Controller
         $allCategoryIds = Category::with('descendants')
             ->whereIn('code', $encryptedIds)
             ->get()
-            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->flatMap(fn ($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
 
@@ -465,43 +491,43 @@ class RollingCashController extends Controller
                 'paymentRequests.bankTransactions',
             ])
             ->search($search)
-            //ACTUAL SUM
-            ->withSum(['invoices as total_invoice_actuals' => function ($query) use($startDate, $endDate, $allCategoryIds) {
+            // ACTUAL SUM
+            ->withSum(['invoices as total_invoice_actuals' => function ($query) use ($startDate, $endDate, $allCategoryIds) {
                 $query->join('transactables', function ($join) {
                     $join->on('invoices.id', '=', 'transactables.transactable_id')
                         ->where('transactables.transactable_type', '=', Invoice::class);
                 });
-                $query->whereHas('bankTransactions', function ($query) use($startDate, $endDate) {
+                $query->whereHas('bankTransactions', function ($query) use ($startDate, $endDate) {
                     $query->where('recon_status', 'reconciled');
                     $query->whereBetween('date', [$startDate, $endDate]);
                 });
-                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->when(! empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                     $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                         $q->whereIn('categories.id', $allCategoryIds);
                     });
                 });
             }], 'transactables.allocated_amount')
-            ->withSum(['otherInflows as total_other_inflow_actuals' => function ($query) use($startDate, $endDate, $allCategoryIds) {
+            ->withSum(['otherInflows as total_other_inflow_actuals' => function ($query) use ($startDate, $endDate, $allCategoryIds) {
                 $query->join('transactables', function ($join) {
                     $join->on('other_inflows.id', '=', 'transactables.transactable_id')
                         ->where('transactables.transactable_type', '=', OtherInflow::class);
                 });
-                $query->whereHas('bankTransactions', function ($query) use($startDate, $endDate) {
+                $query->whereHas('bankTransactions', function ($query) use ($startDate, $endDate) {
                     $query->where('recon_status', 'reconciled');
                     $query->whereBetween('date', [$startDate, $endDate]);
                 });
-                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->when(! empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                     $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                         $q->whereIn('categories.id', $allCategoryIds);
                     });
                 });
             }], 'transactables.allocated_amount')
-            ->withSum(['paymentRequests as total_payment_request_actuals' => function ($query) use($startDate, $endDate, $allCategoryIds) {
+            ->withSum(['paymentRequests as total_payment_request_actuals' => function ($query) use ($startDate, $endDate, $allCategoryIds) {
                 $query->join('transactables', function ($join) {
                     $join->on('payment_requests.id', '=', 'transactables.transactable_id')
                         ->where('transactables.transactable_type', '=', PaymentRequest::class);
                 });
-                $query->whereHas('bankTransactions', function ($query) use($startDate, $endDate) {
+                $query->whereHas('bankTransactions', function ($query) use ($startDate, $endDate) {
                     $query->where('recon_status', 'reconciled');
                     $query->whereBetween('date', [$startDate, $endDate]);
                 });
@@ -514,46 +540,46 @@ class RollingCashController extends Controller
                                 ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
                         });
                 });
-                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->when(! empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                     $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                         $q->whereIn('categories.id', $allCategoryIds);
                     });
                 });
                 // $query->whereBetween('request_date', [$startDate, $endDate]);
             }], 'transactables.allocated_amount')
-            ->withSum(['budgetAllocations as total_budget_allocation_actuals' => function ($query) use($startDate, $endDate, $allCategoryIds) {
+            ->withSum(['budgetAllocations as total_budget_allocation_actuals' => function ($query) use ($startDate, $endDate, $allCategoryIds) {
                 $query->join('transactables', function ($join) {
                     $join->on('budget_allocations.id', '=', 'transactables.transactable_id')
                         ->where('transactables.transactable_type', '=', BudgetAllocation::class);
                 });
-                $query->whereHas('bankTransactions', function ($query) use($startDate, $endDate) {
+                $query->whereHas('bankTransactions', function ($query) use ($startDate, $endDate) {
                     $query->where('recon_status', 'reconciled');
                     $query->whereBetween('date', [$startDate, $endDate]);
                 });
-                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->when(! empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                     $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                         $q->whereIn('categories.id', $allCategoryIds);
                     });
                 });
             }], 'transactables.allocated_amount')
-            //FORECAST SUM
-            //Invoice Start
-            ->withSum(['invoices as total_amount_invoice_forecast' => fn($q) => $this->invoiceForecastQuery($q, 'total', $dateRanges, $allCategoryIds)], 'invoices.total')
-            ->withSum(['invoices as total_ewt_invoice_forecast' => fn($q) => $this->invoiceForecastQuery($q, 'ewt', $dateRanges, $allCategoryIds)], 'invoices.ewt')
-            ->withSum(['invoices as total_paid_invoice_forecast' => fn($q) => $this->invoiceForecastQuery($q, 'amount', $dateRanges, $allCategoryIds)], 'collection_history_invoice.amount')
+            // FORECAST SUM
+            // Invoice Start
+            ->withSum(['invoices as total_amount_invoice_forecast' => fn ($q) => $this->invoiceForecastQuery($q, 'total', $dateRanges, $allCategoryIds)], 'invoices.total')
+            ->withSum(['invoices as total_ewt_invoice_forecast' => fn ($q) => $this->invoiceForecastQuery($q, 'ewt', $dateRanges, $allCategoryIds)], 'invoices.ewt')
+            ->withSum(['invoices as total_paid_invoice_forecast' => fn ($q) => $this->invoiceForecastQuery($q, 'amount', $dateRanges, $allCategoryIds)], 'collection_history_invoice.amount')
             // Invoice End
-            ->withSum(['otherInflows as total_other_inflow_forecast' => function ($query) use($startDate, $endDate, $allCategoryIds) {
+            ->withSum(['otherInflows as total_other_inflow_forecast' => function ($query) use ($endDate, $allCategoryIds) {
                 $query->whereHas('latestStatus', function ($query_status) {
                     $query_status->where('name', 'Active');
                 });
                 $query->where('expected_date', '<=', $endDate);
-                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->when(! empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                     $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                         $q->whereIn('categories.id', $allCategoryIds);
                     });
                 });
             }], 'other_inflows.total_expected_amt')
-            ->withSum(['paymentRequests as total_payment_request_forecast' => function ($query) use($startDate, $endDate, $allCategoryIds) {
+            ->withSum(['paymentRequests as total_payment_request_forecast' => function ($query) use ($startDate, $endDate, $allCategoryIds) {
                 $query->doesntHave('bankTransactions');
                 $query->whereHas('statusFlags', function ($q) {
                     $q->whereIn('name', ['Uploaded PDF', 'Approved']) // include Closed status for Scenario 1
@@ -565,27 +591,27 @@ class RollingCashController extends Controller
                         });
                 });
                 $query->whereBetween('request_date', [$startDate, $endDate]);
-                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->when(! empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                     $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                         $q->whereIn('categories.id', $allCategoryIds);
                     });
                 });
             }], 'payment_requests.total_amt')
-            ->withSum(['budgetAllocations as total_budget_allocation_forecast' => function ($query) use($startDate, $endDate, $allCategoryIds) {
+            ->withSum(['budgetAllocations as total_budget_allocation_forecast' => function ($query) use ($endDate, $allCategoryIds) {
                 $query->doesntHave('bankTransactions');
                 $query->where('approx_date', '<=', $endDate);
                 $query->whereHas('latestStatus', function ($query_status) {
                     $query_status->where('name', 'Active');
                 });
-                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                $query->when(! empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                     $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                         $q->whereIn('categories.id', $allCategoryIds);
                     });
                 });
             }], 'budget_allocations.total_amt')
             ->get()
-            //Invoice Mapping Outstanding Balance
-            ->map(function($project){
+            // Invoice Mapping Outstanding Balance
+            ->map(function ($project) {
                 $outstanding_balance = $project->total_amount_invoice_forecast - ($project->total_paid_invoice_forecast + $project->total_ewt_invoice_forecast);
                 $project->total_invoice_forecast = $outstanding_balance;
                 $project->actual_cash_inflows = $project->total_invoice_actuals + $project->total_other_inflow_actuals;
@@ -596,11 +622,10 @@ class RollingCashController extends Controller
                 $project->cash_flow_forecast = ($project->net_flow + $project->expected_inflows) - $project->expected_outflows;
 
                 return $project;
-            })
-            ;
+            });
 
         $allProjectsService = new AllProjectsService();
-        $sort = $request->get('sort', 'defaultSort');
+        $sort = $request->get('sort');
         $direction = $request->get('direction', 'desc');
         $allProjects = $allProjectsService->sortAndPaginate($projects, false, $sort, $direction);
         $projects = $allProjectsService->sortAndPaginate($projects, $isPaginated, $sort, $direction);
@@ -635,8 +660,8 @@ class RollingCashController extends Controller
     /**
      * Reusable query for invoice forecast calculations.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param string $column
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  string  $column
      * @return void
      */
     protected function invoiceForecastQuery($query, $column, $dateRanges, $allCategoryIds)
@@ -658,13 +683,13 @@ class RollingCashController extends Controller
                     $q->where('name', 'Fully collected')
                         ->whereNotNull('tax_code_id');
                 })
-                ->orWhereDoesntHave('statusFlags', function ($q) {
-                    $q->where('name', 'Fully collected');
-                });
+                    ->orWhereDoesntHave('statusFlags', function ($q) {
+                        $q->where('name', 'Fully collected');
+                    });
             })
             ->where('due_date', '<=', end($dateRanges));
 
-        $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+        $query->when(! empty($allCategoryIds), function ($query) use ($allCategoryIds) {
             $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                 $q->whereIn('categories.id', $allCategoryIds);
             });
@@ -675,6 +700,7 @@ class RollingCashController extends Controller
             $query->join('collection_history_invoice', 'invoices.id', '=', 'collection_history_invoice.invoice_id');
         }
     }
+
     public function projects(Request $request)
     {
         $this->authorize('view-any', RollingCashPolicy::class);
@@ -687,8 +713,6 @@ class RollingCashController extends Controller
     /**
      *  CATEGORY METHODS START
      */
-
-
     public function prepareByCategoryData(Request $request, $isPaginated = false)
     {
         $organization = auser()->organization;
@@ -701,7 +725,7 @@ class RollingCashController extends Controller
         $type = 'by-category';
         $request->merge(['type' => $type]);
 
-        $reportDate =  request()->report_date ? Carbon::parse(request()->report_date)->format('Y-m-d') : date('Y-m-d');
+        $reportDate = request()->report_date ? Carbon::parse(request()->report_date)->format('Y-m-d') : date('Y-m-d');
 
         $categories = Category::organizationWide()
             ->get();
@@ -746,11 +770,11 @@ class RollingCashController extends Controller
                 ->withWarning('Maximum Reports has been reached.');
         }
 
-        try{
+        try {
 
             $custom_report = new CustomReport;
             $custom_report->organization_id = $organization->id;
-            $custom_report->name = "Rolling Cashflow Forecast";
+            $custom_report->name = 'Rolling Cashflow Forecast';
             $custom_report->slug = 'rolling-cashflow-forecast';
             $custom_report->label_name = $request->name;
             $custom_report->description = $request->description;
@@ -758,33 +782,34 @@ class RollingCashController extends Controller
             $custom_report->save();
 
             $custom_report->configurations()->updateOrCreate(
-            ['key' => 'categories'],
-            [
-                'organization_id' => $organization->id,
-                'value' => json_encode($request->categories),
-                'value_type' => 'json'
-            ]
+                ['key' => 'categories'],
+                [
+                    'organization_id' => $organization->id,
+                    'value' => json_encode($request->categories),
+                    'value_type' => 'json',
+                ]
             );
 
             DB::commit();
+
             return redirect()
                 ->route('portal.rolling-cashflow.by-category')
                 ->withSuccess('Successfully created a report.');
         } catch (\Exception $e) {
-        DB::rollBack();
+            DB::rollBack();
 
-        \Illuminate\Support\Facades\Log::error("Error Creating Rolling Cashflow Report {$e->getMessage()}", [
-            'stack' => $e->getTraceAsString()
-        ]);
+            Log::error("Error Creating Rolling Cashflow Report {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString(),
+            ]);
 
-        return redirect()
-            ->route('portal.rolling-cashflow.by-category')
-            ->withDanger(
-                "Report could not be saved. No changes were made.
-                Please contact your system administrator if the issue continues."
-            );
+            return redirect()
+                ->route('portal.rolling-cashflow.by-category')
+                ->withDanger(
+                    'Report could not be saved. No changes were made.
+                Please contact your system administrator if the issue continues.'
+                );
+        }
     }
-}
 
     public function edit($id)
     {
@@ -795,7 +820,7 @@ class RollingCashController extends Controller
             ->firstOrFail();
 
         return response()->json([
-            'report' => $report
+            'report' => $report,
         ]);
     }
 
@@ -805,12 +830,12 @@ class RollingCashController extends Controller
 
         $organization = auser()->organization;
 
-        try{
+        try {
 
             $cipher = decrypt($id);
             $custom_report = CustomReport::findOrFail($cipher);
             $custom_report->organization_id = $organization->id;
-            $custom_report->name = "Rolling Cashflow Forecast";
+            $custom_report->name = 'Rolling Cashflow Forecast';
             $custom_report->slug = 'rolling-cashflow-forecast';
             $custom_report->label_name = $request->name;
             $custom_report->description = $request->description;
@@ -818,34 +843,34 @@ class RollingCashController extends Controller
             $custom_report->save();
 
             $custom_report->configurations()->updateOrCreate(
-            ['key' => 'categories'],
-            [
-                'organization_id' => $organization->id,
-                'value' => json_encode($request->categories),
-                'value_type' => 'json'
-            ]
+                ['key' => 'categories'],
+                [
+                    'organization_id' => $organization->id,
+                    'value' => json_encode($request->categories),
+                    'value_type' => 'json',
+                ]
             );
 
             DB::commit();
+
             return redirect()
                 ->route('portal.rolling-cashflow.by-category')
                 ->withSuccess('Successfully created a report.');
         } catch (\Exception $e) {
-        DB::rollBack();
+            DB::rollBack();
 
-        \Illuminate\Support\Facades\Log::error("Error Updating Rolling Cashflow Report {$e->getMessage()}", [
-            'stack' => $e->getTraceAsString()
-        ]);
+            Log::error("Error Updating Rolling Cashflow Report {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString(),
+            ]);
 
-        return redirect()
-            ->route('portal.rolling-cashflow.by-category')
-            ->withDanger(
-                "Report could not be updated. No changes were made.
-                Please contact your system administrator if the issue continues."
-            );
+            return redirect()
+                ->route('portal.rolling-cashflow.by-category')
+                ->withDanger(
+                    'Report could not be updated. No changes were made.
+                Please contact your system administrator if the issue continues.'
+                );
+        }
     }
-}
-
 
     public function destroy($id)
     {
@@ -858,15 +883,12 @@ class RollingCashController extends Controller
 
         return redirect()
             ->route('portal.rolling-cashflow.by-category')
-            ->withSuccess("Scenario entry deleted!");
+            ->withSuccess('Scenario entry deleted!');
     }
-
 
     /**
      *  CATEGORY METHODS END
      */
-
-
     public function prepareDetailedData(Request $request, $isPaginated = true)
     {
 
@@ -883,15 +905,14 @@ class RollingCashController extends Controller
 
         $projects = Project::organizationWide()->get();
         $project_code = $request->project !== null ? $request->project : '';
-        $requestProject = Project::
-            when($project_code, function ($query, $project_code) {
-                $query->whereCode($project_code);
-            })
+        $requestProject = Project::when($project_code, function ($query, $project_code) {
+            $query->whereCode($project_code);
+        })
             ->first();
         $project = $requestProject ?? ($projects->isNotEmpty() ? $projects->first() : null);
-        if (!$project) {
+        if (! $project) {
             // Handle the case where there are no projects and no request project
-            return redirect()->route("portal.projects.index")
+            return redirect()->route('portal.projects.index')
                 ->withDanger('No projects found.');
         }
         session()->put('projectCode', $project->code);
@@ -914,7 +935,7 @@ class RollingCashController extends Controller
         $allCategoryIds = Category::with('descendants')
             ->whereIn('code', $encryptedIds)
             ->get()
-            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->flatMap(fn ($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
 
@@ -935,7 +956,7 @@ class RollingCashController extends Controller
         $invoicesQuery = $project->invoices()
             ->where('due_date', '<=', end($rangeFromNow))
             ->whereIn('collection_status', ['unpaid', 'partial'])
-            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+            ->when(! empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                 $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                     $q->whereIn('categories.id', $allCategoryIds);
                 });
@@ -948,9 +969,9 @@ class RollingCashController extends Controller
         $otherInflowsQuery = $project->otherInflows()
             ->with([
                 'customer',
-                'project'
+                'project',
             ])
-            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+            ->when(! empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                 $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                     $q->whereIn('categories.id', $allCategoryIds);
                 });
@@ -967,7 +988,7 @@ class RollingCashController extends Controller
         $otherInflowTotals = $this->calculateTotalsByDueDate($otherInflowsByDueDate, $rangeFromNow, 'expected_date', 'total_expected_amt');
 
         $eloPaymentRequests = $project->paymentRequests()
-            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+            ->when(! empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                 $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                     $q->whereIn('categories.id', $allCategoryIds);
                 });
@@ -977,7 +998,7 @@ class RollingCashController extends Controller
             //     $query->whereIn('name', ['Approved','Uploaded PDF']);
             // })
             ->whereHas('statusFlags', function ($q) {
-                $q->whereIn('name', ['Approved','Uploaded PDF'])
+                $q->whereIn('name', ['Approved', 'Uploaded PDF'])
                     ->where('id', function ($q) {
                         $q->selectRaw('MAX(id)')
                             ->from('status_flags')
@@ -985,19 +1006,18 @@ class RollingCashController extends Controller
                             ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
                     });
             })
-        ->orderBy('req_payment_date');
+            ->orderBy('req_payment_date');
 
         $paymentRequestsByDueDate = $eloPaymentRequests;
         $paymentRequestTotals = $this->calculateTotalsByDueDate($paymentRequestsByDueDate, $rangeFromNow, 'req_payment_date', 'total_amt');
-
 
         $budgetQuery = $project->budgetAllocations()
             ->with([
                 'project',
                 'payee',
-                'allocationItems'
+                'allocationItems',
             ])
-            ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+            ->when(! empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                 $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                     $q->whereIn('categories.id', $allCategoryIds);
                 });
@@ -1072,13 +1092,14 @@ class RollingCashController extends Controller
             'project'
         );
     }
+
     public function detailed(Request $request)
     {
         $this->authorize('view-any', RollingCashPolicy::class);
 
         $data = $this->prepareDetailedData($request, true);
         // Check if $data is an instance of RedirectResponse
-        if ($data instanceof \Illuminate\Http\RedirectResponse) {
+        if ($data instanceof RedirectResponse) {
             return $data;  // If it's a redirect, proceed with it
         }
 
@@ -1094,30 +1115,41 @@ class RollingCashController extends Controller
         $organization = auser()->organization;
         $user = auser();
 
-        //Session Parameters
+        // Session Parameters
         $reportDate = request()->get('reportDate');
         $period = request()->get('period');
         $type = $request->get('type', 'conso');
         $categories = request()->get('categories');
 
-        //Session Parameter for All Projects
+        // Session Parameter for All Projects
         $startDate = request()->get('start_date');
         $endDate = request()->get('end_date');
         $search = request()->get('search', '');
 
-        //Session Parameter for Per Project
+        // Session Parameter for Per Project
         $projectCode = session()->get('projectCode');
 
-        switch($type) {
+        switch ($type) {
             case 'conso':
                 $exportClass = new ConsolidatedReport($organization->id, $reportDate, $period, $categories,
                     request()->get('sort'),
-                    request()->get('direction', 'asc'));
+                    request()->get('direction', 'asc'),
+                    request()->get('sched_invoice_sort'),
+                    request()->get('sched_invoice_direction', 'asc'),
+                    request()->get('sched_ar_sort'),
+                    request()->get('sched_ar_direction', 'asc'),
+                    request()->get('sched_other_sort'),
+                    request()->get('sched_other_direction', 'asc'),
+                    request()->get('sched_pr_sort'),
+                    request()->get('sched_pr_direction', 'asc'),
+                    request()->get('sched_ba_sort'),
+                    request()->get('sched_ba_direction', 'asc'),
+                );
                 $returnRoute = 'portal.rolling-cashflow.forecast';
                 break;
             case 'projects':
                 $exportClass = new ProjectsReport($organization->id, $startDate, $endDate, $search, $categories,
-                    request()->get('sort', 'defaultSort'),
+                    request()->get('sort'),
                     request()->get('direction', 'desc'));
                 $returnRoute = 'portal.rolling-cashflow.projects';
                 break;
@@ -1131,29 +1163,40 @@ class RollingCashController extends Controller
                 $custom_report = CustomReport::findOrFail(decrypt(request()->get('custom_report')));
 
                 $exportClass = new CategorySheets(
-                        $organization->id,
-                        $custom_report,
-                        $reportDate,
-                        $has_breakdowns,
-                    );
+                    $organization->id,
+                    $custom_report,
+                    $reportDate,
+                    $has_breakdowns,
+                );
 
-                $returnRoute = "portal.rolling-cashflow.by-category";
+                $returnRoute = 'portal.rolling-cashflow.by-category';
                 break;
             default:
                 $exportClass = new ConsolidatedReport($organization->id, $reportDate, $period, $categories,
                     request()->get('sort'),
-                    request()->get('direction', 'asc'));
+                    request()->get('direction', 'asc'),
+                    request()->get('sched_invoice_sort'),
+                    request()->get('sched_invoice_direction', 'asc'),
+                    request()->get('sched_ar_sort'),
+                    request()->get('sched_ar_direction', 'asc'),
+                    request()->get('sched_other_sort'),
+                    request()->get('sched_other_direction', 'asc'),
+                    request()->get('sched_pr_sort'),
+                    request()->get('sched_pr_direction', 'asc'),
+                    request()->get('sched_ba_sort'),
+                    request()->get('sched_ba_direction', 'asc'),
+                );
                 $returnRoute = 'portal.rolling-cashflow.forecast';
         }
 
         ProcessExport::dispatch(
-                $exportClass,
-                $request->file_name,
-                $user,
-                'local_public'
-            )
+            $exportClass,
+            $request->file_name,
+            $user,
+            'local_public'
+        )
             ->onConnection('redis')
-            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
+            ->onQueue(env('APP_ENV').'_'.env('APP_NAME_LOWERCASE').'_export');
 
         return redirect()
             ->route($returnRoute, array_merge(request()->all()))
@@ -1165,36 +1208,36 @@ class RollingCashController extends Controller
         switch ($type) {
             case 'conso':
                 $data = $this->prepareConsolidatedData(request(), false);
-                $documentView = "reports.rolling-cash.conso.document";
+                $documentView = 'reports.rolling-cash.conso.document';
                 $filename = "{$data['organization']->name} Consolidated Rolling Cashflow Forecast";
-                $reportTitle = "Rolling Cashflow Forecast (Consolidated)";
+                $reportTitle = 'Rolling Cashflow Forecast (Consolidated)';
                 $orientation = 'portrait';
                 $period = ucfirst($data['period']);
                 $date = date('M d Y', strtotime($data['reportDate']));
                 request()->merge([
                     'extra_details' => [
-                        "date" => "As of {$date}",
-                        "period" => "({$period})",
-                    ]
+                        'date' => "As of {$date}",
+                        'period' => "({$period})",
+                    ],
                 ]);
                 break;
             case 'projects':
                 $data = $this->prepareProjectsData(request(), false);
-                $documentView = "reports.rolling-cash.all-projects.document";
+                $documentView = 'reports.rolling-cash.all-projects.document';
                 $filename = "{$data['organization']->name} All Projects Rolling Cashflow Forecast";
                 $orientation = 'landscape';
 
-                $reportTitle = "Rolling Cashflow Forecast (All Projects)";
+                $reportTitle = 'Rolling Cashflow Forecast (All Projects)';
                 $date = date('M d Y', strtotime($data['endDate']));
                 request()->merge([
                     'extra_details' => [
-                        "date" => "As of {$date}"
-                    ]
+                        'date' => "As of {$date}",
+                    ],
                 ]);
                 break;
             case 'detailed':
                 $data = $this->prepareDetailedData(request(), false);
-                $documentView = "reports.rolling-cash.per-project.document";
+                $documentView = 'reports.rolling-cash.per-project.document';
                 $filename = "{$data['project']->name} Project Rolling Cashflow Forecast";
                 $orientation = 'portrait';
 
@@ -1203,9 +1246,9 @@ class RollingCashController extends Controller
                 $date = date('M d Y', strtotime($data['reportDate']));
                 request()->merge([
                     'extra_details' => [
-                        "date" => "As of {$date}",
-                        "period" => "({$period})",
-                    ]
+                        'date' => "As of {$date}",
+                        'period' => "({$period})",
+                    ],
                 ]);
                 break;
 
@@ -1213,29 +1256,29 @@ class RollingCashController extends Controller
                 $custom_report = CustomReport::findOrFail(decrypt(request()->get('custom_report')));
 
                 $data = $this->prepareByCategoryData(request(), false);
-                $documentView = "reports.rolling-cash.by-category.document";
+                $documentView = 'reports.rolling-cash.by-category.document';
                 $reportTitle = "Rolling Cashflow Forecast ({$custom_report->label_name})";
                 $filename = "{$data['organization']->name} Rolling Cashflow Forecast ({$custom_report->label_name})";
 
                 $orientation = 'landscape';
                 request()->merge([
-                    'report_id' => $custom_report->id
+                    'report_id' => $custom_report->id,
                 ]);
 
                 break;
             default:
                 $data = $this->prepareConsolidatedData(request());
-                $documentView = "reports.rolling-cash.document-conso";
+                $documentView = 'reports.rolling-cash.document-conso';
                 $filename = "{$data['organization']->name} Consolidated Rolling Cashflow Forecast";
-                $reportTitle = "Rolling Cashflow Forecast (Consolidated)";
+                $reportTitle = 'Rolling Cashflow Forecast (Consolidated)';
                 $orientation = 'portrait';
                 $period = ucfirst($data['period']);
                 $date = date('M d Y', strtotime($data['reportDate']));
                 request()->merge([
                     'extra_details' => [
-                        "date" => "As of {$date}",
-                        "period" => "({$period})",
-                    ]
+                        'date' => "As of {$date}",
+                        'period' => "({$period})",
+                    ],
                 ]);
                 break;
         }
@@ -1251,7 +1294,6 @@ class RollingCashController extends Controller
 
         $pdf->setPaper('A2', $orientation);
 
-
         $pdf->setOptions([
             'margin-top' => 8,
             'margin-right' => 8,
@@ -1266,7 +1308,7 @@ class RollingCashController extends Controller
 
         return [
             'pdfContent' => $pdfContent,
-            'filename' => $filename
+            'filename' => $filename,
         ];
     }
 
@@ -1296,11 +1338,11 @@ class RollingCashController extends Controller
             [$type], // additional parameters for preparePdf method
             'local_public'
         )
-        ->onConnection('redis')
-        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
+            ->onConnection('redis')
+            ->onQueue(env('APP_ENV').'_'.env('APP_NAME_LOWERCASE').'_export');
 
         // Determine return route based on type
-        switch($type) {
+        switch ($type) {
             case 'conso':
                 $returnRoute = 'portal.rolling-cashflow.forecast';
                 break;
@@ -1335,7 +1377,7 @@ class RollingCashController extends Controller
 
         return response($data['pdfContent'], 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="' . $data['filename'] . '.pdf"',
+            'Content-Disposition' => 'inline; filename="'.$data['filename'].'.pdf"',
         ]);
     }
 }

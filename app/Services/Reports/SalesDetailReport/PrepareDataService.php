@@ -11,6 +11,17 @@ use Carbon\Carbon;
 
 class PrepareDataService
 {
+    private const STATUS_ORDER = [
+        'Draft' => 0,
+        'For Review' => 1,
+        'For Approval' => 2,
+        'Approved' => 3,
+        'Sent to client' => 4,
+        'Partially collected' => 5,
+        'Fully collected' => 6,
+        'Tax certificate receivable' => 7,
+        'Tax certificate on-hand' => 8,
+    ];
 
     public function calculateIndexData(
         $organization_id,
@@ -81,37 +92,49 @@ class PrepareDataService
 
     protected function sortInvoices($invoices, $sort, $direction)
     {
-        $descending = $direction === 'desc';
-
         return $invoices
-            ->sortBy(function ($item) use ($sort) {
-                switch ($sort) {
-                    case 'code':
-                        return strtolower($item->code ?? '');
-                    case 'inv_date':
-                        return $item->inv_date;
-                    case 'customer':
-                        return strtolower($item->customer?->entry ?? '');
-                    case 'project':
-                        return strtolower($item->project?->name ?? '');
-                    case 'status':
-                        return strtolower($item->currentStatus()->name ?? '');
-                    case 'subtotal':
-                        return (float) $item->subtotal;
-                    case 'total_non_vat':
-                        return (float) $item->total_non_vat;
-                    case 'vatx':
-                        return (float) $item->vatx;
-                    case 'vatz':
-                        return (float) $item->vatz;
-                    case 'vatable':
-                        return (float) $item->vatable;
-                    case 'vat':
-                        return (float) $item->vat;
-                    default:
-                        return (float) $item->subtotal_sales;
+            ->sort(function ($a, $b) use ($sort, $direction) {
+                $valueA = $this->sortValue($a, $sort);
+                $valueB = $this->sortValue($b, $sort);
+
+                if ($valueA === null && $valueB === null) return 0;
+                if ($valueA === null) return 1;
+                if ($valueB === null) return -1;
+
+                if ($sort === 'status') {
+                    $orderA = self::STATUS_ORDER[$valueA] ?? 5;
+                    $orderB = self::STATUS_ORDER[$valueB] ?? 5;
+                    $cmp = $orderA <=> $orderB;
+                } else {
+                    $cmp = is_numeric($valueA) && is_numeric($valueB)
+                        ? $valueA <=> $valueB
+                        : strcasecmp((string) $valueA, (string) $valueB);
                 }
-            }, SORT_REGULAR, $descending)
+
+                return $direction === 'asc' ? $cmp : -$cmp;
+            })
             ->values();
+    }
+
+    private function sortValue($invoice, string $sort): mixed
+    {
+        if ($invoice->tax_code_id && $sort === 'status' && $invoice->currentStatus()?->name === 'Fully collected') {
+            return 'Tax certificate receivable';
+        }
+
+        return match ($sort) {
+            'code' => $invoice->code,
+            'inv_date' => $invoice->inv_date,
+            'customer' => $invoice->customer?->entry,
+            'project' => $invoice->project?->name,
+            'status' => $invoice->currentStatus()?->name,
+            'subtotal' => $invoice->subtotal,
+            'total_non_vat' => $invoice->total_non_vat,
+            'vatx' => $invoice->vatx,
+            'vatz' => $invoice->vatz,
+            'vatable' => $invoice->vatable,
+            'vat' => $invoice->vat,
+            default => $invoice->subtotal_sales,
+        };
     }
 }

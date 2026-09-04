@@ -159,7 +159,7 @@ class SalesSummaryReportController extends Controller
             $startDate,
             $endDate,
             $isPaginated,
-            $request->input('sort', 'customer'),
+            $request->input('sort'),
             $request->input('direction', 'asc'),
         );
 
@@ -406,7 +406,7 @@ class SalesSummaryReportController extends Controller
                     $organization->id,
                     $start_year,
                     $range,
-                    request()->get('sort', 'customer'),
+                    request()->get('sort'),
                     request()->get('direction', 'asc'),
                 );
                 $returnRoute = 'portal.sales-summaries.byCustomer';

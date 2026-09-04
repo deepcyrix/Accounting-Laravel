@@ -46,6 +46,37 @@ class CollectionHelper
         ));
     }
 
+    /**
+     * Compare two values for sorting: numbers first, then letters case-insensitively.
+     * Ascending order: 0–9, a–z (case-insensitive).
+     */
+    public static function compareValues($a, $b): int
+    {
+        $aNumeric = is_numeric($a);
+        $bNumeric = is_numeric($b);
+
+        if ($aNumeric && $bNumeric) {
+            return $a <=> $b;
+        }
+        if ($aNumeric) {
+            return -1;
+        }
+        if ($bNumeric) {
+            return 1;
+        }
+
+        $aStr = (string) $a;
+        $bStr = (string) $b;
+
+        $cmp = strnatcasecmp($aStr, $bStr);
+
+        if ($cmp !== 0) {
+            return $cmp;
+        }
+
+        return $aStr <=> $bStr;
+    }
+
     function collectionToPaginate($items, $perPage = 15, $page = null, $options = [])
     {
         $page = $page ?: (Paginator::resolveCurrentPage() ?: 1);

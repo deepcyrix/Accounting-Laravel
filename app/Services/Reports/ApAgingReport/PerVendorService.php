@@ -122,9 +122,7 @@ class PerVendorService
             if ($valueA === null) return 1;
             if ($valueB === null) return -1;
 
-            $cmp = is_numeric($valueA) && is_numeric($valueB)
-                ? $valueA <=> $valueB
-                : strcasecmp((string) $valueA, (string) $valueB);
+            $cmp = CollectionHelper::compareValues($valueA, $valueB);
 
             return $direction === 'asc' ? $cmp : -$cmp;
         })->values();
@@ -150,11 +148,14 @@ class PerVendorService
         };
     }
 
-    public function sortAndPaginate($query, bool $isPaginated, $reportDate = null, $sort = 'defaultSort', $direction = 'desc')
+    public function sortAndPaginate($query, bool $isPaginated, $reportDate = null, $sort = null, $direction = 'desc')
     {
         $reportDate = $reportDate ? Carbon::parse($reportDate) : Carbon::now();
 
-        $sorted = $this->sortRows($query->get(), $sort, $direction, $reportDate);
+        $rows = $query->get();
+        $sorted = $sort !== null
+            ? $this->sortRows($rows, $sort, $direction, $reportDate)
+            : $rows->values();
 
         if ($isPaginated) {
             return CollectionHelper::paginate($sorted, 50);

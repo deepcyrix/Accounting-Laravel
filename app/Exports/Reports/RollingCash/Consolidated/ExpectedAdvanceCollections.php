@@ -25,12 +25,18 @@ class ExpectedAdvanceCollections implements FromView, ShouldAutoSize, WithColumn
 
     public $categories;
 
-    public function __construct($organization_id, $reportDate, $period, $categories)
+    public $sort;
+
+    public $direction;
+
+    public function __construct($organization_id, $reportDate, $period, $categories, $sort = null, $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->period = $period;
         $this->categories = $categories;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function title(): string
@@ -75,6 +81,22 @@ class ExpectedAdvanceCollections implements FromView, ShouldAutoSize, WithColumn
             ->get();
 
             // $total_amount = $queryReceipts->sum('amount');
+
+        if ($this->sort) {
+            $descending = $this->direction === 'desc';
+            $receipts = $receipts->sortBy(
+                fn ($record) => match ($this->sort) {
+                    'code' => $record->code,
+                    'purpose' => $record->purpose,
+                    'receiver' => $record->receiver,
+                    'received_date' => $record->received_date,
+                    'amount' => $record->amount,
+                    default => $record->{$this->sort} ?? null,
+                },
+                SORT_REGULAR,
+                $descending
+            )->values();
+        }
 
         return view('exports.reports.rolling-cash.consolidated.expected-advance-collections',[
             'receipts' => $receipts

@@ -59,7 +59,7 @@ class AgingReportController extends Controller
             ->unique()
             ->toArray();
 
-        $sort = $request->get('sort', 'defaultSort');
+        $sort = $request->get('sort');
         $direction = $request->get('direction', 'asc');
 
         DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
@@ -285,8 +285,8 @@ class AgingReportController extends Controller
             ->unique()
             ->toArray();
 
-        $sort = $request->get('sort', 'defaultSort');
-        $direction = $request->get('direction', 'desc');
+        $sort = $request->get('sort');
+        $direction = $request->get('direction', 'asc');
 
         DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
         $query = Customer::organizationWide()
@@ -758,7 +758,7 @@ class AgingReportController extends Controller
 
         ProcessExport::dispatch(
             new Detailed($organization->id, $category, $reportDate, $categories,
-                $request->get('sort', 'defaultSort'),
+                $request->get('sort'),
                 $request->get('direction', 'asc'),
                 $search),
             $request->file_name, $user, 'local_public')
@@ -783,8 +783,8 @@ class AgingReportController extends Controller
 
         ProcessExport::dispatch(
             new PerCustomer($organization->id, $reportDate, $categories,
-                $request->get('sort', 'defaultSort'),
-                $request->get('direction', 'desc'),
+                $request->get('sort'),
+                $request->get('direction', 'asc'),
                 $search, $invoiceCategory),
             $request->file_name, $user, 'local_public')
             ->onConnection('redis')

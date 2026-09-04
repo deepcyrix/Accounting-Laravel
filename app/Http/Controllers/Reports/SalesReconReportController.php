@@ -191,7 +191,7 @@ class SalesReconReportController extends Controller
             $search,
             $categories,
             $customer,
-            $request->get('sort', 'inv_date'),
+            $request->get('sort'),
             $request->get('direction', 'asc'),
         );
         $returnRoute = 'portal.sales-recons.index';

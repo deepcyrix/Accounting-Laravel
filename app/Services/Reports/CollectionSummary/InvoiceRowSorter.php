@@ -2,6 +2,7 @@
 
 namespace App\Services\Reports\CollectionSummary;
 
+use App\Helpers\CollectionHelper;
 use Illuminate\Support\Collection;
 
 class InvoiceRowSorter
@@ -15,7 +16,7 @@ class InvoiceRowSorter
         'collection_amount',
     ];
 
-    public function sort(Collection $rows, string $sort = 'collection_date', string $direction = 'asc'): Collection
+    public function sort(Collection $rows, ?string $sort = 'collection_date', ?string $direction = 'asc'): Collection
     {
         $sort = in_array($sort, self::SORTABLE_COLUMNS, true) ? $sort : 'collection_date';
         $direction = $direction === 'desc' ? 'desc' : 'asc';
@@ -36,9 +37,7 @@ class InvoiceRowSorter
                 return -1;
             }
 
-            $comparison = is_numeric($valueA) && is_numeric($valueB)
-                ? $valueA <=> $valueB
-                : strcasecmp((string) $valueA, (string) $valueB);
+            $comparison = CollectionHelper::compareValues($valueA, $valueB);
 
             return $direction === 'desc' ? -$comparison : $comparison;
         })->values();

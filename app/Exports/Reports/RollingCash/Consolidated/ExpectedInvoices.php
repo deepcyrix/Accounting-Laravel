@@ -25,12 +25,18 @@ class ExpectedInvoices implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public $categories;
 
-    public function __construct($organization_id, $reportDate, $period, $categories)
+    public $sort;
+
+    public $direction;
+
+    public function __construct($organization_id, $reportDate, $period, $categories, $sort = null, $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->period = $period;
         $this->categories = $categories;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function title(): string
@@ -57,6 +63,7 @@ class ExpectedInvoices implements FromView, ShouldAutoSize, WithColumnFormatting
             ->with([
                 'customer',
                 'project',
+                'histories',
                 'invoiceItems' => function ($query) {
                     $query->limit(1);
                 }
@@ -89,7 +96,29 @@ class ExpectedInvoices implements FromView, ShouldAutoSize, WithColumnFormatting
             ->orderBy('due_date')
             // ->paginate(50, ['*'], 'invoices')
             ->get()
+            ->map(function($query){
+                $query->grand_total = $query->total - ($query->histories->sum('amount') + $query->ewt);
+                return $query;
+            })
             ;
+
+        if ($this->sort) {
+            $descending = $this->direction === 'desc';
+            $invoices = $invoices->sortBy(
+                fn ($record) => match ($this->sort) {
+                    'project' => $record->project?->name,
+                    'customer' => $record->customer?->entry,
+                    'code' => $record->code,
+                    'description' => $record->invoiceItems->first()?->description,
+                    'category' => kebabToWords($record->category),
+                    'due_date' => $record->due_date,
+                    'amount' => $record->grand_total,
+                    default => $record->{$this->sort} ?? null,
+                },
+                SORT_REGULAR,
+                $descending
+            )->values();
+        }
 
         return view('exports.reports.rolling-cash.consolidated.expected-invoices',[
             'invoices' => $invoices,

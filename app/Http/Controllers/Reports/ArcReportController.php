@@ -104,8 +104,8 @@ class ArcReportController extends Controller
             ->search($search);
 
         $arcReportService = new ArcReportService();
-        $sort = $request->get('sort', 'defaultSort');
-        $direction = $request->get('direction', 'desc');
+        $sort = $request->get('sort');
+        $direction = $request->get('direction', 'asc');
         $projectQuery = $arcReportService->sortAndPaginate($query, false, $project_status, $sort, $direction);
 
         $projects = $arcReportService->sortAndPaginate($query, $isPaginated, $project_status, $sort, $direction);
@@ -218,8 +218,8 @@ class ArcReportController extends Controller
         $categories = request()->get('categories', []);
         ProcessExport::dispatch(
             new ArcExport($organization->id, $reportDate, $project_status, $categories,
-                $request->get('sort', 'defaultSort'),
-                $request->get('direction', 'desc')),
+                $request->get('sort'),
+                $request->get('direction', 'asc')),
             $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
             ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');

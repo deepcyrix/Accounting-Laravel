@@ -2,6 +2,7 @@
 
 namespace App\Services\Reports\SalesRecon;
 
+use App\Helpers\CollectionHelper;
 use Illuminate\Support\Collection;
 
 class InvoiceRowSorter
@@ -24,7 +25,7 @@ class InvoiceRowSorter
         'Tax certificate on-hand' => 8,
     ];
 
-    public function sort(Collection $invoices, string $sort = 'inv_date', string $direction = 'asc'): Collection
+    public function sort(Collection $invoices, ?string $sort = 'inv_date', ?string $direction = 'asc'): Collection
     {
         $sort = in_array($sort, self::SORTABLE_COLUMNS, true) ? $sort : 'inv_date';
         $direction = $direction === 'desc' ? 'desc' : 'asc';
@@ -43,9 +44,7 @@ class InvoiceRowSorter
                 $orderB = self::STATUS_ORDER[$valueB] ?? 5;
                 $comparison = $orderA <=> $orderB;
             } else {
-                $comparison = is_numeric($valueA) && is_numeric($valueB)
-                    ? $valueA <=> $valueB
-                    : strcasecmp((string) $valueA, (string) $valueB);
+                $comparison = CollectionHelper::compareValues($valueA, $valueB);
             }
 
             return $direction === 'desc' ? -$comparison : $comparison;

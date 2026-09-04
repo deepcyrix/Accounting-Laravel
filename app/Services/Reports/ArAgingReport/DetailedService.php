@@ -80,9 +80,7 @@ class DetailedService
             if ($valueA === null) return 1;
             if ($valueB === null) return -1;
 
-            $cmp = is_numeric($valueA) && is_numeric($valueB)
-                ? $valueA <=> $valueB
-                : strcasecmp((string) $valueA, (string) $valueB);
+            $cmp = CollectionHelper::compareValues($valueA, $valueB);
 
             return $direction === 'asc' ? $cmp : -$cmp;
         })->values();
@@ -124,7 +122,7 @@ class DetailedService
     /**
      * Handle sorting and pagination.
      */
-    public function sortAndPaginate($query, bool $isPaginated, $reportDate = null, $sort = 'defaultSort', $direction = 'asc')
+    public function sortAndPaginate($query, bool $isPaginated, $reportDate = null, $sort = null, $direction = 'asc')
     {
         $reportDate = $reportDate ? Carbon::parse($reportDate) : Carbon::now();
 
@@ -162,7 +160,9 @@ class DetailedService
                 return $unpaidAmount > 0;
             });
 
-        $sorted = $this->sortRows($mapped, $sort, $direction, $reportDate);
+        $sorted = $sort !== null
+            ? $this->sortRows($mapped, $sort, $direction, $reportDate)
+            : $mapped->values();
 
         // Handle pagination if required
         if ($isPaginated) {

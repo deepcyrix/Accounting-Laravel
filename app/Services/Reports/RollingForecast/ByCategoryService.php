@@ -81,13 +81,16 @@ class ByCategoryService
         // Init arrays
         // forecast
         $forecast_invoice_collections = [];
+        $forecast_receipts = [];
         $forecast_other_inflows = [];
         $forecast_cash_inflows = [];
         $forecast_payment_request = [];
         $forecast_budget_allocation = [];
+        $forecast_cash_outflows = [];
         $forecast_cash_flow = [];
         // actuals
         $actual_invoice_collections = [];
+        $actual_receipts = [];
         $actual_other_inflows = [];
         $actual_cash_inflows = [];
         $actual_disbursements = [];

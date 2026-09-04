@@ -39,9 +39,13 @@ class CustomerService
             $valueA = $this->sortValue($a, $sort);
             $valueB = $this->sortValue($b, $sort);
 
+            if ($valueA === null && $valueB === null) return 0;
+            if ($valueA === null) return 1;
+            if ($valueB === null) return -1;
+
             $cmp = is_numeric($valueA) && is_numeric($valueB)
-                ? ($valueA ?? 0) <=> ($valueB ?? 0)
-                : strcasecmp((string) ($valueA ?? ''), (string) ($valueB ?? ''));
+                ? $valueA <=> $valueB
+                : strcasecmp((string) $valueA, (string) $valueB);
 
             return $direction === 'asc' ? $cmp : -$cmp;
         })->values();
@@ -63,10 +67,12 @@ class CustomerService
         };
     }
 
-    public function sortAndPaginate($query, bool $isPaginated, $sort = 'defaultSort', $direction = 'asc')
+    public function sortAndPaginate($query, bool $isPaginated, $sort = null, $direction = 'asc')
     {
         $rows = $query instanceof \Illuminate\Support\Collection ? $query : $query->get();
-        $sorted = $this->sortRows($rows, $sort, $direction);
+        $sorted = $sort !== null
+            ? $this->sortRows($rows, $sort, $direction)
+            : $rows->values();
 
         if ($isPaginated) {
             return CollectionHelper::paginate($sorted, 25);

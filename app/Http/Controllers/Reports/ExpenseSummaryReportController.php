@@ -98,8 +98,8 @@ class ExpenseSummaryReportController extends Controller
             $organization->id,
             $isPaginated,
             $startDate,
-            $request->input('sort', $periods['years']->first()),
-            $request->input('direction', 'desc'),
+            $request->input('sort'),
+            $request->input('direction', 'asc'),
         );
 
 

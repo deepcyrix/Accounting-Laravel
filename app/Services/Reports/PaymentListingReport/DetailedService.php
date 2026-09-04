@@ -176,6 +176,10 @@ class DetailedService
 
     protected function sortPaymentRequests($paymentRequests, $payment_listings, $sort, $direction)
     {
+        if ($sort === null) {
+            return $paymentRequests->values();
+        }
+
         $descending = $direction === 'desc';
 
         return $paymentRequests

@@ -39,7 +39,7 @@ class ApAgingReportController extends Controller
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         session()->put('reportDate', $reportDate);
         $reportDate = Carbon::parse($reportDate);
-        $sort = $request->get('sort', 'defaultSort');
+        $sort = $request->get('sort');
         $direction = $request->get('direction', 'asc');
 
         $search = $request->get('search', '');
@@ -203,7 +203,7 @@ class ApAgingReportController extends Controller
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         session()->put('reportDate', $reportDate);
         $reportDate = Carbon::parse($reportDate);
-        $sort = $request->get('sort', 'defaultSort');
+        $sort = $request->get('sort');
         $direction = $request->get('direction', 'desc');
 
         $encryptedIds = $request->get('categories', []);
@@ -384,7 +384,7 @@ class ApAgingReportController extends Controller
         $search = $request->get('search', '');
 
         ProcessExport::dispatch(new Detailed($organization->id, $reportDate, $categories,
-            $request->get('sort', 'defaultSort'),
+            $request->get('sort'),
             $request->get('direction', 'asc'), $search), $request->file_name, $user, 'local_public')
             ->onConnection('redis')
             ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
@@ -405,7 +405,7 @@ class ApAgingReportController extends Controller
         $search = $request->get('search', '');
 
         ProcessExport::dispatch(new PerVendor($organization->id, $reportDate, $categories,
-            $request->get('sort', 'defaultSort'),
+            $request->get('sort'),
             $request->get('direction', 'desc'), $search), $request->file_name, $user, 'local_public')
             ->onConnection('redis')
             ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');

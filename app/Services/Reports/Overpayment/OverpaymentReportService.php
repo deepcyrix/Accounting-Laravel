@@ -34,22 +34,30 @@ class OverpaymentReportService
      */
     public function sortAndPaginate($query, bool $isPaginated)
     {
-        $sort = request()->get('sort', 'defaultSort');
+        $sort = request()->get('sort');
         $direction = request()->get('direction', 'asc');
 
 
         // Fetch data as a collection and sort
-        $sorted = $query->get()
-            ->sort(function ($a, $b) use ($sort, $direction) {
+        $rows = $query->get();
+        $sorted = $sort !== null
+            ? $rows->sort(function ($a, $b) use ($sort, $direction) {
                 $method = method_exists($this, $sort) ? $sort : 'defaultSort';
 
                 $valueA = $this->$method($a);
                 $valueB = $this->$method($b);
 
-                return $direction === 'asc'
+                if ($valueA === null && $valueB === null) return 0;
+                if ($valueA === null) return 1;
+                if ($valueB === null) return -1;
+
+                $cmp = is_numeric($valueA) && is_numeric($valueB)
                     ? $valueA <=> $valueB
-                    : $valueB <=> $valueA;
-            });
+                    : strcasecmp((string) $valueA, (string) $valueB);
+
+                return $direction === 'asc' ? $cmp : -$cmp;
+            })->values()
+            : $rows->values();
 
         // Handle pagination if required
         if ($isPaginated) {

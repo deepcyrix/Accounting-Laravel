@@ -68,6 +68,7 @@ class CustomerTabExport implements FromView, ShouldAutoSize, WithColumnFormattin
                                     ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
                             });
                     });
+                    $query->where('tax_code_id', '!=', null);
                     $query->whereBetween('inv_date', [$timeStampStart, $timeStampEnd]);
                 }
             ])
@@ -82,6 +83,7 @@ class CustomerTabExport implements FromView, ShouldAutoSize, WithColumnFormattin
                                 ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
                         });
                 });
+                $query->where('tax_code_id', '!=', null);
                 $query->whereBetween('inv_date', [$timeStampStart, $timeStampEnd]);
             })
             ->withSum([

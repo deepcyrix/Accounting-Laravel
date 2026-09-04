@@ -28,17 +28,23 @@ class AnticipatedDisbursements implements FromView, ShouldAutoSize, WithColumnFo
 
     public $categories;
 
-    public function __construct($organization_id, $reportDate, $period, $categories)
+    public $sort;
+
+    public $direction;
+
+    public function __construct($organization_id, $reportDate, $period, $categories, $sort = null, $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->period = $period;
         $this->categories = $categories;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
     
     public function title(): string
     {
-        return "Schedule 3: Anticipated Disbursements";
+        return "Schedule 4: Anticipated Disbursements";
     }
 
     public function view() : View
@@ -79,6 +85,23 @@ class AnticipatedDisbursements implements FromView, ShouldAutoSize, WithColumnFo
             ->orderBy('req_payment_date')
             // ->paginate(50, ['*'], 'paymentRequests')
             ->get();
+
+        if ($this->sort) {
+            $descending = $this->direction === 'desc';
+            $paymentRequests = $paymentRequests->sortBy(
+                fn ($record) => match ($this->sort) {
+                    'project' => $record->project?->name,
+                    'payee' => $record->payee?->entry,
+                    'code' => $record->code,
+                    'purpose' => $record->purpose,
+                    'req_payment_date' => $record->req_payment_date,
+                    'amount' => $record->total_amt,
+                    default => $record->{$this->sort} ?? null,
+                },
+                SORT_REGULAR,
+                $descending
+            )->values();
+        }
 
         return view('exports.reports.rolling-cash.consolidated.anticipated-disbursements',[
             'paymentRequests' => $paymentRequests,

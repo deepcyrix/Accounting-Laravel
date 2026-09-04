@@ -111,11 +111,11 @@
         <thead>
           <tr>
             {{-- <th class="dtheader">Project/Client Name</th> --}}
-            <th class="dtheader">Customer</th>
-            <th class="dtheader">INV#</th>
-            <th class="dtheader">Desc/Purpose</th>
-            <th class="dtheader">Category</th>
-            <th class="dtheader">Collection Date</th>
+            <th class="dtheader"><x-sortable-header column="customer" label="Customer" /></th>
+            <th class="dtheader"><x-sortable-header column="code" label="INV#" /></th>
+            <th class="dtheader"><x-sortable-header column="description" label="Desc/Purpose" /></th>
+            <th class="dtheader"><x-sortable-header column="category" label="Category" /></th>
+            <th class="dtheader"><x-sortable-header column="collection_date" label="Collection Date" /></th>
             <th class="dtheader text-end">Amount</th>
           </tr>
         </thead>
@@ -173,10 +173,10 @@
       <table id="tbl-exp-otherInf" class="table card-table vcenter">
         <thead>
           <tr>
-            <th class="dtheader">Customer</th>
-            <th class="dtheader">Particulars</th>
-            <th class="dtheader">Desc/Purpose</th>
-            <th class="dtheader">Received Date</th>
+            <th class="dtheader"><x-sortable-header column="customer" label="Customer" /></th>
+            <th class="dtheader"><x-sortable-header column="particulars" label="Particulars" /></th>
+            <th class="dtheader"><x-sortable-header column="description" label="Desc/Purpose" /></th>
+            <th class="dtheader"><x-sortable-header column="received_date" label="Received Date" /></th>
             <th class="dtheader text-end">Amount</th>
           </tr>
         </thead>
@@ -231,10 +231,10 @@
       <table class="table card-table vcenter">
         <thead>
           <tr>
-            <th class="dtheader">Payee</th>
-            <th class="dtheader">PRF#</th>
-            <th class="dtheader">Desc/Purpose</th>
-            <th class="dtheader">Payment Date</th>
+            <th class="dtheader"><x-sortable-header column="payee" label="Payee" /></th>
+            <th class="dtheader"><x-sortable-header column="code" label="PRF#" /></th>
+            <th class="dtheader"><x-sortable-header column="description" label="Desc/Purpose" /></th>
+            <th class="dtheader"><x-sortable-header column="payment_date" label="Payment Date" /></th>
             <th class="dtheader text-end">Amount</th>
           </tr>
         </thead>

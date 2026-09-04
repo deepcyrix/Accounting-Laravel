@@ -246,23 +246,40 @@
   (function () {
     if (typeof window.URL !== 'function') return;
 
-    var modal = document.getElementById('pdf-export');
-    var form = document.getElementById('pdf-export-form');
-    if (!modal || !form) return;
+    var pdfModal = document.getElementById('pdf-export');
+    var pdfForm = document.getElementById('pdf-export-form');
+    var excelModal = document.getElementById('entity-export');
+    var excelForm = document.getElementById('batch-import-form');
 
-    modal.addEventListener('shown.bs.modal', function () {
-      var actionUrl = new URL(form.action, window.location.href);
-      var liveUrl = new URL(window.location.href);
+    if (pdfModal && pdfForm) {
+      pdfModal.addEventListener('shown.bs.modal', function () {
+        var actionUrl = new URL(pdfForm.action, window.location.href);
+        var liveUrl = new URL(window.location.href);
 
-      liveUrl.searchParams.forEach(function (value, key) {
-        actionUrl.searchParams.delete(key);
-        actionUrl.searchParams.append(key, value);
+        liveUrl.searchParams.forEach(function (value, key) {
+          actionUrl.searchParams.delete(key);
+          actionUrl.searchParams.append(key, value);
+        });
+
+        actionUrl.searchParams.set('background_export', 'true');
+
+        pdfForm.action = actionUrl.toString();
       });
+    }
 
-      actionUrl.searchParams.set('background_export', 'true');
+    if (excelModal && excelForm) {
+      excelModal.addEventListener('shown.bs.modal', function () {
+        var actionUrl = new URL(excelForm.action, window.location.href);
+        var liveUrl = new URL(window.location.href);
 
-      form.action = actionUrl.toString();
-    });
+        liveUrl.searchParams.forEach(function (value, key) {
+          actionUrl.searchParams.delete(key);
+          actionUrl.searchParams.append(key, value);
+        });
+
+        excelForm.action = actionUrl.toString();
+      });
+    }
   })();
 </script>
 @endsection

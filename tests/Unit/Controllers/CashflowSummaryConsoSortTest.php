@@ -17,7 +17,7 @@ it('reorders conso body rows by a selected date descending', function () {
     $sorted = $controller->sortConsoRows($keys, $rowValues, '2026-08-31', 'desc');
 
     expect($sorted)->toBe([
-        'advance_collection', 'disbursement', 'other_inflow', 'invoice_collection', 'cash_inflow',
+        'advance_collection', 'other_inflow', 'invoice_collection', 'cash_inflow', 'disbursement',
     ]);
 });
 

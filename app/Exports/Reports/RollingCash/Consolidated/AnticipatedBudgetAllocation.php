@@ -26,17 +26,23 @@ class AnticipatedBudgetAllocation implements FromView, ShouldAutoSize, WithColum
 
     public $categories;
 
-    public function __construct($organization_id, $reportDate, $period, $categories)
+    public $sort;
+
+    public $direction;
+
+    public function __construct($organization_id, $reportDate, $period, $categories, $sort = null, $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->period = $period;
         $this->categories = $categories;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
     
     public function title(): string
     {
-        return "Schedule 4: Anticipated Budget Allocations";
+        return "Schedule 5: Anticipated Budget Allocations";
     }
 
     public function view() : View
@@ -74,6 +80,24 @@ class AnticipatedBudgetAllocation implements FromView, ShouldAutoSize, WithColum
             ->orderBy('approx_date')
             // ->paginate(50, ['*'], 'budgetAllocations')
             ->get();
+
+        if ($this->sort) {
+            $descending = $this->direction === 'desc';
+            $budgetAllocations = $budgetAllocations->sortBy(
+                fn ($record) => match ($this->sort) {
+                    'project' => $record->project?->name,
+                    'payee' => $record->payee?->entry,
+                    'code' => $record->code,
+                    'allocation_items' => $record->allocationItems->first()?->allocation_item,
+                    'purpose' => $record->purpose,
+                    'approx_date' => $record->approx_date,
+                    'amount' => $record->total_amt,
+                    default => $record->{$this->sort} ?? null,
+                },
+                SORT_REGULAR,
+                $descending
+            )->values();
+        }
 
         return view('exports.reports.rolling-cash.consolidated.anticipated-budget-allocations',[
             'budgetAllocations' => $budgetAllocations,

@@ -32,7 +32,7 @@
         @endif
       </td>
       <td>
-        {{ $invoice->total }}
+        {{ $invoice->grand_total }}
       </td>
     </tr>
     @empty
@@ -44,7 +44,7 @@
   <tfoot>
     <tr>
       <td colspan="7" style="text-align: right">Total</td>
-      <td><b>{{ $invoices->sum('total') }}</b></td>
+      <td><b>{{ $invoices->sum('grand_total') }}</b></td>
     </tr>
   </tfoot>
 </table>

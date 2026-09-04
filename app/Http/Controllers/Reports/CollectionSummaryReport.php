@@ -207,7 +207,7 @@ class CollectionSummaryReport extends Controller
             startDate: $startDate,
             endDate: $endDate,
             allCategoryIds: $allCategoryIds,
-            sort: $request->get('sort', 'collection_date'),
+            sort: $request->get('sort'),
             direction: $request->get('direction', 'asc'),
         );
 
@@ -363,7 +363,7 @@ class CollectionSummaryReport extends Controller
 
         $startDate = $request->start_date;
         $endDate = $request->end_date;
-        $sort = $request->get('sort', 'collection_date');
+        $sort = $request->get('sort');
         $direction = $request->get('direction', 'asc');
 
         $customer_code = $request->customer_code;

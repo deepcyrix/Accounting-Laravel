@@ -33,9 +33,9 @@ class SortableHeader extends Component
      */
     public function render(): View|Closure|string
     {
-        $currentSort = request()->get('sort', $this->default);
+        $currentSort = request()->get('sort');
         $currentDirection = request()->get('direction', 'asc');
-        $active = $currentSort === $this->column;
+        $active = $currentSort !== null && $currentSort === $this->column;
         $nextDirection = $active && $currentDirection === 'asc' ? 'desc' : 'asc';
 
         $url = Request::fullUrlWithQuery([

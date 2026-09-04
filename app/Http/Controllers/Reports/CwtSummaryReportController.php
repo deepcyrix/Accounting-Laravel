@@ -121,7 +121,7 @@ class CwtSummaryReportController extends Controller
         $customers = $customerService->sortAndPaginate(
             $query,
             $isPaginated,
-            $request->get('sort', 'defaultSort'),
+            $request->get('sort'),
             $request->get('direction', 'asc'),
         );
 
@@ -184,13 +184,13 @@ class CwtSummaryReportController extends Controller
         switch($type) {
             case 'customers':
                 $exportClass = new CustomerTabSheet($organization->id, $category, $startDate, $endDate,
-                    request()->get('sort', 'defaultSort'),
+                    request()->get('sort'),
                     request()->get('direction', 'asc'));
                 $returnRoute = 'portal.cwt-summaries.index';
                 break;
             default:
                 $exportClass = new CustomerTabSheet($organization->id, $category,$startDate, $endDate,
-                    request()->get('sort', 'defaultSort'),
+                    request()->get('sort'),
                     request()->get('direction', 'asc'));
                 $returnRoute = 'portal.cwt-summaries.index';
                 break;

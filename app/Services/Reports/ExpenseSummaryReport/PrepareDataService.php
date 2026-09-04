@@ -189,10 +189,13 @@ class PrepareDataService
 
     protected function sortVendors($vendors, $totalsByVendorYear, $sort, $direction, $firstPeriodKey)
     {
-        $effectiveSort = $sort ?: $firstPeriodKey;
-        $effectiveDirection = $direction ?: ($sort === null ? 'desc' : 'asc');
+        if ($sort === null) {
+            return $vendors->values();
+        }
 
-        if ($effectiveSort === 'vendor') {
+        $effectiveDirection = $direction ?: 'asc';
+
+        if ($sort === 'vendor') {
             return $vendors
                 ->sortBy(function ($vendor) {
                     return strtolower($vendor->entry);
@@ -201,8 +204,8 @@ class PrepareDataService
         }
 
         return $vendors
-            ->sortBy(function ($vendor) use ($totalsByVendorYear, $effectiveSort) {
-                return (float) ($totalsByVendorYear[$vendor->id][$effectiveSort] ?? 0);
+            ->sortBy(function ($vendor) use ($totalsByVendorYear, $sort) {
+                return (float) ($totalsByVendorYear[$vendor->id][$sort] ?? 0);
             }, SORT_REGULAR, $effectiveDirection === 'desc')
             ->values();
     }

@@ -95,9 +95,7 @@ class AllProjectsService
             if ($valueA === null) return 1;
             if ($valueB === null) return -1;
 
-            $cmp = is_numeric($valueA) && is_numeric($valueB)
-                ? $valueA <=> $valueB
-                : strcasecmp((string) $valueA, (string) $valueB);
+            $cmp = CollectionHelper::compareValues($valueA, $valueB);
 
             return $direction === 'asc' ? $cmp : -$cmp;
         })->values();
@@ -123,10 +121,12 @@ class AllProjectsService
         };
     }
 
-    public function sortAndPaginate($query, bool $isPaginated, $sort = 'defaultSort', $direction = 'asc')
+    public function sortAndPaginate($query, bool $isPaginated, $sort = null, $direction = 'asc')
     {
         $rows = $query instanceof \Illuminate\Support\Collection ? $query : $query->get();
-        $sorted = $this->sortRows($rows, $sort, $direction);
+        $sorted = $sort !== null
+            ? $this->sortRows($rows, $sort, $direction)
+            : $rows->values();
 
         if ($isPaginated) {
             return CollectionHelper::paginate($sorted, 50);

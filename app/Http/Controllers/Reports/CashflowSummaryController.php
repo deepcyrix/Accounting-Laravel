@@ -26,6 +26,7 @@ use App\Models\Reports\CustomReport;
 use App\Models\Project;
 use App\Policies\CashFlowSummaryPolicy;
 use App\Services\Reports\CashflowSummary\AllProjectsService;
+use App\Services\Reports\CashflowSummary\PerProjectService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -40,14 +41,28 @@ class CashflowSummaryController extends Controller
             return $keys;
         }
 
-        $descending = $direction === 'desc';
+        $sortableKeys = ['invoice_collection', 'advance_collection', 'other_inflow'];
+        $nonSortableKeys = array_diff($keys, $sortableKeys);
 
-        return collect($keys)
+        $sorted = collect($sortableKeys)
+            ->filter(fn ($key) => in_array($key, $keys))
             ->sortBy(function ($key) use ($rowValues, $sort) {
                 return (float) ($rowValues[$key][$sort] ?? 0);
-            }, SORT_REGULAR, $descending)
+            }, SORT_REGULAR, $direction === 'desc')
             ->values()
             ->all();
+
+        $result = [];
+        $sortableIndex = 0;
+        foreach ($keys as $key) {
+            if (in_array($key, $sortableKeys)) {
+                $result[] = $sorted[$sortableIndex++];
+            } else {
+                $result[] = $key;
+            }
+        }
+
+        return $result;
     }
 
     public function prepareConsolidatedData(Request $request)
@@ -663,7 +678,7 @@ class CashflowSummaryController extends Controller
         $projects = $allProjectsService->sortAndPaginate(
             $projects,
             false,
-            $request->get('sort', 'defaultSort'),
+            $request->get('sort'),
             $request->get('direction', 'asc'),
         );
 
@@ -1225,6 +1240,13 @@ class CashflowSummaryController extends Controller
 
         $dateRanges = $endOfRanges;
 
+        $perProjectService = new PerProjectService();
+        $sort = $request->get('sort');
+        $direction = $request->get('direction', 'asc');
+        $invoices = $perProjectService->sortInvoices($invoices, $sort, $direction);
+        $preloadOtherInflows = $perProjectService->sortOtherInflows($preloadOtherInflows, $sort, $direction);
+        $paymentRequests = $perProjectService->sortPaymentRequests($paymentRequests, $sort, $direction);
+
         return compact(
             'organization',
             'breadcrumbs',
@@ -1288,7 +1310,7 @@ class CashflowSummaryController extends Controller
                 break;
             case 'projects':
                 $exportClass = new AllProject($organization->id, $startDate, $endDate, $categories,
-                    request()->get('sort', 'defaultSort'),
+                    request()->get('sort'),
                     request()->get('direction', 'asc'));
                 $returnRoute = 'portal.cashflow.projects';
                 break;

@@ -116,7 +116,7 @@ class SalesDetailController extends Controller
             // $categories,
             customer: $customer,
             project: $project,
-            sort: request()->get('sort', 'inv_date'),
+            sort: request()->get('sort'),
             direction: request()->get('direction', 'asc'),
         );
         $returnRoute = 'portal.sales-details.index';

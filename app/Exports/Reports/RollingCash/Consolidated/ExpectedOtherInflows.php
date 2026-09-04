@@ -28,17 +28,23 @@ class ExpectedOtherInflows implements FromView, ShouldAutoSize, WithColumnFormat
 
     public $categories;
 
-    public function __construct($organization_id, $reportDate, $period, $categories)
+    public $sort;
+
+    public $direction;
+
+    public function __construct($organization_id, $reportDate, $period, $categories, $sort = null, $direction = 'asc')
     {
         $this->organization_id = $organization_id;
         $this->reportDate = $reportDate;
         $this->period = $period;
         $this->categories = $categories;
+        $this->sort = $sort;
+        $this->direction = $direction;
     }
 
     public function title(): string
     {
-        return "Schedule 2: Expected Other Inflow";
+        return "Schedule 3: Expected Other Inflow";
     }
 
     public function view() : View
@@ -74,6 +80,24 @@ class ExpectedOtherInflows implements FromView, ShouldAutoSize, WithColumnFormat
             ->orderBy('expected_date')
             // ->paginate(50, ['*'], 'otherInflows')
             ->get();
+
+        if ($this->sort) {
+            $descending = $this->direction === 'desc';
+            $otherInflows = $otherInflows->sortBy(
+                fn ($record) => match ($this->sort) {
+                    'project' => $record->project?->name,
+                    'customer' => $record->customer?->entry,
+                    'code' => $record->code,
+                    'items' => $record->items->first()?->inflow_item,
+                    'description' => $record->description,
+                    'expected_date' => $record->expected_date,
+                    'amount' => $record->total_expected_amt,
+                    default => $record->{$this->sort} ?? null,
+                },
+                SORT_REGULAR,
+                $descending
+            )->values();
+        }
 
         return view('exports.reports.rolling-cash.consolidated.expected-other-inflows',[
             'otherInflows' => $otherInflows,
