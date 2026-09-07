@@ -162,14 +162,14 @@ Route::group([
             Route::get('/', 'index')->name('index');
             Route::get('/create', 'create')->name('create');
             Route::post('/', 'store')->name('store');
-            Route::get('/{invoice}', 'show')->name('show');
+            Route::get('/{invoice}/show', 'show')->name('show');
             Route::get('/{invoice}/edit', 'edit')->name('edit');
             Route::patch('/{invoice}', 'update')->name('update');
 
 
             // Delete & Restore
             Route::delete('/{invoice}', 'destroy')->name('destroy');
-            Route::get('archives', 'archives')->name('archives');
+            Route::get('/service-billing-archives', 'archives')->name('archives');
             Route::get('restore/{id}', 'restore')->name('restore');
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
