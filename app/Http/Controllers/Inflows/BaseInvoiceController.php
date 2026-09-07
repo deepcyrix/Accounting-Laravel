@@ -782,9 +782,9 @@ class BaseInvoiceController extends Controller
             ->onlyTrashed()
             ->whereCategory($this->getCategory())
             ->search($search)
-            ->whenUserHasAnyPermission(
-                ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
-            )
+            // ->whenUserHasAnyPermission(
+            //     ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
+            // )
             ->sortable()
             ->latest()
             ->paginate(50)
