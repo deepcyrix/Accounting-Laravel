@@ -131,8 +131,13 @@ class MorphObserver
     {
         $status = $model->latestStatus;
         $second_status = $model->statusFlags()->latest()->skip(1)->first();
-        $status->delete();
-        tracelog($model, "reverted to $second_status->name");
+        if (! $second_status) {
+            $status->delete();
+            tracelog($model, "reverted to Draft");
+        } else {
+            $status->delete();
+            tracelog($model, "reverted to $second_status->name");
+        }
         // if ($model instanceof(\App\Models\Outflows\BudgetAllocation::class)) {
         //     $this->budgetAllocationPeriodRevert($model);
         // }

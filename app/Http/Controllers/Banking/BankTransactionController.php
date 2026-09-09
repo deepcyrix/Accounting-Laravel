@@ -579,7 +579,7 @@ class BankTransactionController extends Controller
 
     public function reconciled(Request $request, $cipher = null)
     {
-
+        // dd($request->all(), $selectedReconcileds);
         $selectedReconcileds = json_decode($request->selectedReconcileds);
         $bankTransaction = BankTransaction::where('code',decrypt($cipher))->firstOrFail();
         $this->authorize('reconcile', $bankTransaction, BankTransaction::class);
