@@ -86,6 +86,10 @@ abstract class ModelTransactions extends Component
             ->search($this->search)
             ->whereNotIn('code', $this->selectedCodes);
 
+        if ($this->modelClass == "App\Models\Inflows\OtherInflow") {
+            $query->whereHas('otherInflowPeriod');
+        }
+
         if ($this->mode === 'partial') {
             $query->with('bankTransactions');
             $query->whereHas('bankTransactions');

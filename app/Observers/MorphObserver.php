@@ -132,8 +132,7 @@ class MorphObserver
         $status = $model->latestStatus;
         $second_status = $model->statusFlags()->latest()->skip(1)->first();
         if (! $second_status) {
-            $status->delete();
-            tracelog($model, "reverted to Draft");
+            return;
         } else {
             $status->delete();
             tracelog($model, "reverted to $second_status->name");

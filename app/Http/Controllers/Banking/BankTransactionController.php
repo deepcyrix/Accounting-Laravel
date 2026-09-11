@@ -504,6 +504,9 @@ class BankTransactionController extends Controller
             ->orderBy('date', 'desc')
             ->orderBy('level', 'desc');
 
+
+        $iso_code = $bankAcct->currency->iso_code;
+
         $transactions = $transactionsQuery->paginate($perPage);
         $transactions->setCollection($transactions->groupBy('viewDate'));
         if ($request->ajax()) {
@@ -516,6 +519,7 @@ class BankTransactionController extends Controller
                 'breadcrumbs',
                 'transactions',
                 'bankAcct',
+                'iso_code'
                 )
         );
     }
