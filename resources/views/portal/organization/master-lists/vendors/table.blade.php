@@ -10,6 +10,13 @@
       word-break: break-word;
       min-width: 280px;
     }
+
+    .dupe-icon {
+      color: #e67700;
+      cursor: help;
+      vertical-align: middle;
+      margin-left: 4px;
+    }
   </style>
 @endpush
 
@@ -38,6 +45,24 @@
             <a href="{{ route('portal.vendors.show', encrypt($record->code)) }}">
               {{ $record->code }}
             </a>
+            @if(!empty($dupDetails[$record->id]))
+              @php
+                $tips = [];
+                foreach ($dupDetails[$record->id] as $dup) {
+                  $fieldLabel = match($dup['field']) {
+                    'email' => 'Email',
+                    'tin' => 'TIN',
+                    'contact_num' => 'Contact #',
+                    'name' => 'Name',
+                    default => $dup['field'],
+                  };
+                  $others = implode(', ', $dup['others']);
+                  $tips[] = "{$fieldLabel}: \"{$dup['value']}\" (also in: {$others})";
+                }
+                $tooltipText = "Duplicate detected!\n" . implode("\n", $tips);
+              @endphp
+              <i class="ti ti-alert-triangle dupe-icon" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ $tooltipText }}"></i>
+            @endif
           </td>
           <td>{{ $record->company_name? 'Corporate': 'Individual' }}</td>
           <td class="wrap-requestor">{{ $record->entry }}</td>

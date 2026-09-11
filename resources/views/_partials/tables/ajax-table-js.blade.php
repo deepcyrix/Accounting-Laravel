@@ -1,5 +1,6 @@
 <script type="text/javascript">
   $(document).ready(function() {
+    initTooltips();
     // loadPageFromHash();
 
     $(document).on('click', '.pagination a', function(event) {
@@ -41,6 +42,14 @@ function loadPageFromHash() {
     }
 }
 
+function initTooltips() {
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function(el) {
+        if (!el._tooltip) {
+            el._tooltip = new bootstrap.Tooltip(el);
+        }
+    });
+}
+
 function getData(page, pageNum) {
     // Retains the previous query parameters when loading on an ajax call.
     var { origin, pathname, search } = window.location;
@@ -55,6 +64,7 @@ function getData(page, pageNum) {
         datatype: "html"
     }).done(function(data) {
         $("#tag_container").empty().html(data);
+        initTooltips();
         window.location.hash = pageNum; // Update hash to indicate current page
         sessionStorage.setItem('lastVisitedUrl', window.location.pathname + window.location.search); // Store current URL in session storage
         sessionStorage.setItem('lastVisitedPage', pageNum); // Store page number in session storage

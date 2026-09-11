@@ -40,6 +40,7 @@ class VendorController extends MasterlistController
         }
 
         // Apply filter from widget clicks
+        $dupDetails = [];
         if ($request->has('status')) {
             switch($request->status) {
                 case 'active':
@@ -64,6 +65,54 @@ class VendorController extends MasterlistController
                     $query->where('is_active', true)
                         ->whereDoesntHave('vendorFiles');
                     break;
+                case 'duplicates':
+                    $allVendors = \App\Models\Vendor::organizationWide()->get([
+                        'id', 'code', 'email', 'tin', 'contact_num',
+                        'company_name', 'first_name', 'middle_name', 'last_name',
+                    ]);
+
+                    $grouped = ['email' => [], 'tin' => [], 'contact_num' => [], 'name' => []];
+
+                    foreach ($allVendors as $v) {
+                        if (!empty($v->email)) {
+                            $grouped['email'][strtolower($v->email)][] = $v;
+                        }
+                        if (!empty($v->tin)) {
+                            $grouped['tin'][strtolower($v->tin)][] = $v;
+                        }
+                        if (!empty($v->contact_num)) {
+                            $grouped['contact_num'][strtolower($v->contact_num)][] = $v;
+                        }
+                        $entry = $v->company_name ?? trim("{$v->first_name} {$v->middle_name} {$v->last_name}");
+                        if (!empty($entry)) {
+                            $grouped['name'][strtolower($entry)][] = $v;
+                        }
+                    }
+
+                    $dupIds = [];
+
+                    foreach ($grouped as $field => $groups) {
+                        foreach ($groups as $key => $records) {
+                            if (count($records) > 1) {
+                                $codes = array_map(fn($r) => $r->code, $records);
+                                foreach ($records as $r) {
+                                    $dupIds[] = $r->id;
+                                    $others = array_values(array_filter($codes, fn($c) => $c !== $r->code));
+                                    if (!isset($dupDetails[$r->id])) {
+                                        $dupDetails[$r->id] = [];
+                                    }
+                                    $dupDetails[$r->id][] = [
+                                        'field' => $field,
+                                        'value' => $key,
+                                        'others' => $others,
+                                    ];
+                                }
+                            }
+                        }
+                    }
+
+                    $query->whereIn('vendors.id', array_unique($dupIds));
+                    break;
             }
         }
 
@@ -76,12 +125,12 @@ class VendorController extends MasterlistController
         setPermissionsTeamId($organization->id);
 
         if ($request->ajax()) {
-            return view('portal.organization.master-lists.vendors.table', compact('vendors'));
+            return view('portal.organization.master-lists.vendors.table', compact('vendors', 'dupDetails'));
         }
 
         return view(
             'portal.organization.master-lists.vendors.index',
-            compact('breadcrumbs', 'organization', 'vendors')
+            compact('breadcrumbs', 'organization', 'vendors', 'dupDetails')
         );
     }
 

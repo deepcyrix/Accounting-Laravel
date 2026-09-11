@@ -44,6 +44,7 @@ class CustomerController extends MasterlistController
         }
 
         // Apply filter from widget clicks
+        $dupDetails = [];
         if ($request->has('status')) {
             switch($request->status) {
                 case 'active':
@@ -68,6 +69,55 @@ class CustomerController extends MasterlistController
                     $query->where('is_active', true)
                         ->whereDoesntHave('customerFiles');
                     break;
+                case 'duplicates':
+                    $allCustomers = \App\Models\Customer::organizationWide()->get([
+                        'id', 'code', 'email', 'tin', 'contact_num',
+                        'company_name', 'first_name', 'middle_name', 'last_name',
+                    ]);
+
+                    $grouped = ['email' => [], 'tin' => [], 'contact_num' => [], 'name' => []];
+
+                    foreach ($allCustomers as $c) {
+                        if (!empty($c->email)) {
+                            $grouped['email'][strtolower($c->email)][] = $c;
+                        }
+                        if (!empty($c->tin)) {
+                            $grouped['tin'][strtolower($c->tin)][] = $c;
+                        }
+                        if (!empty($c->contact_num)) {
+                            $grouped['contact_num'][strtolower($c->contact_num)][] = $c;
+                        }
+                        $entry = $c->company_name ?? trim("{$c->first_name} {$c->middle_name} {$c->last_name}");
+                        if (!empty($entry)) {
+                            $grouped['name'][strtolower($entry)][] = $c;
+                        }
+                    }
+
+                    $dupIds = [];
+                    $dupDetails = [];
+
+                    foreach ($grouped as $field => $groups) {
+                        foreach ($groups as $key => $records) {
+                            if (count($records) > 1) {
+                                $codes = array_map(fn($r) => $r->code, $records);
+                                foreach ($records as $r) {
+                                    $dupIds[] = $r->id;
+                                    $others = array_values(array_filter($codes, fn($c) => $c !== $r->code));
+                                    if (!isset($dupDetails[$r->id])) {
+                                        $dupDetails[$r->id] = [];
+                                    }
+                                    $dupDetails[$r->id][] = [
+                                        'field' => $field,
+                                        'value' => $key,
+                                        'others' => $others,
+                                    ];
+                                }
+                            }
+                        }
+                    }
+
+                    $query->whereIn('customers.id', array_unique($dupIds));
+                    break;
             }
         }
 
@@ -81,7 +131,7 @@ class CustomerController extends MasterlistController
         setPermissionsTeamId($organization->id);
 
         if ($request->ajax()) {
-            return view('portal.organization.master-lists.customers.table', compact('customers'));
+            return view('portal.organization.master-lists.customers.table', compact('customers', 'dupDetails'));
         }
 
         return view(
@@ -90,7 +140,8 @@ class CustomerController extends MasterlistController
                 'breadcrumbs',
                 'organization',
                 'customers',
-                'terms'
+                'terms',
+                'dupDetails'
             )
         );
     }

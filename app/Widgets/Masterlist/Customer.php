@@ -26,6 +26,8 @@ class Customer extends AbstractMinimalLayout
             })
             ->count();
 
+        $countDuplicates = $this->countDuplicates();
+
         $this->setLayout([
             [
                 'icon' => 'ti-users',
@@ -55,11 +57,71 @@ class Customer extends AbstractMinimalLayout
                 'content' => $countMissingFiles,
                 'url' => appendQueryParams(['status' => 'missing_files']),
             ],
+            [
+                'icon' => 'ti-copy',
+                'iconbg' => 'bg-red-lt',
+                'header' => 'Duplicates',
+                'content' => $countDuplicates,
+                'url' => appendQueryParams(['status' => 'duplicates']),
+            ],
         ]);
 
         return view('widgets.masterlist.customer', [
             'config' => $this->config,
             'layouts' => $this->getLayout(),
         ]);
+    }
+
+    private function countDuplicates(): int
+    {
+        return count($this->getDuplicateIds());
+    }
+
+    private function getDuplicateIds(): array
+    {
+        $customers = ModelCustomer::organizationWide()->get([
+            'id', 'email', 'tin', 'contact_num',
+            'company_name', 'first_name', 'middle_name', 'last_name',
+        ]);
+
+        $dupIds = [];
+
+        $grouped = [
+            'email' => [],
+            'tin' => [],
+            'contact_num' => [],
+            'name' => [],
+        ];
+
+        foreach ($customers as $c) {
+            if (!empty($c->email)) {
+                $key = strtolower($c->email);
+                $grouped['email'][$key][] = $c->id;
+            }
+            if (!empty($c->tin)) {
+                $key = strtolower($c->tin);
+                $grouped['tin'][$key][] = $c->id;
+            }
+            if (!empty($c->contact_num)) {
+                $key = strtolower($c->contact_num);
+                $grouped['contact_num'][$key][] = $c->id;
+            }
+
+            $entry = $c->company_name ?? trim("{$c->first_name} {$c->middle_name} {$c->last_name}");
+            if (!empty($entry)) {
+                $key = strtolower($entry);
+                $grouped['name'][$key][] = $c->id;
+            }
+        }
+
+        foreach ($grouped as $field) {
+            foreach ($field as $ids) {
+                if (count($ids) > 1) {
+                    $dupIds = array_merge($dupIds, $ids);
+                }
+            }
+        }
+
+        return array_unique($dupIds);
     }
 }
