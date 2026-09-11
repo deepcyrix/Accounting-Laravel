@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\ServiceItemStoreRequest;
 use App\Http\Requests\ServiceItemUpdateRequest;
+use App\Imports\ServiceItemImport;
+use App\Jobs\ProcessImport;
 use App\Models\Activity;
 use App\Models\Inflows\ServiceItem;
 use App\Models\Project;
@@ -213,6 +215,31 @@ class ServiceItemController extends Controller
 
         return redirect()->back(fallback: route('portal.service-items.index'))
             ->with('success', 'Successfully deleted service item');
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'importfile' => 'required|file|mimes:xlsx,xls|max:30720', //30MB max size
+        ]);
+
+        if ($request->hasFile('importfile')) {
+            $file = $request->file('importfile')->storePublicly('imports/temp', 'local_public');
+            $organization = auser()->organization;
+            $creator = auser()->id;
+
+            ProcessImport::dispatch(new ServiceItemImport($organization, $creator), $file, auth()->user(), 'local_public')
+                ->onConnection('redis')
+                ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_import');
+        } else {
+            return redirect()
+                ->route('portal.service-items.index')
+                ->withWarning('No Selected File');
+        }
+
+        return redirect()
+            ->route('portal.service-items.index')
+            ->withInfo('Your Import has begun and will processed in background.');
     }
 
     public function batchDelete(BulkActionsRequest $request)

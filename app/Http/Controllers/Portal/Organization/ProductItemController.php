@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\ProductItemStoreRequest;
 use App\Http\Requests\ProductItemUpdateRequest;
+use App\Imports\ProductItemImport;
+use App\Jobs\ProcessImport;
 use App\Models\Activity;
 use App\Models\Inflows\ProductItem;
 use App\Models\Project;
@@ -213,6 +215,31 @@ class ProductItemController extends Controller
 
         return redirect()->back(fallback: route('portal.product-items.index'))
             ->with('success', 'Successfully deleted product item');
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'importfile' => 'required|file|mimes:xlsx,xls|max:30720', //30MB max size
+        ]);
+
+        if ($request->hasFile('importfile')) {
+            $file = $request->file('importfile')->storePublicly('imports/temp', 'local_public');
+            $organization = auser()->organization;
+            $creator = auser()->id;
+
+            ProcessImport::dispatch(new ProductItemImport($organization, $creator), $file, auth()->user(), 'local_public')
+                ->onConnection('redis')
+                ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_import');
+        } else {
+            return redirect()
+                ->route('portal.product-items.index')
+                ->withWarning('No Selected File');
+        }
+
+        return redirect()
+            ->route('portal.product-items.index')
+            ->withInfo('Your Import has begun and will processed in background.');
     }
 
     public function batchDelete(BulkActionsRequest $request)
