@@ -128,6 +128,9 @@ class TabContent extends Component
         $organization = Organization::find(auser()->organization->id);
         $users = $organization->users;
 
+        // Hide backoffice users from dropdowns
+        $users = $users->filter(fn ($user) => $user->type !== 'backoffice');
+
         $reviewPermissionName = "review {$this->documentType}";
         $approverPermissionName = "approver {$this->documentType}";
 

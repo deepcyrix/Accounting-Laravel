@@ -19,7 +19,7 @@ class ApproverModalSelect extends Component
 
     public array $default_approver = [];
     protected $rules = [
-        
+
     ];
 
     public function mount($reviewableType, $reviewableId, $organizationId, $permissionModule = null)
@@ -78,6 +78,10 @@ class ApproverModalSelect extends Component
         $userIds = $organization->users->pluck('id');
 
         $users = $organization->users; // mysql2
+
+        // Hide backoffice users from dropdowns
+        $users = $users->filter(fn ($user) => $user->type !== 'backoffice');
+
         $permissionName = $this->approverPermission();
 
         $approvers = $users->filter(function ($user) use ($permissionName, $assignedUserIds, $creatorId) {

@@ -20,7 +20,7 @@ class ReviewerModalSelect extends Component
     public array $default_reviewers = [];
 
     protected $rules = [
-        
+
     ];
 
     public function mount($reviewableType, $reviewableId, $organizationId, $permissionModule = null)
@@ -79,6 +79,10 @@ class ReviewerModalSelect extends Component
         $userIds = $organization->users->pluck('id');
 
         $users = $organization->users; // mysql2
+
+        // Hide backoffice users from dropdowns
+        $users = $users->filter(fn ($user) => $user->type !== 'backoffice');
+
         $permissionName = $this->reviewerPermission();
 
         $reviewers = $users->filter(function ($user) use ($permissionName, $assignedUserIds, $creatorId) {
