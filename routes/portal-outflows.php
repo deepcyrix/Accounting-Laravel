@@ -233,6 +233,7 @@ Route::group([
             Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf')->middleware('throttle.pdf');
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf')->middleware('throttle.pdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf')->middleware('throttle.pdf');
+            Route::get('by-code/{code}', 'showByCode')->name('by-code');
         });
     Route::resource('cash-vouchers', CashVoucherController::class)->middleware('guide:outflows/cash-vouchers');
 
@@ -264,6 +265,7 @@ Route::group([
             Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf')->middleware('throttle.pdf');
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf')->middleware('throttle.pdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf')->middleware('throttle.pdf');
+            Route::get('by-code/{code}', 'showByCode')->name('by-code');
         });
     Route::resource('vouchers', VoucherController::class)->middleware('guide:outflows/vouchers');
 
@@ -295,6 +297,7 @@ Route::group([
             Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf')->middleware('throttle.pdf');
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf')->middleware('throttle.pdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf')->middleware('throttle.pdf');
+            Route::get('by-code/{code}', 'showByCode')->name('by-code');
         });
     Route::resource('telex-vouchers', TelexVoucherController::class)->middleware('guide:outflows/telex-vouchers');
 
@@ -326,6 +329,7 @@ Route::group([
             Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf')->middleware('throttle.pdf');
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf')->middleware('throttle.pdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf')->middleware('throttle.pdf');
+            Route::get('by-code/{code}', 'showByCode')->name('by-code');
         });
     Route::resource('check-vouchers', CheckVoucherController::class)->middleware('guide:outflows/check-vouchers');
 
@@ -357,6 +361,7 @@ Route::group([
             Route::get('{cipher}/view-pdf', 'viewPdf')->name('viewPdf')->middleware('throttle.pdf');
             Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf')->middleware('throttle.pdf');
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf')->middleware('throttle.pdf');
+            Route::get('by-code/{code}', 'showByCode')->name('by-code');
         });
     Route::resource('petty-cash-vouchers', PettyCashVoucherController::class)->middleware('guide:outflows/petty-cash-vouchers');
 });

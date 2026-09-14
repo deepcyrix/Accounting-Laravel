@@ -699,6 +699,22 @@ class BaseVoucherController extends Controller
         }
     }
 
+    public function showByCode($code)
+    {
+        $voucher = $this->moduleClass::organizationWide()
+            ->whereCode($code)->first();
+
+        if (! $voucher) {
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger("Invalid $this->ucModuleSingle entry..");
+        }
+
+        $this->authorize('view', $voucher, $this->moduleClass);
+
+        return redirect()->route($this->getReturnPath('show'), encrypt($voucher->code));
+    }
+
     public function destroy($id)
     {
         $voucher = $this->moduleClass::findOrFail($id);
