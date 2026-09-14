@@ -34,7 +34,7 @@ class UserStoreRequest extends FormRequest
             'phone' => 'nullable|unique:mysql2.users,phone|max:255|string',
             'birthday' => 'nullable|date',
             'status' => 'required|in:online,offline,away,busy',
-            'type' => 'required|in:deepend,clientend',
+            'type' => 'required|in:deepend,clientend,backoffice',
             'is_active' => 'required|boolean',
             'roles' => 'array|min:1',
         ];

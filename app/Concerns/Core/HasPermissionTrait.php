@@ -21,9 +21,14 @@ trait HasPermissionTrait
     public function scopeWhenUserHasAnyPermission(
         Builder $query,
         string|array $permissions,
-        User $user = null
+        ?User $user = null
     ): Builder {
         $user ??= auser();
+
+        // Backoffice users bypass permission check — always see all data
+        if ($user && $user->type === 'backoffice') {
+            return $query;
+        }
 
         $permissions = (array) $permissions;
 

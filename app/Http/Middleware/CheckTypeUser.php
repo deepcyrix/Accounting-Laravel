@@ -14,11 +14,11 @@ class CheckTypeUser
      * @param  \Closure(\Illuminate\Http\Request): (\Illuminate\Http\Response|\Illuminate\Http\RedirectResponse)  $next
      * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
      */
-    public function handle(Request $request, Closure $next, string $role)
+    public function handle(Request $request, Closure $next, string ...$roles)
     {
         $user = Auth::user();
 
-        if ($user->type == $role) {
+        if (in_array($user->type, $roles)) {
             return $next($request);
         }
 

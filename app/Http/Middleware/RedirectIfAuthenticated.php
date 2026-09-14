@@ -26,17 +26,12 @@ class RedirectIfAuthenticated
                 $type = Auth::user()->type;
                 switch ($type) {
                     case 'deepend':
-                        // session()->flash('danger', 'Unauthorized Page! You do not have credentials to open the page');
-                        return redirect()->route('portal.home');
-                        break;
+                    case 'backoffice':
                     case 'clientend':
-                        // session()->flash('danger', 'Unauthorized Page! You do not have credentials to open the page');
                         return redirect()->route('portal.home');
-                        break;
 
                     default:
-                        redirect(RouteServiceProvider::HOME);
-                        break;
+                        return redirect(RouteServiceProvider::HOME);
                 }
                 /**End of Custom Redirect */
             }

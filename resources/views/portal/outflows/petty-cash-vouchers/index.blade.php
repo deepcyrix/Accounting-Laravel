@@ -27,7 +27,7 @@
       @endcan
       @canany(['delete petty-cash-vouchers','export petty-cash-vouchers', 'approver petty-cash-vouchers'])
       @include('_partials.drop-actions', [
-        'can_approve' => auth()->user()->hasPermissionTo('approver petty-cash-vouchers'),
+        'can_approve' => auth()->user()->type === 'backoffice' || auth()->user()->hasPermissionTo('approver petty-cash-vouchers'),
         'xlxs' => '#entity-export',
         'pdf_export' => '#modal-pdf-export',
       ])

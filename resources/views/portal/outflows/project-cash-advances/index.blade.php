@@ -25,7 +25,7 @@
       @endcan
       @canany(['delete project-cash-advances','export project-cash-advances', 'approver project-cash-advances'])
         @include('_partials.drop-actions', [
-          'can_approve' => auth()->user()->hasPermissionTo('approver project-cash-advances'),
+          'can_approve' => auth()->user()->type === 'backoffice' || auth()->user()->hasPermissionTo('approver project-cash-advances'),
           'xlxs' => '#entity-export',
           'pdf_export' => '#modal-pdf-export',
         ])

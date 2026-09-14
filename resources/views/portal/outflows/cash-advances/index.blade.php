@@ -39,7 +39,7 @@
       @canany(['delete cash-advances','export cash-advances', 'approver cash-advances'])
       @include('_partials.drop-actions', [
         'xlxs' => '#entity-export',
-        'can_approve' => auth()->user()->hasPermissionTo('approver cash-advances'),
+        'can_approve' => auth()->user()->type === 'backoffice' || auth()->user()->hasPermissionTo('approver cash-advances'),
         'pdf_export' => '#modal-pdf-export',
       ])
       @endcanany

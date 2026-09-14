@@ -27,7 +27,7 @@
       @endcan
       @canany(['delete telex-vouchers','export telex-vouchers', 'approver telex-vouchers'])
         @include('_partials.drop-actions', [
-          'can_approve' => auth()->user()->hasPermissionTo('approver telex-vouchers'),
+          'can_approve' => auth()->user()->type === 'backoffice' || auth()->user()->hasPermissionTo('approver telex-vouchers'),
           'financial_export' => '#modal-financial-export',
           'recon_export' => '#modal-recon-export',
           'pdf_export' => '#modal-pdf-export',

@@ -22,7 +22,7 @@ class SetActiveOrganization
                     ->inRandomOrder()->pluck('organizations.id')->first();
                 auser()->active_organization_id = $random_org ?? 1;
                 auser()->save();
-                if (auser()->type == 'clientend' && ! auser()->organizations->contains('id', auser()->active_organization_id)) {
+                if (in_array(auser()->type, ['clientend', 'backoffice']) && ! auser()->organizations->contains('id', auser()->active_organization_id)) {
                     auser()->active_organization_id = null;
                     auser()->save();
                 }

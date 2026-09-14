@@ -36,6 +36,7 @@ class OrganizationUserController extends Controller
         $userIds = $organization->users->pluck('id');
         $search = $request->get('search', '');
         $users = User::whereIn('id', $userIds)
+            ->where('type', '!=', 'backoffice')
             ->sortable()
             ->search($search)
             ->orderBy('last_seen', 'desc')
@@ -43,6 +44,7 @@ class OrganizationUserController extends Controller
 
         $availableUsers = User::whereNotIn('id', $userIds)
             ->where('type', '!=', 'deepend')
+            ->where('type', '!=', 'backoffice')
             ->inRandomOrder()
             ->get();
 

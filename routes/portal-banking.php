@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::group([
     'prefix' => 'portal/banking',
-    'middleware' => ['auth', 'verified'],
+    'middleware' => ['type:deepend,clientend,backoffice', 'auth', 'verified'],
     'as' => 'portal.',
 ], function () {
     Route::controller(BankAccountController::class)

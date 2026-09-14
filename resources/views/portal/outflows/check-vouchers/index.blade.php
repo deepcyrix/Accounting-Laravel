@@ -27,7 +27,7 @@
       @endcan
       @canany(['delete check-vouchers','export check-vouchers', 'approver check-vouchers'])
         @include('_partials.drop-actions', [
-          'can_approve' => auth()->user()->hasPermissionTo('approver check-vouchers'),
+          'can_approve' => auth()->user()->type === 'backoffice' || auth()->user()->hasPermissionTo('approver check-vouchers'),
           'financial_export' => '#modal-financial-export',
           'recon_export' => '#modal-recon-export',
           'pdf_export' => '#modal-pdf-export',

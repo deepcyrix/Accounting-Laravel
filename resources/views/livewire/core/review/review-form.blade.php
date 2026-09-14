@@ -46,14 +46,14 @@
                   <input type="radio" class="form-check-input mt-1 me-3" wire:model="decision" 
                     name="decision" value="approved" 
                     @disabled($isAuthor)
-                    @disabled(!auser()->hasPermissionTo('review journal-entries'))
+                    @disabled(auser()->type !== 'backoffice' && !auser()->hasPermissionTo('review journal-entries'))
                     required>
                   <div>
                     <div class="fw-semibold text-success">Approve</div>
                     <div class="text-muted small">
                       @if ($isAuthor)
                         You cannot approve your own document as authors are not permitted to self-approve.
-                      @elseif (!auser()->hasPermissionTo('review journal-entries'))
+                      @elseif (auser()->type !== 'backoffice' && !auser()->hasPermissionTo('review journal-entries'))
                         You cannot approve this approve
                       @else
                         Confirms your approval of this document or transaction.
@@ -68,14 +68,14 @@
                     name="decision" 
                     value="needs_revision" 
                     @disabled($isAuthor)
-                    @disabled(!auser()->hasPermissionTo('review journal-entries'))
+                    @disabled(auser()->type !== 'backoffice' && !auser()->hasPermissionTo('review journal-entries'))
                     required>
                   <div>
                     <div class="fw-semibold text-warning">Request Changes</div>
                     <div class="text-muted small">
                       @if ($isAuthor)
                         You cannot request changes on your own submission since this action is reserved for other reviewers.
-                      @elseif (!auser()->hasPermissionTo('review journal-entries'))
+                      @elseif (auser()->type !== 'backoffice' && !auser()->hasPermissionTo('review journal-entries'))
                         You cannot request changes
                       @else
                         Suggest revisions before final approval.

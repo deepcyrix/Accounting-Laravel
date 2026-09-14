@@ -112,7 +112,7 @@
         <h6 class="text-muted mb-2">Approvers</h6>
         @if (
           $enableRequest &&
-          auser()->hasPermissionTo($approverPermission)
+          (auser()->type === 'backoffice' || auser()->hasPermissionTo($approverPermission))
         )
           <span 
             data-bs-toggle="tooltip"

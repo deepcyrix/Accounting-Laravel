@@ -35,9 +35,7 @@ class FortifyServiceProvider extends ServiceProvider
             public function toResponse($request)
             {
                 $role = auth()->user()->type;
-                if ($role == 'deepend') {
-                    return redirect()->intended();
-                } elseif ($role == 'clientend') {
+                if (in_array($role, ['deepend', 'clientend', 'backoffice'])) {
                     return redirect()->intended();
                 }
             }

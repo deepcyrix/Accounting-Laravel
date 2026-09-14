@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::group([
     'prefix' => 'portal/inflows',
-    'middleware' => ['web', 'auth', 'verified'],
+    'middleware' => ['web', 'type:deepend,clientend,backoffice', 'auth', 'verified'],
     'as' => 'portal.',
 ], function () {
     Route::controller(BaseOrderController::class)
@@ -136,7 +136,7 @@ Route::group([
              */
             Route::post('/invoice-sent-to-client/{cipher}', 'invoiceEmail')->name('invoice-email');
             Route::get('/document/{id}', 'document')
-                ->withoutMiddleware(['web', 'type:clientend', 'auth', 'verified'])
+                ->withoutMiddleware(['web', 'type:deepend,clientend,backoffice', 'auth', 'verified'])
                 ->name('document');
 
             /**
@@ -205,7 +205,7 @@ Route::group([
              */
             Route::post('/invoice-sent-to-client/{cipher}', 'invoiceEmail')->name('invoice-email');
             Route::get('/document/{id}', 'document')
-                ->withoutMiddleware(['web', 'type:clientend', 'auth', 'verified'])
+                ->withoutMiddleware(['web', 'type:deepend,clientend,backoffice', 'auth', 'verified'])
                 ->name('document');
 
             /**
@@ -264,7 +264,7 @@ Route::group([
              */
             Route::post('/invoice-sent-to-client/{cipher}', 'invoiceEmail')->name('invoice-email');
             Route::get('/document/{id}', 'document')
-                ->withoutMiddleware(['web', 'type:clientend', 'auth', 'verified'])
+                ->withoutMiddleware(['web', 'type:deepend,clientend,backoffice', 'auth', 'verified'])
                 ->name('document');
 
             /**

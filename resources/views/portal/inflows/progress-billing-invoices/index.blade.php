@@ -29,7 +29,7 @@
       @canany(['delete progress-billing-invoices','export progress-billing-invoices', 'approver progress-billing-invoices'])
       @include('_partials.drop-actions', [
         // 'xlxs' => '#entity-export',
-        'can_approve' => auth()->user()->hasPermissionTo('approver progress-billing-invoices'),
+        'can_approve' => auth()->user()->type === 'backoffice' || auth()->user()->hasPermissionTo('approver progress-billing-invoices'),
         'financial_export' => '#modal-financial-export',
         'recon_export' => '#modal-recon-export',
         'pdf_export' => '#modal-pdf-export',

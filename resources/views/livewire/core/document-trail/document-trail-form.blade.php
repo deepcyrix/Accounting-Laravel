@@ -46,14 +46,14 @@
                   <input type="radio" class="form-check-input mt-1 me-3" wire:model="decision" 
                     name="decision" value="reviewed" 
                     @disabled($isAuthor)
-                    @disabled(!auser()->hasPermissionTo("review {$this->permissionModule}"))
+                    @disabled(!auser()->type === 'backoffice' && !auser()->hasPermissionTo("review {$this->permissionModule}"))
                     required>
                   <div>
                     <div class="fw-semibold text-primary">Reviewed</div>
                     <div class="text-muted small">
                       @if ($isAuthor)
                         You cannot review your own document as authors are not permitted to self-review.
-                      @elseif (!auser()->hasPermissionTo("review {$this->permissionModule}"))
+                      @elseif (auser()->type !== 'backoffice' && !auser()->hasPermissionTo("review {$this->permissionModule}"))
                         You cannot review this document.
                       @else
                         Confirms your review of this document or transaction.
@@ -68,7 +68,7 @@
                     name="decision" 
                     value="needs_revision" 
                     @disabled($isAuthor)
-                    @disabled(!auser()->hasPermissionTo("review {$this->permissionModule}") && !auser()->hasPermissionTo("approver {$this->permissionModule}"))
+                    @disabled(!auser()->type === 'backoffice' && !auser()->hasPermissionTo("review {$this->permissionModule}") && !auser()->hasPermissionTo("approver {$this->permissionModule}"))
                     required>
                   <div>
                     <div class="fw-semibold text-warning">Request Changes</div>
@@ -76,7 +76,8 @@
                       @if ($isAuthor)
                         You cannot request changes on your own submission since this action is reserved for other reviewers.
                       @elseif (
-                        !auser()->hasPermissionTo("review {$this->permissionModule}") 
+                        auser()->type !== 'backoffice'
+                        && !auser()->hasPermissionTo("review {$this->permissionModule}") 
                         &&
                         !auser()->hasPermissionTo("approver {$this->permissionModule}")
                       )

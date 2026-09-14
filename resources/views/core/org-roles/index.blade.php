@@ -51,6 +51,10 @@
                 <span class="badge bg-primary-lt">
                   Deep
                 </span>
+              @elseif ($user->type == 'backoffice')
+                <span class="badge bg-azure-lt">
+                  Back Office
+                </span>
               @else
                 <span class="badge bg-purple-lt">
                   Client

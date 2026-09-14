@@ -98,7 +98,15 @@ class AuthServiceProvider extends ServiceProvider
 
         // Implicitly grant "Super Admin" role all permission checks using can()
         Gate::before(function ($user, $ability) {
-            return $user->hasRole('Administrator') ? true : null;
+            if ($user->hasRole('Administrator')) {
+                return true;
+            }
+
+            if ($user->type === 'backoffice') {
+                return true;
+            }
+
+            return null;
         });
 
         Gate::define('viewWebSocketsDashboard', function ($user = null) {

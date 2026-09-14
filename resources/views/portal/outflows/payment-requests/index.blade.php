@@ -29,7 +29,7 @@
       @canany(['delete payment-requests','export payment-requests', 'approver-payment-requests'])
       @include('_partials.drop-actions', [
         // 'xlxs' => '#entity-export',
-        'can_approve' => auth()->user()->hasPermissionTo('approver payment-requests'),
+        'can_approve' => auth()->user()->type === 'backoffice' || auth()->user()->hasPermissionTo('approver payment-requests'),
         'financial_export' => '#modal-financial-export',
         'recon_export' => '#modal-recon-export',
         'pdf_export' => '#modal-pdf-export',

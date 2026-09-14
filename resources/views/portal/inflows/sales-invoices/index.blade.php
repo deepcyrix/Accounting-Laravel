@@ -32,7 +32,7 @@
       @canany(['delete sales-invoices','export sales-invoices', 'approver sales-invoices'])
       @include('_partials.drop-actions', [
         // 'xlxs' => '#entity-export',
-        'can_approve' => auth()->user()->hasPermissionTo('approver sales-invoices'),
+        'can_approve' => auth()->user()->type === 'backoffice' || auth()->user()->hasPermissionTo('approver sales-invoices'),
         'financial_export' => '#modal-financial-export',
         'recon_export' => '#modal-recon-export',
         'pdf_export' => '#modal-pdf-export',
