@@ -81,12 +81,14 @@ class PdfDocumentSettingController extends Controller
                 'show_prepared_by' => $request->boolean('show_prepared_by'),
                 'show_reviewed_by' => $request->boolean('show_reviewed_by'),
                 'show_approved_by' => $request->boolean('show_approved_by'),
+                'show_received_by' => $request->boolean('show_received_by'),
                 'show_manual_approver' => $request->boolean('show_manual_approver'),
             ]
             : [
                 'show_prepared_by' => false,
                 'show_reviewed_by' => false,
                 'show_approved_by' => false,
+                'show_received_by' => false,
                 'show_manual_approver' => false,
             ];
 

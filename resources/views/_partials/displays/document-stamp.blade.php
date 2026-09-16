@@ -51,40 +51,55 @@
       <div class="row d-flex justify-content-between">
         @if($entity->approvers)
           @foreach($entity->latestApprovals as $approver)
-            <div class="col-auto mb-4">
-              <div class="title-approve text-center fw-bold">
-                <span class="bg-white p-2">
-                  @switch($approver->type)
-                    @case('reviewer')
+            @switch($approver->type)
+              @case('reviewer')
+                @if ($entity->isShowSettings($approver->type))
+                  <div class="col-auto mb-4">
+                    <div class="title-approve text-center fw-bold">
                       REVIEWED
-                      @break
-                    @case('preparer')
-                      PREPARED
-                    @break
-
-                    @default
-                      APPROVED
-                  @endswitch
-                </span>
-              </div>
-              <div class="approval-body">
-                <div><span class="fw-bold">By: </span>
-                  <span class="sign-name">{{ $approver->creator?->full_name }}</span>
-                </div>
-                <div class="sign-line"></div>
-                {{-- @if (isset($approver->position) )
-                  <div><span class="fw-bold">Position: </span>
-                    {{ $approver->position }}
+                    </div>
+                    @include('_partials.displays.document-stamp-body', [
+                      'approver' => $approver
+                    ])
                   </div>
-                @endif --}}
-                <div><span class="fw-bold"> SIG ID: </span>
-                  <span class="approval-id"> {{ $approver->code }}</span>
-                </div>
-                <div><span class="fw-bold">Date: </span>
-                  {{ date('M d, Y h:i A', strtotime($approver->date_approved)) }}
-                </div>
-              </div>
-            </div>
+                @endif
+                @break
+              @case('preparer')
+                @if ($entity->isShowSettings($approver->type))
+                  <div class="col-auto mb-4">
+                    <div class="title-approve text-center fw-bold">
+                      PREPARED
+                    </div>
+                    @include('_partials.displays.document-stamp-body', [
+                      'approver' => $approver
+                    ])
+                  </div>
+                @endif
+                @break
+              @case('approver')
+                @if ($entity->isShowSettings($approver->type))
+                  <div class="col-auto mb-4">
+                    <div class="title-approve text-center fw-bold">
+                      APPROVED
+                    </div>
+                    @include('_partials.displays.document-stamp-body', [
+                      'approver' => $approver
+                    ])
+                  </div>
+                @endif
+                @break
+              @default
+                @if ($entity->isShowSettings($approver->type))
+                  <div class="col-auto mb-4">
+                    <div class="title-approve text-center fw-bold">
+                      APPROVED
+                    </div>
+                    @include('_partials.displays.document-stamp-body', [
+                      'approver' => $approver
+                    ])
+                  </div>
+                @endif
+            @endswitch
           @endforeach
         @endif
       </div>
@@ -96,43 +111,56 @@
       <div class="row d-flex justify-content-between">
         @if($entity->approvers)
           @foreach($entity->approvers as $approver)
-            <div class="col-auto mb-4">
-              <div class="title-approve text-center fw-bold">
-                <span class="bg-white p-2">
-                  @switch($approver->type)
-                    @case('preparer')
-                    PREPARED
-                    @break
-                  @default
-                    @if (isset($isCustom) && $isCustom)
-                      {{ $customTitle }}
-                    @else
-                      APPROVED
-                    @endif
-                  @endswitch
-                </span>
-              </div>
-              <div class="approval-body">
-                <div><span class="fw-bold">By: </span>
-                  <span class="sign-name">{{ $approver->creator?->full_name }}</span>
-                </div>
-                <div class="sign-line"></div>
-                {{-- @if (isset($approver->position) )
-                  <div><span class="fw-bold">Position: </span>
-                    {{ $approver->position }}
+            @switch($approver->type)
+              @case('preparer')
+                @if ($entity->isShowSettings($approver->type))
+                  <div class="col-auto mb-4">
+                    <div class="title-approve text-center fw-bold">
+                      PREPARED
+                    </div>
+                    @include('_partials.displays.document-stamp-body', [
+                      'approver' => $approver
+                    ])
                   </div>
-                @endif --}}
-                <div><span class="fw-bold"> SIG ID: </span>
-                  <span class="approval-id"> {{ $approver->code }}</span>
+                @endif
+                @break
+              @case('receiver')
+                @if ($entity->isShowSettings($approver->type))
+                  <div class="col-auto mb-4">
+                    <div class="title-approve text-center fw-bold">
+                      RECEIVED
+                    </div>
+                    @include('_partials.displays.document-stamp-body', [
+                      'approver' => $approver
+                    ])
+                  </div>
+                @endif
+                @break
+              @case('approver')
+                @if ($entity->isShowSettings($approver->type))
+                  <div class="col-auto mb-4">
+                    <div class="title-approve text-center fw-bold">
+                      APPROVED
+                    </div>
+                    @include('_partials.displays.document-stamp-body', [
+                      'approver' => $approver
+                    ])
+                  </div>
+                @endif
+                @break
+              @default
+                <div class="col-auto mb-4">
+                  <div class="title-approve text-center fw-bold">
+                    APPROVED
+                  </div>
+                  @include('_partials.displays.document-stamp-body', [
+                    'approver' => $approver
+                  ])
                 </div>
-                <div><span class="fw-bold">Date: </span>
-                  {{ date('M d, Y h:i A', strtotime($approver->date_approved)) }}
-                </div>
-              </div>
-            </div>
+            @endswitch
           @endforeach
         @endif
-      </div>
+      </>
     </div>
   </section>
 @endif

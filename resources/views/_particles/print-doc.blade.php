@@ -21,7 +21,7 @@
             <i class="ti ti-file-text icon"></i> View Document
         </a> --}}
         @if (isset($routePrefix) && isset($cipher))
-          @if ($optionsEnable)
+          {{-- @if ($optionsEnable)
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
               <div>
                 <small class="text-muted">toggle settings before downloading or printing.</small>
@@ -39,7 +39,7 @@
                 </label>
               </div>
             </div>
-          @endif
+          @endif --}}
           <a href="{{ route('portal.' . $routePrefix . '.downloadPdf', $cipher) }}" id="download-button" class="btn btn-outline-primary">
             <span id="button-text">
               <i class="ti ti-download icon"></i> Download PDF

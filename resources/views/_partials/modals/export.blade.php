@@ -29,7 +29,7 @@
               <div class="input-group custom-file-button">
                 <input type="text" name="file_name" id="file_name" class="form-control" required>
               </div>
-              @if(!empty($options) && is_array($options))
+              {{-- @if(!empty($options) && is_array($options))
                 <hr />
                 <div class="mb-3 text-start">
                   <label class="form-label">Export Options</label>
@@ -45,7 +45,10 @@
                     </div>
                   @endforeach
                 </div>
-              @endif
+              @endif --}}
+              @foreach($options as $optKey => $opt)
+                <input type="hidden" name="options[{{ $optKey }}]" value="1">
+              @endforeach
               @error('file_name') <small><span class="text-danger">{{ $message }}</span> </small>@enderror
               @if ($has_selected_entries)
                 <input type="hidden" name="bulkids" id="{{$bulkids}}">

@@ -19,6 +19,7 @@ class PdfDocumentSetting extends Model
         'show_prepared_by',
         'show_reviewed_by',
         'show_approved_by',
+        'show_received_by',
         'show_manual_approver',
         'creator_id',
     ];
@@ -29,6 +30,7 @@ class PdfDocumentSetting extends Model
         'show_prepared_by' => 'boolean',
         'show_reviewed_by' => 'boolean',
         'show_approved_by' => 'boolean',
+        'show_received_by' => 'boolean',
         'show_manual_approver' => 'boolean',
     ];
 

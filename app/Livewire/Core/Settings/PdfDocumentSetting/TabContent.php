@@ -15,6 +15,7 @@ class TabContent extends Component
     public bool $showPreparedBy = true;
     public bool $showReviewedBy = true;
     public bool $showApprovedBy = true;
+    public bool $showReceivedBy = true;
     public bool $showManualApprover = true;
 
     public function mount(string $documentType): void
@@ -29,6 +30,7 @@ class TabContent extends Component
             $this->showPreparedBy = false;
             $this->showReviewedBy = false;
             $this->showApprovedBy = false;
+            $this->showReceivedBy = false;
             // $this->showManualApprover = false;
         }
     }
@@ -49,51 +51,9 @@ class TabContent extends Component
         $this->showPreparedBy = $setting->show_prepared_by;
         $this->showReviewedBy = $setting->show_reviewed_by;
         $this->showApprovedBy = $setting->show_approved_by;
+        $this->showReceivedBy = $setting->show_received_by;
         $this->showManualApprover = $setting->show_manual_approver;
     }
-
-    public function save(): void
-    {
-        $organizationId = auser()->organization->id;
-
-        if (!$this->showDocumentStamp) {
-            $this->showPreparedBy = false;
-            $this->showReviewedBy = false;
-            $this->showApprovedBy = false;
-            $this->showManualApprover = false;
-        }
-
-        $this->validate([
-            'categoryIds' => ['array'],
-            'categoryIds.*' => ['integer'],
-        ]);
-
-        $categoryIds = Category::query()
-            ->where('organization_id', $organizationId)
-            ->whereNull('parent_id')
-            ->whereIn('id', $this->categoryIds)
-            ->pluck('id')
-            ->all();
-
-        PdfDocumentSetting::updateOrCreate(
-            [
-                'organization_id' => $organizationId,
-                'document_type' => $this->documentType,
-            ],
-            [
-                'category_ids' => $categoryIds,
-                'show_document_stamp' => $this->showDocumentStamp,
-                'show_prepared_by' => $this->showPreparedBy,
-                'show_reviewed_by' => $this->showReviewedBy,
-                'show_approved_by' => $this->showApprovedBy,
-                'show_manual_approver' => $this->showManualApprover,
-                'creator_id' => auser()->id,
-            ]
-        );
-
-        session()->flash('success', 'PDF document settings saved successfully.');
-    }
-
     public function render()
     {
         return view('livewire.core.settings.pdf-document-setting.tab-content', [
