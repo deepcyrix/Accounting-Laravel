@@ -1,1 +1,1 @@
-<div class="pt-3 ps-4"><img src="{{ asset('doi/assets/branding/maxima.png') }}" height="{{ isset($height)? $height:46 }}" alt="{{ strtolower(env('APP_NAME')) }}-logo"></div>
+<div class="pt-3 ps-4"><img src="{{ asset(env('FILE_BRANDING_PATH') . 'horizontal_branding.png') }}" height="{{ isset($height)? $height:46 }}" alt="{{ strtolower(env('APP_NAME')) }}-logo"></div>

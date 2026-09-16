@@ -345,7 +345,7 @@
                                             <table class="" cellspacing="0" cellpadding="0">
                                                 <tr>
                                                     <td valign="middle" align="center">
-                                                        <img style=" width: 161px; height: 50px;" src="{{ asset('doi/assets/branding/maxima.png') }}" alt="">
+                                                        <img style=" width: 161px; height: 50px;" src="{{ asset(env('FILE_BRANDING_PATH') . 'horizontal_branding.png') }}" alt="">
                                                     </td>
                                                 </tr>
                                                 </table>
@@ -380,7 +380,7 @@
                                                     <p>Each of these codes are one-time used only, kindly check your updated Recovery Codes in
                                                     <b>Account Settings</b> <b>Two Factor Authentication</b>.</p>
                                                     <p>If you have questions or clarifications regarding this account,
-                                                        kindly email the administrator at <strong>maxima@deepofficehub.com</strong>.</p>
+                                                        kindly email the administrator at <strong>{{ env('MAIL_FROM_ADDRESS') }}</strong>.</p>
                                                     <p>Thank you.</p>
 
                                                     <p>Sincerely yours,<br />

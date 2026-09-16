@@ -345,7 +345,7 @@
                                             <table class="" cellspacing="0" cellpadding="0">
                                                 <tr>
                                                     <td valign="middle" align="center">
-                                                        <img style=" width: 161px; height: 50px;" src="{{ asset('doi/assets/branding/maxima.png') }}" alt="">
+                                                        <img style=" width: 161px; height: 50px;" src="{{ asset(env('FILE_BRANDING_PATH') . 'horizontal_branding.png') }}" alt="">
                                                     </td>
                                                 </tr>
                                                 </table>
@@ -374,7 +374,7 @@
                                 
                                                     <p></p>
                                                     <p>If you did not make this change,
-                                                        kindly email the administrator at <strong>maxima@deepofficehub.com</strong>.</p>
+                                                        kindly email the administrator at <strong>{{ env('MAIL_FROM_ADDRESS') }}</strong>.</p>
                                 
                                                     <p>Thank you.</p>
                                 

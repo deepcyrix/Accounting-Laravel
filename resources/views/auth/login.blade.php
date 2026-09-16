@@ -4,6 +4,12 @@
 
 @section('page-styles')
   <link href="{{ asset('doi/css/styles/pages/authentication/auth-style.css') }}" rel="stylesheet"/>
+  <style>
+    #login-2-bg {
+      height: 100vh;
+      background: url('{{ asset(env('FILE_BRANDING_PATH') . 'creative_shot_login.png') }}') no-repeat 0 0 / cover;
+    }
+  </style>
 @endsection
 
 @section('content')
@@ -11,7 +17,7 @@
     <div id="login-2-bg" class="d-none d-md-none d-lg-flex">
       <div class="d-flex align-items-end">
         <div class="app-title">
-          @include('_layouts.sections.branding.description')
+          {{-- @include('_layouts.sections.branding.description') --}}
         </div>
       </div>
     </div>

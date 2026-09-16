@@ -345,7 +345,7 @@
                                             <table class="" cellspacing="0" cellpadding="0">
                                                 <tr>
                                                     <td valign="middle" align="center">
-                                                        <img style=" width: 161px; height: 50px;" src="{{ asset('doi/assets/branding/maxima.png') }}" alt="">
+                                                        <img style=" width: 161px; height: 50px;" src="{{ asset(env('FILE_BRANDING_PATH') . 'horizontal_branding.png') }}" alt="">
                                                     </td>
                                                 </tr>
                                                 </table>
@@ -377,7 +377,7 @@
                                 
                                                     <p>If you did not create an account, no further action is required.</p>
                                                     <p>If you have questions or clarifications regarding this account,
-                                                      kindly email the administrator at <strong>maxima@deepofficehub.com</strong>.</p>
+                                                      kindly email the administrator at <strong>{{ env('MAIL_FROM_ADDRESS') }}</strong>.</p>
                                 
                                                     <p>Thank you.</p>
                                 
@@ -415,7 +415,7 @@
                                                 <tr>
                                                     <td class="col" valign="middle" align="center" style="font-size: 12px;line-height: 1.5;color:#1c3464;">
                                                         <p style="margin: 0px"> 
-                                                            You are receiving this email because you are subscribed to Maxima website or in our DeepOffice 
+                                                            You are receiving this email because you are subscribed to {{ env('APP_NAME') }} website or in our DeepOffice 
                                                             services. If you think you received this by mistake, kindly disregard this message.</p>
                                                     </td>
                                                 </tr>

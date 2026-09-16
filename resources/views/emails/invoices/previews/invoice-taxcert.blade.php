@@ -449,7 +449,7 @@
                                                       {{ $organization->name }}
                                                     </td>
                                                     <td align="right" style="font-size:0.88em">Powered by: <br/>
-                                                        <img style="margin-top: 3px;margin-left: 5px" height="26" src="{{ asset('doi/assets/branding/maxima.png') }} "alt="maxima">
+                                                        <img style="margin-top: 3px;margin-left: 5px" height="26" src="{{ asset(env('FILE_BRANDING_PATH') . 'horizontal_branding.png') }} "alt="maxima">
                                                     </td>
                                                 </tr>
                                                 <tr>

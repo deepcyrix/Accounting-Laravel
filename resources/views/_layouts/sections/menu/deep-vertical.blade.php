@@ -2,7 +2,7 @@
   <div class="container-fluid">
     <h1 class="navbar-brand navbar-brand-autodark">
       <a href="/" class="navbar-brand navbar-brand-autodark">
-        <img src="{{ asset('doi/assets/branding/maxima.png') }}" width="110" height="32" alt="{{ env('APP_NAME') }}" class="navbar-brand-image">
+        <img src="{{ asset(env('FILE_BRANDING_PATH') . 'horizontal_branding.png') }}" width="110" height="32" alt="{{ env('APP_NAME') }}" class="navbar-brand-image">
       </a>
     </h1>
     <div class="navbar-collapse" id="navbar-menu">

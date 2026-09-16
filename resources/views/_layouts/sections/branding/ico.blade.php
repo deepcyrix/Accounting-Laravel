@@ -1,1 +1,1 @@
-<link rel="icon" type="image/png" href="{{ asset('doi/assets/branding/maxima.ico') }}">
+<link rel="icon" type="image/png" href="{{ asset(env('FILE_BRANDING_PATH') . 'ico.ico') }}">

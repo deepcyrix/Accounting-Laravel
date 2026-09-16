@@ -345,11 +345,11 @@
                                             <table class="" cellspacing="0" cellpadding="0">
                                                 <tr>
                                                     <td valign="middle" align="center">
-                                                        <img style=" width: 161px; height: 50px;" src="{{ asset('doi/assets/branding/maxima.png') }}" alt="">
+                                                        <img style=" width: 161px; height: 50px;" src="{{ asset(env('FILE_BRANDING_PATH') . 'horizontal_branding.png') }}" alt="">
                                                     </td>
                                                 </tr>
                                                 </table>
-                                                <h1 class="text-center m-0 mt-md wel-msg">Welcome to Maxima!</h1>
+                                                <h1 class="text-center m-0 mt-md wel-msg">Welcome to {{ env('APP_NAME') }}!</h1>
                                         </td>
                                     </tr>
                                     <tr>
@@ -378,7 +378,7 @@
                                                     <a class="cta-btn" href="#" target="_blank">Get Started</a></p>
                                                 {{-- <p><a class="cta-btn" href="{{ $details['url'] }}" target="_blank">Get Started</a></p> --}}
                                                 <p>
-                                                    Should you have questions or clarifications regarding your account, kindly email the administrator <i>maxima@deepofficehub.com</i>.
+                                                    Should you have questions or clarifications regarding your account, kindly email the administrator <i>{{ env('MAIL_FROM_ADDRESS') }}</i>.
                                                 </p>
                                                 <p>Sincerely yours,<br />
                                                 <b>{{ env('APP_NAME') }} Team</b></p>
@@ -414,7 +414,7 @@
                                                 <tr>
                                                     <td class="col" valign="middle" align="center" style="font-size: 12px;line-height: 1.5;color:#1c3464;">
                                                         <p style="margin: 0px"> 
-                                                            You are receiving this email because you are subscribed to Maxima website or in our DeepOffice 
+                                                            You are receiving this email because you are subscribed to {{ env('APP_NAME') }} website or in our DeepOffice 
                                                             services. If you think you received this by mistake, kindly disregard this message.</p>
                                                     </td>
                                                 </tr>

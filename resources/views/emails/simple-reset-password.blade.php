@@ -345,7 +345,7 @@
                                             <table class="" cellspacing="0" cellpadding="0">
                                                 <tr>
                                                     <td valign="middle" align="center">
-                                                        <img style=" width: 161px; height: 50px;" src="{{ asset('doi/assets/branding/maxima.png') }}" alt="">
+                                                        <img style=" width: 161px; height: 50px;" src="{{ asset(env('FILE_BRANDING_PATH') . 'horizontal_branding.png') }}" alt="">
                                                     </td>
                                                 </tr>
                                                 </table>
@@ -379,7 +379,7 @@
                 
                                                     <p>For security purposes, we recommend choosing a strong and unique password. Ensure it includes a combination of uppercase and lowercase letters, numbers, and special characters.</p>
                 
-                                                    <p>If you continue to experience issues or have any questions, please contact our support team at <b>maxima@deepofficehub.com</b>.</p>
+                                                    <p>If you continue to experience issues or have any questions, please contact our support team at <b>{{ env('MAIL_FROM_ADDRESS') }}</b>.</p>
                 
                                                     <p>Best regards, <br />
                                                     <b>{{ env('APP_NAME') }} Team</b></p>
