@@ -47,6 +47,12 @@ class RolesAndPermissionsSeeder extends Seeder
         $admin = Role::create(['name' => 'Administrator', 'active_organization_id' => null]);
         $admin->syncPermissions($allPermissions);
 
+        $testTechStaff = Role::create(['name' => 'Staff', 'active_organization_id' => 6]);
+        $testTechStaff->syncPermissions($inflowPermissions);
+
+        $testTechSupervisor = Role::create(['name' => 'Supervisor', 'active_organization_id' => 6]);
+        $testTechSupervisor->syncPermissions($allPermissions);
+
         // Assign Administrator to user 1 (global role)
         setPermissionsTeamId(1);
         $adminUser = User::find(1);
@@ -54,15 +60,27 @@ class RolesAndPermissionsSeeder extends Seeder
             $adminUser->assignRole('Administrator');
         }
 
+        // START Assign Supervisor to users (TestTech Innovation)
+        setPermissionsTeamId(6);
+        $testTechSupervisorUsers = User::whereIn('id', [3, 9, 11, 12, 14,])->get();
+        foreach ($testTechSupervisorUsers as $supervisorUser) {
+            $supervisorUser->assignRole('Supervisor');
+        }
+        $testTechStaffUsers = User::whereIn('id', [13, 16, 17, 18, 19])->get();
+        foreach ($testTechStaffUsers as $staffUser) {
+            $staffUser->assignRole('Staff');
+        }
+        // End Assign Supervisor and Staff to TestTech Innovation users
+
         // Assign Supervisor to user 11 (Zion Corp)
         setPermissionsTeamId(9);
-        $superVisorUsers = User::whereIn('id', [2, 3, 11])->get();
+        $superVisorUsers = User::whereIn('id', [2, 3, 10])->get();
         foreach ($superVisorUsers as $supervisorUser) {
             $supervisorUser->assignRole('Supervisor');
         }
 
         // Assign Staff to users 10, 12-19 (Zion Corp)
-        $staffUsers = User::whereIn('id', [10, 12, 13, 14, 15, 16, 17, 18, 19])->get();
+        $staffUsers = User::whereIn('id', [11, 12, 13, 14, 15, 16, 17, 18, 19])->get();
         foreach ($staffUsers as $user) {
             $user->assignRole('Staff');
         }
