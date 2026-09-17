@@ -14,8 +14,8 @@ class VerbSeeder extends Seeder
      */
     public function run()
     {
-        Verb::create(['name' => 'list']); //list entries
-        Verb::create(['name' => 'view']); //entry details
+        Verb::create(['name' => 'list']);
+        Verb::create(['name' => 'view']);
         Verb::create(['name' => 'create']);
         Verb::create(['name' => 'update']);
         Verb::create(['name' => 'delete']);
