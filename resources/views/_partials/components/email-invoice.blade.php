@@ -121,7 +121,7 @@
 	      </div> --}}
 
 	      <button class="btn btn-primary mt-1 mb-1" data-bs-toggle="modal" data-bs-target="#modal-sendemail"><i class="ti ti-mail icon"></i> <span>Resend Email Invoice</span></button>
-	      <button id="btn-print" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modal-emailhistory">
+	      <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modal-emailhistory">
 	        <span id="button-text">
 	          <i class="ti ti-eye icon"></i>
 	          Show Email History
