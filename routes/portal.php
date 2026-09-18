@@ -256,6 +256,7 @@ Route::group([
         ->name('product-items.')->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('/import', 'import')->name('import');
+            Route::post('/export', 'export')->name('export');
         });
     Route::resource('product-items', ProductItemController::class)
         ->middleware('guide:masterlists/product-item')
@@ -267,6 +268,7 @@ Route::group([
         ->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('/import', 'import')->name('import');
+            Route::post('/export', 'export')->name('export');
         });
     Route::resource('service-items', ServiceItemController::class)
         ->middleware('guide:masterlists/service-items')

@@ -74,6 +74,12 @@
                     Import
                   </a>
                 @endcan
+                @can('export product-items')
+                  <a data-bs-toggle="modal" data-bs-target="#entity-export"
+                  class="btn btn-outline-primary me-2">
+                    Export
+                  </a>
+                @endcan
                 @canany(['export product-items', 'delete product-items'])
                   @include('_partials.drop-actions', [
                     // 'xlxs' => route('portal.master-lists.customers-xlsx')
@@ -102,6 +108,7 @@
 @include('_partials.modals.repeater-delete')
 @include('_partials.modals.batch-delete', ['url' => route('portal.product-items.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Product Item'])
+@include('_partials.modals.export', ['url' => route('portal.product-items.export')])
 
 <div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered" role="document">

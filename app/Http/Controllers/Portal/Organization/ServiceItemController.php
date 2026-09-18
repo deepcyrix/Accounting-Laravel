@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Portal\Organization;
 
+use App\Exports\Masterlist\ServiceItemExport;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Core\ExportRequest;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\ServiceItemStoreRequest;
 use App\Http\Requests\ServiceItemUpdateRequest;
 use App\Imports\ServiceItemImport;
+use App\Jobs\ProcessExport;
 use App\Jobs\ProcessImport;
 use App\Models\Activity;
 use App\Models\Inflows\ServiceItem;
@@ -215,6 +218,19 @@ class ServiceItemController extends Controller
 
         return redirect()->back(fallback: route('portal.service-items.index'))
             ->with('success', 'Successfully deleted service item');
+    }
+
+    public function export(ExportRequest $request)
+    {
+        $organization = auser()->organization;
+
+        ProcessExport::dispatch(new ServiceItemExport($organization->id), $request->file_name, auth()->user(), 'local_public')
+            ->onConnection('redis')
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
+
+        return redirect()
+            ->route('portal.service-items.index')
+            ->withInfo('Your Export has begun and will processed in background.');
     }
 
     public function import(Request $request)

@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Portal\Organization;
 
+use App\Exports\Masterlist\ProductItemExport;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Core\ExportRequest;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\ProductItemStoreRequest;
 use App\Http\Requests\ProductItemUpdateRequest;
 use App\Imports\ProductItemImport;
+use App\Jobs\ProcessExport;
 use App\Jobs\ProcessImport;
 use App\Models\Activity;
 use App\Models\Inflows\ProductItem;
@@ -110,14 +113,14 @@ class ProductItemController extends Controller
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
                 ->withDanger(
-                    "Product Item could not be saved. No changes were made. 
+                    "Product Item could not be saved. No changes were made.
                     Please contact your system administrator if the issue continues."
                 );
         } else {
             return redirect()
                 ->route('portal.product-items.index')
                 ->withDanger(
-                    "Product Item could not be saved. No changes were made. 
+                    "Product Item could not be saved. No changes were made.
                     Please contact your system administrator if the issue continues."
                 );
         }
@@ -192,14 +195,14 @@ class ProductItemController extends Controller
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
                 ->withDanger(
-                    "Product Item could not be updated. No changes were made. 
+                    "Product Item could not be updated. No changes were made.
                     Please contact your system administrator if the issue continues."
                 );
         } else {
             return redirect()
                 ->route('portal.product-items.index')
                 ->withDanger(
-                    "Product Item could not be updated. No changes were made. 
+                    "Product Item could not be updated. No changes were made.
                     Please contact your system administrator if the issue continues."
                 );
         }
@@ -215,6 +218,19 @@ class ProductItemController extends Controller
 
         return redirect()->back(fallback: route('portal.product-items.index'))
             ->with('success', 'Successfully deleted product item');
+    }
+
+    public function export(ExportRequest $request)
+    {
+        $organization = auser()->organization;
+
+        ProcessExport::dispatch(new ProductItemExport($organization->id), $request->file_name, auth()->user(), 'local_public')
+            ->onConnection('redis')
+            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
+
+        return redirect()
+            ->route('portal.product-items.index')
+            ->withInfo('Your Export has begun and will processed in background.');
     }
 
     public function import(Request $request)
