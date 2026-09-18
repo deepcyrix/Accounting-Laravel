@@ -55,8 +55,9 @@ function storeSftpFile($path, $file)
 function getSftpFile($file) //for mediafiles
 {
     $sftpServer = env('SFTP_URL');
+    $location = env('APP_NAME_LOWERCASE') ?? 'maxima';
     $path = Storage::disk($file->disk)->url($file->attachment);
-    $directoryPath = $sftpServer.'/maxima';
+    $directoryPath = $sftpServer.'/'.$location;
 
     return $directoryPath.'/'.$path;
 }
@@ -64,8 +65,9 @@ function getSftpFile($file) //for mediafiles
 function getSftpStaticFile($url) //for static files
 {
     $sftpServer = env('SFTP_URL');
+    $location = env('APP_NAME_LOWERCASE') ?? 'maxima';
     $path = Storage::disk('sftp')->url($url);
-    $directoryPath = $sftpServer.'/maxima';
+    $directoryPath = $sftpServer.'/'.$location;
 
     return $directoryPath.'/'.$path;
 }

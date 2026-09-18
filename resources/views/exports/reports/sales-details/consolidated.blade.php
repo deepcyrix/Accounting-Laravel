@@ -52,9 +52,18 @@
       </td>
       <!-- Status -->
       <td>
-        @switch($item->currentStatus()->name)
+        @switch($item->currentStatus()?->name)
           @case('Draft')
             <span>Draft</span>
+            @break
+          @case('For Review')
+            <span>For Review</span>
+            @break
+          @case('For Approval')
+            <span>For Approval</span>
+            @break
+          @case('Approved')
+            <span>Approved</span>
             @break
           @case('Sent to client')
             <span>Sent to client</span>
@@ -73,7 +82,7 @@
             <span>Tax cert on-hand</span>
             @break
           @default
-            <span>Draft</span>
+            <span>None</span>
         @endswitch
       </td>
       <!-- Customer -->
