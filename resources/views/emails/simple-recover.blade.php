@@ -395,7 +395,10 @@
                                             <table class="row" cellspacing="0" cellpadding="0" style="margin-top: 2em;">
                                                 <tr>
                                                     <td valign="middle" align="right" style="">
-                                                        <img style="margin-top: 20px;" height="40" src="{{ asset('/assets/email-assets/doi-logo.png') }} "alt="" srcset="">
+                                                        <img style="margin-top: 20px;" height="40" 
+                                                          src="{{ env('FILE_BRANDING_PATH') . 'horizontal_email_branding' }}"
+                                                          alt="" 
+                                                          srcset="">
                                                     </td> 
                                                     <td class="col-mobile-spacer" style="width:47px"></td>                                                                  
                                                     <td class="col-mobile-spacer" style="border-left: 1px solid black; width:47px; height: 78px"></td>
@@ -417,7 +420,7 @@
                                                 <tr>
                                                     <td class="col" valign="middle" align="center" style="font-size: 12px;line-height: 1.5;color:#1c3464;">
                                                         <p style="margin: 0px"> 
-                                                            You are receiving this email because you are subscribed to Maxima website or in our DeepOffice 
+                                                            You are receiving this email because you are subscribed to {{ env('APP_NAME') }} website or in our {{ env('COMPANY_BRANDING_NAME') }} 
                                                             services. If you think you received this by mistake, kindly disregard this message.</p>
                                                     </td>
                                                 </tr>
