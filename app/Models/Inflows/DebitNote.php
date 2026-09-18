@@ -4,6 +4,7 @@ namespace App\Models\Inflows;
 
 use App\Concerns\ApprovableTrait;
 use App\Concerns\StatusFlagTrait;
+use App\Concerns\PdfDocumentSettingTrait;
 use App\Models\Approvable;
 use App\Models\Organization;
 use App\Models\Scopes\OrganizationTrait;
@@ -23,6 +24,7 @@ class DebitNote extends Model
     use ApprovableTrait;
     use StatusSortable;
     use StatusFlagTrait;
+    use PdfDocumentSettingTrait;
 
     protected $fillable = [
         'code',
