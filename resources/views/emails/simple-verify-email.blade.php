@@ -394,7 +394,7 @@
                                                 <tr>
                                                     <td valign="middle" align="right" style="">
                                                         <img style="margin-top: 20px;" height="40" 
-                                                          src="{{ env('FILE_BRANDING_PATH') . 'horizontal_email_branding' }}"
+                                                          src="{{ asset(env('FILE_BRANDING_PATH') . 'horizontal_email_branding.png') }}"
                                                           alt="" 
                                                           srcset="">
                                                     </td> 
