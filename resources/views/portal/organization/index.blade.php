@@ -320,7 +320,6 @@
                       <div class="text-muted mt-1">
                         @if($activity->event == 'updated')
                           @if ($activity->description == 'updated')
-                            {{-- Cyrix Joshua Corpuz updated the Sender Name From DeepOffice Inc. to <b>Alpha Corporation</b> --}}
                             {{ $activity->causer->full_name }} {{ $activity->description }} the 
                             {{ ucwords(str_replace('_', ' ', $activity->properties['column'])) }} from 
                             <b>{{ $activity->properties['old'] ?? 'No Entry' }}</b>

@@ -368,7 +368,7 @@
                                             <table class="row" cellspacing="0" cellpadding="0">
                                             <tr>
                                                 <td class="col msg-2" align="left">
-                                                <h3><strong>Welcome to {{ env('APP_NAME') }} by DeepOffice!</strong>,</h3>
+                                                <h3><strong>Welcome to {{ env('APP_NAME') }} by {{ env('COMPANY_BRANDING_NAME') }}!</strong>,</h3>
                                                 <p>Hi <strong>{{ $details->first_name }}</strong>,</p>
                                                 <p>
                                                     Thank you for completing the registration.<br>

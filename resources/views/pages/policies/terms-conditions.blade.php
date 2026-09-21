@@ -34,7 +34,7 @@
               <p>You agree not to use our system for any unlawful or unauthorized purposes. This includes, but is not limited to, unauthorized access, data manipulation, or any activity that may harm the system or other users.</p>
 
               <h2>Intellectual Property:</h2>
-              <p>All intellectual property rights in our cash flow management system, including software, content, and trademarks, belong to DeepOffice Inc. You agree not to reproduce, modify, or distribute any copyrighted materials without our prior written consent.</p>
+              <p>All intellectual property rights in our cash flow management system, including software, content, and trademarks, belong to Syvtec. You agree not to reproduce, modify, or distribute any copyrighted materials without our prior written consent.</p>
 
               <h2>Limitation of Liability:</h2>
               <p>We are not liable for any direct, indirect, incidental, consequential, or punitive damages arising from your use of the cash flow management system, including but not limited to financial losses or data breaches.</p>
