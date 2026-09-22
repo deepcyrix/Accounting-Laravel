@@ -7,11 +7,20 @@
   'hasReviewer' => false,
   'permissionModule' => null,
   'hasTaxCode' => null,
+  'hasDocumentType' => false,
+  'documentTypes' => [],
+  'hideDateRange' => false,
+  'hideListedStatus' => false,
+  'hasCustomerStatus' => false,
+  'hasCustomerType' => false,
+  'hasDataQuality' => false,
+  'hasVendorDocumentType' => false,
+  'vendorDocumentTypes' => [],
 ])
 
 <form action="{{ $route }}" method="GET">
   @csrf
-    @foreach(request()->except(['daterange', 'status']) as $key => $value)
+    @foreach(request()->except(['daterange', 'status', 'type', 'data_quality', 'document_type']) as $key => $value)
       @if(is_array($value))
         @foreach($value as $v)
           <input type="hidden" name="{{ $key }}[]" value="{{ $v }}">
@@ -20,11 +29,13 @@
         <input type="hidden" name="{{ $key }}" value="{{ $value }}">
       @endif
     @endforeach
+    @if(!$hideDateRange)
     <div class="form-floating mb-3">
       <input type="text" name="daterange" class="form-control floating-daterange" id="floating-input" autocomplete="off">
       <label for="floating-input">Date</label>
     </div>
-    @if($listedStatus ?? null)
+    @endif
+    @if(!$hideListedStatus && ($listedStatus ?? null))
       @if(is_array($listedStatus))
       <div class="my-2 mb-2">
         <label for="statusSort" class="form-label">Status</label>
@@ -42,6 +53,63 @@
         </select>
       </div>
       @endif
+    @endif
+
+    @if ($hasCustomerStatus)
+      <div class="my-2">
+        <label for="statusFilter" class="form-label">Status</label>
+        <select name="status" class="form-select" id="statusFilter">
+          <option value="">All Status</option>
+          <option value="active" @selected('active' == request('status'))>Active</option>
+          <option value="deactivated" @selected('deactivated' == request('status'))>Inactive</option>
+        </select>
+      </div>
+    @endif
+
+    @if ($hasCustomerType)
+      <div class="my-2">
+        <label for="typeFilter" class="form-label">Type</label>
+        <select name="type" class="form-select" id="typeFilter">
+          <option value="">All Types</option>
+          <option value="individual" @selected('individual' == request('type'))>Individual</option>
+          <option value="corporate" @selected('corporate' == request('type'))>Corporate</option>
+        </select>
+      </div>
+    @endif
+
+    @if ($hasDataQuality)
+      <div class="my-2">
+        <label for="dataQualityFilter" class="form-label">Data Quality</label>
+        <select name="data_quality" class="form-select" id="dataQualityFilter">
+          <option value="">All</option>
+          <option value="missing_files" @selected('missing_files' == request('data_quality'))>Missing Contract Files</option>
+          <option value="duplicates" @selected('duplicates' == request('data_quality'))>Duplicates</option>
+        </select>
+      </div>
+    @endif
+
+    @if ($hasDocumentType && !empty($documentTypes))
+      <div class="my-2">
+        <label for="documentTypeFilter" class="form-label">Document Type</label>
+        <select name="document_type" class="form-select" id="documentTypeFilter">
+          <option value="">All Document Types</option>
+          @foreach ($documentTypes as $key => $label)
+            <option value="{{ $key }}" @selected($key == request('document_type'))>{{ $label }}</option>
+          @endforeach
+        </select>
+      </div>
+    @endif
+
+    @if ($hasVendorDocumentType && !empty($vendorDocumentTypes))
+      <div class="my-2">
+        <label for="vendorDocumentTypeFilter" class="form-label">Document Type</label>
+        <select name="document_type" class="form-select" id="vendorDocumentTypeFilter">
+          <option value="">All Document Types</option>
+          @foreach ($vendorDocumentTypes as $key => $label)
+            <option value="{{ $key }}" @selected($key == request('document_type'))>{{ $label }}</option>
+          @endforeach
+        </select>
+      </div>
     @endif
 
     @if ($hasVoucher)
@@ -128,9 +196,7 @@
       <button class="btn" type="reset" data-bs-dismiss="offcanvas">
           Dismiss
       </button>
-      <button class="btn" type="reset">
-          Reset
-      </button>
+      <a href="{{ $route }}" class="btn">Reset</a>
       <button class="btn btn-primary" type="submit" data-bs-dismiss="offcanvas">
           Generate
       </button>

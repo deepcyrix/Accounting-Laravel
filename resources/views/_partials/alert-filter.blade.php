@@ -32,7 +32,7 @@
         @if($allowListedStatus)
           {{ $requestData['display'] }} - {{ $listedStatus[$requestData['data']] ?? ucwords($requestData['data']) }} <br>
         @else
-          {{ $requestData['display'] }} - {{ ucwords($requestData['data']) }} <br>
+          {{ $requestData['display'] }} - {{ ucwords(str_replace('_', ' ', $requestData['data'])) }} <br>
         @endif
       @endforeach
     </div>

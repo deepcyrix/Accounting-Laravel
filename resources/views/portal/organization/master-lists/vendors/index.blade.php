@@ -2,6 +2,10 @@
 
 @section('title','Vendors')
 
+@section('vendor-styles')
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+@endsection
+
 @section('page-styles')
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/components/table-scroll.css')}}">
@@ -78,9 +82,19 @@
                 @include('_partials.drop-actions', [
                   'xlxs' => '#entity-export'
                 ])
+                <a class="btn btn-outline-primary ms-2" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd">
+                  <i class="ti ti-filter icon mx-0"></i>
+                </a>
               </div>
             </div>
           </div>
+          @include('_partials.alert-filter', ['allowedQueryParams' => [
+            ['display' => 'Search', 'paramName' => 'search'],
+            ['display' => 'Status', 'paramName' => 'status'],
+            ['display' => 'Type', 'paramName' => 'type'],
+            ['display' => 'Data Quality', 'paramName' => 'data_quality'],
+            ['display' => 'Document Type', 'paramName' => 'document_type'],
+          ]])
           <div id="masterlist-stats" class="row mb-1">
             @widget('masterlist.vendor')
           </div>
@@ -94,6 +108,37 @@
   </div>
 </div>
 @endsection
+
+@section('offcanvas')
+<div class="offcanvas offcanvas-end" tabindex="-1" id="filtercanvas" aria-labelledby="offcanvasEndLabel">
+  <div class="offcanvas-header">
+      <h2 class="offcanvas-title" id="offcanvasEndLabel">Filter</h2>
+      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    @include('components.side-filter', [
+      'route' => route('portal.vendors.index'),
+      'hideDateRange' => true,
+      'hideListedStatus' => true,
+      'hasCustomerStatus' => true,
+      'hasCustomerType' => true,
+      'hasDataQuality' => true,
+      'hasVendorDocumentType' => true,
+      'vendorDocumentTypes' => [
+        'acknowledgement_receipt' => 'Acknowledgement Receipts',
+        'cash_voucher' => 'Cash Vouchers',
+        'check_voucher' => 'Check Vouchers',
+        'petty_cash_voucher' => 'Petty Cash Vouchers',
+        'telex_voucher' => 'Telex Vouchers',
+        'disbursement_voucher' => 'Disbursement Vouchers',
+        'payment_request' => 'Payment Requests',
+        'budget_allocation' => 'Budget Allocations',
+      ]
+    ])
+  </div>
+</div>
+@endsection
+
 
 @section('modals')
 @include('_partials.modals.vendor-create')
@@ -236,6 +281,8 @@
 
 @section('vendor-scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 @endsection
 
 @section('page-scripts')

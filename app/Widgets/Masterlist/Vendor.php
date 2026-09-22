@@ -55,14 +55,14 @@ class Vendor extends AbstractMinimalLayout
                 'iconbg' => 'bg-warning-lt',
                 'header' => 'Missing Contract Files',
                 'content' => $countMissingFiles,
-                'url' => appendQueryParams(['status' => 'missing_files']),
+                'url' => appendQueryParams(['data_quality' => 'missing_files']),
             ],
             [
                 'icon' => 'ti-copy',
                 'iconbg' => 'bg-red-lt',
                 'header' => 'Duplicates',
                 'content' => $countDuplicates,
-                'url' => appendQueryParams(['status' => 'duplicates']),
+                'url' => appendQueryParams(['data_quality' => 'duplicates']),
             ],
         ]);
 

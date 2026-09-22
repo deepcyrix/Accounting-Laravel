@@ -45,78 +45,114 @@ class CustomerController extends MasterlistController
 
         // Apply filter from widget clicks
         $dupDetails = [];
-        if ($request->has('status')) {
-            switch($request->status) {
-                case 'active':
-                    $query->where('is_active', true);
-                    break;
-                case 'deactivated':
-                    $query->where('is_active', false);
-                    break;
-                case 'corporate':
-                    $query->where('is_active', true)
-                        ->whereNotNull('company_name')
-                        ->where('company_name', '!=', '');
-                    break;
-                case 'individual':
-                    $query->where('is_active', true)
-                        ->where(function($q) {
-                            $q->whereNull('company_name')
-                                ->orWhere('company_name', '');
-                        });
-                    break;
-                case 'missing_files':
-                    $query->where('is_active', true)
-                        ->whereDoesntHave('customerFiles');
-                    break;
-                case 'duplicates':
-                    $allCustomers = \App\Models\Customer::organizationWide()->get([
-                        'id', 'code', 'email', 'tin', 'contact_num',
-                        'company_name', 'first_name', 'middle_name', 'last_name',
-                    ]);
 
-                    $grouped = ['email' => [], 'tin' => [], 'contact_num' => [], 'name' => []];
+        // Status filter (active/inactive)
+        if ($request->filled('status')) {
+            if ($request->status === 'active') {
+                $query->where('is_active', true);
+            } elseif ($request->status === 'deactivated') {
+                $query->where('is_active', false);
+            }
+        }
 
-                    foreach ($allCustomers as $c) {
-                        if (!empty($c->email)) {
-                            $grouped['email'][strtolower($c->email)][] = $c;
-                        }
-                        if (!empty($c->tin)) {
-                            $grouped['tin'][strtolower($c->tin)][] = $c;
-                        }
-                        if (!empty($c->contact_num)) {
-                            $grouped['contact_num'][strtolower($c->contact_num)][] = $c;
-                        }
-                        $entry = $c->company_name ?? trim("{$c->first_name} {$c->middle_name} {$c->last_name}");
-                        if (!empty($entry)) {
-                            $grouped['name'][strtolower($entry)][] = $c;
-                        }
+        // Type filter (individual/corporate)
+        if ($request->filled('type')) {
+            if ($request->type === 'corporate') {
+                $query->whereNotNull('company_name')
+                    ->where('company_name', '!=', '');
+            } elseif ($request->type === 'individual') {
+                $query->where(function($q) {
+                    $q->whereNull('company_name')
+                        ->orWhere('company_name', '');
+                });
+            }
+        }
+
+        // Data quality filter (missing_files/duplicates)
+        if ($request->filled('data_quality')) {
+            if ($request->data_quality === 'missing_files') {
+                $query->whereDoesntHave('customerFiles');
+            } elseif ($request->data_quality === 'duplicates') {
+                $allCustomers = \App\Models\Customer::organizationWide()->get([
+                    'id', 'code', 'email', 'tin', 'contact_num',
+                    'company_name', 'first_name', 'middle_name', 'last_name',
+                ]);
+
+                $grouped = ['email' => [], 'tin' => [], 'contact_num' => [], 'name' => []];
+
+                foreach ($allCustomers as $c) {
+                    if (!empty($c->email)) {
+                        $grouped['email'][strtolower($c->email)][] = $c;
                     }
+                    if (!empty($c->tin)) {
+                        $grouped['tin'][strtolower($c->tin)][] = $c;
+                    }
+                    if (!empty($c->contact_num)) {
+                        $grouped['contact_num'][strtolower($c->contact_num)][] = $c;
+                    }
+                    $entry = $c->company_name ?? trim("{$c->first_name} {$c->middle_name} {$c->last_name}");
+                    if (!empty($entry)) {
+                        $grouped['name'][strtolower($entry)][] = $c;
+                    }
+                }
 
-                    $dupIds = [];
-                    $dupDetails = [];
+                $dupIds = [];
+                $dupDetails = [];
 
-                    foreach ($grouped as $field => $groups) {
-                        foreach ($groups as $key => $records) {
-                            if (count($records) > 1) {
-                                $codes = array_map(fn($r) => $r->code, $records);
-                                foreach ($records as $r) {
-                                    $dupIds[] = $r->id;
-                                    $others = array_values(array_filter($codes, fn($c) => $c !== $r->code));
-                                    if (!isset($dupDetails[$r->id])) {
-                                        $dupDetails[$r->id] = [];
-                                    }
-                                    $dupDetails[$r->id][] = [
-                                        'field' => $field,
-                                        'value' => $key,
-                                        'others' => $others,
-                                    ];
+                foreach ($grouped as $field => $groups) {
+                    foreach ($groups as $key => $records) {
+                        if (count($records) > 1) {
+                            $codes = array_map(fn($r) => $r->code, $records);
+                            foreach ($records as $r) {
+                                $dupIds[] = $r->id;
+                                $others = array_values(array_filter($codes, fn($c) => $c !== $r->code));
+                                if (!isset($dupDetails[$r->id])) {
+                                    $dupDetails[$r->id] = [];
                                 }
+                                $dupDetails[$r->id][] = [
+                                    'field' => $field,
+                                    'value' => $key,
+                                    'others' => $others,
+                                ];
                             }
                         }
                     }
+                }
 
-                    $query->whereIn('customers.id', array_unique($dupIds));
+                $query->whereIn('customers.id', array_unique($dupIds));
+            }
+        }
+
+        // Document type filter
+        if ($request->filled('document_type')) {
+            switch ($request->document_type) {
+                case 'sales_order':
+                    $query->whereHas('salesOrders', function($q) {
+                        $q->where('category', 'sales');
+                    });
+                    break;
+                case 'job_order':
+                    $query->whereHas('salesOrders', function($q) {
+                        $q->where('category', 'service');
+                    });
+                    break;
+                case 'sales_invoice':
+                    $query->whereHas('invoices', function($q) {
+                        $q->where('category', 'sales');
+                    });
+                    break;
+                case 'service_invoice':
+                    $query->whereHas('invoices', function($q) {
+                        $q->where('category', 'service');
+                    });
+                    break;
+                case 'progress_billing':
+                    $query->whereHas('invoices', function($q) {
+                        $q->where('category', 'progress-billing');
+                    });
+                    break;
+                case 'acknowledgement_receipt':
+                    $query->whereHas('acknowledgementReceipts');
                     break;
             }
         }

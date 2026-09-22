@@ -2,6 +2,10 @@
 
 @section('title',' Customers')
 
+@section('vendor-styles')
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+@endsection
+
 @section('page-styles')
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/components/table-scroll.css')}}">
@@ -18,7 +22,7 @@
 
 @section('header-actions')
 <div class="col-auto ms-auto">
-  <div class="alert-container p-0" id="alert-con" >
+  <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
     @include('_partials.error-alert')
     @include('_partials.warning-alert')
     @include('_partials.danger-alert')
@@ -50,7 +54,6 @@
             </div>
           @endcannot
           @can('list customers')
-          {{-- <h2 class="mt-1 mb-4">Customers</h2> --}}
           <div class="row mb-3">
             <div class="col-4">
               @include('_partials.forms.search')
@@ -59,7 +62,7 @@
               <div class="d-flex align-items-center">
                 @can('create customers')
                   <a class="store-customer btn btn-primary store-record me-2" data-bs-toggle="modal" data-bs-target="#modal-create">
-                      <i class="ti ti-plus icon"></i>
+                    <i class="ti ti-plus icon"></i>
                     New
                   </a>
                 @endcan
@@ -70,7 +73,7 @@
                   </a>
                 @endcan
                 @canany(['delete customers','restore customers','permanent-delete customers'])
-                  <a id="archive-btn" href="{{ route('portal.customers.archives') }}" id="archive-btn" class="btn btn-outline-primary me-2" data-bs-toggle="tooltip" data-bs-placement="left" title="Go to Archived List">
+                  <a id="archive-btn" href="{{ route('portal.customers.archives') }}" class="btn btn-outline-primary me-2" data-bs-toggle="tooltip" data-bs-placement="left" title="Go to Archived List">
                     <i class="ti ti-archive icon mx-0"></i>
                   </a>
                 @endcanany
@@ -79,9 +82,19 @@
                     'xlxs' => '#entity-export'
                   ])
                 @endcanany
+                <a class="btn btn-outline-primary ms-2" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd">
+                  <i class="ti ti-filter icon mx-0"></i>
+                </a>
               </div>
             </div>
           </div>
+          @include('_partials.alert-filter', ['allowedQueryParams' => [
+            ['display' => 'Search', 'paramName' => 'search'],
+            ['display' => 'Status', 'paramName' => 'status'],
+            ['display' => 'Type', 'paramName' => 'type'],
+            ['display' => 'Data Quality', 'paramName' => 'data_quality'],
+            ['display' => 'Document Type', 'paramName' => 'document_type'],
+          ]])
           <div id="masterlist-stats" class="row mb-1">
               @widget('masterlist.customer')
           </div>
@@ -92,6 +105,34 @@
         </div>
       </div>
     </div>
+  </div>
+</div>
+@endsection
+
+@section('offcanvas')
+<div class="offcanvas offcanvas-end" tabindex="-1" id="filtercanvas" aria-labelledby="offcanvasEndLabel">
+  <div class="offcanvas-header">
+      <h2 class="offcanvas-title" id="offcanvasEndLabel">Filter</h2>
+      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    @include('components.side-filter', [
+      'route' => route('portal.customers.index'),
+      'hideDateRange' => true,
+      'hideListedStatus' => true,
+      'hasCustomerStatus' => true,
+      'hasCustomerType' => true,
+      'hasDataQuality' => true,
+      'hasDocumentType' => true,
+      'documentTypes' => [
+        'sales_order' => 'Sales Order',
+        'job_order' => 'Job Order',
+        'sales_invoice' => 'Sales Invoice',
+        'service_invoice' => 'Service Invoice',
+        'progress_billing' => 'Progress Billing',
+        'acknowledgement_receipt' => 'Acknowledgement Receipt',
+      ]
+    ])
   </div>
 </div>
 @endsection
@@ -240,6 +281,8 @@
 @section('vendor-scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="{{ asset('doi/js/vendors/regex.js') }}"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 @endsection
 
 @section('page-scripts')
