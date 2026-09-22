@@ -466,7 +466,7 @@ class BudgetAllocationController extends Controller
                 'link' => route($this->getReturnPath('index')),
                 'name' => $this->ucModulePlural,
             ],
-            ['name' => "$this->ucModuleSingle details"],
+            ['link' => route($this->getReturnPath('showPeriod'), encrypt($period->code)), 'name' => "$this->ucModuleSingle details"],
         ];
 
         $activities = Activity::where('subject_type', BudgetAllocationPeriod::class)
@@ -503,7 +503,7 @@ class BudgetAllocationController extends Controller
                 'link' => route($this->getReturnPath('index')),
                 'name' => $this->ucModulePlural,
             ],
-            ['name' => "$this->ucModuleSingle details"],
+            ['link' => route($this->getReturnPath('show'), encrypt($allocation->code)), 'name' => "$this->ucModuleSingle details"],
         ];
 
         if ($allocation->signatories->count() > 0) {

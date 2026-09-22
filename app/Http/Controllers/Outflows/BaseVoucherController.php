@@ -650,7 +650,7 @@ class BaseVoucherController extends Controller
                 ['link' => '/', 'name' => 'Home'],
                 ['name' => 'Documents'],
                 ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-                ['name' => "$this->ucModuleSingle Entry details"],
+                ['link' => route($this->getReturnPath('show'), encrypt($voucher->code)), 'name' => "$this->ucModuleSingle Entry details"],
             ];
 
             // $taxCode = $voucher->taxCode?->id ?? null;

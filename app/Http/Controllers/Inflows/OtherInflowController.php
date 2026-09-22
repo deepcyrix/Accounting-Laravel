@@ -480,7 +480,7 @@ class OtherInflowController extends Controller
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->moduleTitlePlural],
-            ['name' => "$this->moduleTitleSingular Entry details"],
+            ['link' => route($this->getReturnPath('showPeriod'), encrypt($period->code)), 'name' => "$this->moduleTitleSingular Entry details"],
         ];
 
         $activities = Activity::where('subject_type', OtherInflowPeriod::class)
@@ -521,7 +521,7 @@ class OtherInflowController extends Controller
                 ['link' => '/', 'name' => 'Home'],
                 ['name' => 'Documents'],
                 ['link' => route($this->getReturnPath('index')), 'name' => $this->moduleTitlePlural],
-                ['name' => "$this->moduleTitleSingular Entry details"],
+                ['link' => route($this->getReturnPath('show'), encrypt($ot->code)), 'name' => "$this->moduleTitleSingular Entry details"],
             ];
             if ($ot->signatories->count() > 0) {
                 $signatories = $ot->signatories->sortBy('level');

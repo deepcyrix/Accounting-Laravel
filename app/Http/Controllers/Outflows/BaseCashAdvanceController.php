@@ -359,7 +359,7 @@ class BaseCashAdvanceController extends Controller
                 ['link' => '/', 'name' => 'Home'],
                 ['name' => 'Documents'],
                 ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-                ['name' => "$this->ucModuleSingle Entry details"],
+                ['link' => route($this->getReturnPath('show'), encrypt($advanceEntry->code)), 'name' => "$this->ucModuleSingle Entry details"],
             ];
 
             $statuses = listStatuses($this->kbModulePlural, $advanceEntry);

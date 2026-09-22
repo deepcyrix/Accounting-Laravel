@@ -60,11 +60,21 @@
 <div class="d-flex justify-content-center">
   <div class="card p-3 m-5 mt-4 mb-4" style="width:70%">
     <div class="container-fluid">
-      {{-- <a href="{{ route(userside().'.'.underscoreToDash(method_exists($modelClass,'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.show', encrypt($modelClass->code)) }}" class="btn btn-primary">
-        Go Back
-      </a> --}}
+      @php
+        $backUrl = '/';
+        foreach ($breadcrumbs as $crumb) {
+            if (!empty($crumb['link']) && $crumb['name'] !== 'Media Upload') {
+                $backUrl = $crumb['link'];
+            }
+        }
+      @endphp
+      <div class="d-flex align-items-center mb-3">
+        <a href="{{ $backUrl }}" class="btn btn-outline-secondary me-3">
+          <i class="ti ti-arrow-left me-1"></i> Back
+        </a>
+        <label class="form-label fs-3 mb-0">Attachment Files</label>
+      </div>
       <form action="">
-        <label class="form-label fs-3">Attachment Files </label>
           <div class="dropzone dropzone-area border-dashed bg-info-lt" id="myDropzone">
               <div class="dz-message">
               <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-upload" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">

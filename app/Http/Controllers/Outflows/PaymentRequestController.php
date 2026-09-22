@@ -401,7 +401,7 @@ class PaymentRequestController extends Controller
                 ['link' => '/', 'name' => 'Home'],
                 ['name' => 'Documents'],
                 ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-                ['name' => "$this->ucModuleSingle Form details"],
+                ['link' => route($this->getReturnPath('show'), encrypt($pr->code)), 'name' => "$this->ucModuleSingle Form details"],
             ];
 
             if ($pr->signatories->count() > 0) {

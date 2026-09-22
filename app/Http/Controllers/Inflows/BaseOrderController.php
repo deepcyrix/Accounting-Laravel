@@ -264,7 +264,7 @@ class BaseOrderController extends Controller
                 ['link' => '/', 'name' => 'Home'],
                 ['name' => 'Documents'],
                 ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-                ['name' => "$this->ucModuleSingle Entry details"],
+                ['link' => route($this->getReturnPath('show'), encrypt($order->code)), 'name' => "$this->ucModuleSingle Entry details"],
             ];
 
             if ($order->signatories->count() > 0) {

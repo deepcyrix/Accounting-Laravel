@@ -10,7 +10,6 @@
         <div class="mt-1">
           <div class="form-label">Supporting Documents</div>
         </div>
-
         <a href="{{ route(userside() .'.media-files.index', array_merge([
             'folder'=> $folder,
             'model'=> class_basename($model),

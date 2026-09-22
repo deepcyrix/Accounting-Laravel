@@ -182,7 +182,7 @@ class AcknowledgementReceiptController extends Controller
                 ['link' => '/', 'name' => 'Home'],
                 ['name' => 'Documents'],
                 ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-                ['name' => "$this->ucModuleSingle Entry details"],
+                ['link' => route($this->getReturnPath('show'), encrypt($receipt->code)), 'name' => "$this->ucModuleSingle Entry details"],
             ];
 
             if ($receipt->signatories->count() > 0) {

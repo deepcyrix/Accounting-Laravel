@@ -458,7 +458,7 @@ class BaseInvoiceController extends Controller
                 ['link' => '/', 'name' => 'Home'],
                 ['name' => 'Documents'],
                 ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-                ['name' => "$this->ucModuleSingle Entry details"],
+                ['link' => route($this->getReturnPath('show'), encrypt($invoice->code)), 'name' => "$this->ucModuleSingle Entry details"],
             ];
 
             if ($invoice->signatories->count() > 0) {
