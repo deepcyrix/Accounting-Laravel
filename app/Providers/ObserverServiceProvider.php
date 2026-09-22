@@ -96,6 +96,10 @@ class ObserverServiceProvider extends ServiceProvider
             OtherInflow::class,
         ];
 
+        $otherMorph = [
+            \App\Models\Inflows\OtherInflowPeriod::class,
+        ];
+
         foreach ($models as $model) {
             $model::observe(InflowObserver::class);
             $model::observe(DocumentStampObserver::class);
@@ -103,6 +107,10 @@ class ObserverServiceProvider extends ServiceProvider
 
         foreach ($subModels as $subModel) {
             $subModel::observe(CollectionHistoryObserver::class);
+        }
+
+        foreach ($otherMorph as $model) {
+            $model::observe(MorphObserver::class);
         }
 
         foreach ($morphModels as $model) {
