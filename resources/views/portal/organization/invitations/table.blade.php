@@ -25,7 +25,12 @@
             {{ $inv->email }}
           </td>
           <td>
-            <span class="copy-url">{{ $inv->token }} <i data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Copy Invitation Link" class="text-primary ti ti-copy cursor-pointer grid-cell-copyable" data-content="{{ route('invitations.accept', $inv->token) }}"></i></span>
+            @php
+              $inviteUrl = route('invitations.accept', $inv->token);
+            @endphp
+            <button type="button" class="btn btn-sm btn-outline-primary copy-url grid-cell-copyable" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ $inviteUrl }}" data-content="{{ $inviteUrl }}">
+              <i class="ti ti-copy me-1"></i>Copy link
+            </button>
           </td>
           <td>
             @php

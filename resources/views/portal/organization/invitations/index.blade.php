@@ -117,7 +117,7 @@
 
 <script type="text/javascript">
   $(function() {
-   $('.copy-url').on('click', function () {
+   $(document).on('click', '.copy-url', function () {
     let alert = document.getElementById("alert-success")
       alert.classList.remove("d-none");
       document.getElementById("success-msg").innerHTML = 'Invitation link has been copied to clipboard.' + 'Copy success!'
@@ -128,7 +128,7 @@
   });
 </script>
 <script type="text/javascript">
-  $('.grid-cell-copyable').off('click').on('click', function (e) {
+  $(document).on('click', '.grid-cell-copyable', function (e) {
     var content = $(this).data('content');
     var $temp = $('<input>');
     $("body").append($temp);
