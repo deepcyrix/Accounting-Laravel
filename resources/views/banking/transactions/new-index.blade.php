@@ -470,11 +470,11 @@
 	      <div class="row px-2">
 	      	<div class="col">
 			      <label class="text-muted fs-5">Min</label>
-	      		<input type="text" id="trans-amt-min" name="trans-amt-min" class="form-control maskedInput">
+	      		<input type="text" id="trans-amt-min" name="trans-amt-min" class="form-control maskedInput" value="{{ request()->get('trans-amt-min') }}">
 	      	</div>
 	      	<div class="col">
 			      <label class="text-muted fs-5">Max</label>
-	      		<input type="text" id="trans-amt-max" name="trans-amt-max" class="form-control maskedInput">
+	      		<input type="text" id="trans-amt-max" name="trans-amt-max" class="form-control maskedInput" value="{{ request()->get('trans-amt-max') }}">
 	      	</div>
 			  </div>
 	    </div>

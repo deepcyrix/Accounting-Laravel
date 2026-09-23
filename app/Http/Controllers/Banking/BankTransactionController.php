@@ -111,9 +111,9 @@ class BankTransactionController extends Controller
             // Transaction type Filter
             ->when($request->get('transaction_type'), function ($query) use ($request){
                 if ($request->get('transaction_type') == 'withdrawal') {
-                    $query->where('withdrawal', '!=', null);
+                    $query->where('withdrawal', '!=', 0);
                 } else if ($request->get('transaction_type') == 'deposit'){
-                    $query->where('deposit', '!=', null);
+                    $query->where('deposit', '!=', 0);
                 }
             })
             // Transaction Min and Max
@@ -122,11 +122,35 @@ class BankTransactionController extends Controller
                 $max = $this->parseMoney($request->get('trans-amt-max'));
 
                 if ($min && $max) {
-                    $query->whereBetween('balance', [$min, $max]);
+                    if ($request->get('transaction_type') == 'withdrawal') {
+                        $query->whereBetween('withdrawal', [$min, $max]);
+                    } elseif ($request->get('transaction_type') == 'deposit') {
+                        $query->whereBetween('deposit', [$min, $max]);
+                    } else {
+                        $query->whereBetween('withdrawal', [$min, $max]);
+                        $query->orWhereBetween('deposit', [$min, $max]);
+                    }
+                    // $query->whereBetween('balance', [$min, $max]);
                 } elseif ($min) {
-                    $query->where('balance', '>=', $min);
+                    if ($request->get('transaction_type') == 'withdrawal') {
+                        $query->where('withdrawal', '>=', $min);
+                    } elseif ($request->get('transaction_type') == 'deposit') {
+                        $query->where('deposit', '>=', $min);
+                    } else {
+                        $query->where('withdrawal', '>=', $min);
+                        $query->orWhere('deposit', '>=', $min);
+                    }
+                    // $query->where('balance', '>=', $min);
                 } elseif ($max) {
-                    $query->where('balance', '<=', $max);
+                    if ($request->get('transaction_type') == 'withdrawal') {
+                        $query->where('withdrawal', '<=', $max);
+                    } elseif ($request->get('transaction_type') == 'deposit') {
+                        $query->where('deposit', '<=', $max);
+                    } else {
+                        $query->where('withdrawal', '<=', $max);
+                        $query->orWhere('deposit', '<=', $max);
+                    }
+                    // $query->where('balance', '<=', $max);
                 }
             })
             // Recon Status Filter
@@ -165,11 +189,6 @@ class BankTransactionController extends Controller
 
         $transactions = $transactionsQuery->paginate($perPage);
         $transactions->setCollection($transactions->groupBy('viewDate'));
-
-
-        if ($request->ajax()) {
-            return view('banking.transactions.table-all', ['transactions' => $transactions]);
-        }
 
         return view(
             'banking.transactions.new-index',

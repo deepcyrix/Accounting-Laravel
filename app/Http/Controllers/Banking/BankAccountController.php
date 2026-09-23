@@ -30,7 +30,6 @@ class BankAccountController extends Controller
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Company'],
             ['name' => $organization->name],
             ['name' => 'Bank Accounts'],
         ];

@@ -85,6 +85,8 @@ class BankTransactionStoreRequest extends FormRequest
     public function messages()
     {
         return [
+            'txntype.required' => 'Transaction type is required.',
+            'txntype.in' => 'Transaction type must be either withdrawal or deposit.',
             'description.required' => 'Description is required.',
             'description.max' => 'Description has reach the maximum characters.',
             'withdrawal.required_if' => 'Withdrawal field is required',

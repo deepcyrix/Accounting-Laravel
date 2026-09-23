@@ -48,7 +48,7 @@ class TransactionDetailsForm extends Component
     protected $listeners = [
         'setCipher',
         'replaceFile' => 'replaceFile',
-        'editMode' => 'editMode',
+        'editModeForm' => 'editModeForm',
         'readMode' => 'readMode',
         'updateDeposit' => 'updateDeposit',
         'updateWithdrawal' => 'updateWithdrawal',
@@ -71,7 +71,7 @@ class TransactionDetailsForm extends Component
         $this->file_state = 'replace';
     }
 
-    public function editMode()
+    public function editModeForm()
     {
         $this->state = 'edit';
     }

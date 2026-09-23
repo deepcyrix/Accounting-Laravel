@@ -103,14 +103,14 @@
               </div>
               <div class="mb-3">
                 <label class="form-label required">Account Number</label>
-                <input type="text" minlength="10" maxlength="12" pattern="\d{10,12}" class="form-control" name="account_number" placeholder="Enter account number" id="account_number" required>
+                <input type="text" minlength="10" maxlength="12" pattern="[0-9]{10,12}" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="form-control" name="account_number" placeholder="Enter account number" id="account_number" required>
                 @include('_partials.validation', [
                   'invalid' => 'enter account number'
                 ])
               </div>
               <div class="mb-3">
                 <label class="form-label">Routing Number</label>
-                <input type="text" minlength="9" maxlength="10" pattern="\d{9,10}" class="form-control" name="routing_number" placeholder="Enter routing number" id="routing_number">
+                <input type="text" minlength="9" maxlength="10" pattern="[0-9]{9,10}" class="form-control" name="routing_number" placeholder="Enter routing number" id="routing_number">
                 @include('_partials.validation', [
                   'invalid' => 'enter routing number'
                 ])

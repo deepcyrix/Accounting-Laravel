@@ -49,7 +49,7 @@ legend {
                 {{-- <legend class="text-muted">Tin:</legend> --}}
                 <div class="px-2">
                   <label class="form-label">TIN</label>
-                  <input type="text" class="regexInput form-control" name="tin" placeholder="Enter TIN" id="tin" maxlength="15" minlength="9">
+                  <input type="text" class="form-control" name="tin" placeholder="Enter TIN" pattern="[0-9]{9,15}" maxlength="15" minlength="9" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
                   <div class="valid-feedback">
                     Looks good!
                   </div>

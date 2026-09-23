@@ -178,7 +178,7 @@ class ChartAccountController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Master List'],
-            ['link' => route('portal.chart-accounts.index'), 'name' => 'Chart Of Acconunts'],
+            ['link' => route('portal.chart-accounts.index'), 'name' => 'Chart Of Accounts'],
             ['name' => "General Ledger - {$account->label_name}"]
         ];
 

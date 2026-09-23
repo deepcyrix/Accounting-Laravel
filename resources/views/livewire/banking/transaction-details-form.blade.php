@@ -6,7 +6,7 @@
         @if ($state == 'readonly')
           <button id="edit-bank-entry" class="btn btn-sm-new-variation px-2 me-1" type="button"
             {{-- data-bs-toggle="modal" data-bs-target="#addBankTrans" --}}
-            onclick="Livewire.dispatch('editMode')"
+            onclick="Livewire.dispatch('editModeForm')"
           >
             <i class="ti ti-edit fs-4 me-1 pe-0"></i> Edit
           </button>
@@ -15,8 +15,8 @@
             @if($bank_transaction?->recon_status == 'reconciled')
             disabled
             @else
-            data-bs-toggle="modal" 
-            data-bs-target="#entity-delete" 
+            data-bs-toggle="modal"
+            data-bs-target="#entity-delete"
             data-url="{{ route(userside(). '.bank-transactions.destroy', $bank_transaction?->id)}}"
             @endif
             >
@@ -98,9 +98,9 @@
         <label class="form-label col-3 col-form-label">Reference ID</label>
         <div class="col">
           <div class="input-group input-group-flat">
-            <input type="text" 
-              class="form-control editable-field" 
-              placeholder="Reference ID" 
+            <input type="text"
+              class="form-control editable-field"
+              placeholder="Reference ID"
               {{-- value="{{ $bank_transaction?->reference }}"  --}}
               {{ $state == 'readonly' ? 'readonly' : '' }}
               wire:model.blur="reference"
@@ -118,11 +118,11 @@
           <label class="text-pink form-label col-3 col-form-label required">Withdrawal</label>
           <div class="col">
             <div class="input-group input-group-flat">
-              <input type="text" 
+              <input type="text"
                 x-mask:dynamic="$money($input)"
-                class="form-control editable-field text-pink fw-bold" 
+                class="form-control editable-field text-pink fw-bold"
                 {{-- value="{{ format2Dec($bank_transaction->withdrawal) }}"  --}}
-                placeholder="Withdrawal" 
+                placeholder="Withdrawal"
                 name="withdrawal"
                 maxlength="26"
                 {{ $state == 'readonly' ? 'readonly' : '' }}
@@ -148,11 +148,11 @@
           <label class="text-green form-label col-3 col-form-label required">Deposit</label>
           <div class="col">
             <div class="input-group input-group-flat">
-              <input type="text" 
+              <input type="text"
                 x-mask:dynamic="$money($input)"
-                class="form-control editable-field text-green fw-bold" 
+                class="form-control editable-field text-green fw-bold"
                 {{-- value="{{ format2Dec($bank_transaction->deposit) }}"  --}}
-                placeholder="Deposit" 
+                placeholder="Deposit"
                 name="deposit"
                 id="deposit-field"
                 maxlength="26"
@@ -180,9 +180,9 @@
         <label class="form-label col-3 col-form-label required">Running Balance</label>
         <div class="col">
           <div class="input-group input-group-flat">
-            <input type="text" 
+            <input type="text"
               x-mask:dynamic="$money($input)"
-              class="form-control editable-field" 
+              class="form-control editable-field"
               {{-- value="{{ format2Dec($bank_transaction?->balance) }}"  --}}
               placeholder="Running Balance"
               id="balance-field"
@@ -194,7 +194,7 @@
               {{ $state == 'readonly' ? 'readonly' : '' }}
               {{-- onblur="Livewire.dispatch('updateRunningBalance')" --}}
               wire:model.blur="running_balance"
-              > 
+              >
             @include('_partials.validation', [
               'invalid' => 'enter balance'
             ])
@@ -249,11 +249,11 @@
         <label class="form-label col-3 col-form-label">VAT Input</label>
         <div class="col">
           <div class="input-group input-group-flat">
-            <input type="text" 
+            <input type="text"
               x-mask:dynamic="$money($input)"
-              step="0.01" 
-              id="vat-in-dis" 
-              class="maskedInput form-control editable-field" 
+              step="0.01"
+              id="vat-in-dis"
+              class="maskedInput form-control editable-field"
               placeholder="VAT Input"
               name="vat_input"
               {{ $state == 'readonly' ? 'readonly' : '' }}
@@ -271,9 +271,9 @@
         <label class="form-label col-3 col-form-label">VAT Output</label>
         <div class="col">
           <div class="input-group input-group-flat">
-            <input type="text" step="0.01" id="vat-out-dis" 
+            <input type="text" step="0.01" id="vat-out-dis"
               class="maskedInput form-control editable-field"
-              placeholder="VAT Output" 
+              placeholder="VAT Output"
               name="vat_output"
               {{ $state == 'readonly' ? 'readonly' : '' }}
               wire:model.blur="vat_output"
@@ -290,10 +290,10 @@
         <label class="form-label col-3 col-form-label">Conversion Rate</label>
         <div class="col">
           <div class="input-group input-group-flat">
-            <input type="text" 
-              class="form-control editable-field" 
+            <input type="text"
+              class="form-control editable-field"
               name="conversion_rate"
-              placeholder="Conversion Rate" 
+              placeholder="Conversion Rate"
               {{ $state == 'readonly' ? 'readonly' : '' }}
               {{-- value="{{ $bank_transaction?->vat_output !== null ? format2Dec($bank_transaction?->conversion_rate) : '' }}" --}}
               wire:model.blur="conversion_rate"
@@ -387,9 +387,9 @@
             @if ($state == 'edit')
               @if ($file_state == 'retain')
                 <div class="col-auto" id="btn-remove-file">
-                  <a class="btn btn-outline-google btn-icon border-0 cursor-pointer" 
-                    aria-label="remove-file" 
-                    title="Replace File" 
+                  <a class="btn btn-outline-google btn-icon border-0 cursor-pointer"
+                    aria-label="remove-file"
+                    title="Replace File"
                     data-bs-toggle="tooltip"
                     data-bs-placement="top"
                     onclick="Livewire.dispatch('replaceFile')"
@@ -406,12 +406,12 @@
                     You can either <strong>upload a File</strong> or provide a <strong>Dropbox / Google Drive link</strong> to the document.
                   </p>
 
-                  <input 
-                    type="text" 
-                    id="document_link" 
-                    name="document_link" 
-                    class="form-control" 
-                    placeholder="e.g https://drive.google.com/..." 
+                  <input
+                    type="text"
+                    id="document_link"
+                    name="document_link"
+                    class="form-control"
+                    placeholder="e.g https://drive.google.com/..."
                     value="{{ $statement->attachmentFormFile->document_link }}"
                     />
                   <span class="text-muted text-center">Make sure the document link is accessible.</span>
@@ -427,12 +427,12 @@
                 You can either <strong>upload a File</strong> or provide a <strong>Dropbox / Google Drive link</strong> to the document.
               </p>
 
-              <input 
-                type="text" 
-                id="document_link" 
-                name="document_link" 
-                class="form-control" 
-                placeholder="e.g https://drive.google.com/..." 
+              <input
+                type="text"
+                id="document_link"
+                name="document_link"
+                class="form-control"
+                placeholder="e.g https://drive.google.com/..."
                 />
               <span class="text-muted text-center">Make sure the document link is accessible.</span>
             </div>
@@ -443,8 +443,8 @@
           <label class="form-label col-3 col-form-label" id="statement_date_label">Statement Date</label>
           <div class="col">
             <div class="input-group input-group-flat">
-                <input type="date" 
-                  class="form-control editable-field" 
+                <input type="date"
+                  class="form-control editable-field"
                   placeholder="Statement Date" {{ $state == 'readonly' ? 'readonly' : '' }}
                   name="statement_date"
                   value="{{ $statement?->date !== null ? date('Y-m-d', strtotime($statement?->date)) : '' }}"
@@ -462,8 +462,8 @@
           <label class="form-label col-3 col-form-label">Reference</label>
           <div class="col">
             <div class="input-group input-group-flat">
-              <input type="text" 
-                class="form-control editable-field" 
+              <input type="text"
+                class="form-control editable-field"
                 placeholder="Reference" {{ $state == 'readonly' ? 'readonly' : '' }}
                 name="statement_reference"
                 value="{{ $statement?->ref }}"
@@ -520,6 +520,10 @@
 @push('scripts')
   <script type="text/javascript">
     $(document).ready(function() {
+      $(document).on('click', '#btn-save-bankentry', function() {
+        document.getElementById('form-submit-btn').click();
+      });
+
       // Handle the Remove File Button click
       $('#btn-remove-file a').on('click', function(e) {
         e.preventDefault();
