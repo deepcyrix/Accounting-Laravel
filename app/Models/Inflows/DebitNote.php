@@ -58,6 +58,11 @@ class DebitNote extends Model
         return $fullName !== '' ? $fullName : null;
     }
 
+    public function getDocumentTypeAttribute()
+    {
+        return 'debit-notes';
+    }
+
     public function invoice()
     {
         return $this->belongsTo(Invoice::class);

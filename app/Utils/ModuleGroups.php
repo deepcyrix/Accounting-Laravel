@@ -15,6 +15,7 @@ class ModuleGroups
         'Service Invoice',
         'Progress Billing Invoice',
         'Other Inflow',
+        'Debit Note',
 
         // OUTFLOWS
         'Payment Request',

@@ -66,6 +66,9 @@ class OrganizationRoleController extends Controller
                 'system',
                 'reports'
             ],
+            'exclude' => [
+                'Debit Note'
+            ]
         ]);
         // $safePermissions = getSafePermissions();
 
@@ -118,6 +121,9 @@ class OrganizationRoleController extends Controller
                 'system',
                 'reports'
             ],
+            'exclude' => [
+                'Debit Note'
+            ]
         ]);
         // $safePermissions = getSafePermissions();
 

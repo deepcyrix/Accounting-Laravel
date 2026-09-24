@@ -32,10 +32,10 @@
       <div class="row">
         <div class="col-md-8 my-2">
           <div class="row">
-            <strong>TO:</strong>
+            <strong>TO: {{ $debit_note->receiver_name }}</strong>
           </div>
           <div class="row px-2 my-1">
-            <p id="customer-name" class="fw-bold mb-1">{{ $debit_note->receiver_name }}</p>
+            {{-- <p id="customer-name" class="fw-bold mb-1">{{ $debit_note->receiver_name }}</p> --}}
           </div>
           <div class="row px-3 my-1">
             {!! nl2br($debit_note->receiver_address)!!}

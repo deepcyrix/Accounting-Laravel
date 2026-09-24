@@ -28,6 +28,7 @@ class SettingsController extends Controller
             ],
             'exclude' => [
                 'Journal Entry',
+                'Debit Note'
             ]
         ]);
         $defaultSignatories = DefaultSignatory::organizationWide()->get()->sortBy('level');

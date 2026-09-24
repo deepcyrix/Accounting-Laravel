@@ -33,11 +33,11 @@ trait PdfDocumentSettingTrait
         return !empty($this->pdfDocumentSetting()?->category_ids);
     }
 
-    public function isShowSettings(string $stampType): bool
+    public function isShowSettings($stampType): bool
     {
         $setting = $this->pdfDocumentSetting();
 
-        if (!$setting || !$setting->show_document_stamp) {
+        if (!$setting) {
             return true; // Default show stamps
         }
 

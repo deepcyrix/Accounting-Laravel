@@ -160,7 +160,7 @@
             @endswitch
           @endforeach
         @endif
-      </>
+      </div>
     </div>
   </section>
 @endif

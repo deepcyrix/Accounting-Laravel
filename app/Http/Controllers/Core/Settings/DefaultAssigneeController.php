@@ -31,7 +31,8 @@ class DefaultAssigneeController extends Controller
                 'Other Inflow',
                 'Budget Allocation',
                 'Bank Account',
-                'Bank Transaction'
+                'Bank Transaction',
+                'Debit Note'
             ],
         ]);
 
