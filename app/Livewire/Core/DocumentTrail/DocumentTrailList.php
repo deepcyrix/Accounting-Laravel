@@ -61,18 +61,21 @@ class DocumentTrailList extends Component
 
         $reviews = Review::where('reviewable_type', $this->reviewableType)
             ->where('reviewable_id', $this->reviewableId)
-            ->latest('reviewed_at')
+            ->orderBy('reviewed_at')
+            ->orderBy('created_at')
             ->get();
 
         $this->assignedReviewers = Assignee::where('assigneable_type', $this->reviewableType)
             ->where('assigneable_id', $this->reviewableId)
             ->where('type', 'reviewer')
-            // ->pluck('assignee_id')
+            ->orderBy('assigned_date')
+            ->orderBy('created_at')
             ->get();
         $this->assignedApprovers = Assignee::where('assigneable_type', $this->reviewableType)
             ->where('assigneable_id', $this->reviewableId)
             ->where('type', 'approver')
-            // ->pluck('assignee_id')
+            ->orderBy('assigned_date')
+            ->orderBy('created_at')
             ->get();
 
         return view('livewire.core.document-trail.document-trail-list', [

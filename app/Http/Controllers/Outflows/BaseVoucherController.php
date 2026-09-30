@@ -674,6 +674,8 @@ class BaseVoucherController extends Controller
             }
             $activities = Activity::where('subject_type', $this->moduleClass)
                 ->where('subject_id', $voucher->id)
+                ->orderBy('created_at')
+                ->orderBy('id')
                 ->get();
 
             $model = $voucher;
