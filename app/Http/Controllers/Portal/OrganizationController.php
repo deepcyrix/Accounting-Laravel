@@ -219,5 +219,9 @@ class OrganizationController extends Controller
                 Please contact your system administrator if the issue continues."
             );
         }   
+
+        return redirect()
+            ->route('portal.organization.index')
+            ->withSuccess('Organization updated successfully.');
     }
 }

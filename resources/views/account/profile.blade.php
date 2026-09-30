@@ -9,6 +9,73 @@
     margin-bottom: 0px;
   }
 
+  .profile-photo {
+    display: inline-flex;
+    cursor: pointer;
+    border-radius: 50%;
+  }
+  .profile-photo-circle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: var(--tblr-bg-surface-secondary, #f5f7fb);
+    box-shadow: 0 0 0 3px transparent, 0 1px 3px rgba(0, 0, 0, 0.08);
+    transition: box-shadow 0.15s ease;
+  }
+  .profile-photo:hover .profile-photo-circle,
+  .profile-photo.dragover .profile-photo-circle,
+  .profile-photo:focus-visible .profile-photo-circle {
+    box-shadow: 0 0 0 3px rgba(var(--tblr-primary-rgb, 32, 107, 196), 0.25), 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+  .profile-photo:focus,
+  .profile-photo:focus-visible {
+    outline: none;
+  }
+  .profile-photo-img {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+  }
+  .profile-photo-initials {
+    width: 96px;
+    height: 96px;
+    font-size: 1.6rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .profile-photo-camera {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--tblr-primary, #206bc4);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    border: 2px solid var(--tblr-bg-surface, #fff);
+    transition: transform 0.15s ease;
+    cursor: pointer;
+  }
+  .profile-photo:hover .profile-photo-camera,
+  .profile-photo.dragover .profile-photo-camera {
+    transform: scale(1.12);
+  }
+  .dropzone-note {
+    font-size: 0.78rem;
+    color: var(--tblr-secondary, #7e8592);
+    margin-top: 0.5rem;
+  }
 </style>
 @endsection
 @section('header-actions')
@@ -32,28 +99,26 @@
         <div class="col d-flex flex-column">
           <div class="card-body">
             <h2 class="mt-1 mb-4">My Account</h2>
-              <div class="d-flex py-1 align-items-center">
-                @if(auser()->avatar)
-                  <img class="avatar avatar-xl me-3"
-                  id="attachment-img-tag"
-                  src="{{ getSftpStaticFile(auser()->avatar) }}"
-                  height="40" width="40">
-                @else
-                  <span class="avatar avatar-xl me-3"
-                  id="attachment-avatar-tag">{{ auser()->initialName() }}</span>
-                @endif
-              <div>
-                <form id="upload-avatar-form" class="needs-validation" novalidate action="{{ route('account.uploadAvatar') }}" method="post" enctype="multipart/form-data">
-                  @csrf
-                  <div class="me-3">
-                    <label class="form-label">Upload your profile image</label>
-                    <input type="file" class="form-control" name="avatar" id="avatar" accept="image/*" required>
-                    <small class="text-muted">Allowed JPG, GIF or PNG. Max size of 1MB</small>
-                  </div>
-                </form>
-                <div class="text-center" id="loader" style="display: none;">
-                  <div class="spinner-grow text-blue" role="status"></div>
-                </div>
+              <div class="row g-3 mb-3 align-items-start">
+                <div class="col-12 col-md-6 col-lg-5">
+                  <label class="form-label fw-semibold" for="avatar">Profile image</label>
+                  <form id="upload-avatar-form" action="{{ route('account.uploadAvatar') }}" method="post" enctype="multipart/form-data">
+                    @csrf
+                    <div class="profile-photo" id="avatar-dropzone" role="button" tabindex="0"
+                      aria-label="Upload profile image" title="Upload or change photo">
+                      <input type="file" class="d-none" name="avatar" id="avatar" accept="image/*">
+                      <div class="profile-photo-circle">
+                        <span class="avatar avatar-xl profile-photo-initials @if(auser()->avatar) d-none @endif"
+                          id="avatar-initials">{{ auser()->initialName() }}</span>
+                        <img class="profile-photo-img @unless(auser()->avatar) d-none @endunless"
+                          id="attachment-img-tag"
+                          @if(auser()->avatar) src="{{ getSftpStaticFile(auser()->avatar) }}" @endif
+                          alt="Profile image">
+                        <span class="profile-photo-camera"><i class="ti ti-camera"></i></span>
+                      </div>
+                    </div>
+                  </form>
+                  <div class="dropzone-note">Allowed JPG, GIF or PNG. Max size of 1MB.</div>
                 </div>
               </div>
           <form class="needs-validation" id="update-form" novalidate method="POST" action="{{route('user-profile-information.update')}}" enctype="multipart/form-data">
@@ -186,67 +251,170 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 <script>
-  $('#avatar').change(function() {
-    var formData = new FormData($('#upload-avatar-form')[0]);
-    $.ajax({
-      url: $('#upload-avatar-form').attr('action'),
-      type: 'POST',
-      data: formData,
-      processData: false,
-      contentType: false,
-      beforeSend: function ()
-      {
-        $('#loader').show();
-        $('#upload-avatar-form').hide();
-      },
-      success: function(response) {
-        $('#attachment-img-tag').attr('src', response.path);
-        if(response.success){
-          let alert = document.getElementById("alert-success")
-          alert.classList.remove("d-none");
-          document.getElementById("success-msg").innerHTML = 'Profile avatar was uploaded successfully.'
-          setTimeout(function() {
-            alert.classList.add('fade-out');
-          }, 1100);
-        }
-        else{
-          var errorToast = `
-          <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" >
-                <div class="d-flex">
-                <div class="me-1">
-                    <i class="ti ti-alert-circle icon"></i>
-                </div>
-                <div id="error-msg" class="error-msg">
-                  Profile avatar not uploaded
-                </div>
-                </div>
-                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+  $(document).ready(function() {
+    var stagedAvatar = null;
+    var avatarObjectUrl = null;
+    var uploading = false;
+    var updateForm = document.getElementById('update-form');
+
+    function showAlertSuccess(message) {
+      var alert = document.getElementById('alert-success');
+      if (!alert) return;
+      alert.classList.remove('d-none');
+      alert.classList.remove('fade-out');
+      document.getElementById('success-msg').innerHTML = message;
+      setTimeout(function() {
+        alert.classList.add('fade-out');
+      }, 1100);
+    }
+
+    function showAlertError(message) {
+      var errorToast = `
+        <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert">
+          <div class="d-flex">
+            <div class="me-1">
+              <i class="ti ti-alert-circle icon"></i>
             </div>
-          `;
-          $('#alert-con').append(errorToast);
-        }
-      },
-      complete: function ()
-      {
-        $('#loader').hide();
-        $('#upload-avatar-form').show();
-      },
-      error: function(xhr, status, error) {
-        var errorToast = `
-          <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" >
-                <div class="d-flex">
-                <div class="me-1">
-                    <i class="ti ti-alert-circle icon"></i>
-                </div>
-                <div id="error-msg" class="error-msg">
-                  An error occurred while uploading the avatar.
-                </div>
-                </div>
-                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            <div class="error-msg">
+              ${message}
             </div>
-          `;
-          $('#alert-con').append(errorToast);
+          </div>
+          <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>
+      `;
+      $('#alert-con').append(errorToast);
+    }
+
+    function stageAvatar() {
+      var input = document.getElementById('avatar');
+      if (!input) return;
+      var file = input.files && input.files[0];
+      if (!file) return;
+
+      stagedAvatar = file;
+      if (avatarObjectUrl) {
+        URL.revokeObjectURL(avatarObjectUrl);
       }
+      avatarObjectUrl = URL.createObjectURL(file);
+
+      $('#attachment-img-tag').attr('src', avatarObjectUrl).removeClass('d-none');
+      $('#avatar-initials').addClass('d-none');
+    }
+
+    (function setupDropzone() {
+      var zone = document.getElementById('avatar-dropzone');
+      var input = document.getElementById('avatar');
+      if (!zone || !input) return;
+
+      zone.addEventListener('click', function(e) {
+        if (uploading) return;
+        if (e.target.closest('.profile-photo-camera')) {
+          input.click();
+        }
+      });
+
+      zone.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (!uploading) input.click();
+        }
+      });
+
+      zone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        if (!uploading) zone.classList.add('dragover');
+      });
+
+      zone.addEventListener('dragleave', function() {
+        zone.classList.remove('dragover');
+      });
+
+      zone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        zone.classList.remove('dragover');
+        if (uploading) return;
+        if (e.dataTransfer.files && e.dataTransfer.files.length) {
+          input.files = e.dataTransfer.files;
+          stageAvatar();
+        }
+      });
+    })();
+
+    $('#avatar').on('change', stageAvatar);
+
+    function uploadAvatar() {
+      return new Promise(function(resolve, reject) {
+        $.ajax({
+          url: $('#upload-avatar-form').attr('action'),
+          type: 'POST',
+          data: new FormData($('#upload-avatar-form')[0]),
+          processData: false,
+          contentType: false,
+          success: function(response) {
+            if (response.success) {
+              $('#attachment-img-tag').attr('src', response.path).removeClass('d-none');
+              $('#avatar-initials').addClass('d-none');
+              stagedAvatar = null;
+              showAlertSuccess('Profile avatar was uploaded successfully.');
+              resolve(response);
+            } else {
+              showAlertError('Profile avatar not uploaded');
+              reject(new Error('Profile avatar not uploaded'));
+            }
+          },
+          error: function() {
+            showAlertError('An error occurred while uploading the avatar.');
+            reject(new Error('Upload failed'));
+          }
+        });
+      });
+    }
+
+    function uploadStagedThen(proceed) {
+      uploading = true;
+      uploadAvatar().then(function() {
+        uploading = false;
+        proceed();
+      }).catch(function() {
+        uploading = false;
+      });
+    }
+
+    $('#btn-submit').on('click', function(e) {
+      if (uploading) {
+        e.preventDefault();
+        return;
+      }
+      if (!stagedAvatar) return;
+      if (!updateForm.checkValidity()) return;
+
+      e.preventDefault();
+      var btn = this;
+      uploadStagedThen(function() {
+        if (typeof updateForm.requestSubmit === 'function') {
+          updateForm.requestSubmit(btn);
+        } else {
+          updateForm.submit();
+        }
+      });
+    });
+
+    $('#submit-wemail').on('click', function() {
+      if (uploading) return;
+
+      function proceed() {
+        updateForm.dispatchEvent(new Event('submit'));
+      }
+
+      if (!stagedAvatar) {
+        proceed();
+        return;
+      }
+      if (!updateForm.checkValidity()) {
+        proceed();
+        return;
+      }
+      uploadStagedThen(proceed);
     });
   });
 </script>
@@ -278,9 +446,5 @@
 
   // Check the email status on page load
   checkEmailUpdate();
-
-  document.getElementById('submit-wemail').addEventListener('click', function(){
-    document.getElementById('update-form').dispatchEvent(new Event('submit'));
-  })
 </script>
 @endsection
