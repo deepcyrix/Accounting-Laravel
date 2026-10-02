@@ -385,21 +385,23 @@ class JournalEntryService
 
             $model = $journalEntry->journable;
             // Check if all required tax fields are filled using the model's definition
-            if (method_exists($model, 'journalRequiredTaxFields')) {
-                $requiredFields = $model->journalRequiredTaxFields();
+            if ($model !== null) {
+                if (method_exists($model, 'journalRequiredTaxFields')) {
+                    $requiredFields = $model->journalRequiredTaxFields();
 
-                if (!empty($requiredFields)) {
-                    $allFieldsFilled = true;
-                    foreach ($requiredFields as $field) {
-                        if ($journalEntry->{$field} === null) {
-                            $allFieldsFilled = false;
-                            break;
+                    if (!empty($requiredFields)) {
+                        $allFieldsFilled = true;
+                        foreach ($requiredFields as $field) {
+                            if ($journalEntry->{$field} === null) {
+                                $allFieldsFilled = false;
+                                break;
+                            }
                         }
-                    }
 
-                    if (!$allFieldsFilled) {
-                        $invalidDataCount++;
-                        continue;
+                        if (!$allFieldsFilled) {
+                            $invalidDataCount++;
+                            continue;
+                        }
                     }
                 }
             }

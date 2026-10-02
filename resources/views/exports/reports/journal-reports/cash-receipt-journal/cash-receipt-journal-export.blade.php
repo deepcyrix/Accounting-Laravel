@@ -1,7 +1,7 @@
 <table>
   <thead>
     <tr>
-      <th>Date</th>
+      <th>Posting Date</th>
       <th>JEID</th>
       <th>Source Document</th>
       <th>Project</th>

@@ -101,27 +101,9 @@ class OtherInflowController extends Controller
             // ->whenUserHasAnyPermission(
             //     ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
             // )
-            ->latest()
-            ->paginate(50)
-            ->withQueryString();
+            ->latest();
 
-        if ($request->has('daterange')) {
-            $ranges = explode(' - ', $request->daterange);
-            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-            $request->merge([
-                'startdate' => $startdate->startOfDay(),
-                'enddate' => $enddate->endOfDay()
-            ]);
-
-            $otherinflows = $this->moduleClass::organizationWide()
-                ->search($search)
-                ->sortable()
-                ->whereBetween('expected_date', [$startdate, $enddate])
-                ->latest()
-                ->paginate(50)
-                ->withQueryString();
-        }
+        $otherinflows = setSessionDateRangePaginate($request, 'otherinflows', $otherinflows, 'start_date');
 
 
         return view(

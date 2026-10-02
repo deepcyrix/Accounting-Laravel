@@ -1,7 +1,7 @@
 <table>
   <thead>
     <tr>
-      <th>Date</th>
+      <th>Posting Date</th>
       <th>JEID</th>
       <th>Project</th>
       <th>Description</th>
@@ -13,7 +13,7 @@
   <tbody>
     @forelse($journals as $journal)
     <tr>
-      <!-- Date -->
+      <!-- Posting Date -->
       <td>{{ $journal->journal_date->format('F d, Y') }}</td>
       <!-- JEID -->
       <td>{{ $journal->code }}</td>

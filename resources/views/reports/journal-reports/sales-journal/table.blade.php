@@ -3,7 +3,7 @@
     <table class="table table-vcenter card-table table-hover align-middle">
       <thead>
         <tr>
-          <th class="dtheader">Date</th>
+          <th class="dtheader">Posting Date</th>
           <th class="dtheader">JEID</th>
           <th class="dtheader">Source Document</th>
           <th class="dtheader">Project</th>
@@ -16,7 +16,7 @@
       <tbody>
         @forelse($journals as $journal)
         <tr>
-          <!-- Date -->
+          <!-- Posting Date -->
           <td>
             <span>{{ $journal->journal_date->format('F d, Y') }}</span>
           </td>

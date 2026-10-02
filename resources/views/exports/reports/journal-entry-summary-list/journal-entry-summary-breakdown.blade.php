@@ -2,7 +2,7 @@
   <thead>
     <tr>
       <th>Code / Reference</th>       <!-- A -->
-      <th>Date</th>                   <!-- B -->
+      <th>Posting Date</th>           <!-- B -->
       <th>Project</th>                <!-- C -->
       <th>Description</th>            <!-- D -->
       <th>Account Code</th>           <!-- E -->

@@ -110,7 +110,7 @@
               </div>
               <div class="mb-3">
                 <label class="form-label">Routing Number</label>
-                <input type="text" minlength="9" maxlength="10" pattern="[0-9]{9,10}" class="form-control" name="routing_number" placeholder="Enter routing number" id="routing_number">
+                <input type="text" minlength="9" maxlength="10" pattern="[0-9]{9,10}" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="form-control" name="routing_number" placeholder="Enter routing number" id="routing_number">
                 @include('_partials.validation', [
                   'invalid' => 'enter routing number'
                 ])

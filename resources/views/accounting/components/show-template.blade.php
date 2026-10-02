@@ -94,7 +94,7 @@
                 <!-- Blank -->
               </div>
               <div class="col-md-3">
-                <label class="form-label summary-label"> Transaction Date</label>
+                <label class="form-label summary-label"> Posting Date</label>
                 <b class="mb-0 text-muted">
                   {{ date('F d Y', strtotime($journalEntry->journal_date)) }}
                 </b>
@@ -704,7 +704,7 @@
           </div>
           <div class="card-body">
             <p class="mb-1 fw-semibold">Posted by: <span class="text-primary">{{ $journalEntry->latestPostedStatus->creator->full_name }}</span></p>
-            <p class="text-muted small mb-0">Date Posted: <strong>{{ date('F d Y',strtotime($journalEntry->latestPostedStatus->created_at)) }}</strong></p>
+            {{-- <p class="text-muted small mb-0">Date Posted: <strong>{{ date('F d Y',strtotime($journalEntry->latestPostedStatus->created_at)) }}</strong></p> --}}
             <div class="alert alert-success mt-3 mb-0 py-2">
               <i class="ti ti-checks me-1"></i> This entry has been successfully posted to the ledger.
             </div>

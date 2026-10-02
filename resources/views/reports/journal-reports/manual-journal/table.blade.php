@@ -9,7 +9,7 @@
               JEID
             </div>
           </th>
-          <th class="dtheader">Date</th>
+          <th class="dtheader">Posting Date</th>
           <th class="dtheader">Project</th>
           <th class="dtheader">Description</th>
           <th class="dtheader text-end">Debit Amount</th>

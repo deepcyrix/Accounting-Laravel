@@ -4,7 +4,7 @@
       <th>                    <!-- A -->
         Code / Reference 
       </th>
-      <th>Date</th>            <!-- B -->
+      <th>Posting Date</th>    <!-- B -->
       <th>Project</th>         <!-- C -->
       <th>Description</th>     <!-- D -->
       <th>Debit Amount</th>    <!-- E -->
@@ -22,7 +22,7 @@
           {{ $journal->code }}
         </td>
 
-        <!-- Date -->
+        <!-- Posting Date -->
         <td>
           {{ $journal->journal_date->format('M d, Y') }}
         </td>
