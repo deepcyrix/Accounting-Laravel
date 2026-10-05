@@ -152,9 +152,11 @@ class ProgressInvoiceController extends BaseInvoiceController
 
         // Gather PDF options from the modal (optional)
         $pdfOptions = $request->input('options', []);
-        if (isset($pdfOptions['include_document_stamp'])) {
-            $pdfOptions['include_document_stamp'] = filter_var($pdfOptions['include_document_stamp'], FILTER_VALIDATE_BOOLEAN);
-        }
+        // The bulk modal posts its stamp controls as flat keys in the request BODY,
+        // which getPdfRequestOptions() never sees: that reads the query string, the
+        // per-document surface's channel. Normalise them to real booleans here so the
+        // export classes and mergeStampConfig() never consume the raw "0"/"1" strings.
+        $pdfOptions = normalizeStampFlatKeys(normalizeStampOptions($pdfOptions));
 
         $exportClass = new InvoiceZipExport(
             $organization->id,
@@ -250,8 +252,11 @@ class ProgressInvoiceController extends BaseInvoiceController
     public function viewPdf(Request $request, $cipher)
     {
         $invoice = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
-        $pdfOptions = getPdfRequestOptions($request);
-        $cacheKey = PdfCacheManager::getCacheKey($invoice->id, $invoice->updated_at);
+        $pdfOptions = getPdfRequestOptions($request, $invoice);
+        // Fold the resolved stamp config into the key. Two exports of the same
+        // document that differ only in their stamp selection are different PDFs.
+        $cacheKey = PdfCacheManager::getCacheKey($invoice->id, $invoice->updated_at)
+            . '_stamp_' . $pdfOptions['stampFingerprint'];
 
         // Get or generate cached PDF
         $pdfPath = PdfCacheManager::getOrGenerate($invoice->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher, $pdfOptions));
@@ -265,8 +270,11 @@ class ProgressInvoiceController extends BaseInvoiceController
     public function downloadPdf(Request $request, $cipher)
     {
         $invoice = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
-        $pdfOptions = getPdfRequestOptions($request);
-        $cacheKey = PdfCacheManager::getCacheKey($invoice->id, $invoice->updated_at);
+        $pdfOptions = getPdfRequestOptions($request, $invoice);
+        // Fold the resolved stamp config into the key. Two exports of the same
+        // document that differ only in their stamp selection are different PDFs.
+        $cacheKey = PdfCacheManager::getCacheKey($invoice->id, $invoice->updated_at)
+            . '_stamp_' . $pdfOptions['stampFingerprint'];
 
         // Get or generate cached PDF
         try {
@@ -285,8 +293,11 @@ class ProgressInvoiceController extends BaseInvoiceController
     public function printPdf(Request $request, $cipher)
     {
         $invoice = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
-        $pdfOptions = getPdfRequestOptions($request);
-        $cacheKey = PdfCacheManager::getCacheKey($invoice->id, $invoice->updated_at);
+        $pdfOptions = getPdfRequestOptions($request, $invoice);
+        // Fold the resolved stamp config into the key. Two exports of the same
+        // document that differ only in their stamp selection are different PDFs.
+        $cacheKey = PdfCacheManager::getCacheKey($invoice->id, $invoice->updated_at)
+            . '_stamp_' . $pdfOptions['stampFingerprint'];
 
         // Get or generate cached PDF
         try {

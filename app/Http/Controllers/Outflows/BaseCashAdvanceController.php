@@ -971,9 +971,11 @@ class BaseCashAdvanceController extends Controller
 
         // Gather PDF options from the modal (optional)
         $pdfOptions = $request->input('options', []);
-        if (isset($pdfOptions['include_document_stamp'])) {
-            $pdfOptions['include_document_stamp'] = filter_var($pdfOptions['include_document_stamp'], FILTER_VALIDATE_BOOLEAN);
-        }
+        // The bulk modal posts its stamp controls as flat keys in the request BODY,
+        // which getPdfRequestOptions() never sees: that reads the query string, the
+        // per-document surface's channel. Normalise them to real booleans here so the
+        // export classes and mergeStampConfig() never consume the raw "0"/"1" strings.
+        $pdfOptions = normalizeStampFlatKeys(normalizeStampOptions($pdfOptions));
 
         if ($this->kbModulePlural == 'cash-advances') {
             $exportClass = new CashAdvanceZipExport(

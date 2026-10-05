@@ -592,9 +592,11 @@ class AcknowledgementReceiptController extends Controller
 
         // Gather PDF options from the modal (optional)
         $pdfOptions = $request->input('options', []);
-        if (isset($pdfOptions['include_document_stamp'])) {
-            $pdfOptions['include_document_stamp'] = filter_var($pdfOptions['include_document_stamp'], FILTER_VALIDATE_BOOLEAN);
-        }
+        // The bulk modal posts its stamp controls as flat keys in the request BODY,
+        // which getPdfRequestOptions() never sees: that reads the query string, the
+        // per-document surface's channel. Normalise them to real booleans here so the
+        // export classes and mergeStampConfig() never consume the raw "0"/"1" strings.
+        $pdfOptions = normalizeStampFlatKeys(normalizeStampOptions($pdfOptions));
 
         $exportClass = new AcknowledgementReceiptZipExport(
             $organization->id,
@@ -661,8 +663,11 @@ class AcknowledgementReceiptController extends Controller
     public function viewPdf(Request $request, $cipher)
     {
         $receipt = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
-        $pdfOptions = getPdfRequestOptions($request);
-        $cacheKey = PdfCacheManager::getCacheKey($receipt->id, $receipt->updated_at);
+        $pdfOptions = getPdfRequestOptions($request, $receipt);
+        // Fold the resolved stamp config into the key. Two exports of the same
+        // document that differ only in their stamp selection are different PDFs.
+        $cacheKey = PdfCacheManager::getCacheKey($receipt->id, $receipt->updated_at)
+            . '_stamp_' . $pdfOptions['stampFingerprint'];
 
         // Get or generate cached PDF
         $pdfPath = PdfCacheManager::getOrGenerate($receipt->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher, $pdfOptions));
@@ -676,8 +681,11 @@ class AcknowledgementReceiptController extends Controller
     public function downloadPdf(Request $request, $cipher)
     {
         $receipt = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
-        $pdfOptions = getPdfRequestOptions($request);
-        $cacheKey = PdfCacheManager::getCacheKey($receipt->id, $receipt->updated_at);
+        $pdfOptions = getPdfRequestOptions($request, $receipt);
+        // Fold the resolved stamp config into the key. Two exports of the same
+        // document that differ only in their stamp selection are different PDFs.
+        $cacheKey = PdfCacheManager::getCacheKey($receipt->id, $receipt->updated_at)
+            . '_stamp_' . $pdfOptions['stampFingerprint'];
 
         // Get or generate cached PDF
         try {
@@ -696,8 +704,11 @@ class AcknowledgementReceiptController extends Controller
     public function printPdf(Request $request, $cipher)
     {
         $receipt = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
-        $pdfOptions = getPdfRequestOptions($request);
-        $cacheKey = PdfCacheManager::getCacheKey($receipt->id, $receipt->updated_at);
+        $pdfOptions = getPdfRequestOptions($request, $receipt);
+        // Fold the resolved stamp config into the key. Two exports of the same
+        // document that differ only in their stamp selection are different PDFs.
+        $cacheKey = PdfCacheManager::getCacheKey($receipt->id, $receipt->updated_at)
+            . '_stamp_' . $pdfOptions['stampFingerprint'];
 
         // Get or generate cached PDF
         try {

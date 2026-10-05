@@ -242,7 +242,7 @@
         @livewire('core.category.attach-card', ['module' => $voucher])
 
         @can('print telex-vouchers')
-          @include('_particles.print-doc', ['routePrefix' => 'telex-vouchers', 'cipher' => $cipher])
+          @include('_particles.print-doc', ['routePrefix' => 'telex-vouchers', 'cipher' => $cipher, 'documentType' => 'telex-vouchers'])
         @endcan
         @include('_partials.displays.activity-log', [
           'activities' => $activities, 'entity' => 'Telex Voucher'

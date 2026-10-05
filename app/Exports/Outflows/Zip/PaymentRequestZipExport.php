@@ -112,11 +112,19 @@ class PaymentRequestZipExport
     private function generatePdfForPaymentRequest(PaymentRequest $pr)
     {
         try {
-            $cacheKey = PdfCacheManager::getCacheKey($pr->id, $pr->updated_at);
-            // Incorporate options in cache key to avoid stale mismatches (e.g. document stamp)
-            if (isset($this->options['include_document_stamp'])) {
-                $cacheKey .= '_stamp_' . ($this->options['include_document_stamp'] ? '1' : '0');
-            }
+            // The bulk export modal posts its stamp controls as flat keys in the
+            // request body, so they are translated here. getPdfRequestOptions()
+            // reads the query string, which belongs to the per-document surface.
+            $stampConfig = resolveStampConfigFromFlatKeys(
+                $pr->document_type,
+                $pr->organization_id,
+                $this->options
+            );
+
+            // Fold the resolved config into the key so a PDF rendered with one field
+            // selection is never served for an export asking for another.
+            $cacheKey = PdfCacheManager::getCacheKey($pr->id, $pr->updated_at)
+                . '_stamp_' . stampConfigFingerprint($stampConfig);
 
             // Check if cached
             if (PdfCacheManager::isCached($pr->organization->code, $cacheKey)) {
@@ -145,6 +153,9 @@ class PaymentRequestZipExport
                 if (!empty($this->options)) {
                     $viewData = array_merge($viewData, $this->options);
                 }
+
+                // The stamp partial reads the resolved config, not the raw controls.
+                $viewData = applyStampConfigToViewData($viewData, $stampConfig);
                 Pdf::view('_partials.displays.pdf-generation-template', $viewData)
                     ->format('A4')
                     ->margins(5, 5, 5, 5)

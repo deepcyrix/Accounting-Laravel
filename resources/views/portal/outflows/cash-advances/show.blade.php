@@ -273,7 +273,7 @@
         @livewire('core.category.attach-card', ['module' => $advanceEntry])
 
         @can('print cash-advances')
-          @include('_particles.print-doc', ['tgi' => $hasImage ?? false, 'routePrefix' => 'cash-advances', 'cipher' => $cipher])
+          @include('_particles.print-doc', ['tgi' => $hasImage ?? false, 'routePrefix' => 'cash-advances', 'cipher' => $cipher, 'documentType' => 'cash-advances'])
         @endcan
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Cash Advance'])
       </div>

@@ -634,15 +634,59 @@ if (! function_exists('getPdfRequestOptions')) {
     /**
      * Get PDF generation options from the request.
      *
+     * The per-document stamp switch is the "stamp" query parameter and is owned
+     * by the surface that renders the control. It always starts on, so an absent
+     * parameter means 1; only an explicit off turns it off. The individual stamp
+     * columns ("stamp_preparer", "stamp_reviewer", "stamp_approver",
+     * "stamp_receiver") are overrides layered onto the organization's PDF
+     * settings template, which pre-fills but never switches the stamp on.
+     *
      * @param  \Illuminate\Http\Request  $request
-     * @return array
+     * @param  \Illuminate\Database\Eloquent\Model|null  $document
+     * @return array{stamp: bool, stampConfig: array, stampFingerprint: string}
      */
-    function getPdfRequestOptions(Request $request): array
+    function getPdfRequestOptions(Request $request, ?Model $document = null): array
     {
-        $includeDocumentStamp = $request->query('include_document_stamp', '1');
+        $documentType = $document?->document_type;
+        $organizationId = $document?->organization_id;
+
+        $stamp = filter_var(
+            $request->query(
+                'stamp',
+                // Absent means the settings card's global toggle decides. It is
+                // a default, not a gate: an explicit stamp=1 still wins.
+                $documentType
+                    ? (documentStampPreselected($documentType, $organizationId) ? '1' : '0')
+                    : '1'
+            ),
+            FILTER_VALIDATE_BOOLEAN,
+            FILTER_NULL_ON_FAILURE
+        ) !== false;
+
+        $overrides = [];
+
+        foreach (stampConfigKeys() as $key) {
+            if ($request->query("stamp_{$key}") !== null) {
+                $overrides[$key] = filter_var(
+                    $request->query("stamp_{$key}"),
+                    FILTER_VALIDATE_BOOLEAN,
+                    FILTER_NULL_ON_FAILURE
+                ) !== false;
+            }
+        }
+
+        $stampConfig = $documentType
+            ? resolveStampConfig($documentType, $organizationId, $overrides, $stamp)
+            : mergeStampConfig(
+                array_fill_keys(stampConfigKeys(), true),
+                $overrides,
+                $stamp
+            );
 
         return [
-            'include_document_stamp' => filter_var($includeDocumentStamp, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) !== false,
+            'stamp' => $stamp,
+            'stampConfig' => $stampConfig,
+            'stampFingerprint' => stampConfigFingerprint($stampConfig),
         ];
     }
 }

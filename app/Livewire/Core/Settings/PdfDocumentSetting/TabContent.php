@@ -24,17 +24,6 @@ class TabContent extends Component
         $this->loadSettings();
     }
 
-    public function updatedShowDocumentStamp(bool $enabled): void
-    {
-        if (!$enabled) {
-            $this->showPreparedBy = false;
-            $this->showReviewedBy = false;
-            $this->showApprovedBy = false;
-            $this->showReceivedBy = false;
-            // $this->showManualApprover = false;
-        }
-    }
-
     protected function loadSettings(): void
     {
         $setting = PdfDocumentSetting::query()
@@ -47,7 +36,7 @@ class TabContent extends Component
         }
 
         $this->categoryIds = $setting->category_ids ?? [];
-        $this->showDocumentStamp = $setting->show_document_stamp;
+        $this->showDocumentStamp = documentStampEnabled($setting->show_document_stamp);
         $this->showPreparedBy = $setting->show_prepared_by;
         $this->showReviewedBy = $setting->show_reviewed_by;
         $this->showApprovedBy = $setting->show_approved_by;

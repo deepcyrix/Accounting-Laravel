@@ -56,6 +56,25 @@ class PdfDocumentSettingController extends Controller
         ]);
     }
 
+    /**
+     * Which stamp fields to persist. These are defaults only: whether a
+     * stamp actually renders is decided per document, not from these rows.
+     *
+     * The global on/off toggle is deliberately NOT part of this array. It
+     * pre-fills the per-export switch rather than gating rendering, and
+     * keeping it separate is what stops it dragging the fields off with it.
+     */
+    public function stampFieldAttributes(Request $request): array
+    {
+        return [
+            'show_prepared_by' => $request->boolean('show_prepared_by'),
+            'show_reviewed_by' => $request->boolean('show_reviewed_by'),
+            'show_approved_by' => $request->boolean('show_approved_by'),
+            'show_received_by' => $request->boolean('show_received_by'),
+            'show_manual_approver' => $request->boolean('show_manual_approver'),
+        ];
+    }
+
     public function saved(Request $request)
     {
         $validated = $request->validate([
@@ -65,7 +84,6 @@ class PdfDocumentSettingController extends Controller
         ]);
 
         $organization = auser()->organization;
-        $showDocumentStamp = $request->boolean('show_document_stamp');
 
         $categoryIds = Category::query()
             ->where('organization_id', $organization->id)
@@ -74,27 +92,10 @@ class PdfDocumentSettingController extends Controller
             ->pluck('id')
             ->all();
 
-        
+        $stampFields = $this->stampFieldAttributes($request);
+        $stampPreselected = $request->boolean('show_document_stamp');
 
-        $stampSettings = $showDocumentStamp
-            ? [
-                'show_prepared_by' => $request->boolean('show_prepared_by'),
-                'show_reviewed_by' => $request->boolean('show_reviewed_by'),
-                'show_approved_by' => $request->boolean('show_approved_by'),
-                'show_received_by' => $request->boolean('show_received_by'),
-                'show_manual_approver' => $request->boolean('show_manual_approver'),
-            ]
-            : [
-                'show_prepared_by' => false,
-                'show_reviewed_by' => false,
-                'show_approved_by' => false,
-                'show_received_by' => false,
-                'show_manual_approver' => false,
-            ];
-
-        $show_manual_approver = $request->boolean('show_manual_approver');
-
-        DB::transaction(function () use ($organization, $validated, $categoryIds, $showDocumentStamp, $stampSettings, $show_manual_approver) {
+        DB::transaction(function () use ($organization, $validated, $categoryIds, $stampFields, $stampPreselected) {
             PdfDocumentSetting::updateOrCreate(
                 [
                     'organization_id' => $organization->id,
@@ -102,9 +103,8 @@ class PdfDocumentSettingController extends Controller
                 ],
                 [
                     'category_ids' => $categoryIds,
-                    'show_document_stamp' => $showDocumentStamp,
-                    ...$stampSettings,
-                    'show_manual_approver' => $show_manual_approver,
+                    'show_document_stamp' => $stampPreselected,
+                    ...$stampFields,
                     'creator_id' => auser()->id,
                 ]
             );

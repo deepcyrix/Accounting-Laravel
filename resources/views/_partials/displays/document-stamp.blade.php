@@ -1,13 +1,4 @@
 @push('styles')
-{{-- Waterfall font--}}
-{{-- <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Waterfall&display=swap" rel="stylesheet"> --}}
-{{-- Comforter --}}
-{{-- <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Comforter&display=swap" rel="stylesheet"> --}}
-{{-- Martian Mono font --}}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@100..800&display=swap" rel="stylesheet">
@@ -45,121 +36,73 @@
   </style>
 @endpush
 
-@if (isset($withReviewer) && $withReviewer)
-  <section id="doc-stamp" class="mt-3 ms-3">     
-    <div class="mt-3">
-      <div class="row d-flex justify-content-between">
-        @if($entity->approvers)
-          @foreach($entity->latestApprovals as $approver)
-            @switch($approver->type)
-              @case('reviewer')
-                @if ($entity->isShowSettings($approver->type))
-                  <div class="col-auto mb-4">
-                    <div class="title-approve text-center fw-bold">
-                      REVIEWED
-                    </div>
-                    @include('_partials.displays.document-stamp-body', [
-                      'approver' => $approver
-                    ])
-                  </div>
-                @endif
-                @break
-              @case('preparer')
-                @if ($entity->isShowSettings($approver->type))
-                  <div class="col-auto mb-4">
-                    <div class="title-approve text-center fw-bold">
-                      PREPARED
-                    </div>
-                    @include('_partials.displays.document-stamp-body', [
-                      'approver' => $approver
-                    ])
-                  </div>
-                @endif
-                @break
-              @case('approver')
-                @if ($entity->isShowSettings($approver->type))
-                  <div class="col-auto mb-4">
-                    <div class="title-approve text-center fw-bold">
-                      APPROVED
-                    </div>
-                    @include('_partials.displays.document-stamp-body', [
-                      'approver' => $approver
-                    ])
-                  </div>
-                @endif
-                @break
-              @default
-                @if ($entity->isShowSettings($approver->type))
-                  <div class="col-auto mb-4">
-                    <div class="title-approve text-center fw-bold">
-                      APPROVED
-                    </div>
-                    @include('_partials.displays.document-stamp-body', [
-                      'approver' => $approver
-                    ])
-                  </div>
-                @endif
-            @endswitch
-          @endforeach
-        @endif
-      </div>
-    </div>
-  </section>
-@else
+@php
+  $stampConfig = $stampConfig ?? resolveStampConfig(
+      $entity->document_type,
+      $entity->organization_id,
+      null,
+      true
+  );
+
+  $showField = function (?string $type) use ($stampConfig): bool {
+      $key = documentStampTypeKey($type);
+
+      return $key !== null && ! empty($stampConfig[$key]);
+  };
+
+  $reviewerApprovals = function (?string $type): ?string {
+      return match ($type) {
+          'reviewer' => 'REVIEWED',
+          'preparer' => 'PREPARED',
+          'approver' => 'APPROVED',
+          default => null,
+      };
+  };
+
+  $standardApprovals = function (?string $type): ?string {
+      return match ($type) {
+          'preparer' => 'PREPARED',
+          'receiver' => 'RECEIVED',
+          'approver' => 'APPROVED',
+          default => null,
+      };
+  };
+@endphp
+
+@php
+  $stampApprovals = (isset($withReviewer) && $withReviewer)
+      ? $entity->latestApprovals
+      : $entity->approvers;
+
+  $headingFor = (isset($withReviewer) && $withReviewer)
+      ? $reviewerApprovals
+      : $standardApprovals;
+
+  $visibleApprovals = $stampApprovals
+      ->map(fn ($approver) => [
+          'approver' => $approver,
+          'heading' => $headingFor($approver->type),
+      ])
+      ->filter(fn (array $candidate): bool =>
+          $candidate['heading'] !== null && $showField($candidate['approver']->type)
+      )
+      ->values();
+@endphp
+
+@if ($visibleApprovals->isNotEmpty())
   <section id="doc-stamp" class="mt-3 ms-3">
     <div class="mt-3">
       <div class="row d-flex justify-content-between">
-        @if($entity->approvers)
-          @foreach($entity->approvers as $approver)
-            @switch($approver->type)
-              @case('preparer')
-                @if ($entity->isShowSettings($approver->type))
-                  <div class="col-auto mb-4">
-                    <div class="title-approve text-center fw-bold">
-                      PREPARED
-                    </div>
-                    @include('_partials.displays.document-stamp-body', [
-                      'approver' => $approver
-                    ])
-                  </div>
-                @endif
-                @break
-              @case('receiver')
-                @if ($entity->isShowSettings($approver->type))
-                  <div class="col-auto mb-4">
-                    <div class="title-approve text-center fw-bold">
-                      RECEIVED
-                    </div>
-                    @include('_partials.displays.document-stamp-body', [
-                      'approver' => $approver
-                    ])
-                  </div>
-                @endif
-                @break
-              @case('approver')
-                @if ($entity->isShowSettings($approver->type))
-                  <div class="col-auto mb-4">
-                    <div class="title-approve text-center fw-bold">
-                      APPROVED
-                    </div>
-                    @include('_partials.displays.document-stamp-body', [
-                      'approver' => $approver
-                    ])
-                  </div>
-                @endif
-                @break
-              @default
-                <div class="col-auto mb-4">
-                  <div class="title-approve text-center fw-bold">
-                    APPROVED
-                  </div>
-                  @include('_partials.displays.document-stamp-body', [
-                    'approver' => $approver
-                  ])
-                </div>
-            @endswitch
-          @endforeach
-        @endif
+        @foreach ($visibleApprovals as $visible)
+          <div class="col-auto mb-4">
+            <div class="title-approve text-center fw-bold">
+              {{ $visible['heading'] }}
+            </div>
+            @include('_partials.displays.document-stamp-body', [
+              'approver' => $visible['approver']
+            ])
+          </div>
+        @endforeach
       </div>
     </div>
   </section>

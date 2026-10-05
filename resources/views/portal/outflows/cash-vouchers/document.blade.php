@@ -218,22 +218,12 @@
               </div>
             </div>
             <!--DOCUMENT STAMP COMPONENT -->
-            @if (isset($viewType))
-              @if ($viewType === 'pdf')
-                @if(isset($include_document_stamp) && $include_document_stamp && $voucher->approvers)
-                  @include('_partials.displays.document-stamp', [
-                    'entity' => $voucher,
-                    'withReviewer' => true
-                  ])
-                @endif
-              @endif
-            @else
-              @if($voucher->approvers)
-                @include('_partials.displays.document-stamp', [
-                  'entity' => $voucher,
-                  'withReviewer' => true
-                ])
-              @endif
+            @if($voucher->approvers)
+              @include('_partials.displays.document-stamp', [
+                'entity' => $voucher,
+                'withReviewer' => true,
+                'stampConfig' => $stampConfig ?? null
+              ])
             @endif
             <div class="row d-flex justify-content-center text-center">
             @include('_partials.signatories.show-page', ['entry' => $voucher])

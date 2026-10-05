@@ -139,7 +139,7 @@
       @livewire('core.category.attach-card', ['module' => $receipt])
 
       @can('print acknowledgment-receipts')
-        @include('_particles.print-doc', ['routePrefix' => 'acknowledgement-receipts', 'cipher' => $cipher, 'optionsEnable' => true])
+        @include('_particles.print-doc', ['routePrefix' => 'acknowledgement-receipts', 'cipher' => $cipher, 'documentType' => 'acknowledgment-receipts', 'optionsEnable' => true])
       @endcan
       @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Acknowledgement Receipt'])
     </div>

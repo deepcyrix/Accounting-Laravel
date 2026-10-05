@@ -29,7 +29,7 @@
               <div class="input-group custom-file-button">
                 <input type="text" name="file_name" id="file_name" class="form-control" required>
               </div>
-              {{-- @if(!empty($options) && is_array($options))
+              @if(!empty($options) && is_array($options))
                 <hr />
                 <div class="mb-3 text-start">
                   <label class="form-label">Export Options</label>
@@ -37,18 +37,18 @@
                     @php
                       $label = is_array($opt) ? ($opt['label'] ?? $optKey) : $opt;
                       $default = is_array($opt) ? ($opt['default'] ?? false) : false;
+                      $isSwitch = is_array($opt) && ($opt['switch'] ?? false);
                     @endphp
-                    <div class="form-check">
+                    {{-- The hidden input guarantees an unchecked box still posts 0,
+                         so the server can tell "off" from "absent" (absent means on). --}}
+                    <div class="form-check {{ $isSwitch ? 'form-switch' : '' }}">
                       <input type="hidden" name="options[{{ $optKey }}]" value="0">
-                      <input class="form-check-input exclude-from-export-selection" type="checkbox" name="options[{{ $optKey }}]" id="export_opt_{{ $optKey }}" value="1" {{ $default ? 'checked' : '' }}>
-                      <label class="form-check-label" for="export_opt_{{ $optKey }}">{{ $label }}</label>
+                      <input class="form-check-input exclude-from-export-selection" type="checkbox" name="options[{{ $optKey }}]" id="export_opt_{{ $modal_id }}_{{ $optKey }}" value="1" {{ $default ? 'checked' : '' }} @if ($isSwitch) data-export-switch @endif>
+                      <label class="form-check-label" for="export_opt_{{ $modal_id }}_{{ $optKey }}">{{ $label }}</label>
                     </div>
                   @endforeach
                 </div>
-              @endif --}}
-              @foreach($options as $optKey => $opt)
-                <input type="hidden" name="options[{{ $optKey }}]" value="1">
-              @endforeach
+              @endif
               @error('file_name') <small><span class="text-danger">{{ $message }}</span> </small>@enderror
               @if ($has_selected_entries)
                 <input type="hidden" name="bulkids" id="{{$bulkids}}">
@@ -86,6 +86,25 @@
 </div>
 
 @push('scripts')
+  @if (!empty($options) && is_array($options))
+  <script>
+    // The stamp switch owns the "stamp on/off" decision. Turning it off only
+    // hides the field checkboxes; their checked state is untouched, so the
+    // selections survive an on -> off -> on round trip.
+    $(document).ready(function () {
+      var $switch = $('#{{ $modal_id }} [data-export-switch]').first();
+      if (!$switch.length) return;
+
+      var $panel = $switch.closest('.mb-3');
+      var $fields = $panel.find('.form-check').not($switch.closest('.form-check'));
+
+      $fields.toggle($switch.is(':checked'));
+      $switch.on('change', function () {
+        $fields.toggle($(this).is(':checked'));
+      });
+    });
+  </script>
+  @endif
   @if ($has_selected_entries)
   <script>
     $('#{{$modal_id}}').on('show.bs.modal', function(e) {

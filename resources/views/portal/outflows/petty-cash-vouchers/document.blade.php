@@ -128,6 +128,7 @@
 
             <!-- Related Payment Requests Accordion -->
             @if($voucher->paymentRequests && $voucher->paymentRequests->count() > 0)
+              {{-- Load-bearing viewType pass-through: the accordion branches on it to keep browser-only chrome out of PDF output. Do not collapse it. --}}
               @livewire('outflows.components.related-prf-accordion', [
                 'entity' => $voucher,
                 'viewType' => isset($viewType) ? $viewType : null
@@ -195,6 +196,7 @@
                 </div>
               </div>
             </div>
+            {{-- Load-bearing viewType branch: the ATTACHMENTS block is browser-only. Do not collapse it. --}}
             @if($voucher->pettyCashItems()->count() > 0 && !isset($viewType) || $viewType !== 'pdf')
               <!-- Uploaded File -->
               <div class="row mt-4">
@@ -262,22 +264,12 @@
 
             @endif
             <!--DOCUMENT STAMP COMPONENT -->
-            @if (isset($viewType))
-              @if ($viewType === 'pdf')
-                @if(isset($include_document_stamp) && $include_document_stamp && $voucher->approvers)
-                  @include('_partials.displays.document-stamp', [
-                    'entity' => $voucher,
-                    'withReviewer' => true
-                  ])
-                @endif
-              @endif
-            @else
-              @if($voucher->approvers)
-                @include('_partials.displays.document-stamp', [
-                  'entity' => $voucher,
-                  'withReviewer' => true
-                ])
-              @endif
+            @if($voucher->approvers)
+              @include('_partials.displays.document-stamp', [
+                'entity' => $voucher,
+                'withReviewer' => true,
+                'stampConfig' => $stampConfig ?? null
+              ])
             @endif
             <div class="row d-flex justify-content-center">
               @include('_partials.signatories.show-page', ['entry' => $voucher])

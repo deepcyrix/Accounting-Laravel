@@ -63,8 +63,11 @@ class ProjectCashAdvanceController extends BaseCashAdvanceController
     public function viewPdf(Request $request, $cipher)
     {
         $advanceEntry = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->firstOrFail();
-        $pdfOptions = getPdfRequestOptions($request);
-        $cacheKey = PdfCacheManager::getCacheKey($advanceEntry->id, $advanceEntry->updated_at);
+        $pdfOptions = getPdfRequestOptions($request, $advanceEntry);
+        // Fold the resolved stamp config into the key. Two exports of the same
+        // document that differ only in their stamp selection are different PDFs.
+        $cacheKey = PdfCacheManager::getCacheKey($advanceEntry->id, $advanceEntry->updated_at)
+            . '_stamp_' . $pdfOptions['stampFingerprint'];
 
         // Get or generate cached PDF
         $pdfPath = PdfCacheManager::getOrGenerate($advanceEntry->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher, $pdfOptions));
@@ -78,8 +81,11 @@ class ProjectCashAdvanceController extends BaseCashAdvanceController
     public function downloadPdf(Request $request, $cipher)
     {
         $advanceEntry = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->firstOrFail();
-        $pdfOptions = getPdfRequestOptions($request);
-        $cacheKey = PdfCacheManager::getCacheKey($advanceEntry->id, $advanceEntry->updated_at);
+        $pdfOptions = getPdfRequestOptions($request, $advanceEntry);
+        // Fold the resolved stamp config into the key. Two exports of the same
+        // document that differ only in their stamp selection are different PDFs.
+        $cacheKey = PdfCacheManager::getCacheKey($advanceEntry->id, $advanceEntry->updated_at)
+            . '_stamp_' . $pdfOptions['stampFingerprint'];
 
         // Get or generate cached PDF
         try {
@@ -98,8 +104,11 @@ class ProjectCashAdvanceController extends BaseCashAdvanceController
     public function printPdf(Request $request, $cipher)
     {
         $advanceEntry = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->firstOrFail();
-        $pdfOptions = getPdfRequestOptions($request);
-        $cacheKey = PdfCacheManager::getCacheKey($advanceEntry->id, $advanceEntry->updated_at);
+        $pdfOptions = getPdfRequestOptions($request, $advanceEntry);
+        // Fold the resolved stamp config into the key. Two exports of the same
+        // document that differ only in their stamp selection are different PDFs.
+        $cacheKey = PdfCacheManager::getCacheKey($advanceEntry->id, $advanceEntry->updated_at)
+            . '_stamp_' . $pdfOptions['stampFingerprint'];
 
         // Get or generate cached PDF
         try {

@@ -96,12 +96,7 @@ message="Do you really want to approve the selected entries?" button="Approve">
   'message' => 'Do you really want to export the selected entries as PDF?',
   'note_message' => 'This will generate a PDF for each selected cash voucher and compile them into a zip file for download.',
   'has_selected_entries' => true,
-  'options' => [
-    'include_document_stamp' => [
-      'label' => 'Include Document Stamp',
-      'default' => true,
-    ],
-  ],
+  'options' => documentStampExportOptions('cash-vouchers'),
 ])
 @endsection
 

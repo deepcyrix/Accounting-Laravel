@@ -38,9 +38,11 @@ class ServiceInvoiceController extends BaseInvoiceController
 
         // Gather PDF options from the modal (optional)
         $pdfOptions = $request->input('options', []);
-        if (isset($pdfOptions['include_document_stamp'])) {
-            $pdfOptions['include_document_stamp'] = filter_var($pdfOptions['include_document_stamp'], FILTER_VALIDATE_BOOLEAN);
-        }
+        // The bulk modal posts its stamp controls as flat keys in the request BODY,
+        // which getPdfRequestOptions() never sees: that reads the query string, the
+        // per-document surface's channel. Normalise them to real booleans here so the
+        // export classes and mergeStampConfig() never consume the raw "0"/"1" strings.
+        $pdfOptions = normalizeStampFlatKeys(normalizeStampOptions($pdfOptions));
 
         $exportClass = new InvoiceZipExport(
             $organization->id,
@@ -123,18 +125,17 @@ class ServiceInvoiceController extends BaseInvoiceController
         }
     }
 
-    private function getPdfCacheKey($invoice, bool $includeDocumentStamp): string
+    private function getPdfCacheKey($invoice, string $stampFingerprint): string
     {
-        $baseKey = PdfCacheManager::getCacheKey($invoice->id, $invoice->updated_at);
-
-        return $baseKey . '_stamp_' . ($includeDocumentStamp ? '1' : '0');
+        return PdfCacheManager::getCacheKey($invoice->id, $invoice->updated_at)
+            . '_stamp_' . $stampFingerprint;
     }
 
     public function viewPdf(Request $request, $cipher)
     {
         $invoice = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
-        $pdfOptions = getPdfRequestOptions($request);
-        $cacheKey = $this->getPdfCacheKey($invoice, $pdfOptions['include_document_stamp']);
+        $pdfOptions = getPdfRequestOptions($request, $invoice);
+        $cacheKey = $this->getPdfCacheKey($invoice, $pdfOptions['stampFingerprint']);
 
         // Get or generate cached PDF
         $pdfPath = PdfCacheManager::getOrGenerate($invoice->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher, $pdfOptions));
@@ -148,8 +149,8 @@ class ServiceInvoiceController extends BaseInvoiceController
     public function downloadPdf(Request $request, $cipher)
     {
         $invoice = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
-        $pdfOptions = getPdfRequestOptions($request);
-        $cacheKey = $this->getPdfCacheKey($invoice, $pdfOptions['include_document_stamp']);
+        $pdfOptions = getPdfRequestOptions($request, $invoice);
+        $cacheKey = $this->getPdfCacheKey($invoice, $pdfOptions['stampFingerprint']);
 
         // Get or generate cached PDF
         try {
@@ -168,8 +169,8 @@ class ServiceInvoiceController extends BaseInvoiceController
     public function printPdf(Request $request, $cipher)
     {
         $invoice = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
-        $pdfOptions = getPdfRequestOptions($request);
-        $cacheKey = $this->getPdfCacheKey($invoice, $pdfOptions['include_document_stamp']);
+        $pdfOptions = getPdfRequestOptions($request, $invoice);
+        $cacheKey = $this->getPdfCacheKey($invoice, $pdfOptions['stampFingerprint']);
 
         // Get or generate cached PDF
         try {

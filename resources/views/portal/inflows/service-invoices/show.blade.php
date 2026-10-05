@@ -200,7 +200,7 @@
           @livewire('core.category.attach-card', ['module' => $invoice])
 
           @can('print service-invoices')
-            @include('_particles.print-doc', ['routePrefix' => 'service-invoices', 'cipher' => $cipher])
+            @include('_particles.print-doc', ['routePrefix' => 'service-invoices', 'cipher' => $cipher, 'documentType' => 'service-invoices'])
           @endcan
 
           {{-- !! This is the email-invoice feature component !! --}}

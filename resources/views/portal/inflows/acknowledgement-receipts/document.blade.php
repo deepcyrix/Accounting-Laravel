@@ -58,28 +58,20 @@
 
       <section id="ar-receiver" class="pt-3">
         {{-- @if ($receipt->latestStatus->name == 'Received') --}}
-          @if (isset($viewType))
-            @if ($viewType === 'pdf')
-              @if(isset($include_document_stamp) && $include_document_stamp && $receipt->approvers)
-                @include('_partials.displays.document-stamp', [
-                  'entity' => $receipt,
-                  'isCustom' => true,
-                  'customTitle' => 'RECEIVED',
-                ])
-              @endif
-            @endif
-          @else
-            @if ($receipt->approvers->count() > 0)
-              @include('_partials.displays.document-stamp', [
-                'entity' => $receipt,
-                'isCustom' => true,
-                'customTitle' => 'RECEIVED',
-              ])
-            @else
-              <div class="alert alert-info">
-                This document is marked as received but has no receiver information.
-              </div>
-            @endif
+          {{-- The stamp include is not viewType-branched: the partial owns that decision. The
+               "no receiver" notice below is browser-only guidance and must never reach PDF
+               output, so it keeps its own isset($viewType) guard. --}}
+          @if ($receipt->approvers->isNotEmpty())
+            @include('_partials.displays.document-stamp', [
+              'entity' => $receipt,
+              'isCustom' => true,
+              'customTitle' => 'RECEIVED',
+              'stampConfig' => $stampConfig ?? null
+            ])
+          @elseif (! isset($viewType))
+            <div class="alert alert-info">
+              This document is marked as received but has no receiver information.
+            </div>
           @endif
           
         {{-- @endif --}}

@@ -55,11 +55,19 @@ class CashAdvanceZipExport
     private function generatePdf(CashAdvance $item)
     {
         try {
-            $cacheKey = PdfCacheManager::getCacheKey($item->id, $item->updated_at);
-            // Incorporate options in cache key to avoid stale mismatches (e.g. document stamp)
-            if (isset($this->options['include_document_stamp'])) {
-                $cacheKey .= '_stamp_' . ($this->options['include_document_stamp'] ? '1' : '0');
-            }
+            // The bulk export modal posts its stamp controls as flat keys in the
+            // request body, so they are translated here. getPdfRequestOptions()
+            // reads the query string, which belongs to the per-document surface.
+            $stampConfig = resolveStampConfigFromFlatKeys(
+                $item->document_type,
+                $item->organization_id,
+                $this->options
+            );
+
+            // Fold the resolved config into the key so a PDF rendered with one field
+            // selection is never served for an export asking for another.
+            $cacheKey = PdfCacheManager::getCacheKey($item->id, $item->updated_at)
+                . '_stamp_' . stampConfigFingerprint($stampConfig);
 
             // Check if cached
             if (PdfCacheManager::isCached($item->organization->code, $cacheKey)) {
@@ -88,6 +96,9 @@ class CashAdvanceZipExport
                 if (!empty($this->options)) {
                     $viewData = array_merge($viewData, $this->options);
                 }
+
+                // The stamp partial reads the resolved config, not the raw controls.
+                $viewData = applyStampConfigToViewData($viewData, $stampConfig);
                 Pdf::view('_partials.displays.pdf-generation-template', $viewData)
                     ->format('A4')
                     ->margins(5, 5, 5, 5)

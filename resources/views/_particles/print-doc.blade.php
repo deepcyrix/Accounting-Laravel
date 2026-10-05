@@ -1,6 +1,16 @@
 @props([
-  'optionsEnable' => true
+  'optionsEnable' => true,
+  'documentType' => null
 ])
+@php
+  $stampPreselected = $documentType
+    ? documentStampPreselected($documentType)
+    : true;
+  $stampTemplate = $documentType
+    ? documentStampTemplate($documentType)
+    : array_fill_keys(stampConfigKeys(), true);
+  $isAcknowledgment = $documentType === 'acknowledgment-receipts';
+@endphp
 <div class="card border-0 mb-3">
   <div class="card-body row m-1">
     <div class="col-12">
@@ -21,25 +31,41 @@
             <i class="ti ti-file-text icon"></i> View Document
         </a> --}}
         @if (isset($routePrefix) && isset($cipher))
-          {{-- @if ($optionsEnable)
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-              <div>
-                <small class="text-muted">toggle settings before downloading or printing.</small>
-              </div>
-              <button type="button" id="btn-toggle-pdf-options" class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1">
-                <i class="ti ti-settings"></i>
-                <span class="toggle-text">Show options</span>
-              </button>
+          @if ($optionsEnable && $documentType)
+            {{-- The switch is the user intent and always starts on. The org's PDF
+                 Settings card is a template that only pre-fills the field
+                 checkboxes below; it no longer governs the switch itself. --}}
+            <div class="form-check form-switch mb-2">
+              <input type="checkbox" class="form-check-input" id="toggle-document-stamp" @checked($stampPreselected)>
+              <label class="form-check-label" for="toggle-document-stamp">
+                Include Document Stamp
+              </label>
             </div>
-            <div id="pdf-options-panel" class="border rounded-3 p-3 bg-white shadow-sm d-none mb-2">
-              <div class="form-check form-switch mb-2">
-                <input class="form-check-input" type="checkbox" id="toggle-document-stamp" checked>
-                <label class="form-check-label" for="toggle-document-stamp">
-                  Include Document Stamp
-                </label>
+            <div id="stamp-fields" class="ps-4 mb-2">
+              <div class="form-check form-check-inline">
+                <input class="form-check-input stamp-field" type="checkbox" data-stamp-field="preparer" id="stamp-preparer" @checked($stampTemplate['preparer'])>
+                <label class="form-check-label" for="stamp-preparer">Prepared by</label>
               </div>
+              @unless ($isAcknowledgment)
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input stamp-field" type="checkbox" data-stamp-field="reviewer" id="stamp-reviewer" @checked($stampTemplate['reviewer'])>
+                  <label class="form-check-label" for="stamp-reviewer">Reviewed by</label>
+                </div>
+              @endunless
+              @unless ($isAcknowledgment)
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input stamp-field" type="checkbox" data-stamp-field="approver" id="stamp-approver" @checked($stampTemplate['approver'])>
+                  <label class="form-check-label" for="stamp-approver">Approved by</label>
+                </div>
+              @endunless
+              @if ($isAcknowledgment)
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input stamp-field" type="checkbox" data-stamp-field="receiver" id="stamp-receiver" @checked($stampTemplate['receiver'])>
+                  <label class="form-check-label" for="stamp-receiver">Received by</label>
+                </div>
+              @endif
             </div>
-          @endif --}}
+          @endif
           <a href="{{ route('portal.' . $routePrefix . '.downloadPdf', $cipher) }}" id="download-button" class="btn btn-outline-primary">
             <span id="button-text">
               <i class="ti ti-download icon"></i> Download PDF
@@ -90,41 +116,38 @@
 @endif
 <script>
   $(document).ready(function() {
-    function buildUrlWithStamp(href, includeStamp) {
-      var url = new URL(href, window.location.origin);
-      url.searchParams.set('include_document_stamp', includeStamp ? '1' : '0');
-      return url.pathname + url.search;
+    function stampParams() {
+      var params = new URLSearchParams();
+      params.set('stamp', $('#toggle-document-stamp').is(':checked') ? '1' : '0');
+      $('.stamp-field').each(function () {
+        params.set('stamp_' + $(this).data('stamp-field'), $(this).is(':checked') ? '1' : '0');
+      });
+      return params;
     }
 
-    function updatePdfLinks(includeStamp) {
+    function updatePdfLinks() {
+      var params = stampParams().toString();
       var downloadLink = $('#download-button');
       var printLink = $('#print-button');
-      if (downloadLink.length) {
-        downloadLink.attr('href', buildUrlWithStamp(downloadLink.attr('href'), includeStamp));
-      }
-      if (printLink.length) {
-        printLink.attr('href', buildUrlWithStamp(printLink.attr('href'), includeStamp));
-      }
-    }
 
-    var documentStampToggle = $('#toggle-document-stamp');
-    if (documentStampToggle.length) {
-      updatePdfLinks(documentStampToggle.is(':checked'));
-      documentStampToggle.on('change', function () {
-        updatePdfLinks($(this).is(':checked'));
+      [downloadLink, printLink].forEach(function (link) {
+        if (!link.length) return;
+        var url = new URL(link.attr('href'), window.location.origin);
+        url.search = params;
+        link.attr('href', url.pathname + url.search);
       });
     }
 
-    var optionsButton = $('#btn-toggle-pdf-options');
-    var optionsPanel = $('#pdf-options-panel');
+    var $stampToggle = $('#toggle-document-stamp');
+    if ($stampToggle.length) {
+      $('#stamp-fields').toggle($stampToggle.is(':checked'));
+      updatePdfLinks();
 
-    if (optionsButton.length && optionsPanel.length) {
-      optionsButton.on('click', function () {
-        optionsPanel.toggleClass('d-none');
-        var isOpen = !optionsPanel.hasClass('d-none');
-        $(this).find('.icon').toggleClass('ti-settings ti-chevron-up', isOpen);
-        $(this).find('.toggle-text').text(isOpen ? 'Hide options' : 'Show options');
+      $stampToggle.on('change', function () {
+        $('#stamp-fields').toggle($(this).is(':checked'));
+        updatePdfLinks();
       });
+      $('.stamp-field').on('change', updatePdfLinks);
     }
   });
 </script>

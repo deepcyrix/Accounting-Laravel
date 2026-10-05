@@ -220,7 +220,7 @@
           @livewire('core.category.attach-card', ['module' => $invoice])
 
           @can('print progress-billing-invoices')
-            @include('_particles.print-doc', ['routePrefix' => 'progress-billing-invoices', 'cipher' => $cipher])
+            @include('_particles.print-doc', ['routePrefix' => 'progress-billing-invoices', 'cipher' => $cipher, 'documentType' => 'progress-billing-invoices'])
 
           @endcan
 

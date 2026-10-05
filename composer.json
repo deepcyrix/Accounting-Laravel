@@ -85,7 +85,8 @@
         "app/Helpers/CollectionHelper.php",
         "app/Helpers/StringHelpers.php",
         "app/Helpers/DateHelper.php",
-        "app/Helpers/CategoryHelper.php"
+        "app/Helpers/CategoryHelper.php",
+        "app/Helpers/DocumentStampHelper.php"
     ]
   },
   "autoload-dev": {

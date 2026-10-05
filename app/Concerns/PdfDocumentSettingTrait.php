@@ -32,23 +32,4 @@ trait PdfDocumentSettingTrait
     {
         return !empty($this->pdfDocumentSetting()?->category_ids);
     }
-
-    public function isShowSettings($stampType): bool
-    {
-        $setting = $this->pdfDocumentSetting();
-
-        if (!$setting) {
-            return true; // Default show stamps
-        }
-
-        $settingField = match ($stampType) {
-            'preparer' => 'show_prepared_by',
-            'reviewer', 'reviewed_by' => 'show_reviewed_by',
-            'approver' => 'show_approved_by',
-            'receiver' => 'show_received_by',
-            default => null,
-        };
-
-        return $settingField !== null && (bool) $setting->{$settingField};
-    }
 }

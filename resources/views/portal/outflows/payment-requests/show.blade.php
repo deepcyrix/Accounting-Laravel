@@ -571,7 +571,7 @@
         @livewire('core.category.attach-card', ['module' => $pr])
 
         @can('print payment-requests')
-          @include('_particles.print-doc', ['tgi' => $hasImage ?? false, 'routePrefix' => 'payment-requests', 'cipher' => $cipher])
+          @include('_particles.print-doc', ['tgi' => $hasImage ?? false, 'routePrefix' => 'payment-requests', 'cipher' => $cipher, 'documentType' => 'payment-requests'])
         @endcan
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Payment Request'])
       </div>

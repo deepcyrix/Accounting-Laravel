@@ -371,22 +371,12 @@
     </section>
 
     <!--DOCUMENT STAMP COMPONENT -->
-    @if (isset($viewType))
-      @if ($viewType === 'pdf')
-        @if(isset($include_document_stamp) && $include_document_stamp && $pr->approvers)
-          @include('_partials.displays.document-stamp', [
-            'entity' => $pr,
-            'withReviewer' => true
-          ])
-        @endif
-      @endif
-    @else
-      @if($pr->approvers)
-        @include('_partials.displays.document-stamp', [
-          'entity' => $pr,
-          'withReviewer' => true
-        ])
-      @endif
+    @if($pr->approvers)
+      @include('_partials.displays.document-stamp', [
+        'entity' => $pr,
+        'withReviewer' => true,
+        'stampConfig' => $stampConfig ?? null
+      ])
     @endif
 
     @include('_partials.signatories.show-page', ['entry' => $pr])

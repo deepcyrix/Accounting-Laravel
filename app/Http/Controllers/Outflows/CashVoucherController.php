@@ -109,9 +109,11 @@ class CashVoucherController extends BaseVoucherController
 
         // Gather PDF options from the modal (optional)
         $pdfOptions = $request->input('options', []);
-        if (isset($pdfOptions['include_document_stamp'])) {
-            $pdfOptions['include_document_stamp'] = filter_var($pdfOptions['include_document_stamp'], FILTER_VALIDATE_BOOLEAN);
-        }
+        // The bulk modal posts its stamp controls as flat keys in the request BODY,
+        // which getPdfRequestOptions() never sees: that reads the query string, the
+        // per-document surface's channel. Normalise them to real booleans here so the
+        // export classes and mergeStampConfig() never consume the raw "0"/"1" strings.
+        $pdfOptions = normalizeStampFlatKeys(normalizeStampOptions($pdfOptions));
 
         $exportClass = new CashVoucherZipExport(
             $organization->id,
@@ -178,8 +180,11 @@ class CashVoucherController extends BaseVoucherController
     public function viewPdf(Request $request, $cipher)
     {
         $voucher = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->firstOrFail();
-        $pdfOptions = getPdfRequestOptions($request);
-        $cacheKey = PdfCacheManager::getCacheKey($voucher->id, $voucher->updated_at);
+        $pdfOptions = getPdfRequestOptions($request, $voucher);
+        // Fold the resolved stamp config into the key. Two exports of the same
+        // document that differ only in their stamp selection are different PDFs.
+        $cacheKey = PdfCacheManager::getCacheKey($voucher->id, $voucher->updated_at)
+            . '_stamp_' . $pdfOptions['stampFingerprint'];
 
         // Get or generate cached PDF
         $pdfPath = PdfCacheManager::getOrGenerate($voucher->organization->code, $cacheKey, fn() => $this->generatePdfContent($cipher, $pdfOptions));
@@ -193,8 +198,11 @@ class CashVoucherController extends BaseVoucherController
     public function downloadPdf(Request $request, $cipher)
     {
         $voucher = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->firstOrFail();
-        $pdfOptions = getPdfRequestOptions($request);
-        $cacheKey = PdfCacheManager::getCacheKey($voucher->id, $voucher->updated_at);
+        $pdfOptions = getPdfRequestOptions($request, $voucher);
+        // Fold the resolved stamp config into the key. Two exports of the same
+        // document that differ only in their stamp selection are different PDFs.
+        $cacheKey = PdfCacheManager::getCacheKey($voucher->id, $voucher->updated_at)
+            . '_stamp_' . $pdfOptions['stampFingerprint'];
 
         // Get or generate cached PDF
         try {
@@ -213,8 +221,11 @@ class CashVoucherController extends BaseVoucherController
     public function printPdf(Request $request, $cipher)
     {
         $voucher = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->firstOrFail();
-        $pdfOptions = getPdfRequestOptions($request);
-        $cacheKey = PdfCacheManager::getCacheKey($voucher->id, $voucher->updated_at);
+        $pdfOptions = getPdfRequestOptions($request, $voucher);
+        // Fold the resolved stamp config into the key. Two exports of the same
+        // document that differ only in their stamp selection are different PDFs.
+        $cacheKey = PdfCacheManager::getCacheKey($voucher->id, $voucher->updated_at)
+            . '_stamp_' . $pdfOptions['stampFingerprint'];
 
         // Get or generate cached PDF
         try {

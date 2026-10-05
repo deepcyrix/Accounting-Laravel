@@ -138,6 +138,7 @@
                             <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">VAT Zero Rated</span>
                             @break
                           @case('NVS')
+                            {{-- Load-bearing viewType branch: the "Non VAT" badge is browser-only chrome. Do not collapse it. --}}
                             @if (isset($viewType))
                               @if ($viewType !== 'pdf')
                                 <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">Non VAT</span>
@@ -220,6 +221,7 @@
                     <tr>
                       <td>Non VAT:</td>
                       <td>
+                        {{-- Load-bearing viewType branch: the "Non VAT" total is browser-only. Do not collapse it. --}}
                         @if (isset($viewType))
                           @if ($viewType !== 'pdf')
                             {{ monefy($invoice->total_non_vat) }}
@@ -299,6 +301,7 @@
                     {!! $organization->invoiceEmailSetting->instruction !!}
                   </small>
                 @else
+                  {{-- Load-bearing viewType branch: this settings nudge is browser-only chrome. Do not collapse it. --}}
                   @if (!isset($viewType) || $viewType !== 'pdf')
                     <small class="d-flex flex-row bd-highlight fs-6 mb-3 no-print">
                       <div class="p-2 text-muted">
@@ -311,22 +314,12 @@
               </div>
               <div class="col-6">
                 <!--DOCUMENT STAMP COMPONENT -->
-                @if (isset($viewType))
-                  @if ($viewType === 'pdf')
-                    @if(isset($include_document_stamp) && $include_document_stamp && $invoice->approvers)
-                      @include('_partials.displays.document-stamp', [
-                        'entity' => $invoice,
-                        'withReviewer' => true
-                      ])
-                    @endif
-                  @endif
-                @else
-                  @if($invoice->approvers)
-                    @include('_partials.displays.document-stamp', [
-                      'entity' => $invoice,
-                      'withReviewer' => true
-                    ])
-                  @endif
+                @if($invoice->approvers)
+                  @include('_partials.displays.document-stamp', [
+                    'entity' => $invoice,
+                    'withReviewer' => true,
+                    'stampConfig' => $stampConfig ?? null
+                  ])
                 @endif
 
               </div>
