@@ -29,6 +29,13 @@
               <td class="text-end">{{ format2Dec($total_vat_inc) }}</td>
             </tr>
 
+            @if ($less_adjustment != 0)
+              <tr>
+                <td class="text-end text-danger fw-bold">Less Adjustment:</td>
+                <td class="text-end text-danger fw-semibold">{{ format2Dec($less_adjustment) }}</td>
+              </tr>
+            @endif
+
             @if ($ewt_amount > 0 || $total_lewt > 0)
               <tr>
                 <td class="fw-bold text-end">
@@ -41,6 +48,13 @@
                 <div>
                   <td class="text-end">Total Amount For Payment Net Withholding:</td>
                   <td class="text-end">{{ format2Dec($total_lewt) }}</td>
+                </div>
+              </tr>
+            @else
+              <tr class="fw-bold border-top border-bottom fs-4" id="total-2">
+                <div>
+                  <td class="text-end">Total Amount For Payment:</td>
+                  <td class="text-end">{{ format2Dec($total_vat_inc - $less_adjustment) }}</td>
                 </div>
               </tr>
             @endif

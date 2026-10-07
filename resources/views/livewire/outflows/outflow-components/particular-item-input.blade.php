@@ -16,11 +16,11 @@
       @foreach($itemArray as $itemIndex => $item)
         <tr>
           <td class="p-2">
-            <input type="hidden" name="cv_item_group[{{ $loop->iteration }}][particular_id]" value="{{ $item['particular_id'] ?? '' }}">
+            <input type="hidden" name="cv_item_group[{{ $itemIndex }}][particular_id]" value="{{ $item['particular_id'] ?? '' }}">
             <input type="text"
               aria-label="Particular Item"
               wire:model.live="itemArray.{{ $itemIndex }}.particular_item"
-              name="cv_item_group[{{ $loop->iteration }}][particular_item]"
+              name="cv_item_group[{{ $itemIndex }}][particular_item]"
               class="form-control @error('particular_item') is-invalid @enderror"
               placeholder="Particular Item"
               required>
@@ -28,7 +28,7 @@
               'invalid' => 'enter item'
             ])
             <select
-              name="cv_item_group[{{ $loop->iteration }}][vat_type]"
+              name="cv_item_group[{{ $itemIndex }}][vat_type]"
               id="vat_type"
               class="form-control mt-1"
               wire:model.live="itemArray.{{ $itemIndex }}.vat_type"
@@ -53,7 +53,7 @@
                 class="form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-right-radius"
                 x-mask:dynamic="$money($input)"
                 wire:model.live="itemArray.{{ $itemIndex }}.particular_amt"
-                name="cv_item_group[{{ $loop->iteration }}][particular_amt]"
+                name="cv_item_group[{{ $itemIndex }}][particular_amt]"
                 {{-- wire:change="$dispatch('vat-item-updated', { items: @js($itemArray) })" --}}
                 wire:change="dispatchBreakdownEvent"
                 placeholder="Amount"

@@ -210,6 +210,7 @@
                     'non_vat' => $voucher->non_vat,
                     'total_vat_ex' => $voucher->total_vat_ex,
                     'vat' => $voucher->vat,
+                    'less_adjustment' => $voucher->less_adjustment,
                     'ewt_amount' => $voucher->ewt,
                     'total_lewt' => $voucher->total_lewt,
                     'atc_entry' => $voucher->taxCode?->atc_entry

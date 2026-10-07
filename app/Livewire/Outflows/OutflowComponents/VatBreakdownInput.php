@@ -19,6 +19,7 @@ class VatBreakdownInput extends Component
     public $total_vat_ex = 0;
 
     public $ewt_amount = 0;
+    public $total_less_adjustment = 0;
 
     public $total_lewt = 0;
 
@@ -45,6 +46,7 @@ class VatBreakdownInput extends Component
         $this->vat_exempt = 0;
         $this->non_vat = 0;
         $this->vat = 0;
+        $this->computeTotalLessAdjustment($items);
 
         foreach ($items as $item) {
             $amount = $this->parseMoney($item['particular_amt'] ?? 0);
@@ -95,6 +97,18 @@ class VatBreakdownInput extends Component
         $this->total_vat_ex = $this->vat_sales + $this->vat_zero_rated + $this->vat_exempt + $this->non_vat;
         $this->computeTotalEwt();
     }
+    public function computeTotalLessAdjustment($items)
+    {
+        $this->total_less_adjustment = 0;
+
+        foreach ($items as $item) {
+            $amount = $this->parseMoney($item['particular_amt'] ?? 0);
+
+            if ($amount < 0) {
+                $this->total_less_adjustment += abs($amount);
+            }
+        }
+    }
 
     #[On('computeTotalEwt')]
     public function computeTotalEwt()
@@ -110,7 +124,7 @@ class VatBreakdownInput extends Component
         if (!$tax_code) return;
 
         $this->ewt_amount = $total_vat_ex * $tax_code->decimal_rate;
-        $this->total_lewt = $this->total_vat_inc - $this->ewt_amount;
+        $this->total_lewt = $this->total_vat_inc - $this->total_less_adjustment - $this->ewt_amount;
     }
 
     #[On('taskSelectChanged')]

@@ -14,6 +14,7 @@ class VatBreakdownOutput extends Component
     public $non_vat;
     public $total_vat_ex;
     public $vat;
+    public $less_adjustment;
     public $ewt_amount;
     public $total_lewt;
 
@@ -27,6 +28,7 @@ class VatBreakdownOutput extends Component
         $non_vat = 0,
         $total_vat_ex = 0,
         $vat = 0,
+        $less_adjustment = 0,
         $ewt_amount = 0,
         $total_lewt = 0,
         $atc_entry = null
@@ -38,6 +40,7 @@ class VatBreakdownOutput extends Component
         $this->non_vat = $non_vat;
         $this->total_vat_ex = $total_vat_ex;
         $this->vat = $vat;
+        $this->less_adjustment = $less_adjustment;
         $this->ewt_amount = $ewt_amount;
         $this->total_lewt = $total_lewt;
         $this->atc_entry = $atc_entry;

@@ -39,6 +39,7 @@ class BaseVoucherFormRequest extends FormRequest
             'non_vat' => $this->parseMoney($this->input('non_vat')),
             'subtotal_sales' => $this->parseMoney($this->input('subtotal_sales')),
             'vat' => $this->parseMoney($this->input('vat')),
+            'less_adjustment' => $this->parseMoney($this->input('less_adjustment')),
             'total_lewt' => $this->parseMoney($this->input('total_lewt')),
         ]);
     }
@@ -147,6 +148,11 @@ class BaseVoucherFormRequest extends FormRequest
                 break;
         }
 
+        $totalLewtRules = ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'];
+        if ($this->input('tax_code_id') !== null) {
+            $totalLewtRules[] = 'gt:0';
+        }
+
         $rules = [
             'organization_branch_id' => [
                 'nullable',
@@ -182,7 +188,7 @@ class BaseVoucherFormRequest extends FormRequest
                     //     }
                     // },
             ],
-            'total_lewt' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'total_lewt' => $totalLewtRules,
 
             'cv_item_group' => [
                 'required',
@@ -199,7 +205,7 @@ class BaseVoucherFormRequest extends FormRequest
             'non_vat' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'subtotal_sales' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'vat' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
-
+            'less_adjustment' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
         ];
         $rules = array_merge($rules, $additional_rules, getSignatoryRules());
 
@@ -339,6 +345,9 @@ class BaseVoucherFormRequest extends FormRequest
 
             'total_lewt.numeric' => 'The total amount due for withholding tax agent must be a valid number.',
             'total_lewt.regex' => 'The total amount due for withholding tax agent must be a valid monetary value (up to 2 decimal places).',
+            'total_lewt.gt' => 'The total amount due for withholding tax agent must be greater than 0.',
+            'less_adjustment.numeric' => 'The less adjustment amount must be a valid number.',
+            'less_adjustment.regex' => 'The less adjustment amount must be a valid monetary value (up to 2 decimal places).',
         ];
         $messages = array_merge($messages, $additional_rules, getSignatoryRules());
 

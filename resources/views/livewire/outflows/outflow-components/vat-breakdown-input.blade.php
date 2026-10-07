@@ -23,6 +23,12 @@
         <td class="text-end">{{ format2Dec($total_vat_inc) }}</td>
       </tr>
       <tr>
+        <td class="text-danger text-end">
+          Less: Adjustment:
+        </td>
+        <td class="text-end fw-semibold text-danger">{{ format2Dec($total_less_adjustment) }}</td>
+      </tr>
+      <tr>
         <td class="fw-bold text-end">Select ATC:</td>
         <td>
           <div class="d-flex justify-content-end align-items-center gap-2 flex-wrap mx-2 mt-2">
@@ -67,5 +73,6 @@
   <input type="hidden" name="subtotal_sales"  value={{ format2Dec($total_vat_ex) }}>
   <input type="hidden" name="vat"             value={{ format2Dec($vat) }}>
   <input type="hidden" name="ewt"             value={{ format2Dec($ewt_amount) }}>
+  <input type="hidden" name="less_adjustment" value={{ format2Dec($total_less_adjustment) }}>
   <input type="hidden" name="total_lewt"      value={{ format2Dec($total_lewt) }}>
 </div>

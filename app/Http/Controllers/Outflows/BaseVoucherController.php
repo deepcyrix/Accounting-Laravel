@@ -327,6 +327,7 @@ class BaseVoucherController extends Controller
             $voucher->non_vat = $request->non_vat;
             $voucher->total_vat_ex = $request->subtotal_sales;
             $voucher->vat = $request->vat;
+            $voucher->less_adjustment = $request->less_adjustment;
             $voucher->total_lewt = $request->total_lewt;
 
             // Address
@@ -548,6 +549,7 @@ class BaseVoucherController extends Controller
             $voucher->non_vat = $request->non_vat;
             $voucher->total_vat_ex = $request->subtotal_sales;
             $voucher->vat = $request->vat;
+            $voucher->less_adjustment = $request->less_adjustment;
             $voucher->total_lewt = $request->total_lewt;
 
 

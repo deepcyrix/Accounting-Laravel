@@ -36,13 +36,13 @@ class VoucherItemRule implements ValidationRule
                 //This is for Edit feature
                 $validator = Validator::make($data, [
                     'particular_item' => 'required|string|max:255',
-                    'particular_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
+                    'particular_amt' => 'required|regex:/^-?\d+(\.\d{1,2})?$/|max:999999999999999.99',
                 ], $messages);
             }
             else{
                 $validator = Validator::make($data, [
                     'particular_item' => 'required|string|max:255',
-                    'particular_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
+                    'particular_amt' => 'required|regex:/^-?\d+(\.\d{1,2})?$/|max:999999999999999.99',
                 ], $messages);
             }
             $validator->validate();
