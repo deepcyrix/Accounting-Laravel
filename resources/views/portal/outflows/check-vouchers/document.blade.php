@@ -133,7 +133,7 @@
 
                       @endswitch
                     </td>
-                    <td class="p-2 text-end"><span style="float:right;">{{ monefy($checkItem->amt, getDocSymbol($checkItem)) }}</span></td>
+                    <td class="p-2"><span style="float:right;">{{ $checkItem->amt < 0 ? '(' . monefy(abs($checkItem->amt), getDocSymbol($checkItem)) . ')' : monefy($checkItem->amt, getDocSymbol($checkItem)) }}</span></td>
                   </tr>
                 @endforeach
               </tbody>

@@ -121,7 +121,7 @@
                         
                     @endswitch
                   </td>
-                  <td class="p-2"><span style="float:right;">{{ monefy($voucherItem->amt, getDocSymbol($voucherItem)) }}</span></td>
+                  <td class="p-2"><span style="float:right;">{{ $voucherItem->amt < 0 ? '(' . monefy(abs($voucherItem->amt), getDocSymbol($voucherItem)) . ')' : monefy($voucherItem->amt, getDocSymbol($voucherItem)) }}</span></td>
                 </tr>
                 @endforeach
               </tbody>

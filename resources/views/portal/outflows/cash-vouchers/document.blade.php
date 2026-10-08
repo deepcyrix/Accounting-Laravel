@@ -125,7 +125,7 @@
                         
                     @endswitch
                   </td>
-                  <td class="p-2"><span style="float:right;">{{ monefy($cashItem->amt, getDocSymbol($cashItem)) }}</span></td>
+                  <td class="p-2"><span style="float:right;">{{ $cashItem->amt < 0 ? '(' . monefy(abs($cashItem->amt), getDocSymbol($cashItem)) . ')' : monefy($cashItem->amt, getDocSymbol($cashItem)) }}</span></td>
                 </tr>
                 @endforeach
               </tbody>

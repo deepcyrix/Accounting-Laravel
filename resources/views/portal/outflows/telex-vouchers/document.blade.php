@@ -124,7 +124,7 @@
                   
               @endswitch
             </td>
-            <td class="p-2"><span style="float:right;">{{ monefy($telexItem->amt, getDocSymbol($telexItem)) }}</span></td>
+            <td class="p-2"><span style="float:right;">{{ $telexItem->amt < 0 ? '(' . monefy(abs($telexItem->amt), getDocSymbol($telexItem)) . ')' : monefy($telexItem->amt, getDocSymbol($telexItem)) }}</span></td>
           </tr>
           @endforeach
         </tbody>
