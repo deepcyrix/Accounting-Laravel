@@ -1,7 +1,3 @@
-checking:
-  - changed-files:
-    - any-glob-to-any-file: '**'
-
 workflow:
   - changed-files:
     - any-glob-to-any-file: '**/*.yml'
@@ -9,6 +5,22 @@ workflow:
 app:
   - changed-files:
     - any-glob-to-any-file: 'app/**/*.php'
+
+inflow-function:
+  - changed-files:
+    - any-glob-to-any-file: 'app/Http/Controllers/Inflows/**/*.php'
+
+outflow-function:
+  - changed-files:
+    - any-glob-to-any-file: 'app/Http/Controllers/Outflows/**/*.php'
+
+report-function:
+  - changed-files:
+    - any-glob-to-any-file: 'app/Http/Controllers/Reports/**/*.php'
+
+livewire:
+  - changed-files:
+    - any-glob-to-any-file: 'app/Livewire/**/*.php'
 
 config:
   - changed-files:
@@ -29,6 +41,18 @@ module-table:
 blade:
   - changed-files:
       - any-glob-to-any-file: '**/*.blade.php'
+
+inflows-blade:
+  - changed-files:
+      - any-glob-to-any-file: 'portal/inflows/**/*.blade.php'
+
+outflows-blade:
+  - changed-files:
+      - any-glob-to-any-file: 'portal/outflows/**/*.blade.php'
+
+reports-blade:
+  - changed-files:
+      - any-glob-to-any-file: 'reports/**/*.blade.php'
 
 css:
   - changed-files:
