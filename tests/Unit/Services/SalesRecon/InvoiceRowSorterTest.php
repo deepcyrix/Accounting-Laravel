@@ -18,6 +18,7 @@ it('sorts by status via a real currentStatus method on model-shaped objects', fu
 
     $sent = new class {
         public $code = 'INV-1';
+        public $tax_code_id = 1;
 
         public function currentStatus()
         {
@@ -27,6 +28,7 @@ it('sorts by status via a real currentStatus method on model-shaped objects', fu
 
     $draft = new class {
         public $code = 'INV-2';
+        public $tax_code_id = 1;
 
         public function currentStatus()
         {
@@ -80,6 +82,7 @@ function makeStubInvoice(string $code, string $status, float $subtotal = 100.0, 
         'total_decrease' => 0.0,
         'debit_compute' => $debit,
         'adjusted_total' => $subtotal + $debit,
+        'tax_code_id' => 1,
     ];
 
     $invoice->currentStatus = fn () => (object) ['name' => $status];
