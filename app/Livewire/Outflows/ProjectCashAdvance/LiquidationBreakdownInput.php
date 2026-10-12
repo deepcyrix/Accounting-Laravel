@@ -7,6 +7,8 @@ use App\Models\Project;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\ProjectLiquidation;
 use App\Models\StatusFlag;
+use App\Models\Vendor;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Livewire\Attributes\On;
 use Livewire\WithFileUploads;
@@ -65,7 +67,6 @@ class LiquidationBreakdownInput extends Component
                 }
             ],
             "itemArray.$index.lq_actual_amt" => 'required|numeric|min:1|max:999999999999999.99',
-            "itemArray.$index.lq_supplier" => 'required|string|max:255',
             "itemArray.$index.lq_ref" => 'required|string|max:255',
             "itemArray.$index.lq_project_id" => 'required|exists:projects,id',
             // "itemArray.$index.lq_attachment" => "nullable|required_if:itemArray.$index.lq_mode,create|file|mimes:docx,doc,txt,jpg,jpeg,png,pdf|max:10240",
@@ -83,6 +84,9 @@ class LiquidationBreakdownInput extends Component
                 'url',
             ],
         ];
+
+        $rules["itemArray.$index.lq_vendor_id"] = 'nullable|exists:vendors,id';
+        $rules["itemArray.$index.lq_supplier"] = 'required|string|max:255';
 
         return $rules;
     }
@@ -109,7 +113,8 @@ class LiquidationBreakdownInput extends Component
             "itemArray.*.lq_actual_amt.min" => "The actual amount must be at least 1.",
             "itemArray.*.lq_actual_amt.max" => "The actual amount may not be greater than 999,999,999,999,999.99.",
 
-            "itemArray.*.lq_supplier.required" => "The supplier is required.",
+            "itemArray.*.lq_vendor_id.exists" => "The selected supplier is invalid.",
+            "itemArray.*.lq_supplier.required" => "The supplier is required. Search for a vendor or type a name.",
             "itemArray.*.lq_supplier.max" => "The supplier must not exceed 255 characters.",
 
             "itemArray.*.lq_ref.required" => "The reference number is required.",
@@ -148,6 +153,7 @@ class LiquidationBreakdownInput extends Component
                     'lq_date' => $liquidation->date,
                     'lq_budget_amt' => decimy($liquidation->budget_amt),
                     'lq_actual_amt' => decimy($liquidation->actual_amt),
+                    'lq_vendor_id' => $liquidation->vendor_id,
                     'lq_supplier' => $liquidation->supplier,
                     'lq_ref' => $liquidation->ref_no,
                     'lq_project_id' => $liquidation->project_id,
@@ -169,6 +175,7 @@ class LiquidationBreakdownInput extends Component
                     'lq_date' => $item->date,
                     'lq_budget_amt' => decimy($item->budget_amt),
                     'lq_actual_amt' => null,
+                    'lq_vendor_id' => null,
                     'lq_supplier' => null,
                     'lq_ref' => null,
                     'lq_project_id' => $this->projectCashAdvance->project_id,
@@ -196,6 +203,7 @@ class LiquidationBreakdownInput extends Component
             'lq_date' => null,
             'lq_budget_amt' => null,
             'lq_actual_amt' => null,
+            'lq_vendor_id' => null,
             'lq_supplier' => null,
             'lq_ref' => null,
             'lq_project_id' => $this->projectCashAdvance->project_id,
@@ -307,6 +315,7 @@ class LiquidationBreakdownInput extends Component
             'lq_date' => $liquidation->date,
             'lq_budget_amt' => decimy($liquidation->budget_amt),
             'lq_actual_amt' => decimy($liquidation->actual_amt),
+            'lq_vendor_id' => $liquidation->vendor_id,
             'lq_supplier' => $liquidation->supplier,
             'lq_ref' => $liquidation->ref_no,
             'lq_project_id' => $liquidation->project_id,
@@ -353,6 +362,7 @@ class LiquidationBreakdownInput extends Component
             'lq_date' => $liquidation->date,
             'lq_budget_amt' => decimy($liquidation->budget_amt),
             'lq_actual_amt' => decimy($liquidation->actual_amt),
+            'lq_vendor_id' => $liquidation->vendor_id,
             'lq_supplier' => $liquidation->supplier,
             'lq_ref' => $liquidation->ref_no,
             'lq_project_id' => $liquidation->project_id,
@@ -369,6 +379,12 @@ class LiquidationBreakdownInput extends Component
         session()->flash('info', "Liquidation item #{$item['lq_budget_item']} saved!");
     }
 
+    public function setSupplier($itemIndex, $vendorId, $supplier)
+    {
+        $this->itemArray[$itemIndex]['lq_vendor_id'] = $vendorId ?: null;
+        $this->itemArray[$itemIndex]['lq_supplier'] = $supplier;
+    }
+
     public function render()
     {
         $projects = Project::organizationWide()
@@ -377,10 +393,11 @@ class LiquidationBreakdownInput extends Component
             ->sortByDesc(function($project) {
                 // Ensures the data ending with 00000 is first
                 return Str::endsWith($project->code, '00000') ? 1 : 0;
-            });;
+            });
 
         return view('livewire.outflows.project-cash-advance.liquidation-breakdown-input', [
-            'projects' => $projects
+            'projects' => $projects,
+            'canCreateVendor' => Gate::allows('create', Vendor::class),
         ]);
     }
 
@@ -396,7 +413,10 @@ class LiquidationBreakdownInput extends Component
         $liquidation->budget_item = $item['lq_budget_item'];
         $liquidation->budget_amt = $budget_amt;
         $liquidation->purpose = $item['lq_purpose'];
-        $liquidation->supplier = $item['lq_supplier'];
+        $liquidation->vendor_id = $item['lq_vendor_id'];
+        $liquidation->supplier = $item['lq_vendor_id']
+            ? (Vendor::find($item['lq_vendor_id'])?->entry ?? $item['lq_supplier'])
+            : $item['lq_supplier'];
         $liquidation->date = $item['lq_date'];
         $liquidation->ref_no = $item['lq_ref'];
         $liquidation->project_id = $item['lq_project_id'];
@@ -465,7 +485,10 @@ class LiquidationBreakdownInput extends Component
         $liquidation->budget_item = $item['lq_budget_item'];
         $liquidation->budget_amt = $budget_amt;
         $liquidation->purpose = $item['lq_purpose'];
-        $liquidation->supplier = $item['lq_supplier'];
+        $liquidation->vendor_id = $item['lq_vendor_id'];
+        $liquidation->supplier = $item['lq_vendor_id']
+            ? (Vendor::find($item['lq_vendor_id'])?->entry ?? $item['lq_supplier'])
+            : $item['lq_supplier'];
         $liquidation->date = $item['lq_date'];
         $liquidation->ref_no = $item['lq_ref'];
         $liquidation->project_id = $item['lq_project_id'];

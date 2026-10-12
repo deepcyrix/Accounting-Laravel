@@ -5,6 +5,7 @@ namespace App\Models\Outflows;
 use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Scopes\OrganizationTrait;
+use App\Models\Vendor;
 use App\Models\Scopes\Searchable;
 use App\Models\StatusFlag;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -24,6 +25,7 @@ class Liquidation extends Model
         'organization_id',
         'cash_advance_id',
         'code',
+        'vendor_id',
         'supplier',
         'date',
         'budget_amt',
@@ -85,6 +87,11 @@ class Liquidation extends Model
     public function cashAdvance()
     {
         return $this->belongsTo(CashAdvance::class);
+    }
+
+    public function vendor()
+    {
+        return $this->belongsTo(Vendor::class);
     }
 
     public function attachments()

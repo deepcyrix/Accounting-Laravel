@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Actions\Compressor\Compressor;
+use App\Livewire\SearchSelectVault\CreateFragment\CreateVendor;
 use App\Utils\FakerDictionary;
 use App\Utils\FakerNumberDivisibleBy;
 use Faker\Generator;
@@ -10,6 +11,7 @@ use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -44,5 +46,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot() 
     {
+        // Search-select creation fragments, addressable by their file name in
+        // resources/views/livewire/search-select-vault/create-fragment/
+        Livewire::component('create-vendor', CreateVendor::class);
     }
 }

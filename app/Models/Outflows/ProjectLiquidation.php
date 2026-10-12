@@ -6,6 +6,7 @@ use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Project;
 use App\Models\Scopes\OrganizationTrait;
+use App\Models\Vendor;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -24,6 +25,7 @@ class ProjectLiquidation extends Model
         'project_cash_advance_id',
         'project_id',
         'code',
+        'vendor_id',
         'supplier',
         'date',
         'budget_amt',
@@ -85,6 +87,11 @@ class ProjectLiquidation extends Model
     public function project()
     {
         return $this->belongsTo(Project::class);
+    }
+
+    public function vendor()
+    {
+        return $this->belongsTo(Vendor::class);
     }
 
     public function projectCashAdvance()

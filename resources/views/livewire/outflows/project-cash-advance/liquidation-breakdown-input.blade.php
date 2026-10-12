@@ -29,7 +29,7 @@
                   </div>
                   <!-- Repeater Item -->
                   @foreach ($itemArray as $itemIndex => $item)
-                  <form 
+                  <form
                     wire:submit.prevent="{{ $item['lq_mode'] === 'edit' ? 'updateItem(' . $itemIndex . ')' : 'storeItem(' . $itemIndex . ')' }}"
                     enctype="multipart/form-data">
                     <div class="row mb-1">
@@ -41,9 +41,9 @@
 
                           <div class="col-3">
                             <div class="form-floating mb-3">
-                              <input type="text" 
-                                class="form-control lq_budget_item 
-                                @error("itemArray.{$itemIndex}.lq_budget_item") is-invalid @enderror" 
+                              <input type="text"
+                                class="form-control lq_budget_item
+                                @error("itemArray.{$itemIndex}.lq_budget_item") is-invalid @enderror"
                                 wire:model="itemArray.{{ $itemIndex }}.lq_budget_item"
                                 autocomplete="off"
                                 @disabled($item['lq_mode'] == 'saved')>
@@ -59,8 +59,8 @@
 
                           <div class="col-6">
                             <div class="form-floating mb-3">
-                              <input type="text" 
-                                class="form-control lq_purpose @error("itemArray.{$itemIndex}.lq_purpose") is-invalid @enderror"  
+                              <input type="text"
+                                class="form-control lq_purpose @error("itemArray.{$itemIndex}.lq_purpose") is-invalid @enderror"
 
                                 wire:model="itemArray.{{ $itemIndex }}.lq_purpose"
                                 autocomplete="off"
@@ -76,11 +76,11 @@
 
                           <div class="col-3">
                             <div class="form-floating mb-3">
-                              <input type="date" 
-                                class="form-control lq_date @error("itemArray.{$itemIndex}.lq_date") is-invalid @enderror"  
+                              <input type="date"
+                                class="form-control lq_date @error("itemArray.{$itemIndex}.lq_date") is-invalid @enderror"
 
                                 wire:model="itemArray.{{ $itemIndex }}.lq_date"
-                                value="{{ date('Y-m-d') }}" 
+                                value="{{ date('Y-m-d') }}"
                                 autocomplete="off"
                                 @disabled($item['lq_mode'] == 'saved')>
                               <label for="lq_date" class="form-label required">Date</label>
@@ -98,11 +98,11 @@
 
                           <div class="col-3">
                             <div class="form-floating input-icon mb-3">
-                              <input 
+                              <input
                                 x-mask:dynamic="$money($input)"
-                                type="text" 
-                                class="maskedInput form-control lq_budget_amtx @error("itemArray.{$itemIndex}.lq_budget_amt") is-invalid @enderror"  
-                                data-hidden-input="lq_budget_amt" 
+                                type="text"
+                                class="maskedInput form-control lq_budget_amtx @error("itemArray.{$itemIndex}.lq_budget_amt") is-invalid @enderror"
+                                data-hidden-input="lq_budget_amt"
                                 wire:model.blur="itemArray.{{ $itemIndex }}.lq_budget_amt"
                                 autocomplete="off"
                                 @disabled($item['lq_mode'] == 'saved')>
@@ -118,11 +118,11 @@
 
                           <div class="col-3">
                             <div class="form-floating input-icon mb-3">
-                              <input 
+                              <input
                                 x-mask:dynamic="$money($input)"
-                                type="text" 
+                                type="text"
                                 class="maskedInput form-control lq_actual_amtx @error("itemArray.{$itemIndex}.lq_actual_amt") is-invalid @enderror"
-                                data-hidden-input="lq_actual_amt" 
+                                data-hidden-input="lq_actual_amt"
                                 wire:model.blur="itemArray.{{ $itemIndex }}.lq_actual_amt"
                                 autocomplete="off"
                                 @disabled($item['lq_mode'] == 'saved')>
@@ -137,16 +137,32 @@
                           </div>
 
                           <div class="col-3">
-                            <div class="form-floating mb-3">
-                              <input 
-                                type="text" 
-                                class="form-control lq_supplier @error("itemArray.{$itemIndex}.lq_supplier") is-invalid @enderror"
+                            <div class="mb-3">
+                              <livewire:search-select-vault.search-select
+                                name="lq_supplier_{{ $itemIndex }}"
+                                :search-model="\App\Models\Vendor::class"
+                                :search-columns="['code', 'company_name', 'first_name', 'last_name']"
+                                display-attribute="entry"
+                                scope="organizationWide"
+                                :conditions="['is_active' => true]"
+                                creation-fragment="create-vendor"
+                                entity-label="vendor"
+                                label="Supplier"
+                                placeholder="Supplier"
+                                :required="true"
+                                :allow-create="$canCreateVendor"
+                                :text="$item['lq_supplier']"
+                                :selected-id="$item['lq_vendor_id']"
+                                :disabled="$item['lq_mode'] == 'saved'"
+                                :key="'supplier-' . $itemIndex . '-' . ($item['lq_mode'] ?? 'create')" />
 
-                                wire:model="itemArray.{{ $itemIndex }}.lq_supplier"
-                                autocomplete="off"
-                                @disabled($item['lq_mode'] == 'saved')>
-                              <label for="lq_supplier" class="form-label required">Supplier</label>
                               @error("itemArray.{$itemIndex}.lq_supplier")
+                                <span class="text-danger" role="alert">
+                                  <small><strong>{{ $message }}</strong></small>
+                                </span>
+                              @enderror
+
+                              @error("itemArray.{$itemIndex}.lq_vendor_id")
                                 <span class="text-danger" role="alert">
                                   <small><strong>{{ $message }}</strong></small>
                                 </span>
@@ -156,8 +172,8 @@
 
                           <div class="col-3">
                             <div class="form-floating mb-3">
-                              <input 
-                                type="text" 
+                              <input
+                                type="text"
                                 class="form-control lq_ref @error("itemArray.{$itemIndex}.lq_ref") is-invalid @enderror"
 
                                 wire:model="itemArray.{{ $itemIndex }}.lq_ref"
@@ -178,7 +194,7 @@
                             <div class="col-12" @if ($item['lq_mode'] != 'saved') wire:ignore @endif>
                               <div class="mb-3">
                                 <label for="" class="form-label required">Project</label>
-                                <select  
+                                <select
                                   id=""
                                   class="form-control project_select @error("itemArray.{$itemIndex}.lq_project_id") is-invalid @enderror"
                                   wire:model="itemArray.{{ $itemIndex }}.lq_project_id"
@@ -194,7 +210,7 @@
                                     </option>
                                   @endforeach
                                 </select>
-                                
+
                                 @error("itemArray.{$itemIndex}.lq_project_id")
                                   <span class="text-danger" role="alert">
                                     <small><strong>{{ $message }}</strong></small>
@@ -208,7 +224,7 @@
                             <div class="col-12" @if ($item['lq_mode'] != 'saved') wire:ignore @endif>
                               <div class="mb-3">
                                 <label for="" class="form-label required">Project</label>
-                                <select  
+                                <select
                                   id="project_select{{ $itemIndex }}"
                                   class="form-control project_select @error("itemArray.{$itemIndex}.lq_project_id") is-invalid @enderror"
                                   wire:model="itemArray.{{ $itemIndex }}.lq_project_id"
@@ -224,7 +240,7 @@
                                     </option>
                                   @endforeach
                                 </select>
-                                
+
                                 @error("itemArray.{$itemIndex}.lq_project_id")
                                   <span class="text-danger" role="alert">
                                     <small><strong>{{ $message }}</strong></small>
@@ -244,7 +260,7 @@
                                     <small class="no-print">
                                     </small>
                                   </h3>
-                                  <a 
+                                  <a
                                     href="{{ route('portal.media-files.retrieve', $attachment->uuid) }}"
                                     target="_blank"
                                     >
@@ -268,19 +284,19 @@
                               @endforelse
                             @else
                               <div class="form-floating mb-3">
-                                <input 
-                                  type="file" 
+                                <input
+                                  type="file"
                                   class="form-control lq_attachment @error("itemArray.{$itemIndex}.lq_attachment") is-invalid @enderror"
-                                  name="lq_attachment" 
-                                  autocomplete="off" 
+                                  name="lq_attachment"
+                                  autocomplete="off"
                                   wire:model="itemArray.{{ $itemIndex }}.lq_attachment"
                                   accept="image/png, image/jpeg, .pdf"
                                   wire:loading.attr="disabled"
                                   wire:target="itemArray.{{ $itemIndex }}.lq_attachment"
                                   @disabled($item['lq_mode'] == 'saved')
                                   >
-                                <label for="lq_attachment" 
-                                  class="form-label {{ $item['lq_mode'] == 'edit' ? '' : 'required' }}"> 
+                                <label for="lq_attachment"
+                                  class="form-label {{ $item['lq_mode'] == 'edit' ? '' : 'required' }}">
                                     Attachment
                                     @if ($item['lq_mode'] == 'edit')
                                       <small class="text-muted">(Upload a file if replacing the attachment)</small>
@@ -306,7 +322,7 @@
                                     <small class="no-print">
                                     </small>
                                   </h3>
-                                  <a 
+                                  <a
                                     href="{{ $attachment->document_link }}"
                                     target="_blank"
                                     >
@@ -330,19 +346,19 @@
                               @endforelse
                             @else
                               <div class="form-floating mb-3">
-                                <input 
-                                  type="text" 
+                                <input
+                                  type="text"
                                   class="form-control @error("itemArray.{$itemIndex}.lq_document_link") is-invalid @enderror"
-                                  name="lq_document_link" 
-                                  autocomplete="off" 
+                                  name="lq_document_link"
+                                  autocomplete="off"
                                   wire:model="itemArray.{{ $itemIndex }}.lq_document_link"
                                   placeholder="e.g https://drive.google.com/..."
                                   wire:loading.attr="disabled"
                                   wire:target="itemArray.{{ $itemIndex }}.lq_document_link"
                                   @disabled($item['lq_mode'] == 'saved')
                                   >
-                                <label for="lq_document_link" 
-                                  class="form-label {{ $item['lq_mode'] == 'edit' ? '' : 'required' }}"> 
+                                <label for="lq_document_link"
+                                  class="form-label {{ $item['lq_mode'] == 'edit' ? '' : 'required' }}">
                                     Document Link
                                 </label>
                                 @error("itemArray.{$itemIndex}.lq_document_link")
@@ -352,7 +368,7 @@
                                 @enderror
                               </div>
                             @endif
-                            
+
                             <div wire:loading wire:target="itemArray.{{ $itemIndex }}.lq_attachment">
                               <span class="text-success">
                                 <strong>Uploading...</strong>
@@ -370,11 +386,11 @@
                         <div class="d-flex flex-column">
                           @if ($item['lq_mode'] == 'edit' || $item['lq_mode'] == 'create')
                             <div class="p-2">
-                              <button 
-                                class="btn btn-icon btn-ghost-success save-btn" 
+                              <button
+                                class="btn btn-icon btn-ghost-success save-btn"
                                 type="submit"
-                                data-bs-toggle="tooltip" 
-                                data-bs-placement="bottom" 
+                                data-bs-toggle="tooltip"
+                                data-bs-placement="bottom"
                                 data-bs-original-title="Save Liquidation"
                                 wire:loading.attr="disabled"
                                 wire:target="itemArray.{{ $itemIndex }}.lq_attachment"
@@ -384,11 +400,11 @@
                             </div>
                           @else
                             <div class="p-2">
-                              <button 
-                                class="btn btn-icon btn-ghost-primary edit-btn" 
+                              <button
+                                class="btn btn-icon btn-ghost-primary edit-btn"
                                 type="button"
-                                data-bs-toggle="tooltip" 
-                                data-bs-placement="bottom" 
+                                data-bs-toggle="tooltip"
+                                data-bs-placement="bottom"
                                 data-bs-original-title="Edit Liquidation"
                                 wire:loading.attr="disabled"
                                 wire:target="itemArray.{{ $itemIndex }}.lq_attachment"
@@ -398,14 +414,14 @@
                               </button>
                             </div>
                           @endif
-                          
+
                           @if (!$loop->first)
                             <div class="p-2">
-                              <button 
-                                class="btn btn-icon btn-ghost-danger lq-item-delete" 
+                              <button
+                                class="btn btn-icon btn-ghost-danger lq-item-delete"
                                 type="button"
-                                data-bs-toggle="tooltip" 
-                                data-bs-placement="bottom" 
+                                data-bs-toggle="tooltip"
+                                data-bs-placement="bottom"
                                 data-bs-original-title="Delete Liquidation"
                                 wire:click.prevent="removeItem({{ $itemIndex }})"
                                 >
@@ -420,7 +436,7 @@
                     </div>
                   </form>
                   @endforeach
-                  
+
                 </div>
                 {{-- <span>Updated: {{ now() }}</span> --}}
                 <div class="mt-3 mb-2">
@@ -459,6 +475,7 @@
     </div>
   </div>
 </div>
+
 
 @script
   <script>
@@ -516,7 +533,15 @@
       }, 500);
 
     });
-  
+
+    Livewire.on('searchSelectChanged', function (payload) {
+      const data = Array.isArray(payload) ? payload[0] : payload;
+      if (!data || !data.name.startsWith('lq_supplier_')) return;
+
+      const index = data.name.replace('lq_supplier_', '');
+      @this.call('setSupplier', index, data.id ?? '', data.text ?? '');
+    });
+
   </script>
-  
+
 @endscript
