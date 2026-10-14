@@ -16,6 +16,7 @@ class PdfDocumentSetting extends Model
         'document_type',
         'category_ids',
         'show_document_stamp',
+        'hide_document_id',
         'show_prepared_by',
         'show_reviewed_by',
         'show_approved_by',
@@ -27,6 +28,7 @@ class PdfDocumentSetting extends Model
     protected $casts = [
         'category_ids' => 'array',
         'show_document_stamp' => 'boolean',
+        'hide_document_id' => 'boolean',
         'show_prepared_by' => 'boolean',
         'show_reviewed_by' => 'boolean',
         'show_approved_by' => 'boolean',

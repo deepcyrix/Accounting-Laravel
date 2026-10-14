@@ -32,4 +32,9 @@ trait PdfDocumentSettingTrait
     {
         return !empty($this->pdfDocumentSetting()?->category_ids);
     }
+
+    public function shouldHideDocumentId(): bool
+    {
+        return (bool) $this->pdfDocumentSetting()?->hide_document_id;
+    }
 }

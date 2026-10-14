@@ -26,6 +26,18 @@
 
         <div class="card mb-3">
             <div class="card-header">
+                <h4 class="mb-0">Document ID</h4>
+            </div>
+            <div class="card-body">
+                <label class="form-check form-switch mb-1">
+                    <input class="form-check-input" type="checkbox" name="hide_document_id" wire:model="hideDocumentId">
+                    <span class="form-check-label">Hide document ID in PDF</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
                 <h4 class="mb-0">Document Stamp</h4>
             </div>
             <div class="card-body">

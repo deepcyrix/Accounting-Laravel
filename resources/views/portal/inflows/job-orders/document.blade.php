@@ -67,10 +67,12 @@
         @include('_partials.displays.customer-info', ['customer' => $order->customer, 'document' => $order])
         <div class="invoice-info px-4" style="margin-top:-6px;">
           <span class="fw-bold form-title">JOB ORDER</span>
+          @unless (($viewType ?? null) === 'pdf' && $order->shouldHideDocumentId())
           <div class="mb-2">
             <span class="me-1">ID:</span>
             <span id="form-control-no"><strong>{{ $order->code }}</strong></span>
           </div>
+          @endunless
           <div class="mb-2">
             <span class="me-1">Date Issued:</span>
             <span class="fw-semibold">{{ date('M d, Y', strtotime($order->date)) }}</span>

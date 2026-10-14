@@ -45,7 +45,9 @@
     @include('_partials.displays.org-info', ['organization' => $organization, 'period' => $period])
     <section id="doc-header" class="text-center pb-3">
       <h1 class="doc-title">OTHER INFLOW PERIOD</h1>
-      <div id="doc-code"><strong>OTP No. <u>{{ $period->code }}</u></strong></div>
+      @unless (($viewType ?? null) === 'pdf' && $period->otherInflows()->first()?->shouldHideDocumentId())
+        <div id="doc-code"><strong>OTP No. <u>{{ $period->code }}</u></strong></div>
+      @endunless
     </section>
     <div class="row mb-3">
       <div class="col-1"></div>

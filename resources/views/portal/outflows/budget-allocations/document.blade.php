@@ -5,7 +5,9 @@
 
           <section id="doc-title">
             <h1 class="text-center">BUDGET ALLOCATION FORM</h1>
-            <div id="doc-id" class="text-center mb-3"><strong>Allocation No. <u>{{ $allocation->code }}</u></strong></div>
+            @unless (($viewType ?? null) === 'pdf' && $allocation->shouldHideDocumentId())
+              <div id="doc-id" class="text-center mb-3"><strong>Allocation No. <u>{{ $allocation->code }}</u></strong></div>
+            @endunless
           </section>
 
           <section id="prf-body" class="outflow-body px-5">

@@ -30,7 +30,9 @@
 
     <section id="doc-title">
       <h1 class="text-center">BUDGET ALLOCATION PERIOD</h1>
-      <div id="doc-id" class="text-center mb-3"><strong>Allocation No. <u>{{ $period->code }}</u></strong></div>
+      @unless (($viewType ?? null) === 'pdf' && $period->budgetAllocations()->first()?->shouldHideDocumentId())
+        <div id="doc-id" class="text-center mb-3"><strong>Allocation No. <u>{{ $period->code }}</u></strong></div>
+      @endunless
     </section>
 
     <section id="prf-body" class="outflow-body px-5">

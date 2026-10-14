@@ -3,7 +3,9 @@
     @include('_partials.displays.org-info', ['organization' => $organization, 'ot' => $ot])
     <section id="doc-header" class="text-center pb-3">
       <h1 class="doc-title">OTHER INFLOW</h1>
-      <div id="doc-code"><strong>OT No. <u>{{ $ot->code }}</u></strong></div>
+      @unless (($viewType ?? null) === 'pdf' && $ot->shouldHideDocumentId())
+        <div id="doc-code"><strong>OT No. <u>{{ $ot->code }}</u></strong></div>
+      @endunless
     </section>
     <div class="row mb-3">
       <div class="col-1"></div>

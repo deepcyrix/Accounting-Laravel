@@ -13,7 +13,9 @@
               <h4>DEBIT No: </h4>
             </div>
             <div class="col-md-9 col-sm-12">
-              <span class="text-muted fs-4 fw-bold">{{ $debit_note->code }}</span>
+              @unless (($viewType ?? null) === 'pdf' && $debit_note->shouldHideDocumentId())
+                <span class="text-muted fs-4 fw-bold">{{ $debit_note->code }}</span>
+              @endunless
             </div>
           </div>
         </div>

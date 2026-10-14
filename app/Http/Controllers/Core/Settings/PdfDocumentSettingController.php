@@ -94,8 +94,9 @@ class PdfDocumentSettingController extends Controller
 
         $stampFields = $this->stampFieldAttributes($request);
         $stampPreselected = $request->boolean('show_document_stamp');
+        $hideDocumentId = $request->boolean('hide_document_id');
 
-        DB::transaction(function () use ($organization, $validated, $categoryIds, $stampFields, $stampPreselected) {
+        DB::transaction(function () use ($organization, $validated, $categoryIds, $stampFields, $stampPreselected, $hideDocumentId) {
             PdfDocumentSetting::updateOrCreate(
                 [
                     'organization_id' => $organization->id,
@@ -104,6 +105,7 @@ class PdfDocumentSettingController extends Controller
                 [
                     'category_ids' => $categoryIds,
                     'show_document_stamp' => $stampPreselected,
+                    'hide_document_id' => $hideDocumentId,
                     ...$stampFields,
                     'creator_id' => auser()->id,
                 ]

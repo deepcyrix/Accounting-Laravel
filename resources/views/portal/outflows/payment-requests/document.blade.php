@@ -58,7 +58,9 @@
 
           <section id="doc-title">
             <h1 class="text-center">PAYMENT REQUEST FORM</h1>
-            <div id="doc-id" class="text-center mb-3"><strong>PRF No. <u>{{ $pr->code }}</u></strong></div>
+            @unless (($viewType ?? null) === 'pdf' && $pr->shouldHideDocumentId())
+              <div id="doc-id" class="text-center mb-3"><strong>PRF No. <u>{{ $pr->code }}</u></strong></div>
+            @endunless
           </section>
 
           <section id="prf-body" class="outflow-body px-5">

@@ -12,6 +12,7 @@ class TabContent extends Component
 
     public array $categoryIds = [];
     public bool $showDocumentStamp = true;
+    public bool $hideDocumentId = false;
     public bool $showPreparedBy = true;
     public bool $showReviewedBy = true;
     public bool $showApprovedBy = true;
@@ -37,6 +38,7 @@ class TabContent extends Component
 
         $this->categoryIds = $setting->category_ids ?? [];
         $this->showDocumentStamp = documentStampEnabled($setting->show_document_stamp);
+        $this->hideDocumentId = $setting->hide_document_id;
         $this->showPreparedBy = $setting->show_prepared_by;
         $this->showReviewedBy = $setting->show_reviewed_by;
         $this->showApprovedBy = $setting->show_approved_by;

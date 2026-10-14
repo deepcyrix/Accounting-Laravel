@@ -22,9 +22,11 @@
           @include('_partials.displays.org-info', ['organization' => $organization])
           <section id="doc-title">
             <h1 class="text-center">CASH ADVANCE FORM</h1>
+            @unless (($viewType ?? null) === 'pdf' && $advanceEntry->shouldHideDocumentId())
             <div id="doc-id" class="text-center mb-3">
               <strong>CALF No. <u>{{ $advanceEntry->code }}</u></strong>
             </div>
+            @endunless
           </section>
 
           <section id="calf-body" class="outflow-body px-5 mb-5">
@@ -146,7 +148,9 @@
         <section id="doc-title">
           <h1 class="text-center">Liquidation Breakdown</h1>
           <div id="doc-id" class="text-center mb-3">
-            <strong>CALF No. <u>{{ $advanceEntry->code }}</u></strong>
+            @unless (($viewType ?? null) === 'pdf' && $advanceEntry->shouldHideDocumentId())
+              <strong>CALF No. <u>{{ $advanceEntry->code }}</u></strong>
+            @endunless
           </div>
         </section>
 

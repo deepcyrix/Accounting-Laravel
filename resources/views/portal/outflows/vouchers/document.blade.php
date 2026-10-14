@@ -69,12 +69,14 @@
               </div>
               <div class="col-5 fs-3">
                 <h1>DISBURSEMENT VOUCHER</h1>
+                @unless (($viewType ?? null) === 'pdf' && $voucher->shouldHideDocumentId())
                 <div class="form-group row">
                   <label class="fs-3 col-3">No.:</label>
                   <div class="col">
                     <strong>{{ $voucher->code }}</strong>
                   </div>
                 </div>
+                @endunless
                 @if ($voucher->code_optional)
                   <div class="form-group row">
                     <label class="fs-3 col-3">R.C. No.:</label>
