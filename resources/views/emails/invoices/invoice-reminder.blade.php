@@ -400,30 +400,30 @@
                                                             <td>Invoice Amount:</td>
                                                             <td align="right">
                                                               @if($invoice->tax_code_id)
-                                                                <b>{{ monefy($invoice->total_lewt, getDocSymbol($invoice)) }}</b>
+                                                                <b>{{ monefy($invoice->total_lewt, getCurrencySymbol()) }}</b>
                                                               @else
-                                                                <b>{{ monefy($invoice->total, getDocSymbol($invoice)) }}</b>
+                                                                <b>{{ monefy($invoice->total, getCurrencySymbol()) }}</b>
                                                               @endif
                                                             </td>
                                                         </tr>
                                                         <tr>
                                                             <td>Paid to Date:</td>
                                                             <td align="right">
-                                                              <b>{{ monefy($invoice->ptd, getDocSymbol($invoice)) }}</b>
+                                                              <b>{{ monefy($invoice->ptd, getCurrencySymbol()) }}</b>
                                                             </td>
                                                         </tr>
                                                         @if ($invoice->debitNotes->count() > 0)
                                                           <tr>
                                                             <td>Debit Deducted:</td>
                                                             <td align="right">
-                                                              <b>{{ monefy($invoice->total_decrease, getDocSymbol($invoice)) }}</b>
+                                                              <b>{{ monefy($invoice->total_decrease, getCurrencySymbol( )) }}</b>
                                                             </td>
                                                           </tr>
 
                                                           <tr>
                                                             <td>Debit Increase:</td>
                                                             <td align="right">
-                                                              <b>{{ monefy($invoice->total_increase, getDocSymbol($invoice)) }}</b>
+                                                              <b>{{ monefy($invoice->total_increase, getCurrencySymbol()) }}</b>
                                                             </td>
                                                           </tr>
                                                         @endif
@@ -431,7 +431,7 @@
                                                         <tr>
                                                             <td><b>Outstanding Balance:</b></td>
                                                             <td align="right">
-                                                              <b>{{ monefy($invoice->balance, getDocSymbol($invoice)) }}</b>
+                                                              <b>{{ monefy($invoice->balance, getCurrencySymbol()) }}</b>
                                                             </td>
                                                         </tr>
                                                     </table>

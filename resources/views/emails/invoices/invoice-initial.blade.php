@@ -367,9 +367,9 @@
                                                         <tr>
                                                             <td><b>Invoice Amount:</b></td>
                                                             @if($invoice->tax_code_id)
-                                                              <td><b>{{ monefy($invoice->total_lewt, getDocSymbol($invoice)) }}</b></td>
+                                                              <td><b>{{ monefy($invoice->total_lewt, getCurrencySymbol()) }}</b></td>
                                                             @else
-                                                              <td><b>{{ monefy($invoice->total, getDocSymbol($invoice)) }}</b></td>
+                                                              <td><b>{{ monefy($invoice->total, getCurrencySymbol()) }}</b></td>
                                                             @endif
                                                         </tr>
                                                     </table>

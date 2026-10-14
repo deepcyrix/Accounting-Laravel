@@ -134,16 +134,16 @@
                   <div class="sub-item">{{ $sb->qty }}</div>
                   @endforeach
                 </td>
-                <td class="text-center">{{ monefy($soi->unit_cost, getDocSymbol($soi)) }}</td>
-                <td class="text-end">{{ monefy($soi->amount, getDocSymbol($soi)) }}</td>
+                <td class="text-center">{{ monefy($soi->unit_cost, getCurrencySymbol()) }}</td>
+                <td class="text-end">{{ monefy($soi->amount, getCurrencySymbol()) }}</td>
               </tr>
               @else
                 <tr>
                   <td class="fw-bold">{{ $soi->item }}</td>
                   <td>{{ $soi->description ?? '-' }}</td>
                   <td class="text-center">{{ $soi->qty }} {{ $soi->unit_type }}</td>
-                  <td class="text-center">{{ monefy($soi->unit_cost, getDocSymbol($soi)) }}</td>
-                  <td class="text-end">{{ monefy($soi->amount, getDocSymbol($soi)) }}</td>
+                  <td class="text-center">{{ monefy($soi->unit_cost, getCurrencySymbol()) }}</td>
+                  <td class="text-end">{{ monefy($soi->amount, getCurrencySymbol()) }}</td>
                 </tr>
               @endif
                 @endforeach
@@ -165,7 +165,7 @@
             <tbody>
               <tr id="total-1">
                 <td>Total Amount:</td>
-                <td>{{ monefy($order->amount, getDocSymbol($order)) }}</span></td>
+                <td>{{ monefy($order->amount, getCurrencySymbol()) }}</span></td>
               </tr>
             </tbody>
           </table>

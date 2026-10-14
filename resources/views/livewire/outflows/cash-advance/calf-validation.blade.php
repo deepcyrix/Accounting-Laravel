@@ -47,7 +47,7 @@
                     @enderror
                   @else
                     @if ($advanceEntry->reimbursement)
-                      <span>{{ monefy($cash_reimbursed, getDocSymbol($advanceEntry->reimbursement)) }}</span>
+                      <span>{{ monefy($cash_reimbursed, getCurrencySymbol()) }}</span>
                     @else
                       <span class="badge badge-outline text-danger ">No Data</span>
                     @endif
@@ -102,7 +102,7 @@
                 <label class="col-sm-4 col-form-label">Variance</label>
                 <div class="col-sm-8">
                     @if ($advanceEntry->reimbursement)
-                      <span>{{ monefy(abs($advanceEntry->reimbursement->variance_value), getDocSymbol($advanceEntry->reimbursement)) }}</span>
+                      <span>{{ monefy(abs($advanceEntry->reimbursement->variance_value), getCurrencySymbol()) }}</span>
                     @else
                       <span class="badge badge-outline text-danger ">No Data</span>
                     @endif
@@ -207,7 +207,7 @@
                     @enderror
                   @else
                     @if ($advanceEntry->cashReturn)
-                      <span>{{ monefy($cash_returned, getDocSymbol($advanceEntry->cashReturn)) }}</span>
+                      <span>{{ monefy($cash_returned, getCurrencySymbol()) }}</span>
                     @else
                       <span class="badge badge-outline text-danger ">No Data</span>
                     @endif
@@ -263,7 +263,7 @@
                 <div class="col-sm-8">
                   <span>
                     @if ($advanceEntry->cashReturn)
-                      {{ monefy(abs($advanceEntry->cashReturn->variance_value), getDocSymbol($advanceEntry->cashReturn)) }}
+                      {{ monefy(abs($advanceEntry->cashReturn->variance_value), getCurrencySymbol()) }}
                     @else
                       <span class="badge badge-outline text-danger ">No Data</span>
                     @endif

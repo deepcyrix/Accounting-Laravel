@@ -105,7 +105,7 @@
                   </div>
                   <div class="text-muted mt-1">
                     <p class="mb-3" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Amount Paid & Remarks">
-                      {{ monefy($history->amount, getDocSymbol($history)) }}: {{ $history->remarks ?? 'No remarks..' }}
+                      {{ monefy($history->amount, getCurrencySymbol()) }}: {{ $history->remarks ?? 'No remarks..' }}
                     </p>
                     @if ($history->attachments->count() > 0)
                       @if ($history->attachments->count() > 1)
@@ -152,11 +152,11 @@
                     @if ($history->credit != 0)
                       <p class="text-muted">
                         <b>Amount Applied:</b>
-                        {{ monefy($history->pivot?->amount, getDocSymbol($history->pivot)) }}
+                        {{ monefy($history->pivot?->amount, getCurrencySymbol()) }}
                       </p>
                       <p class="text-muted">
                         <b>Overpayment:</b>
-                        {{ monefy($history->credit, getDocSymbol($history)) }}
+                        {{ monefy($history->credit, getCurrencySymbol()) }}
                       </p>
                     @endif
                   </div>
@@ -205,7 +205,7 @@
                   </div>
                   <div class="text-muted mt-1">
                     <p class="mb-3" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Amount Paid & Remarks">
-                      {{ monefy($history->amount, getDocSymbol($history)) }}: {{ $history->remarks ?? 'No remarks..' }}
+                      {{ monefy($history->amount, getCurrencySymbol()) }}: {{ $history->remarks ?? 'No remarks..' }}
                     </p>
                     @if ($history->attachments->count() > 0)
                       @if ($history->attachments->count() > 1)
@@ -252,11 +252,11 @@
                     @if ($history->credit != 0)
                       <p class="text-muted">
                         <b>Amount Applied:</b>
-                        {{ monefy($history->pivot?->amount, getDocSymbol($history->pivot)) }}
+                        {{ monefy($history->pivot?->amount, getCurrencySymbol()) }}
                       </p>
                       <p class="text-muted">
                         <b>Overpayment:</b>
-                        {{ monefy($history->credit, getDocSymbol($history)) }}
+                        {{ monefy($history->credit, getCurrencySymbol()) }}
                       </p>
                     @endif
                   </div>
@@ -307,7 +307,7 @@
                   </div>
                   <div class="text-muted mt-1">
                     <p class="mb-3" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Amount Paid & Remarks">
-                      {{ monefy($history->amount, getDocSymbol($history)) }}: {{ $history->remarks ?? 'No remarks..' }}
+                      {{ monefy($history->amount, getCurrencySymbol()) }}: {{ $history->remarks ?? 'No remarks..' }}
                     </p>
                     @if ($history->attachments->count() > 0)
                       @if ($history->attachments->count() > 1)
@@ -354,11 +354,11 @@
                     @if ($history->credit != 0)
                       <p class="text-muted">
                         <b>Amount Applied:</b>
-                        {{ monefy($history->pivot?->amount, getDocSymbol($history->pivot)) }}
+                        {{ monefy($history->pivot?->amount, getCurrencySymbol()) }}
                       </p>
                       <p class="text-muted">
                         <b>Overpayment:</b>
-                        {{ monefy($history->credit, getDocSymbol($history)) }}
+                        {{ monefy($history->credit, getCurrencySymbol()) }}
                       </p>
                     @endif
                   </div>
@@ -445,7 +445,7 @@
                           <i class="ti ti-copy"></i>
                         </a>
                       </td>
-                      <td class="text-end">{{ monefy($history->pivot?->amount, getDocSymbol($history->pivot)) }}</td>
+                      <td class="text-end">{{ monefy($history->pivot?->amount, getCurrencySymbol()) }}</td>
                       <td>{{ $history->remarks ?? 'No remarks..' }}</td>
                       <td>
                         @if ($history->attachments->count() > 0)

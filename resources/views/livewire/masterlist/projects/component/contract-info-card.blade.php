@@ -156,14 +156,14 @@
           <div class="d-flex px-3">
             <span class=" mb-1">Total Contract Price <span class=
               "text-muted fs-6"><i>(ex. VAT) </i></span>: </span>
-            <span class="fs-3 ms-auto text-end">{{ monefy($project->exvat ?? '0', getDocSymbol($project)) }}</span>
+            <span class="fs-3 ms-auto text-end">{{ monefy($project->exvat ?? '0', getCurrencySymbol()) }}</span>
 
             {{-- ====== If empty: Default to 0% =======--}}
           </div>
           <div class="d-flex px-3">
             <span class="mb-1">Total Billed:</span>
             <span class="fs-3 ms-auto text-end">
-              {{ monefy($invoicesx->sum('total'), getDocSymbol($project)) }}
+              {{ monefy($invoicesx->sum('total'), getCurrencySymbol()) }}
             </span>
 
             {{-- ======
@@ -173,7 +173,7 @@
           <div class="d-flex px-3">
             <span class="mb-1">Total Paid:</span>
             <span class="fs-3 ms-auto text-end">
-              {{ monefy($invoicesx->sum('ptd'), getDocSymbol($project)) }}
+              {{ monefy($invoicesx->sum('ptd'), getCurrencySymbol()) }}
             </span>
 
             {{-- ======

@@ -22,7 +22,7 @@
               <section id="ar-content" class="mt-3">
                 <p>
                   Received from <strong>{{ $received_from ?: '---' }}</strong> 
-                  the total amount of <strong>{{ $amount ? wordify($amount) : '---' }} ({{ monefy($amount ?? 0, getDocSymbol($organization)) }})</strong>
+                  the total amount of <strong>{{ $amount ? wordify($amount) : '---' }} ({{ monefy($amount ?? 0, getCurrencySymbol()) }})</strong>
                   Philippine Currency ({{ $bank ? $bank . ' ' . $branch : '' }} #{{ $reference ?? '---' }}) 
                   received on {{ $received_date ? date('M d, Y', strtotime($received_date)) : '---' }} 
                   <strong><u>{{ $terms ? 'representing the payment of ' . $terms : '' }}</u></strong>

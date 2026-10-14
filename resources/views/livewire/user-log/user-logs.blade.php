@@ -28,11 +28,11 @@
                 <p class="text-muted">
                   <a target="_blank" href="{{ route(userside(). '.' . underscoreToDash($name). '.show', encrypt($subject->code)) }}">
                         {{ getDocPrefix($subject) }}{{ $subject->code }}
-                  </a> amounting to <strong>{{ monefy($subject->amount, getDocSymbol($subject)) }}</strong> has been {{ $log->description }} by <strong>{{ $causer->full_name }}</strong>.
+                  </a> amounting to <strong>{{ monefy($subject->amount, getCurrencySymbol()) }}</strong> has been {{ $log->description }} by <strong>{{ $causer->full_name }}</strong>.
                 </p>
               @else
                 <p class="list-timeline-title"> {{ snakeToWords(singularize($subject->category)) .' '. $log->log_name }} {{ $log->description }}</p>
-                <p class="text-muted"><a target="_blank" href="{{ route(userside(). '.' . $subject->category .'-'. $log->log_name .'.show', encrypt($subject->code)) }}">{{ getDocPrefix($subject) }}{{ $subject->code }}</a> amounting to <strong>{{ monefy($subject->total, getDocSymbol($subject)) }}</strong> has been {{ $log->description }} by <strong>{{ $causer->full_name }}</strong>.</p>
+                <p class="text-muted"><a target="_blank" href="{{ route(userside(). '.' . $subject->category .'-'. $log->log_name .'.show', encrypt($subject->code)) }}">{{ getDocPrefix($subject) }}{{ $subject->code }}</a> amounting to <strong>{{ monefy($subject->total, getCurrencySymbol()) }}</strong> has been {{ $log->description }} by <strong>{{ $causer->full_name }}</strong>.</p>
               @endif
             </div>
 					</li>
