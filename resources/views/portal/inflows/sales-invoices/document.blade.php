@@ -137,9 +137,9 @@
                           @case('NVS')
                             <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">Non VAT</span>
                             @break
-                        
+
                           @default
-                            
+
                         @endswitch
                       </td>
                       <!-- Description -->
