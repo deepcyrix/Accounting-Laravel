@@ -528,7 +528,7 @@
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <span><strong>Tax Code:</strong> {{ $pr->taxCode?->atc_entry }}</span>
-              <span><strong>EWT Amount:</strong> {{ monefy($pr->paymentBreakdown?->ewt_amt, getDocSymbol($pr->paymentBreakdown)) }}</span>
+              <span><strong>EWT Amount:</strong> {{ monefy($pr->paymentBreakdown?->ewt_amt, getCurrencySymbol()) }}</span>
               <form action="{{ route('portal.payment-requests.release', $cipher) }}" method="POST" enctype="multipart/form-data" id="entityUploadForm">
                 @csrf
                 <div class="d-flex py-1 align-items-center">

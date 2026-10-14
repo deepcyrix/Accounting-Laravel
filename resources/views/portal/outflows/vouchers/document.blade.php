@@ -123,7 +123,7 @@
                         
                     @endswitch
                   </td>
-                  <td class="p-2"><span style="float:right;">{{ $voucherItem->amt < 0 ? '(' . monefy(abs($voucherItem->amt), getDocSymbol($voucherItem)) . ')' : monefy($voucherItem->amt, getDocSymbol($voucherItem)) }}</span></td>
+                  <td class="p-2"><span style="float:right;">{{ $voucherItem->amt < 0 ? '(' . monefy(abs($voucherItem->amt), getCurrencySymbol()) . ')' : monefy($voucherItem->amt, getCurrencySymbol()) }}</span></td>
                 </tr>
                 @endforeach
               </tbody>
@@ -132,13 +132,13 @@
                   <tr class="text-end" style="border-top: 2px solid #000;">
                     <td class="text-end fw-bold p-2">Subtotal</td>
                     <td class="p-2 fw-bold">
-                      <span style="float:right;">{{ monefy($voucher->total_amt, getDocSymbol($voucher)) }}</span>
+                      <span style="float:right;">{{ monefy($voucher->total_amt, getCurrencySymbol()) }}</span>
                     </td>
                   </tr>
                   <tr class="text-end">
                     <td class="text-end fw-bold p-2">EWT Amount</td>
                     <td class="p-2">
-                      <span style="float:right;">{{ monefy($voucher->ewt, getDocSymbol($voucher)) }}</span>
+                      <span style="float:right;">{{ monefy($voucher->ewt, getCurrencySymbol()) }}</span>
                     </td>
                   </tr>
                 @endif
@@ -146,9 +146,9 @@
                   <td class="text-end fw-bold p-2">TOTAL:</th>
                   <td class="p-2"><span style="float:right;">
                     @if ($voucher->taxCode)
-                      <strong>{{ monefy($voucher->total_lewt, getDocSymbol($voucher)) }}</strong></span>
+                      <strong>{{ monefy($voucher->total_lewt, getCurrencySymbol()) }}</strong></span>
                     @else
-                      <strong>{{ monefy($voucher->total_amt, getDocSymbol($voucher)) }}</strong></span>
+                      <strong>{{ monefy($voucher->total_amt, getCurrencySymbol()) }}</strong></span>
                     @endif
                   </td>
                 </tr>
@@ -183,10 +183,10 @@
                     the amount of
                     @if ($voucher->taxCode)
                       <strong>{{ strtoupper(wordify($voucher->total_lewt)) }} ONLY</strong>
-                      (<strong>{{ monefy($voucher->total_lewt, getDocSymbol($voucher)) }}</strong>)
+                      (<strong>{{ monefy($voucher->total_lewt, getCurrencySymbol()) }}</strong>)
                     @else
                       <strong>{{ strtoupper(wordify($voucher->total_amt)) }} ONLY</strong>
-                      (<strong>{{ monefy($voucher->total_amt, getDocSymbol($voucher)) }}</strong>)
+                      (<strong>{{ monefy($voucher->total_amt, getCurrencySymbol()) }}</strong>)
                     @endif
                     in full payment of amount describe above.
                     <br>

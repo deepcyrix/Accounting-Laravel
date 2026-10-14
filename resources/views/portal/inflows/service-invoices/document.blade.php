@@ -175,15 +175,15 @@
                         <td class="text-center">{{ remDec($invi->qty) }}</td>
                       @endif
                       <!-- Unit Price -->
-                      <td class="text-end">{{ monefy($invi->unit_cost, getDocSymbol($invi)) }}</td>
+                      <td class="text-end">{{ monefy($invi->unit_cost, getCurrencySymbol()) }}</td>
                       <!-- Discount -->
                       @if($invoice->discounts->isNotEmpty())
                         <td class="text-end text-danger">
-                          -{{ monefy($invi->discount) }}
+                          -{{ monefy($invi->discount, getCurrencySymbol()) }}
                         </td>
                       @endif
                       <!-- Amount -->
-                      <td class="text-end">{{ monefy($invi->subtotal, getDocSymbol($invi)) }}</td>
+                      <td class="text-end">{{ monefy($invi->subtotal, getCurrencySymbol()) }}</td>
                     </tr>
                   @endforeach
                 </tbody>
@@ -204,21 +204,21 @@
                   <tbody>
                     <tr>
                       <td>Subtotal Amount:</td>
-                      <td>{{ monefy($invoice->subtotal, getDocSymbol($invoice)) }}</td>
+                      <td>{{ monefy($invoice->subtotal, getCurrencySymbol()) }}</td>
                     </tr>
                     @if($invoice->firstDiscount)
                     <tr>
                       <td>Discount{{ $invoice->firstDiscount->type == 'percent'? '('. format2Dec($invoice->firstDiscount->amount) .'%):':':' }}</td>
-                      <td class="text-red">-{{ monefy($invoice->discount, getDocSymbol($invoice)) }}</td>
+                      <td class="text-red">-{{ monefy($invoice->discount, getCurrencySymbol()) }}</td>
                     </tr>
                     <tr>
                       <td><span class="w-px-100">Discounted Subtotal Amount:</span></td>
-                      <td>{{ monefy( $invoice->subtotal - $invoice->discount, getDocSymbol($invoice)) }}</td>
+                      <td>{{ monefy( $invoice->subtotal - $invoice->discount, getCurrencySymbol()) }}</td>
                     </tr>
                     @endif
                     <tr>
                       <td>VAT Sales:</td>
-                      <td>{{ monefy($invoice->vatable, getDocSymbol($invoice)) }}</td>
+                      <td>{{ monefy($invoice->vatable, getCurrencySymbol()) }}</td>
                     </tr>
                     <tr>
                       <td>Non VAT:</td>
@@ -226,69 +226,69 @@
                         {{-- Load-bearing viewType branch: the "Non VAT" total is browser-only. Do not collapse it. --}}
                         @if (isset($viewType))
                           @if ($viewType !== 'pdf')
-                            {{ monefy($invoice->total_non_vat) }}
+                            {{ monefy($invoice->total_non_vat, getCurrencySymbol()) }}
                           @endif
                         @else
-                          {{ monefy($invoice->total_non_vat) }}
+                          {{ monefy($invoice->total_non_vat, getCurrencySymbol()) }}
                         @endif
                       </td>
                     </tr>
                     <tr>
                       <td>VAT Zero-Rated:</td>
-                      <td>{{ monefy($invoice->vatz, getDocSymbol($invoice)) }}</td>
+                      <td>{{ monefy($invoice->vatz, getCurrencySymbol()) }}</td>
                     </tr>
                     <tr>
                       <td>VAT Exempt:</td>
-                      <td>{{ monefy($invoice->vatx, getDocSymbol($invoice)) }}</td>
+                      <td>{{ monefy($invoice->vatx, getCurrencySymbol()) }}</td>
                     </tr>
                     <tr>
                       <td>Subtotal Sales:</td>
                       <td>
-                        {{ monefy($invoice->subtotal_sales, getDocSymbol($invoice)) }}
+                        {{ monefy($invoice->subtotal_sales, getCurrencySymbol()) }}
                       </td>
                     </tr>
                     <tr>
                       <td>VAT:</td>
-                      <td>{{ monefy($invoice->vat, getDocSymbol($invoice)) }}</td>
+                      <td>{{ monefy($invoice->vat, getCurrencySymbol()) }}</td>
                     </tr>
                     <tr id="total-1">
                       <td>Total Amount Due for Non withholding <br />Tax Agent:</td>
-                      <td>{{ monefy($invoice->total, getDocSymbol($invoice)) }}</td>
+                      <td>{{ monefy($invoice->total, getCurrencySymbol()) }}</td>
                     </tr>
                     <tr>
                       @if($invoice->tax_code_id)
                       <td id="less-withholding-title">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong>{{ $invoice->taxCode->atc_entry }}):</td>
                       @endif
-                      <td>@if($invoice->tax_code_id){{ monefy($invoice->ewt, getDocSymbol($invoice)) }}@endif</td>
+                      <td>@if($invoice->tax_code_id){{ monefy($invoice->ewt, getCurrencySymbol()) }}@endif</td>
                     </tr>
                     @if($invoice->tax_code_id)
                     <tr id="total-2">
                       <td>Total Amount Due For Withholding Tax Agent:</td>
-                      <td>{{ monefy($invoice->total_lewt, getDocSymbol($invoice)) }}</td>
+                      <td>{{ monefy($invoice->total_lewt, getCurrencySymbol()) }}</td>
                     </tr>
                     @endif
                     <tr><td class="pt-2"></td></tr>
                     <tr>
                       <td>Paid to Date:</td>
-                      <td>{{ monefy($invoice->ptd ?? 0, getDocSymbol($invoice)) }}</td>
+                      <td>{{ monefy($invoice->ptd ?? 0, getCurrencySymbol()) }}</td>
                     </tr>
                     @if ($invoice->debitNotes->count() > 0)
                       @if ($invoice->total_decrease > 0)
                         <tr>
                           <td>Debit Deducted:</td>
-                          <td>{{ monefy($invoice->total_decrease ?? 0, getDocSymbol($invoice)) }}</td>
+                          <td>{{ monefy($invoice->total_decrease ?? 0, getCurrencySymbol()) }}</td>
                         </tr>
                       @endif
                       @if ($invoice->total_increase > 0)
                         <tr>
                           <td>Debit Increase:</td>
-                          <td>{{ monefy($invoice->total_increase ?? 0, getDocSymbol($invoice)) }}</td>
+                          <td>{{ monefy($invoice->total_increase ?? 0, getCurrencySymbol()) }}</td>
                         </tr>
                       @endif
                     @endif
                     <tr>
                       <td>Balance:</td>
-                      <td>{{ monefy($invoice->balance ?? 0, getDocSymbol($invoice)) }}</td>
+                      <td>{{ monefy($invoice->balance ?? 0, getCurrencySymbol()) }}</td>
                     </tr>
                   </tbody>
                 </table>

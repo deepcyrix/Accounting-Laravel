@@ -136,7 +136,7 @@
                         {{ date('M d Y', strtotime($ot->expected_date)) }}
                       </div>
                       <div class="col-3 text-end">
-                        {{ monefy($ot->total_expected_amt, getDocSymbol($ot)) }}
+                        {{ monefy($ot->total_expected_amt, getCurrencySymbol()) }}
                       </div>
                     </div>
                   @endforeach
@@ -144,7 +144,7 @@
                     <div class="row me-1">
                       <div class="col-6">{{ $pri->inflow_item }}</div>
                       <div class="col-3">SD{{ $pri->code }}</div>
-                      <div class="col-3 text-end">{{ monefy($pri->expected_amt, getDocSymbol($pri)) }}</div>
+                      <div class="col-3 text-end">{{ monefy($pri->expected_amt, getCurrencySymbol()) }}</div>
                     </div>
                   @endforeach --}}
                   <hr class="m-0 mt-0">
@@ -152,7 +152,7 @@
                     {{-- <div class="col-6"></div> --}}
                     <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
                     <div class="col-3 fw-bold text-end" style="border-bottom-style: double;">
-                      {{ monefy($period->grand_total, getDocSymbol($period)) }}
+                      {{ monefy($period->grand_total, getCurrencySymbol()) }}
                     </div>
                   </div>
                 </td>
@@ -173,7 +173,7 @@
                 <tr>
                   <td class="col-4 trlabel ps-2">Actual Amount:</td>
                   <td class="col-8 p-1">
-                    {{ monefy($period->actual_amt, getDocSymbol($period)) }}
+                    {{ monefy($period->actual_amt, getCurrencySymbol()) }}
                   </td>
                 </tr>
               @endif

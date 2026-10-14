@@ -1,6 +1,6 @@
 @php
   $pbd = $pr->paymentBreakdown;
-  $symbol = getDocSymbol($pbd);
+  $symbol = getCurrencySymbol();
 @endphp
 <div class="row">
   <div class="col-9">
@@ -62,7 +62,7 @@
                               </div>
                               <div class="col-4">
                                 <div class="form-floating mb-3">
-                                  <span><strong>Input Tax:</strong> {{ monefy($lq->input_tax, getDocSymbol($lq)) }}</span>
+                                  <span><strong>Input Tax:</strong> {{ monefy($lq->input_tax, getCurrencySymbol()) }}</span>
                                 </div>
                               </div>
                             </div>

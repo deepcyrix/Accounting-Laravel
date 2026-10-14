@@ -63,20 +63,20 @@
             </tr>
             <tr class="row">
               <td class="col-3"><label class="form-label mb-0">Budget Amount:</label></td>
-              <td class="col">{{ monefy($advanceEntry->budget_amt, getDocSymbol($advanceEntry)) }}</td>
+              <td class="col">{{ monefy($advanceEntry->budget_amt, getCurrencySymbol()) }}</td>
             </tr>
             @if($advanceEntry->actual_amt > 0)
             <tr class="row">
               <td class="col-3"><label class="form-label mb-0">Actual Amount:</label></td>
-              <td class="col">{{ monefy($advanceEntry->actual_amt, getDocSymbol($advanceEntry)) }}</td>
+              <td class="col">{{ monefy($advanceEntry->actual_amt, getCurrencySymbol()) }}</td>
             </tr>
             <tr class="row">
               <td class="col-3"><label class="form-label mb-0">(Over)/Under:</label></td>
               <td class="col">
                 @if($advanceEntry->variance_value < 0)
-                  <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($advanceEntry->variance_value), getDocSymbol($advanceEntry)) }}) For Reimbursement</span>
+                  <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($advanceEntry->variance_value), getCurrencySymbol()) }}) For Reimbursement</span>
                 @elseif($advanceEntry->variance_value > 0)
-                  <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($advanceEntry->variance_value), getDocSymbol($advanceEntry)) }}) For Return</span>
+                  <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($advanceEntry->variance_value), getCurrencySymbol()) }}) For Return</span>
                 @else
                   -
                 @endif
@@ -109,7 +109,7 @@
               <tr>
                 <td class="p-2">SD{{ $item->code }}</td>
                 <td class="p-2">{{ $item->budget_item }}</td>
-                <td class="p-2 text-center">{{ monefy($item->budget_amt, getDocSymbol($item)) }}</td>
+                <td class="p-2 text-center">{{ monefy($item->budget_amt, getCurrencySymbol()) }}</td>
                 <td class="p-2">{{ $item->purpose }}</td>
               </tr>
               @empty
@@ -183,13 +183,13 @@
                     <small class="text-muted">{{ $lq->purpose }}</small>
                   </td>
                   <td class="p-1" style="font-size: 0.8rem;">{{ date('M d, Y', strtotime($lq->date)) }}</td>
-                  <td class="p-1 text-center" style="font-size: 0.8rem;">{{ monefy($lq->budget_amt, getDocSymbol($lq)) }}</td>
-                  <td class="p-1 text-center" style="font-size: 0.8rem;">{{ monefy($lq->actual_amt, getDocSymbol($lq)) }}</td>
+                  <td class="p-1 text-center" style="font-size: 0.8rem;">{{ monefy($lq->budget_amt, getCurrencySymbol()) }}</td>
+                  <td class="p-1 text-center" style="font-size: 0.8rem;">{{ monefy($lq->actual_amt, getCurrencySymbol()) }}</td>
                   <td class="p-1 text-center" style="font-size: 0.8rem;">
                     @if($lq->variance_value < 0)
-                      <span class="text-danger">(<i class="ti ti-arrow-narrow-up"></i> {{ monefy(abs($lq->variance_value), getDocSymbol($lq)) }})</span>
+                      <span class="text-danger">(<i class="ti ti-arrow-narrow-up"></i> {{ monefy(abs($lq->variance_value), getCurrencySymbol()) }})</span>
                     @elseif($lq->variance_value > 0)
-                      <span class="text-success">(<i class="ti ti-arrow-narrow-down"></i> {{ monefy(abs($lq->variance_value), getDocSymbol($lq)) }})</span>
+                      <span class="text-success">(<i class="ti ti-arrow-narrow-down"></i> {{ monefy(abs($lq->variance_value), getCurrencySymbol()) }})</span>
                     @else
                       -
                     @endif
@@ -204,13 +204,13 @@
               @if($advanceEntry->liquidations->count() > 0)
                 <tr class="table-light fw-bold">
                   <td colspan="4" class="p-1 text-end">TOTAL:</td>
-                  <td class="p-1 text-center">{{ monefy($advanceEntry->liquidations->sum('budget_amt'), getDocSymbol($advanceEntry)) }}</td>
-                  <td class="p-1 text-center">{{ monefy($advanceEntry->liquidations->sum('actual_amt'), getDocSymbol($advanceEntry)) }}</td>
+                  <td class="p-1 text-center">{{ monefy($advanceEntry->liquidations->sum('budget_amt'), getCurrencySymbol()) }}</td>
+                  <td class="p-1 text-center">{{ monefy($advanceEntry->liquidations->sum('actual_amt'), getCurrencySymbol()) }}</td>
                   <td class="p-1 text-center">
                     @if($advanceEntry->liquidations->sum('variance_value') < 0)
-                      <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($advanceEntry->liquidations->sum('variance_value')), getDocSymbol($advanceEntry)) }})</span>
+                      <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($advanceEntry->liquidations->sum('variance_value')), getCurrencySymbol()) }})</span>
                     @elseif($advanceEntry->liquidations->sum('variance_value') > 0)
-                      <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($advanceEntry->liquidations->sum('variance_value')), getDocSymbol($advanceEntry)) }})</span>
+                      <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($advanceEntry->liquidations->sum('variance_value')), getCurrencySymbol()) }})</span>
                     @else
                       -
                     @endif

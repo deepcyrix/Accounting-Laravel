@@ -115,7 +115,7 @@
                             @endswitch
                           </td>
                           <td>{{ date('M d Y', strtotime($allocation->approx_date)) }}</td>
-                          <td class="text-end">{{ monefy($allocation->total_amt, getDocSymbol($allocation)) }}</td>
+                          <td class="text-end">{{ monefy($allocation->total_amt, getCurrencySymbol()) }}</td>
                         </tr>
                       @empty
                         <tr><td colspan="3" class="text-center">No expense breakdown</td></tr>
@@ -124,7 +124,7 @@
                   </table>
                   <div class="total-amt-req col-auto ms-auto pe-0 py-1">
                     <span class="pe-4">Total Amount Requested:</span>
-                    <span id="prf-total-amt">{{ monefy($period->grand_total, getDocSymbol($period)) }}</span>
+                    <span id="prf-total-amt">{{ monefy($period->grand_total, getCurrencySymbol()) }}</span>
                   </div>
                 </div>
               </td>

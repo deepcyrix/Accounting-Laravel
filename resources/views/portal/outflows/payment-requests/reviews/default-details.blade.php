@@ -1,6 +1,6 @@
 @php
   $pbd = $pr->paymentBreakdown;
-  $symbol = getDocSymbol($pbd);
+  $symbol = getCurrencySymbol();
 @endphp
 <div class="row">
   <div class="col-9">

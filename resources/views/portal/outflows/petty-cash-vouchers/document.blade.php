@@ -96,7 +96,7 @@
                 <tr>
                   <td class="p-2">{{ $cashItem->code }}</td>
                   <td class="p-2">{{ $cashItem->name }}</td>
-                  <td class="p-2"><span style="float:right;">{{ monefy($cashItem->amt, getDocSymbol($cashItem)) }}</span></td>
+                  <td class="p-2"><span style="float:right;">{{ monefy($cashItem->amt, getCurrencySymbol()) }}</span></td>
                 </tr>
                 @endforeach
               </tbody>
@@ -105,13 +105,13 @@
                   <tr class="text-end" style="border-top: 2px solid #000;">
                     <td colspan="2" class="text-end fw-bold p-2">Subtotal</td>
                     <td class="p-2 fw-bold">
-                      <span style="float:right;">{{ monefy($voucher->total_amt, getDocSymbol($voucher)) }}</span>
+                      <span style="float:right;">{{ monefy($voucher->total_amt, getCurrencySymbol()) }}</span>
                     </td>
                   </tr>
                   <tr class="text-end">
                     <td colspan="2" class="text-end fw-bold p-2">EWT Amount</td>
                     <td class="p-2">
-                      <span style="float:right;">{{ monefy($voucher->ewt, getDocSymbol($voucher)) }}</span>
+                      <span style="float:right;">{{ monefy($voucher->ewt, getCurrencySymbol()) }}</span>
                     </td>
                   </tr>
                 @endif
@@ -119,9 +119,9 @@
                   <td colspan="2" class="text-end fw-bold p-2">TOTAL:</th>
                   <td class="p-2"><span style="float:right;">
                     @if ($voucher->taxCode)
-                      <strong>{{ monefy($voucher->total_lewt, getDocSymbol($voucher)) }}</strong></span>
+                      <strong>{{ monefy($voucher->total_lewt, getCurrencySymbol()) }}</strong></span>
                     @else
-                      <strong>{{ monefy($voucher->total_amt, getDocSymbol($voucher)) }}</strong></span>
+                      <strong>{{ monefy($voucher->total_amt, getCurrencySymbol()) }}</strong></span>
                     @endif
                   </td>
                 </tr>

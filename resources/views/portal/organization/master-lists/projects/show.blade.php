@@ -520,7 +520,7 @@
                             $colorSum = $totalPercent == 0? 'muted' : ($totalPercent > 0 && $totalPercent < 100? 'yellow' : 'green');
                           @endphp
                           <th class="text-{{ $colorSum }} text-end">{{ decimy($project->terms()->sum('percentage')) }}%</th>
-                          <th class="text-{{ $colorSum }} text-end">{{ monefy($project->terms()->sum('amount'), getDocSymbol($project)) }}</th>
+                          <th class="text-{{ $colorSum }} text-end">{{ monefy($project->terms()->sum('amount'), getCurrencySymbol()) }}</th>
                           <th colspan="2"></th>
                         </tr>
                       </tfoot>
@@ -832,7 +832,7 @@
           <div class="modal-body">
             <input type="hidden" name="project_cipher" value="{{ $cipher }}">
             <div class="mb-3">
-            <b>Project Amount: </b> {{ monefy($project->amount, getDocSymbol($project)) }}
+            <b>Project Amount: </b> {{ monefy($project->amount, getCurrencySymbol()) }}
             </div>
             <div class="mb-3">
               <label class="form-label required">Term</label>

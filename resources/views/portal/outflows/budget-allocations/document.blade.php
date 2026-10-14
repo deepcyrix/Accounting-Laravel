@@ -74,7 +74,7 @@
                             <tr>
                               <td>SD{{ $ai->code }}</td>
                               <td>{{ $ai->allocation_item }}</td>
-                              <td class="text-end">{{ monefy($ai->approx_amt, getDocSymbol($ai)) }}</td>
+                              <td class="text-end">{{ monefy($ai->approx_amt, getCurrencySymbol()) }}</td>
                             </tr>
                             @empty
                             <tr><td colspan="3" class="text-center">No expense breakdown</td></tr>
@@ -83,7 +83,7 @@
                         </table>
                         <div class="total-amt-req col-auto ms-auto pe-0 py-1">
                           <span class="pe-4">Total Amount Requested:</span>
-                          <span id="prf-total-amt">{{ monefy($allocation->total_amt, getDocSymbol($allocation)) }}</span>
+                          <span id="prf-total-amt">{{ monefy($allocation->total_amt, getCurrencySymbol()) }}</span>
                         </div>
                       </div>
                     </td>

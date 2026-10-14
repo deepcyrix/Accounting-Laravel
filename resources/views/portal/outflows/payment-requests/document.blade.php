@@ -236,7 +236,7 @@
                                     <td>{{ $lq->code }}</td>
                                     <td>{{ $lq->budget_item }}</td>
                                     <td>{{ $lq->purpose }}</td>
-                                    <td class="text-end">{{ monefy($lq->budget_amt, getDocSymbol($lq)) }}</td>
+                                    <td class="text-end">{{ monefy($lq->budget_amt, getCurrencySymbol()) }}</td>
                                   </tr>
                                   @empty
                                   <tr><td colspan="4" class="text-center">No expense breakdown</td></tr>
@@ -246,7 +246,7 @@
                             </table>
                             <div class="total-amt-req col-auto ms-auto pe-0 py-1">
                               <span class="pe-4">Total Amount Requested:</span>
-                              <span id="prf-total-amt">{{ monefy($pr->cashAdvance?->budget_amt, getDocSymbol($pr->cashAdvance)) }}</span>
+                              <span id="prf-total-amt">{{ monefy($pr->cashAdvance?->budget_amt, getCurrencySymbol()) }}</span>
                             </div>
                           </div>
                         </td>
@@ -272,7 +272,7 @@
                                   <td>{{ $lq->code }}</td>
                                   <td>{{ $lq->budget_item }}</td>
                                   <td>{{ $lq->purpose }}</td>
-                                  <td class="text-end">{{ monefy($lq->budget_amt, getDocSymbol($lq)) }}</td>
+                                  <td class="text-end">{{ monefy($lq->budget_amt, getCurrencySymbol()) }}</td>
                                 </tr>
                                 @empty
                                 <tr><td colspan="4" class="text-center">No expense breakdown</td></tr>
@@ -284,7 +284,7 @@
                             </table>
                             <div class="total-amt-req col-auto ms-auto pe-0 py-1">
                               <span class="pe-4">Total Amount Requested:</span>
-                              <span id="prf-total-amt">{{ monefy($pr->projectCashAdvance?->budget_amt, getDocSymbol($pr->projectCashAdvance)) }}</span>
+                              <span id="prf-total-amt">{{ monefy($pr->projectCashAdvance?->budget_amt, getCurrencySymbol()) }}</span>
                             </div>
                           </div>
                         </td>
@@ -310,7 +310,7 @@
                                   <td>{{ $pri->code }}</td>
                                   <td>{{ $pri->name }}</td>
                                   <td>{{ $pri->purpose }}</td>
-                                  <td class="text-end">{{ monefy($pri->amt, getDocSymbol($pri)) }}</td>
+                                  <td class="text-end">{{ monefy($pri->amt, getCurrencySymbol()) }}</td>
                                 </tr>
                                 @empty
                                 <tr><td colspan="4" class="text-center">No expense breakdown</td></tr>
@@ -319,7 +319,7 @@
                             </table>
                             <div class="total-amt-req col-auto ms-auto pe-0 py-1">
                               <span class="pe-4">Total Amount Requested:</span>
-                              <span id="prf-total-amt">{{ monefy($pr->total_amt, getDocSymbol($pr)) }}</span>
+                              <span id="prf-total-amt">{{ monefy($pr->total_amt, getCurrencySymbol()) }}</span>
                             </div>
                           </div>
                         </td>
@@ -563,7 +563,7 @@
                           <td class="col-3 trline ps-2">Liquidated Amount:</td>
                           <td class="col-3 p-1">
                             <div class="input-icon">
-                              {{ monefy($pr->cashAdvance?->actual_amt, getDocSymbol($pr->cashAdvance)) }}
+                              {{ monefy($pr->cashAdvance?->actual_amt, getCurrencySymbol()) }}
                             </div>
                           </td>
                           <td class="col-3 trline">
@@ -579,14 +579,14 @@
                             Variance (Short)/Over:<br>
                           </td>
                           <td colspan="2" class="col-6 trline ps-2">
-                            {{ $pr->cashAdvance?->variance_value < 0 ? '('. monefy(abs($pr->cashAdvance?->variance_value), getDocSymbol($pr->cashAdvance)).')': monefy($pr->cashAdvance?->variance_value, getDocSymbol($pr->cashAdvance)) }}
+                            {{ $pr->cashAdvance?->variance_value < 0 ? '('. monefy(abs($pr->cashAdvance?->variance_value), getCurrencySymbol()).')': monefy($pr->cashAdvance?->variance_value, getCurrencySymbol()) }}
                           </td>
                         </tr>
                         @if($pr->cashAdvance->variance_value < 0)
                           <tr>
                             <td class="col-3 trline ps-2">Cash reimbursed:</td>
                             <td class="col-3 p-1">
-                              {{ monefy(abs($pr->cashAdvance?->reimbursement?->cash_reimbursed), getDocSymbol($pr->cashAdvance)) }}
+                              {{ monefy(abs($pr->cashAdvance?->reimbursement?->cash_reimbursed), getCurrencySymbol()) }}
                             </td>
                             <td class="col-3 trline m-0 pb-0 pt-1">Reimbursed by:<br>{{ $pr->cashAdvance?->reimbursement?->reimbursed_by }}</td>
                           </tr>

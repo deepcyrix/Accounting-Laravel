@@ -144,7 +144,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Budget Amount:</td>
                         <td class="col-8 p-1">
-                          {{ monefy($advanceEntry->budget_amt, getDocSymbol($advanceEntry)) }}
+                          {{ monefy($advanceEntry->budget_amt, getCurrencySymbol()) }}
                         </td>
                       </tr>
                     </tbody>
