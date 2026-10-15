@@ -441,7 +441,7 @@ function getValidYearsFromRange($startDate, $endDate)
  * @param  mixed|null  $event
  * @return array
  */
-function tracelog($model, $log, $approval = 0, $event = null)
+function tracelog($model, $log, $approval = 0, $event = null, array $extraProperties = [])
 {
     $inflows = ['sales_orders', 'invoices', 'acknowledgement_receipts', 'other_inflows'];
     $outflows = ['cash_advances', 'project_cash_advances', 'payment_requests', 'cash_vouchers', 'petty_cash_vouchers', 'check_vouchers', 'telex_vouchers', 'budget_allocations'];
@@ -483,11 +483,11 @@ function tracelog($model, $log, $approval = 0, $event = null)
         ->performedOn($model)
         ->useLog($model->getTable())
         ->causedBy($userId)
-        ->withProperties([
+        ->withProperties(array_merge([
             'organization_id' => $orgId,
             'group' => $group,
             'approval_id' => $approvalId,
-        ])
+        ], $extraProperties))
         ->log($log);
 
     if ($event) {

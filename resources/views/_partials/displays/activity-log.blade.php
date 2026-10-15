@@ -32,6 +32,13 @@
                         <br>
                         Approval ID: <strong>{{ $activity->properties['approval_id'] }}</strong>
                       @endif
+                      @if(!empty($activity->properties['related_vouchers']))
+                        <ul class="mb-0 ps-3">
+                          @foreach($activity->properties['related_vouchers'] as $relatedVoucher)
+                            <li>{{ $relatedVoucher }}</li>
+                          @endforeach
+                        </ul>
+                      @endif
                     </p>
                   </div>
                 </div>
@@ -65,6 +72,13 @@
                       @if(!empty($activity->properties['approval_id']))
                         <br>
                         Approval ID: <strong>{{ $activity->properties['approval_id'] }}</strong>
+                      @endif
+                      @if(!empty($activity->properties['related_vouchers']))
+                        <ul class="mb-0 ps-3">
+                          @foreach($activity->properties['related_vouchers'] as $relatedVoucher)
+                            <li>{{ $relatedVoucher }}</li>
+                          @endforeach
+                        </ul>
                       @endif
                     </p>
                   </div>
@@ -101,6 +115,13 @@
                       @if(!empty($activity->properties['approval_id']))
                         <br>
                         Approval ID: <strong>{{ $activity->properties['approval_id'] }}</strong>
+                      @endif
+                      @if(!empty($activity->properties['related_vouchers']))
+                        <ul class="mb-0 ps-3">
+                          @foreach($activity->properties['related_vouchers'] as $relatedVoucher)
+                            <li>{{ $relatedVoucher }}</li>
+                          @endforeach
+                        </ul>
                       @endif
                     </p>
                   </div>

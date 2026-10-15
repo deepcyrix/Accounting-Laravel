@@ -9,6 +9,7 @@ use App\Policies\ApAgingReportPolicy;
 use App\Policies\ArcReportPolicy;
 use App\Policies\BankAccountPolicy;
 use App\Policies\BankTransactionPolicy;
+use App\Policies\BirForm2307Policy;
 use App\Policies\CashDisbursementJournalPolicy;
 use App\Policies\CashFlowSummaryPolicy;
 use App\Policies\CashPositionPolicy;
@@ -50,6 +51,9 @@ class AuthServiceProvider extends ServiceProvider
         SalesInvoicePolicy::class => SalesInvoicePolicy::class,
         ServiceInvoicePolicy::class => ServiceInvoicePolicy::class,
         ProgressBillingInvoicePolicy::class => ProgressBillingInvoicePolicy::class,
+
+        //BIR Forms
+        BirForm2307Policy::class => BirForm2307Policy::class,
 
         //Banking
         BankAccountPolicy::class => BankAccountPolicy::class,

@@ -415,6 +415,20 @@
             </div>
           </li>
           @endcanany
+          @can("list bir-form-2307s")
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">
+              <span class="nav-link-title">
+                BIR Forms
+              </span>
+            </a>
+            <div class="dropdown-menu" data-bs-popper="static">
+              <a class="dropdown-item {{ activeMenu('portal.bir-forms.form-2307') }}" href="{{ route('portal.bir-forms.form-2307') }}">
+                <span class="nav-link-title">Form 2307</span>
+              </a>
+            </div>
+          </li>
+          @endcan
         </ul>
       </div>
     </div>

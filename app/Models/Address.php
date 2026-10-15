@@ -42,6 +42,23 @@ class Address extends Model
         return implode(', ', $addressParts);
     }
 
+    /**
+     * Same as entry_display but without the zip code or country. Use for
+     * form fields that print the zip separately (e.g. BIR Form 2307 renders
+     * it as boxed digits in a dedicated column) and have no country line,
+     * so neither must be duplicated inline.
+     */
+    public function getEntryDisplayForFormAttribute()
+    {
+        $addressParts = array_filter([
+            $this->line,
+            $this->city,
+            $this->region,
+        ]);
+
+        return implode(', ', $addressParts);
+    }
+
     public function getEntryAttribute()
     {
         $addressParts = array_filter([

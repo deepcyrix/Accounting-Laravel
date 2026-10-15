@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Outflows;
 
+use App\Helpers\BIR2307Helper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Outflows\AttachPrfRequest;
@@ -21,10 +22,13 @@ use App\Models\Vendor;
 use App\Notifications\StatusChangedNotification;
 use App\Rules\DecryptAndCheckIfExists;
 use App\Services\PdfCacheManager;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
 use Spatie\Browsershot\Browsershot;
@@ -1231,5 +1235,122 @@ class BaseVoucherController extends Controller
             ]);
             $module->statusFlags()->save($status);
         }
+    }
+
+    public function generateBir2307(Request $request, $cipher)
+    {
+        $voucher = $this->moduleClass::organizationWide()
+            ->with([
+                'payee.addresses',
+                'taxCode',
+                'organizationBranch',
+                'organization.profile',
+                'organization.addresses',
+            ])
+            ->whereCode(decrypt($cipher))->firstOrFail();
+        $this->authorize('view', $voucher, $this->moduleClass);
+        $this->authorize('export', \App\Policies\BirForm2307Policy::class);
+
+        if (! $voucher->ewt || $voucher->ewt <= 0) {
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withDanger('BIR Form 2307 can only be generated for documents with an EWT value.');
+        }
+
+        $validated = $request->validate([
+            'payee_representative' => 'required|string|max:100',
+            'payee_title' => 'nullable|string|max:100',
+            'payor_representative' => 'required|string|max:100',
+            'payor_title' => 'nullable|string|max:100',
+        ]);
+
+        try {
+            $filename = "BIR_2307_{$voucher->code}.pdf";
+            $outputPath = storage_path("app/public/prints/pdf/{$filename}");
+
+            Storage::disk('local_public')->makeDirectory('prints/pdf');
+
+            BIR2307Helper::generate($this->buildBir2307Data($voucher, $validated), $outputPath);
+
+            tracelog($voucher, 'used in generating Single 2307 form');
+
+            return response()->file($outputPath, [
+                'Content-Disposition' => 'inline; filename="'.$filename.'"',
+            ]);
+        } catch (\Exception $e) {
+            Log::error("BIR Form 2307 generation failed for {$voucher->code}: {$e->getMessage()}", [
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withDanger('Failed to generate BIR Form 2307. Please try again.');
+        }
+    }
+
+    private function buildBir2307Data($voucher, array $signatories): array
+    {
+        $date = Carbon::parse($voucher->date);
+        $formatDate = fn ($d) => Carbon::parse($d)->format('mdY');
+        $formatAmount = fn ($value) => ($value === null || $value == 0) ? '' : number_format((float) $value, 2);
+
+        $payee = $voucher->payee;
+        $payeeAddress = $payee?->activeAddress() ?? $payee?->primaryAddress() ?? $payee?->addresses()->first();
+
+        $organization = $voucher->organization ?? $this->getOrganization();
+        $payorAddress = $organization->primary;
+
+        // The three payment columns are the 1st, 2nd and 3rd month of the quarter.
+        $monthInQuarter = (($date->month - 1) % 3) + 1;
+        $amount = (float) $voucher->total_amt;
+        $taxWithheld = (float) $voucher->ewt;
+        $taxCode = $voucher->taxCode;
+
+        $firstMonth = $monthInQuarter === 1 ? $amount : 0;
+        $secondMonth = $monthInQuarter === 2 ? $amount : 0;
+        $thirdMonth = $monthInQuarter === 3 ? $amount : 0;
+
+        return [
+            'period_from' => $formatDate($date->copy()->startOfQuarter()),
+            'period_to' => $formatDate($date->copy()->endOfQuarter()),
+
+            'supplier_name' => $payee?->entry ?? '',
+            'tin' => $payee?->tin ?? '',
+            'address' => $payeeAddress?->entry_display_for_form ?? '',
+            'zip_code' => $payeeAddress?->zip ?? '',
+            'foreign_address' => '',
+
+            'payor_name' => $organization->name ?? '',
+            'payor_tin' => $organization->profile?->tin ?? '',
+            'payor_branch_code' => $voucher->resolvedOrganizationBranch()?->branch_code ?? '00000',
+            'payor_address' => $payorAddress?->entry_display_for_form ?? '',
+            'payor_zip_code' => $payorAddress?->zip ?? '',
+
+            'nature_of_payment1' => $taxCode?->description ?? '',
+            'atc1' => $taxCode?->code ?? '',
+            '1stQtr' => $formatAmount($firstMonth),
+            '2ndQtr' => $formatAmount($secondMonth),
+            '3rdQtr' => $formatAmount($thirdMonth),
+            'amount' => $formatAmount($amount),
+            'tax_withheld' => $formatAmount($taxWithheld),
+
+            'total1st' => $formatAmount($firstMonth),
+            'total2nd' => $formatAmount($secondMonth),
+            'total3rd' => $formatAmount($thirdMonth),
+            'totalAmount' => $formatAmount($amount),
+            'total_tax_withheld' => $formatAmount($taxWithheld),
+
+            'payor_tax_acc_no' => '',
+            'payor_signatory_name' => $signatories['payor_representative'] ?? '',
+            'payor_signatory_designation' => $signatories['payor_title'] ?? '',
+            'payor_doi' => '',
+            'payor_doe' => '',
+
+            'payee_tax_acc_no' => '',
+            'payee_signatory_name' => $signatories['payee_representative'] ?? '',
+            'payee_signatory_designation' => $signatories['payee_title'] ?? '',
+            'payee_doi' => '',
+            'payee_doe' => '',
+        ];
     }
 }

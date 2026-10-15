@@ -1,6 +1,7 @@
 @props([
   'optionsEnable' => true,
-  'documentType' => null
+  'documentType' => null,
+  'showBir2307' => false
 ])
 @php
   $stampPreselected = $documentType
@@ -75,6 +76,14 @@
           <a href="{{ route('portal.' . $routePrefix . '.printPdf', $cipher) }}" id="print-button" target="_blank" class="btn btn-outline-primary">
             <i class="ti ti-printer icon"></i> Print Document
           </a>
+          @can('export', \App\Policies\BirForm2307Policy::class)
+          @if (! empty($showBir2307))
+            <button type="button" id="generate-bir-2307-button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#bir-2307-generate">
+              <i class="ti ti-file-text icon"></i> Generate Form 2307
+            </button>
+            @include('_partials.modals.bir-2307-generate')
+          @endif
+          @endcan
         @else
           <button id="btn-print" class="btn btn-outline-primary">
             <span id="button-text">

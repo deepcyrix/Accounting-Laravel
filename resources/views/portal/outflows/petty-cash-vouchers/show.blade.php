@@ -249,7 +249,7 @@
         @livewire('core.category.attach-card', ['module' => $voucher])
 
         @can('print petty-cash-vouchers')
-          @include('_particles.print-doc', ['tgi' => $hasImage ?? false, 'routePrefix' => 'petty-cash-vouchers', 'cipher' => $cipher, 'documentType' => 'petty-cash-vouchers'])
+          @include('_particles.print-doc', ['tgi' => $hasImage ?? false, 'routePrefix' => 'petty-cash-vouchers', 'cipher' => $cipher, 'documentType' => 'petty-cash-vouchers', 'showBir2307' => ($voucher->ewt ?? 0) > 0])
         @endcan
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Petty Cash Voucher'])
       </div>

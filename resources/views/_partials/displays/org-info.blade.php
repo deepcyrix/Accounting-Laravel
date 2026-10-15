@@ -19,7 +19,9 @@
               if (! isset($branch)) {
                   foreach (['invoice', 'order', 'receipt', 'ot', 'period', 'voucher', 'pr', 'advanceEntry', 'ba', 'allocation'] as $var) {
                       if (isset($$var) && method_exists($$var, 'organizationBranch')) {
-                          $branch = $$var->organizationBranch;
+                          $branch = method_exists($$var, 'resolvedOrganizationBranch')
+                              ? $$var->resolvedOrganizationBranch()
+                              : $$var->organizationBranch;
                           $branchExpected = ! empty($$var->organization_branch_id);
                           break;
                       }

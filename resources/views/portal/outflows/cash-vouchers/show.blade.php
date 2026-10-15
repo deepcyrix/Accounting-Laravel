@@ -253,7 +253,7 @@
         @livewire('core.category.attach-card', ['module' => $voucher])
 
         @can('print cash-vouchers')
-          @include('_particles.print-doc', ['routePrefix' => 'cash-vouchers', 'cipher' => $cipher, 'documentType' => 'cash-vouchers'])
+          @include('_particles.print-doc', ['routePrefix' => 'cash-vouchers', 'cipher' => $cipher, 'documentType' => 'cash-vouchers', 'showBir2307' => ($voucher->ewt ?? 0) > 0])
         @endcan
         @include('_partials.displays.activity-log', [
           'activities' => $activities, 'entity' => 'Cash Voucher'
