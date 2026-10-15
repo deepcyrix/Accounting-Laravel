@@ -70,7 +70,7 @@
               </div>
               <div class="col-12 col-lg-4">
                 <div class="mb-2">
-                  <label class="form-label required">Date</label>
+                  <label class="form-label required">Posting Date</label>
                   <input type="date"
                     name="journal_date"
                     class="form-control"
