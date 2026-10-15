@@ -221,9 +221,13 @@ class BankTransaction extends Model
 
     public function getPreviousBalance($date, $bankAccountId, $level, $currentTransactionId,$organization)
     {
+        // dump($this->bankAccount?->opening_balance);
+        // if ($this->bankAccount?->opening_balance === null) {
+        //     dd($this->bankAccount);
+        // }
         // Get the beginning balance for the bank account
         // $beginning = BankBalance::accountWide($bankAccountId)->where('organization_id', $organization)->where('status', 'beginning')->value('balance');
-        $beginning = $this->bankAccount->opening_balance;
+        $beginning = $this->bankAccount?->opening_balance;
 
         // Get the previous transaction for the same bank account and date
         $previousTransaction = self::where('bank_account_id', $bankAccountId)

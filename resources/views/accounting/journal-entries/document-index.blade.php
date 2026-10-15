@@ -77,14 +77,22 @@
       <div class="card-header d-flex justify-content-between align-items-center">
         <h4 class="mb-0"><i class="ti ti-list-details me-1"></i> Journal Entries Linked to this Document</h4>
         <div class="d-flex align-items-center">
-          @if ($model->remainingJournalEntryAmount($model->journal_amount_column) != 0)
+          {{-- @if ($model->remainingJournalEntryAmount($model->journal_amount_column) != 0)
             <span class="badge badge-outline text-warning me-3 fs-5">
               Remaining Balance: {{ format2Dec($model->remainingJournalEntryAmount($model->journal_amount_column)) }}
             </span>
-          @endif
-          @if ($model->journalEntries->count() > 0)
+          @endif --}}
+          @php
+            $allJournalEntries = $model->journalEntries
+              ->merge($model->linkedJournalEntries())
+              ->unique('id');
+          @endphp
+          @if ($allJournalEntries->count() > 0)
             <span class="badge badge-outline text-success me-3 fs-5">
-              Total: {{ format2Dec($model->journalEntries->sum('debit_amount')) }}
+              Total Debit: {{ format2Dec($allJournalEntries->sum('debit_amount')) }}
+            </span>
+            <span class="badge badge-outline text-danger me-3 fs-5">
+              Total Credit: {{ format2Dec($allJournalEntries->sum('credit_amount')) }}
             </span>
           @endif
           @can('create journal-entries')
@@ -104,6 +112,13 @@
         @include('accounting.journal-entries.table')
       </div>
     </div>
+
+    <div class="hr-text fs-3 text-muted">Journal Entries Linked from different Documents</div>
+
+    @livewire('core.journal-entry.table.linked-table', [
+      'model' => $model,
+      'modelClass' => $modelClass,
+    ])
 
     @if (!$model instanceof \App\Models\Banking\BankTransaction)
       <div class="hr-text fs-3 text-muted">Linked Bank Reconciliation Entries</div>

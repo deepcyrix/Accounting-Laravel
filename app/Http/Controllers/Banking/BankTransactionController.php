@@ -173,21 +173,28 @@ class BankTransactionController extends Controller
             // ->paginate($perPage)
             // ->withQueryString();
 
-        $unreconciledTransactionCount = (clone $transactionsQuery)->where('recon_status', 'unreconciled')->count();
+        $unreconciledTransactionCount = (clone $transactionsQuery)
+            ->whereBankAccountId($bankAcctId)
+            ->where('recon_status', 'unreconciled')
+            ->count();
         //Total Counter
         $latestRunningBalance = $transactionsQuery->first()?->balance ?? $bankAcct->opening_balance;
         $bankInflowsTotal = $transactionsQuery->sum('deposit');
         $bankOutflowsTotal = $transactionsQuery->sum('withdrawal');
 
         if ($request->get('tab') == 'unreconciledTransactions') {
-            $transactionsQuery = $transactionsQuery->where('recon_status', 'unreconciled');
+            $transactionsQuery = $transactionsQuery
+                ->whereBankAccountId($bankAcctId)
+                ->where('recon_status', 'unreconciled');
         }
 
         $iso_code = $bankAcct->currency->iso_code;
 
         $conversionRate = ConversionRate::query()->where('date', '=', date('Y-m-d'))->first()?->amount;
 
-        $transactions = $transactionsQuery->paginate($perPage);
+        $transactions = $transactionsQuery
+            ->whereBankAccountId($bankAcctId)
+            ->paginate($perPage);
         $transactions->setCollection($transactions->groupBy('viewDate'));
 
         return view(

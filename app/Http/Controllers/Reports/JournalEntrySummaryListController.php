@@ -218,7 +218,14 @@ class JournalEntrySummaryListController extends Controller
         );
 
         return redirect()
-            ->route('portal.journal-entry-summaries.show', array_merge(['journal_entry' => encrypt($journalEntry->id)], request()->all()))
+            ->route('portal.journal-entry-summaries.show', 
+                array_merge([
+                        'journal_entry' => encrypt($journalEntry->id),
+                        'model' => $journalEntry->journable ? encrypt($journalEntry->journable_type) : null,
+                        'id' => $journalEntry->journable ? encrypt($journalEntry->journable->code) : null
+                    ],
+                    request()->all(),
+                ))
             ->withSuccess('Journal Entry submitted for review successfully.');
     }
 
@@ -235,7 +242,14 @@ class JournalEntrySummaryListController extends Controller
         );
 
         return redirect()
-            ->route('portal.journal-entry-summaries.show', array_merge(['journal_entry' => encrypt($journalEntry->id)], request()->all()))
+            ->route('portal.journal-entry-summaries.show', 
+                array_merge([
+                        'journal_entry' => encrypt($journalEntry->id),
+                        'model' => $journalEntry->journable ? encrypt($journalEntry->journable_type) : null,
+                        'id' => $journalEntry->journable ? encrypt($journalEntry->journable->code) : null
+                    ],
+                    request()->all(),
+                ))
             ->withSuccess('Journal Entry submitted for posting successfully.');
     }
 
@@ -268,7 +282,14 @@ class JournalEntrySummaryListController extends Controller
         );
 
         return redirect()
-            ->route('portal.journal-entry-summaries.show', array_merge(['journal_entry' => encrypt($journalEntry->id)], request()->all()))
+            ->route('portal.journal-entry-summaries.show', 
+                array_merge([
+                        'journal_entry' => encrypt($journalEntry->id),
+                        'model' => $journalEntry->journable ? encrypt($journalEntry->journable_type) : null,
+                        'id' => $journalEntry->journable ? encrypt($journalEntry->journable->code) : null
+                    ],
+                    request()->all(),
+                ))
             ->withSuccess('Journal Entry posted successfully.');
     }
 
@@ -301,7 +322,14 @@ class JournalEntrySummaryListController extends Controller
         );
 
         return redirect()
-            ->route('portal.journal-entry-summaries.show', array_merge(['journal_entry' => encrypt($journalEntry->id)], request()->all()))
+            ->route('portal.journal-entry-summaries.show', 
+                array_merge([
+                        'journal_entry' => encrypt($journalEntry->id),
+                        'model' => $journalEntry->journable ? encrypt($journalEntry->journable_type) : null,
+                        'id' => $journalEntry->journable ? encrypt($journalEntry->journable->code) : null
+                    ],
+                    request()->all(),
+                ))
             ->withSuccess('Journal Entry status reverted successfully.');
     }
 

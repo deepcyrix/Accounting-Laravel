@@ -55,13 +55,13 @@
                 @if ($type === 'journal-entry' && isset($modelClass) && isset($model))
                   <small class="text-muted">
                     Linked Document:
-                    <strong><a href="{{ $model->route_link }}">#{{ $model->code }}</a></strong> •
+                    <strong><a href="{{ $model->route_link }}" target="_blank">#{{ $model->code }}</a></strong> •
                     Created on <strong>{{ date('F d Y', strtotime($model->created_at)) }}</strong>
                   </small>
                 @elseif ($type === 'journal-entry-summary' && $journalEntry->journable)
                   <small class="text-muted">
                     Linked Document:
-                    <strong><a href="{{ $journalEntry->journable->route_link }}">#{{ $journalEntry->journable->code }}</a></strong> •
+                    <strong><a href="{{ $journalEntry->journable->route_link }}" target="_blank">#{{ $journalEntry->journable->code }}</a></strong> •
                     Created on <strong>{{ date('F d Y', strtotime($journalEntry->journable->created_at)) }}</strong>
                   </small>
                 @endif

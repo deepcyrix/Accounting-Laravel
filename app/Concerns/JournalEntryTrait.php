@@ -5,6 +5,8 @@ namespace App\Concerns;
 use App\Models\Core\JournalEntry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 trait JournalEntryTrait
@@ -15,6 +17,43 @@ trait JournalEntryTrait
     public function journalEntries()
     {
         return $this->morphMany(\App\Models\Core\JournalEntry::class, 'Journable');
+    }
+
+    public function linkedJournalEntries(): Collection
+    {
+        $relatedDocuments = collect();
+
+        foreach ([
+            'bankTransactions',
+            'paymentRequest',
+            'paymentRequests',
+            'cashVouchers',
+            'cashAdvances',
+            'checkVouchers',
+            'pettyCashVouchers',
+            'telexVouchers',
+            'disbursementVouchers',
+            'cashAdvance',
+            'projectCashAdvance',
+            'projectCashAdvances',
+        ] as $relationshipName) {
+            if (! method_exists($this, $relationshipName)) {
+                continue;
+            }
+
+            $relationship = $this->{$relationshipName}();
+            if ($relationship instanceof Relation) {
+                $results = $relationship->getResults();
+                $relatedDocuments = $relatedDocuments->merge(
+                    $results instanceof Collection ? $results : collect([$results])->filter()
+                );
+            }
+        }
+
+        return $relatedDocuments
+            ->flatMap(fn (Model $relatedDocument) => $relatedDocument->journalEntries)
+            ->unique('id')
+            ->values();
     }
 
     public function scopeJournalEntryFilter(

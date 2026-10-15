@@ -124,14 +124,24 @@ class Invoice extends Model implements ReconTransactionDetails
 
     public function journalRequiredTaxFields(): array
     {
-        return [
+        
+        $arrrayField = [
             'government_number',
-            'tax_date',
             'supporting_document',
-            'vat_quarter_filled',
-            'itr_quarter',
-            'ewt_quarter'
         ];
+
+        // Add additional fields based on conditions
+        // If document has ewt
+        if ($this->tax_code_id || $this->ewt > 0 || $this->vat > 0 || $this->vatz > 0 || $this->vatx > 0) {
+            $arrrayField = array_merge($arrrayField, [
+                'tax_date',
+                'ewt_quarter',
+                'itr_quarter',
+                'vat_quarter_filled'
+            ]);
+        }
+
+        return $arrrayField;
     }
 
     public function getClassNameAttribute(): string

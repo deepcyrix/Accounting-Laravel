@@ -203,6 +203,31 @@ class CashAdvance extends Model
         return $this->belongsTo(PaymentRequest::class);
     }
 
+    public function cashVouchers()
+    {
+        return $this->paymentRequest->cashVouchers();
+    }
+
+    public function checkVouchers()
+    {
+        return $this->paymentRequest->checkVouchers();
+    }
+
+    public function pettyCashVouchers()
+    {
+        return $this->paymentRequest->pettyCashVouchers();
+    }
+
+    public function telexVouchers()
+    {
+        return $this->paymentRequest->telexVouchers();
+    }
+
+    public function disbursementVouchers()
+    {
+        return $this->paymentRequest->disbursementVouchers();
+    }
+
     public function address()
     {
         return $this->belongsTo(Address::class, 'address_id');

@@ -145,17 +145,26 @@ class Voucher extends Model implements ReconTransactionDetails
 
     public function journalRequiredTaxFields(): array
     {
-        return [
-            'vat_category',
+        $arrayField = [
             'deductibility',
-            'tax_date',
             'supporting_document',
-            'vat_quarter_filled',
-            'itr_quarter',
-            'ewt_quarter',
+            'vat_category',
             'expense_type',
             'receipt_date'
         ];
+
+        // Add additional fields based on conditions
+        // If document has ewt
+        if ($this->tax_code_id || $this->ewt > 0 || $this->vat > 0 || $this->vatz > 0 || $this->vatx > 0) {
+            $arrayField = array_merge($arrayField, [
+                'tax_date',
+                'ewt_quarter',
+                'itr_quarter',
+                'vat_quarter_filled'
+            ]);
+        }
+
+        return $arrayField;
     }
 
     public function moneyable()
@@ -238,6 +247,30 @@ class Voucher extends Model implements ReconTransactionDetails
     public function paymentRequests()
     {
         return $this->belongsToMany(PaymentRequest::class)->withPivot('amount');
+    }
+
+    public function cashAdvances()
+    {
+        return $this->belongsToMany(
+            CashAdvance::class,
+            'payment_request_voucher',
+            'voucher_id',
+            'payment_request_id',
+            'id',
+            'payment_request_id'
+        )->withPivot('amount');
+    }
+
+    public function projectCashAdvances()
+    {
+        return $this->belongsToMany(
+            ProjectCashAdvance::class,
+            'payment_request_voucher',
+            'voucher_id',
+            'payment_request_id',
+            'id',
+            'payment_request_id'
+        )->withPivot('amount');
     }
 
     public function categories()
