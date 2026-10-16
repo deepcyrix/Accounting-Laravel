@@ -61,6 +61,17 @@ class BIR2307Helper
 
     private const AMOUNT_PAD = 0.6; // gap kept between the amount and the ruled line
 
+    // Max width for the Part I/II address lines: they start at x=12 and must
+    // stop before the ZIP digit boxes, which begin at x=191.14 on the
+    // template (1.6mm gap). Longer addresses shrink the font size to stay
+    // on their single ruled row instead of wrapping back.
+    public const ADDR_MAX_W = 177.5;
+
+    // Font size adjustment for long addresses: instead of wrapping,
+    // reduce font size down to a minimum to keep it on one line.
+    private const ADDR_FONT_MIN = 4.0;      // smallest font size (pt)
+    private const ADDR_FONT_BASE = 9.0;     // default font size (pt)
+
     private const ROW_HEIGHT = 4.83; // measured pitch of the ruled rows
 
     // Amounts sit on the vertical centre of their ruled cell. Write(0, ...)
@@ -103,6 +114,31 @@ class BIR2307Helper
     // Date of Expiry: 8 digit slots (MM DD | YYYY)
     private const DOE_X = [171.9, 176.45, 181.19, 186.05, 190.5, 195.02, 199.76, 204.62];
 
+    /**
+     * Payee name for Part I. When the caller passes the vendor's name
+     * parts (an individual payee), print them BIR-style as
+     * "Lastname, Firstname Middlename"; otherwise the supplier_name
+     * (company name) is printed unchanged.
+     */
+    public static function formatPayeeName(array $data): string
+    {
+        $companyName = trim((string) ($data['payee_company_name'] ?? ''));
+        $lastName = trim((string) ($data['payee_last_name'] ?? ''));
+
+        // A company vendor prints its company name, mirroring Vendor::$entry
+        // precedence; only individual payees get the BIR name order.
+        if ($companyName !== '' || $lastName === '') {
+            return (string) ($data['supplier_name'] ?? '');
+        }
+
+        $parts = array_filter([
+            trim((string) ($data['payee_first_name'] ?? '')),
+            trim((string) ($data['payee_middle_name'] ?? '')),
+        ], fn ($part) => $part !== '');
+
+        return $lastName . ', ' . implode(' ', $parts);
+    }
+
     public static function generate($data, $outputFile)
     {
         $pdf = new Fpdi();
@@ -122,17 +158,19 @@ class BIR2307Helper
         /* =============== PART I – PAYEE INFO =============== */
 
         $pdf->SetXY(12, 61);
-        $pdf->Write(0, $data['supplier_name'] ?? '');
+        $pdf->Write(0, self::formatPayeeName($data));
 
         self::writeTin($pdf, $data['tin'] ?? '', self::PAYEE_TIN_Y);
 
-        $pdf->SetXY(12, 71);
-        $pdf->Write(0, $data['address'] ?? '');
+        // Payee address: single line, shrink font if needed to fit width.
+        $pdf->SetFont('Arial', '', self::ADDR_FONT_BASE);
+        self::writeAddressFitted($pdf, 71, (string) ($data['address'] ?? ''));
 
         self::writeZip($pdf, $data['zip_code'] ?? '', self::PAYEE_ZIP_Y);
 
-        $pdf->SetXY(12, 82);
-        $pdf->Write(0, $data['foreign_address'] ?? '');
+        // Foreign address
+        $pdf->SetFont('Arial', '', self::ADDR_FONT_BASE);
+        self::writeAddressFitted($pdf, 82, (string) ($data['foreign_address'] ?? ''));
 
         /* =============== PART II – PAYOR INFO =============== */
 
@@ -142,8 +180,9 @@ class BIR2307Helper
         self::writeTin($pdf, $data['payor_tin'] ?? '', self::PAYOR_TIN_Y);
         self::writeBranchCode($pdf, $data['payor_branch_code'] ?? '', self::PAYOR_TIN_Y);
 
-        $pdf->SetXY(12, 112);
-        $pdf->Write(0, $data['payor_address'] ?? '');
+        // Payor address
+        $pdf->SetFont('Arial', '', self::ADDR_FONT_BASE);
+        self::writeAddressFitted($pdf, 112, (string) ($data['payor_address'] ?? ''));
 
         self::writeZip($pdf, $data['payor_zip_code'] ?? '', self::PAYOR_ZIP_Y);
 
@@ -364,7 +403,7 @@ class BIR2307Helper
      * a common FPDI gotcha), we fall back to a conservative character-count
      * estimate so we still avoid visual overflow.
      */
-    private static function truncateToWidth(Fpdi $pdf, string $text, float $maxWidth): string
+    public static function truncateToWidth(Fpdi $pdf, string $text, float $maxWidth): string
     {
         if ($text === '' || $maxWidth <= 0) {
             return '';
@@ -398,6 +437,35 @@ class BIR2307Helper
         }
 
         return $len > 0 ? rtrim(substr($text, 0, $len)) . $ellipsis : $ellipsis;
+    }
+
+    /**
+     * Writes an address at the given baseline Y on a single line.
+     * If the address is too wide, reduces font size down to ADDR_FONT_MIN
+     * to make it fit within ADDR_MAX_W. No truncation — the font just
+     * gets as small as needed (min 6pt).
+     */
+    private static function writeAddressFitted(Fpdi $pdf, float $baselineY, string $text): void
+    {
+        if ($text === '') {
+            return;
+        }
+
+        // Find the largest font size that fits (down to minimum)
+        $fontSize = self::ADDR_FONT_BASE;
+        $pdf->SetFont('Arial', '', $fontSize);
+        $width = $pdf->GetStringWidth($text);
+
+        while ($width > self::ADDR_MAX_W && $fontSize > self::ADDR_FONT_MIN) {
+            $fontSize -= 0.5;
+            $pdf->SetFont('Arial', '', $fontSize);
+            $width = $pdf->GetStringWidth($text);
+        }
+
+        // At this point we accept whatever width at minimum font size —
+        // no truncation, no ellipsis.
+        $pdf->SetXY(12, $baselineY);
+        $pdf->Write(0, $text);
     }
 
     /** One signature block (payor or payee), at a fixed y-offset from the payor block. */

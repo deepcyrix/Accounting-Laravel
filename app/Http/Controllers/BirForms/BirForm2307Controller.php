@@ -314,6 +314,10 @@ public function moveBackVouchers(Request $request)
                     'period_to' => $formatDate($date->copy()->endOfQuarter()),
 
                     'supplier_name' => $payee?->entry ?? '',
+                    'payee_company_name' => $payee?->company_name ?? '',
+                    'payee_first_name' => $payee?->first_name ?? '',
+                    'payee_middle_name' => $payee?->middle_name ?? '',
+                    'payee_last_name' => $payee?->last_name ?? '',
                     'tin' => $payee?->tin ?? '',
                     'address' => $payeeAddress?->entry_display_for_form ?? '',
                     'zip_code' => $payeeAddress?->zip ?? '',
