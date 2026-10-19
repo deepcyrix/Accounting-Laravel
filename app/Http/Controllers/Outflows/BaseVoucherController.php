@@ -1302,7 +1302,10 @@ class BaseVoucherController extends Controller
 
         // The three payment columns are the 1st, 2nd and 3rd month of the quarter.
         $monthInQuarter = (($date->month - 1) % 3) + 1;
-        $amount = (float) $voucher->total_amt;
+        // Income payments are reported net of VAT (Subtotal Sales) — the same
+        // base the EWT is computed on. Fall back to the gross total for
+        // vouchers without a VAT breakdown.
+        $amount = (float) ($voucher->total_vat_ex > 0 ? $voucher->total_vat_ex : $voucher->total_amt);
         $taxWithheld = (float) $voucher->ewt;
         $taxCode = $voucher->taxCode;
 

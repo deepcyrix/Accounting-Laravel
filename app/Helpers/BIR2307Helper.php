@@ -107,6 +107,12 @@ class BIR2307Helper
     private const PAYOR_ROW_Y = 273.5;      // acc. no. + date of issue/expiry row
     private const SIG_BLOCK_OFFSET = 27.2;  // payee block = payor block + this
 
+    // The signatory name/designation sit in a full-width ruled cell on the
+    // template (ruled lines run x=6.7mm to x=210.6mm); both texts are
+    // centred inside it.
+    private const SIG_CELL_LEFT = 7.0;
+    private const SIG_CELL_W = 203.3;
+
     private const TAX_ACC_NO_X = 50;
 
     // Date of Issue: 8 digit slots (MM DD | YYYY)
@@ -338,7 +344,7 @@ class BIR2307Helper
             $pdf->SetFont('Arial', 'B', 7);
             $desc = self::truncateToWidth($pdf, (string) $row['desc'], self::COL_DESC_W);
             $pdf->SetXY(self::COL_DESC_X, $rowY + self::ROW_TEXT_Y_OFFSET);
-            $pdf->Cell(self::COL_DESC_W, 2.2, $desc, 0, 0, 'C');
+            $pdf->Cell(self::COL_DESC_W, 2.2, $desc, 0, 0, 'L');
 
             // ATC
             $pdf->SetFont('Arial', '', 6);
@@ -471,13 +477,16 @@ class BIR2307Helper
     /** One signature block (payor or payee), at a fixed y-offset from the payor block. */
     private static function writeSignatureBlock(Fpdi $pdf, float $yOffset, array $s): void
     {
+        // Name and designation are centred inside their full-width ruled
+        // cells. Cell() aligns internally, so this does not rely on
+        // GetStringWidth() returning a sane value (a common FPDI gotcha).
         $pdf->SetFont('Arial', 'B', 9);
-        $pdf->SetXY(90, self::PAYOR_SIG_NAME_Y + $yOffset);
-        $pdf->Write(0, (string) $s['name']);
+        $pdf->SetXY(self::SIG_CELL_LEFT, self::PAYOR_SIG_NAME_Y + $yOffset);
+        $pdf->Cell(self::SIG_CELL_W, 0, (string) $s['name'], 0, 0, 'C');
 
         $pdf->SetFont('Arial', 'I', 7);
-        $pdf->SetXY(90, self::PAYOR_SIG_DESIG_Y + $yOffset);
-        $pdf->Write(0, (string) $s['designation']);
+        $pdf->SetXY(self::SIG_CELL_LEFT, self::PAYOR_SIG_DESIG_Y + $yOffset);
+        $pdf->Cell(self::SIG_CELL_W, 0, (string) $s['designation'], 0, 0, 'C');
 
         $rowY = self::PAYOR_ROW_Y + $yOffset;
 

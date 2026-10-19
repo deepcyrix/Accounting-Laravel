@@ -356,7 +356,10 @@ public function moveBackVouchers(Request $request)
 
                     foreach ($atcVouchers as $voucher) {
                         $monthInQuarter = ((Carbon::parse($voucher->date)->month - 1) % 3) + 1;
-                        $voucherAmount = (float) $voucher->total_amt;
+                        // Income payments are reported net of VAT (Subtotal
+                        // Sales) — the base the EWT is computed on. Fall back
+                        // to the gross total when no VAT breakdown exists.
+                        $voucherAmount = (float) ($voucher->total_vat_ex > 0 ? $voucher->total_vat_ex : $voucher->total_amt);
 
                         if ($monthInQuarter === 1) {
                             $m1 += $voucherAmount;
