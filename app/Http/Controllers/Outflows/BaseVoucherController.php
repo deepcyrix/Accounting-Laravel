@@ -252,6 +252,7 @@ class BaseVoucherController extends Controller
             $voucher->creator_id = auser()->id;
             $voucher->code_optional = $request->code_optional;
             $voucher->date = $request->request_date;
+            $voucher->invoice_date = $request->invoice_date;
 
             if ($request->payor) {
                 $voucher->payor = $request->payor;
@@ -493,6 +494,7 @@ class BaseVoucherController extends Controller
             // $voucher->creator_id = auser()->id;
             $voucher->code_optional = $request->code_optional;
             $voucher->date = $request->request_date;
+            $voucher->invoice_date = $request->invoice_date;
 
             if ($request->payor) {
                 $voucher->payor = $request->payor;

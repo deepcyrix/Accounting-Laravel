@@ -57,6 +57,7 @@ class CheckVoucher extends Model implements ReconTransactionDetails
         'code',
         'code_optional',
         'date',
+        'invoice_date',
         'payee_id',
         'bank_id',
         'check_num',
@@ -130,6 +131,7 @@ class CheckVoucher extends Model implements ReconTransactionDetails
 
     protected $casts = [
         'date' => 'date',
+        'invoice_date' => 'date',
         'check_date' => 'date',
         'drafted_date' => 'datetime',
         'submitted_date' => 'datetime',

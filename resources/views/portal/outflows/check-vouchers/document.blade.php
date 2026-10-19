@@ -83,7 +83,7 @@
                 <h1>CHECK VOUCHER</h1>
                 @unless (($viewType ?? null) === 'pdf' && $voucher->shouldHideDocumentId())
                 <div class="form-group row">
-                  <label class="fs-3 col-3">No.:</label>
+                  <label class="fs-4 col-4">No.:</label>
                   <div class="col">
                     <strong>{{ $voucher->code }}</strong>
                   </div>
@@ -91,18 +91,26 @@
                 @endunless
                 @if ($voucher->code_optional)
                   <div class="form-group row">
-                    <label class="fs-3 col-3">R.C No.: </label>
+                    <label class="fs-4 col-4">R.C No.: </label>
                     <div class="col">
                       <strong>{{ $voucher->code_optional }}</strong>
                     </div>
                   </div>
                 @endif
-                <div class="form-group mb-3 row text-nowrap">
-                  <label class="fs-3 col-3">Date: </label>
+                <div class="form-group row text-nowrap">
+                  <label class="fs-4 col-4">Voucher Date: </label>
                   <div class="col">
                     <strong>{{ date('M d, Y', strtotime($voucher->date)) }}</strong>
                   </div>
                 </div>
+                @if ($voucher->invoice_date)
+                  <div class="form-group mb-3 row text-nowrap">
+                    <label class="fs-4 col-4">Invoice Date: </label>
+                    <div class="col">
+                      <strong>{{ date('M d, Y', strtotime($voucher->invoice_date)) }}</strong>
+                    </div>
+                  </div>
+                @endif
               </div>
             </div>
             <table id="doc-items-list" class="table table-bordered table-hover">

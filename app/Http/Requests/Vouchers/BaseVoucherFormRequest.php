@@ -162,6 +162,7 @@ class BaseVoucherFormRequest extends FormRequest
             'code_optional' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9 _\-()]+$/'],
             'prid' => 'nullable|exists:payment_requests,id',
             'request_date' => 'required|date',
+            'invoice_date' => 'nullable|date',
             'vendor_id' => 'required|exists:vendors,id',
             'status' => 'required|in:draft,submitted,reviewed,approved',
             'address' => 'nullable|max:255|string',

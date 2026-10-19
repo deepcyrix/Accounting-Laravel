@@ -53,6 +53,7 @@ class Voucher extends Model implements ReconTransactionDetails
         'code',
         'code_optional',
         'date',
+        'invoice_date',
         'address',
         'payment_request_id',
         'organization_id',
@@ -117,6 +118,7 @@ class Voucher extends Model implements ReconTransactionDetails
 
     protected $casts = [
         'date' => 'date',
+        'invoice_date' => 'date',
         'drafted_date' => 'datetime',
         'submitted_date' => 'datetime',
         'uploaded_date' => 'datetime',

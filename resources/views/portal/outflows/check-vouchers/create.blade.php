@@ -68,12 +68,18 @@
                       </div>
                     </div>
                     <div class="form-group row">
-                      <label class="form-label col col-3">Date: </label>
+                      <label class="form-label col col-3">Voucher Date: </label>
                       <div class="col">
                         <input type="date" name="request_date" class="form-control form-control-sm" id="datepicker-2" value="{{ old('request_date', date('Y-m-d')) }}" required/>
                         @include('_partials.validation', [
                           'invalid' => 'enter date'
                         ])
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="form-label col col-3">Invoice Date:</label>
+                      <div class="col">
+                        <input type="date" name="invoice_date" class="form-control form-control-sm" value="{{ old('invoice_date') }}"/>
                       </div>
                     </div>
                   </div>

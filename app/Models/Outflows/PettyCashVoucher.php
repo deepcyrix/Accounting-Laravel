@@ -54,6 +54,7 @@ class PettyCashVoucher extends Model
         'code',
         'code_optional',
         'date',
+        'invoice_date',
         'organization_id',
         'organization_branch_id',
         'total_amt',
@@ -106,6 +107,7 @@ class PettyCashVoucher extends Model
 
     protected $casts = [
         'date' => 'date',
+        'invoice_date' => 'date',
         'drafted_date' => 'datetime',
         'submitted_date' => 'datetime',
         'uploaded_date' => 'datetime',
