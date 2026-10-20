@@ -65,3 +65,7 @@ database:
 documentation:
   - changed-files:
       - any-glob-to-any-file: '**/*.md'
+
+package:
+  - changed-files:
+      - any-glob-to-any-file: 'composer.json'
