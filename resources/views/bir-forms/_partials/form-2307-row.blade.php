@@ -9,7 +9,7 @@
   <td>{{ $item['payee'] }}</td>
   <td>{{ $item['type'] }}</td>
   <td>{{ $item['atc'] }}</td>
-  <td>{{ date('M j, Y', strtotime($item['date'])) }}</td>
+  <td>{{ date('M j, Y', strtotime($item['invoice_date'] ?? $item['date'])) }}</td>
   <td class="text-end">
     <a class="modal-trigger-particular"
        type="button"

@@ -272,7 +272,7 @@ public function moveBackVouchers(Request $request)
         }
 
         $groups = $vouchers->groupBy(function ($voucher) {
-            $date = Carbon::parse($voucher->date);
+            $date = Carbon::parse($voucher->invoice_date ?? $voucher->date);
 
             return $voucher->payee_id . '|' . $date->year . '-Q' . $date->quarter;
         });
@@ -285,7 +285,7 @@ public function moveBackVouchers(Request $request)
 
         foreach ($groups as $group) {
             $first = $group->first();
-            $date = Carbon::parse($first->date);
+            $date = Carbon::parse($first->invoice_date ?? $first->date);
             $payee = $first->payee;
             $payeeAddress = $payee?->activeAddress() ?? $payee?->primaryAddress() ?? $payee?->addresses()->first();
             $organization = $first->organization;
@@ -293,14 +293,13 @@ public function moveBackVouchers(Request $request)
 
             $quarterLabel = 'Q' . $date->quarter . ' ' . $date->year;
 
-            // Grouped: aggregate the group per ATC into sheets of max 5 ATC
+            // Grouped: aggregate the group per ATC into sheets of max 10 ATC
             // lines. Individual: every voucher is its own row, into sheets
             // of max 10 rows.
-            $sheetSize = 5;
+            $sheetSize = 10;
 
             if ($mode === 'individual') {
                 $entries = $group->map(fn ($voucher) => collect([$voucher]))->values();
-                $sheetSize = 10;
             } else {
                 $entries = $group->groupBy(fn ($voucher) => (int) $voucher->tax_code_id)->values();
             }
@@ -355,7 +354,8 @@ public function moveBackVouchers(Request $request)
                     $m1 = $m2 = $m3 = $amount = $tax = 0.0;
 
                     foreach ($atcVouchers as $voucher) {
-                        $monthInQuarter = ((Carbon::parse($voucher->date)->month - 1) % 3) + 1;
+                        $voucherDate = Carbon::parse($voucher->invoice_date ?? $voucher->date);
+                        $monthInQuarter = (($voucherDate->month - 1) % 3) + 1;
                         // Income payments are reported net of VAT (Subtotal
                         // Sales) — the base the EWT is computed on. Fall back
                         // to the gross total when no VAT breakdown exists.
@@ -524,6 +524,7 @@ public function moveBackVouchers(Request $request)
                     'type_key' => $this->typeKey($typeLabel),
                     'total_amt' => $voucher->total_amt,
                     'date' => Carbon::parse($voucher->date)->format('Y-m-d'),
+                    'invoice_date' => $voucher->invoice_date?->format('Y-m-d'),
                     'payee' => $voucher->payee?->entry ?? 'Unassigned',
                     'atc' => $voucher->taxCode?->code ?? 'N/A',
                     'status' => $voucher->latestStatus?->name ?? 'unknown',
@@ -730,7 +731,13 @@ public function moveBackVouchers(Request $request)
             }
 
             if ($dateStart && $dateEnd) {
-                $query->whereBetween('date', [$dateStart, $dateEnd]);
+                $query->where(function ($q) use ($dateStart, $dateEnd) {
+                    $q->whereBetween('invoice_date', [$dateStart, $dateEnd])
+                      ->orWhere(function ($q2) use ($dateStart, $dateEnd) {
+                          $q2->whereNull('invoice_date')
+                             ->whereBetween('date', [$dateStart, $dateEnd]);
+                      });
+                });
             }
 
             if ($vendorFilter) {

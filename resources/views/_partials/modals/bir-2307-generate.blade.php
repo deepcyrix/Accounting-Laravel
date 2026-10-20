@@ -23,6 +23,12 @@
           <h3 class="mb-3">Generate BIR Form 2307</h3>
 
           <div class="mb-3">
+            <label class="form-label required">Date</label>
+            <input type="date" name="date" class="form-control" required
+                   value="{{ ($voucher->invoice_date ?? $voucher->date)?->format('Y-m-d') }}">
+          </div>
+
+          <div class="mb-3">
             <label class="form-label">Payee</label>
             <input type="text" class="form-control" value="{{ $voucher->payee?->entry ?? '' }}" disabled>
           </div>

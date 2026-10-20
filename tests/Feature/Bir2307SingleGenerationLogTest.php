@@ -28,6 +28,7 @@ test('generating a single 2307 from the voucher page logs a Single activity', fu
 
     $response = $this->get(route('portal.telex-vouchers.generateBir2307', [
         'cipher' => encrypt($voucher->code),
+        'date' => now()->format('Y-m-d'),
         'payee_representative' => 'Jane Doe',
         'payor_representative' => 'John Smith',
     ]));

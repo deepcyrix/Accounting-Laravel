@@ -1260,6 +1260,7 @@ class BaseVoucherController extends Controller
         }
 
         $validated = $request->validate([
+            'date' => 'required|date',
             'payee_representative' => 'required|string|max:100',
             'payee_title' => 'nullable|string|max:100',
             'payor_representative' => 'required|string|max:100',
@@ -1272,7 +1273,7 @@ class BaseVoucherController extends Controller
 
             Storage::disk('local_public')->makeDirectory('prints/pdf');
 
-            BIR2307Helper::generate($this->buildBir2307Data($voucher, $validated), $outputPath);
+            BIR2307Helper::generate($this->buildBir2307Data($voucher, $validated, Carbon::parse($validated['date'])), $outputPath);
 
             tracelog($voucher, 'used in generating Single 2307 form');
 
@@ -1290,9 +1291,9 @@ class BaseVoucherController extends Controller
         }
     }
 
-    private function buildBir2307Data($voucher, array $signatories): array
+    private function buildBir2307Data($voucher, array $signatories, ?Carbon $date = null): array
     {
-        $date = Carbon::parse($voucher->date);
+        $date = $date ?? Carbon::parse($voucher->date);
         $formatDate = fn ($d) => Carbon::parse($d)->format('mdY');
         $formatAmount = fn ($value) => ($value === null || $value == 0) ? '' : number_format((float) $value, 2);
 

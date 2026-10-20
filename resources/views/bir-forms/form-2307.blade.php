@@ -544,7 +544,7 @@
     }
 
     var generateModeHints = {
-      grouped: 'Vouchers are grouped per vendor and quarter. Each form holds a maximum of 5 ATC codes; groups with more ATCs are split into multiple forms.',
+      grouped: 'Vouchers are grouped per vendor and quarter. Each form holds a maximum of 10 ATC codes; groups with more ATCs are split into multiple forms.',
       individual: 'Each voucher prints on its own row, grouped per vendor and quarter. Each form holds a maximum of 10 rows; groups with more vouchers are split into multiple forms.',
     };
 
