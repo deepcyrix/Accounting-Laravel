@@ -30,7 +30,7 @@ class Approvable extends Model
         'date_approved',
         'approvable_type',
         'approvable_id',
-        'type', // e.g., 'approver', 'reviewer', 'endorser', etc.
+        'type',
     ];
 
     public function organization()
@@ -53,32 +53,47 @@ class Approvable extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $user = $model->creator
-                ->select('first_name', 'last_name', 'id')
-                ->where('id', $model->creator_id)
-                ->first();
-            if ($user) {
-                $first = normalizeName($user->first_name);
-                $last  = normalizeName($user->last_name);
-
-                $prefix = substr($first, 0, 1).
-                    substr($last, 0, 3).
-                    str_pad(date('y', strtotime($model->date_approved)), STR_PAD_LEFT).
-                    str_pad(date('m', strtotime($model->date_approved)), STR_PAD_RIGHT);
-                    $count = static::where('organization_id', $model->organization_id)
-                        ->where('creator_id', $model->creator_id)
-                        ->count();
-                    $approvalId = strtoupper($prefix).str_pad($count, STR_PAD_LEFT).generateShortUUID();
-            }
-            else {
-                $prefix = 'UNK'. // Abbreviation for Unknown
-                    str_pad(date('y', strtotime($model->date_approved)), STR_PAD_LEFT).
-                    str_pad(date('m', strtotime($model->date_approved)), STR_PAD_RIGHT); 
-                $count = static::where('organization_id', $model->organization_id)->count();  // A general count if no user exists
-                $approvalId = strtoupper($prefix).str_pad($count, STR_PAD_LEFT).generateShortUUID();
-            }
-
-            $model->code = $approvalId;
+            $model->code = static::generateCode($model);
         });
+
+        static::updating(function ($model) {
+            if ($model->isDirty('creator_id')) {
+                $model->code = static::generateCode($model);
+            }
+        });
+    }
+
+    public static function generateCode($model): string
+    {
+        $user = User::select('first_name', 'last_name', 'id')
+            ->where('id', $model->creator_id)
+            ->first();
+
+        $dateApproved = $model->date_approved ?? now();
+
+        if ($user) {
+            $first = normalizeName($user->first_name);
+            $last  = normalizeName($user->last_name);
+
+            $prefix = substr($first, 0, 1)
+                . substr($last, 0, 3)
+                . str_pad(date('y', strtotime($dateApproved)), 2, '0', STR_PAD_LEFT)
+                . str_pad(date('m', strtotime($dateApproved)), 2, '0', STR_PAD_RIGHT);
+
+            $count = static::where('organization_id', $model->organization_id)
+                ->where('creator_id', $model->creator_id)
+                ->when($model->exists, fn ($q) => $q->where('id', '!=', $model->id))
+                ->count();
+        } else {
+            $prefix = 'UNK'
+                . str_pad(date('y', strtotime($dateApproved)), 2, '0', STR_PAD_LEFT)
+                . str_pad(date('m', strtotime($dateApproved)), 2, '0', STR_PAD_RIGHT);
+
+            $count = static::where('organization_id', $model->organization_id)
+                ->when($model->exists, fn ($q) => $q->where('id', '!=', $model->id))
+                ->count();
+        }
+
+        return strtoupper($prefix) . str_pad($count, 3, '0', STR_PAD_LEFT) . generateShortUUID();
     }
 }

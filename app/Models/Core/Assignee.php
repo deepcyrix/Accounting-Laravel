@@ -116,6 +116,15 @@ class Assignee extends Model
                 return;
             }
 
+            if (!$model->assigneable) {
+                \Log::warning('No assigneable document found', [
+                    'id' => $model->id,
+                    'assigneable_type' => $model->assigneable_type,
+                    'assigneable_id' => $model->assigneable_id,
+                ]);
+                return;
+            }
+
             if ($model->creator_id === $model->assignee_id) {
                 \Log::info('Creator is same as assignee, skipping notification', [
                     'creator_id' => $model->creator_id,

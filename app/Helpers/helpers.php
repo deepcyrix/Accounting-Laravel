@@ -674,6 +674,11 @@ function activeReportsMenu()
     return activeMenuByUrlSegment('reports');
 }
 
+function activeBackofficeMenu()
+{
+    return activeMenuByUrlSegment('backoffice');
+}
+
 function activeSettingsMenu()
 {
     return activeMenuByUrlSegment('settings');

@@ -429,6 +429,20 @@
             </div>
           </li>
           @endcan
+          @if(auth()->user()->type === 'backoffice')
+            <li class="nav-item dropdown {{ activeBackofficeMenu() }}">
+              <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">
+                <span class="nav-link-title">
+                  Backoffice
+                </span>
+              </a>
+              <div class="dropdown-menu" data-bs-popper="static">
+                <a class="dropdown-item {{ activeMenu('portal.backoffice.sales-invoices.index') }}" href="{{ route('portal.backoffice.sales-invoices.index') }}">
+                  <span class="nav-link-title">Sales Invoices</span>
+                </a>
+              </div>
+            </li>
+          @endif
         </ul>
       </div>
     </div>

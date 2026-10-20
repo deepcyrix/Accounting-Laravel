@@ -34,8 +34,8 @@
                 <form action="{{ $approval_url }}" method="POST">
                   @csrf
                   <div class="d-grid gap-2"
-                    data-bs-toggle="tooltip" 
-                    data-bs-placement="bottom" 
+                    data-bs-toggle="tooltip"
+                    data-bs-placement="bottom"
                     title="All required reviewers have approved. You may proceed.">
                     <button type="submit" id="approve-entry-btn" class="btn btn-success mb-1">
                       <i class="ti ti-file-like icon"></i>
@@ -45,8 +45,8 @@
                 </form>
               @else
                 <div class="d-grid gap-2"
-                  data-bs-toggle="tooltip" 
-                  data-bs-placement="bottom" 
+                  data-bs-toggle="tooltip"
+                  data-bs-placement="bottom"
                   title="You cannot proceed: All assigned reviewers must approve this entry before proceeding.">
                   <button type="submit" id="approve-entry-btn" class="btn btn-success mb-1" disabled>
                     <i class="ti ti-file-like icon"></i>
@@ -67,7 +67,7 @@
             <form action="{{ $approval_url }}" method="POST">
               @csrf
               <div class="d-grid gap-2"
-                data-bs-toggle="tooltip" 
+                data-bs-toggle="tooltip"
                 data-bs-placement="bottom">
                 <button type="submit" id="approve-entry-btn" class="btn btn-success mb-1">
                   <i class="ti ti-file-like icon"></i>

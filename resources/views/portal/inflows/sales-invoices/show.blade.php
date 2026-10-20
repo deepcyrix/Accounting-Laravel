@@ -2,6 +2,19 @@
 
 @section('title', 'View Sales Invoice')
 
+@section('header-actions')
+  @php
+    $alterableStatuses = ['Draft', 'For Review', 'For Approval', 'Approved', 'Sent to client'];
+  @endphp
+  @if (auth()->user()->type === 'backoffice' && in_array($invoice->currentStatus()?->name, $alterableStatuses, true))
+    <div class="col-auto ms-auto">
+      <a href="{{ route('portal.backoffice.sales-invoices.alter', $cipher) }}" class="btn btn-warning">
+        <i class="ti ti-edit icon"></i> <span>Alter Document</span>
+      </a>
+    </div>
+  @endif
+@endsection
+
 @section('vendor-styles')
 @endsection
 
