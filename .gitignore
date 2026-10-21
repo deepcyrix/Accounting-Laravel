@@ -30,4 +30,4 @@ tests/Coverage/
 .DS_Store
 .superpowers
 docs
-.phpunit.cache/test-results
+/.phpunit.cache/test-results
