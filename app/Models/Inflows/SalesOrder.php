@@ -21,6 +21,7 @@ use App\Models\StatusFlag;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
@@ -136,7 +137,7 @@ class SalesOrder extends Model
                     // ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
                     ->withTimestamps();
     }
-    public function salesOrderItems()
+    public function salesOrderItems(): HasMany
     {
         return $this->hasMany(SalesOrderItem::class);
     }

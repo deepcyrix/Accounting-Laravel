@@ -19,7 +19,6 @@ use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\OtherInflowPeriod;
 use App\Models\Inflows\ProductItem;
 use App\Models\Inflows\SalesOrder;
-use App\Models\Inflows\ServiceItem;
 use App\Models\Organization;
 use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\BudgetAllocationPeriod;
@@ -54,60 +53,6 @@ class InterfaceController extends Controller
         return response()->json([
             'vendor' => $vendor, 'address' => $address,
         ]);
-    }
-
-    public function getServiceItems()
-    {
-        $projectId = request('project_id');
-        $is_all = request('is_all');
-
-        if($projectId !== null) {
-            $options = ServiceItem::organizationWide()->where('project_id', $projectId)->get();
-        }
-        else if ($is_all){
-            $options = ServiceItem::organizationWide()->get();
-        } else {
-            $options = ServiceItem::organizationWide()->whereNull('project_id')->get();
-        }
-        $formattedOptions = [];
-        foreach ($options as $option) {
-            $formattedOptions[] = [
-                'id' => $option->id,
-                'text' => $option->name,
-            ];
-        }
-
-        return response()->json($formattedOptions);
-    }
-
-
-    public function getServiceDetails($id)
-    {
-        $si = ServiceItem::findOrFail($id);
-        if ($si) {
-            $breakdowns = $si->breakdowns;
-            if ($breakdowns->count() > 0) {
-                return response()->json([
-                    'itemId' => $si->id,
-                    'itemText' => $si->name,
-                    'description' => $si->description,
-                    'vat_type' => $si->vat_type,
-                    'quantity' => $si->duration,
-                    'amount' => $si->amount,
-                    'breakdowns' => $breakdowns,
-                ]);
-            }
-
-            return response()->json([
-                'itemId' => $si->id,
-                'itemText' => $si->name,
-                'description' => $si->description,
-                'vat_type' => $si->vat_type,
-                'quantity' => $si->duration,
-                'amount' => $si->amount,
-                'breakdowns' => null,
-            ]);
-        }
     }
 
     public function getSignatories($type)

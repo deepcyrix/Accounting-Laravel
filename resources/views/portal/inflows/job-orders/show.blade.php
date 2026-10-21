@@ -74,7 +74,7 @@
                 'cipher' => $cipher
               ])
               @break
-            @case('With service invoice')
+            @case('With invoice')
               <div class="card border-0 mb-3">
                 <div class="card-body row m-1">
                   <form action="{{ route(userside(). '.job-orders.fulfill', $cipher) }}" method="POST">

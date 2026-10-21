@@ -31,8 +31,8 @@ class SalesOrders extends AbstractBaseWidget
         $approveCount = $this->queryStatusCount('Approved by client');
         $approveAmt = $this->queryStatusAmt('Approved by client');
 
-        $withInvoiceCount = $this->queryStatusCount('With sales invoice');
-        $withInvoiceAmt = $this->queryStatusAmt('With sales invoice');
+        $withInvoiceCount = $this->queryStatusCount('With invoice');
+        $withInvoiceAmt = $this->queryStatusAmt('With invoice');
 
         $fulfilledCount = $this->queryStatusCount('Fulfilled');
         $fulfilledAmt = $this->queryStatusAmt('Fulfilled');
@@ -57,7 +57,7 @@ class SalesOrders extends AbstractBaseWidget
             [
                 'icon' => 'ti-send',
                 'iconbg' => 'bg-cyan-lt',
-                'header' => 'Sent to Client',
+                'header' => 'Sent to client',
                 'content' => $this->formatNumber($sentAmt),
                 'subheader' => "{$sentCount} entries",
                 'url' => appendQueryParams(['status' => 'Sent to client']),
@@ -65,7 +65,7 @@ class SalesOrders extends AbstractBaseWidget
             [
                 'icon' => 'ti-user-check',
                 'iconbg' => 'bg-lime-lt',
-                'header' => 'Approved by Client',
+                'header' => 'Approved by client',
                 'content' => $this->formatNumber($approveAmt),
                 'subheader' => "{$approveCount} entries",
                 'url' => appendQueryParams(['status' => 'Approved by client']),
@@ -73,10 +73,10 @@ class SalesOrders extends AbstractBaseWidget
             [
                 'icon' => 'ti-files',
                 'iconbg' => 'bg-azure-lt',
-                'header' => 'With Invoice',
+                'header' => 'With invoice',
                 'content' => $this->formatNumber($withInvoiceAmt),
                 'subheader' => "{$withInvoiceCount} entries",
-                'url' => appendQueryParams(['status' => 'With sales invoice']),
+                'url' => appendQueryParams(['status' => 'With invoice']),
             ],
             [
                 'icon' => 'ti-checkbox',

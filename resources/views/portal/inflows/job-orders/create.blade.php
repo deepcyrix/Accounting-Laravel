@@ -45,7 +45,7 @@
                       <table class="table">
                         <tbody>
                           <tr>
-                            <td class="col-3 trlabel no-bb ps-2" style="border:none">Project:</td>
+                            <td class="col-3 trlabel no-bb ps-2" style="border:none">Project:<x-req /></td>
                             <td class="col-9 p-1 no-bb" style="border:none">
                               <div class="position-relative">
                                 @livewire('masterlist.projects.component.select-input', [
@@ -88,7 +88,7 @@
                                 name="code_optional"
                                 class="form-control"
                                 maxlength="30"
-                                pattern="^[A-Za-z0-9 _\\-()]{0,30}$"
+                                pattern="^[A-Za-z0-9 _\-\(\)]{0,30}$"
                                 value="{{ old('code_optional') }}"
                                 placeholder="Enter reference code" />
                               <small class="text-muted">Up to 30 alphanumeric characters, spaces, underscores, dashes, and parentheses.</small>
@@ -114,109 +114,12 @@
                   <div class="col"></div>
                 </div>
                 <div class="row">
-                  <div class="col"></div>
-                  <div class="col-10">
-                    <button class="btn btn-sm-new-variation btn-outline-primary me-2" type="button" data-bind='click: addLine'><i class="ti ti-plus"></i> New Order Item</button>
-                    <a class="btn btn-sm-new-variation btn-outline-primary" href="{{ route(userside(). '.service-items.index') }}" target="_blank">Manage Service Items
-                    </a>
-                    <div class="card-table table-responsive">
-                      <table class="table">
-                        <thead>
-                          <tr>
-                            <th style="background: #fff; color: #206bc4;">Item</th>
-                            <th style="background: #fff; color: #206bc4;">Description</th>
-                            <th style="background: #fff; color: #206bc4;">Quantity</th>
-                            <th style="background: #fff; color: #206bc4;">Unit Cost</th>
-                            <th style="background: #fff; color: #206bc4;">Subtotal</th>
-                            <th style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody id="body-lines" class="repeater" data-bind="foreach: lines">
-                          <tr class="default-pos" valign="top">
-                            <td>
-                              <select name="item" class="orderservices form-select form-control mt-1" data-bind="value: item" required>
-                                <option value="" selected disabled>Select Item</option>
-                              </select>
-                              @include('_partials.validation', [
-                                'invalid' => 'Select an Item',
-                              ])
-                              <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
-                            </td>
-                            <td>
-                              <div class="grow-wrap">
-                                <input type="text" name="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
-                                @include('_partials.validation', [
-                                  'invalid' => 'enter description'
-                                ])
-                                <table style="border-collapse: separate">
-                                  <tbody class="sv-breakdowns" data-bind="foreach: breakdowns">
-                                    <tr>
-                                      <td style="padding:0px;">
-                                        <input placeholder="description" data-bind='value: brk_desc'
-                                        class="brkdescription form-control form-control-sm" style="width: 100%" required />
-                                        @include('_partials.validation', [
-                                          'valid' => 'Looks good!'
-                                        ])
-                                      </td>
-                                      <td style="padding:0px">
-                                        <input type="text" placeholder="quantity" data-bind='value: brk_qty'
-                                        class="brkqty form-control form-control-sm d-inline" style="width: 100%"
-                                        onkeypress="validateInput(event)"/>
-                                        @include('_partials.validation', [
-                                          'valid' => 'Looks good!'
-                                        ])
-                                      </td>
-                                      <td class="text-center" style="padding:0px">
-                                        <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
-                                      </td>
-                                    </tr>
-                                  </tbody>
-                                </table>
-                                <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'><small>Add Breakdown</small></a>
-                              </div>
-                            </td>
-                            <td>
-                              <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' name="quantity" class="form-control @error('quantity') is-invalid @enderror" placeholder="Quantity" min="1" step="0.1">
-                              @include('_partials.validation', [
-                                'valid' => 'Looks good!'
-                              ])
-                            </td>
-                            <td>
-                              <div class="input-group">
-                                <span class="input-group-text" style="height: 36px; background-color: transparent">
-                                  {{ getCurrencySymbol() }}
-                                </span>
-                                <input class="maskedInput form-control input-right-radius display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
-                                <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
-                                @include('_partials.validation', [
-                                  'valid' => 'Looks good!'
-                                ])
-                              </div>
-                            </td>
-                            <td>
-                              <input type="hidden" data-bind='value: subtotal()'>
-                              <h4 class="mt-2 text-end" data-bind='text: formatCurrency(subtotal())' > </h4>
-                            </td>
-                            <td>
-                              <button data-bind='click: $parent.removeLine' class="btn btn-icon btn-ghost-danger" type="button" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete">
-                                <i class="ti ti-trash icon"></i>
-                              </button>
-                            </td>
-                          </tr>
-                        </tbody>
-                        <tfoot>
-                          <td colspan="4" class="text-end">Total Amount:</td>
-                          <td class="text-end">
-                            <input type="hidden" name="so_lines" data-bind='value: soItems'>
-                            <input type="hidden" name="total_amount" id="total_amount" data-bind='value: grandTotal()'>
-                            <h4 style="border-bottom-style: double;" data-bind='text: formatCurrency(grandTotal())'></h4>
-                          </td>
-                          <td></td>
-                        </tfoot>
-                      </table>
-                    </div>
+                  <div class="col">
+                    @livewire('inflows.order-components.order-item-input', [
+                      'type'    => 'service',
+                      'orderId' => null,
+                    ])
                   </div>
-                  <div class="col"></div>
                 </div>
                 @include('_partials.signatories.create-page')
               </div>
@@ -232,16 +135,13 @@
           @include('_partials.danger-alert')
           @include('_partials.info-alert')
         </div>
-        @include('_partials.form-group-buttons', ['hasKnockout' => true])
+        @include('_partials.form-group-buttons', ['hasKnockout' => false])
       </div>
     </div>
   </div>
 @endsection
 
 @section('modals')
-  @include('_partials.modals.repeater-delete', [
-    'msg' => 'This could be undone. But adding atleast 1 breakdown entry is required.'
-  ])
   @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',
@@ -282,10 +182,9 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
+  {{-- The signatories JS below calls $('.signatory-repeater').repeater(); the plugin
+       lives only in this file, so loading it here is load-bearing. --}}
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
-  @include('_partials.amount-masking-repeater-js')
-  @include('_partials.order-service-items')
 @endsection
 
 @section('page-scripts')
@@ -297,268 +196,5 @@
 
 @include('_partials.jshelpers.currency-format-js')
 
-<script>
-  $(document).ready(function (){
-    getServiceItems();
-  });
-</script>
-
-<script type="text/javascript">
-  $(document).ready(function () {
-    $('.orderservices').select2({
-      // dropdownAutoWidth: true,
-      // width: '100%'
-    });
-  });
-</script>
-<script type="text/javascript">
-function validateInput(event) {
-  const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
-  const input = event.key;
-
-  if (specialChars.test(input)) {
-    event.preventDefault();
-  }
-}
-//Register Custom Validation
-ko.validation.rules['notGreater'] = {
-    validator: function (val, params) {
-      if(isNaN(val)){
-        val = 0;
-      }
-      return parseFloat(val) <= parseInt(params);
-    },
-    message: 'The field must not be greater than quantity'
-};
-ko.validation.registerExtenders();
-
-ko.validation.init({
-  messagesOnModified: true,
-  insertMessages: false,
-})
-
-
-var ItemBreakdown = function(){
-  var self = this;
-  //Extend and validation belong to validation extension
-  self.brk_desc = ko.observable().extend({ required: {message: 'Description Breakdown is required '} });
-  self.brk_qty = ko.observable();
-  // .extend({
-  //   required: {message:'Quantity Breakdown is required '} ,
-  // });
-
-  self.errors = ko.validation.group(self);
-}
-var ItemLine = function(soItem) {
-  var self = this;
-  self.item = ko.observable(soItem ? soItem.itemID: '');
-  self.itemText = ko.observable(soItem? soItem.item:'');
-
-  self.item.subscribe(function (serviceItemId) {
-    if (serviceItemId) {
-      $.ajax({
-        url: route('service.fetch', serviceItemId),
-        method: 'GET',
-        dataType: 'json',
-        success: function (data) {
-          self.itemText(data.itemText);
-          self.description(data.description);
-          self.breakdowns.removeAll();
-          self.quantity(data.quantity);
-          self.displayCost(data.amount);
-          $('.display_cost').trigger('input');
-          if (data.breakdowns && data.breakdowns.length > 0) {
-            data.breakdowns.forEach(function (breakdown) {
-              var newBreakdown = new ItemBreakdown();
-              newBreakdown.brk_desc(breakdown.description);
-              newBreakdown.brk_qty(breakdown.qty);
-              self.breakdowns.push(newBreakdown);
-            });
-          }
-        },
-        error: function (error) {
-          console.error(error);
-        }
-      });
-    }
-  });
-
-  self.description = ko.observable(soItem? soItem.description:'');
-  self.quantity = ko.observable(soItem? soItem.quantity: 1);
-  self.maskedNumber = ko.observable(soItem? soItem.unit_cost: 1);
-  self.unit_cost = ko.observable(soItem? soItem.unit_cost: 1);
-  self.updateMaskedNumber = function (data, event) {
-      var inputElement = event.target; // Get the current input element
-      var inputValue = inputElement.value.replace(/[^\d.]/g, '');
-      var formattedValue = self.formatNumber(inputValue);
-
-      self.maskedNumber(formattedValue);
-      self.unit_cost(inputValue);
-  };
-
-  self.formatNumber = function (value) {
-      var parts = value.toString().split('.');
-      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-      return parts.join('.');
-  };
-
-  self.displayCost = ko.computed({
-      read: function () {
-          return self.formatNumber(self.maskedNumber());
-      },
-      write: function (value) {
-          var cleanedValue = value.replace(/[^\d.]/g, '');
-          self.maskedNumber(cleanedValue);
-          self.unit_cost(cleanedValue);
-      }
-  });
-
-  self.subtotal = ko.pureComputed(function() {
-    return self.quantity() * self.unit_cost();
-  });
-  self.breakdowns = ko.observableArray();
-  // Subscribe to changes in the quantity value and update the breakdowns
-  self.total_breakdown = ko.pureComputed(function(){
-    var vat = 0;
-    $.each(self.breakdowns(), function() {
-      var brkQty = parseFloat(this.brk_qty());
-      if (!isNaN(brkQty)) {
-        vat += brkQty;
-      }
-    });
-    return vat
-  }).extend({
-    notGreater: {
-      params: self.quantity,
-      message: 'Quantity Breakdown must not be greater than quantity '
-    }
-  }).extend({validatable: true});
-
-  self.errors = ko.validation.group(self);
-};
-
-var ItemTotal = function() {
-  var self = this;
-  self.flashAlert = function (msg, type = 'error') {
-    flashAlert(msg, type)
-  }
-  self.soItems = ko.observable();
-
-  @if(old('so_lines'))
-  var orders = @json(old('so_lines'));
-    var mappedOrders = $.map(JSON.parse(orders), function(item) { return new ItemLine(item) });
-    self.lines = ko.observableArray(mappedOrders);
-    @else
-    self.lines = ko.observableArray([new ItemLine()]);
-  @endif
-
-  self.errors = ko.pureComputed(function() {
-        var dataToSave = $.map(self.lines(), function(line) {
-          var brkdowns = $.map(line.breakdowns(), function(brkline) {
-            var length = brkline.errors().length + line.errors().length;
-            var messages = brkline.errors().concat(line.errors());
-            return {
-              length: length,
-              messages: messages
-            }
-          });
-          return brkdowns
-        })
-        return dataToSave;
-      })
-  self.grandTotal = ko.pureComputed(function() {
-      var total = 0;
-      $.each(self.lines(), function() { total += this.subtotal() });
-      var dataToSave = $.map(self.lines(), function(line) {
-        var brkdowns = $.map(line.breakdowns(), function(brkline) {
-            return { brk_desc: brkline.brk_desc(), brk_qty: brkline.brk_qty() }
-        });
-        return {
-          itemID: line.item(),
-          item: line.itemText(),
-          description: line.description(),
-          quantity: line.quantity(),
-          unit_cost: line.unit_cost(),
-          subtotal: line.subtotal(),
-          breakdowns: brkdowns,
-          item_id: line.item(),
-        }
-      });
-      self.soItems(JSON.stringify(dataToSave));
-      return total;
-  });
-
-  self.addLine = function() {
-    self.lines.push(new ItemLine());
-    setTimeout(function () {
-      $('.orderservices').select2({
-        dropdownAutoWidth: true,
-        width: '100%',
-      });
-    }, 100);
-    getServiceItems();
-  };
-  self.removeLine = function(line) {
-    document.getElementById('repeater-delete').addEventListener('click', function(){
-      self.lines.remove(line)
-    })
-  };
-
-  self.addBreakline = function(line) {
-    line.breakdowns.push(new ItemBreakdown())
-  };
-
-  self.removeBreakline = function(breakline) {
-    $.each(self.lines(), function() { this.breakdowns.remove(breakline) })
-  };
-
-  self.draftForm = function() {
-    var errorMessages = self.errors().map(function(error) {
-      return error['messages'];
-    });
-    var uniqueMessages = [...new Set(errorMessages.flat())];
-    if(self.grandTotal() > 0) {
-      if (self.errors().every(function(value) { return value['length'] === 0 })) {
-        $('#so-status').val('draft');
-        document.getElementById('so-form').dispatchEvent(new Event('submit'));
-      }
-      else{
-        self.flashAlert('Please check your submission', 'warning')
-      }
-    } else {
-      self.flashAlert('Invalid amount should be greater than zero.')
-    }
-  }
-
-  self.submitForm = function() {
-    var errorMessages = self.errors().map(function(error) {
-        return error['messages'];
-    });
-    var uniqueMessages = [...new Set(errorMessages.flat())];
-    if(self.grandTotal() > 0){
-      if (self.errors().every(function(value) { return value['length'] === 0 })) {
-        $('#so-status').val('sent');
-        document.getElementById('so-form').dispatchEvent(new Event('submit'));
-      }
-      else{
-        self.flashAlert(uniqueMessages, 'warning');
-      }
-    } else {
-      self.flashAlert('Invalid, amount should be greater than zero.')
-    }
-  }
-
-  self.resetForm = function(event){
-    let alert = document.getElementById("alert-success")
-      alert.classList.remove("d-none");
-      document.getElementById("success-msg").innerHTML = 'Form Reset, Success!'
-      setTimeout(function() {
-        alert.classList.add('fade-out');
-      }, 1100);
-    document.getElementById('so-form').reset();
-  }
-};
-
-ko.applyBindings(new ItemTotal());
-</script>
+@include('_partials.order-items-submit-js', ['submitStatus' => 'sent'])
 @endsection

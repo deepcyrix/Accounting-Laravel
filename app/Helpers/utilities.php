@@ -220,8 +220,8 @@ function listStatuses($model, $entry)
                 'Draft' => 'Draft',
                 'Sent to client' => 'Sent to client',
                 'Approved by client' => 'Approved by client',
-                'With sales invoice' => 'With sales invoice',
-                'Fullfilled' => 'Fullfilled',
+                'With invoice' => 'With invoice',
+                'Fulfilled' => 'Fulfilled',
             ];
             break;
         case 'job-orders':
@@ -229,7 +229,7 @@ function listStatuses($model, $entry)
                 'Draft' => 'Draft',
                 'Sent to client' => 'Sent to client',
                 'Approved by client' => 'Approved by client',
-                'With service invoice' => 'With service billing',
+                'With invoice' => 'With invoice',
                 'Served' => 'Served',
             ];
             break;
@@ -360,7 +360,7 @@ function listModuleStatuses($model)
                 'Draft',
                 'Sent to client',
                 'Approved by client',
-                'With sales invoice',
+                'With invoice',
                 'Fulfilled',
             ];
             break;
@@ -369,7 +369,7 @@ function listModuleStatuses($model)
                 'Draft',
                 'Sent to client',
                 'Approved by client',
-                'With service invoice',
+                'With invoice',
                 'Served',
             ];
             break;

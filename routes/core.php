@@ -39,11 +39,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/get-approvers', [InterfaceController::class, 'getApprovers'])
         ->name('approvers.fetch'); // Used
 
-    Route::get('/get-serviceItems', [InterfaceController::class, 'getServiceItems'])
-        ->name('serviceItems.fetch'); // Refactor this along Livewire (Job Order Remaining)
-    Route::get('/get-service-details/{id}', [InterfaceController::class, 'getServiceDetails'])
-        ->name('service.fetch'); // Refactor this along Livewire (Job Order Remaining)
-
     Route::get('/funding/get-previous-balance/{id}/{date}/{code?}', [InterfaceController::class, 'getFundingPreviousBalance'])
         ->name('funding.previousBalance.fetch'); // Used
 

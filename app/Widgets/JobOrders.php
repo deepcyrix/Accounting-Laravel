@@ -27,8 +27,8 @@ class JobOrders extends AbstractBaseWidget
         $approveCount = $this->queryStatus('Approved by client')->count();
         $approveAmt = $this->queryStatus('Approved by client')->sum('amount');
 
-        $withInvoiceCount = $this->queryStatus('With service invoice')->count();
-        $withInvoiceAmt = $this->queryStatus('With service invoice')->sum('amount');
+        $withInvoiceCount = $this->queryStatus('With invoice')->count();
+        $withInvoiceAmt = $this->queryStatus('With invoice')->sum('amount');
 
         $fulfilledCount = $this->queryStatus('Served')->count();
         $fulfilledAmt = $this->queryStatus('Served')->sum('amount');
@@ -53,7 +53,7 @@ class JobOrders extends AbstractBaseWidget
             [
                 'icon' => 'ti-send',
                 'iconbg' => 'bg-cyan-lt',
-                'header' => 'Sent to Client',
+                'header' => 'Sent to client',
                 'content' => $this->formatNumber($sentAmt),
                 'subheader' => "{$sentCount} entries",
                 'url' => appendQueryParams(['status' => 'Sent to client']),
@@ -61,7 +61,7 @@ class JobOrders extends AbstractBaseWidget
             [
                 'icon' => 'ti-user-check',
                 'iconbg' => 'bg-lime-lt',
-                'header' => 'Approved by Client',
+                'header' => 'Approved by client',
                 'content' => $this->formatNumber($approveAmt),
                 'subheader' => "{$approveCount} entries",
                 'url' => appendQueryParams(['status' => 'Approved by client']),
@@ -69,10 +69,10 @@ class JobOrders extends AbstractBaseWidget
             [
                 'icon' => 'ti-files',
                 'iconbg' => 'bg-azure-lt',
-                'header' => 'With Invoice',
+                'header' => 'With invoice',
                 'content' => $this->formatNumber($withInvoiceAmt),
                 'subheader' => "{$withInvoiceCount} entries",
-                'url' => appendQueryParams(['status' => 'With service invoice']),
+                'url' => appendQueryParams(['status' => 'With invoice']),
             ],
             [
                 'icon' => 'ti-checkbox',

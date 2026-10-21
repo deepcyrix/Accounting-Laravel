@@ -10,6 +10,7 @@ use App\Models\Scopes\Searchable;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Kyslik\ColumnSortable\Sortable;
 use Illuminate\Support\Facades\DB;
 
@@ -74,7 +75,7 @@ class ProductItem extends Model
         return $this->belongsTo(Project::class);
     }
 
-    public function breakdowns()
+    public function breakdowns(): HasMany
     {
         return $this->hasMany(ProductItemBreakdown::class);
     }

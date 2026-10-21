@@ -3,7 +3,6 @@
 use App\Http\Controllers\Inflows\AcknowledgementReceiptController;
 use App\Http\Controllers\Inflows\ArcController;
 use App\Http\Controllers\Inflows\BaseInvoiceController;
-use App\Http\Controllers\Inflows\BaseOrderController;
 use App\Http\Controllers\Inflows\CollectionHistoryController;
 use App\Http\Controllers\Inflows\DebitNoteController;
 use App\Http\Controllers\Inflows\JobOrderController;
@@ -20,13 +19,6 @@ Route::group([
     'middleware' => ['web', 'type:deepend,clientend,backoffice', 'auth', 'verified'],
     'as' => 'portal.',
 ], function () {
-    Route::controller(BaseOrderController::class)
-        ->prefix('orders')
-        ->name('orders.')
-        ->group(function () {
-            Route::delete('remove-item/{item}', 'removeItem')->name('removeItem');
-        });
-
     Route::post('overpayments/store/{id?}', [OverpaymentController::class, 'store'])->name('overpayments.store');
     Route::post('arcs/store/{id?}', [ArcController::class, 'store'])->name('arcs.store');
 

@@ -7,8 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\ExportRequest;
 use App\Http\Requests\Core\UploadFileRequest;
-use App\Http\Requests\Orders\SalesOrderStoreRequest;
-use App\Http\Requests\Orders\SalesOrderUpdateRequest;
+use App\Http\Requests\Orders\OrderStoreRequest;
+use App\Http\Requests\Orders\OrderUpdateRequest;
 use App\Jobs\ProcessExport;
 use App\Models\Activity;
 use App\Models\Approvable;
@@ -25,9 +25,11 @@ use App\Policies\JobOrderPolicy;
 use App\Policies\SalesOrderPolicy;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Spatie\Browsershot\Browsershot;
 
 class BaseOrderController extends Controller
@@ -140,16 +142,9 @@ class BaseOrderController extends Controller
         );
     }
 
-    public function store(SalesOrderStoreRequest $request)
+    public function store(OrderStoreRequest $request)
     {
         $this->authorize('create', $this->getCategoryPolicy());
-        $isValidJson = Str::isJson($request->so_lines);
-
-        if (! $isValidJson) {
-            return redirect()
-                ->back()
-                ->withDanger("$this->ucModuleSingle items contain invalid format.");
-        }
 
         DB::beginTransaction();
 
@@ -163,6 +158,14 @@ class BaseOrderController extends Controller
             return redirect()
                 ->route($this->getReturnPath('show'), encrypt($order->code))
                 ->withSuccess("$this->ucModuleSingle entry saved!");
+        } catch (ValidationException $e) {
+            // Rolled back, then rethrown. Same reasoning as update(): the
+            // transaction was opened above, and without this rollback a validation
+            // failure would return from the request with it still open. The rethrow
+            // stops the generic handler below from turning a named field error into
+            // "Something went wrong while saving the ...".
+            DB::rollBack();
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
 
@@ -213,15 +216,8 @@ class BaseOrderController extends Controller
         );
     }
 
-    public function update(SalesOrderUpdateRequest $request, $cipher)
+    public function update(OrderUpdateRequest $request, $cipher)
     {
-        $isValidJson = Str::isJson($request->so_lines);
-        if (! $isValidJson) {
-            return redirect()
-                ->back()
-                ->withDanger("$this->ucModuleSingle items contain invalid format.");
-        }
-
         DB::beginTransaction();
 
         try {
@@ -230,6 +226,15 @@ class BaseOrderController extends Controller
                 ->whereCode($decipher)
                 ->lockForUpdate()->first();
             $this->authorize('update', $order, $this->getCategoryPolicy());
+
+            // Re-validate the posted line and breakdown ids against THIS order. The
+            // payload is client supplied and those ids become updateOrCreate keys.
+            // messages() and attributes() are passed through because Request::validate()
+            // is a macro (FoundationServiceProvider.php:147) that builds a bare
+            // validator -- without them the ownership failures Task 5 wrote messages
+            // for would render as "The selected item_group.0.id is invalid."
+            $request->validate($request->rulesForOrder($order), $request->messages(), $request->attributes());
+
             $this->updateOrder($order, $request);
             attachCustomerToProject(project: $order->project, customerId: $request->customer_id);
             DB::commit();
@@ -237,6 +242,19 @@ class BaseOrderController extends Controller
             return redirect()
                 ->route($this->getReturnPath('show'), encrypt($order->code))
                 ->withSuccess("$this->ucModuleSingle entry updated!");
+        } catch (ValidationException $e) {
+            // Rolled back, then rethrown rather than caught by the branch below.
+            // The rollback matters: this method opened a transaction and took a
+            // lockForUpdate() row lock, and a validation failure returns from the
+            // request without ever reaching the generic handler's rollback. Without
+            // it the transaction stays open and the row stays locked.
+            //
+            // The rethrow matters: ValidationException extends Exception, so the
+            // generic handler below would otherwise swallow it and show "Something
+            // went wrong while updating the ..." plus a misleading error log -- the
+            // user would never see which field was rejected.
+            DB::rollBack();
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
 
@@ -462,15 +480,11 @@ class BaseOrderController extends Controller
         );
     }
 
-    protected function storeOrder($order, $request)
+    protected function storeOrder($order, OrderStoreRequest $request)
     {
-        $request->validate([
-            'so_lines.*.item' => 'required|string',
-        ]);
         $order->organization_id = auser()->active_organization_id;
         $order->creator_id = auser()->id;
         $order->date = $request->date;
-        $order->amount = $request->total_amount;
         $order->customer_id = $request->customer_id;
         $order->project_id = $request->project_id;
         $order->organization_branch_id = $request->organization_branch_id;
@@ -478,122 +492,201 @@ class BaseOrderController extends Controller
 
         // Address
         $order->address_id = $request->selected_customer_address_id;
+        $order->amount = 0.0;
         $order->save();
         createSignatories($order, $request);
 
-        if ($request->status == 'draft') {
-            $status = new StatusFlag([
-                'name' => 'Draft',
-                'remarks' => "$this->ucModuleSingle draft created",
-            ]);
-            $order->statusFlags()->save($status);
-            tracelog($order, 'drafted');
-        } else {
-            $status = new StatusFlag([
-                'name' => 'Sent to client',
-                'remarks' => "$this->ucModuleSingle sent to client for review",
-            ]);
-            $order->statusFlags()->save($status);
-            tracelog($order, 'sent to client for review');
+        $this->recordStatus($order, $request->status, 'created');
+
+        $total = 0.0;
+
+        foreach ((array) $request->input('item_group', []) as $row) {
+            $soi = $this->persistLine($order, (array) $row);
+            $total += (float) $soi->amount;
         }
 
-        $orderItems = json_decode($request->so_lines);
-        $count = count($orderItems);
-        if ($count > 0) {
-            foreach ($orderItems as $si) {
-                $soi = new SalesOrderItem();
-                $soi->sales_order_id = $order->id;
-                $soi->item = $si->item;
-                $soi->description = $si->description ?? '';
-                $soi->qty = $si->quantity;
-                $soi->unit_cost = $si->unit_cost;
-                $soi->amount = $si->subtotal;
-                $soi->item_id = $si->item_id;
-                $soi->save();
-                $countBrk = count($si->breakdowns);
-                if ($countBrk > 0) {
-                    foreach ($si->breakdowns as $brk) {
-                        if (isset($brk->brk_desc)) {
-                            $bri = new OrderItemBreakdown();
-                            $bri->sales_order_item_id = $soi->id;
-                            $bri->description = $brk->brk_desc;
-                            $bri->qty = $brk->brk_qty ?? null;
-                            $bri->save();
-                        }
-                    }
-                }
-            }
-        }
+        // Money is derived from the persisted lines, never taken from the request.
+        // The browser used to post total_amount directly.
+        $order->amount = round($total, 2);
+        $order->save();
     }
 
-    protected function updateOrder($order, $request)
+    protected function updateOrder($order, OrderUpdateRequest $request)
     {
-        $request->validate([
-            'so_lines.*.item' => 'required|string',
-        ]);
         $order->date = $request->date;
-        $order->amount = $request->total_amount;
         $order->customer_id = $request->customer_id;
         $order->project_id = $request->project_id;
         $order->organization_branch_id = $request->organization_branch_id;
         $order->code_optional = $request->code_optional;
+        $order->amount = 0.0;
         $order->save();
+
         createSignatories($order, $request);
 
-        if ($request->status == 'draft') {
-            $status = new StatusFlag([
-                'name' => 'Draft',
-                'remarks' => "$this->ucModuleSingle draft updated",
-            ]);
-            $order->statusFlags()->save($status);
-            tracelog($order, 'drafted');
-        } else {
-            $status = new StatusFlag([
-                'name' => 'Sent to client',
-                'remarks' => "$this->ucModuleSingle sent to client for review",
-            ]);
-            $order->statusFlags()->save($status);
-            tracelog($order, 'sent to client for review');
+        $this->recordStatus($order, $request->status, 'updated');
+
+        $total = 0.0;
+        $keptLineIds = [];
+        $existingLines = $order->salesOrderItems()->get()->keyBy('id');
+
+        foreach ((array) $request->input('item_group', []) as $row) {
+            $soi = $this->persistLine($order, (array) $row, $existingLines);
+            $total += (float) $soi->amount;
+            $keptLineIds[] = $soi->id;
         }
 
-        $orderItems = json_decode($request->so_lines);
-        $count = count($orderItems);
-        if ($count > 0) {
-            $existingIds = [];
-            foreach ($orderItems as $si) {
-                $soi = SalesOrderItem::updateOrCreate(
-                    ['id' => $si->id ?? ''], //Where clause conditions here
-                    [
-                        'sales_order_id' => $order->id,
-                        'item' => $si->item,
-                        'description' => $si->description ?? '',
-                        'qty' => $si->quantity,
-                        'unit_cost' => $si->unit_cost,
-                        'amount' => $si->subtotal,
-                        'item_id' => $si->item_id,
-                    ] // Columns that will be updated/created here
-                );
-                $existingIds[] = $soi->id;
-                $existingIdsBreak = [];
-                foreach ($si->breakdowns as $brk) {
-                    $bri = OrderItemBreakdown::updateOrCreate(
-                        ['id' => $brk->id ?? ''],
-                        [
-                            'sales_order_item_id' => $soi->id,
-                            'description' => $brk->brk_desc,
-                            'qty' => $brk->brk_qty ?? null,
-                        ]
-                    );
-                    $existingIdsBreak[] = $bri->id;
-                }
-                OrderItemBreakdown::where('sales_order_item_id', $soi->id)
-                    ->whereNotIn('id', $existingIdsBreak)
-                    ->delete();
-            }
-            SalesOrderItem::where('sales_order_id', $order->id)
-                ->whereNotIn('id', $existingIds)
-                ->delete();
+        $order->amount = round($total, 2);
+        $order->save();
+
+        $this->pruneLines($order, $keptLineIds);
+    }
+
+    /**
+     * Persist one line and its breakdowns, deriving all money server-side.
+     *
+     * @param  SalesOrder  $order
+     * @param  Collection<int, SalesOrderItem>|null  $existingLines
+     */
+    protected function persistLine($order, array $row, $existingLines = null)
+    {
+        $unitCost = round((float) str_replace(',', '', (string) ($row['unit_cost_display'] ?? 0)), 2);
+        $qty = (float) ($row['quantity'] ?? 0);
+        $subtotal = round($qty * $unitCost, 2);
+
+        $lineId = $existingLines === null ? null : ($row['id'] ?? null);
+        $lineId = ($lineId === '' || $lineId === null) ? null : $lineId;
+
+        // A line id that is not in this order's own collection cannot be updated.
+        // OrderUpdateRequest rejects these at validation time; this is the second
+        // line of defence before an updateOrCreate key is used.
+        if ($existingLines !== null && $lineId !== null && ! $existingLines->has((int) $lineId)) {
+            $lineId = null;
         }
+
+        $soi = SalesOrderItem::updateOrCreate(
+            ['id' => $lineId],
+            [
+                'sales_order_id' => $order->id,
+                'item' => $row['item'] ?? '',
+                'description' => $row['description'] ?? '',
+                'qty' => $qty,
+                'unit_cost' => $unitCost,
+                'amount' => $subtotal,
+                'item_id' => $row['item_id'] ?? null,
+            ]
+        );
+
+        $this->persistBreakdowns($soi, (array) ($row['breakdowns'] ?? []));
+
+        return $soi;
+    }
+
+    protected function persistBreakdowns($line, array $breakdowns)
+    {
+        $keptIds = [];
+
+        foreach ($breakdowns as $breakdown) {
+            $breakdown = (array) $breakdown;
+            $description = $breakdown['description'] ?? null;
+
+            // Both paths skip an empty breakdown. storeOrder used to guard this
+            // and updateOrder did not, so saving a line with no breakdown
+            // descriptions wrote empty-string rows.
+            if ($description === null || $description === '') {
+                continue;
+            }
+
+            $breakdownId = $breakdown['id'] ?? null;
+            $breakdownId = ($breakdownId === '' || $breakdownId === null) ? null : $breakdownId;
+
+            // Only a breakdown that already belongs to this line may be updated.
+            if ($breakdownId !== null) {
+                $breakdownId = $line->itemBreakdowns()->whereKey($breakdownId)->exists()
+                    ? $breakdownId
+                    : null;
+            }
+
+            $bri = OrderItemBreakdown::updateOrCreate(
+                ['id' => $breakdownId],
+                [
+                    'sales_order_item_id' => $line->id,
+                    'description' => $description,
+                    'qty' => $breakdown['qty'] ?? null,
+                ]
+            );
+
+            $keptIds[] = $bri->id;
+        }
+
+        // Iterate models rather than issue a mass query. On a SoftDeletes model
+        // Builder::delete() is not a hard delete -- SoftDeletingScope::extend()
+        // registers an onDelete() hook that turns it into a bulk UPDATE of
+        // deleted_at (Illuminate\Database\Eloquent\Builder.php:1381 calls it
+        // first) -- so the two forms differ here only in that this one fires
+        // model events and the bulk one does not. The bulk form was still not
+        // wrong for THIS relation: OrderItemBreakdown has no observers. The
+        // place that matters is pruneLines(), where SalesOrderItem::deleting
+        // cascades and a bulk update bypasses it entirely.
+        OrderItemBreakdown::where('sales_order_item_id', $line->id)
+            ->when($keptIds !== [], fn ($query) => $query->whereNotIn('id', $keptIds))
+            ->get()
+            ->each(fn (OrderItemBreakdown $breakdown) => $breakdown->delete());
+    }
+
+    /**
+     * Remove lines the user deleted from the form.
+     *
+     * Deletion is staged: removing a row in the UI only unsets it from component
+     * state, and this is where it is actually applied. Iterating models rather
+     * than issuing a mass delete is deliberate — the mass delete never reached
+     * the `deleting` observer that cascades breakdowns.
+     *
+     * The whereNotIn is conditional only because `whereNotIn('id', [])` emits
+     * `id not in ()` and is a syntax error. That makes an EMPTY $keptIds mean
+     * "prune every line", which is unreachable here: OrderStoreRequest requires
+     * `item_group` with min:1, so $keptLineIds always holds at least one id.
+     *
+     * @param  array<int, int>  $keptIds
+     */
+    protected function pruneLines($order, array $keptIds)
+    {
+        $order->salesOrderItems()
+            ->when($keptIds !== [], fn ($query) => $query->whereNotIn('id', $keptIds))
+            ->get()
+            ->each(fn (SalesOrderItem $line) => $line->delete());
+    }
+
+    /**
+     * Write a status flag only when the status actually changed.
+     *
+     * updateOrder used to append a fresh flag on every save, so editing an order
+     * twice left two identical entries in its trail.
+     *
+     * The remarks text is carried over verbatim from the four branches this
+     * replaced; the flag NAME is what listModuleStatuses() and the status
+     * pipeline key on, so it is unchanged.
+     */
+    protected function recordStatus($order, $status, string $action): void
+    {
+        $isDraft = $status === 'draft';
+        $name = $isDraft ? 'Draft' : 'Sent to client';
+
+        if ($order->currentStatus()?->name === $name) {
+            return;
+        }
+
+        $remarks = match ([$isDraft, $action]) {
+            [true, 'created'] => "$this->ucModuleSingle draft created",
+            [true, 'updated'] => "$this->ucModuleSingle draft updated",
+            default => "$this->ucModuleSingle sent to client for review",
+        };
+
+        $order->statusFlags()->save(new StatusFlag([
+            'name' => $name,
+            'remarks' => $remarks,
+        ]));
+
+        tracelog($order, $isDraft ? 'drafted' : 'sent to client for review');
     }
 
     protected function uploadForm($cipher)
@@ -628,14 +721,6 @@ class BaseOrderController extends Controller
             $order->attachments()->save($media);
             tracelog($order, 'uploaded with form file');
         }
-    }
-
-    public function removeItem($id)
-    {
-        $item = SalesOrderItem::find($id);
-        $item->delete();
-
-        return response()->json('success');
     }
 
     public function export(ExportRequest $request)

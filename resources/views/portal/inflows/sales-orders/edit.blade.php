@@ -94,7 +94,7 @@
                                 name="code_optional"
                                 class="form-control"
                                 maxlength="30"
-                                pattern="^[A-Za-z0-9 _\\-()]{0,30}$"
+                                pattern="^[A-Za-z0-9 _\-\(\)]{0,30}$"
                                 value="{{ old('code_optional', $order->code_optional) }}"
                                 placeholder="Enter reference code" />
                               <small class="text-muted">Up to 30 alphanumeric characters, spaces, underscores, dashes, and parentheses.</small>
@@ -121,7 +121,10 @@
                 </div>
                 <div class="row">
                   <div class="col">
-                    @livewire('order-component',['orderId' => $order->id])
+                    @livewire('inflows.order-components.order-item-input', [
+                      'type'    => 'sales',
+                      'orderId' => $order->id,
+                    ])
                   </div>
                 </div>
               @include('_partials.signatories.create-page')
@@ -184,9 +187,9 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
+  {{-- The signatories JS below calls $('.signatory-repeater').repeater(); the plugin
+       lives only in this file, so loading it here is load-bearing. --}}
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
-  @include('_partials.amount-masking-repeater-js')
 @endsection
 
 @section('page-scripts')
@@ -200,22 +203,8 @@
 
 @include('_partials.jshelpers.currency-format-js')
 
-<script>
-  $('#draft-btn').click(function() {
-    $('#so-status').val('draft');
-    document.getElementById('so-form').dispatchEvent(new Event('submit'));
-  });
-  $('#submit-btn').click(function() {
-    $('#so-status').val('draft');
-    document.getElementById('so-form').dispatchEvent(new Event('submit'));
-  });
-  $('#reset-btn').click(function() {
-    let alert = document.getElementById("alert-success")
-      alert.classList.remove("d-none");
-      document.getElementById("success-msg").innerHTML = 'Form Reset, Success!';
-      setTimeout(function() {
-        alert.classList.add('fade-out');
-      }, 1100);    document.getElementById('so-form').reset()
-  });
-</script>
+{{-- 'sent' so this page behaves like Job Order edit. It used to send 'draft'
+     on both buttons (its pre-refactor handler), which meant an order edited on
+     the Sales Order page could never be sent to the client. --}}
+@include('_partials.order-items-submit-js', ['submitStatus' => 'sent'])
 @endsection

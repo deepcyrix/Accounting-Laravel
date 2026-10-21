@@ -6,6 +6,7 @@ use App\Models\Money;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class SalesOrderItem extends Model
@@ -39,7 +40,7 @@ class SalesOrderItem extends Model
         return $this->belongsTo(SalesOrder::class);
     }
 
-    public function itemBreakdowns()
+    public function itemBreakdowns(): HasMany
     {
         return $this->hasMany(OrderItemBreakdown::class);
     }
