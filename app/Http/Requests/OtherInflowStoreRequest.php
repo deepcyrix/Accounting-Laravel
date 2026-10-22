@@ -6,6 +6,7 @@ use App\Rules\OtherItemJsonRule;
 use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use App\Rules\CustomEntriesJsonRule;
 
 class OtherInflowStoreRequest extends FormRequest
 {
@@ -31,6 +32,25 @@ class OtherInflowStoreRequest extends FormRequest
             // Merge the sanitized JSON back
             $this->merge([
                 'brk_lines' => json_encode($brkLines),
+            ]);
+        }
+
+        // Custom frequency: strip commas from every block's item amounts
+        // before CustomEntriesJsonRule validates them.
+        $entries = json_decode($this->input('entries'), true);
+        if (is_array($entries)) {
+            foreach ($entries as &$block) {
+                if (! isset($block['items']) || ! is_array($block['items'])) {
+                    continue;
+                }
+                foreach ($block['items'] as &$item) {
+                    if (isset($item['expected_amt'])) {
+                        $item['expected_amt'] = $this->parseMoney($item['expected_amt']);
+                    }
+                }
+            }
+            $this->merge([
+                'entries' => json_encode($entries),
             ]);
         }
     }
@@ -64,6 +84,7 @@ class OtherInflowStoreRequest extends FormRequest
                 'required_unless:type,onetime',
                 function ($attribute, $value, $fail) {
                     $type = request()->input('type');
+                    $weekday = (int) request()->input('weekday');
 
                     if ($type === 'onetime') {
                         return; // Bypass validation for 'onetime' type
@@ -114,11 +135,45 @@ class OtherInflowStoreRequest extends FormRequest
                     } elseif ($startDateObj > $endDateObj) {
                         $fail('Start date must be before the end date.');
                     }
+
+                    if ($type === 'weekly') {
+                        $actualWeekday = (int) $startDateObj->format('N');
+
+                        // Case 1: Start and end are the same day but weekday doesn't match
+                        if ($startDateObj == $endDateObj && $weekday && $weekday !== $actualWeekday) {
+                            return $fail('The selected weekday does not match the date in the range. No entries would be created.');
+                        }
+
+                        // Case 2: Range does not include the selected weekday at all
+                        if ($weekday) {
+                            $coversSelectedWeekday = false;
+                            $current = clone $startDateObj;
+
+                            while ($current <= $endDateObj) {
+                                if ((int) $current->format('N') === (int) $weekday) {
+                                    $coversSelectedWeekday = true;
+                                    break;
+                                }
+                                $current->modify('+1 day');
+                            }
+
+                            if (! $coversSelectedWeekday) {
+                                return $fail('The selected weekday does not occur within the specified date range.');
+                            }
+                        }
+                    }
                 },
             ],
             'received_date' => 'nullable|date',
             'notes' => 'nullable|string',
         ];
+        if (request()->input('type') === 'custom') {
+            $rules['entries'] = ['required', 'json', new CustomEntriesJsonRule('inflow_item', 'expected_amt')];
+            $rules['brk_lines'] = 'nullable';
+            $rules['expected_date'] = 'nullable|date';
+            $rules['weekday'] = 'nullable';
+            $rules['range_date'] = 'nullable';
+        }
         $rules = array_merge($rules, getSignatoryRules());
 
         return $rules;

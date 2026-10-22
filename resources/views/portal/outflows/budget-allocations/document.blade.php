@@ -38,7 +38,7 @@
                     <td class="col-3"><label class="form-label mb-0">Frequency:</label></td>
                     <td class="col">{{ ucfirst($allocation->frequency) }}</td>
                   </tr>
-                  @if ($allocation->frequency != 'onetime')
+                  @if ($allocation->frequency != 'onetime' && $allocation->frequency != 'custom')
                     <tr class="row">
                       <td class="col-3"><label class="form-label mb-0">Applicable Period:</label></td>
                       <td class="col">

@@ -21,5 +21,8 @@
     <a class="dropdown-item" href="{{ route($side .'.budget-allocations.create', ['type' => 'yearly']) }}">
        Yearly
     </a>
+    <a class="dropdown-item" href="{{ route($side .'.budget-allocations.create', ['type' => 'custom']) }}">
+       Custom
+    </a>
   </div>
 </div>

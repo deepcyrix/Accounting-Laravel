@@ -126,6 +126,7 @@ class OtherInflowController extends Controller
             'monthly' => 'create-monthly',
             'quarterly' => 'create-quarterly',
             'yearly' => 'create-yearly',
+            'custom' => 'create',
         ];
 
         if (! array_key_exists($type, $frequencies)) {
@@ -195,12 +196,23 @@ class OtherInflowController extends Controller
         return $period;
     }
 
-    public function storeInflows($request, $expectedDate, $parent_period, $startDate = null, $endDate = null)
+    public function storeInflows($request, $expectedDate, $parent_period, $startDate = null, $endDate = null, ?array $block = null)
     {
-        // 1. Try to find existing inflow for this expected date
-        $ot = OtherInflow::where('other_inflow_period_id', $parent_period->id)
-            ->whereDate('expected_date', $expectedDate)
-            ->first();
+        // 1. Try to find the existing inflow: by submitted id first (custom re-dating),
+        //    else by date as today. Note: this module intentionally does NOT use withTrashed().
+        $ot = null;
+
+        if ($block !== null && ! empty($block['id'])) {
+            $ot = OtherInflow::where('other_inflow_period_id', $parent_period->id)
+                ->where('id', $block['id'])
+                ->first();
+        }
+
+        if (! $ot) {
+            $ot = OtherInflow::where('other_inflow_period_id', $parent_period->id)
+                ->whereDate('expected_date', $expectedDate)
+                ->first();
+        }
 
         if (!$ot) {
             $ot = new $this->moduleClass();
@@ -213,7 +225,6 @@ class OtherInflowController extends Controller
 
         // 2. Fill attributes
         $ot->description = $request->description;
-        $ot->total_expected_amt = $request->total_amt_breakdown_inp;
         $ot->frequency = $request->type;
         $ot->expected_date = $expectedDate;
         $ot->start_date = $startDate;
@@ -227,16 +238,30 @@ class OtherInflowController extends Controller
 
         // Address
         $ot->address_id = $request->selected_customer_address_id;
+
+        if ($block !== null) {
+            $ot->total_expected_amt = collect($block['items'] ?? [])->sum(function ($item) {
+                return floatval(str_replace(',', '', $item['expected_amt'] ?? 0));
+            });
+        } else {
+            $ot->total_expected_amt = $request->total_amt_breakdown_inp;
+        }
+
         $ot->save();
         tracelog($ot, $log);
         createSignatories($ot, $request);
         $this->setFlags($ot, $request, $log);
 
         // 3. Handle inflow items
-        $inflowItems = json_decode($request->brk_lines);
+        if ($block !== null) {
+            $inflowItems = collect($block['items'] ?? [])->map(fn ($i) => (object) $i);
+        } else {
+            $inflowItems = collect(json_decode($request->brk_lines));
+        }
+
         $existingIds = [];
 
-        if (!empty($inflowItems)) {
+        if ($inflowItems->isNotEmpty()) {
             foreach ($inflowItems as $oi) {
                 $oii = OtherInflowItem::updateOrCreate(
                     ['id' => $oi->id ?? null], // only updates if id is provided
@@ -268,10 +293,13 @@ class OtherInflowController extends Controller
     public function store(OtherInflowStoreRequest $request)
     {
         $this->authorize('create', $this->moduleClass);
-        $isValidJson = Str::isJson($request->brk_lines);
-        if (! $isValidJson) {
-            return redirect()->back()
-                ->withDanger("$this->ucModuleSingle items contain invalid format.");
+
+        if ($request->type !== 'custom') {
+            $isValidJson = Str::isJson($request->brk_lines);
+            if (! $isValidJson) {
+                return redirect()->back()
+                    ->withDanger("$this->ucModuleSingle items contain invalid format.");
+            }
         }
 
         DB::beginTransaction();
@@ -423,6 +451,28 @@ class OtherInflowController extends Controller
                     $parent_period->grand_total = $parent_period->otherInflows()->sum('total_expected_amt');
                     $parent_period->saveQuietly();
                     break;
+                case 'custom':
+                    $blocks = json_decode($request->entries, true) ?: [];
+                    $dates  = collect($blocks)->pluck('date')->map(fn ($d) => Carbon::parse($d))->sort()->values();
+                    $rangeStart = $dates->first();
+                    $rangeEnd   = $dates->last();
+
+                    $parent_period = $this->storePeriod($request, $rangeStart, $rangeEnd);
+
+                    foreach ($blocks as $block) {
+                        $this->storeInflows(
+                            request: $request,
+                            expectedDate: Carbon::parse($block['date']),
+                            parent_period: $parent_period,
+                            startDate: $rangeStart,
+                            endDate: $rangeEnd,
+                            block: $block
+                        );
+                    }
+
+                    $parent_period->grand_total = $parent_period->otherInflows()->sum('total_expected_amt');
+                    $parent_period->saveQuietly();
+                    break;
                 default:
                     break;
             }
@@ -553,6 +603,7 @@ class OtherInflowController extends Controller
             'monthly' => 'edit-monthly',
             'quarterly' => 'edit-quarterly',
             'yearly' => 'edit-yearly',
+            'custom' => 'edit',
         ];
 
         if (! array_key_exists($type, $frequencies)) {
@@ -593,10 +644,12 @@ class OtherInflowController extends Controller
      */
     public function update(OtherInflowStoreRequest $request, $cipher)
     {
-        $isValidJson = Str::isJson($request->brk_lines);
-        if (! $isValidJson) {
-            return redirect()->back()
-                ->withDanger("$this->ucModuleSingle items contain invalid format.");
+        if ($request->type !== 'custom') {
+            $isValidJson = Str::isJson($request->brk_lines);
+            if (! $isValidJson) {
+                return redirect()->back()
+                    ->withDanger("$this->ucModuleSingle items contain invalid format.");
+            }
         }
 
         DB::beginTransaction();
@@ -791,6 +844,35 @@ class OtherInflowController extends Controller
 
                         $validInflows[] = $inflow->id;
                         $currentDate->addYear();
+                    }
+
+                    $parent_period->otherInflows()
+                        ->whereNotIn('id', $validInflows)
+                        ->forceDelete();
+
+                    $parent_period->grand_total = $parent_period->otherInflows()->sum('total_expected_amt');
+                    $parent_period->saveQuietly();
+
+                    break;
+                case 'custom':
+                    $blocks = json_decode($request->entries, true) ?: [];
+                    $dates  = collect($blocks)->pluck('date')->map(fn ($d) => Carbon::parse($d))->sort()->values();
+                    $rangeStart = $dates->first();
+                    $rangeEnd   = $dates->last();
+
+                    $parent_period = $this->storePeriod($request, $rangeStart, $rangeEnd, $cipher);
+
+                    $validInflows = [];
+                    foreach ($blocks as $block) {
+                        $inflow = $this->storeInflows(
+                            request: $request,
+                            expectedDate: Carbon::parse($block['date']),
+                            parent_period: $parent_period,
+                            startDate: $rangeStart,
+                            endDate: $rangeEnd,
+                            block: $block
+                        );
+                        $validInflows[] = $inflow->id;
                     }
 
                     $parent_period->otherInflows()

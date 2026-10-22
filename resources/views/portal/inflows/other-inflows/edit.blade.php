@@ -1,11 +1,38 @@
 @extends('_layouts.portal')
 
-@section('title', 'Edit Other Inflow')
+@php
+  $textPeriod = '';
+  switch (request()->type) {
+    case 'onetime':
+      $textPeriod = 'One-time';
+      break;
+    case 'weekly':
+      $textPeriod = 'Weekly Period';
+      break;
+    case 'monthly':
+      $textPeriod = 'Monthly Period';
+      break;
+    case 'quarterly':
+      $textPeriod = 'Quarterly Period';
+      break;
+    case 'annually':
+      $textPeriod = 'Annually Period';
+      break;
+    case 'custom':
+      $textPeriod = 'Custom Period';
+      break;
+    default:
+      $textPeriod = 'Other';
+  }
+@endphp
+@section('title', "Edit Other Inflow - $textPeriod")
 
 @section('vendor-styles')
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
+@if (request()->type !== 'custom')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" />
+@endif
 @endsection
 
 @section('page-styles')
@@ -93,78 +120,85 @@
                               @include('_partials.displays.org-branch', ['branchOwner' => $ot])
                             </td>
                           </tr>
-                          @if (request()->type == 'weekly')
-                            @php
-                              $weekdayMap = [
-                                  'monday' => 1,
-                                  'tuesday' => 2,
-                                  'wednesday' => 3,
-                                  'thursday' => 4,
-                                  'friday' => 5,
-                              ];
-                              $selectedWeekday = old('weekday') ?? ($ot->weekday ? $weekdayMap[strtolower($ot->weekday)] ?? null : null);
-                            @endphp
-                            <tr id="approx-date-weekly-tr">
-                              <td class="col-4 trlabel ps-2 pe-3" style="border: none;">Weekday:</td>
-                              <td class="col-8 p-2 wrap-requestor" style="border: none;">
-                                @livewire('task-select', [
-                                  'name'        => 'weekday',
-                                  'placeholder' => 'Select Weekday',
-                                  'required'    => true,
-                                  'searchable'  => false,
-                                  'clearable'   => false,
-                                  'options'     => [
-                                    '1' => 'Monday',
-                                    '2' => 'Tuesday',
-                                    '3' => 'Wednesday',
-                                    '4' => 'Thursday',
-                                    '5' => 'Friday',
-                                  ],
-                                  'preselected' => (string) $selectedWeekday,
-                                ])
-                                <i><small id="weekday-small" class="text-muted"></small></i>
-                                @error('weekday')
-                                  <span class="invalid-feedback" role="alert"></span>
-                                @enderror
-                              </td>
-                            </tr>
+
+                          @if (request()->type !== 'custom')
+                            @if (request()->type == 'weekly')
+                              @php
+                                $weekdayMap = [
+                                    'monday' => 1,
+                                    'tuesday' => 2,
+                                    'wednesday' => 3,
+                                    'thursday' => 4,
+                                    'friday' => 5,
+                                ];
+                                $selectedWeekday = old('weekday') ?? ($ot->weekday ? $weekdayMap[strtolower($ot->weekday)] ?? null : null);
+                              @endphp
+                              <tr id="approx-date-weekly-tr">
+                                <td class="col-4 trlabel ps-2 pe-3" style="border: none;">Weekday:</td>
+                                <td class="col-8 p-2 wrap-requestor" style="border: none;">
+                                  @livewire('task-select', [
+                                    'name'        => 'weekday',
+                                    'placeholder' => 'Select Weekday',
+                                    'required'    => true,
+                                    'searchable'  => false,
+                                    'clearable'   => false,
+                                    'options'     => [
+                                      '1' => 'Monday',
+                                      '2' => 'Tuesday',
+                                      '3' => 'Wednesday',
+                                      '4' => 'Thursday',
+                                      '5' => 'Friday',
+                                    ],
+                                    'preselected' => (string) $selectedWeekday,
+                                  ])
+                                  <i><small id="weekday-small" class="text-muted"></small></i>
+                                  @error('weekday')
+                                    <span class="invalid-feedback" role="alert"></span>
+                                  @enderror
+                                </td>
+                              </tr>
+                            @endif
+                            @if (request()->type !== 'onetime')
+                              <tr id="rangedate-tr">
+                                <td class="col-4 trlabel ps-2 pe-3" style="border: none;">Applicable Period:</td>
+                                <td class="col-8 p-2 wrap-requestor" style="border: none;">
+                                  <input type="text" id="reportrangex" class="form-control @error('range_date') is-invalid @enderror" name="range_date" required value="{{ old('rate_range', date('Y-m-d')) }}">
+                                  @error('range_date')
+                                    <span class="invalid-feedback" role="alert"></span>
+                                  @enderror
+                                </td>
+                              </tr>
+                            @elseif (request()->type == 'onetime')
+                              <tr id="approx-date-tr">
+                                <td class="col-4 trlabel ps-2 pe-3" style="border: none;">Expected Date:</td>
+                                <td class="col-8 p-2 wrap-requestor" style="border: none;">
+                                  <input
+                                    id="approx-date-input"
+                                    type="date"
+                                    class="form-control @error('expected_date') is-invalid @enderror"
+                                    name="expected_date"
+                                    required
+                                    value="{{ old('expected_date', optional($ot->end_date)->format('Y-m-d')) }}">
+                                  <i><small id="date-small" class="text-muted"></small></i>
+                                  @error('expected_date')
+                                    <span class="invalid-feedback" role="alert"></span>
+                                  @enderror
+                                  @include('_partials.validation', [
+                                    'invalid' => 'enter valid expected date'
+                                  ])
+                                </td>
+                              </tr>
+                            @endif
                           @endif
-                          @if (request()->type !== 'onetime')
-                            <tr id="rangedate-tr">
-                              <td class="col-4 trlabel ps-2 pe-3" style="border: none;">Applicable Period:</td>
-                              <td class="col-8 p-2 wrap-requestor" style="border: none;">
-                                <input type="text" id="reportrangex" class="form-control @error('range_date') is-invalid @enderror" name="range_date" required value="{{ old('rate_range', date('Y-m-d')) }}">
-                                @error('range_date')
-                                  <span class="invalid-feedback" role="alert"></span>
-                                @enderror
-                              </td>
-                            </tr>
-                          @elseif (request()->type == 'onetime')
-                            <tr id="approx-date-tr">
-                              <td class="col-4 trlabel ps-2 pe-3" style="border: none;">Expected Date:</td>
-                              <td class="col-8 p-2 wrap-requestor" style="border: none;">
-                                <input 
-                                  id="approx-date-input" 
-                                  type="date" 
-                                  class="form-control @error('expected_date') is-invalid @enderror" 
-                                  name="expected_date" 
-                                  required 
-                                  value="{{ old('expected_date', optional($ot->end_date)->format('Y-m-d')) }}">
-                                <i><small id="date-small" class="text-muted"></small></i>
-                                @error('expected_date')
-                                  <span class="invalid-feedback" role="alert"></span>
-                                @enderror
-                                @include('_partials.validation', [
-                                  'invalid' => 'enter valid expected date'
-                                ])
-                              </td>
-                            </tr>
-                          @endif
-                          
+
                           <tr>
                             <td class="col-4 trlabel ps-2 pe-3" style="border: none;">Inflow Breakdown:<br><i class="trnorm">(as applicable)</i></td>
                             <td class="col-8 pritem-repeater m-0 pb-0 pt-1 wrap-requestor" style="border: none;">
-                              @livewire('inflows.other-inflows.inflow-breakdown',['other_inflow_id' => $ot->id])
+                              @if (request()->type === 'custom')
+                                @livewire('inflows.other-inflows.custom-entries', ['other_inflow_period_id' => $ot->id])
+                              @else
+                                @livewire('inflows.other-inflows.inflow-breakdown',['other_inflow_id' => $ot->id])
+                              @endif
                             </td>
                           </tr>
                           <tr>
@@ -254,9 +288,11 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
-  <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
+  @if (request()->type !== 'custom')
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+    <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
+  @endif
 @endsection
 
 @section('page-scripts')
@@ -269,6 +305,7 @@
 ])
 @include('_partials.jshelpers.currency-format-js')
 
+@if (request()->type !== 'custom')
 <script>
   function getMaxSpanDays(period) {
       switch (period) {
@@ -303,6 +340,7 @@
     }
   });
 </script>
+@endif
 <script>
   $('#draft-btn').click(function() {
     addHiddenInput('status', 'draft');

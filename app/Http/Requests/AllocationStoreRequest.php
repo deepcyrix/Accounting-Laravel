@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Rules\AllocationItemJsonRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use App\Rules\CustomEntriesJsonRule;
 
 class AllocationStoreRequest extends FormRequest
 {
@@ -30,6 +31,25 @@ class AllocationStoreRequest extends FormRequest
             // Merge the sanitized JSON back
             $this->merge([
                 'so_lines' => json_encode($soLines),
+            ]);
+        }
+
+        // Custom frequency: strip commas from every block's item amounts
+        // before CustomEntriesJsonRule validates them.
+        $entries = json_decode($this->input('entries'), true);
+        if (is_array($entries)) {
+            foreach ($entries as &$block) {
+                if (! isset($block['items']) || ! is_array($block['items'])) {
+                    continue;
+                }
+                foreach ($block['items'] as &$item) {
+                    if (isset($item['budget_amt'])) {
+                        $item['budget_amt'] = $this->parseMoney($item['budget_amt']);
+                    }
+                }
+            }
+            $this->merge([
+                'entries' => json_encode($entries),
             ]);
         }
     }
@@ -166,6 +186,13 @@ class AllocationStoreRequest extends FormRequest
             'processed_date' => 'nullable|date',
             'notes' => 'nullable|string',
         ];
+        if (request()->input('frequency') === 'custom') {
+            $rules['entries'] = ['required', 'json', new CustomEntriesJsonRule('budget_item', 'budget_amt')];
+            $rules['so_lines'] = 'nullable';
+            $rules['approx_date'] = 'nullable|date';
+            $rules['weekday'] = 'nullable';
+            $rules['range_date'] = 'nullable';
+        }
         $rules = array_merge($rules, getSignatoryRules());
 
         return $rules;

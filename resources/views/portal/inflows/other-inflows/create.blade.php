@@ -1,11 +1,38 @@
- @extends('_layouts.portal')
+@extends('_layouts.portal')
 
-@section('title', 'New Other Inflow')
+@php
+  $textPeriod = '';
+  switch (request()->type) {
+    case 'onetime':
+      $textPeriod = 'One-time';
+      break;
+    case 'weekly':
+      $textPeriod = 'Weekly Period';
+      break;
+    case 'monthly':
+      $textPeriod = 'Monthly Period';
+      break;
+    case 'quarterly':
+      $textPeriod = 'Quarterly Period';
+      break;
+    case 'annually':
+      $textPeriod = 'Annually Period';
+      break;
+    case 'custom':
+      $textPeriod = 'Custom Period';
+      break;
+    default:
+      $textPeriod = 'Other';
+  }
+@endphp
+@section('title', "New Other Inflow - $textPeriod")
 
 @section('vendor-styles')
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
+@if (request()->type !== 'custom')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" />
+@endif
 @endsection
 
 @section('page-styles')
@@ -59,7 +86,7 @@
                               @livewire('masterlist.projects.component.select-input', [
                                 'notDisabled' => true,
                                 'req' => true,
-                                // 'note' => 
+                                // 'note' =>
                               ])
                             </td>
                           </tr>
@@ -86,6 +113,7 @@
                               @include('_partials.displays.org-branch')
                             </td>
                           </tr>
+
                           @if (request()->type == 'weekly')
                             <tr id="approx-date-weekly-tr">
                               <td class="col-4 trlabel ps-2" style="border: none;">Weekday:</td>
@@ -107,7 +135,7 @@
                               </td>
                             </tr>
                           @endif
-                          @if (request()->type !== 'onetime')
+                          @if (request()->type !== 'onetime' && request()->type !== 'custom')
                             <tr id="rangedate-tr">
                               <td class="col-4 trlabel ps-2" style="border: none;">Applicable Period:</td>
                               <td class="col-8 p-2" style="border: none;">
@@ -136,11 +164,15 @@
                               </td>
                             </tr>
                           @endif
-                          
+
                           <tr>
                             <td class="col-4 trlabel ps-2" style="border: none;">Inflow Breakdown:<br><i class="trnorm">(as applicable)</i></td>
                             <td class="col-8 pritem-repeater m-0 pb-0 pt-1" style="border: none;">
-                              @livewire('inflows.other-inflows.inflow-breakdown')
+                              @if (request()->type === 'custom')
+                                @livewire('inflows.other-inflows.custom-entries')
+                              @else
+                                @livewire('inflows.other-inflows.inflow-breakdown')
+                              @endif
                             </td>
                           </tr>
                           <tr>
@@ -202,8 +234,6 @@
     'submitBtnLabel' => 'Exit without saving',
     'center' => true
   ])
-  {{-- @include('_partials.modals.project-create')
-  @include('_partials.modals.customer-create-nullable') --}}
 
   <div class="modal modal-blur fade" id="modal_customer_address_book" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
@@ -226,9 +256,11 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
-  <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
+  @if (request()->type !== 'custom')
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+    <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
+  @endif
   @include('_partials.amount-masking-repeater-js')
 @endsection
 
@@ -240,6 +272,8 @@
 ])
 
 @include('_partials.jshelpers.currency-format-js')
+
+@if (request()->type !== 'custom')
 <script>
   $("#freq-type").select2({
     placeholder: "Select Frequency",
@@ -300,6 +334,7 @@
     }
   });
 </script>
+@endif
 <script>
   $('#draft-btn').click(function() {
     addHiddenInput('status', 'draft');
@@ -311,7 +346,7 @@
   });
   function addHiddenInput(name, value) {
     let input = $('#oi-form').find('input[name="' + name + '"]');
-    
+
     if (input.length === 0) {
       $('#oi-form').append('<input type="hidden" name="' + name + '" value="' + value + '">');
     } else {

@@ -103,6 +103,7 @@ class BudgetAllocationController extends Controller
             'monthly' => 'create-monthly',
             'quarterly' => 'create-quarterly',
             'yearly' => 'create-yearly',
+            'custom' => 'create',
         ];
 
         if (! array_key_exists($type, $frequencies)) {
@@ -171,13 +172,25 @@ class BudgetAllocationController extends Controller
         return $period;
     }
 
-    public function storeAllocation($request, $approxDate, $parent_period, $startDate = null, $endDate = null)
+    public function storeAllocation($request, $approxDate, $parent_period, $startDate = null, $endDate = null, ?array $block = null)
     {
-        // 1. Try to find existing inflow for this expected date
-        $ba = BudgetAllocation::where('budget_allocation_period_id', $parent_period->id)
-            ->withTrashed()
-            ->where('approx_date', $approxDate->format('Y-m-d'))
-            ->first();
+        // 1. Try to find the existing entry: by submitted id first (custom re-dating),
+        //    else by date as today.
+        $ba = null;
+
+        if ($block !== null && ! empty($block['id'])) {
+            $ba = BudgetAllocation::where('budget_allocation_period_id', $parent_period->id)
+                ->withTrashed()
+                ->where('id', $block['id'])
+                ->first();
+        }
+
+        if (! $ba) {
+            $ba = BudgetAllocation::where('budget_allocation_period_id', $parent_period->id)
+                ->withTrashed()
+                ->where('approx_date', $approxDate->format('Y-m-d'))
+                ->first();
+        }
 
         if (!$ba) {
             $ba = new $this->moduleClass();
@@ -199,9 +212,17 @@ class BudgetAllocationController extends Controller
         $ba->approx_date = $approxDate;
         $ba->start_date = $startDate;
         $ba->end_date = $endDate;
-        $ba->total_amt = $request->total_amt_breakdown_inp;
         $ba->notes = $request->notes;
         $ba->organization_branch_id = $request->organization_branch_id;
+
+        // Per-block values override the shared request for custom frequency.
+        if ($block !== null) {
+            $ba->total_amt = collect($block['items'] ?? [])->sum(function ($item) {
+                return floatval(str_replace(',', '', $item['budget_amt'] ?? 0));
+            });
+        } else {
+            $ba->total_amt = $request->total_amt_breakdown_inp;
+        }
 
         $ba->save();
         tracelog($ba, $log);
@@ -209,10 +230,15 @@ class BudgetAllocationController extends Controller
         $this->setFlags($ba, $request, $log);
 
         // 3. Handle allocation items
-        $allocationItems = json_decode($request->so_lines);
+        if ($block !== null) {
+            $allocationItems = collect($block['items'] ?? [])->map(fn ($i) => (object) $i);
+        } else {
+            $allocationItems = collect(json_decode($request->so_lines));
+        }
+
         $existingIds = [];
 
-        if (!empty($allocationItems)) {
+        if ($allocationItems->isNotEmpty()) {
             foreach ($allocationItems as $oi) {
                 $oii = AllocationItem::updateOrCreate(
                     ['id' => $oi->id ?? null], // only updates if id is provided
@@ -238,10 +264,13 @@ class BudgetAllocationController extends Controller
     public function store(AllocationStoreRequest $request)
     {
         $this->authorize('create', $this->moduleClass);
-        $isValidJson = Str::isJson($request->so_lines);
-        if (! $isValidJson) {
-            return redirect()->back()
-                ->withDanger("$this->ucModuleSingle items contain invalid format");
+
+        if ($request->frequency !== 'custom') {
+            $isValidJson = Str::isJson($request->so_lines);
+            if (! $isValidJson) {
+                return redirect()->back()
+                    ->withDanger("$this->ucModuleSingle items contain invalid format");
+            }
         }
 
         DB::beginTransaction();
@@ -376,6 +405,28 @@ class BudgetAllocationController extends Controller
                         $this->storeAllocation($request, $currentDate, $parent_period, $startDate, $endDate);
                         $currentDate->addYear();
                     }
+                    $parent_period->grand_total = $parent_period->budgetAllocations()->sum('total_amt');
+                    $parent_period->saveQuietly();
+                    break;
+                case 'custom':
+                    $blocks = json_decode($request->entries, true) ?: [];
+                    $dates  = collect($blocks)->pluck('date')->map(fn ($d) => Carbon::parse($d))->sort()->values();
+                    $rangeStart = $dates->first();
+                    $rangeEnd   = $dates->last();
+
+                    $parent_period = $this->storePeriod($request, $rangeStart, $rangeEnd);
+
+                    foreach ($blocks as $block) {
+                        $this->storeAllocation(
+                            $request,
+                            Carbon::parse($block['date']),
+                            $parent_period,
+                            $rangeStart,
+                            $rangeEnd,
+                            $block
+                        );
+                    }
+
                     $parent_period->grand_total = $parent_period->budgetAllocations()->sum('total_amt');
                     $parent_period->saveQuietly();
                     break;
@@ -663,6 +714,7 @@ class BudgetAllocationController extends Controller
             'monthly' => 'edit-monthly',
             'quarterly' => 'edit-quarterly',
             'yearly' => 'edit-yearly',
+            'custom' => 'edit',
         ];
 
         if (! array_key_exists($type, $frequencies)) {
@@ -701,10 +753,12 @@ class BudgetAllocationController extends Controller
 
     public function update(AllocationStoreRequest $request, $cipher)
     {
-        $isValidJson = Str::isJson($request->so_lines);
-        if (! $isValidJson) {
-            return redirect()->back()
-                ->withDanger("$this->ucModuleSingle items contain invalid format");
+        if ($request->frequency !== 'custom') {
+            $isValidJson = Str::isJson($request->so_lines);
+            if (! $isValidJson) {
+                return redirect()->back()
+                    ->withDanger("$this->ucModuleSingle items contain invalid format");
+            }
         }
 
         DB::beginTransaction();
@@ -888,6 +942,35 @@ class BudgetAllocationController extends Controller
                         $allocation = $this->storeAllocation($request, $currentDate, $parent_period, $startDate, $endDate);
                         $validAllocations[] = $allocation->id;
                         $currentDate->addYear();
+                    }
+
+                    $parent_period->budgetAllocations()
+                        ->whereNotIn('id', $validAllocations)
+                        ->forceDelete();
+
+                    $parent_period->grand_total = $parent_period->budgetAllocations()->sum('total_amt');
+                    $parent_period->saveQuietly();
+
+                    break;
+                case 'custom':
+                    $blocks = json_decode($request->entries, true) ?: [];
+                    $dates  = collect($blocks)->pluck('date')->map(fn ($d) => Carbon::parse($d))->sort()->values();
+                    $rangeStart = $dates->first();
+                    $rangeEnd   = $dates->last();
+
+                    $parent_period = $this->storePeriod($request, $rangeStart, $rangeEnd, $cipher);
+
+                    $validAllocations = [];
+                    foreach ($blocks as $block) {
+                        $allocation = $this->storeAllocation(
+                            $request,
+                            Carbon::parse($block['date']),
+                            $parent_period,
+                            $rangeStart,
+                            $rangeEnd,
+                            $block
+                        );
+                        $validAllocations[] = $allocation->id;
                     }
 
                     $parent_period->budgetAllocations()

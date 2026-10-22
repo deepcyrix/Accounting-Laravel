@@ -34,11 +34,11 @@ Route::group([
 
             // View Route
             Route::get('/create/{type}', 'create')
-                ->where('type', 'onetime|daily|weekly|monthly|quarterly|yearly')
+                ->where('type', 'onetime|daily|weekly|monthly|quarterly|yearly|custom')
                 ->name('create');
 
             Route::get('/{id}/{type}', 'edit')
-                ->where('type', 'onetime|daily|weekly|monthly|quarterly|yearly')
+                ->where('type', 'onetime|daily|weekly|monthly|quarterly|yearly|custom')
                 ->name('edit');
 
             Route::get('/{cipher}/period', 'showPeriod')

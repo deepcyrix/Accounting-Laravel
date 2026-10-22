@@ -20,5 +20,8 @@
     <a class="dropdown-item" href="{{ route($side .'.other-inflows.create', ['type' => 'yearly']) }}">
      Yearly
     </a>
+         <a class="dropdown-item" href="{{ route($side .'.other-inflows.create', ['type' => 'custom']) }}">
+     Custom
+    </a>
   </div>
 </div>
