@@ -31,3 +31,4 @@ tests/Coverage/
 .superpowers
 docs
 /.phpunit.cache/test-results
+.agents/
