@@ -146,6 +146,9 @@ class VendorImport implements OnEachRow, SkipsEmptyRows, SkipsOnFailure, WithChu
         $entry->email = $row['Email'];
         $entry->tin = $row['TIN'];
         $entry->contact_num = $row['Contact Num'];
+        $entry->bank_type = $row['Bank Type'];
+        $entry->bank_name = $row['Bank Name'];
+        $entry->bank_number = $row['Bank Number'];
         $entry->saveQuietly(); // won't trigger creating event observer
 
         if (! empty($row['Address Type']) || ! empty($row['Line 1']) || ! empty($row['City']) || ! empty($row['Region']) || ! empty($row['Country']) || ! empty($row['Zip'])) {
@@ -182,6 +185,16 @@ class VendorImport implements OnEachRow, SkipsEmptyRows, SkipsOnFailure, WithChu
             'Email' => 'nullable|email',
             'TIN' => 'nullable|regex:/^[\-0-9]+$/|min:9|max:12',
             'Contact Num' => 'nullable|regex:/^09\d{2}[\s-]?\d{3}[\s-]?\d{4}$/|min:10',
+            'Bank Type' => 'nullable|required_with:Bank Name,Bank Number|in:traditional,digital,ewallet',
+            'Bank Name' => 'nullable|required_with:Bank Type,Bank Number|string|uppercase|max:100',
+            'Bank Number' => [
+                'nullable',
+                'required_with:Bank Type,Bank Name',
+                'string',
+                'regex:/^[0-9]+$/',
+                ['digits_between:10,16'],
+            ],
+            
             'Address ID' => [
                 'nullable',
                 // 'exists:mysql.addresses,id'
@@ -226,6 +239,21 @@ class VendorImport implements OnEachRow, SkipsEmptyRows, SkipsOnFailure, WithChu
             'TIN.min' => 'TIN Column must be at least 9 entry.',
             'TIN.max' => 'TIN Column has reach maximum characters.',
             'Contact Num.min' => 'Contact Num Column must be at least 10 entry.',
+
+            'Bank Type.required_with' => 'Select a bank account type when entering bank details.',
+            'Bank Type.in' => 'Select a valid bank account type.',
+
+            'Bank Name.required_with' => 'Enter a bank or e-wallet name when entering bank details.',
+            'Bank Name.uppercase' => 'Enter the bank or e-wallet name using uppercase letters only.',
+            'Bank Name.max' => 'Bank or e-wallet name may not exceed 100 characters.',
+
+            'Bank Number.required_with' => 'Enter an account or wallet number when entering bank details.',
+            'Bank Number.digits_between' => 'The account number must contain the required number of digits for this account type.',
+            'Bank Number.digits' => 'E-wallet numbers must contain exactly 11 digits.',
+            'Bank Number.regex' => 'Account numbers may contain digits only.',
+            'Bank Number.max' => 'The account number may not exceed 20 digits.',
+
+
             'Address Type.required_with' => 'Address Type Column is required when any Address related columns are present.',
             'Address Type.string' => 'Address Type Column must be string',
             'Line 1.required_with' => 'Line 1 Column is required when any Address related columns are present.',

@@ -57,7 +57,9 @@
                       <label class="">Address:</label>
                     </div>
                     <div class="d-flex flex-column ms-2 fs-4">
+                      <!-- Paid to -->
                       <label class=""><strong>{{ strtoupper($voucher->payee?->entry) }}</strong></label>
+                      <!-- Address -->
                       <label for="" class=""><strong>{{ $voucher->address }}</strong></label>
                     </div>
                   </div>
@@ -204,7 +206,7 @@
                 </p>
               </div>
             </div>
-            <!-- VAT Breakdown -->
+                <!-- VAT Breakdown -->
             <div class="row">
               <div class="col-12 col-md-4">
                 <!-- Blank or Left Placeholder -->

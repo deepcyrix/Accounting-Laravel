@@ -654,6 +654,16 @@ class BaseVoucherController extends Controller
         $this->authorize('view', $voucher, $this->moduleClass);
 
         if ($voucher && $voucher->organization_id == auser()->active_organization_id) {
+            $vendorBankNumber = (string) ($voucher->payee?->bank_number ?? '');
+            $vendorBankDetails = [
+                'bankName' => $voucher->payee?->bank_name,
+                'accountNumber' => $vendorBankNumber,
+                'maskedAccountNumber' => $vendorBankNumber === ''
+                    ? ''
+                    : str_repeat('*', max(strlen($vendorBankNumber) - 4, 0)) . substr($vendorBankNumber, -4),
+                'hasDetails' => filled($voucher->payee?->bank_name) || $vendorBankNumber !== '',
+            ];
+
             $breadcrumbs = [
                 ['link' => '/', 'name' => 'Home'],
                 ['name' => 'Documents'],
@@ -699,7 +709,8 @@ class BaseVoucherController extends Controller
                     'cipher',
                     'statuses',
                     'paymentRequests',
-                    'activities'
+                    'activities',
+                    'vendorBankDetails'
                 )
             );
         } else {

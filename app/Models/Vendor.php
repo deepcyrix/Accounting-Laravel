@@ -16,6 +16,8 @@ use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Support\Facades\Crypt;
 use Kyslik\ColumnSortable\Sortable;
 use Illuminate\Support\Facades\DB;
 
@@ -35,6 +37,9 @@ class Vendor extends Model
         'first_name',
         'middle_name',
         'last_name',
+        'bank_type',
+        'bank_name',
+        'bank_number',
         'is_active',
         'contact_num',
     ];
@@ -115,6 +120,26 @@ class Vendor extends Model
 
             return $fullName !== '' ? $fullName : null;
         }
+    }
+
+    public function getBankNumberAttribute(?string $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return $value;
+        }
+
+        try {
+            return Crypt::decryptString($value);
+        } catch (DecryptException) {
+            return $value;
+        }
+    }
+
+    public function setBankNumberAttribute(?string $value): void
+    {
+        $this->attributes['bank_number'] = $value === null || $value === ''
+            ? $value
+            : Crypt::encryptString($value);
     }
 
     public function getAddressIdAttribute()

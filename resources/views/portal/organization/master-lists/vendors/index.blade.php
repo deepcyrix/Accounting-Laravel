@@ -334,6 +334,7 @@
     form[0].reset();
     form.attr('action', url);
     form.find('input[name=_method]').val('POST');
+    form.find('#bank_type').val('').trigger('change');
     modal.find('.modal-title').text('Create Vendor with Address');
     modal.find('#form-submit-btn').text('Create Vendor');
     modal.find('#vendor-type').val('ind').trigger('change');
@@ -387,6 +388,9 @@
       modal.find('input[name="tin"]').val(data.vendor.tin);
       modal.find('#email_address').val(data.vendor.email);
       modal.find('#contact_num').val(data.vendor.contact_num);
+      modal.find('#bank_type').val(data.vendor.bank_type || '').trigger('change');
+      modal.find('#bank_name').val(data.vendor.bank_name).trigger('input');
+      modal.find('#bank_number').val(data.vendor.bank_number).trigger('input');
       modal.find('#line').val(data.vendor.line);
       // modal.find('#city').val(data.vendor.city);
       // modal.find('#region').val(data.vendor.region);

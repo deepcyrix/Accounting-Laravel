@@ -135,6 +135,40 @@ legend {
                 </div>
               </fieldset>
             </div>
+            <div class="col-12 row mt-4">
+              <fieldset class="col-12">
+                <legend class="text-muted">Bank Details:</legend>
+                <div class="row mb-3">
+                  <div class="col-6">
+                    <div class="px-2">
+                      <label class="form-label" for="bank_type">Account Type</label>
+                      <select name="bank_type" id="bank_type" class="form-select">
+                        <option value="">Select account type (optional)</option>
+                        <option value="traditional">Traditional bank (e.g. BPI, BDO)</option>
+                        <option value="digital">Digital bank (e.g. GoTyme)</option>
+                        <option value="ewallet">E-wallet (e.g. GCash, Maya)</option>
+                      </select>
+                      <div class="invalid-feedback">Select an account type to match the bank details.</div>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="px-2">
+                      <label class="form-label" for="bank_name">Bank or E-wallet</label>
+                      <input type="text" name="bank_name" id="bank_name" maxlength="100" class="form-control text-uppercase" placeholder="e.g. BPI, GoTyme, GCash" autocomplete="off">
+                      <div class="invalid-feedback">Enter the bank or e-wallet name in uppercase.</div>
+                    </div>
+                  </div>
+                  <div class="col-12 mt-3">
+                    <div class="px-2">
+                      <label class="form-label" for="bank_number">Account or Wallet Number</label>
+                      <input type="text" name="bank_number" id="bank_number" class="form-control" inputmode="numeric" autocomplete="off" placeholder="Select an account type first">
+                      <div class="form-hint" id="bank-number-hint">Traditional banks: 10-12 digits. Digital banks: 10-16 digits. E-wallets: exactly 11 digits.</div>
+                      <div class="invalid-feedback" id="bank-number-feedback">Enter a valid number for the selected account type.</div>
+                    </div>
+                  </div>
+                </div>
+              </fieldset>
+            </div>
           </div>
         </div>
         <div class="modal-footer mx-3">
@@ -153,8 +187,59 @@ legend {
 @push('scripts')
 <script>
   $(document).ready(function() {
+    const bankType = $('#bank_type');
+    const bankName = $('#bank_name');
+    const bankNumber = $('#bank_number');
+    const bankNumberHint = $('#bank-number-hint');
+
+    bankName.on('input', function() {
+      const cursorPosition = this.selectionStart;
+      this.value = this.value.toUpperCase();
+      this.setSelectionRange(cursorPosition, cursorPosition);
+    });
+
+    bankNumber.on('input', function() {
+      const cursorPosition = this.selectionStart;
+      const digitsBeforeCursor = this.value.slice(0, cursorPosition).replace(/[^0-9]/g, '').length;
+      this.value = this.value.replace(/[^0-9]/g, '');
+      const newCursorPosition = this.value.length === 0
+        ? 0
+        : this.value.split('').slice(0, digitsBeforeCursor).join('').length;
+      this.setSelectionRange(newCursorPosition, newCursorPosition);
+    });
+
+    function updateBankNumberConstraints() {
+      const accountType = bankType.val();
+      const hasBankDetails = Boolean(accountType || bankName.val() || bankNumber.val());
+
+      bankType.prop('required', hasBankDetails);
+      bankName.prop('required', hasBankDetails);
+      bankNumber.prop('required', hasBankDetails);
+      bankNumber.removeAttr('pattern').removeAttr('minlength').removeAttr('maxlength');
+
+      if (accountType === 'traditional') {
+        bankNumber.attr({ pattern: '[0-9]{10,12}', minlength: 10, maxlength: 16 });
+        bankNumberHint.text('Enter 10-16 digits for a traditional bank account.');
+      } else if (accountType === 'digital') {
+        bankNumber.attr({ pattern: '[0-9]{10,16}', minlength: 10, maxlength: 16 });
+        bankNumberHint.text('Enter 10-16 digits for a digital bank account.');
+      } else if (accountType === 'ewallet') {
+        bankNumber.attr({ pattern: '[0-9]{11}', minlength: 11, maxlength: 11 });
+        bankNumberHint.text('Enter exactly 11 digits for an e-wallet number.');
+      } else {
+        bankNumberHint.text('Traditional banks: 10-12 digits. Digital banks: 10-16 digits. E-wallets: exactly 11 digits.');
+      }
+    }
+
+    bankType.add(bankName).add(bankNumber).on('input change', updateBankNumberConstraints);
+    updateBankNumberConstraints();
+
     $("#create-vendor-form").on('submit', function(event) {
       event.preventDefault();
+      if (!this.checkValidity()) {
+        this.classList.add('was-validated');
+        return;
+      }
 
       let firstName = $('#first_name').val();
       let middleName = $('#middle_name').val();

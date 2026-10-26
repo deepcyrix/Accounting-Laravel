@@ -40,7 +40,7 @@ class VendorExport implements FromView, ShouldAutoSize, WithColumnFormatting
     public function columnFormats(): array
     {
         return [
-            // 'E' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Withdrawal Column e.g 12,000.00
+            'K' => NumberFormat::FORMAT_TEXT,
         ];
     }
 }

@@ -91,6 +91,7 @@
           </div>
         </div>
         <!-- /statuses -->
+        @include('_partials.displays.vendor-bank-details')
         @include('portal.outflows.vouchers.document')
       </div>
 

@@ -117,6 +117,32 @@
                             <span id="span-contact" class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">No Contact Number Found</span>
                           @endif
                         </div>
+                        @if ($vendorBankDetails['hasDetails'])
+                          <div class="mb-1">
+                            <span class="me-1">Bank Type:</span>
+                            {{ $vendorBankDetails['bankType'] ?: 'N/A' }}
+                          </div>
+                          <div class="mb-1">
+                            <span class="me-1">Bank Name:</span>
+                            {{ $vendorBankDetails['bankName'] ?: 'N/A' }}
+                          </div>
+                          <div class="mb-1 d-flex align-items-center gap-2">
+                            <span class="me-1">Bank Number:</span>
+                            <strong>{{ $vendorBankDetails['maskedAccountNumber'] ?: 'N/A' }}</strong>
+                            @if ($vendorBankDetails['maskedAccountNumber'])
+                              <button
+                                type="button"
+                                class="btn btn-sm btn-outline-secondary copy-vendor-bank-number"
+                                data-url="{{ route('portal.vendors.bank-number', $cipher) }}"
+                                aria-label="Copy full vendor bank account number"
+                                title="Copy full bank account number"
+                              >
+                                <i class="ti ti-copy" aria-hidden="true"></i>
+                                <span>Copy</span>
+                              </button>
+                            @endif
+                          </div>
+                        @endif
                       </div>
                     </div>
                   </div>
@@ -405,12 +431,64 @@
 {{-- Activity Log Modal End --}}
 @endsection
 
-@section('vendor-scripts')
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@section('page-scripts')
+  <script>
+    $(document).on('click', '.copy-vendor-bank-number', async function() {
+      const button = this;
+      const originalContent = button.innerHTML;
+
+      try {
+        const response = await fetch(button.dataset.url, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error('Unable to retrieve the vendor bank account number.');
+        }
+
+        const { bank_number: bankNumber } = await response.json();
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(bankNumber);
+        } else {
+          const temporaryInput = document.createElement('textarea');
+          temporaryInput.value = bankNumber;
+          temporaryInput.setAttribute('readonly', '');
+          temporaryInput.style.position = 'absolute';
+          temporaryInput.style.left = '-9999px';
+          document.body.appendChild(temporaryInput);
+          temporaryInput.select();
+
+          let copied;
+          try {
+            copied = document.execCommand('copy');
+          } finally {
+            temporaryInput.remove();
+          }
+
+          if (!copied) {
+            throw new Error('Clipboard copy was not successful.');
+          }
+        }
+
+        button.innerHTML = '<i class="ti ti-check" aria-hidden="true"></i><span>Copied</span>';
+      } catch (error) {
+        button.innerHTML = '<i class="ti ti-alert-circle" aria-hidden="true"></i><span>Copy failed</span>';
+      }
+
+      button.disabled = true;
+      window.setTimeout(function() {
+        button.innerHTML = originalContent;
+        button.disabled = false;
+      }, 2000);
+    });
+  </script>
 @endsection
 
-@section('page-scripts')
-<script>
-
-</script>
+@section('vendor-scripts')
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 @endsection

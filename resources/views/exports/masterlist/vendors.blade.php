@@ -9,6 +9,9 @@
       <th>Email</th>
       <th>Contact Num</th>
       <th>TIN</th>
+      <th>Bank Type</th>
+      <th>Bank Name</th>
+      <th>Bank Number</th>
       <th>Address ID</th>
       <th>Address Type</th>
       <th>Line 1</th>
@@ -34,6 +37,9 @@
           <td>{{ $row->email ?? null }}</td>
           <td>{{ $row->contact_num ?? null }}</td>
           <td>{{ $row->tin }}</td>
+          <td>{{ $row->bank_type }}</td>
+          <td>{{ $row->bank_name }}</td>
+          <td>{{ $row->bank_number }}</td>
           <td>{{ obfuscate($address->id) ?? null }}</td>
           <td>{{ $address->type ?? null }}</td>
           <td>{{ $address->line ?? null }}</td>
@@ -56,6 +62,9 @@
         <td>{{ $row->email ?? null }}</td>
         <td>{{ $row->contact_num ?? null }}</td>
         <td>{{ $row->tin }}</td>
+        <td>{{ $row->bank_type }}</td>
+        <td>{{ $row->bank_name }}</td>
+        <td>{{ $row->bank_number }}</td>
         <td></td>
         <td></td>
         <td></td>

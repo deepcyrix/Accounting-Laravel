@@ -243,6 +243,7 @@ Route::group([
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
 
             Route::get('/vendors/{id}', 'show')->name('show');
+            Route::post('/bank-number/{cipher}', 'bankNumber')->name('bank-number');
             Route::post('/deactivate/{cipher}', 'deactivate')->name('deactivate');
             Route::post('/activate/{cipher}', 'activate')->name('activate');
             Route::get('/fetch', 'fetch')->name('fetch');

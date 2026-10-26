@@ -68,9 +68,7 @@ class MasterlistController extends Controller
 
     public function store(Request $request)
     {
-        $storeRequestClass = 'App\Http\Requests\Masterlist\\'.
-            kebabToPascal($this->kbModulePlural).'AddressNullStoreRequest';
-        $request->validate((new $storeRequestClass())->rules());
+        $request->validate($this->getStoreRequestRules($request));
 
         $this->checkExist($request);
 
@@ -90,6 +88,7 @@ class MasterlistController extends Controller
             $entry->last_name = $request->last_name;
         }
 
+        $this->setAdditionalFields($entry, $request);
         $entry->email = $request->email;
         $entry->tin = $request->tin;
         $entry->contact_num = $request->contact_num;
@@ -150,9 +149,7 @@ class MasterlistController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $storeRequestClass = 'App\Http\Requests\Masterlist\\'.
-            kebabToPascal($this->kbModulePlural).'AddressNullStoreRequest';
-        $request->validate((new $storeRequestClass())->rules());
+        $request->validate($this->getStoreRequestRules($request));
         $entry = $this->moduleClass::find($id);
 
         $this->checkExist($request, $entry);
@@ -173,6 +170,7 @@ class MasterlistController extends Controller
             $entry->last_name = $request->last_name;
         }
 
+        $this->setAdditionalFields($entry, $request);
         $entry->email = $request->email;
         $entry->tin = $request->tin;
         $entry->contact_num = $request->contact_num;
@@ -224,9 +222,7 @@ class MasterlistController extends Controller
 
     public function ajaxStore(Request $request)
     {
-        $storeRequestClass = 'App\Http\Requests\Masterlist\\'.
-            kebabToPascal($this->kbModulePlural).'AddressNullStoreRequest';
-        $request->validate((new $storeRequestClass())->rules());
+        $request->validate($this->getStoreRequestRules($request));
 
         $this->checkExist($request);
 
@@ -246,6 +242,7 @@ class MasterlistController extends Controller
             $entry->last_name = $request->last_name;
         }
 
+        $this->setAdditionalFields($entry, $request);
         $entry->email = $request->email;
         $entry->tin = $request->tin;
         $entry->contact_num = $request->contact_num;
@@ -285,9 +282,7 @@ class MasterlistController extends Controller
 
     public function ajaxUpdate(Request $request)
     {
-        $storeRequestClass = 'App\Http\Requests\Masterlist\\'.
-            kebabToPascal($this->kbModulePlural).'AddressNullStoreRequest';
-        $request->validate((new $storeRequestClass())->rules());
+        $request->validate($this->getStoreRequestRules($request));
         $field = $this->getEntryField();
         $entry = $this->moduleClass::find($request->$field);
 
@@ -310,6 +305,7 @@ class MasterlistController extends Controller
                 $entry->last_name = $request->last_name;
             }
 
+            $this->setAdditionalFields($entry, $request);
             $entry->email = $request->email;
             $entry->tin = $request->tin;
             $entry->contact_num = $request->contact_num;
@@ -373,6 +369,20 @@ class MasterlistController extends Controller
         }
 
         return false;
+    }
+
+    protected function setAdditionalFields($entry, Request $request): void
+    {
+    }
+
+    protected function getStoreRequestRules(Request $request): array
+    {
+        $storeRequestClass = 'App\Http\Requests\Masterlist\\'.
+            kebabToPascal($this->kbModulePlural).'AddressNullStoreRequest';
+        $storeRequest = new $storeRequestClass();
+        $storeRequest->replace($request->all());
+
+        return $storeRequest->rules();
     }
 
     public function fetch(Request $request)

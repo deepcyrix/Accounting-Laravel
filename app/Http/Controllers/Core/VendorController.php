@@ -19,6 +19,13 @@ class VendorController extends MasterlistController
         $this->setModuleName('vendors');
     }
 
+    protected function setAdditionalFields($entry, Request $request): void
+    {
+        $entry->bank_type = $request->bank_type;
+        $entry->bank_name = $request->bank_name;
+        $entry->bank_number = $request->bank_number;
+    }
+
     public function index(Request $request)
     {
         $organization = auser()->organization;
@@ -175,6 +182,15 @@ class VendorController extends MasterlistController
             ->where('code', $decipher)
             ->firstOrFail();
         $this->authorize('view', $vendor, Vendor::class);
+        $bankNumber = $vendor->bank_number;
+        $vendorBankDetails = [
+            'bankType' => $vendor->bank_type,
+            'bankName' => $vendor->bank_name,
+            'maskedAccountNumber' => filled($bankNumber)
+                ? '****' . substr($bankNumber, -4)
+                : null,
+            'hasDetails' => filled($vendor->bank_type) || filled($vendor->bank_name) || filled($bankNumber),
+        ];
 
         $paymentRequests = $vendor->paymentRequests()->paginate(10);
 
@@ -196,9 +212,24 @@ class VendorController extends MasterlistController
             'organization',
             'cipher',
             'vendor',
+            'vendorBankDetails',
             'paymentRequests',
             'activities'
         ));
+    }
+
+    public function bankNumber($cipher)
+    {
+        $vendor = Vendor::organizationWide()
+            ->where('code', decrypt($cipher))
+            ->firstOrFail();
+        $this->authorize('view', $vendor, Vendor::class);
+
+        abort_if(blank($vendor->bank_number), 404, 'Vendor bank account number not found.');
+
+        return response()->json([
+            'bank_number' => $vendor->bank_number,
+        ]);
     }
 
     public function archives(Request $request)

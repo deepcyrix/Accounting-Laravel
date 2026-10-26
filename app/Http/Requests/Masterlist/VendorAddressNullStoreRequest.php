@@ -23,6 +23,13 @@ class VendorAddressNullStoreRequest extends FormRequest
      */
     public function rules()
     {
+        $bankNumberRules = match ($this->input('bank_type')) {
+            'traditional' => ['digits_between:10,16'],
+            'digital' => ['digits_between:10,16'],
+            'ewallet' => ['digits:11'],
+            default => ['regex:/^[0-9]+$/', 'max:20'],
+        };
+
         return [
             'vendor_edit_id' => 'nullable|exists:vendors,id',
             'address_id' => 'nullable|exists:mysql2.addresses,id',
@@ -33,6 +40,15 @@ class VendorAddressNullStoreRequest extends FormRequest
             'email' => 'nullable|email|max:255',
             'tin' => 'nullable|regex:/^[\-0-9]+$/|min:9|max:15',
             'contact_num' => 'nullable|min:10',
+            'bank_type' => 'nullable|required_with:bank_name,bank_number|in:traditional,digital,ewallet',
+            'bank_name' => 'nullable|required_with:bank_type,bank_number|string|uppercase|max:100',
+            'bank_number' => [
+                'nullable',
+                'required_with:bank_type,bank_name',
+                'string',
+                'regex:/^[0-9]+$/',
+                ...$bankNumberRules,
+            ],
 
             'line' => ['nullable', 'max:255', 'string'],
             'city' => ['nullable', 'max:255', 'string'],
@@ -60,6 +76,16 @@ class VendorAddressNullStoreRequest extends FormRequest
             'tin.min' => 'TIN field must be at least 9 entry.',
             'tin.max' => 'TIN field has reach maximum characters.',
             'contact_num.min' => 'Contact Num field must be at least 10 entry.',
+            'bank_type.required_with' => 'Select a bank account type when entering bank details.',
+            'bank_type.in' => 'Select a valid bank account type.',
+            'bank_name.required_with' => 'Enter a bank or e-wallet name when entering bank details.',
+            'bank_name.uppercase' => 'Enter the bank or e-wallet name using uppercase letters only.',
+            'bank_name.max' => 'Bank or e-wallet name may not exceed 100 characters.',
+            'bank_number.required_with' => 'Enter an account or wallet number when entering bank details.',
+            'bank_number.digits_between' => 'The account number must contain the required number of digits for this account type.',
+            'bank_number.digits' => 'E-wallet numbers must contain exactly 11 digits.',
+            'bank_number.regex' => 'Account numbers may contain digits only.',
+            'bank_number.max' => 'The account number may not exceed 20 digits.',
             // 'Address Type.required_with' => 'Address Type field is required when any Address related fields are present.',
             // 'Address Type.string' => 'Address Type field must be string',
             'line.required_with' => 'Address Line field is required when any Address related fields are present.',
