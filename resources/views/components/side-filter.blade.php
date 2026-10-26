@@ -14,13 +14,27 @@
   'hasCustomerStatus' => false,
   'hasCustomerType' => false,
   'hasDataQuality' => false,
+  'dataQualityOptions' => null,
+  'hasVendorSelect' => false,
+  'vendorOptions' => [],
+  'hasCustomerSelect' => false,
+  'customerOptions' => [],
   'hasVendorDocumentType' => false,
   'vendorDocumentTypes' => [],
+  'hasProjectAttachments' => false,
+  'projectAttachmentOptions' => [],
 ])
+
+@php
+  $dataQualityOptions = $dataQualityOptions ?? [
+    'missing_files' => 'Missing Contract Files',
+    'duplicates' => 'Duplicates',
+  ];
+@endphp
 
 <form action="{{ $route }}" method="GET">
   @csrf
-    @foreach(request()->except(['daterange', 'status', 'type', 'data_quality', 'document_type']) as $key => $value)
+    @foreach(request()->except(['daterange', 'status', 'type', 'data_quality', 'document_type', 'vendor_id', 'customer_id', 'attachments']) as $key => $value)
       @if(is_array($value))
         @foreach($value as $v)
           <input type="hidden" name="{{ $key }}[]" value="{{ $v }}">
@@ -82,9 +96,53 @@
         <label for="dataQualityFilter" class="form-label">Data Quality</label>
         <select name="data_quality" class="form-select" id="dataQualityFilter">
           <option value="">All</option>
-          <option value="missing_files" @selected('missing_files' == request('data_quality'))>Missing Contract Files</option>
-          <option value="duplicates" @selected('duplicates' == request('data_quality'))>Duplicates</option>
+          @foreach ($dataQualityOptions as $key => $label)
+            <option value="{{ $key }}" @selected($key == request('data_quality'))>{{ $label }}</option>
+          @endforeach
         </select>
+      </div>
+    @endif
+
+    @if ($hasVendorSelect && count($vendorOptions))
+      <div class="my-2">
+        @livewire('task-select', [
+          'name' => 'vendor_id',
+          'label' => 'Vendors related to this document',
+          'placeholder' => 'All Vendors',
+          'searchable' => true,
+          'clearable' => true,
+          'options' => collect($vendorOptions)->toArray(),
+          'preselected' => old('vendor_id', request('vendor_id')),
+        ])
+      </div>
+    @endif
+
+    @if ($hasCustomerSelect && count($customerOptions))
+      <div class="my-2">
+        @livewire('task-select', [
+          'name' => 'customer_id',
+          'label' => 'Customers related to this document',
+          'placeholder' => 'All Customers',
+          'searchable' => true,
+          'clearable' => true,
+          'options' => collect($customerOptions)->toArray(),
+          'preselected' => old('customer_id', request('customer_id')),
+        ])
+      </div>
+    @endif
+
+    @if ($hasProjectAttachments && count($projectAttachmentOptions))
+      <div class="my-2">
+        @livewire('task-select', [
+          'name' => 'attachments',
+          'label' => 'Project Attachments',
+          'placeholder' => 'Any Project Attachment',
+          'searchable' => true,
+          'clearable' => true,
+          'multiple' => true,
+          'options' => collect($projectAttachmentOptions)->toArray(),
+          'preselected' => array_values((array) old('attachments', request('attachments', []))),
+        ])
       </div>
     @endif
 
@@ -144,7 +202,7 @@
         </select>
       </div>
     @endif
-    
+
 
     @if ($hasApprover && $permissionModule)
       @livewire('components.assignee-user-select', [
@@ -155,7 +213,7 @@
         'type' => 'approver'
       ])
     @endif
-    
+
     @if ($hasReviewer && $permissionModule)
 
       @livewire('components.assignee-user-select', [

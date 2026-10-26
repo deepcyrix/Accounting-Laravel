@@ -10,6 +10,13 @@
       word-break: break-word;
       min-width: 280px;
     }
+
+    .dupe-icon {
+      color: #e67700;
+      cursor: help;
+      vertical-align: middle;
+      margin-left: 4px;
+    }
   </style>
 @endpush
 <div class="card">
@@ -36,8 +43,48 @@
             <a href="{{ route('portal.projects.show', encrypt($record->code)) }}">
               {{ $record->code }}
             </a>
+            @if(!empty($dupDetails[$record->id]))
+              @php
+                $tips = [];
+                foreach ($dupDetails[$record->id] as $dup) {
+                  $fieldLabel = match($dup['field']) {
+                    'name' => 'Name',
+                    default => $dup['field'],
+                  };
+                  $others = implode(', ', $dup['others']);
+                  $tips[] = "{$fieldLabel}: \"{$dup['value']}\" (also in: {$others})";
+                }
+                $tooltipText = "Duplicate detected!\n" . implode("\n", $tips);
+              @endphp
+              <i class="ti ti-alert-triangle dupe-icon" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ $tooltipText }}"></i>
+            @endif
           </td>
-          <td class="wrap-requestor">{{ $record->name }}</td>
+          <td class="wrap-requestor">
+            @php
+              $pbBilledTotal = $record->invoices->where('category', 'progress-billing')->sum('total');
+              $completionPercent = $record->amount > 0
+                  ? ($pbBilledTotal / $record->amount) * 100
+                  : 0;
+              $completionLabel = numReport($completionPercent);
+              $signals = [];
+              if ($completionLabel !== '') {
+                  $signals[] = $completionLabel.'%';
+              }
+              if ($record->files->isNotEmpty()) {
+                  $signals[] = 'Has contract file';
+              }
+              if ($record->invoices->where('category', 'progress-billing')->isNotEmpty()) {
+                  $signals[] = 'Progress billing';
+              }
+            @endphp
+            {{ $record->name }}
+            @if ($record->has_progress_billing && $record->customer)
+              <div class="text-muted">{{ $record->customer->entry }}</div>
+            @endif
+            @if ($signals)
+              <div class="text-muted">{{ implode(' · ', $signals) }}</div>
+            @endif
+          </td>
           <td class="text-end">{{ decimy($record->amount) }}</td>
           <!-- Has Progress Billing -->
           <td>
@@ -47,7 +94,13 @@
               </span>
             </div>
           </td>
-          <td>{{ kebabToWords($record->status) }}</td>
+          <td>
+            @php
+              $knownStatuses = ['not-started', 'in-progress', 'on-hold', 'completed', 'cancelled'];
+              $badgeColor = in_array($record->status, $knownStatuses, true) ? projectBadge($record->status) : 'muted';
+            @endphp
+            <span class="badge badge-outline text-{{ $badgeColor }} text-capitalize fw-normal fs-6">{{ kebabToWords($record->status) }}</span>
+          </td>
           <td>{{ $record->remarks }}</td>
           <td>
             <div class="text-center">

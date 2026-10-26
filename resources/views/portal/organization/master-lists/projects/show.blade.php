@@ -109,7 +109,7 @@
   }
   .td-term{
     max-width: 200px;
-    word-wrap: break-word; 
+    word-wrap: break-word;
     overflow-wrap: break-word;
     white-space: normal;
   }
@@ -227,7 +227,7 @@
                 </div>
               </div>
             @endif
-            
+
 
             <!-- CUSTOMERS -->
             @if (!$project->has_progress_billing)
@@ -249,8 +249,8 @@
                               <tr>
                                 <!-- Code -->
                                 <td>
-                                  <a 
-                                    href="{{ route('portal.customers.show', encrypt($customer->code)) }}" 
+                                  <a
+                                    href="{{ route('portal.customers.show', encrypt($customer->code)) }}"
                                     target="_blank"
                                     data-bs-toggle="tooltip" data-bs-placement="top" title="{{ $customer->code }}">
                                     {{ $customer  ->entry }}
@@ -258,12 +258,12 @@
                                 </td>
                                 <td class="text-center">
                                   <span class="text-nowrap">
-                                    <a class="me-1 update-term text-decoration-none text-danger cursor-pointer" 
-                                      {{-- data-id="" 
-                                      data-bs-toggle="modal" 
+                                    <a class="me-1 update-term text-decoration-none text-danger cursor-pointer"
+                                      {{-- data-id=""
+                                      data-bs-toggle="modal"
                                       data-bs-target="#modal-remove-vendor"  --}}
                                       role="button"
-                                      data-bs-placement="top" 
+                                      data-bs-placement="top"
                                       title="Remove Customer [Under Maintenance]"
                                       disabled>
                                       <i class="ti ti-x"></i>
@@ -291,9 +291,9 @@
               <div class="card overflow-auto" style="max-height: 285px; height: 285px;">
                 <div class="card-header d-flex py-2">
                   <h3 class="card-title">Vendors</h3>
-                  {{-- <button class="store-contract btn btn-sm-new-variation btn-outline-primary ms-auto" 
-                    type="button" 
-                    data-bs-toggle="modal" 
+                  {{-- <button class="store-contract btn btn-sm-new-variation btn-outline-primary ms-auto"
+                    type="button"
+                    data-bs-toggle="modal"
                     data-bs-target="#modal-edit-files"
                     >
                     <i class="ti ti-plus fs-3 me-1"></i> Add Vendor
@@ -312,8 +312,8 @@
                             <tr>
                               <!-- Code -->
                               <td>
-                                <a 
-                                  href="{{ route('portal.vendors.show', encrypt($vendor->code)) }}" 
+                                <a
+                                  href="{{ route('portal.vendors.show', encrypt($vendor->code)) }}"
                                   target="_blank"
                                   data-bs-toggle="tooltip" data-bs-placement="top" title="{{ $vendor->code }}">
                                   {{ $vendor->entry }}
@@ -321,12 +321,12 @@
                               </td>
                               <td class="text-center">
                                 <span class="text-nowrap">
-                                  <a class="me-1 update-term text-decoration-none text-danger cursor-pointer" 
-                                    {{-- data-id="" 
-                                    data-bs-toggle="modal" 
+                                  <a class="me-1 update-term text-decoration-none text-danger cursor-pointer"
+                                    {{-- data-id=""
+                                    data-bs-toggle="modal"
                                     data-bs-target="#modal-remove-vendor"  --}}
                                     role="button"
-                                    data-bs-placement="top" 
+                                    data-bs-placement="top"
                                     title="Remove Vendor [Under Maintenance]"
                                     disabled>
                                     <i class="ti ti-x"></i>
@@ -491,7 +491,7 @@
                                 </a>
                                 @if($term->invoice)
                                   <a class="text-hover disabled-tbl-action cursor-not-allowed"
-                                  data-bs-toggle="tooltip" data-bs-placement="top" 
+                                  data-bs-toggle="tooltip" data-bs-placement="top"
                                   title="Unable to Delete: This item has associated invoices, preventing its removal.">
                                     <i class="ti ti-trash"></i>
                                   </a>
@@ -514,7 +514,6 @@
                       <tfoot>
                         <tr>
                           <th></th>
-                          <th></th>
                           @php
                             $totalPercent = $project->terms()->sum('percentage');
                             $colorSum = $totalPercent == 0? 'muted' : ($totalPercent > 0 && $totalPercent < 100? 'yellow' : 'green');
@@ -530,7 +529,7 @@
                 </div>
               </div>
             @endif
-            
+
             @if ($project->has_progress_billing)
               <!-- CONTRACT ITEM/SERVICE -->
               <div class="col-lg-6 mb-3">
@@ -598,11 +597,11 @@
                 </div>
               </div>
             @endif
-            
+
 
 
             <!-- Entry List Start -->
-            
+
             <div class="hr-text fs-3 text-primary">
               Inflows
             </div>
@@ -614,12 +613,12 @@
               ])
             @endif
 
-            <!-- All Invoices (Except Progress Billing) --> 
+            <!-- All Invoices (Except Progress Billing) -->
             @livewire('masterlist.projects.inflows.all-invoice-card-list', [
               'project_code' => $project->code
             ])
 
-            <!-- Acknowledgement Receipts --> 
+            <!-- Acknowledgement Receipts -->
             @livewire('masterlist.projects.inflows.acknowledgement-receipt-card-list', [
               'project_code' => $project->code
             ])
@@ -728,7 +727,7 @@
   </div>
 
   <!-- CONTRACT INFO MODAL -->
-  
+
 
   <!-- CONTRACT FILES MODAL -->
   <div class="modal modal-right fade" id="modal-edit-files" tabindex="-1" role="dialog" aria-hidden="true">
@@ -763,11 +762,11 @@
                 <div class="flex-fill">
                   <div class="form-label required">Document Link</div>
                   <small class="d-none" id="current_contract">Current File: <b id="contract_file_exists"></b></small>
-                  <input 
-                    type="text" 
-                    id="document_link" 
-                    name="document_link" 
-                    class="form-control" 
+                  <input
+                    type="text"
+                    id="document_link"
+                    name="document_link"
+                    class="form-control"
                     placeholder="e.g https://drive.google.com/..." />
                   <span class="text-muted text-center">Make sure the document link is accessible.</span>
                 </div>
@@ -1066,7 +1065,7 @@
                     @php
                       $causer = $activity->causer && $activity->causer_type == 'App\\Models\\User'? $activity->causer?->full_name:'the system';
                     @endphp
-                    
+
                     @if ($activity->event == 'created')
                       <div class="text-muted mt-1">
                         Project has been created by <b>{{ $causer }}</b>
@@ -1130,7 +1129,7 @@
                             }
                           @endphp
                           <li>
-                            <span class="text-yellow"> {{ $label }} </span> 
+                            <span class="text-yellow"> {{ $label }} </span>
                             from {{ $oldValue ?? 'No Entry' }} to <b>{{ $newValue ?? 'No Entry' }}</b>
                           </li>
                         @endforeach
@@ -1171,7 +1170,7 @@
         </div>
       </div>
     </div>
-  </div> 
+  </div>
 @endif
 {{-- Activity Log Modal End --}}
 @endsection
@@ -1380,7 +1379,7 @@
 
       repeaterItems.forEach(function (item, index) {
       var qtyValue = item.qty == null ? '' : item.qty;
-      
+
       var newItem = `
           <div class="row mb-1" data-repeater-item>
               <div class="col-7 mb-2">

@@ -65,7 +65,21 @@
             @endif
           </td>
           <td>{{ $record->company_name? 'Corporate': 'Individual' }}</td>
-          <td class="wrap-requestor">{{ $record->entry }}</td>
+          <td class="wrap-requestor">
+            @php
+              $signals = [];
+              if ($record->customerFiles->isNotEmpty()) {
+                  $signals[] = 'Has Contract File';
+              }
+              if ($record->invoices->where('category', 'progress-billing')->isNotEmpty()) {
+                  $signals[] = 'Has Progress Billing Invoice';
+              }
+            @endphp
+            {{ $record->entry }}
+            @if ($signals)
+              <div class="text-muted">{{ implode(' · ', $signals) }}</div>
+            @endif
+          </td>
           <td>{{ $record->paymentTerm?->name }}</td>
           <td>{{ $record->email }}</td>
           <td>{{ $record->tin }}</td>

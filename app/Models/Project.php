@@ -255,6 +255,58 @@ class Project extends Model
         return $this->attachments()->whereType('ff')->first()?->uuid;
     }
 
+    /**
+     * Ids of projects sharing a normalized name with another project in the
+     * same organization. Mirrors the "Duplicates" data quality used by the
+     * vendors and customers master lists.
+     */
+    public static function duplicateIds(): array
+    {
+        return array_keys(static::duplicateDetails());
+    }
+
+    /**
+     * Duplicate details keyed by project id: the matched field, its value and
+     * the other project codes sharing it (used by the table warning tooltip).
+     */
+    public static function duplicateDetails(): array
+    {
+        $groups = [];
+
+        foreach (static::organizationWide()->get(['id', 'code', 'name']) as $project) {
+            $name = static::normalizeNameForDuplicateCheck($project->name);
+
+            if ($name !== '') {
+                $groups[$name][] = $project;
+            }
+        }
+
+        $details = [];
+
+        foreach ($groups as $projects) {
+            if (count($projects) < 2) {
+                continue;
+            }
+
+            $codes = array_map(fn ($project) => $project->code, $projects);
+
+            foreach ($projects as $project) {
+                $details[$project->id] = [[
+                    'field' => 'name',
+                    'value' => $project->name,
+                    'others' => array_values(array_filter($codes, fn ($code) => $code !== $project->code)),
+                ]];
+            }
+        }
+
+        return $details;
+    }
+
+    public static function normalizeNameForDuplicateCheck(?string $name): string
+    {
+        return strtolower(preg_replace('/\s+/u', ' ', trim((string) $name)));
+    }
+
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');

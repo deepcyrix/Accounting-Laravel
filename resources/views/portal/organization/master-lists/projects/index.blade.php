@@ -1,5 +1,17 @@
 @extends('_layouts.portal')
 
+@php
+  $projectAttachmentOptions = [
+    'progress_billing_invoice' => 'Has Progress Billing Invoice',
+    'sales_invoice' => 'Has Sales Invoice',
+    'service_billing' => 'Has Service Billing',
+    'acknowledgement_receipt' => 'Has Acknowledgement Receipt',
+    'payment_request' => 'Has Payment Request',
+    'project_cash_advance' => 'Has Project Cash Advance',
+    'budget_allocation' => 'Has Budget Allocation',
+  ];
+@endphp
+
 @section('title',' Projects')
 
 @section('vendor-styles')
@@ -89,9 +101,33 @@
                 @canany(['delete projects', 'export projects'])
                   @include('_partials.drop-actions', [])
                 @endcanany
+                <a class="btn btn-outline-primary ms-2" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd">
+                  <i class="ti ti-filter icon mx-0"></i>
+                </a>
               </div>
             </div>
           </div>
+          @include('_partials.alert-filter', [
+            'allowedQueryParams' => [
+              ['display' => 'Search', 'paramName' => 'search'],
+              ['display' => 'Status', 'paramName' => 'status'],
+              ['display' => 'Data Quality', 'paramName' => 'data_quality'],
+              ['display' => 'Vendor', 'paramName' => 'vendor_id'],
+              ['display' => 'Customer', 'paramName' => 'customer_id'],
+              ['display' => 'Project Attachments', 'paramName' => 'attachments'],
+            ],
+            'valueLabels' => [
+              'status' => [
+                'active' => 'Active',
+                'actives' => 'Active',
+                'deactivated' => 'Inactive',
+                'missing_files' => 'Missing Contract Files',
+              ],
+              'vendor_id' => $vendorOptions->toArray(),
+              'customer_id' => $customerOptions->toArray(),
+              'attachments' => $projectAttachmentOptions,
+            ],
+          ])
 
           <div id="masterlist-stats" class="row mb-1">
             @widget('masterlist.project')
@@ -104,6 +140,35 @@
         </div>
       </div>
     </div>
+  </div>
+</div>
+@endsection
+
+
+@section('offcanvas')
+<div class="offcanvas offcanvas-end" tabindex="-1" id="filtercanvas" aria-labelledby="offcanvasEndLabel">
+  <div class="offcanvas-header">
+      <h2 class="offcanvas-title" id="offcanvasEndLabel">Filter</h2>
+      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    @include('components.side-filter', [
+      'route' => route('portal.projects.index'),
+      'hideDateRange' => true,
+      'hideListedStatus' => true,
+      'hasCustomerStatus' => true,
+      'hasDataQuality' => true,
+      'dataQualityOptions' => [
+        'missing_files' => 'Missing Contract Files',
+        'duplicates' => 'Duplicates',
+      ],
+      'hasVendorSelect' => true,
+      'vendorOptions' => $vendorOptions,
+      'hasCustomerSelect' => true,
+      'customerOptions' => $customerOptions,
+      'hasProjectAttachments' => true,
+      'projectAttachmentOptions' => $projectAttachmentOptions,
+    ])
   </div>
 </div>
 @endsection

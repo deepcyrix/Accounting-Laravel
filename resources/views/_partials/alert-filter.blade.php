@@ -1,6 +1,7 @@
 @php
   $allowedQueryParams = $allowedQueryParams ?? [];
   $includesListedStatus = $includesListedStatus ?? false;
+  $valueLabels = $valueLabels ?? [];
   $allowListedStatus = false;
   // [
   //   [
@@ -8,13 +9,27 @@
   //     'paramName' => 'Sent to Client'
   //   ]
   // ]
-  $filteredQuery = collect($allowedQueryParams)->map(function($data) {
+  $filteredQuery = collect($allowedQueryParams)->map(function($data) use ($valueLabels) {
     $paramData = request()->get($data['paramName']);
     if($paramData === null) {
       return false;
     }
 
-    return ['display' => $data['display'], 'data' => $paramData];
+    if (is_array($paramData)) {
+      $paramData = array_values(array_filter($paramData, fn($value) => $value !== null && $value !== ''));
+      if(empty($paramData)) {
+        return false;
+      }
+
+      $label = collect($paramData)
+        ->map(fn($value) => $valueLabels[$data['paramName']][$value] ?? ucwords(str_replace('_', ' ', (string) $value)))
+        ->implode(', ');
+    } else {
+      $label = $valueLabels[$data['paramName']][$paramData]
+        ?? ucwords(str_replace('_', ' ', (string) $paramData));
+    }
+
+    return ['display' => $data['display'], 'data' => $paramData, 'label' => $label];
   })->reject(fn($data) => $data === false);
 
   if($includesListedStatus == true && Arr::isAssoc($listedStatus ?? [])) {
@@ -32,7 +47,7 @@
         @if($allowListedStatus)
           {{ $requestData['display'] }} - {{ $listedStatus[$requestData['data']] ?? ucwords($requestData['data']) }} <br>
         @else
-          {{ $requestData['display'] }} - {{ ucwords(str_replace('_', ' ', $requestData['data'])) }} <br>
+          {{ $requestData['display'] }} - {{ $requestData['label'] }} <br>
         @endif
       @endforeach
     </div>

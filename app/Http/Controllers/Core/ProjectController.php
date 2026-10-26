@@ -13,6 +13,7 @@ use App\Models\Customer;
 use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Project;
+use App\Models\Vendor;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
@@ -34,27 +35,81 @@ class ProjectController extends Controller
         //$customerIds = $organization->customers->pluck('id');
         $search = $request->get('search', '');
         $status = $request->get('status', '');
+        $dataQuality = $request->get('data_quality', '');
+        $vendorId = $request->get('vendor_id', '');
+        $customerId = $request->get('customer_id', '');
+        $attachments = array_values(array_filter((array) $request->get('attachments', [])));
+
+        // Details for the duplicate warning icons shown on the duplicates view.
+        $dupDetails = $dataQuality == 'duplicates' ? Project::duplicateDetails() : [];
 
         $collectionProjects = Project::organizationWide()
+            ->with(['customer', 'invoices', 'files'])
             ->sortable()
             ->search($search)
             ->when($status, function($query, $status){
-                if ($status == 'actives') {
-                    $query->where('is_active', true);
-                } 
-                else if ($status == 'deactivated') {
+                if (in_array($status, ['actives', 'active'], true)) {
                     $query->where('is_active', true);
                 }
+                else if ($status == 'deactivated') {
+                    $query->where('is_active', false);
+                }
                 else if ($status == 'missing_files') {
+                    // Matches the "Missing Contract Files" stat card.
                     $query->where('is_active', true);
                     $query->where(function($query){
                         $query->where('amount', '>', 0);
                         $query->whereDoesntHave('files');
                     });
                 }
-                else {
-                    $query->where('is_active', true);
-                }
+            })
+            ->when($dataQuality == 'missing_files', function($query){
+                $query->where('amount', '>', 0);
+                $query->whereDoesntHave('files');
+            })
+            ->when($dataQuality == 'duplicates', function($query) use ($dupDetails){
+                $query->whereIn('id', array_keys($dupDetails));
+            })
+            ->when($vendorId, function($query, $vendorId){
+                $query->whereHas('vendors', function($query) use ($vendorId){
+                    $query->where('vendors.id', $vendorId);
+                });
+            })
+            ->when($customerId, function($query, $customerId){
+                $query->where(function($query) use ($customerId){
+                    $query->where('customer_id', $customerId)
+                        ->orWhereHas('customers', function($query) use ($customerId){
+                            $query->where('customers.id', $customerId);
+                        });
+                });
+            })
+            ->when($attachments, function($query) use ($attachments){
+                // Each selection is a "has this document" condition; selecting
+                // several keeps projects that have any one of them.
+                $invoiceCategories = [
+                    'progress_billing_invoice' => 'progress-billing',
+                    'sales_invoice' => 'sales',
+                    'service_billing' => 'service',
+                ];
+
+                $relations = [
+                    'acknowledgement_receipt' => 'acknowledgementReceipts',
+                    'payment_request' => 'paymentRequests',
+                    'project_cash_advance' => 'projectCashAdvances',
+                    'budget_allocation' => 'budgetAllocations',
+                ];
+
+                $query->where(function($query) use ($attachments, $invoiceCategories, $relations){
+                    foreach ($attachments as $attachment) {
+                        if (isset($invoiceCategories[$attachment])) {
+                            $query->orWhereHas('invoices', function($query) use ($invoiceCategories, $attachment){
+                                $query->where('category', $invoiceCategories[$attachment]);
+                            });
+                        } elseif (isset($relations[$attachment])) {
+                            $query->orWhereHas($relations[$attachment]);
+                        }
+                    }
+                });
             })
             ->get()
             ->sortByDesc(function($project) {
@@ -75,15 +130,35 @@ class ProjectController extends Controller
 
         setPermissionsTeamId($organization->id);
         if ($request->ajax()) {
-            return view('portal.organization.master-lists.projects.table', compact('projects'));
+            return view('portal.organization.master-lists.projects.table', compact('projects', 'dupDetails'));
         }
+
+        // Options for the filter panel: every vendor and customer of the organization.
+        $vendorOptions = Vendor::organizationWide()
+            ->orderBy('company_name')
+            ->orderBy('first_name')
+            ->get(['id', 'code', 'company_name', 'first_name', 'middle_name', 'last_name'])
+            ->mapWithKeys(function ($vendor) {
+                return [$vendor->id => $vendor->entry ?: $vendor->code];
+            });
+
+        $customerOptions = Customer::organizationWide()
+            ->orderBy('company_name')
+            ->orderBy('first_name')
+            ->get(['id', 'code', 'company_name', 'first_name', 'middle_name', 'last_name'])
+            ->mapWithKeys(function ($customer) {
+                return [$customer->id => $customer->entry ?: $customer->code];
+            });
 
         return view(
             'portal.organization.master-lists.projects.index',
             compact(
                 'breadcrumbs',
                 'organization',
-                'projects'
+                'projects',
+                'vendorOptions',
+                'customerOptions',
+                'dupDetails'
             )
         );
     }
@@ -324,6 +399,7 @@ class ProjectController extends Controller
 
         $collectionProjects = Project::organizationWide()
             ->onlyTrashed()
+            ->with(['customer', 'invoices', 'files'])
             ->sortable()
             ->search($search)
             ->orderBy('deleted_at', 'desc')

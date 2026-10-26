@@ -37,6 +37,8 @@ class Project extends AbstractMinimalLayout
             }) //for missing contract files
             ->count();
 
+        $countDuplicates = count(ModelProject::duplicateIds());
+
         $this->setLayout([
             [
                 'icon' => 'ti-users',
@@ -65,6 +67,13 @@ class Project extends AbstractMinimalLayout
                 'header' => 'Missing Contract Files',
                 'content' => $countMissingContracts,
                 'url' => appendQueryParams(['status' => 'missing_files']),
+            ],
+            [
+                'icon' => 'ti-copy',
+                'iconbg' => 'bg-red-lt',
+                'header' => 'Duplicates',
+                'content' => $countDuplicates,
+                'url' => appendQueryParams(['data_quality' => 'duplicates']),
             ],
         ]);
 

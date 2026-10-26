@@ -13,7 +13,11 @@
                 const p = document.createElement('div');
                 p.id = 'ts-portal-' + uid;
                 p.style.cssText = 'position:absolute;z-index:99999;display:none;';
-                document.body.appendChild(p);
+                // Inside an offcanvas/modal the dropdown must stay within the dialog,
+                // otherwise Bootstrap's focus trap bounces focus (incl. the search
+                // box) back to the dialog's first focusable element.
+                const dialog = this.$el.closest('.offcanvas, .modal');
+                (dialog || document.body).appendChild(p);
             }
 
             this.$watch('open', val => {
@@ -67,8 +71,25 @@
             const trigger = this.$el.querySelector('.ts-trigger');
             if (!portal || !trigger) return;
             const r = trigger.getBoundingClientRect();
-            portal.style.top   = (r.bottom + window.scrollY) + 'px';
-            portal.style.left  = (r.left   + window.scrollX) + 'px';
+            const host = portal.parentElement;
+
+            if (host && host !== document.body) {
+                // Portal lives inside the dialog: position relative to it and flip
+                // above the trigger when there is no room below.
+                const hr = host.getBoundingClientRect();
+                let top = r.bottom - hr.top;
+                const height = portal.offsetHeight;
+                if (top + height > hr.height - 8) {
+                    const above = r.top - hr.top - height;
+                    top = above >= 8 ? above : Math.max(8, hr.height - height - 8);
+                }
+                portal.style.top  = top + 'px';
+                portal.style.left = (r.left - hr.left) + 'px';
+            } else {
+                portal.style.top  = (r.bottom + window.scrollY) + 'px';
+                portal.style.left = (r.left   + window.scrollX) + 'px';
+            }
+
             portal.style.width = r.width + 'px';
         }
     }"
