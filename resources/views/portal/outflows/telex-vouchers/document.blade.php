@@ -58,7 +58,7 @@
             </div>
             <div class="d-flex flex-column ms-2 fs-4">
               <!-- Paid to -->
-              <label class=""><strong>{{ strtoupper($payee?->entry) }}</strong></label>
+              <label class=""><strong>{{ strtoupper($voucher->payee?->entry) }}</strong></label>
               <!-- Address -->
               <label for="" class=""><strong>{{ $voucher->address }}</strong></label>
             </div>
