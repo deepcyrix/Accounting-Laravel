@@ -61,6 +61,11 @@
     ['display' => 'Date Range',  'paramName' => 'daterange'],
     ['display' => 'Journal Entry Status',  'paramName' => 'has_journal_entry'],
     ['display' => 'Has Voucher',  'paramName' => 'has_voucher'],
+    [
+      'display' => 'PRF Closing Requirements',
+      'paramName' => 'requirements_satisfied',
+      'valueLabels' => ['true' => 'Satisfied', 'false' => 'Not Satisfied'],
+    ],
     ['display' => 'Has Approver',  'paramName' => 'has_approver'],
     ['display' => 'Has Reviewer',  'paramName' => 'has_reviewer'],
   ]])
@@ -114,6 +119,7 @@ message="Do you really want to approve the selected entries?" button="Approve">
       'route' => route(userside(). '.payment-requests.index'), 
       'listedStatus' => $listedStatus,
       'hasVoucher' => true,
+      'hasRequirementsFilter' => true,
       'hasJournalFilter' => true,
       'hasApprover' => isApprovalPolicyEnabledForDocType('payment-requests') ?? true,
       'hasReviewer' => isApprovalPolicyEnabledForDocType('payment-requests') ?? true,

@@ -1,7 +1,7 @@
 <div class="mb-3">
     <div class="form-floating">
         <div class="form-control d-flex align-items-center flex-wrap gap-2" style="min-height: 58px; height: auto; padding-top: 0; padding-bottom: 0;">
-            <div class="d-flex gap-2" style="margin-top: 25px; margin-bottom: 8px;">
+            <div class="d-flex flex-wrap align-items-center w-100" style="margin-top: 25px; margin-bottom: 8px; gap: 6px;">
                 <input type="radio"
                         class="btn-check"
                         name="{{ $name }}"
@@ -11,7 +11,7 @@
                         autocomplete="off">
                 <label class="btn btn-sm btn-outline-secondary rounded transition-all"
                         for="{{ $name }}_all"
-                        style="transition: all 0.2s ease;">
+                        style="transition: all 0.2s ease; white-space: normal; text-align: center;">
                     <i class="ti ti-{{ $icnAll }} me-1"></i>
                     All
                 </label>
@@ -25,7 +25,7 @@
                         autocomplete="off">
                 <label class="btn btn-sm btn-outline-secondary rounded transition-all"
                         for="{{ $name }}_true"
-                        style="transition: all 0.2s ease;">
+                        style="transition: all 0.2s ease; white-space: normal; text-align: center;">
                     <i class="ti ti-{{ $icnTrue }} me-1"></i>
                     {{ $trueLabel }}
                 </label>
@@ -39,7 +39,7 @@
                         autocomplete="off">
                 <label class="btn btn-sm btn-outline-secondary rounded transition-all"
                         for="{{ $name }}_false"
-                        style="transition: all 0.2s ease;">
+                        style="transition: all 0.2s ease; white-space: normal; text-align: center;">
                     <i class="ti ti-{{ $icnFalse }} me-1"></i>
                     {{ $falseLabel }}
                 </label>
@@ -69,7 +69,7 @@
           background-color: #0d6dfde5 !important;
           border-color: #0a58ca !important;
           transform: translateY(-1px);
-          box-shadow: 0 4px 8px rgba(13, 110, 253, 0.4);
+          box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.5);
       }
 
       .btn-outline-secondary {

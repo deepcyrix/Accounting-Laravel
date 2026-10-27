@@ -7,6 +7,7 @@ use App\Concerns\AssigneeAndReviewTrait;
 use App\Concerns\BranchCodeTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
+use App\Concerns\PaymentRequestRequirementsTrait;
 use App\Concerns\PdfDocumentSettingTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Models\Address;
@@ -41,6 +42,7 @@ class CashAdvance extends Model
     use AssigneeAndReviewTrait;
     use ApprovableTrait;
     use StatusFlagTrait;
+    use PaymentRequestRequirementsTrait;
     use BranchCodeTrait;
     use HasPermissionTrait;
     use PdfDocumentSettingTrait;

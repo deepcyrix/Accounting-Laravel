@@ -25,6 +25,7 @@ class PaymentRequestZipExport
     public $has_tax_code;
     public $paymentRequestIds;
     public $options;
+    public $requirements_satisfied;
 
     public function __construct(
         $organization_id,
@@ -39,6 +40,7 @@ class PaymentRequestZipExport
         $has_tax_code = null,
         $paymentRequestIds = [],
         $options = [],
+        $requirements_satisfied = null,
     ) {
         $this->organization_id = $organization_id;
         $this->search = $search;
@@ -52,6 +54,7 @@ class PaymentRequestZipExport
         $this->has_tax_code = $has_tax_code;
         $this->paymentRequestIds = $paymentRequestIds;
         $this->options = $options;
+        $this->requirements_satisfied = $requirements_satisfied;
     }
 
     /**
@@ -80,6 +83,12 @@ class PaymentRequestZipExport
                     $q->doesntHaveRelatedVoucher();
                 }
             })
+                ->when($this->requirements_satisfied === 'true', function ($q) {
+                    $q->requirementsSatisfied();
+                })
+                ->when($this->requirements_satisfied === 'false', function ($q) {
+                    $q->requirementsNotSatisfied();
+                })
                 ->statusSort($this->status, $listedStatus)
                 ->journalEntryFilter($this->has_journal_entry)
                 ->when($this->selectedApprover, function ($q) use ($selectedApprover) {

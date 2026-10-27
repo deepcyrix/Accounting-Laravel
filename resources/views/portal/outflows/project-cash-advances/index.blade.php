@@ -56,6 +56,11 @@
     ['display' => 'Date Range',  'paramName' => 'daterange'],
     ['display' => 'Journal Entry Status',  'paramName' => 'has_journal_entry'],
     ['display' => 'Has Voucher',  'paramName' => 'has_voucher'],
+    [
+      'display' => 'Project Cash Advance Liquidation Requirement',
+      'paramName' => 'requirements_satisfied',
+      'valueLabels' => ['true' => 'Satisfied', 'false' => 'Not Satisfied'],
+    ],
     ['display' => 'Has Approver',  'paramName' => 'has_approver'],
     ['display' => 'Has Reviewer',  'paramName' => 'has_reviewer'],
   ], 'includesListedStatus' => true])
@@ -98,6 +103,8 @@ message="Do you really want to approve the selected entries?" button="Approve">
   <div class="offcanvas-body">
     @include('components.side-filter', [
       'listedStatus' => $listedStatus,
+      'hasRequirementsFilter' => true,
+      'requirementsFilterLabel' => 'Project Cash Advance Liquidation Requirement',
       'hasJournalFilter' => true,
       'hasApprover' => isApprovalPolicyEnabledForDocType('project-cash-advances') ?? true,
       'hasReviewer' => isApprovalPolicyEnabledForDocType('project-cash-advances') ?? true,

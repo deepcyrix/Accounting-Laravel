@@ -31,8 +31,9 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
     public $selectedReviewer;
     public $has_voucher;
     public $has_tax_code;
+    public $requirements_satisfied;
 
-    public function __construct($organization_id, $search, $startDate, $endDate, $status = null, $has_journal_entry, $selectedApprover, $selectedReviewer, $has_voucher = null, $has_tax_code = null)
+    public function __construct($organization_id, $search, $startDate, $endDate, $status = null, $has_journal_entry, $selectedApprover, $selectedReviewer, $has_voucher = null, $has_tax_code = null, $requirements_satisfied = null)
     {
         $this->organization_id = $organization_id;
         $this->search = $search;
@@ -44,6 +45,7 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
         $this->selectedReviewer = $selectedReviewer;
         $this->has_voucher = $has_voucher;
         $this->has_tax_code = $has_tax_code;
+        $this->requirements_satisfied = $requirements_satisfied;
     }
 
     public function view(): View
@@ -56,6 +58,12 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
 
         $paymentRequests = PaymentRequest::query()
             ->where('organization_id', $this->organization_id)
+            ->when($this->requirements_satisfied === 'true', function ($query) {
+                $query->requirementsSatisfied();
+            })
+            ->when($this->requirements_satisfied === 'false', function ($query) {
+                $query->requirementsNotSatisfied();
+            })
             ->when($has_voucher, function ($query) use ($has_voucher) {
                 if ($has_voucher === 'with voucher') {
                     $query->hasRelatedVoucher();

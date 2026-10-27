@@ -87,6 +87,7 @@ class PaymentRequestController extends Controller
         $selectedApprover = $request->get('approver_select', '');
         $selectedReviewer = $request->get('reviewer_select', '');
         $has_voucher = $request->get('has_voucher', '');
+        $requirements_satisfied = $request->get('requirements_satisfied', '');
         $has_reviewer = $request->get('has_reviewer', '');
         $has_approver = $request->get('has_approver', '');
         $has_tax_code = $request->get('has_tax_code', '');
@@ -107,6 +108,12 @@ class PaymentRequestController extends Controller
                 } else {
                     $query->doesntHaveRelatedVoucher();
                 }
+            })
+            ->when($requirements_satisfied === 'true', function ($query) {
+                $query->requirementsSatisfied();
+            })
+            ->when($requirements_satisfied === 'false', function ($query) {
+                $query->requirementsNotSatisfied();
             })
             ->when($has_reviewer, function ($query) use ($request) {
                 if ($request->get('has_reviewer') === 'with reviewer') {
@@ -1293,7 +1300,7 @@ class PaymentRequestController extends Controller
         $selectedReviewer = $request->get('reviewer_select', '');
         $has_voucher = $request->get('has_voucher', '');
         $has_tax_code = $request->get('has_tax_code', '');
-
+        $requirements_satisfied = $request->get('requirements_satisfied', '');
 
         $exportClass = new PaymentRequestExport(
             $organization->id,
@@ -1306,6 +1313,7 @@ class PaymentRequestController extends Controller
             $selectedReviewer,
             $has_voucher,
             $has_tax_code,
+            $requirements_satisfied,
         );
 
         ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')
@@ -1374,6 +1382,7 @@ class PaymentRequestController extends Controller
         $selectedReviewer = $request->get('reviewer_select', '');
         $has_voucher = $request->get('has_voucher', '');
         $has_tax_code = $request->get('has_tax_code', '');
+        $requirements_satisfied = $request->get('requirements_satisfied', '');
         $paymentRequestIds = [];
 
         // If specific IDs are provided (for checked items), use them
@@ -1401,7 +1410,8 @@ class PaymentRequestController extends Controller
             $has_voucher,
             $has_tax_code,
             $paymentRequestIds,
-            $pdfOptions
+            $pdfOptions,
+            $requirements_satisfied
         );
 
         ProcessExportZip::dispatch($exportClass, $request->file_name, auser(), 'local_public')

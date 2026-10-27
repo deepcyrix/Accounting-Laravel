@@ -111,6 +111,7 @@ class BaseCashAdvanceController extends Controller
         // ==========================================================
         $search = $request->get('search', '');
         $status = $request->get('status', '');
+        $requirements_satisfied = $request->get('requirements_satisfied', '');
         $selectedApprover = $request->get('approver_select', '');
         $selectedReviewer = $request->get('reviewer_select', '');
         $has_reviewer = $request->get('has_reviewer', '');
@@ -127,6 +128,12 @@ class BaseCashAdvanceController extends Controller
             ->sortable()
             ->search($search)
             ->statusSort($status, $listedStatus)
+            ->when($requirements_satisfied === 'true', function ($query) {
+                $query->requirementsSatisfied();
+            })
+            ->when($requirements_satisfied === 'false', function ($query) {
+                $query->requirementsNotSatisfied();
+            })
             ->when($has_reviewer, function ($query) use ($request) {
                 if ($request->get('has_reviewer') === 'with reviewer') {
                     $query->hasReviewerOrApprover('reviewer');
@@ -929,6 +936,7 @@ class BaseCashAdvanceController extends Controller
         $has_journal_entry = $request->get('has_journal_entry');
         $selectedApprover = $request->get('approver_select', '');
         $selectedReviewer = $request->get('reviewer_select', '');
+        $requirements_satisfied = $request->get('requirements_satisfied', '');
 
         $exportClass = new CashAdvanceExport(
             $organization->id,
@@ -940,6 +948,7 @@ class BaseCashAdvanceController extends Controller
             $has_journal_entry,
             $selectedApprover,
             $selectedReviewer,
+            $requirements_satisfied,
         );
 
         ProcessExport::dispatch($exportClass, $request->file_name, auth()->user(), 'local_public')

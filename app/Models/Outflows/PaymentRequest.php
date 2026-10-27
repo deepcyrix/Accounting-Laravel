@@ -117,6 +117,17 @@ class PaymentRequest extends Model implements ReconTransactionDetails
 
     protected $table = 'payment_requests';
 
+    /**
+     * Mode of payment to the voucher relationship that satisfies its PRF closing requirements.
+     */
+    public const CLOSING_REQUIREMENT_RELATIONS = [
+        'cav' => 'cashVouchers',
+        'chv' => 'checkVouchers',
+        'pcv' => 'pettyCashVouchers',
+        'txv' => 'telexVouchers',
+        'wt' => 'disbursementVouchers',
+    ];
+
     protected $casts = [
         'request_date' => 'datetime',
         'req_payment_date' => 'date',
@@ -445,6 +456,75 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         }
 
         return collect([]);
+    }
+
+    public function closingRequirementRelation(): ?string
+    {
+        return self::CLOSING_REQUIREMENT_RELATIONS[$this->mop] ?? null;
+    }
+
+    /**
+     * A PRF's closing requirements are satisfied when the voucher for its mode of payment
+     * exists and every related voucher's latest status is approved (the app treats an
+     * approved voucher as closed).
+     */
+    public function hasSatisfiedClosingRequirements(): bool
+    {
+        $relation = $this->closingRequirementRelation();
+
+        if (! $relation) {
+            return false;
+        }
+
+        $vouchers = $this->{$relation};
+
+        return $vouchers->isNotEmpty()
+            && $vouchers->every(fn ($voucher) => $voucher->latestStatus?->name === 'approved');
+    }
+
+    public function scopeRequirementsSatisfied(Builder $query): Builder
+    {
+        return $query->where(function (Builder $query) {
+            foreach (self::CLOSING_REQUIREMENT_RELATIONS as $mop => $relation) {
+                $query->orWhere(function (Builder $query) use ($mop, $relation) {
+                    $query->where('mop', $mop)
+                        ->whereHas('latestStatus', fn (Builder $statusQuery) => $statusQuery->where('name', 'Closed'))
+                        ->whereHas($relation)
+                        ->whereDoesntHave($relation, function (Builder $voucherQuery) {
+                            $voucherQuery->whereDoesntHave(
+                                'latestStatus',
+                                fn (Builder $statusQuery) => $statusQuery->where('name', 'approved')
+                            );
+                        });
+                });
+            }
+        });
+    }
+
+    public function scopeRequirementsNotSatisfied(Builder $query): Builder
+    {
+        return $query->where(function (Builder $query) {
+            foreach (self::CLOSING_REQUIREMENT_RELATIONS as $mop => $relation) {
+                $query->orWhere(function (Builder $query) use ($mop, $relation) {
+                    $query->where('mop', $mop)
+                        ->where(function (Builder $query) use ($relation) {
+                            $query->whereDoesntHave($relation)
+                                ->orWhereHas($relation, function (Builder $voucherQuery) {
+                                    $voucherQuery->whereDoesntHave(
+                                        'latestStatus',
+                                        fn (Builder $statusQuery) => $statusQuery->where('name', 'approved')
+                                    );
+                                });
+                        })
+                        ->orWhere(function (Builder $query) {
+                            // PR is not Closed (Approved, Draft, etc.)
+                            $query->whereDoesntHave('latestStatus', fn (Builder $statusQuery) => $statusQuery->where('name', 'Closed'));
+                        });
+                });
+            }
+
+            $query->orWhereNotIn('mop', array_keys(self::CLOSING_REQUIREMENT_RELATIONS));
+        });
     }
 
     /**

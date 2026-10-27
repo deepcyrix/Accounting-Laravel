@@ -30,8 +30,9 @@ class PerCashAdvanceTransaction implements FromView, ShouldAutoSize, WithColumnF
     public $has_journal_entry;
     public $selectedApprover;
     public $selectedReviewer;
+    public $requirements_satisfied;
 
-    public function __construct($organization_id, $search, $startDate, $endDate, $moduleClass, $status = null, $has_journal_entry, $selectedApprover, $selectedReviewer)
+    public function __construct($organization_id, $search, $startDate, $endDate, $moduleClass, $status = null, $has_journal_entry, $selectedApprover, $selectedReviewer, $requirements_satisfied = null)
     {
         $this->organization_id = $organization_id;
         $this->search = $search;
@@ -42,6 +43,7 @@ class PerCashAdvanceTransaction implements FromView, ShouldAutoSize, WithColumnF
         $this->has_journal_entry = $has_journal_entry;
         $this->selectedApprover = $selectedApprover;
         $this->selectedReviewer = $selectedReviewer;
+        $this->requirements_satisfied = $requirements_satisfied;
     }
 
     public function title(): string
@@ -57,6 +59,12 @@ class PerCashAdvanceTransaction implements FromView, ShouldAutoSize, WithColumnF
 
         $advances = $this->moduleClass::query()
             ->where('organization_id', $this->organization_id)
+            ->when($this->requirements_satisfied === 'true', function ($query) {
+                $query->requirementsSatisfied();
+            })
+            ->when($this->requirements_satisfied === 'false', function ($query) {
+                $query->requirementsNotSatisfied();
+            })
             ->statusSort($this->status, $listedStatus)
             ->journalEntryFilter($this->has_journal_entry, 'budget_amt')
             ->when($this->selectedApprover, function ($query) use($selectedApprover) {

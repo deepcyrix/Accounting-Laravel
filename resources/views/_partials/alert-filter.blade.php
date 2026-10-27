@@ -11,28 +11,30 @@
   // ]
   $filteredQuery = collect($allowedQueryParams)->map(function($data) use ($valueLabels) {
     $paramData = request()->get($data['paramName']);
-    if($paramData === null) {
+    if ($paramData === null) {
       return false;
     }
 
+    $paramValueLabels = $data['valueLabels'] ?? ($valueLabels[$data['paramName']] ?? []);
+
     if (is_array($paramData)) {
       $paramData = array_values(array_filter($paramData, fn($value) => $value !== null && $value !== ''));
-      if(empty($paramData)) {
+      if (empty($paramData)) {
         return false;
       }
 
       $label = collect($paramData)
-        ->map(fn($value) => $valueLabels[$data['paramName']][$value] ?? ucwords(str_replace('_', ' ', (string) $value)))
+        ->map(fn($value) => $paramValueLabels[$value] ?? ucwords(str_replace('_', ' ', (string) $value)))
         ->implode(', ');
     } else {
-      $label = $valueLabels[$data['paramName']][$paramData]
+      $label = $paramValueLabels[$paramData]
         ?? ucwords(str_replace('_', ' ', (string) $paramData));
     }
 
     return ['display' => $data['display'], 'data' => $paramData, 'label' => $label];
   })->reject(fn($data) => $data === false);
 
-  if($includesListedStatus == true && Arr::isAssoc($listedStatus ?? [])) {
+  if ($includesListedStatus == true && Arr::isAssoc($listedStatus ?? [])) {
     $allowListedStatus = true;
   }
 @endphp
@@ -44,11 +46,17 @@
       <i class="ti ti-alert-circle icon"></i>
       <b>Active Filter:</b>
       @foreach ($filteredQuery as $requestData)
-        @if($allowListedStatus)
-          {{ $requestData['display'] }} - {{ $listedStatus[$requestData['data']] ?? ucwords($requestData['data']) }} <br>
-        @else
-          {{ $requestData['display'] }} - {{ $requestData['label'] }} <br>
-        @endif
+        @php
+          $displayValue = $allowListedStatus
+            ? (is_array($requestData['data'])
+                ? collect($requestData['data'])
+                    ->map(fn($value) => $listedStatus[$value] ?? ucwords((string) $value))
+                    ->implode(', ')
+                : ($listedStatus[$requestData['data']] ?? ucwords((string) $requestData['data'])))
+            : $requestData['label'];
+        @endphp
+
+        {{ $requestData['display'] }} - {{ $displayValue }} <br>
       @endforeach
     </div>
     <div id="error-msg">

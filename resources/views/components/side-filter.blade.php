@@ -2,6 +2,8 @@
   'route' => '',
   'listedStatus' => null,
   'hasVoucher' => false,
+  'hasRequirementsFilter' => false,
+  'requirementsFilterLabel' => null,
   'hasJournalFilter' => false,
   'hasApprover' => false,
   'hasReviewer' => false,
@@ -179,6 +181,18 @@
           <option value="without voucher" @selected('without voucher' == request('has_voucher'))>Without Voucher</option>
         </select>
       </div>
+    @endif
+
+    @if ($hasRequirementsFilter)
+      @livewire('components.boolean-filter', [
+        'label' => $requirementsFilterLabel ?? 'PRF Closing Requirements',
+        'name' => 'requirements_satisfied',
+        'field' => 'requirements_satisfied',
+        'trueLabel' => 'Requirements Satisfied',
+        'falseLabel' => 'Requirements Not Satisfied',
+        'selected' => request('requirements_satisfied', ''),
+        'table_type' => 'normal',
+      ])
     @endif
 
     @if ($hasReviewer && isApprovalPolicyEnabledForDocType($permissionModule))
