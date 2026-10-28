@@ -32,7 +32,7 @@ Without these, **Vendor** fields will not appear in the Disbursement Voucher for
 
 - **[Click Here](/{{route}}/{{version}}/masterlists/vendors)** to view the full manual for **Vendor** creation.
 
-![Disbursement Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1758362128/Maxima/Outflows/Disbursement%20Voucher/Version%201.1/FireShot_Capture_064_-_Disbursement_Voucher_Details_-_Maxima_-_maxima.test_ekr6n0.png)
+![Disbursement Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792648854/Maxima/Outflows/Disbursement%20Voucher/Version%201.2/f7d09ce4-8ef1-4355-a20b-9d5822aefc2d.png)
 
 The example above shows a **Disbursement Voucher** with the following key points:
 - It is **linked to a Payment Request**, ensuring that disbursement is properly authorized and traceable.  
@@ -86,7 +86,19 @@ There are two approaches to managing the process:
   - Enter the nature of the expense under **'Particulars'**.
   - Specify the amount paid out.
 
-  ![Disbursement Voucher Form Fill](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773286641/Maxima/Outflows/Disbursement%20Voucher/Version%201.2/disbursement_form_yap2gb.png)
+  ![Disbursement Voucher Form Fill](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792660797/Maxima/Outflows/Disbursement%20Voucher/Version%201.2/e8da0691-d6f4-4e94-8be5-ecc5cf76aa5b.png)
+
+   ### Entering Negative Amounts
+  - Under **Amount**, enter the amount for each transaction item.
+  - To record a deduction or adjustment, **enter a negative value (e.g., -5,000.00)**.
+
+    ![Input Negative Amount](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792560520/Maxima/Outflows/Disbursement%20Voucher/Version%201.2/09f7bbca-a30b-40f3-9156-7167615a42c7.png)
+
+  - **Verify** that the Total is automatically recalculated to reflect the deduction.
+
+    ![Verify Total](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792560659/Maxima/Outflows/Disbursement%20Voucher/Version%201.2/a39e0acd-90f1-4bae-8de4-636ebd46b66a.png )
+
+
 
 ### Step 4: Saving the Voucher
 - **Save as Draft**: If the voucher isn't ready for final submission, click **'Save as Draft'**. This allows for modifications later.
@@ -165,7 +177,7 @@ After the Disbursement Voucher has been **reviewed**, the next step is to obtain
 
 Once approved, the status changes to **"Approved"** and the Disbursement Voucher is ready for linking to a Payment Request.
 
- ![Approved](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773287316/Maxima/Outflows/Disbursement%20Voucher/Version%201.2/dis_transpa_pdrly1.png)
+ ![Approved](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792660908/Maxima/Outflows/Disbursement%20Voucher/Version%201.2/7daffaa6-968f-4256-8688-dcff24b0d9ca.png)
 
 ---
 
@@ -228,7 +240,7 @@ Journal entries are accounting records that track:
 1. Open a **Disbursement Voucher** with **Approved** or **Closed** status.
 2. Look for the **Journal Entries** section at the top of the page, which shows the current status of journal entries.
 
-   ![Journal Entries Status Section](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773287923/Maxima/Outflows/Disbursement%20Voucher/Version%201.2/manage_hournal_dis_zyrtyz.png)
+   ![Journal Entries Status Section](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792660953/Maxima/Outflows/Disbursement%20Voucher/Version%201.2/1df72cf1-6bb3-4de4-8b65-8be67dc4c9b3.png)
 
 
 3. The **Create Journal Entry** form will appear. Fill in the following details:
@@ -240,7 +252,7 @@ Journal entries are accounting records that track:
    - **Debit** – Enter the debit amount for each line
    - **Credit** – Enter the credit amount for each line
 
-   ![Create Journal Entry Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1772725059/Maxima/Outflows/Payment%20Request/Version%201.2/create-journal-entry_FORM_not_existing_-Page-5.drawio_jpb5y2.png)
+   ![Create Journal Entry Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792660989/Maxima/Outflows/Disbursement%20Voucher/Version%201.2/2d09e6ce-a0b0-4692-90b5-1af688ddca1b.png)
 
 4. The system will automatically calculate the **Total** debits and credits at the bottom.
 

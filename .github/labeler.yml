@@ -69,3 +69,7 @@ documentation:
 package:
   - changed-files:
       - any-glob-to-any-file: 'composer.json'
+
+routes:
+  - changed-files:
+      - any-glob-to-any-file: 'routes/**/*.php'

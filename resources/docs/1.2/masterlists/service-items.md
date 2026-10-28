@@ -74,4 +74,19 @@ To perform bulk actions:
 -   **Export as xlsx:** Download the list of selected Projects as an Excel spreadsheet.
 
 ![Sample Bulk Action Service Item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1710216787/Maxima/Masterlist/Service%20Items/Animation3_yhfdcc.gif)
+
+<a name="import-service-item"></a>
+## Import Service Item
+---
+To import service items:
+
+1. Click the **Import** button. A modal will appear.
+2. **Download** the Service Items import template.
+3. **Fill out** the template with the service item details.
+4. **Upload** the completed file.
+4. **Check the notifications** to verify if the process is successful.
+
+![Sample Import](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792402180/Maxima/Masterlist/Service%20Items/SERVICE_w2woiw.gif)
+
+
 	

@@ -78,6 +78,22 @@ When you need to add multiple customers at once, use the import feature instead 
 
 > {info} Before uploading, double-check that your import file matches the template format exactly. Common issues include mismatched column headers, extra spaces, or incorrect date formats.
 
+<a name="identifying-duplicate-entries"></a>
+## Identifying Duplicate Entries
+Use the duplicate entries filter card to identify and display duplicate customer records in the Customers Masterlist. Review the results to identify duplicate entries.
+
+1. Click the **Filter** button in the Customers Masterlist.
+![Filter Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792380956/Maxima/Masterlist/Customer/4a2e4c70-47fe-43c3-aae6-96f616944191.png)
+
+2. In the off-canvas panel, **locate the Data Quality dropdown**.
+![DQ Dropdown](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792381145/Maxima/Masterlist/Customer/e920911a-5782-472f-80b6-6c745367964a.png)
+
+3. **Select Duplicates** to display duplicate customer records for review.
+![Duplicates Opt](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792381298/Maxima/Masterlist/Customer/79d1c471-5e73-4f4c-b0c4-e1a897bf16a7.png)
+
+4. The **Customers Masterlist** will display duplicated customer records for review.
+![Duplicated Entries](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792381479/Maxima/Masterlist/Customer/474fcae9-cda8-4c3c-880f-e15b6073f7a0.png)
+
 <a name="managing-customer-addresses-address-book"></a>
 ## Managing Customer Addresses (Address Book)
 

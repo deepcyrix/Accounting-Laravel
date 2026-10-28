@@ -55,6 +55,14 @@
     - [CWT 2307 Summary](/{{route}}/{{version}}/reports/cashflow/cwt-2307-summary)
 
 - ## Accounting
+    - [Trial Balance](/{{route}}/{{version}}/reports/accounting/trial-balance)
+    - [Genral Ledger Summary](/{{route}}/{{version}}/reports/accounting/general-ledger-summary)
+    - [Journal Entry Summary List](/{{route}}/{{version}}/reports/accounting/journal-entry-summary-list)
+    - [Sales Journal](/{{route}}/{{version}}/reports/accounting/sales-journal)
+    - [Cash Receipts Journal](/{{route}}/{{version}}/reports/accounting/cash-receipts-journal)
+    - [Purchase Journal](/{{route}}/{{version}}/reports/accounting/purchase-journal)
+    - [Cash Disbursement Journal](/{{route}}/{{version}}/reports/accounting/cash-disbursement-journal)
+    - [Manual Journal](/{{route}}/{{version}}/reports/accounting/manual-journal)
     - [Accounting](/{{route}}/{{version}}/reports/accounting)
 
 - ## Account Settings
@@ -68,6 +76,7 @@
     - [Signatories Settings](/{{route}}/{{version}}/manage-org/signatories-settings)
     - [Users](/{{route}}/{{version}}/manage-org/users)
     - [Review & Approval Settings](/{{route}}/{{version}}/manage-org/reviewapprovalsettings)
+    - [PDF Document Settings](/{{route}}/{{version}}/manage-org/pdf-settings)
 
 - ## Manage Masterlists
     - [Customers](/{{route}}/{{version}}/masterlists/customers)

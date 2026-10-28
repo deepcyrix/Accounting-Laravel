@@ -32,7 +32,7 @@ Without these, **Vendor** fields will not appear in the Petty Cash Voucher form.
 
 - **[Click Here](/{{route}}/{{version}}/masterlists/vendors)** to view the full manual for **Vendor** creation.
 
-![Petty Cash Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773212832/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/petty_full_vawwwz.png)
+![Petty Cash Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792658858/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/d4add121-782b-4f08-b8aa-93bc8a9d8f9a.png)
 
 The example above shows a **Petty Cash Voucher** with the following key points:
 - It is **linked to a Payment Request**, ensuring that disbursement is properly authorized and traceable.  
@@ -83,7 +83,17 @@ There are two approaches in managing the process:
   - Enter the nature of the expense under **'Particulars'**.
   - Specify the amount paid out.
 
-  ![Petty Cash Voucher Form Filled](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773211598/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/petty_from_dna87v.png)
+  ![Petty Cash Voucher Form Filled](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792646887/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/40c717b7-1386-452d-b4f6-e7b33eccbada.png)
+
+    ### Entering Negative Amounts
+  - Under **Amount**, enter the amount for each transaction item.
+  - To record a deduction or adjustment, **enter a negative value (e.g., -5,000.00)**.
+
+    ![Input Negative Amount](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792558701/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/94d4dd02-6fcd-48a1-9e38-8a3a5addd336.png)
+
+  - **Verify** that the Total is automatically recalculated to reflect the deduction.
+
+    ![Verify Total](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792558105/Maxima/Outflows/Check%20Voucher/Version%201.2/7b1a74cb-18b6-4b6b-bd18-8865eaa9eedb.png)
 
 ### Step 4: Saving the Voucher
 - **Save as Draft**: If the voucher isn't ready for final submission, click **'Save as Draft'**. This allows for modifications later.
@@ -148,19 +158,19 @@ After the Petty Cash Voucher has been **reviewed**, the next step is to obtain t
    - If the **Account's Role** includes the permission as **Approver** of Petty Cash Vouchers, the user will have access to the **Mark as Approved** button.  
    - Clicking this button will immediately approve the document and proceed to the next step.   
     &nbsp; 
-    ![Approver Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773212141/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/mark_as_appro_yr9b14.png)
+    ![Approver Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792661985/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/949deb14-073f-4633-b2f9-cc7100825915.png)
 
 2. **Pending Approval**:  
    - If the **Account's Role** does not have the required permission to approve, the user must wait for approval from an authorized user.  
    - The system will display the document as pending until approved.
     &nbsp;
-    ![Pending Approver](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773212142/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/not_assigned_imvhft.png)
+    ![Pending Approver](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792662150/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/616b10b8-b278-466e-9c57-24d087abecd0.png)
 
 3. **Transparency in Workflow**:  
    - Approval actions are logged and tracked to ensure transparency and accountability.
 
 Once approved, the status changes to **"Approved"** and the Petty Cash Voucher is ready for linking to a Payment Request.
-    ![Approved](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773212231/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/link_pay_uvvm3t.png)
+    ![Approved](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792658920/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/7cc2d250-4d04-4613-b3d6-fac0b1b29925.png)
 
 ---
 
@@ -222,7 +232,7 @@ Journal entries are accounting records that track:
 1. Open a **Petty Cash Voucher** with **Approved** or **Closed** status.
 2. Look for the **Journal Entries** section at the top of the page, which shows the current status of journal entries.
 
-   ![Journal Entries Status Section](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773212554/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/manage-journ_upyfme.png)
+   ![Journal Entries Status Section](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792658955/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/1414ffa1-603a-40bd-aea8-7f1cdce1f0ff.png)
 
 3. The **Create Journal Entry** form will appear. Fill in the following details:
 
@@ -233,7 +243,7 @@ Journal entries are accounting records that track:
    - **Debit** – Enter the debit amount for each line
    - **Credit** – Enter the credit amount for each line
 
-   ![Create Journal Entry Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1772725059/Maxima/Outflows/Payment%20Request/Version%201.2/create-journal-entry_FORM_not_existing_-Page-5.drawio_jpb5y2.png)
+   ![Create Journal Entry Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792659286/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/810f205e-016e-47ea-9b8c-c3d65bfff966.png)
 
 4. The system will automatically calculate the **Total** debits and credits at the bottom.
 

@@ -32,7 +32,7 @@ Without these, **Vendor** fields will not appear in the Cash Voucher form.
 
 - **[Click Here](/{{route}}/{{version}}/masterlists/vendors)** to view the full manual for **Vendor** creation.
 
-![Cash Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773130877/Maxima/Outflows/Cash%20Voucher/Version%201.2/cash-voucher-full_iid62a.png)
+![Cash Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792658204/Maxima/Outflows/Cash%20Voucher/82c01e4b-7e15-4f09-babd-f1b80bfc6b83.png)
 
 The example above shows a **Cash Voucher** with the following key points:
 - It is **linked to a Payment Request**, ensuring that disbursement is properly authorized and traceable.  
@@ -77,7 +77,17 @@ The example above shows a **Cash Voucher** with the following key points:
   - Enter the nature of the expense under **'Particulars'**.
   - Specify the amount paid out.
   
-  ![Cash Voucher Form Filled](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773131826/Maxima/Outflows/Cash%20Voucher/Version%201.2/particular_lwdll1.png)
+  ![Cash Voucher Form Filled](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792659109/Maxima/Outflows/Cash%20Voucher/582c2be8-66c6-41e4-a206-3121a0d5826f.png)
+
+  ### Entering Negative Amounts
+  - Under **Amount**, enter the amount for each transaction item.
+  - To record a deduction or adjustment, **enter a negative value (e.g., -5,000.00)**.
+
+    ![Input Negative Amount](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792556987/Maxima/Outflows/Cash%20Voucher/Version%201.2/b99de912-134f-4103-ab57-ff4b2da6b1c8.png )
+
+  - **Verify** that the Total is automatically recalculated to reflect the deduction.
+
+    ![Verify Total](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792557121/Maxima/Outflows/Cash%20Voucher/Version%201.2/c0dc1d7b-a64a-4cdf-8356-0c1db751d776.png)
 
 ### Step 4: Saving the Voucher
 - **Save as Draft**: If the voucher isn't ready for final submission, click **'Save as Draft'**. This allows for modifications later
@@ -154,7 +164,7 @@ After the Cash Voucher has been **reviewed**, the next step is to obtain the nec
    - Approval actions are logged and tracked to ensure transparency and accountability.
 
 Once approved, the status changes to **"Approved"** and the Cash Voucher is ready for linking to a Payment Request.
-![Ready for Link](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773132763/Maxima/Outflows/Cash%20Voucher/Version%201.2/ready_cplom0.png)
+![Ready for Link](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792658453/Maxima/Outflows/Cash%20Voucher/c010591f-b970-4f13-a4e1-d63db6c2f481.png)
 
 ---
 
@@ -216,7 +226,7 @@ Journal entries are accounting records that track:
 1. Open a **Cash Voucher** with **Approved** or **Closed** status.
 2. Look for the **Journal Entries** section at the top of the page, which shows the current status of journal entries.
 
-   ![Journal Entries Status Section](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773133098/Maxima/Outflows/Cash%20Voucher/Version%201.2/journ_entry_vl7y0x.png)
+   ![Journal Entries Status Section](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792658637/Maxima/Outflows/Cash%20Voucher/b54afa4a-ed71-4746-8403-b402588898f9.png)
 
 
 3. The **Create Journal Entry** form will appear. Fill in the following details:
@@ -228,7 +238,7 @@ Journal entries are accounting records that track:
    - **Debit** – Enter the debit amount for each line
    - **Credit** – Enter the credit amount for each line
 
-   ![Create Journal Entry Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1772725059/Maxima/Outflows/Payment%20Request/Version%201.2/create-journal-entry_FORM_not_existing_-Page-5.drawio_jpb5y2.png)
+   ![Create Journal Entry Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792658857/Maxima/Outflows/Cash%20Voucher/5b4eda76-85ce-4665-9043-ab4793da35dc.png)
 
 4. The system will automatically calculate the **Total** debits and credits at the bottom.
 

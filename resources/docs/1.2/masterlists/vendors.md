@@ -1,402 +1,289 @@
-# Sales Invoice
 
-- [Overview](#overview)
-- [Pre-requisite Setting](#pre-requisite-setting)
-- [Creation](#creation)
-- [Review Process](#review-process)
-- [Email recording to Client](#email-recording)
-- [Approval](#approval)
-- [Collection History](#collection-history)
-- [Completion](#completion)
-- [Adding Debit Note](#debit-note)
-- [File Upload Guidelines](#file-upload-guidelines)
-- [Notes](#notes)
+---
+
+# Vendors
+
+- [Vendors](#vendors)
+  - [Overview](#overview)
+  - [Pre-requisite Setting](#pre-requisite-setting)
+    - [Required Setup](#required-setup)
+  - [How to Access](#how-to-access)
+    - [Step 1: Go to Manage Masterlist](#step-1-go-to-manage-masterlist)
+    - [Step 2: Find Vendors](#step-2-find-vendors)
+  - [Creating a Vendor](#creating-a-vendor)
+    - [Vendor Details:](#vendor-details)
+    - [Address Details:](#address-details)
+    - [Saving the Vendor](#saving-the-vendor)
+  - [Importing Vendors](#importing-vendors)
+    - [Import Details:](#import-details)
+    - [Uploading the File:](#uploading-the-file)
+  - [Exporting Vendors](#exporting-vendors)
+  - [Managing Address Book](#managing-address-book)
+    - [Address Details:](#address-details-1)
+    - [Saving the Address:](#saving-the-address)
+  - [Managing Duplicates](#managing-duplicates)
+    - [Reviewing Duplicates:](#reviewing-duplicates)
+  - [Bulk Actions](#bulk-actions)
+  - [How to Filter Data](#how-to-filter-data)
+    - [Applying the Filter:](#applying-the-filter)
+  - [Viewing Vendor Profile](#viewing-vendor-profile)
+    - [Profile Details:](#profile-details)
+    - [Managing Address Book (Drill-Down)](#managing-address-book-drill-down)
+  - [Notes](#notes)
 
 ---
 
 <a name="overview"></a>
 ## Overview
 
-A sales invoice is a financial document that records the sale of goods provided by a vendor to a customer. It itemizes the products sold, the quantities, and the agreed prices for products or goods delivered. In Maxima, the sales invoice module assists you in creating, managing, and tracking these invoices, providing precise documentation of sales transactions and supporting effective account management.
+A vendor is an individual or corporate entity that provides goods or services to your organization. It records the vendor's tax information, contact details, and addresses. In Maxima, the vendor module assists you in creating, managing, and tracking these suppliers, providing precise documentation of your masterlist and supporting effective outflow management.
 
 ---
 
 <a name="pre-requisite-setting"></a>
 ## Pre-requisite Setting
 
-Before creating a **Sales Invoice**, certain prerequisites must be fulfilled to ensure the request can be properly linked and processed within the system.
+Before creating a **Vendor**, certain prerequisites must be fulfilled to ensure the request can be properly linked and processed within the system.
 
 ### Required Setup
-- **Customer**: A customer must first be created in the system. This ensures that every sales invoice is tied to a recognized entity.  
-- **Project**: A project must also be created and available for selection. Each sales invoice should be associated with a project for proper tracking and reporting.  
-
-Without these, the fields for **Customer** and **Project** will not appear in the sales invoice form.  
-
-- **[Click Here](/{{route}}/{{version}}/masterlists/customers)** to view the full manual for **Customer** creation.  
-- **[Click Here](/{{route}}/{{version}}/masterlists/projects)** to view the full manual for **Project** creation.  
+- **Manage Masterlist Access**: You must have the proper permissions to access the Manage Masterlist menu.
+- **Company Profile**: The system must be configured with your company's details to link the vendor to a specific organization.
 
 ---
 
-### Example of a Completed Sales Invoice
+<a name="how-to-access"></a>
+## How to Access
 
-The image below shows an example of a **Completed Sales Invoice**. A fully completed invoice may include the following:  
-- **CWT (Creditable Withholding Tax)**: This can be optionally added, depending on the transaction.  
-- **Collection History**: Payment records must be linked and the total collection amount should match the invoice total.  
-- **Supporting Files**: All required associated files (e.g., contracts, receipts, or supporting documents) must be uploaded.  
+### Step 1: Go to Manage Masterlist
 
-Once all these elements are satisfied, the Sales Invoice can be marked as **Completed** within the system.  
+From the top navigation bar, click on your **Profile Icon** and select **Manage Masterlist** from the dropdown menu.
 
-![Example Sales Invoice Output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773303866/Maxima/Inflows/Sales%20Invoice/Version%201.2/full_sales_sswp6w.png)
+![Navigate to Manage Masterlist](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792465975/Maxima/Manage%20Masterlist/m1.drawio_tbsbye.png)
+
+### Step 2: Find Vendors
+
+From the left-hand sidebar under the **SETTINGS** menu, click **Vendors**.
+
+![Navigate to Vendors](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792465976/Maxima/Manage%20Masterlist/m2.drawio_m3rhmo.png)
+
+> {info} If you don't see the Vendors option, make sure you have the proper permissions. Contact your system administrator if needed.
 
 ---
 
 <a name="creation"></a>
-## Creating a Sales Invoice
+## Creating a Vendor
 
-To create a new sales invoice:
+To create a new vendor:
 
-1. Click on the **+ New** button to begin creating an invoice.
+1. Click on the **+ New** button to begin creating a vendor.
 
-   ![sales invoice index](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709210103/Maxima/Inflows/Sales%20Invoice/FireShot_Capture_002_-_Sales_Invoices_-_Maxima_-_maxima.deepofficehub.com_sfjh9t.png)
+   ![Vendors Index](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792465975/Maxima/Manage%20Masterlist/m3.drawio_n52h6i.png)
 
-2. You will be directed to the **'New Sales Invoice'** page.
+2. A modal titled **'Create Vendor with Address'** will appear.
 
-   ![Create Sales Invoice Page](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709210241/Maxima/Inflows/Sales%20Invoice/FireShot_Capture_003_-_New_Sales_Invoice_-_Maxima_-_maxima.deepofficehub.com_wgnaqe.png)
+   ![Create Vendor Modal](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792465981/Maxima/Manage%20Masterlist/m4.drawio_jtkhwh.png)
 
-### Invoice Details:
+### Vendor Details:
 
-- **Invoice To**: Select the customer from the dropdown menu. If the customer is not listed, you can add a new one by clicking "Click Here to create."
+- **Type**: Select the vendor type from the dropdown menu (Individual or Corporate).
+- **TIN**: Enter the Taxpayer Identification Number.
+- **Personal Info**: Enter the **First Name**, **Middle Name** (optional), and **Last Name**.
+- **Contact Details**: Provide a valid **Email Address** and **Contact Number**.
 
-   **Modal Create Customer**:
-   ![create customer](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1772167144/Maxima/Inflows/Sales%20Invoice/Version%201.2/createcustomermodal.drawio_svopk4.png)
- 
-- **Invoice Number**: Automatically generated.
-- **Invoice Date**: Select the date when the invoice is issued.
-- **Due Date**: Select the date by which the payment is expected.
-- **Project**: (Optional) If the invoice is associated with a specific project, select it from the dropdown menu.
+### Address Details:
 
-### Itemization of Sales Invoice:
+- **Address Line**: Enter the Unit number, building, street, etc.
+- **Country**: Select the country from the dropdown menu.
+- **Region**: Select the region from the dropdown menu.
+- **City**: Select the city from the dropdown menu.
+- **Zip/Postal Code**: Enter the zip code.
 
-- Add the items or services provided by clicking on **Add Item**.
-- Enter the **Item Name**, **Description**, **Quantity**, and **Amount**.
-- **VAT Type**: If applicable, select the VAT type from the dropdown.
-- Subtotal and total VAT will be calculated automatically based on the entries.
+### Saving the Vendor
 
-![sales invoice item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773299061/Maxima/Inflows/Sales%20Invoice/Version%201.2/sales_invoice_add_ygjcbw.png)
-
-### Additional Invoice Details:
-
-- **Public Notes**: Any relevant information that the client should be aware of.
-  
-  ![Public notes](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709211431/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_8.56.54_PM_cw4x92.png)
-
-- **Private Notes**: Internal notes that are not visible to the client.
-  
-  ![Private Notes](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709211559/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_8.58.54_PM_cbf1ls.png)
-
-- **Attachments**: Option to upload any related documents.
-  
-  ![Attachments](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709211689/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.01.07_PM_bwnpdz.png)
-
-### Admin Section:
-
-- **Signatories Settings**: Add the details of the personnel responsible for preparing and approving the invoice.
-  
-  ![Edit Signatory](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709212135/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.07.14_PM_lfu7fo.png)
-  
-  ![Signatory Setting](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709211982/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.06.04_PM_ef6rse.png)
-
-- Adjust any admin-only settings like invoice customization or approval workflows.
-
-### Saving the Invoice
-
-- Once the invoice is completed, you can choose to:
-- **Save as Draft**: If the invoice isn't ready for final submission, click **'Save as Draft'**. This allows for modifications later.
-  
-  ![Save as Draft Sales Invoice](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773300396/Maxima/Inflows/Sales%20Invoice/Version%201.2/save_as_draft_stgmx4.png)
-
-- **Set for Review**: Once all details are finalized, click **'Set for Review'** to move the request into the review workflow.
-
-  ![Set for Review Telex Voucher](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773300789/Maxima/Inflows/Sales%20Invoice/Version%201.2/set_for_review_sales_inv_o5afow.png)
+- Once the vendor details are completed, click the **'Create Vendor'** button.
 
 ---
 
-<a name="review-process"></a>
-## Review Process
+<a name="import"></a>
+## Importing Vendors
 
-Before a Sales Invoice can be approved, it must first go through a **review stage**. This ensures that all details are accurate and complete before moving to the approval workflow.
+For bulk uploading of vendors, the system provides an import feature.
 
-### How Review Works
+1. Click the **Import** button located at the top right of the Vendors page.
 
-1. **Assignment** – When you assign a reviewer, they receive a notification (email and/or in-system) that they have been assigned to review a Sales Invoice.
+   ![Import Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792465974/Maxima/Manage%20Masterlist/m5.drawio_o60gto.png)
 
-2. **Reviewer Actions** – The reviewer opens the document and has **three options**:
+2. The **Import to Vendor** modal will open.
 
-   - **Comment** – Submit general feedback without explicit approval. The document status remains unchanged.
-   - **Reviewed** – Confirms your review of this document. This will move the request to **"For Approval"** status and notify the approver.
-   - **Request Changes** – Suggest revisions before final approval. This will return the request to **"Draft"** status and notify the creator.
+   ![Import Modal](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792465975/Maxima/Manage%20Masterlist/m6.drawio_p0e3lm.png)
 
-### Step-by-Step: Complete Review Flow
+### Import Details:
 
-1. **Creator submits** Sales Invoice for review (status: Draft → For Review)
+- **Download Template**: Click the **Download Template** button to get the sample import file.
+- **Choose File**: Click the **Choose File** button to upload your XLS or XLSX file (Max 30 MB).
 
-   ![For Review Status](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773300855/Maxima/Inflows/Sales%20Invoice/Version%201.2/assign_rev_w3am3l.png)
-   
+### Uploading the File:
 
-2. **Select Reviewer**
+- Once the file is selected, click the **'Upload'** button.
 
-   ![Select Reviewer Modal](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773300403/Maxima/Inflows/Sales%20Invoice/Version%201.2/select-reviewer.drawio_ks6rup.png)
-   
-
-3. **Reviewer receives notification**: "You have been assigned to review Sales Invoice #SI..."
-
-4. **Reviewer opens document** and chooses an action:
-
-   ![Reviewer Actions](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773300399/Maxima/Inflows/Sales%20Invoice/Version%201.2/document_review_form_fatpkq.png)
-   
-
-### Important Notes
-
-> {info} The Sales Invoice will remain in **"For Review"** status until the reviewer clicks either **"Reviewed"** (to approve) or **"Request Changes"** (to send back). Simply leaving a comment does not change the status.
-
-> {warning} If the reviewer clicks **"Request Changes"**, the document goes back to **Draft**. The creator must make the necessary revisions and resubmit it for review again.
+> {info} **Note:** If the import file is in incorrect format, it may result in data corruption or processing errors, leading to inaccurate information in your account.
 
 ---
 
-<a name="approval"></a>
-## Approval of Sales Invoice
+<a name="export"></a>
+## Exporting Vendors
 
-After the Sales Invoice has been **reviewed**, the next step is to obtain the necessary approvals.
+To export your vendor list to an Excel file:
 
-### Approval Permissions
+1. Click the **Bulk Actions** dropdown and select **Export as xlsx**.
 
-1. **Authorized Roles**: 
-   - If the **Account's Role** includes approver permissions, the user will see the **"Mark as Approved"** button.
-   - Clicking this button immediately approves the document.
+   ![Export Option](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792465976/Maxima/Manage%20Masterlist/m7.drawio_nn2ajb.png)
 
-   ![Approver Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773301341/Maxima/Inflows/Sales%20Invoice/Version%201.2/mark_as_approve_sales_invoice_gn8gxz.png)
+2. A modal will appear. Enter the **File Name**.
 
-2. After clicking **"Mark as Approved"**, the status changes to **"Approved"**.
+   ![Export Modal](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792465978/Maxima/Manage%20Masterlist/m8.drawio_hzrvtz.png)
 
-3. **Pending Approval**: If the user does not have approver permissions, they must wait for approval from an authorized user.
-   
-   ![Pending Status](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773301317/Maxima/Inflows/Sales%20Invoice/Version%201.2/no_access_sales_lhmuts.png)
-
-4. **Transparency in Workflow**: All approval actions are logged and tracked.
-   
-   ![Approved](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773301531/Maxima/Inflows/Sales%20Invoice/Version%201.2/approved_sales_xyg9ft.png)
+3. Click **Export items** to download the file.
 
 ---
 
-<a name="email-recording"></a>
-## Email recording to Client
+<a name="managing-address-book"></a>
+## Managing Address Book
 
-### A. Send to Client Button
+To manage a vendor's address book:
 
-![send to client](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773302401/Maxima/Inflows/Sales%20Invoice/Version%201.2/send_to_client_henngx.png)
+1. Click on the **Vendor Name** from the list to go to the **Vendor Profile** page.
 
-When the **Send to Client** option is selected, the system tracks all emails sent for the invoice. The **Email History** section includes:
+   ![Vendor Name](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792465977/Maxima/Manage%20Masterlist/m10.drawio_oljhvx.png)
 
-![Email Section](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1736849279/Maxima/Inflows/Sales%20Invoice/Version%201.1/g34w16g6gcbx8inlsqed.png)
+2. In the **Address Book** section, click **Manage Address**.
 
-- **Last Email Sent**: Displays the date and time of the most recent email sent to the client.  
-- **Show Email History Button**: Expands the list of previous email records, including date, time, and status (Success, Pending, or Failed).  
-- **Resend Email Invoice Button**: Prompt a window to resend the invoice if the client did not receive it.
+3. A side panel will slide out. Click **+ Add Address**.
 
-### Email sending window
+   ![Add Address Panel](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792465981/Maxima/Manage%20Masterlist/m16.drawio_sijrpq.png)
 
-![Email Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1736850462/Maxima/Inflows/Sales%20Invoice/Version%201.1/pmm52nbybg5ptu1xdjdu.png)
+### Address Details:
 
-- **To**: The recipient's email address (mandatory, pre-filled with client's email, non-clickable).
-- **Cc**: Additional email addresses to receive a copy.
-- **Bcc**: Blind Carbon Copy email addresses.
-- **Subject**: Default subject line (e.g., "Invoice #XXXX from Organization Name").
-- **Email Template**: Dropdown to select template type (Initial Email, Payment Reminder, Tax-Cert Reminder).
+- **Type**: Select the address type from the dropdown menu (e.g., Primary).
+- **Address Line**: Enter the Unit number, building, street, etc.
+- **Country**: Select the country from the dropdown menu.
+- **Region**: Select the region from the dropdown menu.
+- **City**: Select the city from the dropdown menu.
+- **Zip/Postal Code**: Enter the zip code.
 
-### B. Mark as Sent to Client
+### Saving the Address:
 
-The **Mark as Sent to Client** option is used when the invoice was sent through external methods. Selecting this updates the system status to **"Sent To Client"**.
-
-![Sent To Client Status](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773302401/Maxima/Inflows/Sales%20Invoice/Version%201.2/mark_as_sent_to_client_fili7d.png)
-
-#### Additional Requirements for Marking as Sent
-
-Users must upload proof of email communication (screenshot or file showing email subject, recipient, and timestamp).
-
-![Email Upload Section](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1736853506/Maxima/Inflows/Sales%20Invoice/Version%201.1/i2pqoss3ewg5mixsiu8q.png)
-
-**Steps for Uploading Proof:**
-1. Click **"Upload"**.
-2. Attach the screenshot/file.
-3. Click **"Save"**.
+- Once the address details are completed, click the **'Save'** button.
 
 ---
 
-<a name="collection-history"></a>
-## Recording a Collection History
+<a name="managing-duplicates"></a>
+## Managing Duplicates
 
-To record a collection on an approved sales invoice:
+The system automatically flags potential duplicate vendor entries based on similar names, TINs, or email addresses. This helps maintain a clean and accurate masterlist.
 
-1. **Verify Invoice Status:** Ensure the invoice is marked as **'Sent to Client'** and has the signed PDF uploaded.
+To view and resolve potential duplicates:
 
-2. **Access Collection History:** Click the **'Add Collection History'** button.
+1. On the Vendor Dashboard, click the **Duplicates** widget at the top of the page.
 
-   ![collection button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773302734/Maxima/Inflows/Sales%20Invoice/Version%201.2/add_to_collection_mczr4y.png)
+   ![Duplicates Widget](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792471012/Maxima/Manage%20Masterlist/duplicate1.drawio_d7iq0p.png)
 
-3. **Input Collection Details:**
+2. A side panel or modal will open showing a list of **flagged duplicate records**. 
 
-   ![modal collection history](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773302831/Maxima/Inflows/Sales%20Invoice/Version%201.2/collection_fill_mjpw34.png)
+   ![Duplicates List](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792471338/Maxima/Manage%20Masterlist/Screenshot_2026-10-20_124105_xkbqom.png)
 
-   - **Date**: Select payment date. Payment status auto-updates:
-     - **Early Payment:** If payment date is before due date
-     - **On-Time Payment:** If payment date is same as due date
-     - **Overdue:** If payment date is after due date
-     
-     ![collection history statuses](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1736837209/Maxima/Inflows/Sales%20Invoice/Version%201.1/onk2gnxfc7ruct6vgmhq.png)
-   
-   - **Amount Paid**: Enter collected amount.
-   - **Mode of Payment**: Select payment method.
-   - **Reference No.**: Enter reference number.
-   - **Remarks**: Add pertinent notes.
-   - **Proof of Payment**: Attach proof of payment files.
-   - **Other Notes**: Internal notes (not visible to client).
+### Reviewing Duplicates:
 
-4. **Amount to Apply**: Read-only field showing portion applied to invoice.
+- Review the details of the flagged vendors (Name, TIN, Email).
+- If they are indeed the same entity, you can choose to **Delete** the redundant record.
+- If they are different entities, you can **Dismiss** the duplicate flag.
 
-5. **Amount to Credit**: Read-only field showing excess payment (held as customer credit).
-
-6. **Save the Collection History**: Click **'Save'** to record.
-
-When you record a payment that is less than the full invoice amount, the status becomes **"Partially Collected"**.
-
-   ![Partially Collected Status](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773303094/Maxima/Inflows/Sales%20Invoice/Version%201.2/partial_mj58m7.png)
+> {warning} **Important:** Always verify the TIN and Email address before deleting a record. You cannot delete a vendor if they are already linked to a posted transaction. In this case, mark the duplicate record as **Inactive** instead.
 
 ---
 
-<a name="completion"></a>
-## Completion
+<a name="bulk-actions"></a>
+## Bulk Actions
 
-### With No Withholding Tax:
-If the invoice does not involve withholding tax, the status "Fully Paid" marks the completion of the transaction. There's no need for further tax documentation in this scenario.
+To perform bulk actions on vendors:
 
-### With Withholding Tax:
-For invoices subject to withholding tax, the process extends to acquiring and uploading Form 2307. Follow the steps below to complete and close the invoice:
+1. Check the boxes next to the vendors you want to manage.
 
-&nbsp;
-#### **Tax Certificate Receivable**
+   ![Checkbox](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792465978/Maxima/Manage%20Masterlist/m11.drawio_c6jfsk.png)
 
-Once an invoice is fully settled, the transaction progresses to the "Tax Certificate Receivable" phase. This status indicates the next critical step in tax documentation and compliance, as outlined by the Philippines' Bureau of Internal Revenue (BIR).
+2. Click the **Bulk Actions** dropdown.
 
-&nbsp;
-#### Awaiting Form 2307
+3. Select **Delete Selected** to remove the vendors from the system.
 
-- **Purpose of Form 2307:** It serves as proof that the client withheld tax from their payment to you, which can be credited against your income tax due.
-- **Action Required:** You are awaiting the receipt of Form 2307 from your client, which they are required to furnish as evidence of the withholding tax.
-- **Next Steps:**
-1. Follow up with your client to ensure the timely issuance of Form 2307.
-2. Once received, verify the details against the invoice and the amount paid.
-3. File the form along with your quarterly or annual income tax returns to claim the tax credit.
-
-This process is critical as it affects your tax liabilities and ensures compliance with the BIR's regulations.
-
-&nbsp;
-#### Completing the Tax Documentation (Tax Cert On-Hand)
-
--   **Uploading Form 2307:**
-    1.  Once you receive Form 2307 from the client, scan or prepare a digital version of the document.
-    2.  Go to the corresponding invoice record and look for the option to upload tax documents.
-    3.  Upload the file of Form 2307, ensuring it is clear and legible.
-    
-    ![tax upload](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1754036216/Maxima/Inflows/Sales%20Invoice/Version%201.1/Screenshot_2025-08-01_at_16.16.07_u2eoap.png)
-
--   **Status Update:**
-    1.  After uploading, the invoice status should be updated to "Tax Cert On-Hand." This indicates that you now have the necessary tax certificate in your possession.
-    2.  This status serves as a confirmation that the tax-related documentation for the invoice is complete.
+> {warning} **Important:** You cannot delete a vendor if they are already linked to posted transactions. You must mark them as **Inactive** instead.
 
 ---
 
-<a name="file-upload-guidelines"></a>
-## File Upload Guidelines
+<a name="filtering"></a>
+## How to Filter Data
 
-![Upload Interface](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773733206/Maxima/Inflows/Sales%20Invoice/Screenshot_2026-03-17_153903_cn06nf.png)
+To filter the vendor list:
 
-When uploading files to Sales Invoice, please follow these guidelines:
+1. Click the **Filter** icon (funnel) located at the top right of the table.
 
-### 📁 File Upload Limits
+   ![Filter Icon](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792465978/Maxima/Manage%20Masterlist/m12.drawio_upfyxm.png)
 
-- **Maximum Uploads**: You can upload up to **10 files per transaction**.
-- **Maximum File Size**: Each file should not exceed **10MB**.
+2. A side panel will open. You can filter by:
+   - **Status**: Show All Status, Active, or Inactive vendors.
+   - **Type**: Filter by All Types, Individual, or Corporate.
+   - **Data Quality**: Filter based on data completeness.
+   - **Document Type**: Filter based on associated documents.
 
-### ✅ Accepted File Types
+### Applying the Filter:
 
-All file types are accepted. Common formats include:
-- **Images**: `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`
-- **Documents**: `.pdf`, `.doc`, `.docx`, `.xls`, `.xlsx`, `.ppt`, `.pptx`, `.txt`
-- **Archives**: `.zip`, `.rar`, `.7z`
-
-### 📤 How to Upload Files
-
-1. **Locate the Upload Section**: 
-   - During invoice creation: Look for the **"Attachments"** section
-   - During collection: Look for **"Proof of Payment"** upload field
-   - For tax documents: Look for the **"Upload Form 2307"** option
-
-2. **Click the Upload Button**: 
-   - Click on the **"Choose File"** or **"Browse"** button
-   - Alternatively, you can drag and drop files directly into the upload area
-
-3. **Select Files**: 
-   - Browse your computer and select the files you want to upload
-   - You can select multiple files at once (up to 10)
-
-4. **Confirm Upload**: 
-   - Click **"Upload"** or **"Save"** to attach the files to the record
-   - Wait for the upload confirmation message
-
-5. **Verify Upload**: 
-   - Check that the files appear in the attachments list
-   - You should see file names, sizes, and upload dates
-
-### 📋 Best Practices
-
-- **File Naming**: Use clear, descriptive file names (e.g., "Proof_of_Payment_SI-2024-001.pdf")
-- **File Quality**: Ensure scanned documents are legible and clear
-- **Organization**: Upload related files together for easier reference
-- **Verification**: Double-check that you've uploaded the correct files before saving
-
-> {info} For better organization, consider naming your files with the invoice number and document type (e.g., "SI-2024-001_Form2307.pdf" or "SI-2024-001_ProofOfPayment.jpg").
-
-> {info} All uploaded files are stored securely and can be accessed from the invoice record at any time. You can also download or delete files as needed, subject to your user permissions.
+- Once the filters are selected, click the **'Generate'** button. You can also click **'Reset'** to clear the filters or **'Dismiss'** to close the modal.
 
 ---
 
-<a name="debit-note"></a>
-## Adding Debit Note on the Invoice
+<a name="vendor-profile"></a>
+## Viewing Vendor Profile
 
-To ensure proper accounting and tracking, Debit Notes can only be added under specific conditions and follow a defined workflow.
+To view the vendor profile:
 
-#### ⚙️ Workflow & Conditions:
+1. Click on the **Vendor Name** from the list.
 
-- **Allowed Invoice Statuses**:  
-  Debit Notes can only be added if the invoice status is:  
-  - **Sent to Client**  
-  - **Partially Collected**
+   ![Vendor Profile Page](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792465981/Maxima/Manage%20Masterlist/m13.drawio_mgabdr.png)
 
-- **If the status is _Fully Collected_**:  
-  You must first **delete or remove an existing Collection History** linked to the invoice to enable Debit Note creation (This will also revert the status to **Partially Collected**).
+### Profile Details:
 
-- **Manual Entry Process**:  
-  Once conditions are met, proceed to create the Debit Note by filling in the required details.
+- **Profile**: Displays the TIN, Email, and Contact Number. Shows an "Active" status badge.
+- **Projects**: Shows any projects associated with the vendor.
+- **Address Book**: Lists all registered addresses. You can click **Manage Address** to add or edit.
+- **Contract Files**: Manage vendor contracts. Click **+ Add File** to upload documents.
+- **Acknowledgment Receipts**: Tracks receipts issued to the vendor.
+- **Vouchers**: Displays all payment vouchers linked to this vendor (Cash, Check, Petty Cash, Telex, Disbursement).
+- **Payment Requests**: Shows pending or approved payment requests.
+- **Budget Allocations**: Displays budget allocations linked to the vendor.
 
-🔗 **[Click Here](/{{route}}/{{version}}/inflows/debit-notes)** to view the full manual for Debit Note creation.
+> {info} The Vendor Profile page provides a comprehensive view of the vendor's information and transaction history.
+
+### Managing Address Book (Drill-Down)
+
+To manage the addresses from the Vendor Profile:
+
+1. Click the **Manage Address** button in the Address Book section.
+
+   ![Manage Address](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792465979/Maxima/Manage%20Masterlist/m14.drawio_cx3sji.png)
+
+2. The **Address Book** page will appear, listing all current addresses.
+
+   ![Address Book Page](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792465980/Maxima/Manage%20Masterlist/m15.drawio_bee2tv.png)
+
+3. Click **+ Add Address** to open the side panel and fill out the details as needed.
 
 ---
 
 <a name="notes"></a>
 ## Notes
 --- 
-- Once a sales invoice is set to "Fully Paid" or "Tax Certificate On-Hand" (for Invoices with Withholding Taxes) the process is considered complete, and the invoice is officially closed.
-- Throughout the process, ensure that all data entered is accurate to avoid any discrepancies in the sales invoicing and collection history.
-- If there are supporting documents needed to be associated with the entry, there's a button for multiple uploads. Clicking it will lead to multiple files uploader.
-- **File Upload Limits**: Maximum of 10 files per transaction, with all file types accepted.
+- **Auto-Generated Codes**: Vendor codes (e.g., VND2609227ZJ8600025) are automatically generated by the system.
+- **Missing Contracts**: Uploading contract files clears the "Missing Contract Files" flag on the main dashboard.
+- **Duplicates Check**: If a vendor is flagged as a duplicate, review the existing records before proceeding to avoid redundancy.
+- **Inactive Vendors**: Vendors involved in historical transactions should be marked as Inactive rather than Deleted to preserve audit trails.
+- **Data Accuracy**: Ensure the TIN is accurate, as this is critical for BIR compliance (e.g., when generating Form 2307 for withholding taxes).
 - A document activity portion is also available to track document progress and status changes.

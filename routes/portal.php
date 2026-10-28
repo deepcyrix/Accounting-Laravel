@@ -100,7 +100,7 @@ Route::group([
         Route::controller(PdfDocumentSettingController::class)
             ->prefix('pdf-document-settings')
             ->name('pdf-document-settings.')
-            ->middleware([])
+            ->middleware('guide:manage-org/pdf-settings')
             ->group(function(){
                 // View
                 Route::get('/', 'index')->name('index');

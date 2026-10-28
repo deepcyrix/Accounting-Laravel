@@ -176,11 +176,11 @@ Once all these elements are satisfied, the Progress Billing Invoice will be mark
 #### Selecting or Adding a Project:
 
 1.  **Start a New Invoice:** Navigate to the Progress Billing Invoice section and start a new invoice.
-![add button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709261955/Maxima/Inflows/Progress%20billing%20invoice/Screenshot_2024-03-01_at_10.56.54_AM_cmjvi8.png)
+![add button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792552768/Maxima/Inflows/Progress%20billing%20invoice/Version%201.2/37dc6fdf-6fbd-477a-84dc-6e10914dbd64.png)
 
 2. You'll be taken to the **'New Progress Billing Invoice'** page.
 
-   ![new service page](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773306154/Maxima/Inflows/Progress%20billing%20invoice/Version%201.2/pb_form_mtl5dt.png)
+   ![new service page](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792553276/Maxima/Inflows/Progress%20billing%20invoice/Version%201.2/091993bc-008a-4f32-8271-a56625d3299b.png)
 
 3.  **Invoice To:** Choose the client from the dropdown. If the client is not listed, add them by selecting "Click Here to create."
 

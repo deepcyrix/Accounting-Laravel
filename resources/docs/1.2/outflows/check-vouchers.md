@@ -32,7 +32,7 @@ Without these, **Vendor** fields will not appear in the Check Voucher form.
 
 - **[Click Here](/{{route}}/{{version}}/masterlists/vendors)** to view the full manual for **Vendor** creation.
 
-![Check Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773209183/Maxima/Outflows/Check%20Voucher/Version%201.2/full_page_s4whnw.png)
+![Check Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792660141/Maxima/Outflows/Check%20Voucher/Version%201.2/ecda744f-bcab-486d-9fe9-391f6be6cf6a.png)
 
 The example above shows a **Check Voucher** with the following key points:
 - It is **linked to a Payment Request**, ensuring that disbursement is properly authorized and traceable.  
@@ -86,7 +86,19 @@ There are two approaches in managing the process:
   - Enter the nature of the expense under **'Particulars'**.
   - Specify the amount paid out.
   
-  ![Check Voucher Form Filled](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773206877/Maxima/Outflows/Check%20Voucher/Version%201.2/particular_check_voucher_uowdhr.png)
+  ![Check Voucher Form Filled](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792660284/Maxima/Outflows/Check%20Voucher/Version%201.2/4406cefe-b9b4-4189-9bf3-de12d66443b2.png)
+
+    ### Entering Negative Amounts
+  - Under **Amount**, enter the amount for each transaction item.
+  - To record a deduction or adjustment, **enter a negative value (e.g., -5,000.00)**.
+
+    ![Input Negative Amount](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792557898/Maxima/Outflows/Check%20Voucher/Version%201.2/16ce0cbf-1383-494e-81ba-6877a5c598b4.png)
+
+  - **Verify** that the Total is automatically recalculated to reflect the deduction.
+
+    ![Verify Total](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792558105/Maxima/Outflows/Check%20Voucher/Version%201.2/7b1a74cb-18b6-4b6b-bd18-8865eaa9eedb.png)
+
+
 
 ### Step 4: Saving the Voucher
 - **Save as Draft**: If the voucher isn't ready for final submission, click **'Save as Draft'**. This allows for modifications later.
@@ -159,13 +171,13 @@ After the Check Voucher has been **reviewed**, the next step is to obtain the ne
    - If the **Account's Role** does not have the required permission to approve, the user must wait for approval from an authorized user.  
    - The system will display the document as pending until approved.
     &nbsp;
-    ![Pending Approver](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773206876/Maxima/Outflows/Check%20Voucher/Version%201.2/no_acc_hrfxsi.png)
+    ![Pending Approver](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792661423/Maxima/Outflows/Check%20Voucher/Version%201.2/387977b8-b9d1-411f-a9cc-dfdd0759f412.png)
 
 3. **Transparency in Workflow**:  
    - Approval actions are logged and tracked to ensure transparency and accountability.
 
 Once approved, the status changes to **"Approved"** and the Check Voucher is ready for linking to a Payment Request.
-![Approved](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773207467/Maxima/Outflows/Check%20Voucher/Version%201.2/approved_uycc28.png)
+![Approved](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792660348/Maxima/Outflows/Check%20Voucher/Version%201.2/3b68728e-bf71-4b6b-a52f-c604fb048dac.png)
 
 ---
 
@@ -227,7 +239,7 @@ Journal entries are accounting records that track:
 1. Open a **Check Voucher** with **Approved** or **Closed** status.
 2. Look for the **Journal Entries** section at the top of the page, which shows the current status of journal entries.
 
-   ![Journal Entries Status Section](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773209038/Maxima/Outflows/Check%20Voucher/Version%201.2/manage_journ_skhd33.png)
+   ![Journal Entries Status Section](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792660391/Maxima/Outflows/Check%20Voucher/Version%201.2/b22f3f82-68e8-44b0-90b0-d5fa19b1ee3b.png)
 
 3. The **Create Journal Entry** form will appear. Fill in the following details:
 
@@ -238,7 +250,7 @@ Journal entries are accounting records that track:
    - **Debit** – Enter the debit amount for each line
    - **Credit** – Enter the credit amount for each line
 
-   ![Create Journal Entry Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1772725059/Maxima/Outflows/Payment%20Request/Version%201.2/create-journal-entry_FORM_not_existing_-Page-5.drawio_jpb5y2.png)
+   ![Create Journal Entry Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792660462/Maxima/Outflows/Check%20Voucher/Version%201.2/6cac14f8-9ae6-4619-af07-2fde4092a2b8.png)
 
 4. The system will automatically calculate the **Total** debits and credits at the bottom.
 

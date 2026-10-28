@@ -21,8 +21,8 @@ The Billing Invoice Settings in Maxima are designed to personalize and configure
 ## Setting Up Billing Invoice Information
 
 1. **Upload Company Visuals:**
-   - **Business Logo:** Click 'Choose File' to upload a PNG file of your company's logo. Ensure the image has no background for a clean look.
-   - **Business Icon:** Click 'Choose File' to upload a PNG file of your company's icon.
+   - **Business Logo:** **Click to browse** to upload a PNG file of your company's logo. Ensure the image has no background for a clean look.
+   - **Business Icon:** **Click to browse** to upload a PNG file of your company's icon.
 
 4. **Enter Billing Information:**
    - **Billing Name:** Enter the official billing name of the organization.
@@ -37,7 +37,7 @@ The Billing Invoice Settings in Maxima are designed to personalize and configure
 6. **Save Changes:**
    - After reviewing all information for accuracy, click 'Update' to save the settings.
 
-![Billing Invoice Settings Pafe](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196220/Maxima/Onboarding/Screenshot_2024-02-29_at_4.37.49_PM_jsduiy.png)
+![Billing Invoice Settings Pafe](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792386497/Maxima/Manage%20Organization/Invoice%20Settings/a4b729f1-3d8b-468a-abeb-c286f373b448.png)
 
 ## Notice for Users
 Please note that the information entered in the Billing Invoice Settings will be prominently displayed in the header of your organization's documents. It's essential to ensure that all details are accurate and up-to-date, reflecting the proper image and contact information of your business.

@@ -300,6 +300,7 @@ Route::group([
 
     Route::controller(TrialBalanceController::class)
         ->prefix('trial-balances')
+        ->middleware('guide:reports/accounting/trial-balance')
         ->name('trial-balances.')
         ->group(function(){
             Route::get('/', 'index')->name('index');
@@ -318,6 +319,7 @@ Route::group([
 
     Route::controller(GeneralLedgerSummaryController::class)
         ->prefix('general-ledger-summaries')
+        ->middleware('guide:reports/accounting/general-ledger-summary')
         ->name('general-ledger-summaries.')
         ->group(function(){
             Route::get('/', 'index')->name('index');
@@ -340,6 +342,7 @@ Route::group([
 
     Route::controller(JournalEntrySummaryListController::class)
         ->prefix('journal-entry-summaries')
+        ->middleware('guide:reports/accounting/journal-entry-summary-list')
         ->name('journal-entry-summaries.')
         ->group(function() {
 
@@ -376,11 +379,21 @@ Route::group([
             Route::get('/', 'index')->name('index');
 
             // Index Table lists
-            Route::get('/sales', 'salesJournal')->name('sales');
-            Route::get('/cash-receipts', 'cashReceiptsJournal')->name('cash-receipts');
-            Route::get('/purchases', 'purchasesJournal')->name('purchases');
-            Route::get('/cash-disbursements', 'cashDisbursementsJournal')->name('cash-disbursements');
-            Route::get('/manual', 'manualJournal')->name('manual');
+            Route::get('/sales', 'salesJournal')
+                ->middleware('guide:reports/accounting/sales-journal')
+                ->name('sales');
+            Route::get('/cash-receipts', 'cashReceiptsJournal')
+                ->middleware('guide:reports/accounting/cash-receipts-journal')
+                ->name('cash-receipts');
+            Route::get('/purchases', 'purchasesJournal')
+                ->middleware('guide:reports/accounting/purchase-journal')
+                ->name('purchases');
+            Route::get('/cash-disbursements', 'cashDisbursementsJournal')
+                ->middleware('guide:reports/accounting/cash-disbursement-journal')
+                ->name('cash-disbursements');
+            Route::get('/manual', 'manualJournal')
+                ->middleware('guide:reports/accounting/manual-journal')
+                ->name('manual');
 
             // Export
             Route::post('/export', 'export')->name('export');

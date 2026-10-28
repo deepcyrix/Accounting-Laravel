@@ -69,7 +69,7 @@ To create a new sales invoice:
 
 2. You will be directed to the **'New Sales Invoice'** page.
 
-   ![Create Sales Invoice Page](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709210241/Maxima/Inflows/Sales%20Invoice/FireShot_Capture_003_-_New_Sales_Invoice_-_Maxima_-_maxima.deepofficehub.com_wgnaqe.png)
+   ![Create Sales Invoice Page](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792470133/Maxima/Inflows/Sales%20Invoice/Version%201.2/2804f0ef-5682-41ce-b08d-7b6532ecd246.png)
 
 ### Invoice Details:
 

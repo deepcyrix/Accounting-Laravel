@@ -32,7 +32,7 @@ Without these, **Vendor** fields will not appear in the Telex Voucher form.
 
 - **[Click Here](/{{route}}/{{version}}/masterlists/vendors)** to view the full manual for **Vendor** creation.
 
-![Telex Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773215399/Maxima/Outflows/Telex%20Voucher/Version%201.2/telex_full_m5t4vu.png)
+![Telex Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792649708/Maxima/Outflows/Telex%20Voucher/Version%201.2/0005a5be-a6d0-4ba4-9101-eae2ce9667cd.png)
 
 The example above shows a **Telex Voucher** with the following key points:
 - It is **linked to a Payment Request**, ensuring that disbursement is properly authorized and traceable.  
@@ -86,7 +86,18 @@ There are two approaches in managing the process:
   - Enter the nature of the expense under **'Particulars'**.
   - Specify the amount paid out.
 
-  ![Telex Voucher Form Fill](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773213891/Maxima/Outflows/Telex%20Voucher/Version%201.2/telex_form_vwlheg.png)
+  ![Telex Voucher Form Fill](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792652150/Maxima/Outflows/Telex%20Voucher/Version%201.2/7c4c7ea8-5464-470a-997d-32be6d5f84d8.png)
+
+   ### Entering Negative Amounts
+  - Under **Amount**, enter the amount for each transaction item.
+  - To record a deduction or adjustment, **enter a negative value (e.g., -5,000.00)**.
+
+    ![Input Negative Amount](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792559979/Maxima/Outflows/Telex%20Voucher/Version%201.2/92cb6838-e8a8-487e-96ce-f952c9651050.png)
+
+  - **Verify** that the Total is automatically recalculated to reflect the deduction.
+
+    ![Verify Total](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792560129/Maxima/Outflows/Telex%20Voucher/Version%201.2/d863f96c-f230-4320-b656-37110b17c039.png)
+
 
 ### Step 4: Saving the Voucher
 - **Save as Draft**: If the voucher isn't ready for final submission, click **'Save as Draft'**. This allows for modifications later.
@@ -151,17 +162,17 @@ After the Telex Voucher has been **reviewed**, the next step is to obtain the ne
    - If the **Account's Role** includes the permission as **Approver** of Telex Vouchers, the user will have access to the **Mark as Approved** button.  
    - Clicking this button will immediately approve the document and proceed to the next step.   
     &nbsp; 
-    ![Approver Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773214381/Maxima/Outflows/Telex%20Voucher/Version%201.2/telex_mark_as_approve_ahg6jy.png)
+    ![Approver Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792662458/Maxima/Outflows/Telex%20Voucher/Version%201.2/d7900fde-3f33-4f29-bff0-a96ee492a13d.png)
 
 2. **Pending Approval**:  
    - If the **Account's Role** does not have the required permission to approve, the user must wait for approval from an authorized user.  
    - The system will display the document as pending until approved.
     &nbsp;
-    ![Pending Approver](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773214384/Maxima/Outflows/Telex%20Voucher/Version%201.2/telex_no_acccess_gqvwfe.png)
+    ![Pending Approver](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792662498/Maxima/Outflows/Telex%20Voucher/Version%201.2/d6ff3d3c-7f25-472b-b90a-6282bf60d95b.png)
 
 3. **Transparency in Workflow**:  
    - Approval actions are logged and tracked to ensure transparency and accountability.
-    ![Approved](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773214495/Maxima/Outflows/Telex%20Voucher/Version%201.2/approved_telex_lwfwtd.png)
+    ![Approved](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792659428/Maxima/Outflows/Telex%20Voucher/Version%201.2/423d5448-8dbe-47f1-92ea-545a70576c20.png)
 
 Once approved, the status changes to **"Approved"** and the Telex Voucher is ready for linking to a Payment Request.
 
@@ -225,7 +236,7 @@ Journal entries are accounting records that track:
 1. Open a **Telex Voucher** with **Approved** or **Closed** status.
 2. Look for the **Journal Entries** section at the top of the page, which shows the current status of journal entries.
 
-   ![Journal Entries Status Section](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773214937/Maxima/Outflows/Telex%20Voucher/Version%201.2/telex_manage_journal_entry_kgbolb.png)
+   ![Journal Entries Status Section](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792659498/Maxima/Outflows/Telex%20Voucher/Version%201.2/129120f1-c555-4711-bd3a-e8a2334f6654.png)
 
 3. The **Create Journal Entry** form will appear. Fill in the following details:
 
@@ -236,7 +247,7 @@ Journal entries are accounting records that track:
    - **Debit** – Enter the debit amount for each line
    - **Credit** – Enter the credit amount for each line
 
-   ![Create Journal Entry Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1772725059/Maxima/Outflows/Payment%20Request/Version%201.2/create-journal-entry_FORM_not_existing_-Page-5.drawio_jpb5y2.png)
+   ![Create Journal Entry Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792659718/Maxima/Outflows/Telex%20Voucher/Version%201.2/663b9434-97e0-4db3-a891-ae424ea44ff2.png)
 
 4. The system will automatically calculate the **Total** debits and credits at the bottom.
 

@@ -94,3 +94,15 @@ To perform bulk actions:
 </div>
 
 > {warning} Bulk deletion is irreversible.
+
+<a name="import-prod-item"></a>
+## Import Product Item
+---
+
+1. Click the **Import** button. A modal will appear.
+2. **Download** the Product Items import template.
+3. **Fill out** the template with the Product item details.
+4. **Upload** the completed file.
+4. **Check the notifications** to verify if the process is successful.
+
+![Sample Import](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792466450/Maxima/Masterlist/Product%20Items/Version%201.2/product_my8nm0.gif)

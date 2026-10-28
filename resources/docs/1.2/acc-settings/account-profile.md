@@ -19,4 +19,4 @@
     -   Set your user profile image.
     -   Update your name, position, birthday, and contact information.
 
-![Account Profile](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196219/Maxima/Onboarding/Screenshot_2024-02-29_at_4.37.27_PM_ow1mnw.png)
+![Account Profile](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792387904/Maxima/Masterlist/Customer/6dc41c80-a0f8-404c-9136-772dd6957127.png)

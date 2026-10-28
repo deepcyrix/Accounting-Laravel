@@ -340,13 +340,13 @@ The transaction details page shows the bank transaction information. Notice the 
 
 Click the **Edit** button to open the matching interface and begin allocating the transaction to source documents.
 
-![match transactions](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1774330427/Maxima/Banking/Untitled_Diagram-Page-2.drawio_cskrbw.png)
+![match transactions](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792384528/Maxima/Banking/Bank%20Transaction/c8c09dbe-9b6d-424b-a183-9665d1ebc255.png)
 
 #### Step 4: Allocate to Source Documents
 
 From the matching interface, you can:
-
-- **Search** for specific documents by reference ID or keyword
+- **Select** the appropriate tab to view the available source documents.
+- **Use the Search** field to find specific documents by reference ID or keyword.
 - **Review** each available document with its details:
   - Document ID
   - Amount
@@ -360,7 +360,7 @@ From the matching interface, you can:
 
 As you select documents, the **For Allocation Amount** field updates to show the total amount you have allocated so far.
 
-![allocate amount](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1774330427/Maxima/Banking/Untitled_Diagram-Page-3.drawio_dklvkf.png)
+![allocate amount](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792384625/Maxima/Banking/Bank%20Transaction/b83369e4-a60c-40e6-a72a-2b0139dfb881.png)
 
 - The system tracks **how much of the bank transaction amount has been allocated**
 - You can allocate to **one or multiple** source documents

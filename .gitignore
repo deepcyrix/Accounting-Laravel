@@ -29,6 +29,7 @@ tests/Coverage/
 /loginAuth.json
 .DS_Store
 .superpowers
-docs
+# Ignore only the repository-root docs directory, not resources/docs.
+/docs
 /.phpunit.cache/test-results
 .agents/

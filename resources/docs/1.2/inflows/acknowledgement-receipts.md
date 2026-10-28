@@ -22,15 +22,15 @@ To begin, click the **'+ New'** button. This will open the creation page for a n
 
 ### 2. Filling in Receipt Details
 
-- **Received From**: Select or enter the name of the individual or entity from which funds or items were received.
+- **Received From**: Select the name of the individual or entity from the masterlist dropdown from which the funds or items were received. If the name is not available in the list, enter it manually.
 - **Amount**: Input the total amount received.
-- **Bank**: If the transaction was bank-related, specify the bank's name.
+- **Bank**: If the transaction was bank-related, select the appropriate bank account.
 - **Reference Number**: Enter any reference numbers associated with the transaction for future tracking.
 - **Write Terms**: In this field, you can detail the conditions or terms associated with the transaction.
 - **Purpose**: Describe the reason for the payment or the nature of the transaction.
 - **Date Received**: Specify the date on which the receipt was issued or the transaction took place.
 
-![Acknowledgement Receipt Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1772112977/Maxima/Inflows/Acknowledgement%20Receipt/Version%201.2/create-AR-entry.drawio_r6vkdu.png)
+![Acknowledgement Receipt Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792377528/Maxima/Inflows/Acknowledgement%20Receipt/e27ec538-8c13-4621-aa1a-d15c525952e2.png)
 
 ### 3. Receiver Information
 
@@ -42,7 +42,13 @@ After filling in the necessary details, print the receipt for signatures.
 
 ![Print Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709275550/Maxima/Inflows/Acknowledgement%20Receipt/Screenshot_2024-03-01_at_2.44.11_PM_bwesg2.png)
 
-Collect signatures from the authorized personnel, typically under **'Prepared By'**, **'Reviewed By'**, and **'Approved By'** sections.
+The **Prepared By**, **Reviewed By**, **Approved By**, and **Received By** document stamps can be configured to appear or be hidden in the PDF export through PDF Settings. These settings apply to both individual and bulk PDF exports.
+
+**Document Stamps Configuration:**
+
+![Doc Stamps](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792379308/Maxima/Inflows/Acknowledgement%20Receipt/Version%201.2/84343ecd-e20b-4c8a-b164-def0014f6ada.png)
+
+**Signature Section:**
 
 ![Signature Sections](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709214096/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.41.12_PM_h825yt.png)
 
