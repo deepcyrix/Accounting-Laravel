@@ -135,6 +135,7 @@ class PaymentRequestController extends Controller
                     : $query->whereNull('tax_code_id');
             })
             ->journalEntryFilter($request->has_journal_entry, 'total_amt')
+            ->bankReconStatus($request->get('recon_status'), 'total_amt')
             ->whenUserHasAnyPermission(
                 ['review payment-requests', 'approver payment-requests']
             )
@@ -1314,6 +1315,7 @@ class PaymentRequestController extends Controller
             $has_voucher,
             $has_tax_code,
             $requirements_satisfied,
+            $request->get('recon_status'),
         );
 
         ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')

@@ -32,8 +32,9 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
     public $has_voucher;
     public $has_tax_code;
     public $requirements_satisfied;
+    public $recon_status;
 
-    public function __construct($organization_id, $search, $startDate, $endDate, $status = null, $has_journal_entry, $selectedApprover, $selectedReviewer, $has_voucher = null, $has_tax_code = null, $requirements_satisfied = null)
+    public function __construct($organization_id, $search, $startDate, $endDate, $status, $has_journal_entry, $selectedApprover, $selectedReviewer, $has_voucher = null, $has_tax_code = null, $requirements_satisfied = null, $recon_status = null)
     {
         $this->organization_id = $organization_id;
         $this->search = $search;
@@ -46,6 +47,7 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
         $this->has_voucher = $has_voucher;
         $this->has_tax_code = $has_tax_code;
         $this->requirements_satisfied = $requirements_satisfied;
+        $this->recon_status = $recon_status;
     }
 
     public function view(): View
@@ -73,6 +75,7 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
             })
             ->statusSort($this->status, $listedStatus)
             ->journalEntryFilter($this->has_journal_entry, 'total_amt')
+            ->bankReconStatus($this->recon_status, 'total_amt')
             ->when($this->selectedApprover, function ($query) use($selectedApprover) {
                 $user = User::findOrFail($selectedApprover);
                 $query->assignedToUser($user, 'approver');

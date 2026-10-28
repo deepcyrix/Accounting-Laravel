@@ -7,6 +7,7 @@ use App\Concerns\AssigneeAndReviewTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\BranchCodeTrait;
 use App\Concerns\JournalEntryTrait;
+use App\Concerns\BankReconFilterable;
 use App\Concerns\PdfDocumentSettingTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Contracts\ReconTransactionDetails;
@@ -41,6 +42,7 @@ class Invoice extends Model implements ReconTransactionDetails
 {
     use HasFactory, OrganizationTrait, Searchable, SoftDeletes, Sortable, StatusSortable;
     use JournalEntryTrait;
+    use BankReconFilterable;
     use AssigneeAndReviewTrait;
     use ApprovableTrait;
     use StatusFlagTrait;

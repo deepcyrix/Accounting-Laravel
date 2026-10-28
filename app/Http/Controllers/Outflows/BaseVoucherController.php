@@ -126,6 +126,7 @@ class BaseVoucherController extends Controller
             ->search($search)
             ->statusSort($status, $listedStatus)
             ->journalEntryFilter($request->has_journal_entry, 'total_amt')
+            ->bankReconStatus($request->get('recon_status'), 'total_amt')
             ->whenUserHasAnyPermission(
                 ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
             )

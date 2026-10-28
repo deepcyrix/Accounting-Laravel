@@ -81,6 +81,7 @@ class AcknowledgementReceiptController extends Controller
             ->search($search)
             ->statusSort($status, $listedStatus)
             ->journalEntryFilter($request->has_journal_entry, 'amount')
+            ->bankReconStatus($request->get('recon_status'), 'amount')
             // ->whenUserHasAnyPermission(
             //     ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
             // )
@@ -560,7 +561,8 @@ class AcknowledgementReceiptController extends Controller
             $search,
             $startdate,
             $enddate,
-            $status
+            $status,
+            $request->get('recon_status')
         );
 
         ProcessExport::dispatch($exportClass, $request->file_name, auth()->user(), 'local_public')

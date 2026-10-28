@@ -6,6 +6,7 @@ use App\Concerns\ApprovableTrait;
 use App\Concerns\BranchCodeTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
+use App\Concerns\BankReconFilterable;
 use App\Concerns\PdfDocumentSettingTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Contracts\ReconTransactionDetails;
@@ -42,6 +43,7 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
     use Sortable;
     use StatusSortable;
     use JournalEntryTrait;
+    use BankReconFilterable;
     use StatusFlagTrait;
     use HasPermissionTrait;
     use BranchCodeTrait;

@@ -132,6 +132,7 @@ class BaseInvoiceController extends Controller
             ->categoryWide($this->getCategory())
             ->statusSort($status, $listedStatus)
             ->journalEntryFilter($request->has_journal_entry, 'total')
+            ->bankReconStatus($request->get('recon_status'), 'total')
             ->whenUserHasAnyPermission(
                 ["review {$permissionName}", "approver {$permissionName}"]
             )
@@ -1170,6 +1171,7 @@ class BaseInvoiceController extends Controller
             $has_journal_entry,
             $selectedApprover,
             $selectedReviewer,
+            $request->get('recon_status'),
         );
 
         ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')

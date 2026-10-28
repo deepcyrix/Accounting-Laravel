@@ -2,6 +2,7 @@
 
 namespace App\Models\Outflows;
 
+use App\Concerns\BankReconPeriodFilterable;
 use App\Concerns\BranchCodeTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\StatusFlagTrait;
@@ -26,6 +27,7 @@ use Kyslik\ColumnSortable\Sortable;
 
 class BudgetAllocationPeriod extends Model
 {
+    use BankReconPeriodFilterable;
     use HasFactory;
     use OrganizationTrait;
     use Searchable;
@@ -221,5 +223,20 @@ class BudgetAllocationPeriod extends Model
                 $entry->forceDelete();
             }
         });
+    }
+
+    protected function bankReconChildTable(): string
+    {
+        return (new BudgetAllocation)->getTable();
+    }
+
+    protected function bankReconChildForeignKey(): string
+    {
+        return 'budget_allocation_period_id';
+    }
+
+    protected function bankReconChildMorphClass(): string
+    {
+        return BudgetAllocation::class;
     }
 }

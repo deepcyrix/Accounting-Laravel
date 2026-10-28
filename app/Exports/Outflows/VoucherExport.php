@@ -30,7 +30,7 @@ class VoucherExport implements FromView, ShouldAutoSize, WithColumnFormatting
     public $selectedApprover;
     public $selectedReviewer;
 
-    public function __construct($organization_id, $search, $startDate, $endDate, $status = null, $has_journal_entry, $selectedApprover, $selectedReviewer)
+    public function __construct($organization_id, $search, $startDate, $endDate, $status = null, $has_journal_entry, $selectedApprover, $selectedReviewer, $recon_status = null)
     {
         $this->organization_id = $organization_id;
         $this->search = $search;
@@ -40,6 +40,7 @@ class VoucherExport implements FromView, ShouldAutoSize, WithColumnFormatting
         $this->has_journal_entry = $has_journal_entry;
         $this->selectedApprover = $selectedApprover;
         $this->selectedReviewer = $selectedReviewer;
+        $this->recon_status = $recon_status;
     }
 
     public function view(): View
@@ -58,8 +59,9 @@ class VoucherExport implements FromView, ShouldAutoSize, WithColumnFormatting
                 $user = User::findOrFail($selectedReviewer);
                 $query->assignedToUser($user, 'reviewer');
             })
+            ->bankReconStatus($this->recon_status, 'total_amt')
             ->search($this->search)
-            ->with('voucherItems')
+            ->with(['voucherItems', 'latestStatus'])
             ->latest();
         if ($this->startDate && $this->endDate) {
             $advances = $advances->whereBetween('date', [$this->startDate, $this->endDate]);

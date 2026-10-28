@@ -200,13 +200,13 @@
         @endif
 
         {{-- add cta that will send to customer's email, add email to customer primecc structure --}}
-        @if($invoice->sales_order_id)
-        <div class="col-md-6 col-lg-12">
-          @include('_particles.related-order', [
-            'url' => route('portal.sales-orders.show', encrypt($invoice->salesOrder->code)),
-            'order' => $invoice->salesOrder
-          ])
-        </div>
+        @if($invoice->sales_order_id && $invoice->salesOrder)
+          <div class="col-md-6 col-lg-12">
+            @include('_particles.related-order', [
+              'url' => route('portal.sales-orders.show', encrypt($invoice->salesOrder->code)),
+              'order' => $invoice->salesOrder
+            ])
+          </div>
         @endif
 
         <div class="col-md-6 col-lg-12">

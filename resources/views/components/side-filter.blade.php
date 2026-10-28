@@ -10,6 +10,7 @@
   'permissionModule' => null,
   'hasTaxCode' => null,
   'hasDocumentType' => false,
+  'hasBankReconStatus' => false,
   'documentTypes' => [],
   'hideDateRange' => false,
   'hideListedStatus' => false,
@@ -36,7 +37,7 @@
 
 <form action="{{ $route }}" method="GET">
   @csrf
-    @foreach(request()->except(['daterange', 'status', 'type', 'data_quality', 'document_type', 'vendor_id', 'customer_id', 'attachments']) as $key => $value)
+    @foreach(request()->except(['daterange', 'status', 'type', 'data_quality', 'document_type', 'vendor_id', 'customer_id', 'attachments', 'recon_status']) as $key => $value)
       @if(is_array($value))
         @foreach($value as $v)
           <input type="hidden" name="{{ $key }}[]" value="{{ $v }}">
@@ -239,6 +240,18 @@
       ])
     @endif
 
+    @if ($hasBankReconStatus)
+      <div class="my-2">
+        <label for="bankReconStatusFilter" class="form-label">Bank Recon Status</label>
+        <select name="recon_status" class="form-select" id="bankReconStatusFilter">
+          <option value="" @selected(!request()->filled('recon_status') || strcasecmp((string) request()->get('recon_status'), 'All') === 0)>All</option>
+          <option value="Unreconciled" @selected(request()->get('recon_status') == 'Unreconciled')>Unreconciled</option>
+          <option value="Partially Reconciled" @selected(request()->get('recon_status') == 'Partially Reconciled')>Partially Reconciled</option>
+          <option value="Fully Reconciled" @selected(request()->get('recon_status') == 'Fully Reconciled')>Fully Reconciled</option>
+        </select>
+      </div>
+    @endif
+
     @can('list journal-entries')
     @if ($hasJournalFilter)
       <div class="my-2">
@@ -262,6 +275,7 @@
         </select>
       </div>
     @endif
+
 
 
     <div class="mt-3">

@@ -25,6 +25,8 @@ class InvoicePerCollection implements FromView, ShouldAutoSize, WithColumnFormat
 
     public $status;
 
+    public $recon_status;
+
     public function __construct(
         $organization_id,
         $search,
@@ -32,6 +34,7 @@ class InvoicePerCollection implements FromView, ShouldAutoSize, WithColumnFormat
         $endDate,
         $category,
         $status = null,
+        $recon_status = null,
     )
     {
         $this->organization_id = $organization_id;
@@ -40,6 +43,7 @@ class InvoicePerCollection implements FromView, ShouldAutoSize, WithColumnFormat
         $this->endDate = $endDate;
         $this->category = $category;
         $this->status = $status;
+        $this->recon_status = $recon_status;
     }
 
     public function view(): View
@@ -60,6 +64,7 @@ class InvoicePerCollection implements FromView, ShouldAutoSize, WithColumnFormat
             ->with('histories')
             ->search($this->search)
             ->statusSort($this->status, $listedStatus)
+            ->bankReconStatus($this->recon_status, 'total')
             ->where('category', $this->category)
             ->latest();
         if ($this->startDate && $this->endDate) {

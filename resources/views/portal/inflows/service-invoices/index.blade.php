@@ -59,7 +59,8 @@
     ['display' => 'Search', 'paramName' => 'search'],
     ['display' => 'Status',      'paramName' => 'status'],
     ['display' => 'Date Range',  'paramName' => 'daterange'],
-    ['display' => 'Journal Entry Status',  'paramName' => 'has_journal_entry']
+    ['display' => 'Journal Entry Status',  'paramName' => 'has_journal_entry'],
+    ['display' => 'Bank Recon Status',  'paramName' => 'recon_status']
   ]])
   <div id="tag_container">
     @include('portal.inflows.service-invoices.table')
@@ -97,7 +98,7 @@ message="Do you really want to approve the selected entries?" button="Approve">
 @endsection
 
 @section('offcanvas')
-<div class="offcanvas offcanvas-end" tabindex="-1" id="filtercanvas" aria-labelledby="offcanvasEndLabel">
+<div class="offcanvas offcanvas-end" tabindex="-1" id="filtercanvas" data-bs-focus="false" aria-labelledby="offcanvasEndLabel">
   <div class="offcanvas-header">
       <h2 class="offcanvas-title" id="offcanvasEndLabel">Filter</h2>
       <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
@@ -107,6 +108,7 @@ message="Do you really want to approve the selected entries?" button="Approve">
       'route' => route('portal.service-invoices.index'),
       'listedStatus' => $listedStatus,
       'hasJournalFilter' => true,
+      'hasBankReconStatus' => true,
       'hasApprover' => true,
       'hasReviewer' => true,
       'permissionModule' => 'service-invoices'

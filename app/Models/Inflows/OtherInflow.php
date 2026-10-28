@@ -5,6 +5,7 @@ namespace App\Models\Inflows;
 use App\Concerns\BranchCodeTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
+use App\Concerns\BankReconFilterable;
 use App\Concerns\PdfDocumentSettingTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Contracts\ReconTransactionDetails;
@@ -35,6 +36,7 @@ class OtherInflow extends Model implements ReconTransactionDetails
 {
     use HasFactory;
     use JournalEntryTrait;
+    use BankReconFilterable;
     use OrganizationTrait;
     use Searchable;
     use SoftDeletes;

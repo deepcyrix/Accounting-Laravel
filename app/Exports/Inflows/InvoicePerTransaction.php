@@ -7,6 +7,7 @@ use App\Models\Inflows\Invoice;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -31,6 +32,8 @@ class InvoicePerTransaction implements FromView, ShouldAutoSize, WithColumnForma
     public $selectedApprover;
     public $selectedReviewer;
 
+    public $recon_status;
+
     public function __construct(
         $organization_id, 
         $search,
@@ -40,7 +43,8 @@ class InvoicePerTransaction implements FromView, ShouldAutoSize, WithColumnForma
         $status = null,
         $has_journal_entry,
         $selectedApprover,
-        $selectedReviewer
+        $selectedReviewer,
+        $recon_status = null
     )
     {
         $this->organization_id = $organization_id;
@@ -52,9 +56,10 @@ class InvoicePerTransaction implements FromView, ShouldAutoSize, WithColumnForma
         $this->has_journal_entry = $has_journal_entry;
         $this->selectedApprover = $selectedApprover;
         $this->selectedReviewer = $selectedReviewer;
+        $this->recon_status = $recon_status;
     }
     
-    public function view(): View
+    public function query(): Builder
     {
         if ($this->category == 'sales'){
             $module = 'sales-invoices';
@@ -76,6 +81,7 @@ class InvoicePerTransaction implements FromView, ShouldAutoSize, WithColumnForma
             ->search($this->search)
             ->statusSort($this->status, $listedStatus)
             ->journalEntryFilter($this->has_journal_entry, 'total')
+            ->bankReconStatus($this->recon_status, 'total')
             ->when($selectedApprover, function ($query) use($selectedApprover) {
                 $user = User::findOrFail($selectedApprover);
                 $query->assignedToUser($user, 'approver');
@@ -89,6 +95,13 @@ class InvoicePerTransaction implements FromView, ShouldAutoSize, WithColumnForma
         if ($this->startDate && $this->endDate) {
             $invoices = $invoices->whereBetween('inv_date', [$this->startDate, $this->endDate]);
         }
+
+        return $invoices;
+    }
+
+    public function view(): View
+    {
+        $invoices = $this->query();
 
         $rows = collect();
         $invoices->chunk(1000, function ($results) use ($rows) {

@@ -79,6 +79,7 @@ class BudgetAllocationController extends Controller
             ])
             ->sortable()
             ->statusSort($status, $listedStatus)
+            ->bankReconStatus($request->get('recon_status'))
             // ->journalEntryFilter($request->has_journal_entry, 'grand_total')
             ->whenUserHasAnyPermission(
                 ["review {$this->kbModulePlural}", "approver {$this->kbModulePlural}"]
@@ -1029,7 +1030,8 @@ class BudgetAllocationController extends Controller
             $search,
             $startdate,
             $enddate,
-            $status
+            $status,
+            $request->get('recon_status')
         );
 
         ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')

@@ -71,14 +71,14 @@
                 <td class="col-8 p-1">
                   <div class="row">
                     <div class="col-6 fw-bold">Item</div>
-                    <div class="col-3 fw-bold">SD ID</div>
+                    <div class="col-3 fw-bold">ID</div>
                     <div class="col-3 fw-bold text-end pe-3">Amount</div>
                   </div>
                   <hr class="m-0 mt-0">
                   @foreach($ot->items as $pri)
                     <div class="row me-1">
                       <div class="col-6">{{ $pri->inflow_item }}</div>
-                      <div class="col-3">SD{{ $pri->code }}</div>
+                      <div class="col-3">{{ $pri->code }}</div>
                       <div class="col-3 text-end">{{ monefy($pri->expected_amt, getCurrencySymbol()) }}</div>
                     </div>
                   @endforeach

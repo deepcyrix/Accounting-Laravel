@@ -11,7 +11,7 @@
   // ]
   $filteredQuery = collect($allowedQueryParams)->map(function($data) use ($valueLabels) {
     $paramData = request()->get($data['paramName']);
-    if ($paramData === null) {
+    if ($paramData === null || $paramData === '' || (is_string($paramData) && strtolower($paramData) === 'all')) {
       return false;
     }
 

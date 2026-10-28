@@ -26,12 +26,15 @@ class ReceiptExport implements FromView, ShouldAutoSize, WithColumnFormatting
     // public string $category;
     public $status;
 
+    public $recon_status;
+
     public function __construct(
         $organization_id, 
         $search,
         $startDate, 
         $endDate,
         $status = null,
+        $recon_status = null,
     )
     {
         $this->organization_id = $organization_id;
@@ -39,6 +42,7 @@ class ReceiptExport implements FromView, ShouldAutoSize, WithColumnFormatting
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->status = $status;
+        $this->recon_status = $recon_status;
     }
 
     public function view(): View
@@ -46,6 +50,7 @@ class ReceiptExport implements FromView, ShouldAutoSize, WithColumnFormatting
         $listedStatus = listStatuses('acknowledgement-receipts', '');
         $receipts = AcknowledgementReceipt::query()
             ->statusSort($this->status, $listedStatus)
+            ->bankReconStatus($this->recon_status, 'amount')
             ->search($this->search)
             ->where('organization_id', $this->organization_id);
         if ($this->startDate && $this->endDate) {

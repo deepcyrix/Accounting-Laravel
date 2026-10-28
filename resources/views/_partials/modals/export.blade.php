@@ -12,6 +12,7 @@
   <div class="modal-dialog modal-md" role="document">
     <form id="batch-import-form" action="{{ $url }}" method="POST" enctype="multipart/form-data">
     @csrf
+    <input type="hidden" name="recon_status" value="{{ request()->get('recon_status', '') }}">
       <div class="modal-content">
         <div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

@@ -3,6 +3,7 @@
   <tr>
       <th>OTID</th>
       <th>Reference Code</th>
+      <th>Period ID</th>
       <th>Organization</th>
       <th>Branch Code</th>
       <th>Status</th>
@@ -12,7 +13,7 @@
       <th>Expected Date</th>
       <th>Applicable Period</th>
       <th>Item</th>
-      <th>SD ID</th>
+      <th>Item ID</th>
       <th>Amount</th>
       <th>Total Expected Amount</th>
       <th>Received Date</th>
@@ -25,23 +26,24 @@
   @foreach($rows as $row)
     @foreach ($row->items as $item)
       @php
-        switch($row->status) {
-          case 'active':
-              $status = 'Ongoing';
-              break;
-          case 'received':
-              $status = 'Completed';
-              break;
+        switch ($row->latestStatus?->name) {
+          case 'Active':
+            $status = 'Ongoing';
+            break;
+          case 'Received':
+            $status = 'Completed';
+            break;
           default:
-              $status = 'Draft';
+            $status = 'Draft';
         }
       @endphp
       <tr>
         <td>{{ $row->code ?? '-' }}</td>
         <td>{{ $row->code_optional ?? '-' }}</td>
+        <td>{{ $row->otherInflowPeriod?->code ?? '-' }}</td>
         <td>{{ $row->organization->name }}</td>
         <td>{{ $row->organizationBranch?->branch_code ?? '-' }}</td>
-        <td>{{ $status ?? '-' }}</td>
+        <td>{{ $status }}</td>
         <td>{{ $row->project->name ?? '-' }}</td>
         <td>{{ $row->description }}</td>
         <td>{{ $row->frequency }}</td>
@@ -80,7 +82,7 @@
     @endforeach
   @endforeach
   <tr>
-    <td colspan="13">Overall Total Expected Amount</td>
+    <td colspan="14">Overall Total Expected Amount</td>
     <td>{{ $rows->sum('total_expected_amt') }}</td>
   </tr>
   </tbody>

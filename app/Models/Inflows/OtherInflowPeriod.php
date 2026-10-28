@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Concerns\BankReconPeriodFilterable;
 use App\Concerns\BranchCodeTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\StatusFlagTrait;
@@ -26,6 +27,7 @@ use Kyslik\ColumnSortable\Sortable;
 
 class OtherInflowPeriod extends Model
 {
+    use BankReconPeriodFilterable;
     use HasFactory;
     use OrganizationTrait;
     use Searchable;
@@ -214,4 +216,18 @@ class OtherInflowPeriod extends Model
         });
     }
 
+    protected function bankReconChildTable(): string
+    {
+        return (new OtherInflow)->getTable();
+    }
+
+    protected function bankReconChildForeignKey(): string
+    {
+        return 'other_inflow_period_id';
+    }
+
+    protected function bankReconChildMorphClass(): string
+    {
+        return OtherInflow::class;
+    }
 }

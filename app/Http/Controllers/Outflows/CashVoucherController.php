@@ -50,6 +50,7 @@ class CashVoucherController extends BaseVoucherController
             $has_journal_entry,
             $selectedApprover,
             $selectedReviewer,
+            $request->get('recon_status'),
         );
 
         ProcessExport::dispatch($exportClass, $request->file_name, auth()->user(), 'local_public')

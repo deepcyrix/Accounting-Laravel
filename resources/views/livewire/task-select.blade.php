@@ -8,6 +8,13 @@
             const uid = '{{ $name }}-{{ $this->getId() }}';
             const self = this;
 
+            // Disable Bootstrap's focus trap for any containing offcanvas/modal so the
+            // portaled dropdown (and its search input) remain usable.
+            const container = this.$el.closest('.offcanvas, .modal');
+            if (container) {
+                container.setAttribute('data-bs-focus', 'false');
+            }
+
             // Create portal once, reuse on re-render
             if (!document.getElementById('ts-portal-' + uid)) {
                 const p = document.createElement('div');
@@ -72,24 +79,26 @@
             if (!portal || !trigger) return;
             const r = trigger.getBoundingClientRect();
             const host = portal.parentElement;
+            const portalHeight = portal.offsetHeight || 240;
 
             if (host && host !== document.body) {
-                // Portal lives inside the dialog: position relative to it and flip
-                // above the trigger when there is no room below.
                 const hr = host.getBoundingClientRect();
                 let top = r.bottom - hr.top;
-                const height = portal.offsetHeight;
-                if (top + height > hr.height - 8) {
-                    const above = r.top - hr.top - height;
-                    top = above >= 8 ? above : Math.max(8, hr.height - height - 8);
+                if (top + portalHeight > hr.height - 8) {
+                    const above = r.top - hr.top - portalHeight;
+                    top = above >= 8 ? above : Math.max(8, hr.height - portalHeight - 8);
                 }
                 portal.style.top  = top + 'px';
                 portal.style.left = (r.left - hr.left) + 'px';
             } else {
-                portal.style.top  = (r.bottom + window.scrollY) + 'px';
-                portal.style.left = (r.left   + window.scrollX) + 'px';
+                let top = r.bottom + window.scrollY;
+                if (r.bottom + portalHeight > window.innerHeight - 8) {
+                    top = r.top + window.scrollY - portalHeight;
+                    if (top < window.scrollY + 8) top = window.scrollY + 8;
+                }
+                portal.style.top  = top + 'px';
+                portal.style.left = (r.left + window.scrollX) + 'px';
             }
-
             portal.style.width = r.width + 'px';
         }
     }"

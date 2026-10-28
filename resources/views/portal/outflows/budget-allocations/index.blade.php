@@ -66,7 +66,8 @@
     ['display' => 'Search', 'paramName' => 'search'],
     ['display' => 'Status',      'paramName' => 'status'],
     ['display' => 'Date Range',  'paramName' => 'daterange'],
-    ['display' => 'Journal Entry Status',  'paramName' => 'has_journal_entry']
+    ['display' => 'Journal Entry Status',  'paramName' => 'has_journal_entry'],
+    ['display' => 'Bank Recon Status',  'paramName' => 'recon_status']
   ], 'includesListedStatus' => true])
   <div id="tag_container">
     @include('portal.outflows.budget-allocations.new-table', [
@@ -120,7 +121,7 @@
 @endsection
 
 @section('offcanvas')
-<div class="offcanvas offcanvas-end" tabindex="-1" id="filtercanvas" aria-labelledby="offcanvasEndLabel">
+<div class="offcanvas offcanvas-end" tabindex="-1" id="filtercanvas" data-bs-focus="false" aria-labelledby="offcanvasEndLabel">
   <div class="offcanvas-header">
       <h2 class="offcanvas-title" id="offcanvasEndLabel">Filter</h2>
       <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
@@ -129,6 +130,7 @@
     @include('components.side-filter', [
       'listedStatus' => $listedStatus,
       'hasJournalFilter' => true,
+      'hasBankReconStatus' => true,
     ])
   </div>
 </div>

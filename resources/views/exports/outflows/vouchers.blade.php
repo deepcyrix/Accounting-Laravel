@@ -46,7 +46,25 @@
           <td>{{ $row->code_optional ?? '-' }}</td>
           <td>{{ $row->organization->name }}</td>
           <td>{{ $row->organizationBranch?->branch_code ?? '-' }}</td>
-          <td>{{ $row->status }}</td>
+          @switch($row->latestStatus?->name)
+            @case('draft')
+              <td>Draft</td>
+              @break
+            @case('review')
+              <td>For Review</td>
+              @break
+            @case('submitted')
+              <td>For Approval</td>
+              @break
+            @case('uploaded')
+              <td>Approved</td>
+              @break
+            @case('approved')
+              <td>Closed</td>
+              @break
+            @default
+              <td>None</td>
+          @endswitch
           <td>{{ $row->date ? date('m/d/Y', strtotime($row->date)) : null }}</td>
           <td>{{ $row->address }}</td>
           {{-- <td>{{ $row->paymentRequest ? $row->paymentRequest->code : null }}</td> --}}

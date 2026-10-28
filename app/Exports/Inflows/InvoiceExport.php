@@ -31,6 +31,8 @@ class InvoiceExport implements WithMultipleSheets
     public $selectedApprover;
     public $selectedReviewer;
 
+    public $recon_status;
+
     public function __construct(
         $organization_id, 
         $search,
@@ -40,7 +42,8 @@ class InvoiceExport implements WithMultipleSheets
         $status = null,
         $has_journal_entry,
         $selectedApprover,
-        $selectedReviewer
+        $selectedReviewer,
+        $recon_status = null
     )
     {
         $this->organization_id = $organization_id;
@@ -52,6 +55,7 @@ class InvoiceExport implements WithMultipleSheets
         $this->has_journal_entry = $has_journal_entry;
         $this->selectedApprover = $selectedApprover;
         $this->selectedReviewer = $selectedReviewer;
+        $this->recon_status = $recon_status;
     }
 
     /**
@@ -71,6 +75,7 @@ class InvoiceExport implements WithMultipleSheets
             $this->has_journal_entry,
             $this->selectedApprover,
             $this->selectedReviewer,
+            $this->recon_status,
         );
 
         $sheets['Invoice Collection'] = new InvoicePerCollection(
@@ -79,7 +84,8 @@ class InvoiceExport implements WithMultipleSheets
             $this->startDate,
             $this->endDate,
             $this->category,
-            $this->status
+            $this->status,
+            $this->recon_status
         );
 
         return $sheets;
