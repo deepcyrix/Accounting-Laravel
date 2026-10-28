@@ -411,6 +411,30 @@
                     </div>
                   </div>
                 @endcanany
+
+                @if (
+                  auser()->email == 'p.esquivel@deepofficegroup.com' ||
+                  auser()->type == 'backoffice' ||
+                  auser()->email == 'esqprc@gmail.com'
+                )
+                  <div class="dropdown-menu-column">
+                    <div class="topnavheader">
+                      Reports
+                    </div>
+                    <a class="dropdown-item {{ activeMenu('portal.financial-report') }}" href="{{ route('portal.financial-report') }}">
+                      <span class="nav-link-title">Financial Reports</span>
+                    </a>
+                    <a class="dropdown-item {{ activeMenu('portal.tax-report') }}" href="{{ route('portal.tax-report') }}">
+                      <span class="nav-link-title">Tax Reports</span>
+                    </a>
+                    <a class="dropdown-item {{ activeMenu('portal.management-report') }}" href="{{ route('portal.management-report') }}">
+                      <span class="nav-link-title">Management Reports</span>
+                    </a>
+                    <a class="dropdown-item {{ activeMenu('portal.reconciliation-report') }}" href="{{ route('portal.reconciliation-report') }}">
+                      <span class="nav-link-title">Reconciliation Reports</span>
+                    </a>
+                  </div>
+                @endif
               </div>
             </div>
           </li>

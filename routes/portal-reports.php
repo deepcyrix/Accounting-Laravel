@@ -28,6 +28,19 @@ Route::group([
     'middleware' => ['type:deepend,clientend,backoffice', 'auth', 'verified'],
     'as' => 'portal.',
 ], function () {
+    Route::view('/financial-report', 'pages.coming-soon')
+        ->middleware('comingsoon')
+        ->name('financial-report');
+    Route::view('/tax-report', 'pages.coming-soon')
+        ->middleware('comingsoon')
+        ->name('tax-report');
+    Route::view('/management-report', 'pages.coming-soon')
+        ->middleware('comingsoon')
+        ->name('management-report');
+    Route::view('/reconciliation-report', 'pages.coming-soon')
+        ->middleware('comingsoon')
+        ->name('reconciliation-report');
+
     // Route::view('/cashflow-summary', 'reports.cashflow-summary.index')->name('cashflow-summary');
     Route::controller(CashflowSummaryController::class)
         ->prefix('cashflow')
