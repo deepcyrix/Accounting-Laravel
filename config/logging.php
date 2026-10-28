@@ -119,6 +119,12 @@ return [
             'path' => storage_path('logs/notification.log'),
             'level' => env('LOG_LEVEL', 'debug'),
         ],
+
+        'bir_file_generation' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/bir_file_generation.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+        ],
     ],
 
 ];

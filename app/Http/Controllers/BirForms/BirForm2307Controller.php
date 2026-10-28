@@ -185,6 +185,8 @@ public function moveBackVouchers(Request $request)
     public function generate(Request $request)
     {
         $this->authorize('export', BirForm2307Policy::class);
+        $user = auser();
+
         $validated = $request->validate([
             'mode' => 'nullable|string|in:grouped,individual',
             'signatories' => 'required|array|min:1',
@@ -233,6 +235,21 @@ public function moveBackVouchers(Request $request)
 
             foreach ($forms as $form) {
                 $this->logForm2307Generation($form['vouchers']);
+
+                $voucherCodes = $form['vouchers']->pluck('code')->values()->all();
+                $isGrouped = count($voucherCodes) > 1;
+                Log::channel('bir_file_generation')->info(
+                    'BIR Form 2307 generated (' . ($isGrouped ? 'Grouped' : 'Single') . ')',
+                    [
+                        'user_id' => $user?->id,
+                        'user_email' => $user?->email,
+                        'generation_type' => $isGrouped ? 'grouped' : 'single',
+                        'voucher_code' => $isGrouped ? null : ($voucherCodes[0] ?? null),
+                        'voucher_codes' => $voucherCodes,
+                        'vendor' => $form['vendor'],
+                        'quarter' => $form['quarter_label'],
+                    ]
+                );
             }
 
             foreach ($pdfPaths as $pdfPath) {
