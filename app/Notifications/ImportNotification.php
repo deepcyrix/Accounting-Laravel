@@ -23,6 +23,8 @@ class ImportNotification extends Notification
 
     protected $action;
 
+    protected $sequence_warning_count;
+
     /**
      * Create a new notification instance.
      *
@@ -34,7 +36,8 @@ class ImportNotification extends Notification
         $skipped_rows,
         $failed_rows,
         $failures,
-        $action = null
+        $action = null,
+        $sequence_warning_count = 0
     ) {
         $this->user = $user;
         $this->success_rows = $success_rows;
@@ -42,6 +45,7 @@ class ImportNotification extends Notification
         $this->failed_rows = $failed_rows;
         $this->failures = $failures;
         $this->action = $action;
+        $this->sequence_warning_count = $sequence_warning_count;
     }
 
     /**
@@ -59,7 +63,7 @@ class ImportNotification extends Notification
      * Get the mail representation of the notification.
      *
      * @param  mixed  $notifiable
-     * @return \Illuminate\Notifications\Messages\MailMessage
+     * @return MailMessage
      */
     public function toMail($notifiable)
     {
@@ -86,9 +90,12 @@ class ImportNotification extends Notification
         if ($this->failed_rows > 0) {
             $message .= " {$this->failed_rows} row failed to import.";
         }
+        if ($this->sequence_warning_count > 0) {
+            $message .= " {$this->sequence_warning_count} row(s) could not be sequenced because the balance progression was ambiguous.";
+        }
 
         return [
-            'type' => 'success',
+            'type' => $this->sequence_warning_count > 0 ? 'warning' : 'success',
             'code' => null, // Encrypted code or ID of the module
             'module' => null, // Module Name
             'group' => null, // Nullable
