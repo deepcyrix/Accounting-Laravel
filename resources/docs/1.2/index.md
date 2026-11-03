@@ -87,6 +87,9 @@
     - [Approvers](/{{route}}/{{version}}/masterlists/approvers)
     - [Categories](/{{route}}/{{version}}/masterlists/categories)
 
+- ## BIR Forms
+   - [BIR Forms](/{{route}}/{{version}}/bir-forms/bir-2307)
+
 - ## Import and Export Guide
     - [Import](/{{route}}/{{version}}/import)
     - [Export](/{{route}}/{{version}}/import)
