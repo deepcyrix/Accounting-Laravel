@@ -227,6 +227,23 @@ class Invoice extends Model implements ReconTransactionDetails
         return $this->attachments()->where('remarks', 'LIKE', '%Tax certificate%')->exists();
     }
 
+    public function userFacingStatus(): ?StatusFlag
+    {
+        $statusFlags = $this->statusFlags;
+        $latestStatus = $statusFlags->sortByDesc('id')->first();
+
+        // Keep the on-hand flag for reporting without advancing the UI before full collection.
+        if (
+            $latestStatus?->name === 'Tax certificate on-hand'
+            && ! $statusFlags->contains('name', 'Fully collected')
+        ) {
+            return $statusFlags->where('name', 'Partially collected')->sortByDesc('id')->first()
+                ?? $latestStatus;
+        }
+
+        return $latestStatus;
+    }
+
     public function getEwtUuidAttribute()
     {
         return $this->attachments()->where('remarks', 'LIKE', '%Tax certificate%')->first()?->uuid;

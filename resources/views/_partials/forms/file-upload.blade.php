@@ -5,7 +5,7 @@
       @csrf
       <div class="d-flex py-1 align-items-center">
         <div class="flex-fill">
-          <div class="form-label required">{{ $entity }} File</div>
+          <div class="form-label">{{ $entity }} File</div>
           <input type="file" name="entity_upload_file" id="file-uploader" class="form-control" accept=".pdf" />
           @error('entity_upload_file')
             <span class="invalid-feedback" role="alert">
@@ -15,7 +15,7 @@
           @include('_partials.validation', [
             'invalid' => 'upload a supporting document'
           ])
-          <span class="text-muted text-center">Please upload file less than 5MB. Supported File Format: PDF</span>
+          <span class="text-muted text-center">Please upload file less than 5MB. Supported File Format: PDF, DOCX, DOC, JPG, JPEG, PNG</span>
         </div>
       </div>
       
@@ -27,7 +27,7 @@
 
       <div class="d-flex py-1 align-items-center mt-3">
         <div class="flex-fill">
-          <div class="form-label required">Alternative Doc Reference Link</div>
+          <div class="form-label">Alternative Doc Reference Link</div>
           <input type="text" name="entity_document_link" class="form-control" placeholder="e.g https://drive.google.com/..." />
           @error('entity_document_link')
             <span class="invalid-feedback" role="alert">

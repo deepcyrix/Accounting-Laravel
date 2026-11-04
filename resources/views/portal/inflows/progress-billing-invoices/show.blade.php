@@ -62,7 +62,11 @@
       <!-- statuses -->
       <div class="row">
         <div class="col-12 text-center px-2">
-          @include('_partials.steps', ['statuses' => $statuses, 'model' => $invoice])
+          @include('_partials.steps', [
+            'statuses' => $statuses,
+            'model' => $invoice,
+            'currentStatus' => $invoice->userFacingStatus()?->name,
+          ])
         </div>
       </div>
       <!-- /statuses -->
@@ -84,14 +88,14 @@
       </div>
       <div class="row">
         <div class="col-md-6 col-lg-12">
-          @switch($invoice->currentStatus()->name)
+          @switch($invoice->userFacingStatus()?->name)
             @case('Draft')
             @case('For Review')
             @case('For Approval')
               @include('_particles.inflows-cta.progress-billing-draft', [
                 'invoice' => $invoice,
                 'cipher' => $cipher,
-                'status' => $invoice->currentStatus()->name,
+                'status' => $invoice->userFacingStatus()?->name,
                 'for_approval_url'=> route('portal.progress-billing-invoices.for-approval',$cipher),
                 'approval_url' => route('portal.progress-billing-invoices.approve',$cipher),
               ])
@@ -151,9 +155,25 @@
                   </form>
                 </div>
               </div>
+              @if($invoice->tax_code_id && !$invoice->hasEwtFile())
+                @include('_partials.forms.file-upload', [
+                    'url' => route('portal.progress-billing-invoices.uploadCert', $cipher),
+                    'entity' => 'Tax Certificate',
+                    'hasDate' => true
+                  ])
+              @elseif ($invoice->hasEwtFile())
+                <div class="alert alert-success d-flex align-items-start mb-3" role="status">
+                  <i class="ti ti-circle-check icon fs-2 me-2" aria-hidden="true"></i>
+                  <div class="me-2">
+                    <strong class="d-block">EWT certificate uploaded</strong>
+                    <i class="text-muted">{{ date('M d Y', strtotime($invoice->latestStatus->date)) }}</i> <br>
+                    <span>The certificate is already on file. Once this invoice is marked as fully collected, its tax certificate status will automatically be set to On-hand.</span>
+                  </div>
+                </div>
+              @endif
               @break
             @case('Fully collected')
-              @if($invoice->tax_code_id)
+              @if($invoice->tax_code_id && !$invoice->hasEwtFile())
                 @include('_partials.forms.file-upload', [
                     'url' => route('portal.progress-billing-invoices.uploadCert', $cipher),
                     'entity' => 'Tax Certificate',

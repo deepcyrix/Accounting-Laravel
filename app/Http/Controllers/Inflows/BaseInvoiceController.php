@@ -122,6 +122,11 @@ class BaseInvoiceController extends Controller
             $permissionName = 'service-invoices';
         }
 
+        $invoiceModel = new $this->moduleClass();
+        $invoiceMorphClass = $invoiceModel->getMorphClass();
+        $invoiceTable = $invoiceModel->getTable();
+        $invoiceKey = $invoiceModel->getKeyName();
+
         $invoices = $this->moduleClass::organizationWide()
             ->with([
                 'moneyable.currency',
@@ -130,7 +135,36 @@ class BaseInvoiceController extends Controller
                 'creator',
             ])
             ->categoryWide($this->getCategory())
-            ->statusSort($status, $listedStatus)
+            ->when($status === 'Partially collected', function ($query) use ($invoiceMorphClass, $invoiceTable, $invoiceKey, $listedStatus) {
+                $query->where(function ($query) use ($invoiceMorphClass, $invoiceTable, $invoiceKey, $listedStatus) {
+                    $query->statusSort('Partially collected', $listedStatus)
+                        ->orWhere(function ($query) use ($invoiceMorphClass, $invoiceTable, $invoiceKey) {
+                            $query->whereHas('statusFlags', function ($query) use ($invoiceMorphClass, $invoiceTable, $invoiceKey) {
+                                $query->where('name', 'Tax certificate on-hand')
+                                    ->where('id', function ($query) use ($invoiceMorphClass, $invoiceTable, $invoiceKey) {
+                                        $query->selectRaw('MAX(id)')
+                                            ->from('status_flags')
+                                            ->whereColumn('flaggable_id', $invoiceTable.'.'.$invoiceKey)
+                                            ->where('status_flags.flaggable_type', $invoiceMorphClass);
+                                    });
+                            })
+                                ->whereDoesntHave('statusFlags', function ($query) {
+                                    $query->where('name', 'Fully collected');
+                                })
+                                ->whereHas('statusFlags', function ($query) {
+                                    $query->where('name', 'Partially collected');
+                                });
+                        });
+                });
+            }, function ($query) use ($status, $listedStatus) {
+                $query->statusSort($status, $listedStatus);
+
+                if ($status === 'Tax certificate on-hand') {
+                    $query->whereHas('statusFlags', function ($query) {
+                        $query->where('name', 'Fully collected');
+                    });
+                }
+            })
             ->journalEntryFilter($request->has_journal_entry, 'total')
             ->bankReconStatus($request->get('recon_status'), 'total')
             ->whenUserHasAnyPermission(
@@ -745,8 +779,22 @@ class BaseInvoiceController extends Controller
     public function uploadCert(Request $request, $cipher)
     {
         $request->validate([
-            'entity_upload_file' => 'required|file|max:5120|mimes:pdf,jpg,jpeg,png',
+            'entity_upload_file' => [
+                'nullable',
+                'required_without:entity_document_link',
+                'file',
+                'max:5120', // 10 MB
+                'mimes:pdf,docx,doc,jpg,jpeg,png',
+            ],
+            'entity_document_link' => [
+                'nullable',
+                'required_without:entity_upload_file',
+                'url',
+            ],
             'transaction_date' => 'required|date',
+        ], [
+            'entity_upload_file.required_without' => 'You must either upload a file or provide a document link.',
+            'entity_document_link.required_without' => 'You must either upload a file or provide a document link.',
         ]);
         $this->uploadForm($cipher, 0, 'CWT 2307 Tax certificate file');
 

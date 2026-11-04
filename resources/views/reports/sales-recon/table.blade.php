@@ -75,7 +75,7 @@
           </td>
           <!-- Status -->
           <td class="text-start">
-            @switch($item->currentStatus()?->name)
+            @switch($item->userFacingStatus()?->name)
               @case('Draft')
                 <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">Draft</span>
                 @break
@@ -93,6 +93,9 @@
                 @break
               @case('Partially collected')
                 <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">Partially collected</span>
+                @if ($item->hasEwtFile())
+                  <span class="badge badge-outline text-azure text-capitalize fw-normal fs-6">EWT on file</span>
+                @endif
                 @break
               @case('Fully collected')
               @if ($item->tax_code_id)

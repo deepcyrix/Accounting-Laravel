@@ -169,17 +169,38 @@ class SalesInvoices extends AbstractBaseWidget
         return Invoice::organizationWide()
             ->whereCategory('sales')
             ->withSum('histories as paid_amount', 'collection_history_invoice.amount')
-            ->whereHas('statusFlags', function ($q) use ($statusName) {
-                $q->where('name', $statusName)
-                    ->where('id', function ($q) {
-                        $q->selectRaw('MAX(id)')
-                            ->from('status_flags')
-                            ->whereColumn('flaggable_id', $this->model->getTable().'.'.$this->model->getKeyName())
-                            ->where('status_flags.flaggable_type', $this->model->getMorphClass());
+            ->where(function ($query) use ($statusName) {
+                $query->whereHas('statusFlags', function ($q) use ($statusName) {
+                    $q->where('name', $statusName)
+                        ->where('id', function ($q) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', $this->model->getTable().'.'.$this->model->getKeyName())
+                                ->where('status_flags.flaggable_type', $this->model->getMorphClass());
+                        });
+                });
+
+                if ($statusName === 'Partially collected') {
+                    $query->orWhere(function ($query) {
+                        $query->whereHas('statusFlags', function ($q) {
+                            $q->where('name', 'Tax certificate on-hand')
+                                ->where('id', function ($q) {
+                                    $q->selectRaw('MAX(id)')
+                                        ->from('status_flags')
+                                        ->whereColumn('flaggable_id', $this->model->getTable().'.'.$this->model->getKeyName())
+                                        ->where('status_flags.flaggable_type', $this->model->getMorphClass());
+                                });
+                        })
+                            ->whereDoesntHave('statusFlags', function ($q) {
+                                $q->where('name', 'Fully collected');
+                            })
+                            ->whereHas('statusFlags', function ($q) {
+                                $q->where('name', 'Partially collected');
+                            });
                     });
+                }
             });
     }
-
 
     public function queryStatusCount(string $statusName): int
     {

@@ -74,13 +74,32 @@ class ScheduleInvoiceCollections extends Component
             })
             ->where('due_date', '<=', $this->endRangeFromNow)
             // ->whereIn('collection_status', ['unpaid', 'partial'])
-            ->whereHas('statusFlags', function ($q) {
-                $q->whereIn('name', ['Sent to client', 'Partially collected'])
-                    ->where('id', function ($q) {
-                        $q->selectRaw('MAX(id)')
-                            ->from('status_flags')
-                            ->whereColumn('flaggable_id', 'invoices.id')
-                            ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+            ->where(function ($query) {
+                $query->whereHas('statusFlags', function ($q) {
+                    $q->whereIn('name', ['Sent to client', 'Partially collected'])
+                        ->where('id', function ($q) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', 'invoices.id')
+                                ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                        });
+                })
+                    ->orWhere(function ($q) {
+                        $q->whereHas('statusFlags', function ($q) {
+                            $q->where('name', 'Tax certificate on-hand')
+                                ->where('id', function ($q) {
+                                    $q->selectRaw('MAX(id)')
+                                        ->from('status_flags')
+                                        ->whereColumn('flaggable_id', 'invoices.id')
+                                        ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                                });
+                        })
+                            ->whereHas('statusFlags', function ($q) {
+                                $q->where('name', 'Partially collected');
+                            })
+                            ->whereDoesntHave('statusFlags', function ($q) {
+                                $q->where('name', 'Fully collected');
+                            });
                     });
             })
             ->where(function ($query) {

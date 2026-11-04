@@ -5,7 +5,7 @@
         @foreach($statuses as $index => $status)
           @php
             $mstat = $model->statusFlags->where('name', $index);
-            $currentStatus = $model->currentStatus()->name;
+            $currentStatus = $currentStatus ?? $model->currentStatus()->name;
             $entry = $mstat->first();
           @endphp
           @if($mstat->count())
