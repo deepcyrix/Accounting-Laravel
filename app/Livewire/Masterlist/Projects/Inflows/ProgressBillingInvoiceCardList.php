@@ -36,7 +36,7 @@ class ProgressBillingInvoiceCardList extends Component
         });
         foreach ($terms as $term) {
             $invoice = $term->invoice;
-            $status = $invoice?->currentStatus()->name;
+            $status = $invoice?->userFacingStatus()->name;
             $record = [
                 'invoice' => $invoice,
                 'term' => $term,

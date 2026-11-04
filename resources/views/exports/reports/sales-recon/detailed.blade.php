@@ -28,7 +28,7 @@
       </td>
       <!-- Status -->
       <td>
-        @switch($item->currentStatus()?->name)
+        @switch($item->userFacingStatus()?->name)
           @case('Draft')
             <span>Draft</span>
             @break

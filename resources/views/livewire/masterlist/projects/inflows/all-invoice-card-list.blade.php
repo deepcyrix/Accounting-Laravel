@@ -49,7 +49,7 @@
                   <td class="text-center">{{ date('M d, Y', strtotime($inv->inv_date)) }}</td>
                   <td class="text-center">{{ date('M d, Y', strtotime($inv->due_date)) }}</td>
                   <td>
-                    @switch($inv->currentStatus()?->name)
+                    @switch($inv->userFacingStatus()?->name)
                       @case('Sent to client')
                         <span class="badge badge-outline text-success text-capitalize fw-normal fs-6">Sent to client</span>
                         @break

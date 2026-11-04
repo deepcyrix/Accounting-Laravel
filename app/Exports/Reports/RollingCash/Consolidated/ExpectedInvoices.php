@@ -75,19 +75,40 @@ class ExpectedInvoices implements FromView, ShouldAutoSize, WithColumnFormatting
             })
             ->where('due_date', '<=', end($rangeFromNow))
             // ->whereIn('collection_status', ['unpaid', 'partial'])
-            ->whereHas('statusFlags', function ($q) {
-                $q->whereIn('name', ['Sent to client', 'Partially collected'])
-                    ->where('id', function ($q) {
-                        $q->selectRaw('MAX(id)')
-                            ->from('status_flags')
-                            ->whereColumn('flaggable_id', 'invoices.id')
-                            ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+            ->where(function ($query) {
+                $query->whereHas('statusFlags', function ($q) {
+                    $q->whereIn('name', ['Sent to client', 'Partially collected'])
+                        ->where('id', function ($q) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', 'invoices.id')
+                                ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                        });
+                })
+                    ->orWhere(function ($q) {
+                        $q->whereHas('statusFlags', function ($q) {
+                            $q->where('name', 'Tax certificate on-hand')
+                                ->where('id', function ($q) {
+                                    $q->selectRaw('MAX(id)')
+                                        ->from('status_flags')
+                                        ->whereColumn('flaggable_id', 'invoices.id')
+                                        ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                                });
+                        })
+                            ->whereHas('statusFlags', function ($q) {
+                                $q->where('name', 'Partially collected');
+                            })
+                            ->whereDoesntHave('statusFlags', function ($q) {
+                                $q->where('name', 'Fully collected');
+                            });
                     });
             })
             ->where(function ($query) {
-                $query->whereHas('statusFlags', function ($q) {
-                    $q->where('name', 'Fully collected')
-                        ->whereNotNull('tax_code_id');
+                $query->where(function ($query) {
+                    $query->whereHas('statusFlags', function ($q) {
+                        $q->where('name', 'Fully collected');
+                    })
+                        ->whereNotNull('invoices.tax_code_id');
                 })
                 ->orWhereDoesntHave('statusFlags', function ($q) {
                     $q->where('name', 'Fully collected');
@@ -97,7 +118,7 @@ class ExpectedInvoices implements FromView, ShouldAutoSize, WithColumnFormatting
             // ->paginate(50, ['*'], 'invoices')
             ->get()
             ->map(function($query){
-                $query->grand_total = $query->total - ($query->histories->sum('amount') + $query->ewt);
+                $query->grand_total = $query->total - ($query->histories->sum('pivot.amount') + $query->ewt);
                 return $query;
             })
             ;

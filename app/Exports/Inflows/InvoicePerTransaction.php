@@ -79,7 +79,36 @@ class InvoicePerTransaction implements FromView, ShouldAutoSize, WithColumnForma
             ->where('organization_id', $this->organization_id)
             ->with(['invoiceItems', 'organizationBranch'])
             ->search($this->search)
-            ->statusSort($this->status, $listedStatus)
+            ->when($this->status === 'Partially collected', function ($query) use ($listedStatus) {
+                $query->where(function ($query) use ($listedStatus) {
+                    $query->statusSort('Partially collected', $listedStatus)
+                        ->orWhere(function ($query) {
+                            $query->whereHas('statusFlags', function ($query) {
+                                $query->where('name', 'Tax certificate on-hand')
+                                    ->where('id', function ($query) {
+                                        $query->selectRaw('MAX(id)')
+                                            ->from('status_flags')
+                                            ->whereColumn('flaggable_id', 'invoices.id')
+                                            ->where('status_flags.flaggable_type', (new Invoice())->getMorphClass());
+                                    });
+                            })
+                                ->whereDoesntHave('statusFlags', function ($query) {
+                                    $query->where('name', 'Fully collected');
+                                })
+                                ->whereHas('statusFlags', function ($query) {
+                                    $query->where('name', 'Partially collected');
+                                });
+                        });
+                });
+            }, function ($query) use ($listedStatus) {
+                $query->statusSort($this->status, $listedStatus);
+
+                if ($this->status === 'Tax certificate on-hand') {
+                    $query->whereHas('statusFlags', function ($query) {
+                        $query->where('name', 'Fully collected');
+                    });
+                }
+            })
             ->journalEntryFilter($this->has_journal_entry, 'total')
             ->bankReconStatus($this->recon_status, 'total')
             ->when($selectedApprover, function ($query) use($selectedApprover) {

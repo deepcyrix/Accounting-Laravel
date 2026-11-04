@@ -40,7 +40,7 @@
           <td>{{ $row->code_optional ?? '-' }}</td>
           <td>{{ $row->organization->name }}</td>
           <td>{{ $row->organizationBranch?->branch_code ?? '-' }}</td>
-          <td>{{ $row->currentStatus()->name ?? '-' }}</td>
+          <td>{{ $row->userFacingStatus()->name ?? '-' }}</td>
           <td>{{ ucwords($row->customer?->entry ?? '-') }}</td>
           <td>{{ date('m/d/Y', strtotime($row->inv_date)) }}</td>
           <td>{{ date('m/d/Y', strtotime($row->due_date)) }}</td>
@@ -89,7 +89,7 @@
           <td>{{ $row->code_optional ?? '-' }}</td>
           <td>{{ $row->organization->name }}</td>
           <td>{{ $row->organizationBranch?->branch_code ?? '-' }}</td>
-          <td>{{ $row->currentStatus()->name ?? '-' }}</td>
+          <td>{{ $row->userFacingStatus()->name ?? '-' }}</td>
           <td>{{ ucwords($row->customer?->entry ?? '-') }}</td>
           <td>{{ date('m/d/Y', strtotime($row->inv_date)) }}</td>
           <td>{{ date('m/d/Y', strtotime($row->due_date)) }}</td>
