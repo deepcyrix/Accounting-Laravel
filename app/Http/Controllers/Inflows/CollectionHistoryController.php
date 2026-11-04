@@ -19,7 +19,7 @@ class CollectionHistoryController extends Controller
     public function store(CollectionHistoryStoreRequest $request)
     {
         $invoice = Invoice::whereCode(decrypt($request->cipher))->firstOrFail();
-        $current_status = $invoice->currentStatus()->name;
+        $current_status = $invoice->userFacingStatus()->name;
         
         $ch = CollectionHistory::create([
             // 'invoice_id' => $invoice->id,
@@ -63,20 +63,39 @@ class CollectionHistoryController extends Controller
             $invoice->collection_status = 'paid';
             $invoice->balance = 0;
             $invoice->save();
-            if($invoice->statusFlags->filter(fn($status) => $status->name === "Partially collected")->count() == 1){
+
+            $hasPartialStatus = $invoice->statusFlags()
+                ->where('name', 'Partially collected')
+                ->exists();
+            $hasFullyCollectedStatus = $invoice->statusFlags()
+                ->where('name', 'Fully collected')
+                ->exists();
+
+            if ($hasPartialStatus && ! $hasFullyCollectedStatus) {
+                $taxCertificateStatus = $invoice->statusFlags()
+                    ->where('name', 'Tax certificate on-hand')
+                    ->latest('id')
+                    ->first();
+
                 $status = new StatusFlag([
                     'name' => 'Fully collected',
                     'remarks' => 'Invoice was set to fully collected',
                 ]);
                 $invoice->statusFlags()->save($status);
                 tracelog($invoice, 'set to fully collected');
+
+                if ($taxCertificateStatus) {
+                    $taxCertificateStatus->delete();
+                    $invoice->statusFlags()->save(new StatusFlag([
+                        'name' => 'Tax certificate on-hand',
+                        'date' => $taxCertificateStatus->date,
+                        'remarks' => $taxCertificateStatus->remarks,
+                        'creator_id' => $taxCertificateStatus->creator_id,
+                    ]));
+                    tracelog($invoice, 'restored tax certificate on-hand status after full collection');
+                }
+
                 Notification::send($invoice->creator, new StatusChangedNotification($invoice));
-            }
-            else if ($invoice->statusFlags->filter(fn($status) => $status->name === "Partially collected")->count() > 1) {
-                $partial_status = $invoice->currentStatus();
-                $partial_status->delete();
-                Notification::send($invoice->creator, new StatusChangedNotification($invoice));
-                tracelog($invoice, 'uploaded CWT 2307 Tax certificate file');
             }
         }
         $invoice->received();
