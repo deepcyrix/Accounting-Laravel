@@ -1,8 +1,8 @@
 <?php
 
-use App\Http\Controllers\Backoffice\SalesInvoiceController as BackofficeSalesInvoiceController;
+use App\Http\Controllers\Backoffice\Inflows\SalesInvoiceController as BackofficeSalesInvoiceController;
+use App\Http\Controllers\Backoffice\Outflows\PaymentRequestController as BackofficePaymentRequestController;
 use App\Http\Controllers\Core\AddressController;
-use App\Http\Controllers\Core\ApprovableController;
 use App\Http\Controllers\Core\AssigneeController;
 use App\Http\Controllers\Core\CategoryController;
 use App\Http\Controllers\Core\ChartAccountController;
@@ -13,9 +13,9 @@ use App\Http\Controllers\Core\ManualJournalEntryController;
 use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Core\ProjectController;
 use App\Http\Controllers\Core\ReviewController;
-use App\Http\Controllers\Core\VendorController;
 use App\Http\Controllers\Core\Settings\DefaultAssigneeController;
 use App\Http\Controllers\Core\Settings\PdfDocumentSettingController;
+use App\Http\Controllers\Core\VendorController;
 use App\Http\Controllers\Core\VendorFileController;
 use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\Organization\ApproverController;
@@ -66,7 +66,29 @@ Route::group([
 
         Route::post('/{cipher}/signatory-trail', [BackofficeSalesInvoiceController::class, 'storeSignatoryTrail'])->name('signatory-trail');
     });
-    
+
+    Route::group([
+        'prefix' => 'backoffice/payment-requests',
+        'as' => 'backoffice.payment-requests.',
+        'middleware' => 'type:backoffice',
+    ], function () {
+        Route::get('/', [BackofficePaymentRequestController::class, 'index'])->name('index');
+
+        Route::get('/{cipher}/edit', [BackofficePaymentRequestController::class, 'edit'])->name('alter');
+
+        Route::patch('/{payment_request}', [BackofficePaymentRequestController::class, 'update'])->name('update');
+
+        Route::post('/{cipher}/set-status', [BackofficePaymentRequestController::class, 'setStatus'])->name('set-status');
+
+        Route::post('/{cipher}/review-trail', [BackofficePaymentRequestController::class, 'storeReviewTrail'])->name('review-trail');
+
+        Route::post('/{cipher}/review-history', [BackofficePaymentRequestController::class, 'storeReviewHistory'])->name('review-history');
+
+        Route::put('/{cipher}/activity-trail', [BackofficePaymentRequestController::class, 'updateActivityTrail'])->name('activity-trail.update');
+
+        Route::post('/{cipher}/signatory-trail', [BackofficePaymentRequestController::class, 'storeSignatoryTrail'])->name('signatory-trail');
+    });
+
     Route::post('/upload-logo', [ProfileController::class, 'uploadLogo'])->name('uploadLogo');
     Route::post('/upload-icon', [ProfileController::class, 'uploadIcon'])->name('uploadIcon');
 
@@ -87,14 +109,14 @@ Route::group([
             });
 
         Route::controller(OrganizationLogController::class)
-        ->prefix('logs')
-        ->group(function(){
-            Route::get('activity-log', 'index')->name('activity-logs');
-            Route::get('approved-entries','approvedEntries')->name('approved-entries');
-            Route::get('reviewed-entries','reviewedEntries')->name('reviewed-entries');
-            Route::post('approved-entries/export', 'exportApprovedEntries')->name('approved-entries.export');
-            Route::post('reviewed-entries/export', 'exportReviewedEntries')->name('reviewed-entries.export');
-        });
+            ->prefix('logs')
+            ->group(function () {
+                Route::get('activity-log', 'index')->name('activity-logs');
+                Route::get('approved-entries', 'approvedEntries')->name('approved-entries');
+                Route::get('reviewed-entries', 'reviewedEntries')->name('reviewed-entries');
+                Route::post('approved-entries/export', 'exportApprovedEntries')->name('approved-entries.export');
+                Route::post('reviewed-entries/export', 'exportReviewedEntries')->name('reviewed-entries.export');
+            });
         Route::resource('document-settings', SettingsController::class)->middleware('guide:manage-org/signatories-settings');
 
         Route::controller(PdfDocumentSettingController::class)
@@ -113,7 +135,7 @@ Route::group([
             ->prefix('assignee-settings')
             ->name('assignee-settings.')
             ->middleware('guide:manage-org/reviewapprovalsettings')
-            ->group(function(){
+            ->group(function () {
                 Route::post('saved', 'saved')->name('saved');
             });
 
@@ -132,7 +154,7 @@ Route::group([
         Route::controller(PaymentTermController::class)
             ->prefix('payment-terms')
             ->name('payment-terms.')
-            ->group( function(){
+            ->group(function () {
                 Route::post('batch-delete', 'batchDelete')->name('batchDelete');
                 Route::post('assignTerm', 'assignTerm')->name('assignTerm');
                 Route::get('edit-assign-term/{payment_term}', 'editAssignTerm')->name('editAssignTerm');
@@ -197,8 +219,7 @@ Route::group([
             });
     });
 
-
-    //Multiple Upload
+    // Multiple Upload
     Route::controller(MediaController::class)
         ->prefix('media-files')
         ->name('media-files.')
@@ -260,13 +281,13 @@ Route::group([
     Route::controller(VendorFileController::class)
         ->prefix('vendor-files')
         ->name('vendor-files.')
-        ->group(function() {
+        ->group(function () {
 
             // Store and Update
             Route::post('store/{vendor_id}', 'store')->name('store');
             Route::patch('update/{vendor_id}/{id}', 'update')->name('update');
 
-            Route::get('edit/{id}','edit')->name('edit');
+            Route::get('edit/{id}', 'edit')->name('edit');
 
             // Delete
             Route::delete('destroy/{vendor_id}/{id}', 'destroy')->name('destroy');
@@ -298,27 +319,26 @@ Route::group([
         ->middleware('guide:masterlists/service-items')
         ->only(['index', 'store', 'edit', 'update', 'destroy']);
 
-
     Route::controller(CustomerController::class)
         ->prefix('customers')
         ->name('customers.')
         ->middleware('guide:masterlists/customers')
         ->group(function () {
-            //Delete
+            // Delete
             Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
             Route::get('archives', 'archives')->name('archives');
             Route::get('restore/{id}', 'restore')->name('restore');
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
 
-            //AJAX Route
+            // AJAX Route
             Route::post('/ajaxStore', 'ajaxStore')->name('ajaxStore');
             Route::post('/ajaxUpdate', 'ajaxUpdate')->name('ajaxUpdate');
-            //JSON Route
-            Route::get('/get-customer-details-json/{id}',  'getCustomer')->name('fetch'); // Used
-            //Queue Route
+            // JSON Route
+            Route::get('/get-customer-details-json/{id}', 'getCustomer')->name('fetch'); // Used
+            // Queue Route
             Route::post('/import', 'import')->name('import');
             Route::post('/export', 'export')->name('export');
-            //Misc Route
+            // Misc Route
             Route::post('/deactivate/{cipher}', 'deactivate')->name('deactivate');
             Route::post('/activate/{cipher}', 'activate')->name('activate');
         });
@@ -326,13 +346,13 @@ Route::group([
     Route::controller(CustomerFileController::class)
         ->prefix('customer-files')
         ->name('customer-files.')
-        ->group(function() {
+        ->group(function () {
 
             // Store and Update
             Route::post('store/{customer_id}', 'store')->name('store');
             Route::patch('update/{customer_id}/{id}', 'update')->name('update');
 
-            Route::get('edit/{id}','edit')->name('edit');
+            Route::get('edit/{id}', 'edit')->name('edit');
 
             // Delete
             Route::delete('destroy/{customer_id}/{id}', 'destroy')->name('destroy');
@@ -381,7 +401,7 @@ Route::group([
     Route::controller(AddressController::class)->prefix('addresses')
         ->name('addresses.')->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
-            //Address book
+            // Address book
             Route::get('book/{model}/{id}', 'book')->name('book');
             Route::post('book/active/{model}/{id}', 'setActive')->name('setActive');
         });
@@ -401,13 +421,13 @@ Route::group([
             Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
         });
     Route::resource('/categories', CategoryController::class)
-    ->middleware('guide:masterlists/categories')
-    ->only([
-        'index',
-        'store',
-        'update',
-        'destroy'
-    ]);
+        ->middleware('guide:masterlists/categories')
+        ->only([
+            'index',
+            'store',
+            'update',
+            'destroy',
+        ]);
 
     Route::controller(ChartAccountController::class)
         ->prefix('/chart-accounts')
@@ -427,13 +447,13 @@ Route::group([
         'index',
         'store',
         'update',
-        'destroy'
+        'destroy',
     ]);
 
     Route::controller(ManualJournalEntryController::class)
         ->prefix('/manual-journals')
         ->name('manual-journals.')
-        ->group(function (){
+        ->group(function () {
 
             // Create and Edit
             Route::get('create', 'create')
@@ -480,7 +500,7 @@ Route::group([
     Route::controller(JournalEntryController::class)
         ->prefix('/journal-entries')
         ->name('journal-entries.')
-        ->group(function (){
+        ->group(function () {
 
             Route::get('document/{model}/{id}', 'documentIndex')
                 ->name('documentIndex');
@@ -529,7 +549,7 @@ Route::group([
     Route::controller(ReviewController::class)
         ->prefix('/reviews')
         ->name('reviews.')
-        ->group(function(){
+        ->group(function () {
 
             // Create
             Route::post('/store/{model}/{id}', 'store')
@@ -545,9 +565,9 @@ Route::group([
     Route::controller(AssigneeController::class)
         ->prefix('/assignees')
         ->name('assignees.')
-        ->group(function(){
+        ->group(function () {
 
-             // Assign Reviewer
+            // Assign Reviewer
             Route::post('/assign-reviewer/{model}/{id}', 'assignReviewer')
                 ->name('assignReviewer');
 

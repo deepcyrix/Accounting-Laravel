@@ -529,7 +529,36 @@ class PaymentRequestController extends Controller
         }
     }
 
-    public function update(PrfStoreRequest $request, $cipher)
+    private function signatoriesChanged(PaymentRequest $pr, PrfStoreRequest $request): bool
+    {
+        $existing = $pr->signatories()
+            ->orderBy('level')
+            ->get(['title', 'name', 'position', 'level'])
+            ->map(fn ($signatory) => [
+                $signatory->title,
+                $signatory->name,
+                $signatory->position,
+                (int) $signatory->level,
+            ])
+            ->all();
+
+        $requested = collect($request->input('signatories', []))
+            ->filter(fn ($signatory) => ($signatory['sign_title'] ?? null) !== null
+                && ($signatory['sign_name'] ?? null) !== null
+                && ($signatory['sign_position'] ?? null) !== null)
+            ->map(fn ($signatory, $index) => [
+                $signatory['sign_title'],
+                $signatory['sign_name'],
+                $signatory['sign_position'],
+                $index + 1,
+            ])
+            ->values()
+            ->all();
+
+        return $existing !== $requested;
+    }
+
+    public function update(PrfStoreRequest $request, $cipher, bool $recordUpdateActivity = true)
     {
         DB::beginTransaction();
 
@@ -552,7 +581,10 @@ class PaymentRequestController extends Controller
             $pr->tax_code_id = $request->tax_code_id;
             $pr->project_id = $request->project_id;
             $pr->save();
-            createSignatories($pr, $request);
+
+            if ($this->signatoriesChanged($pr, $request)) {
+                createSignatories($pr, $request);
+            }
 
             if ($pr->project) {
                 attachVendorToProject(project: $pr->project, vendorId: $request->vendor_id);
@@ -561,12 +593,14 @@ class PaymentRequestController extends Controller
             switch ($request->request_type) {
                 case 'ca':
                     $previous_advanceEntry = CashAdvance::find($pr->cashAdvance->id);
-                    $previous_advanceEntry->payment_request_id = null;
-                    $previous_advanceEntry->save();
-
                     $advanceEntry = CashAdvance::find($request->cash_advance_id);
-                    $advanceEntry->payment_request_id = $pr->id;
-                    $advanceEntry->save();
+                    if ($previous_advanceEntry->id !== $advanceEntry->id) {
+                        $previous_advanceEntry->payment_request_id = null;
+                        $previous_advanceEntry->save();
+
+                        $advanceEntry->payment_request_id = $pr->id;
+                        $advanceEntry->save();
+                    }
 
                     $pr->total_amt = $advanceEntry->budget_amt;
                     // if ($request->tax_code_id) {
@@ -577,17 +611,21 @@ class PaymentRequestController extends Controller
                     $pr->requestor = $advanceEntry->requestor;
                     $pr->save();
 
-                    tracelog($pr, 'created from cash advance');
-                    tracelog($advanceEntry, 'linked with payment request');
+                    if ($recordUpdateActivity) {
+                        tracelog($pr, 'created from cash advance');
+                        tracelog($advanceEntry, 'linked with payment request');
+                    }
                     break;
                 case 'pca':
                     $previous_advanceEntry = ProjectCashAdvance::find($pr->projectCashAdvance->id);
-                    $previous_advanceEntry->payment_request_id = null;
-                    $previous_advanceEntry->save();
-
                     $advanceEntry = ProjectCashAdvance::find($request->project_cash_advance_id);
-                    $advanceEntry->payment_request_id = $pr->id;
-                    $advanceEntry->save();
+                    if ($previous_advanceEntry->id !== $advanceEntry->id) {
+                        $previous_advanceEntry->payment_request_id = null;
+                        $previous_advanceEntry->save();
+
+                        $advanceEntry->payment_request_id = $pr->id;
+                        $advanceEntry->save();
+                    }
 
                     $pr->total_amt = $advanceEntry->budget_amt;
                     // if ($request->tax_code_id) {
@@ -598,8 +636,10 @@ class PaymentRequestController extends Controller
                     $pr->requestor = $advanceEntry->requestor;
                     $pr->save();
 
-                    tracelog($pr, 'created from project cash advance');
-                    tracelog($advanceEntry, 'linked with payment request');
+                    if ($recordUpdateActivity) {
+                        tracelog($pr, 'created from project cash advance');
+                        tracelog($advanceEntry, 'linked with payment request');
+                    }
                     break;
                 default:
                     $pr->requestor = $request->requestor;
@@ -611,12 +651,14 @@ class PaymentRequestController extends Controller
                     // }
                     $pr->save();
 
-                    if ($request->request_type == 'ip') {
-                        tracelog($pr, 'created from invoice payment');
-                    }
+                    if ($recordUpdateActivity) {
+                        if ($request->request_type == 'ip') {
+                            tracelog($pr, 'created from invoice payment');
+                        }
 
-                    if ($request->mop == 'wt') {
-                        tracelog($pr, 'created from wire transfer');
+                        if ($request->mop == 'wt') {
+                            tracelog($pr, 'created from wire transfer');
+                        }
                     }
 
                     // Get the IDs of the PaymentRequestItem that are included in the request
@@ -649,8 +691,6 @@ class PaymentRequestController extends Controller
 
             if ($request->status == 'draft') {
                 DB::commit();
-                tracelog($pr, 'updated');
-
                 return redirect()
                     ->route($this->getReturnPath('show'), encrypt($pr->code))
                     ->withSuccess('');
@@ -665,8 +705,6 @@ class PaymentRequestController extends Controller
                 // $pr->statusFlags()->save($status);
                 $status = $pr->latestStatus;
                 DB::commit();
-                tracelog($pr, 'updated');
-
                 return redirect()
                     ->route($this->getReturnPath('show'), encrypt($pr->code))
                     ->withSuccess($status->remarks);
@@ -680,8 +718,6 @@ class PaymentRequestController extends Controller
                 // $pr->statusFlags()->save($status);
                 DB::commit();
                 $status = $pr->latestStatus;
-                tracelog($pr, 'updated');
-
                 return redirect()
                     ->route($this->getReturnPath('show'), encrypt($pr->code))
                     ->withSuccess($status->remarks);

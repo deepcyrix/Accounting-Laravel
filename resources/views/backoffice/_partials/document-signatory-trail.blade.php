@@ -1,7 +1,7 @@
 @php
-  $orgUsers = $invoice->organization->users;
+  $orgUsers = $entity->organization->users;
 
-  $signatories = $invoice->approvers()
+  $signatories = $entity->approvers()
       ->with('creator')
       ->orderBy('type')
       ->orderBy('id')
@@ -20,7 +20,12 @@
     <h4 class="card-title mb-0">DOCUMENT SIGNATORY TRAIL</h4>
   </div>
   <div class="card-body">
-    <form method="POST" action="{{ route('portal.backoffice.sales-invoices.signatory-trail', encrypt($invoice->code)) }}">
+    @include('backoffice._partials.trail-checklist', [
+        'checklist' => $checklist ?? null,
+        'checklistStatus' => $checklistStatus ?? null,
+        'checklistKind' => 'signatory',
+    ])
+    <form method="POST" action="{{ route($routePrefix.'.signatory-trail', encrypt($entity->code)) }}">
       @csrf
 
       <div class="d-flex justify-content-between align-items-center mb-2">

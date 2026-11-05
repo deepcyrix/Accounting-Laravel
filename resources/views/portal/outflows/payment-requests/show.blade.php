@@ -1,5 +1,18 @@
 @extends('_layouts.portal')
 
+@section('header-actions')
+  @php
+    $alterableStatuses = ['Draft', 'For Review', 'For Approval', 'Approved', 'Closed'];
+  @endphp
+  @if (auth()->user()->type === 'backoffice' && in_array($currentStatus->name, $alterableStatuses, true))
+    <div class="col-auto ms-auto">
+      <a href="{{ route('portal.backoffice.payment-requests.alter', $cipher) }}" class="btn btn-warning">
+        <i class="ti ti-edit icon"></i> <span>Alter Document</span>
+      </a>
+    </div>
+  @endif
+@endsection
+
 @section('title', 'Payment Request Details')
 
 @section('vendor-styles')

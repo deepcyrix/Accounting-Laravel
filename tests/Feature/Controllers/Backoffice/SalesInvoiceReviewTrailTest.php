@@ -7,6 +7,8 @@ use App\Models\Platform;
 use App\Models\User;
 
 beforeEach(function () {
+    config(['database.default' => 'mysql']);
+
     $platform = Platform::where('alias', 'maxima')->first()
         ?? Platform::factory()->create(['alias' => 'maxima']);
 

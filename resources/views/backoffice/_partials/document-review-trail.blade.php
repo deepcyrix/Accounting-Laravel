@@ -1,11 +1,11 @@
 @php
-  $orgUsers = $invoice->organization->users;
-  $reviews = \App\Models\Core\Review::where('reviewable_type', get_class($invoice))
-      ->where('reviewable_id', $invoice->id)
+  $orgUsers = $entity->organization->users;
+  $reviews = \App\Models\Core\Review::where('reviewable_type', get_class($entity))
+      ->where('reviewable_id', $entity->id)
       ->orderBy('reviewed_at')
       ->get();
-  $assigneeUserIds = \App\Models\Core\Assignee::where('assigneable_type', get_class($invoice))
-      ->where('assigneable_id', $invoice->id)
+  $assigneeUserIds = \App\Models\Core\Assignee::where('assigneable_type', get_class($entity))
+      ->where('assigneable_id', $entity->id)
       ->whereIn('type', ['reviewer', 'approver'])
       ->pluck('assignee_id');
   $assigneeUsers = $orgUsers->whereIn('id', $assigneeUserIds)->values();
@@ -16,7 +16,12 @@
       <h4 class="card-title mb-0">DOCUMENT REVIEW TRAIL</h4>
     </div>
     <div class="card-body">
-      <form method="POST" action="{{ route('portal.backoffice.sales-invoices.review-trail', encrypt($invoice->code)) }}">
+      @include('backoffice._partials.trail-checklist', [
+          'checklist' => $checklist ?? null,
+          'checklistStatus' => $checklistStatus ?? null,
+          'checklistKind' => 'review',
+      ])
+      <form method="POST" action="{{ route($routePrefix.'.review-trail', encrypt($entity->code)) }}">
         @csrf
         <div class="d-flex justify-content-between align-items-center mb-2">
           <strong>ASSIGNEE</strong>
@@ -42,8 +47,8 @@
                   <td colspan="4"><strong>{{ strtoupper($label) }}</strong></td>
                 </tr>
                 @php
-                  $entries = \App\Models\Core\Assignee::where('assigneable_type', get_class($invoice))
-                      ->where('assigneable_id', $invoice->id)
+                  $entries = \App\Models\Core\Assignee::where('assigneable_type', get_class($entity))
+                      ->where('assigneable_id', $entity->id)
                       ->where('type', $type)
                       ->orderBy('assigned_date')
                       ->get();
@@ -81,7 +86,7 @@
         </div>
       </form>
 
-      <form method="POST" action="{{ route('portal.backoffice.sales-invoices.review-history', encrypt($invoice->code)) }}">
+      <form method="POST" action="{{ route($routePrefix.'.review-history', encrypt($entity->code)) }}">
         @csrf
         <div class="d-flex justify-content-between align-items-center mb-2">
           <strong>TRAIL HISTORY</strong>
@@ -116,8 +121,8 @@
                   <td><input type="datetime-local" name="history_reviewed_on[]" class="form-control form-control-sm" value="{{ $review->reviewed_at ? date('Y-m-d\TH:i', strtotime($review->reviewed_at)) : '' }}"></td>
                   <td>
                     <select name="history_decision[]" class="form-select form-select-sm">
-                      @foreach (['approved' => 'Approved', 'reviewed' => 'Reviewed', 'needs_revision' => 'Needs Revision', 'comment' => 'Comment', 'pending' => 'Pending'] as $value => $label)
-                        <option value="{{ $value }}" @selected(($review->decision ?? 'Pending') === $value || ($review->decision ?? 'Pending') === $label)>{{ $label }}</option>
+                      @foreach (['approved' => 'Approved', 'reviewed' => 'Reviewed', 'needs_revision' => 'Needs Revision', 'comment' => 'Comment'] as $value => $label)
+                        <option value="{{ $value }}" @selected($review->decision === $value || $review->decision === $label)>{{ $label }}</option>
                       @endforeach
                     </select>
                   </td>
@@ -142,7 +147,7 @@
   (function () {
     const ALL_USERS = @json($orgUsers->map(fn ($u) => ['value' => (string) $u->id, 'text' => $u->full_name])->values());
     const ASSIGNEE_USERS = @json($assigneeUsers->map(fn ($u) => ['value' => (string) $u->id, 'text' => $u->full_name])->values());
-    const DECISIONS = ['approved', 'reviewed', 'needs_revision', 'comment', 'pending'];
+    const DECISIONS = ['approved', 'reviewed', 'needs_revision', 'comment'];
     document.addEventListener('click', function (e) {
       const btn = e.target.closest('.btn-remove-assignee');
       if (btn) {

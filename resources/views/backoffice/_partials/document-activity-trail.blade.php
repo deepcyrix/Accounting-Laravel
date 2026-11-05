@@ -1,12 +1,12 @@
 @php
-  $activities = \App\Models\Activity::where('subject_type', get_class($invoice))
-      ->where('subject_id', $invoice->id)
+  $activities = \App\Models\Activity::where('subject_type', get_class($entity))
+      ->where('subject_id', $entity->id)
       ->orderBy('created_at')
       ->get();
 
-  $orgUsers = $invoice->organization->users;
+  $orgUsers = $entity->organization->users;
 
-  $descriptionOptions = [
+  $descriptionOptions = $descriptionOptions ?? [
       'created invoice',
       'updated invoice',
       'sent to client for review',
@@ -27,7 +27,12 @@
     <h4 class="card-title mb-0">DOCUMENT ACTIVITY TRAIL</h4>
   </div>
   <div class="card-body">
-    <form method="POST" action="{{ route('portal.backoffice.sales-invoices.activity-trail.update', encrypt($invoice->code)) }}">
+    @include('backoffice._partials.trail-checklist', [
+        'checklist' => $checklist ?? null,
+        'checklistStatus' => $checklistStatus ?? null,
+        'checklistKind' => 'activity',
+    ])
+    <form method="POST" action="{{ route($routePrefix.'.activity-trail.update', encrypt($entity->code)) }}">
       @csrf
       @method('PUT')
 

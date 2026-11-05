@@ -217,28 +217,31 @@
     </div>
 
     <div class="tab-pane fade" id="tab-audit-trail" role="tabpanel">
-      @include('backoffice._partials.move-status', ['invoice' => $invoice, 'allowedStatuses' => $allowedStatuses])
+      @php($auditChecklistStatus = $auditChecklists['status'] ?? 'this status')
+      @php($salesInvoiceActivityOptions = [
+          'draft created',
+          'created for approval',
+          'created for review',
+          'updated for review',
+          'updated for approval',
+          'marked reviewed',
+          'marked approved',
+          'sent to client for review',
+          'uploaded with form file',
+          'uploaded CWT 2307 Tax certificate file',
+          'set to partially collected',
+          'set to fully collected',
+          'reverse to partially collected',
+          'deleted',
+          'restored',
+      ])
+      @include('backoffice._partials.move-status', ['entity' => $invoice, 'allowedStatuses' => $allowedStatuses, 'routePrefix' => 'portal.backoffice.sales-invoices'])
       <br>
-      @include('backoffice._partials.document-review-trail', ['invoice' => $invoice])
+      @include('backoffice._partials.document-review-trail', ['entity' => $invoice, 'routePrefix' => 'portal.backoffice.sales-invoices', 'checklist' => $auditChecklists['review'] ?? null, 'checklistStatus' => $auditChecklistStatus])
       <br>
-      @include('backoffice._partials.document-activity-trail', ['invoice' => $invoice])
+      @include('backoffice._partials.document-activity-trail', ['entity' => $invoice, 'routePrefix' => 'portal.backoffice.sales-invoices', 'checklist' => $auditChecklists['activity'] ?? null, 'checklistStatus' => $auditChecklistStatus, 'descriptionOptions' => $salesInvoiceActivityOptions])
       <br>
-      @include('backoffice._partials.document-signatory-trail', ['invoice' => $invoice])
-      <div class="row">
-        <div class="col-md-6">
-          @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Sales Invoice'])
-        </div>
-        <div class="col-md-6">
-          @livewire('core.document-trail.document-trail-list', [
-            'reviewableType' => get_class($invoice),
-            'reviewableId' => $invoice->id,
-            'organizationId' => $invoice->organization_id,
-            'enableCreate' => false,
-            'enableRequest' => false,
-            'permissionModule' => 'sales-invoices'
-          ])
-        </div>
-      </div>
+      @include('backoffice._partials.document-signatory-trail', ['entity' => $invoice, 'routePrefix' => 'portal.backoffice.sales-invoices', 'checklist' => $auditChecklists['signatory'] ?? null, 'checklistStatus' => $auditChecklistStatus])
     </div>
   </div>
 </div>

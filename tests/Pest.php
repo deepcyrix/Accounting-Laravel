@@ -1,5 +1,7 @@
 <?php
 
+use Tests\MysqlTransactionalTestCase;
+
 /*
 |--------------------------------------------------------------------------
 | Test Case
@@ -12,7 +14,7 @@
 */
 
 uses(
-    Tests\TestCase::class,
+    MysqlTransactionalTestCase::class,
     // Illuminate\Foundation\Testing\RefreshDatabase::class,
 )->in('Feature');
 

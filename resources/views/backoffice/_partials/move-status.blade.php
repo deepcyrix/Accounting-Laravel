@@ -3,14 +3,14 @@
           <h4 class="card-title mb-0">STATUS</h4>
         </div>
         <div class="card-body">
-          <p class="text-muted mb-3">Current: <strong>{{ $invoice->currentStatus()?->name ?? 'None' }}</strong></p>
+          <p class="text-muted mb-3">Current: <strong>{{ $entity->currentStatus()?->name ?? 'None' }}</strong></p>
 
           @if (empty($allowedStatuses))
             <div class="alert alert-info mb-0">
               No status is available to move to.
             </div>
           @else
-            <form method="POST" action="{{ route('portal.backoffice.sales-invoices.set-status', encrypt($invoice->code)) }}">
+            <form method="POST" action="{{ route($routePrefix.'.set-status', encrypt($entity->code)) }}">
               @csrf
               <div class="row align-items-end g-2">
                 <div class="col-md-10">
@@ -18,7 +18,7 @@
                   <select name="status" class="form-select">
                     @foreach ($allowedStatuses as $statusName)
                       <option value="{{ $statusName }}"
-                        {{ $invoice->currentStatus()?->name === $statusName ? 'selected' : '' }}>
+                        {{ $entity->currentStatus()?->name === $statusName ? 'selected' : '' }}>
                         {{ $statusName }}
                       </option>
                     @endforeach

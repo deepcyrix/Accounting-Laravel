@@ -52,7 +52,7 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
 
-           //Export Route
+            // Export Route
             Route::post('export', 'export')->name('export');
             Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
             Route::post('export-zip', 'exportZip')->name('exportZip');
@@ -87,7 +87,7 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
 
-            //Export Route
+            // Export Route
             Route::post('export', 'export')->name('export');
             Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
             Route::post('export-zip', 'exportZip')->name('exportZip');
@@ -108,7 +108,7 @@ Route::group([
         ->prefix('liquidations')
         ->name('liquidations.')
         ->middleware('guide:outflows/project-cash-advances')
-        ->group(function(){
+        ->group(function () {
             Route::get('/{uuid}/attachment', 'retrieve')->name('retrieve');
 
             Route::post('/submit-liquidation/{cash_advance_id}', 'submit')->name('submit');
@@ -138,7 +138,7 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
 
-            //Export Route
+            // Export Route
             Route::post('export', 'export')->name('export');
             Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
             Route::post('export-zip', 'exportZip')->name('exportZip');
@@ -159,7 +159,7 @@ Route::group([
         ->prefix('project-liquidations')
         ->name('project-liquidations.')
         ->middleware('guide:outflows/project-cash-advances')
-        ->group(function(){
+        ->group(function () {
             Route::get('/{uuid}/attachment', 'retrieve')->name('retrieve');
 
             Route::post('/submit-liquidation/{cash_advance_id}', 'submit')->name('submit');
@@ -172,7 +172,7 @@ Route::group([
         ->name('payment-requests.')
         ->middleware('guide:outflows/payment-requests')
         ->group(function () {
-            //Action Route
+            // Action Route
             // Set For Approval Status
             Route::post('{cipher}/submit', 'submit')->name('submit');
             Route::post('{cipher}/approve', 'approve')->name('approve');
@@ -182,7 +182,7 @@ Route::group([
             Route::post('{cipher}/release', 'release')->name('release');
             Route::post('{cipher}/link-advance', 'linkAdvance')->name('linkAdvance');
 
-            //Delete & Restore Route
+            // Delete & Restore Route
             Route::get('archives', 'archives')->name('archives');
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
@@ -190,10 +190,10 @@ Route::group([
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::get('restore/{id}', 'restore')->name('restore');
 
-            //JSON Route
+            // JSON Route
             Route::get('fetch', 'fetch')->name('fetch');
 
-            //Export Route
+            // Export Route
             Route::post('export', 'export')->name('export');
             Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
             Route::post('export-zip', 'exportZip')->name('exportZip');
@@ -204,7 +204,6 @@ Route::group([
             Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf')->middleware('throttle.pdf');
         });
     Route::resource('payment-requests', PaymentRequestController::class)->middleware('guide:outflows/payment-requests');
-
     Route::controller(CashVoucherController::class)
         ->prefix('cash-vouchers')
         ->name('cash-vouchers.')
@@ -257,7 +256,7 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
 
-            //Export Route
+            // Export Route
             Route::post('export', 'export')->name('export');
             Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
             Route::post('export-zip', 'exportZip')->name('exportZip');
@@ -290,7 +289,7 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
 
-            //Export Route
+            // Export Route
             Route::post('export', 'export')->name('export');
             Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
             Route::post('export-zip', 'exportZip')->name('exportZip');
@@ -323,7 +322,7 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
 
-            //Export Route
+            // Export Route
             Route::post('export', 'export')->name('export');
             Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
             Route::post('export-zip', 'exportZip')->name('exportZip');
@@ -356,7 +355,7 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
 
-            //Export Route
+            // Export Route
             Route::post('export', 'export')->name('export');
             Route::post('export-bank-recons', 'exportBankRecon')->name('exportBankRecon');
             Route::post('export-zip', 'exportZip')->name('exportZip');

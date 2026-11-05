@@ -461,9 +461,24 @@
                 </span>
               </a>
               <div class="dropdown-menu" data-bs-popper="static">
-                <a class="dropdown-item {{ activeMenu('portal.backoffice.sales-invoices.index') }}" href="{{ route('portal.backoffice.sales-invoices.index') }}">
-                  <span class="nav-link-title">Sales Invoices</span>
-                </a>
+                <div class="dropdown-menu-columns">
+                  <div class="dropdown-menu-column">
+                    <div class="topnavheader">
+                      Inflows
+                    </div>
+                    <a class="dropdown-item {{ activeMenu('portal.backoffice.sales-invoices.index') }}" href="{{ route('portal.backoffice.sales-invoices.index') }}">
+                      <span class="nav-link-title">Sales Invoices</span>
+                    </a>
+                  </div>
+                  <div class="dropdown-menu-column">
+                    <div class="topnavheader">
+                      Outflows
+                    </div>
+                    <a class="dropdown-item {{ activeMenu('portal.backoffice.payment-requests.index') }}" href="{{ route('portal.backoffice.payment-requests.index') }}">
+                      <span class="nav-link-title">Payment Requests</span>
+                    </a>
+                  </div>
+                </div>
               </div>
             </li>
           @endif
