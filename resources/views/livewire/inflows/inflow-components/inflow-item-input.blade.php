@@ -24,7 +24,7 @@
             <th style="background: #fff; color: #206bc4;">Description</th>
             @if ($type !== 'progress_billing')
               <th style="background: #fff; color: #206bc4;">Quantity</th>
-              <th style="background: #fff; color: #206bc4;">Amount</th>
+              <th style="background: #fff; color: #206bc4;">Unit Price</th>
             @endif
             @if ($type == 'progress_billing')
               <th style="background: #fff; color: #206bc4;">Project Contract Amount</th>
