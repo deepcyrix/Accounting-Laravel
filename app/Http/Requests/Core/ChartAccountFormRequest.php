@@ -2,35 +2,62 @@
 
 namespace App\Http\Requests\Core;
 
+use App\Models\Core\ChartAccount;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ChartAccountFormRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        // Drop the UI-only `_mode` field; keep `_method` for method override.
+        if ($this->has('_mode')) {
+            $this->request->remove('_mode');
+        }
+
+        // Normalise empty string parent_id to null.
+        if ($this->input('parent_id') === '' || $this->input('parent_id') === null) {
+            $this->merge(['parent_id' => null]);
+        }
+    }
+
     /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
             'name' => ['required', 'string', 'max:30'],
             'description' => ['nullable', 'string'],
-            // 'color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'parent_id' => [
-                'required', 
-                'exists:chart_accounts,id'
-                // new DecryptAndCheckIfExists('categories', 'id', 'Parent Category not found.')
+                $this->isMethod('PATCH') ? 'nullable' : 'required',
+                'integer',
+                Rule::exists('chart_accounts', 'id')->whereNull('deleted_at'),
             ],
         ];
+    }
+
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator) {
+            if (! $this->filled('parent_id')) {
+                return;
+            }
+
+            $belongsToOrganization = ChartAccount::organizationWide()
+                ->whereKey($this->input('parent_id'))
+                ->exists();
+
+            if (! $belongsToOrganization) {
+                $validator->errors()->add('parent_id', 'The selected parent account does not exist.');
+            }
+        });
     }
 
     public function messages()
@@ -42,10 +69,8 @@ class ChartAccountFormRequest extends FormRequest
 
             'description.string' => 'The description must be a valid text.',
 
-            // 'color.required' => 'A color is required for the category.',
-            // 'color.regex' => 'The color must be a valid hex code (e.g., #206bc4).',
-
-            'parent_id.required' => 'The selected parent account does not exist.',
+            'parent_id.required' => 'Choose a parent account first.',
+            'parent_id.integer' => 'The selected parent account does not exist.',
             'parent_id.exists' => 'The selected parent account does not exist.',
         ];
     }

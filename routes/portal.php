@@ -200,21 +200,32 @@ Route::group([
             ->middleware('guide:manage-org/users')
             ->name('users');
 
+        /*
+         * Chart of Account Configurations (account groups).
+         *   GET   modify             -> one screen for create / rename / move / archive
+         *   POST  move               -> batch reparent
+         *   GET   index / archives   -> listings
+         *   POST  store              -> create (JSON-aware)
+         *   PATCH update/{id}        -> rename / describe (JSON-aware)
+         *   DELETE destroy/{id}      -> archive (JSON-aware)
+         *   GET   restore/{id}       -> restore
+         *   POST  batch-restore      -> restore multiple archived groups
+         */
         Route::controller(ChartAccountConfiguationController::class)
             ->prefix('/chart-accounts')
             ->name('chart-accounts.')
             ->group(function () {
-
+                Route::get('/modify', 'modify')->name('modify');
+                Route::post('/move', 'move')->name('move');
+                Route::post('/save-changes', 'saveChanges')->name('save-changes');
                 Route::get('/', 'index')->name('index');
 
-                // Create & Update
                 Route::post('/store', 'store')->name('store');
                 Route::patch('/update/{chart_account}', 'update')->name('update');
-
-                // Delete & Restore
                 Route::delete('/destroy/{chart_account}', 'destroy')->name('destroy');
 
                 Route::get('archives', 'archives')->name('archives');
+                Route::post('batch-restore', 'batchRestore')->name('batch-restore');
                 Route::get('restore/{chart_account}', 'restore')->name('restore');
             });
     });
@@ -429,25 +440,36 @@ Route::group([
             'destroy',
         ]);
 
+    /*
+     * Master list chart of accounts.
+     *   GET   general-ledger/{id}  -> show
+     *   POST  export/{id}          -> export
+     *   GET   modify               -> one screen for create / rename / move / archive
+     *   POST  move                 -> batch reparent
+     *   GET   archives / restore   -> listings
+     *   POST  store                -> create (JSON-aware)
+     *   PATCH update/{id}          -> rename / describe (JSON-aware)
+     *   DELETE destroy/{id}        -> archive (JSON-aware)
+     *   POST  batch-restore        -> restore multiple archived accounts
+     */
     Route::controller(ChartAccountController::class)
         ->prefix('/chart-accounts')
         ->name('chart-accounts.')
         ->group(function () {
-
-            Route::get('/general-ledger/{chart_account}', 'show')
-                ->name('show');
-
+            Route::get('/general-ledger/{chart_account}', 'show')->name('show');
             Route::post('/export/{chart_account}', 'export')->name('export');
 
-            // Delete & Restore
+            Route::get('/modify', 'modify')->name('modify');
+            Route::post('/move', 'move')->name('move');
+            Route::post('/save-changes', 'saveChanges')->name('save-changes');
+
             Route::get('archives', 'archives')->name('archives');
+            Route::post('batch-restore', 'batchRestore')->name('batch-restore');
             Route::get('restore/{chart_account}', 'restore')->name('restore');
         });
+
     Route::resource('/chart-accounts', ChartAccountController::class)->only([
-        'index',
-        'store',
-        'update',
-        'destroy',
+        'index', 'store', 'update', 'destroy',
     ]);
 
     Route::controller(ManualJournalEntryController::class)

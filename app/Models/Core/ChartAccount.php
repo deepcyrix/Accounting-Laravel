@@ -8,18 +8,18 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Kalnoy\Nestedset\NodeTrait;
 use Kyslik\ColumnSortable\Sortable;
-use Illuminate\Validation\ValidationException;
 
 class ChartAccount extends Model
 {
     use HasFactory;
+    use NodeTrait;
     use OrganizationTrait;
     use Searchable;
-    use Sortable;
     use SoftDeletes;
-    use NodeTrait;
+    use Sortable;
 
     protected $fillable = [
         'organization_id',
@@ -33,6 +33,15 @@ class ChartAccount extends Model
         // 'lft',
         // 'rgt'
     ];
+
+    /**
+     * Each organization owns its own nested-set tree inside the shared table,
+     * so nested-set operations must stay inside the organization scope.
+     */
+    protected function getScopeAttributes()
+    {
+        return ['organization_id'];
+    }
 
     public function rootParent(): static
     {
@@ -67,14 +76,27 @@ class ChartAccount extends Model
         $label_name = $this->ancestors()->first()->label_name ?? $root_label;
 
         return match (strtolower($label_name)) {
-            'asset'     => 1000,
+            'asset' => 1000,
             'liability' => 2000,
-            'equity'    => 3000,
-            'sales', 
-            'revenue'   => 4000,
-            'expenses'   => 5000,
-            default     => 9999, // fallback category
+            'equity' => 3000,
+            'sales',
+            'revenue' => 4000,
+            'expenses' => 5000,
+            default => 9999, // fallback category
         };
+    }
+
+    public function hasPostedJournalEntries(): bool
+    {
+        $accountIds = $this->descendants()->pluck('id')->push($this->id);
+
+        return JournalEntryLine::whereIn('chart_of_account_id', $accountIds)
+            ->whereHas('journalEntry', function ($query) {
+                $query->whereHas('latestStatus', function ($statusQuery) {
+                    $statusQuery->where('name', 'Posted');
+                });
+            })
+            ->exists();
     }
 
     public static function boot()
@@ -88,23 +110,11 @@ class ChartAccount extends Model
             });
         });
 
-        static::deleting(function($model){
-            if (method_exists($model, 'descendantsAndSelf')) {
-                $ids = $model->descendantsAndSelf()->pluck('id');
-            } else {
-                $ids = $model->descendants()->pluck('id');
-                $ids->push($model->id);
-            }
-
-            $lines = JournalEntryLine::with('journalEntry.latestStatus')
-                ->whereIn('chart_of_account_id', $ids)
-                ->get()
-                ->filter(function ($line) {
-                    return optional($line->journalEntry?->latestStatus)->name === 'Posted';
-                });
-
-            if ($lines->count() > 0) {
-                throw ValidationException::withMessages(['message' => 'Archiving failed: this account/group is referenced in at least one Journal Entry that has already been posted.']);
+        static::deleting(function ($model) {
+            if ($model->hasPostedJournalEntries()) {
+                throw ValidationException::withMessages([
+                    'message' => "Archiving failed: this account/group is referenced in at least one Journal Entry that has already been posted.\n- {$model->label_name}",
+                ]);
             }
         });
     }

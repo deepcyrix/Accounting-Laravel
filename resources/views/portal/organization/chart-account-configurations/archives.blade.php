@@ -44,7 +44,11 @@
                 <small class="text-muted">List of all account groups used in the chart of accounts.</small>
               </div>
               <div>
-                <!-- Blank Button -->
+                <button type="button" class="btn btn-outline-primary" id="batch-restore-btn"
+                  data-url="{{ route('portal.organization.chart-accounts.batch-restore') }}"
+                  data-csrf="{{ csrf_token() }}">
+                  <i class="ti ti-restore me-1"></i> Restore Selected
+                </button>
               </div>
             </div>
           </div>
@@ -126,4 +130,65 @@
 @include('_partials.forms.search-js')
 @include('_partials.modals.batch-delete-js')
 @include('_partials.modals.delete-js')
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const restoreMessage = sessionStorage.getItem('chartAccountRestoreSuccess');
+    if (restoreMessage) {
+      sessionStorage.removeItem('chartAccountRestoreSuccess');
+      if (typeof toastr !== 'undefined') {
+        toastr.success(restoreMessage, 'Success', {
+          progressBar: true,
+          closeButton: true,
+          positionClass: 'toast-top-right',
+        });
+      } else {
+        flashAlert(restoreMessage, 'success');
+      }
+    }
+
+    const btn = document.getElementById('batch-restore-btn');
+    if (!btn) return;
+
+    btn.addEventListener('click', async function () {
+      const ids = Array.from(document.querySelectorAll('.archive-select:checked')).map((cb) => cb.value);
+
+      if (!ids.length) {
+        alert('Select at least one archived account group to restore.');
+        return;
+      }
+
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(btn.dataset.url, {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': btn.dataset.csrf,
+          },
+          body: JSON.stringify({ ids }),
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          const errs = data.errors
+            ? Object.values(data.errors).flat().join(' ')
+            : (data.message || `HTTP ${res.status}`);
+          throw new Error(errs);
+        }
+
+        sessionStorage.setItem('chartAccountRestoreSuccess', data.message || 'Successfully restored account groups.');
+        window.location.reload();
+      } catch (err) {
+        alert(err.message || 'Restore failed.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
+</script>
+
 @endsection
