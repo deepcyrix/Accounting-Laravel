@@ -12,10 +12,6 @@
       {
           "type": "vcs",
           "url": "https://github.com/shepherdscribe/laravel-password-history-validation"
-      },
-      {
-          "type": "vcs",
-          "url": "https://github.com/deepcyrix/larecipe.git"
       }
   ],
   "require": {
@@ -24,7 +20,7 @@
     "askedio/laravel-soft-cascade": "^11.0",
     "barryvdh/laravel-dompdf": "*",
     "binaryk/laravel-restify": "^9.1",
-    "binarytorch/larecipe": "dev-main",
+    "binarytorch/larecipe": "2.9.1",
     "darkaonline/l5-swagger": "*",
     "hammerstone/fast-paginate": "^1.1",
     "infinitypaul/laravel-password-history-validation": "dev-deep",
