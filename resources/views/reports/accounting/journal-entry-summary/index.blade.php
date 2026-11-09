@@ -66,6 +66,7 @@
         color: #153265;
     }
 </style>
+@include('reports.accounting.journal-entry-summary._flat-grid-styles')
 @endsection
 
 @section('header-actions')
@@ -117,6 +118,32 @@
         @include('_partials.warning-alert')
         @include('_partials.danger-alert')
         @include('_partials.info-alert')
+        @include('_partials.alert-filter', [
+            'allowedQueryParams' => [
+                ['display' => 'Search', 'paramName' => 'search'],
+                ['display' => 'Module / Source', 'paramName' => 'module'],
+                ['display' => 'Category', 'paramName' => 'categories'],
+            ],
+            'valueLabels' => [
+                'module' => [
+                    'Sales Invoice' => 'Sales Invoice',
+                    'Service Invoice' => 'Service Billing',
+                    'Progress Billing Invoice' => 'Progress Billing Invoice',
+                    'AcknowledgementReceipt' => 'Acknowledgement Receipt',
+                    'OtherInflowPeriod' => 'Other Inflow',
+                    'PaymentRequest' => 'Payment Request',
+                    'CashVoucher' => 'Cash Voucher',
+                    'CheckVoucher' => 'Check Voucher',
+                    'PettyCashVoucher' => 'Petty Cash Voucher',
+                    'Telex Voucher' => 'Telex Voucher',
+                    'Voucher' => 'Disbursement Voucher',
+                    'BudgetAllocationPeriod' => 'Budget Allocation',
+                    'BankTransaction' => 'Bank Transaction',
+                    'ManualJournal' => 'Manual Journal',
+                ],
+                'categories' => $categoryLabels ?? [],
+            ],
+        ])
     </div>
 
     <!-- Summary Widgets -->
@@ -184,7 +211,7 @@
     <!-- Main Content Row -->
     <div class="card border-0 shadow-sm mb-4">
       <div class="card-header d-flex justify-content-between align-items-center">
-        <h4 class="mb-0"><i class="ti ti-list-details me-1"></i> Journal Entry Summary List</h4>
+        <h4 class="mb-0"><i class="ti ti-list-details me-1"></i>Journal Entry Summary List</h4>
         <div class="d-flex align-items-center">
           <a href="{{ route('portal.journal-entry-summaries.archives', array_merge(request()->all())) }}"
             id="archive-btn"
@@ -201,7 +228,9 @@
       <div class="card-body">
         <div class="row">
           <div class="col-12">
-            @include('reports.accounting.journal-entry-summary.table')
+            @include('reports.accounting.journal-entry-summary._view-toggle')
+            @include('reports.accounting.journal-entry-summary.cards')
+            @include('reports.accounting.journal-entry-summary.journal-flat-grid')
           </div>
         </div>
       </div>
@@ -362,7 +391,7 @@
 @endsection
 
 @section('page-scripts')
-  @include('_partials.checkbox-js')
+  @include('_partials.je-cards-select-bridge')
   @include('_partials.modals.batch-delete-js')
   @include('_partials.modals.delete-js')
 @endsection

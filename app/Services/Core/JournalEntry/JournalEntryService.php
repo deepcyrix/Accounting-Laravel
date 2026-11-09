@@ -309,6 +309,23 @@ class JournalEntryService
         }
 }
 
+    /**
+     * Update a single journal entry line (inline edit from Journal Entry Summary page).
+     *
+     * Delegates to JournalEntryLineService::updateLine(), which handles:
+     *  - status gate (Posted is read-only)
+     *  - balance validation (debit total must equal credit total)
+     *  - transaction, totals re-sync on header
+     *
+     * @return array{debit:float, credit:float, ledger:float} fresh JE totals
+     *
+     * @throws ValidationException
+     */
+    public function updateLine(JournalEntry $journalEntry, JournalEntryLine $line, array $data): array
+    {
+        return app(JournalEntryLineService::class)->updateLine($journalEntry, $line, $data);
+    }
+
     public function forReviewing(array $data, JournalEntry $journalEntry)
     {
         $this->setFlags($journalEntry, $data, '');

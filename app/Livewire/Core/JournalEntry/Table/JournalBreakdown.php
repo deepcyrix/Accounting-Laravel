@@ -4,61 +4,61 @@ namespace App\Livewire\Core\JournalEntry\Table;
 
 use App\Models\Core\JournalEntry;
 use App\Models\Core\JournalEntryLine;
-use Illuminate\Support\Facades\Log;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
 class JournalBreakdown extends Component
 {
-    /**
-     * Journal Entry ID
-     */
+    /** Journal Entry ID */
     public $journalEntryId;
 
+    /** Rendered lines */
     public $journalEntryItems = [];
 
-    /**
-     * Journal Entry data
-     */
+    /** Resolved JE model */
     public $journalEntry = null;
 
-    /**
-     * Mount component and load data immediately
-     */
+    /** Cached context flags */
+    public bool $hasCustomer = false;
+
+    public bool $hasVendor = false;
+
+    public bool $hiddenDuringCardEdit = false;
+
     public function mount($journalEntryId)
     {
         $this->journalEntryId = $journalEntryId;
         $this->journalEntryItems = collect([]);
     }
 
-    /**
-     * Load the breakdown data
-     */
     #[On('loadBreakdown.{journalEntryId}')]
     public function loadBreakdown($journalEntryId)
     {
-        $this->journalEntry = $journalEntryId;
+        $this->journalEntryId = $journalEntryId;
         $this->fetchData();
     }
 
-    public function fetchData()
+    #[On('je-card-editing.{journalEntryId}')]
+    public function setCardEditing(bool $editing): void
     {
-        $journalEntryLines = JournalEntryLine::organizationWide()
-            ->with([
-                'chartOfAccount', 
-                'customer', 
-                'vendor'
-            ])
-            ->where('journal_entry_id', $this->journalEntryId)
-            ->get()
-            ;
-        
-        $this->journalEntryItems = $journalEntryLines ?? [];
+        $this->hiddenDuringCardEdit = $editing;
     }
 
-    /**
-     * Render component view
-     */
+    public function fetchData(): void
+    {
+        $this->journalEntry = JournalEntry::with('latestStatus')->find($this->journalEntryId);
+
+        $lines = JournalEntryLine::organizationWide()
+            ->with(['chartOfAccount', 'customer', 'vendor'])
+            ->where('journal_entry_id', $this->journalEntryId)
+            ->get();
+
+        $this->journalEntryItems = $lines ?? collect();
+
+        $this->hasCustomer = $this->journalEntryItems->contains(fn ($line) => (bool) $line->customer_id);
+        $this->hasVendor = $this->journalEntryItems->contains(fn ($line) => (bool) $line->vendor_id);
+    }
+
     public function render()
     {
         return view('livewire.core.journal-entry.table.journal-breakdown', [

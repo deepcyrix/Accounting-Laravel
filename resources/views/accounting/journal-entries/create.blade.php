@@ -93,7 +93,7 @@
 
             <!-- Optional Tax and VAT Fields -->
             @if (
-              $model instanceof \App\Models\Outflows\PaymentRequest || 
+              $model instanceof \App\Models\Outflows\PaymentRequest ||
               $model instanceof \App\Models\Outflows\CashAdvance ||
               $model instanceof \App\Models\Outflows\ProjectCashAdvance ||
               $model instanceof \App\Models\Outflows\CashVoucher ||
@@ -149,8 +149,8 @@
               <div class="row mb-3 g-2">
                 <div class="col-12 col-sm-6">
                   <label for="receipt_date" class="form-label">Receipt Date</label>
-                  <input type="date" 
-                    name="receipt_date" 
+                  <input type="date"
+                    name="receipt_date"
                     id="receipt_date"
                     class="form-control"
                     value="{{ old('receipt_date') ?? (isset($journalEntry) && $journalEntry->receipt_date ? $journalEntry->receipt_date->format('Y-m-d') : '') }}">
@@ -170,7 +170,7 @@
             @endif
 
             @if (
-              $model instanceof \App\Models\Inflows\Invoice || 
+              $model instanceof \App\Models\Inflows\Invoice ||
               $model instanceof \App\Models\Inflows\AcknowledgementReceipt ||
               $model instanceof \App\Models\Inflows\OtherInflow
             )
@@ -182,9 +182,9 @@
                     data-bs-content="Enter the official government registration number associated with this record.."
                     data-bs-html="true" data-bs-trigger="hover focus">?</span>
                   </label>
-                  <input 
-                    type="text" 
-                    name="government_number" 
+                  <input
+                    type="text"
+                    name="government_number"
                     id="governement_number"
                     class="form-control"
                     value="{{ old('government_number') ?? (isset($journalEntry) && $journalEntry->government_number ? $journalEntry->government_number : '') }}"
@@ -196,8 +196,8 @@
             <div class="row mb-3 g-2">
               <div class="col-12 col-sm-6">
                 <label for="remarks" class="form-label">Remarks</label>
-                <input 
-                  name="remarks" 
+                <input
+                  name="remarks"
                   class="form-control"
                   id="remarks"
                   value="{{ old('remarks') ?? ($journalEntry->remarks ?? '') }}"

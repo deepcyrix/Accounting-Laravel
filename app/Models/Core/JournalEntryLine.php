@@ -1,4 +1,4 @@
-<?php
+<?php 
 
 namespace App\Models\Core;
 
@@ -100,13 +100,21 @@ class JournalEntryLine extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            DB::transaction(function () use ($model) {
+            DB::beginTransaction();
+
+            try {
                 $model->code = generateModelCode(
                     model: $model,
                     prefix: 'JEI',
                     hasSoftDelete: false,
                 );
-            });
+                DB::commit();
+            } catch (\Throwable $exception) {
+                DB::rollBack();
+                report($exception);
+
+                throw $exception;
+            }
         });
     }
 }

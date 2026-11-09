@@ -242,38 +242,40 @@
     .badge.bg-primary, .badge.bg-secondary { color:white !important; }
     </style>
     @endpush
-
-    @push('scripts')
-    <script>
-    window.__tsSearch = function(input) {
-        const term = input.value.toLowerCase();
-        const wrap = input.closest('[id^="ts-portal-"]');
-        if (!wrap) return;
-        wrap.querySelectorAll('.ts-opt').forEach(function(o) {
-            o.style.display = o.textContent.toLowerCase().includes(term) ? '' : 'none';
-        });
-    };
-
-    window.__tsSelect = function(el) {
-        const wireId   = el.dataset.wireId;
-        const uid      = el.dataset.uid;
-        const value    = el.dataset.value;
-        const multiple = el.dataset.multiple === '1';
-
-        // For single select: close portal immediately before Livewire re-renders
-        if (!multiple) {
-            const portal = document.getElementById('ts-portal-' + uid);
-            if (portal) portal.style.display = 'none';
-
-            // Also set Alpine open = false so $watch stays in sync
-            const root = document.querySelector('[data-ts-uid="' + uid + '"]');
-            if (root && root._x_dataStack && root._x_dataStack[0]) {
-                root._x_dataStack[0].open = false;
-            }
-        }
-
-        window.Livewire.find(wireId).call('selectOption', value);
-    };
-    </script>
-    @endpush
 @endonce
+
+@script
+<script>
+    if (!window.__tsSearch) {
+        window.__tsSearch = function(input) {
+            const term = input.value.toLowerCase();
+            const wrap = input.closest('[id^="ts-portal-"]');
+            if (!wrap) return;
+            wrap.querySelectorAll('.ts-opt').forEach(function(o) {
+                o.style.display = o.textContent.toLowerCase().includes(term) ? '' : 'none';
+            });
+        };
+    }
+
+    if (!window.__tsSelect) {
+        window.__tsSelect = function(el) {
+            const wireId   = el.dataset.wireId;
+            const uid      = el.dataset.uid;
+            const value    = el.dataset.value;
+            const multiple = el.dataset.multiple === '1';
+
+            if (!multiple) {
+                const portal = document.getElementById('ts-portal-' + uid);
+                if (portal) portal.style.display = 'none';
+
+                const root = document.querySelector('[data-ts-uid="' + uid + '"]');
+                if (root && root._x_dataStack && root._x_dataStack[0]) {
+                    root._x_dataStack[0].open = false;
+                }
+            }
+
+            window.Livewire.find(wireId).call('selectOption', value);
+        };
+    }
+</script>
+@endscript

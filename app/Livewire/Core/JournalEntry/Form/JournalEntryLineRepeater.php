@@ -1,4 +1,4 @@
-<?php
+<?php 
 
 namespace App\Livewire\Core\JournalEntry\Form;
 
@@ -14,7 +14,7 @@ class JournalEntryLineRepeater extends Component
 
     public $total_debit = 0;
     public $total_credit = 0;
-    
+
     public $itemArray = [];
 
     public $model;
@@ -39,7 +39,7 @@ class JournalEntryLineRepeater extends Component
             $this->addrowDefault();
             $this->addrowDefault();
         }
-        
+
     }
 
     public function loadEntryLineData($journal_entry_id)
@@ -117,7 +117,7 @@ class JournalEntryLineRepeater extends Component
             ->withDepth()
             ->having('depth', $maxDepth)
             ->get();
-        
+
         $customer_options = [];
         $vendor_options = [];
 
@@ -131,7 +131,7 @@ class JournalEntryLineRepeater extends Component
                     ];
                 });
         }
-        
+
         if ($this->hasVendor) {
             $vendor_options = Vendor::organizationWide()
                 ->get()
@@ -161,7 +161,7 @@ class JournalEntryLineRepeater extends Component
                 'value' => $node->id,
                 'label' => $prefix . $node->label_name,
             ];
-            
+
 
             if ($node->children && $node->children->isNotEmpty()) {
                 $childPrefix = ""; // use "—" or "│  " for hierarchy effect

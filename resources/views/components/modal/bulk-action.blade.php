@@ -41,11 +41,28 @@
   $('#{{$id}}').on('show.bs.modal', function(e) {
         var link = $(e.relatedTarget),
             modal = $(this);
-        var searchIDs = $("#entitybody input:checkbox:checked").map(function(){
-          return $(this).val();
-        }).get();
+        // Prefer the JE pages' unified selection (cards + flat grid +
+        // lazy-loaded flat rows tracked in `window.__jeFlatSelected`) when
+        // available; otherwise fall back to scanning every checked
+        // checkbox on the page (same approach as batch-delete-js).
+        var searchIDs = [];
+        if (typeof window.getJeCardSelectedIds === 'function') {
+            searchIDs = window.getJeCardSelectedIds();
+        } else {
+            searchIDs = $('input:checkbox.form-check-input:checked').filter(function() {
+              var val = $(this).val();
+              return val !== undefined && val !== 'on' && Number.isInteger(Number(val));
+            }).map(function(){
+              return $(this).val();
+            }).get();
+            if (searchIDs.length === 0) {
+              searchIDs = $("#entitybody input:checkbox:checked").map(function(){
+                return $(this).val();
+              }).get();
+            }
+        }
         modal.find('.idLength').html(searchIDs.length);
-        modal.find('#{{$bulkids}}').val(searchIDs);
+        modal.find('input[name="bulkids"]').val(searchIDs.join(','));
     });
 </script>
 @endsection

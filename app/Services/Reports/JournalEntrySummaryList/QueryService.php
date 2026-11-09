@@ -1,4 +1,4 @@
-<?php
+<?php 
 
 namespace App\Services\Reports\JournalEntrySummaryList;
 
@@ -43,6 +43,7 @@ class QueryService
             ->with([
                 'latestStatus',
                 'journable',
+                'categories',
             ])
             ->search($search)
             ->orderBy('journal_date', 'desc')

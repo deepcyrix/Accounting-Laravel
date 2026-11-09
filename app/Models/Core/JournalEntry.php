@@ -1,4 +1,4 @@
-<?php
+<?php 
 
 namespace App\Models\Core;
 
@@ -120,7 +120,7 @@ class JournalEntry extends Model
 
         // Optional fields Outflows
         'vat_category' => [
-            'label' => 'VAT Category', 
+            'label' => 'VAT Category',
             'type' => 'option',
             'options' => [
                 'domestic_purchase_of_goods' => 'Domestic Purchase of Goods',
@@ -132,7 +132,7 @@ class JournalEntry extends Model
             ]
         ],
         'deductibility' => [
-            'label' => 'Deductibility', 
+            'label' => 'Deductibility',
             'type' => 'option',
             'options' => [
                 'deductible' => 'Deductible',
@@ -140,7 +140,7 @@ class JournalEntry extends Model
             ]
         ],
         'expense_type' => [
-            'label' => 'Expense Type', 
+            'label' => 'Expense Type',
             'type' => 'string'
         ],
         'receipt_date' => ['label' => 'Receipt Date', 'type' => 'date'],
@@ -387,13 +387,21 @@ class JournalEntry extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            DB::transaction(function () use ($model) {
+            DB::beginTransaction();
+
+            try {
                 $model->code = generateModelCode(
                     model: $model,
                     prefix: 'JE',
                     hasSoftDelete: false,
                 );
-            });
+                DB::commit();
+            } catch (\Throwable $exception) {
+                DB::rollBack();
+                report($exception);
+
+                throw $exception;
+            }
         });
 
         static::created(function ($model){

@@ -1,4 +1,4 @@
-<div>
+<div> 
   <table class="table table-bordered align-middle" id="journalRepeater">
     <thead class="table-light">
       <tr>
@@ -37,8 +37,8 @@
           <td>
             <input type="hidden" name="journal_lines[{{ $loop->iteration }}][particular_id]" value="{{ $item['id'] ?? '' }}">
             <div wire:ignore>
-              <select 
-                class="form-select itemselect" 
+              <select
+                class="form-select itemselect"
                 name="journal_lines[{{ $loop->iteration }}][account_id]"
                 required>
                 <option value="">Select Account</option>

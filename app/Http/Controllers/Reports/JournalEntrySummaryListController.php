@@ -61,12 +61,16 @@ class JournalEntrySummaryListController extends Controller
         $module = $request->get('module', '');
 
         $encryptedIds = $request->get('categories', []);
-        $allCategoryIds = Category::with('descendants')
+        $categories = Category::with('descendants')
             ->whereIn('code', $encryptedIds)
-            ->get()
+            ->get();
+
+        $allCategoryIds = $categories
             ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
+
+        $categoryLabels = $categories->pluck('name', 'code')->toArray();
 
         // ==========================================================
         // Build Query
@@ -127,6 +131,7 @@ class JournalEntrySummaryListController extends Controller
             'module_filter' => $module,
             'search_filter' => $search,
             'statusCounts' => $statusCounts,
+            'categoryLabels' => $categoryLabels,
         ]));
     }
 
@@ -218,7 +223,7 @@ class JournalEntrySummaryListController extends Controller
         );
 
         return redirect()
-            ->route('portal.journal-entry-summaries.show', 
+            ->route('portal.journal-entry-summaries.show',
                 array_merge([
                         'journal_entry' => encrypt($journalEntry->id),
                         'model' => $journalEntry->journable ? encrypt($journalEntry->journable_type) : null,
@@ -242,7 +247,7 @@ class JournalEntrySummaryListController extends Controller
         );
 
         return redirect()
-            ->route('portal.journal-entry-summaries.show', 
+            ->route('portal.journal-entry-summaries.show',
                 array_merge([
                         'journal_entry' => encrypt($journalEntry->id),
                         'model' => $journalEntry->journable ? encrypt($journalEntry->journable_type) : null,
@@ -282,7 +287,7 @@ class JournalEntrySummaryListController extends Controller
         );
 
         return redirect()
-            ->route('portal.journal-entry-summaries.show', 
+            ->route('portal.journal-entry-summaries.show',
                 array_merge([
                         'journal_entry' => encrypt($journalEntry->id),
                         'model' => $journalEntry->journable ? encrypt($journalEntry->journable_type) : null,
@@ -322,7 +327,7 @@ class JournalEntrySummaryListController extends Controller
         );
 
         return redirect()
-            ->route('portal.journal-entry-summaries.show', 
+            ->route('portal.journal-entry-summaries.show',
                 array_merge([
                         'journal_entry' => encrypt($journalEntry->id),
                         'model' => $journalEntry->journable ? encrypt($journalEntry->journable_type) : null,
@@ -384,12 +389,16 @@ class JournalEntrySummaryListController extends Controller
         $module = $request->get('module', '');
 
         $encryptedIds = $request->get('categories', []);
-        $allCategoryIds = Category::with('descendants')
+        $categories = Category::with('descendants')
             ->whereIn('code', $encryptedIds)
-            ->get()
+            ->get();
+
+        $allCategoryIds = $categories
             ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
+
+        $categoryLabels = $categories->pluck('name', 'code')->toArray();
 
         // ==========================================================
         // Build Query
@@ -431,6 +440,7 @@ class JournalEntrySummaryListController extends Controller
             'status_filter' => $status,
             'module_filter' => $module,
             'search_filter' => $search,
+            'categoryLabels' => $categoryLabels,
         ]));
 
     }
@@ -443,14 +453,14 @@ class JournalEntrySummaryListController extends Controller
         $journalEntries = JournalEntry::find($bulkids);
 
         $deleteCount = 0;
-        $invalidStatusCount = 0;
+        $postedCount = 0;
         $user = auser();
 
         foreach ($journalEntries as $journalEntry) {
 
-            // Check if document status is "Draft"
+            // Posted journal entries cannot be archived (soft-deleted); they must be unposted first.
             if ($journalEntry->latestStatus->name === 'Posted') {
-                $invalidStatusCount++;
+                $postedCount++;
                 continue; // Skip this document
             }
 
@@ -459,10 +469,10 @@ class JournalEntrySummaryListController extends Controller
             $deleteCount++;
         }
 
-        $message = "Journal entries deleted: $deleteCount";
+        $message = "Journal entries archived: $deleteCount";
         $skippedDetails = [];
-        if ($invalidStatusCount > 0) {
-            $skippedDetails[] = "$invalidStatusCount (invalid status)";
+        if ($postedCount > 0) {
+            $skippedDetails[] = "$postedCount (Posted entries cannot be archived — unpost them first)";
         }
         if (!empty($skippedDetails)) {
             $message .= ", skipped: " . implode(", ", $skippedDetails);

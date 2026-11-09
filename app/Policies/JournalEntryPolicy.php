@@ -1,4 +1,4 @@
-<?php
+<?php 
 
 namespace App\Policies;
 
@@ -10,7 +10,7 @@ class JournalEntryPolicy
 {
 
     use HandlesAuthorization;
-    
+
     /**
      * Determine whether the module can view any models.
      *

@@ -39,6 +39,15 @@ class JournalLineRule implements ValidationRule
                 'credit' => 'nullable|required_if:debit,null|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
             ], $messages);
 
+            $validator->after(function ($validator) use ($data) {
+                $debit = (float) ($data['debit'] ?? 0);
+                $credit = (float) ($data['credit'] ?? 0);
+
+                if ($debit > 0 && $credit > 0) {
+                    $validator->errors()->add('credit', 'A journal line cannot have both debit and credit amounts.');
+                }
+            });
+
             $validator->validate();
 
             if ($validator->fails()) {
