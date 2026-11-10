@@ -1,0 +1,36 @@
+.inflow-invoice-page,
+.inflow-invoice-page .invoice-add,
+.inflow-invoice-page .invoice-preview-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.inflow-invoice-page .table-responsive {
+  max-width: 100%;
+}
+
+.inflow-invoice-page .inflow-items-table {
+  min-width: 1000px;
+}
+
+.inflow-invoice-page .inflow-items-table--progress-billing {
+  min-width: 1200px;
+}
+
+.inflow-invoice-page .ck-editor {
+  max-width: 100%;
+}
+
+@media (max-width: 1199.98px) {
+  .inflow-invoice-page .invoice-metadata {
+    margin-left: 0 !important;
+  }
+
+  .inflow-invoice-actions {
+    margin-top: 1rem;
+  }
+
+  .inflow-invoice-actions .alert-container {
+    justify-content: flex-start !important;
+  }
+}

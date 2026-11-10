@@ -17,7 +17,7 @@
   }
 </style>
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
-<link rel="stylesheet" href="{{ asset('doi/css/styles/pages/inflows/service-invoice-responsive.css') }}">
+<link rel="stylesheet" href="{{ asset('doi/css/styles/pages/inflows/invoice-form-responsive.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @include('_partials.solarform-style')
 <style type="text/css">
@@ -41,7 +41,7 @@
 @endsection
 
 @section('content')
-<div class="container-fluid px-2 px-md-4 service-invoice-page">
+<div class="container-fluid px-2 px-md-4 inflow-invoice-page">
   <div class="row">
     <div class="col-12 col-xl-9">
       <div class="row invoice-add">
@@ -170,7 +170,7 @@
         @include('_partials.forms.fields.private-notes')
       </div>
     </div>
-    <div class="col-12 col-xl-3 service-invoice-actions">
+    <div class="col-12 col-xl-3 inflow-invoice-actions">
       <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
         @include('_partials.error-alert')
         @include('_partials.warning-alert')
