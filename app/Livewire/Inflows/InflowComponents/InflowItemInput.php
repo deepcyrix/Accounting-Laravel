@@ -67,7 +67,11 @@ class InflowItemInput extends Component
                     oldItems: $item_group,
                 );
             } else {
-                $this->items = $item_group;
+                $this->items = array_map(function ($item) {
+                    $item['vat_type'] = $this->normalizeVatType($item['vat_type'] ?? null);
+
+                    return $item;
+                }, $item_group);
                 $this->calculateTotals();
             }
 
@@ -126,7 +130,7 @@ class InflowItemInput extends Component
                     'quantity'   => floatval($item->qty ?? 1),
                     'unit_cost'  => floatval($item->unit_cost ?? 0),
                     'amount'     => $this->type === 'progress_billing' ? floatval($invoice->project?->amount ?? 0) : null,
-                    'vat_type'   => $item->vat_type ?? '',
+                    'vat_type'   => $this->normalizeVatType($item->vat_type),
                     'totals'     => floatval($item->quantity ?? 1) * floatval($item->unit_cost ?? 0),
                     'percentage' => $contractTerm->id ?? null,
                     'discounts'  => $discountItems ? $discountItems->map(function ($discount) {
@@ -161,7 +165,7 @@ class InflowItemInput extends Component
                     'quantity'   => $oldItems['quantity'] ?? floatval($item->qty ?? 1),
                     'unit_cost'  => $oldItems['unit_cost'] ??floatval($item->unit_cost ?? 0),
                     'amount'     => $this->type === 'progress_billing' ? floatval($invoice->project?->amount ?? 0) : null,
-                    'vat_type'   => $oldItems['vat_type'] ?? $item->vat_type ?? '',
+                    'vat_type'   => $this->normalizeVatType($oldItems['vat_type'] ?? $item->vat_type),
                     'totals'     => $oldItems['totals'] ?? floatval($item->quantity ?? 1) * floatval($item->unit_cost ?? 0),
                     'percentage' => $contractTerm->id ?? null,
                     'discounts'  => $oldItems['discounts'] ?? [],
@@ -180,6 +184,15 @@ class InflowItemInput extends Component
                 ];
             })->toArray();
         }
+    }
+
+    private function normalizeVatType(mixed $vatType): string
+    {
+        return match ($vatType) {
+            'Non-VAT' => 'NVS',
+            null => '',
+            default => (string) $vatType,
+        };
     }
 
     protected function autoFillInputs($order_id, $type = 'sales')
@@ -206,7 +219,7 @@ class InflowItemInput extends Component
                 'description'=> $item->description ?? '',
                 'quantity'   => floatval($item->qty ?? 1),
                 'unit_cost'  => floatval($item->unit_cost ?? 0),
-                'vat_type'   => $dataItem->vat_type ?? '',
+                'vat_type'   => $this->normalizeVatType($dataItem?->vat_type),
                 'totals'     => floatval($item->quantity ?? 1) * floatval($item->unit_cost ?? 0),
                 'discounts'  => [],
                 'breakdowns' => $breakdowns ? $breakdowns->map(function ($breakdown) {
@@ -325,7 +338,7 @@ class InflowItemInput extends Component
         $this->items[$index]['item_id']    = $productId;
         $this->items[$index]['item_name']  = $serviceItem->name ?? '';
         $this->items[$index]['description']= $serviceItem->description ?? '';
-        $this->items[$index]['vat_type']   = $serviceItem->vat_type ?? '';
+        $this->items[$index]['vat_type']   = $this->normalizeVatType($serviceItem->vat_type);
         $this->items[$index]['quantity']   = floatval($serviceItem->duration ?? 1);
         $this->items[$index]['unit_cost']  = floatval(
             $serviceItem->amount
@@ -373,7 +386,7 @@ class InflowItemInput extends Component
         $this->items[$index]['item_id']    = $serviceId;
         $this->items[$index]['item_name']  = $serviceItem->name ?? '';
         $this->items[$index]['description']= $serviceItem->description ?? '';
-        $this->items[$index]['vat_type']   = $serviceItem->vat_type ?? '';
+        $this->items[$index]['vat_type']   = $this->normalizeVatType($serviceItem->vat_type);
         $this->items[$index]['quantity']   = floatval($serviceItem->duration ?? 1);
         $this->items[$index]['unit_cost']  = floatval(
             $serviceItem->amount
@@ -419,7 +432,7 @@ class InflowItemInput extends Component
         $this->items[$index]['item_id']    = $itemId;
         $this->items[$index]['item_name']  = $dataItem->name ?? '';
         $this->items[$index]['description']= $dataItem->description ?? '';
-        $this->items[$index]['vat_type']   = $dataItem->vat_type ?? '';
+        $this->items[$index]['vat_type']   = $this->normalizeVatType($dataItem->vat_type);
         // $this->items[$index]['quantity']   = floatval($dataItem->duration ?? 1);
         $this->items[$index]['quantity']   = 1; // Service dataItem
         $this->items[$index]['amount']  = floatval(

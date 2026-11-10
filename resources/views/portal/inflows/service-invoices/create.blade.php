@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
+<link rel="stylesheet" href="{{ asset('doi/css/styles/pages/inflows/service-invoice-responsive.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 
 <style>
@@ -39,9 +40,9 @@
 @endsection
 
 @section('content')
-<div class="container-fluid px-4">
+<div class="container-fluid px-2 px-md-4 service-invoice-page">
   <div class="row">
-    <div class="col-9">
+    <div class="col-12 col-xl-9">
       <div class="row invoice-add">
         <!-- Invoice Add-->
         <div class="card invoice-preview-card">
@@ -62,7 +63,7 @@
                   </div>
                 </div>
                 <div class="col-md-6">
-                  <dl class="row mb-2 ms-5">
+                  <dl class="row mb-2 ms-5 invoice-metadata">
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
                       <span class="h4 text-capitalize mb-0 text-nowrap">Invoice No:</span>
                     </dt>
@@ -168,7 +169,7 @@
         @include('_partials.forms.fields.private-notes')
       </div>
     </div>
-    <div class="col-3">
+    <div class="col-12 col-xl-3 service-invoice-actions">
       <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
         @include('_partials.error-alert')
         @include('_partials.warning-alert')

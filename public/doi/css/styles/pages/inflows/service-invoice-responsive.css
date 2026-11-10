@@ -1,0 +1,36 @@
+.service-invoice-page,
+.service-invoice-page .invoice-add,
+.service-invoice-page .invoice-preview-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.service-invoice-page .table-responsive {
+  max-width: 100%;
+}
+
+.service-invoice-page .inflow-items-table {
+  min-width: 1000px;
+}
+
+.service-invoice-page .inflow-items-table--progress-billing {
+  min-width: 1200px;
+}
+
+.service-invoice-page .ck-editor {
+  max-width: 100%;
+}
+
+@media (max-width: 1199.98px) {
+  .service-invoice-page .invoice-metadata {
+    margin-left: 0 !important;
+  }
+
+  .service-invoice-actions {
+    margin-top: 1rem;
+  }
+
+  .service-invoice-actions .alert-container {
+    justify-content: flex-start !important;
+  }
+}

@@ -17,7 +17,7 @@
     </div>
 
     <div class="table-responsive">
-      <table class="table table-bordered mb-3">
+      <table class="table table-bordered mb-3 inflow-items-table @if ($type === 'progress_billing') inflow-items-table--progress-billing @endif">
         <thead>
           <tr>
             <th style="background: #fff; color: #206bc4;">Item</th>
