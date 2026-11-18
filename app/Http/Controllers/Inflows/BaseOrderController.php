@@ -671,7 +671,20 @@ class BaseOrderController extends Controller
         $isDraft = $status === 'draft';
         $name = $isDraft ? 'Draft' : 'Sent to client';
 
-        if ($order->currentStatus()?->name === $name) {
+        $currentName = $order->currentStatus()?->name;
+
+        if ($currentName === $name) {
+            return;
+        }
+
+        // Document edits must not move an order backwards once it is past
+        // client review. The backoffice Document Data Save posts status=draft
+        // for any order that is not Sent to client, so without this guard
+        // editing an Approved/With-invoice/Served order rewrote its status
+        // to Draft. Those later statuses only change via approve/fulfill
+        // and the Audit Trail tab's status sync.
+        if ($action === 'updated'
+            && ! in_array($currentName, [null, 'Draft', 'Sent to client'], true)) {
             return;
         }
 

@@ -108,7 +108,7 @@ class SalesOrderFactory extends Factory
                 $order->attachments()->save($media);
                 tracelog($order, 'marked approved by client');
                 $status = new StatusFlag([
-                    'name' => "With {$order->category} invoice",
+                    'name' => 'With invoice',
                     'remarks' => 'Sales Order has been marked with invoice',
                 ]);
                 $order->statusFlags()->save($status);
@@ -117,7 +117,7 @@ class SalesOrderFactory extends Factory
                     'sales_order_id' => $order->id,
                     'category' => $order->category,
                 ]);
-                tracelog($order, "marked with {$order->category} created");
+                tracelog($order, 'marked with invoice created');
             } else {
                 $kbModulePlural = $this->kbModulePlural($order->category);
                 $path = $order->organization->code."/{$kbModulePlural}/{$order->code}/ff/";

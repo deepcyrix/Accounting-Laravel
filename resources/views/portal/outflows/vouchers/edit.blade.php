@@ -62,7 +62,7 @@
                     <label class="form-label col-3">Address</label>
                     <div class="col">
                       <input type="text" id="address-field" name="address" class="form-control form-control-sm"
-                      value="{{ $voucher->address }}" required>
+                      value="{{ $voucher->address ?: ($voucher->payee?->activeAddress()?->entry_display ?? $voucher->payee?->primaryAddress()?->entry_display ?? '') }}" required>
                       @include('_partials.validation', [
                         'invalid' => 'enter address'
                       ])

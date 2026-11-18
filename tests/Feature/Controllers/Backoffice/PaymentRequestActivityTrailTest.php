@@ -1,13 +1,14 @@
 <?php
 
 use App\Models\Activity;
-use App\Models\Approvable;
 use App\Models\Organization;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Platform;
 use App\Models\Project;
 use App\Models\User;
 use App\Models\Vendor;
+use Carbon\Carbon;
+use Spatie\Permission\PermissionRegistrar;
 
 beforeEach(function () {
     config(['database.default' => 'mysql']);
@@ -29,7 +30,7 @@ beforeEach(function () {
 
     $this->actingAs($this->user);
 
-    $app = app(\Spatie\Permission\PermissionRegistrar::class);
+    $app = app(PermissionRegistrar::class);
     $app->setPermissionsTeamId($organization->id);
 
     $vendor = Vendor::factory()->create(['organization_id' => $organization->id]);
@@ -126,7 +127,7 @@ test('editing a manual approval activity regenerates the approval id when its da
     $stamp = $this->pr->approvers()->where('type', 'approver')->firstOrFail();
 
     expect($activity->properties['approval_id'])->not->toBe($oldApprovalId)
-        ->and(\Carbon\Carbon::parse($stamp->date_approved)->format('Y-m'))->toBe('2026-07')
+        ->and(Carbon::parse($stamp->date_approved)->format('Y-m'))->toBe('2026-07')
         ->and($activity->properties['approval_id'])->toBe($stamp->code);
 });
 
@@ -210,4 +211,55 @@ test('editing a drafted activity to marked approved generates an approval id', f
 
     expect($activity->properties['approval_id'] ?? null)->not->toBeNull()
         ->and($this->pr->approvers()->where('type', 'approver')->count())->toBe(1);
+});
+
+test('manual non-approval activity records log name and properties', function () {
+    $this->put(
+        route('portal.backoffice.payment-requests.activity-trail.update', encrypt($this->pr->code)),
+        [
+            'activity_id' => [''],
+            'activity_created_at' => [now()->format('Y-m-dTH:i')],
+            'activity_causer_id' => [$this->user->id],
+            'activity_description' => ['drafted'],
+        ]
+    )->assertRedirect();
+
+    $activity = Activity::where('subject_type', PaymentRequest::class)
+        ->where('subject_id', $this->pr->id)
+        ->where('description', 'drafted')
+        ->firstOrFail();
+
+    expect($activity->log_name)->toBe('payment_requests')
+        ->and($activity->properties['organization_id'])->toBe($this->organization->id)
+        ->and($activity->properties['group'])->toBe('outflows')
+        ->and($activity->properties['approval_id'] ?? null)->toBeNull();
+});
+
+test('legacy null log name and properties are healed when activity trail is saved', function () {
+    $legacy = new Activity;
+    $legacy->subject_type = PaymentRequest::class;
+    $legacy->subject_id = $this->pr->id;
+    $legacy->causer_type = User::class;
+    $legacy->causer_id = $this->user->id;
+    $legacy->description = 'drafted';
+    $legacy->log_name = null;
+    $legacy->properties = null;
+    $legacy->created_at = now();
+    $legacy->save();
+
+    $this->put(
+        route('portal.backoffice.payment-requests.activity-trail.update', encrypt($this->pr->code)),
+        [
+            'activity_id' => [$legacy->id],
+            'activity_created_at' => [$legacy->created_at->format('Y-m-dTH:i')],
+            'activity_causer_id' => [$this->user->id],
+            'activity_description' => ['drafted'],
+        ]
+    )->assertRedirect();
+
+    $activity = Activity::findOrFail($legacy->id);
+
+    expect($activity->log_name)->toBe('payment_requests')
+        ->and($activity->properties['organization_id'])->toBe($this->organization->id)
+        ->and($activity->properties['group'])->toBe('outflows');
 });

@@ -73,175 +73,178 @@
       <a class="nav-link" data-bs-toggle="tab" href="#tab-audit-trail" role="tab">Audit Trail</a>
     </li>
   </ul>
+
   <div class="tab-content">
+    {{-- ========================= DOCUMENT DATA TAB ========================= --}}
     <div class="tab-pane fade show active" id="tab-document-data" role="tabpanel">
-  <div class="row">
-    <div class="col-9">
-      <div class="row invoice-add">
-        <div class="card invoice-preview-card">
-          <form  class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('portal.backoffice.sales-invoices.update', ['sales_invoice' => encrypt($invoice->code), 'category' => 'sales']) }}" method="POST" enctype="multipart/form-data">
-            @csrf
-            @method('PATCH')
-            <div class="card-body">
-              @include('_partials.displays.org-info', ['organization' => $organization])
-              <div class="row">
-                <div class="col-md-6">
-                  <div class="col-auto mb-sm-0">
-                    <h4>Invoice To: </h4>
-                  </div>
-                  <div class="col-md-8">
-                    @livewire('masterlist.customers.component.select-input', [
-                      'is_detail_show' => true,
-                      'defaultValue' => $invoice->customer_id
-                    ])
-                  </div>
-                </div>
-                  <div class="col-md-6">
-                    <dl class="row mb-2 ms-5">
-                      <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
-                      <span class="h4 text-capitalize mb-0 text-nowrap">Invoice No:</span>
-                      </dt>
-                      <dd class="col-sm-6 d-flex justify-content-md-end">
-                        <div class="w-px-150">
-                          <strong>{{ $invoice->code }}</strong>
-                        </div>
-                      </dd>
-                      <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
-                        <span class="fw-normal">Reference Code:</span>
-                      </dt>
-                      <dd class="col-sm-6 d-flex justify-content-md-end">
-                        <div class="w-100">
-                          <input type="text"
-                            id="code_optional_field"
-                            name="code_optional"
-                            value="{{ old('code_optional', $invoice->code_optional) }}"
-                            class="form-control"
-                            maxlength="30"
-                            pattern="^[A-Za-z0-9 _\\-()]{0,30}$"
-                            placeholder="Enter reference code" />
-                          <small class="text-muted">Up to 30 alphanumeric characters, spaces, underscores, dashes, and parentheses.</small>
-                        </div>
-                      </dd>
-                      <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
-                        <span class="fw-normal">Invoice Date:</span>
-                      </dt>
-                      <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-100">
-                        <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d', strtotime($invoice->inv_date)) }}" />
-                        @include('_partials.validation', [
-                          'invalid' => 'enter invoice date'
+      <div class="row">
+        <div class="col-9">
+          <div class="row invoice-add">
+            <div class="card invoice-preview-card">
+              <form  class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('portal.backoffice.sales-invoices.update', ['sales_invoice' => encrypt($invoice->code), 'category' => 'sales']) }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                @method('PATCH')
+                <div class="card-body">
+                  @include('_partials.displays.org-info', ['organization' => $organization])
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="col-auto mb-sm-0">
+                        <h4>Invoice To: </h4>
+                      </div>
+                      <div class="col-md-8">
+                        @livewire('masterlist.customers.component.select-input', [
+                          'is_detail_show' => true,
+                          'defaultValue' => $invoice->customer_id
                         ])
                       </div>
-                      </dd>
-                      <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
-                        <span class="fw-normal">Due Date:</span>
-                      </dt>
-                      <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-100">
-                        <input type="date" name="due_date" value="{{ date('Y-m-d', strtotime($invoice->due_date)) }}" class="form-control" />
-                        @include('_partials.validation', [
-                          'invalid' => 'enter due date'
-                        ])
-                      </div>
-                      </dd>
-                      <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
-                        <span class="fw-normal">Project:</span>
-                      </dt>
-                      <dd class="col-sm-6 d-flex justify-content-md-end">
-                        @livewire('masterlist.projects.component.select-input', [
-                          'notDisabled' => true,
-                          'req' => false,
-                          'defaultValue' => $invoice->project_id
-                        ])
-                      </dd>
-                      <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
-                        <span class="fw-normal">Branch Code:</span>
-                      </dt>
-                      <dd class="col-sm-6 d-flex justify-content-md-end">
-                        @include('_partials.displays.org-branch')
-                      </dd>
-                    </dl>
-                  </div>
-                </div>
-              <hr class="my-2"/>
-
-                <div>
-                  @livewire('inflows.inflow-components.inflow-item-input', [
-                    'customer_id' => old('customer_id'),
-                    'invoice_id' => $invoice->id
-                  ])
-                </div>
-
-                <hr class="my-2 mx-n4" />
-
-                <div class="row py-sm-3">
-                  <div class="col-md-6 mb-md-0 mb-1">
-                    <div class="mb-3">
-                      <label class="form-label fw-semibold">Public Notes:</label>
-                      <textarea class="editor form-control border-0" name="public_notes" id="public-notes-editor" placeholder="Invoice public notes..">{{$invoice->public_notes}}</textarea>
                     </div>
-                  </div>
-                  <div class="col-md-6 d-flex justify-content-end">
-                    @livewire('inflows.inflow-components.inflow-vat-breakdown', [
-                      'invoice_id' => $invoice->id,
-                      'selected_atc' => old('tax_code_id') ?? $invoice->taxCode?->id,
-                      'discount_type' => old('discount_type'),
-                      'discount_value' => old('discount_value')
-                    ])
-                  </div>
+                      <div class="col-md-6">
+                        <dl class="row mb-2 ms-5">
+                          <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
+                          <span class="h4 text-capitalize mb-0 text-nowrap">Invoice No:</span>
+                          </dt>
+                          <dd class="col-sm-6 d-flex justify-content-md-end">
+                            <div class="w-px-150">
+                              <strong>{{ $invoice->code }}</strong>
+                            </div>
+                          </dd>
+                          <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
+                            <span class="fw-normal">Reference Code:</span>
+                          </dt>
+                          <dd class="col-sm-6 d-flex justify-content-md-end">
+                            <div class="w-100">
+                              <input type="text"
+                                id="code_optional_field"
+                                name="code_optional"
+                                value="{{ old('code_optional', $invoice->code_optional) }}"
+                                class="form-control"
+                                maxlength="30"
+                                pattern="^[A-Za-z0-9 _\\-()]{0,30}$"
+                                placeholder="Enter reference code" />
+                              <small class="text-muted">Up to 30 alphanumeric characters, spaces, underscores, dashes, and parentheses.</small>
+                            </div>
+                          </dd>
+                          <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
+                            <span class="fw-normal">Invoice Date:</span>
+                          </dt>
+                          <dd class="col-sm-6 d-flex justify-content-md-end">
+                          <div class="w-100">
+                            <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d', strtotime($invoice->inv_date)) }}" />
+                            @include('_partials.validation', [
+                              'invalid' => 'enter invoice date'
+                            ])
+                          </div>
+                          </dd>
+                          <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
+                            <span class="fw-normal">Due Date:</span>
+                          </dt>
+                          <dd class="col-sm-6 d-flex justify-content-md-end">
+                          <div class="w-100">
+                            <input type="date" name="due_date" value="{{ date('Y-m-d', strtotime($invoice->due_date)) }}" class="form-control" />
+                            @include('_partials.validation', [
+                              'invalid' => 'enter due date'
+                            ])
+                          </div>
+                          </dd>
+                          <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
+                            <span class="fw-normal">Project:</span>
+                          </dt>
+                          <dd class="col-sm-6 d-flex justify-content-md-end">
+                            @livewire('masterlist.projects.component.select-input', [
+                              'notDisabled' => true,
+                              'req' => false,
+                              'defaultValue' => $invoice->project_id
+                            ])
+                          </dd>
+                          <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
+                            <span class="fw-normal">Branch Code:</span>
+                          </dt>
+                          <dd class="col-sm-6 d-flex justify-content-md-end">
+                            @include('_partials.displays.org-branch')
+                          </dd>
+                        </dl>
+                      </div>
+                    </div>
+                  <hr class="my-2"/>
+
+                    <div>
+                      @livewire('inflows.inflow-components.inflow-item-input', [
+                        'customer_id' => old('customer_id'),
+                        'invoice_id' => $invoice->id
+                      ])
+                    </div>
+
+                    <hr class="my-2 mx-n4" />
+
+                    <div class="row py-sm-3">
+                      <div class="col-md-6 mb-md-0 mb-1">
+                        <div class="mb-3">
+                          <label class="form-label fw-semibold">Public Notes:</label>
+                          <textarea class="editor form-control border-0" name="public_notes" id="public-notes-editor" placeholder="Invoice public notes..">{{$invoice->public_notes}}</textarea>
+                        </div>
+                      </div>
+                      <div class="col-md-6 d-flex justify-content-end">
+                        @livewire('inflows.inflow-components.inflow-vat-breakdown', [
+                          'invoice_id' => $invoice->id,
+                          'selected_atc' => old('tax_code_id') ?? $invoice->taxCode?->id,
+                          'discount_type' => old('discount_type'),
+                          'discount_value' => old('discount_value')
+                        ])
+                      </div>
+                    </div>
                 </div>
+              </form>
             </div>
-          </form>
+            @include('_partials.forms.fields.private-notes')
+          </div>
         </div>
-        @include('_partials.forms.fields.private-notes')
+
+        <div class="col-3">
+          <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+            @include('_partials.error-alert')
+            @include('_partials.warning-alert')
+            @include('_partials.danger-alert')
+            @include('_partials.info-alert')
+          </div>
+
+          @include('_partials.form-group-buttons', [
+            'removeDraft' => false,
+            'submitId' => 'submit-btn',
+            'submitText' => 'Save',
+            'submitIcon' => 'device-floppy',
+            'removeSubmit' => true
+          ])
+          @php($relatedOrder = $invoice->salesOrder)
+          @include('backoffice._partials.related-module-entries', [
+            'entries' => $relatedOrder ? [[
+              'module' => 'Sales Order',
+              'code' => $relatedOrder->code,
+              'url' => route('portal.backoffice.sales-orders.alter', encrypt($relatedOrder->code)),
+            ]] : [],
+          ])
+        </div>
       </div>
     </div>
 
-    <div class="col-3">
-      <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
-        @include('_partials.error-alert')
-        @include('_partials.warning-alert')
-        @include('_partials.danger-alert')
-        @include('_partials.info-alert')
-      </div>
-
-      @include('_partials.form-group-buttons', [
-        'removeDraft' => false,
-        'submitId' => 'submit-btn',
-        'submitText' => 'Save',
-        'submitIcon' => 'device-floppy',
-        'removeSubmit' => true
-      ])
-    </div>
-  </div>
-    </div>
-
+    {{-- ========================= AUDIT TRAIL TAB ========================= --}}
     <div class="tab-pane fade" id="tab-audit-trail" role="tabpanel">
       @php($auditChecklistStatus = $auditChecklists['status'] ?? 'this status')
-      @php($salesInvoiceActivityOptions = [
-          'draft created',
-          'created for approval',
-          'created for review',
-          'updated for review',
-          'updated for approval',
-          'marked reviewed',
-          'marked approved',
-          'sent to client for review',
-          'uploaded with form file',
-          'uploaded CWT 2307 Tax certificate file',
-          'set to partially collected',
-          'set to fully collected',
-          'reverse to partially collected',
-          'deleted',
-          'restored',
+      @php($auditChecklists = array_merge($auditChecklists, \App\Support\BackofficeChecklist\InvoiceChecklist::build($invoice, $auditChecklistStatus)))
+      @include('backoffice._partials.document-audit-trail', [
+          'entity' => $invoice,
+          'routePrefix' => 'portal.backoffice.sales-invoices',
+          'allowedStatuses' => $allowedStatuses,
+          'auditChecklists' => $auditChecklists,
+          'checklistStatus' => $auditChecklistStatus,
+          'descriptionOptions' => \App\Support\BackofficeChecklist\InvoiceChecklist::descriptions(),
+          'auditStatusWarning' => [
+              'currentStatus' => $invoice->currentStatus()?->name,
+              'fromStatuses' => ['Partially collected', 'Fully collected', 'Tax certificate on-hand'],
+              'toStatuses' => ['Draft', 'For Review', 'For Approval', 'Approved', 'Sent to client'],
+              'hasLinked' => $invoice->histories()->exists(),
+              'message' => 'Related collection entries should be deleted first before moving that status back.',
+          ],
       ])
-      @include('backoffice._partials.move-status', ['entity' => $invoice, 'allowedStatuses' => $allowedStatuses, 'routePrefix' => 'portal.backoffice.sales-invoices'])
-      <br>
-      @include('backoffice._partials.document-review-trail', ['entity' => $invoice, 'routePrefix' => 'portal.backoffice.sales-invoices', 'checklist' => $auditChecklists['review'] ?? null, 'checklistStatus' => $auditChecklistStatus])
-      <br>
-      @include('backoffice._partials.document-activity-trail', ['entity' => $invoice, 'routePrefix' => 'portal.backoffice.sales-invoices', 'checklist' => $auditChecklists['activity'] ?? null, 'checklistStatus' => $auditChecklistStatus, 'descriptionOptions' => $salesInvoiceActivityOptions])
-      <br>
-      @include('backoffice._partials.document-signatory-trail', ['entity' => $invoice, 'routePrefix' => 'portal.backoffice.sales-invoices', 'checklist' => $auditChecklists['signatory'] ?? null, 'checklistStatus' => $auditChecklistStatus])
     </div>
   </div>
 </div>
@@ -274,7 +277,6 @@
           <h5 class="modal-title">Select Customer Address</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-
         <div class="modal-body">
           @livewire('core.address.customer-address-modal')
         </div>

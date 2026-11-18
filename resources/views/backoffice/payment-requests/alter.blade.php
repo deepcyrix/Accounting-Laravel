@@ -341,11 +341,22 @@
             @include('_partials.info-alert')
           </div>
 
-          <div class="d-grid gap-2">
-            <button type="submit" id="save-btn" class="btn btn-primary mb-1" onclick="document.getElementById('prf_status').value='draft'; document.getElementById('prf-form').submit();">
-              <i class="ti ti-device-floppy icon"></i> Save
-            </button>
-          </div>
+          @include('_partials.form-group-buttons', [
+            'removeDraft' => false,
+            'submitId' => 'submit-btn',
+            'submitText' => 'Save',
+            'submitIcon' => 'device-floppy',
+            'removeSubmit' => true
+          ])
+
+          @php($relatedVoucherEntries = collect()
+            ->merge($pr->cashVouchers->map(fn ($v) => ['module' => 'Cash Voucher', 'code' => $v->code, 'url' => route('portal.backoffice.cash-vouchers.alter', encrypt($v->code))]))
+            ->merge($pr->checkVouchers->map(fn ($v) => ['module' => 'Check Voucher', 'code' => $v->code, 'url' => route('portal.backoffice.check-vouchers.alter', encrypt($v->code))]))
+            ->merge($pr->pettyCashVouchers->map(fn ($v) => ['module' => 'Petty Cash Voucher', 'code' => $v->code, 'url' => route('portal.backoffice.petty-cash-vouchers.alter', encrypt($v->code))]))
+            ->merge($pr->telexVouchers->map(fn ($v) => ['module' => 'Telex Voucher', 'code' => $v->code, 'url' => route('portal.backoffice.telex-vouchers.alter', encrypt($v->code))]))
+            ->merge($pr->disbursementVouchers->map(fn ($v) => ['module' => 'Disbursement Voucher', 'code' => $v->code, 'url' => route('portal.backoffice.vouchers.alter', encrypt($v->code))]))
+            ->all())
+          @include('backoffice._partials.related-module-entries', ['entries' => $relatedVoucherEntries])
 
           <div class="card">
             <div class="card-body">
@@ -362,8 +373,14 @@
 
     <div class="tab-pane fade" id="tab-audit-trail" role="tabpanel">
       @php($auditChecklistStatus = $auditChecklists['status'] ?? 'this status')
-      @php($paymentRequestActivityOptions = [
-          'drafted',
+      @php($auditChecklists = array_merge($auditChecklists, \App\Support\BackofficeChecklist\PaymentRequestChecklist::build($pr, $auditChecklistStatus)))
+      @include('backoffice._partials.document-audit-trail',
+      ['entity' => $pr,
+      'routePrefix' => 'portal.backoffice.payment-requests',
+      'allowedStatuses' => $allowedStatuses,
+      'auditChecklists' => $auditChecklists,
+      'checklistStatus' => $auditChecklistStatus,
+      'descriptionOptions' => \App\Support\BackofficeChecklist\PaymentRequestChecklist::descriptions([
           'created from cash advance',
           'created from project cash advance',
           'created from cash voucher',
@@ -373,25 +390,9 @@
           'created from disbursement voucher',
           'created from invoice payment',
           'created from wire transfer',
-          'saved for approval',
           'reviewed',
-          'marked reviewed',
           'approved',
-          'marked approved',
-          'closed',
-          'uploaded with bank/wire transfer document',
-          'uploaded with EWT document',
-          'linked a cash advance',
-          'deleted',
-          'restored',
-      ])
-      @include('backoffice._partials.move-status', ['entity' => $pr, 'allowedStatuses' => $allowedStatuses, 'routePrefix' => 'portal.backoffice.payment-requests'])
-      <br>
-      @include('backoffice._partials.document-review-trail', ['entity' => $pr, 'routePrefix' => 'portal.backoffice.payment-requests', 'checklist' => $auditChecklists['review'] ?? null, 'checklistStatus' => $auditChecklistStatus])
-      <br>
-      @include('backoffice._partials.document-activity-trail', ['entity' => $pr, 'routePrefix' => 'portal.backoffice.payment-requests', 'checklist' => $auditChecklists['activity'] ?? null, 'checklistStatus' => $auditChecklistStatus, 'descriptionOptions' => $paymentRequestActivityOptions])
-      <br>
-      @include('backoffice._partials.document-signatory-trail', ['entity' => $pr, 'routePrefix' => 'portal.backoffice.payment-requests', 'checklist' => $auditChecklists['signatory'] ?? null, 'checklistStatus' => $auditChecklistStatus])
+      ])])
     </div>
   </div>
 </div>
@@ -568,13 +569,8 @@
   });
 </script>
 <script type="text/javascript" defer>
-  $('#draft-btn').click(function() {
-    addHiddenInput('status', 'draft');
-    var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
-    document.getElementById('prf-form').dispatchEvent(new Event('submit'));
-  });
   $('#submit-btn').click(function() {
-    addHiddenInput('status', 'submitted');
+    addHiddenInput('status', 'draft');
     document.getElementById('prf-form').dispatchEvent(new Event('submit'));
   });
   function addHiddenInput(name, value) {

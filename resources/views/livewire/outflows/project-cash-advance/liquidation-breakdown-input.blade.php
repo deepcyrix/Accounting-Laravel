@@ -423,6 +423,7 @@
                                 data-bs-toggle="tooltip"
                                 data-bs-placement="bottom"
                                 data-bs-original-title="Delete Liquidation"
+                                onclick="const tooltip = bootstrap.Tooltip.getInstance(this); if (tooltip) { tooltip.hide(); tooltip.dispose(); } document.querySelectorAll('.tooltip').forEach((el) => el.remove());"
                                 wire:click.prevent="removeItem({{ $itemIndex }})"
                                 >
                                 <i class="ti ti-trash icon"></i>

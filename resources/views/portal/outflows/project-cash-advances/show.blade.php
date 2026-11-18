@@ -2,6 +2,19 @@
 
 @section('title', 'Project Cash Advance Details')
 
+@section('header-actions')
+  @php
+    $alterableStatuses = ['draft', 'review', 'submitted', 'uploaded', 'liquidated', 'approved'];
+  @endphp
+  @if (auth()->user()->type === 'backoffice' && in_array($advanceEntry->currentStatus()?->name, $alterableStatuses, true))
+    <div class="col-auto ms-auto">
+      <a href="{{ route('portal.backoffice.project-cash-advances.alter', $cipher) }}" class="btn btn-warning">
+        <i class="ti ti-edit icon"></i> <span>Alter Document</span>
+      </a>
+    </div>
+  @endif
+@endsection
+
 @section('vendor-styles')
 @endsection
 

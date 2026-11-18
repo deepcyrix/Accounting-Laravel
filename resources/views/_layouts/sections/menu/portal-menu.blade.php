@@ -1,4 +1,3 @@
-
 <header class="navbar navbar-expand-md fixed-top navbar-light d-print-none">
   <div class="container-fluid">
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu">
@@ -10,9 +9,6 @@
       </a>
     </h1>
     <div class="navbar-nav flex-row order-md-last">
-      {{-- <a href="/lock-screen?url={{ url()->current() }}" class="nav-link px-0" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Lock Screen">
-        <i class="ti ti-lock icon"></i>
-      </a> --}}
       @php
         $larecipe_version = config('larecipe.versions.default');
       @endphp
@@ -22,22 +18,8 @@
       <a class="nav-link nav-link-expand px-0" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Maximize Screen">
         <i class="ti ti-maximize icon" style="cursor:pointer"></i>
       </a>
-      {{-- <a href="?theme=dark" class="nav-link px-0 hide-theme-dark" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Enable Dark Mode">
-        <i class="ti ti-moon icon"></i>
-      </a>
-      <a href="?theme=light" class="nav-link px-0 hide-theme-light" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Enable light mode">
-        <i class="ti ti-sun icon"></i>
-      </a> --}}
-       <div class="nav-item dropdown d-md-flex">
-        {{-- @include('_layouts.sections.menu.menu-items.user-notifications',
-        [
-          'unread_notifications' => auser()->notificationsOver()
-            ->organizationWide()
-            ->where('read_at', null)
-            ->count()
-        ]) --}}
-             <livewire:notification.user-notif />
-
+      <div class="nav-item dropdown d-md-flex">
+        <livewire:notification.user-notif />
       </div>
       <div class="nav-item dropdown">
         @include('_layouts.sections.menu.menu-items.org-dropdown')
@@ -153,7 +135,7 @@
               </a>
               @endcan
               @can('list vouchers')
-              <a class="dropdown-item {{ activeMenu('portal.telex-vouchers.index') }}" href="{{ route('portal.vouchers.index') }}">
+              <a class="dropdown-item {{ activeMenu('portal.vouchers.index') }}" href="{{ route('portal.vouchers.index') }}">
                 <span class="nav-link-title">Disbursement Vouchers</span>
               </a>
               @endcan
@@ -178,13 +160,11 @@
                 <span class="nav-link-title">Bank Accounts</span>
               </a>
               @endcan
-
               @can('list bank-transactions')
               <a class="dropdown-item {{ activeMenu('portal.bank-transactions.index') }}" href="{{ route('portal.bank-transactions.index') }}">
                 <span class="nav-link-title">Bank Transactions</span>
               </a>
               @endcan
-
               @can('list bank-transactions')
               <a class="dropdown-item {{ activeMenu('portal.bank-recons.index') }}" href="{{ route('portal.bank-recons.index') }}">
                 <span class="nav-link-title">Bank Recons</span>
@@ -206,7 +186,6 @@
                 <span class="nav-link-title">Custodians</span>
               </a>
               @endcan
-
               @can('list fund-accounts')
               <a class="dropdown-item {{ activeMenu('portal.fund-accounts.index') }}" href="{{ route('portal.fund-accounts.index') }}">
                 <span class="nav-link-title">Fund Accounts</span>
@@ -220,7 +199,6 @@
             </div>
           </li>
           @endcanany
-          {{-- deposits/withdrawals --}}
           @canany([
             'list aging-reports',
             'list accounts-payable-aging-reports',
@@ -262,9 +240,6 @@
                         <span class="nav-link-title">ARC Report</span>
                       </a>
                     @endcan
-                    {{-- <a class="dropdown-item {{ activeMenu('portal.in-house-sales-trends.index') }}" href="{{ route('portal.in-house-sales-trends.index') }}">
-                      <span class="nav-link-title">In House Sales Trend</span>
-                    </a> --}}
                     @can('list collection-summaries')
                       <a class="dropdown-item {{ activeMenu('portal.collection-summaries.index') }}" href="{{ route('portal.collection-summaries.index') }}">
                         <span class="nav-link-title">Collection Summary</span>
@@ -285,11 +260,6 @@
                         <span class="nav-link-title">Sales Detail Report</span>
                       </a>
                     @endcan
-                    {{-- @can('list overpayments')
-                      <a class="dropdown-item {{ activeMenu('portal.overpayments.customer') }}" href="{{ route('portal.overpayments.index') }}">
-                        <span class="nav-link-title">Overpayments</span>
-                      </a>
-                    @endcan --}}
                   </div>
                 @endcanany
                 @canany([
@@ -367,51 +337,50 @@
                   <div class="dropdown-menu-column">
                     <div class="topnavheader">
                       Accounting
-                      @can('list trial-balances')
-                        <a class="dropdown-item {{ activeMenu('portal.trial-balances.index') }}" href="{{ route('portal.trial-balances.index') }}">
-                          <span class="nav-link-title">Trial Balance</span>
-                        </a>
-                      @endcan
-                      @can('list general-ledger-summaries')
-                        <a class="dropdown-item {{ activeMenu('portal.general-ledger-summaries.index') }}" href="{{ route('portal.general-ledger-summaries.index') }}">
-                          <span class="nav-link-title">General Ledger Summary</span>
-                        </a>
-                      @endcan
-                      <a class="dropdown-item {{ activeMenu('portal.general-ledger-details.index') }}" href="{{ route('portal.general-ledger-details.index') }}">
-                        <span class="nav-link-title">General Ledger Detail</span>
-                      </a>
-                      <a class="dropdown-item {{ activeMenu('portal.journal-entry-summaries.index') }}" href="{{ route('portal.journal-entry-summaries.index') }}">
-                        <span class="nav-link-title">Journal Entry Summary List</span>
-                      </a>
-                      @can('list sales-journals')
-                        <a class="dropdown-item {{ activeMenu('portal.journal-reports.sales') }}" href="{{ route('portal.journal-reports.sales') }}">
-                          <span class="nav-link-title">Sales Journal</span>
-                        </a>
-                      @endcan
-                      @can('list cash-receipt-journals')
-                        <a class="dropdown-item {{ activeMenu('portal.journal-reports.cash-receipts') }}" href="{{ route('portal.journal-reports.cash-receipts') }}">
-                          <span class="nav-link-title">Cash Receipts Journal</span>
-                        </a>
-                      @endcan
-                      @can('list purchase-journals')
-                        <a class="dropdown-item {{ activeMenu('portal.journal-reports.purchases') }}" href="{{ route('portal.journal-reports.purchases') }}">
-                          <span class="nav-link-title">Purchase Journal</span>
-                        </a>
-                      @endcan
-                      @can('list cash-disbursement-journals')
-                        <a class="dropdown-item {{ activeMenu('portal.journal-reports.cash-disbursements') }}" href="{{ route('portal.journal-reports.cash-disbursements') }}">
-                          <span class="nav-link-title">Cash Disbursement Journal</span>
-                        </a>
-                      @endcan
-                      @can('list manual-journals')
-                        <a class="dropdown-item {{ activeMenu('portal.journal-reports.manual') }}" href="{{ route('portal.journal-reports.manual') }}">
-                          <span class="nav-link-title">Manual Journal</span>
-                        </a>
-                      @endcan
                     </div>
+                    @can('list trial-balances')
+                      <a class="dropdown-item {{ activeMenu('portal.trial-balances.index') }}" href="{{ route('portal.trial-balances.index') }}">
+                        <span class="nav-link-title">Trial Balance</span>
+                      </a>
+                    @endcan
+                    @can('list general-ledger-summaries')
+                      <a class="dropdown-item {{ activeMenu('portal.general-ledger-summaries.index') }}" href="{{ route('portal.general-ledger-summaries.index') }}">
+                        <span class="nav-link-title">General Ledger Summary</span>
+                      </a>
+                    @endcan
+                    <a class="dropdown-item {{ activeMenu('portal.general-ledger-details.index') }}" href="{{ route('portal.general-ledger-details.index') }}">
+                      <span class="nav-link-title">General Ledger Detail</span>
+                    </a>
+                    <a class="dropdown-item {{ activeMenu('portal.journal-entry-summaries.index') }}" href="{{ route('portal.journal-entry-summaries.index') }}">
+                      <span class="nav-link-title">Journal Entry Summary List</span>
+                    </a>
+                    @can('list sales-journals')
+                      <a class="dropdown-item {{ activeMenu('portal.journal-reports.sales') }}" href="{{ route('portal.journal-reports.sales') }}">
+                        <span class="nav-link-title">Sales Journal</span>
+                      </a>
+                    @endcan
+                    @can('list cash-receipt-journals')
+                      <a class="dropdown-item {{ activeMenu('portal.journal-reports.cash-receipts') }}" href="{{ route('portal.journal-reports.cash-receipts') }}">
+                        <span class="nav-link-title">Cash Receipts Journal</span>
+                      </a>
+                    @endcan
+                    @can('list purchase-journals')
+                      <a class="dropdown-item {{ activeMenu('portal.journal-reports.purchases') }}" href="{{ route('portal.journal-reports.purchases') }}">
+                        <span class="nav-link-title">Purchase Journal</span>
+                      </a>
+                    @endcan
+                    @can('list cash-disbursement-journals')
+                      <a class="dropdown-item {{ activeMenu('portal.journal-reports.cash-disbursements') }}" href="{{ route('portal.journal-reports.cash-disbursements') }}">
+                        <span class="nav-link-title">Cash Disbursement Journal</span>
+                      </a>
+                    @endcan
+                    @can('list manual-journals')
+                      <a class="dropdown-item {{ activeMenu('portal.journal-reports.manual') }}" href="{{ route('portal.journal-reports.manual') }}">
+                        <span class="nav-link-title">Manual Journal</span>
+                      </a>
+                    @endcan
                   </div>
                 @endcanany
-
                 @if (
                   auser()->email == 'p.esquivel@deepofficegroup.com' ||
                   auser()->type == 'backoffice' ||
@@ -462,20 +431,61 @@
               </a>
               <div class="dropdown-menu" data-bs-popper="static">
                 <div class="dropdown-menu-columns">
+                  {{-- Inflows Column --}}
                   <div class="dropdown-menu-column">
                     <div class="topnavheader">
                       Inflows
                     </div>
+                    <a class="dropdown-item {{ activeMenu('portal.backoffice.sales-orders.index') }}" href="{{ route('portal.backoffice.sales-orders.index') }}">
+                      <span class="nav-link-title">Sales Orders</span>
+                    </a>
+                    <a class="dropdown-item {{ activeMenu('portal.backoffice.job-orders.index') }}" href="{{ route('portal.backoffice.job-orders.index') }}">
+                      <span class="nav-link-title">Job Orders</span>
+                    </a>
                     <a class="dropdown-item {{ activeMenu('portal.backoffice.sales-invoices.index') }}" href="{{ route('portal.backoffice.sales-invoices.index') }}">
                       <span class="nav-link-title">Sales Invoices</span>
                     </a>
+                    <a class="dropdown-item {{ activeMenu('portal.backoffice.service-invoices.index') }}" href="{{ route('portal.backoffice.service-invoices.index') }}">
+                      <span class="nav-link-title">Service Billing</span>
+                    </a>
+                    <a class="dropdown-item {{ activeMenu('portal.backoffice.progress-billing-invoices.index') }}" href="{{ route('portal.backoffice.progress-billing-invoices.index') }}">
+                      <span class="nav-link-title">Progress Billing Invoices</span>
+                    </a>
+                    <a class="dropdown-item {{ activeMenu('portal.backoffice.acknowledgement-receipts.index') }}" href="{{ route('portal.backoffice.acknowledgement-receipts.index') }}">
+                      <span class="nav-link-title">Acknowledgement Receipts</span>
+                    </a>
+                    <a class="dropdown-item {{ activeMenu('portal.backoffice.other-inflows.index') }}" href="{{ route('portal.backoffice.other-inflows.index') }}">
+                      <span class="nav-link-title">Other Inflows</span>
+                    </a>
                   </div>
+                  {{-- Outflows Column --}}
                   <div class="dropdown-menu-column">
                     <div class="topnavheader">
                       Outflows
                     </div>
                     <a class="dropdown-item {{ activeMenu('portal.backoffice.payment-requests.index') }}" href="{{ route('portal.backoffice.payment-requests.index') }}">
                       <span class="nav-link-title">Payment Requests</span>
+                    </a>
+                    <a class="dropdown-item {{ activeMenu('portal.backoffice.cash-advances.index') }}" href="{{ route('portal.backoffice.cash-advances.index') }}">
+                      <span class="nav-link-title">Cash Advances</span>
+                    </a>
+                    <a class="dropdown-item {{ activeMenu('portal.backoffice.project-cash-advances.index') }}" href="{{ route('portal.backoffice.project-cash-advances.index') }}">
+                      <span class="nav-link-title">Project Cash Advances</span>
+                    </a>
+                    <a class="dropdown-item {{ activeMenu('portal.backoffice.cash-vouchers.index') }}" href="{{ route('portal.backoffice.cash-vouchers.index') }}">
+                      <span class="nav-link-title">Cash Vouchers</span>
+                    </a>
+                    <a class="dropdown-item {{ activeMenu('portal.backoffice.check-vouchers.index') }}" href="{{ route('portal.backoffice.check-vouchers.index') }}">
+                      <span class="nav-link-title">Check Vouchers</span>
+                    </a>
+                    <a class="dropdown-item {{ activeMenu('portal.backoffice.petty-cash-vouchers.index') }}" href="{{ route('portal.backoffice.petty-cash-vouchers.index') }}">
+                      <span class="nav-link-title">Petty Cash Vouchers</span>
+                    </a>
+                    <a class="dropdown-item {{ activeMenu('portal.backoffice.telex-vouchers.index') }}" href="{{ route('portal.backoffice.telex-vouchers.index') }}">
+                      <span class="nav-link-title">Telex Vouchers</span>
+                    </a>
+                    <a class="dropdown-item {{ activeMenu('portal.backoffice.vouchers.index') }}" href="{{ route('portal.backoffice.vouchers.index') }}">
+                      <span class="nav-link-title">Disbursement Vouchers</span>
                     </a>
                   </div>
                 </div>

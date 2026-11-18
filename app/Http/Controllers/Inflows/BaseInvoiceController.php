@@ -911,11 +911,11 @@ class BaseInvoiceController extends Controller
         if ($order) {
             $invoice->sales_order_id = $order->id;
             $status = new StatusFlag([
-                'name' => "With $this->lcModuleSingle",
-                'remarks' => "Sales Order has been marked with $this->ucModuleSingle created",
+                'name' => 'With invoice',
+                'remarks' => 'Sales Order has been marked with invoice',
             ]);
             $order->statusFlags()->save($status);
-            tracelog($order, "marked with $this->lcModuleSingle created");
+            tracelog($order, 'marked with invoice created');
             Notification::send($order->creator, new StatusChangedNotification($order));
         }
         $invoice->organization_id = auser()->active_organization_id;

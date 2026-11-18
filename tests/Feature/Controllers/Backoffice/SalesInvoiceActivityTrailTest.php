@@ -205,3 +205,25 @@ test('editing a draft activity to marked approved generates an approval id', fun
     expect($activity->properties['approval_id'] ?? null)->not->toBeNull()
         ->and($this->invoice->approvers()->where('type', 'approver')->count())->toBe(1);
 });
+
+test('manual non-approval activity records log name and properties', function () {
+    $this->put(
+        route('portal.backoffice.sales-invoices.activity-trail.update', encrypt($this->invoice->code)),
+        [
+            'activity_id' => [''],
+            'activity_created_at' => [now()->format('Y-m-dTH:i')],
+            'activity_causer_id' => [$this->user->id],
+            'activity_description' => ['draft created'],
+        ]
+    )->assertRedirect();
+
+    $activity = Activity::where('subject_type', Invoice::class)
+        ->where('subject_id', $this->invoice->id)
+        ->where('description', 'draft created')
+        ->firstOrFail();
+
+    expect($activity->log_name)->toBe('invoices')
+        ->and($activity->properties['organization_id'])->toBe($this->organization->id)
+        ->and($activity->properties['group'])->toBe('inflows')
+        ->and($activity->properties['approval_id'] ?? null)->toBeNull();
+});

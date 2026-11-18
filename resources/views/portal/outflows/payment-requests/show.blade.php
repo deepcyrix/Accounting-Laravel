@@ -68,8 +68,8 @@
         <div class="col-12 mb-3">
           @include('_partials.journal-entry-button',[
             'url' => route('portal.journal-entries.documentIndex', [
-              'model' => encrypt(\App\Models\Outflows\PaymentRequest::class), 
-              'id' => encrypt($pr->code), 
+              'model' => encrypt(\App\Models\Outflows\PaymentRequest::class),
+              'id' => encrypt($pr->code),
             ])
           ])
         </div>
@@ -113,7 +113,7 @@
           @endif
         @endif
         @if(
-          $currentStatus->name == 'Draft' || 
+          $currentStatus->name == 'Draft' ||
           $currentStatus->name == 'For Review' ||
           $currentStatus->name == 'For Approval')
           @include('_particles.cta-draft', [
@@ -221,7 +221,7 @@
         @if($currentStatus->name == 'Approved' && $pr->hasApprovedVoucherFile())
           @if (!empty($pr->relatedVoucher()))
             @if (
-              ($pr->type == 'ca' && !empty($pr->cashAdvance)) || 
+              ($pr->type == 'ca' && !empty($pr->cashAdvance)) ||
               ($pr->type == 'pca' && !empty($pr->projectCashAdvance)) ||
               !in_array($pr->type, ['ca', 'pca'])
             )
@@ -511,7 +511,7 @@
                 ])
               @endif
             @endif
-            
+
           @endcan
 
           @cannot('approver payment-requests')

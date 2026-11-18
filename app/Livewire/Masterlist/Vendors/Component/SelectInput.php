@@ -28,7 +28,9 @@ class SelectInput extends Component
         }
 
         $vendor = Vendor::find($vendor_id);
-        $address = $vendor->activeAddress()?->entry_display;
+        $address = $vendor?->activeAddress()?->entry_display
+            ?? $vendor?->primaryAddress()?->entry_display
+            ?? $vendor?->addresses()->first()?->entry_display;
 
         if ($this->is_detail_show) {
             $this->skipRender();

@@ -1,15 +1,17 @@
 <?php
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * @param  int|string  $key
- * @param  \Illuminate\Database\Eloquent\Model|mixed  $model
+ * @param  Model|mixed  $model
  * @param  string  $columnName
- * @return \Illuminate\Pagination\LengthAwarePaginator|mixed
+ * @return LengthAwarePaginator|mixed
  */
-function setSessionDateRangePaginate(Request $request, $key, $model, $columnName)
+function setSessionDateRangePaginate(Request $request, $key, $model, $columnName, $perPage = 50)
 {
     if ($request->daterange) {
         $ranges = explode(' - ', $request->daterange);
@@ -17,20 +19,20 @@ function setSessionDateRangePaginate(Request $request, $key, $model, $columnName
         $endDate = Carbon::createFromFormat('m/d/Y', $ranges[1])->endOfDay();
         $request->merge([
             'startdate' => $startDate,
-            'enddate'=> $endDate,
+            'enddate' => $endDate,
             'string_startdate' => $startDate->format('m/d/Y'),
             'string_enddate' => $endDate->format('m/d/Y'),
         ]);
         $model = $model->whereBetween($columnName, [$startDate, $endDate]);
     }
 
-    return $model->paginate(50)->withQueryString();
+    return $model->paginate($perPage)->withQueryString();
 }
 
 /**
- * @param  \Illuminate\Database\Eloquent\Model|mixed  $model
+ * @param  Model|mixed  $model
  * @param  string  $column_columnNamename
- * @return \Illuminate\Database\Eloquent\Model|mixed
+ * @return Model|mixed
  */
 function dateRangeSession($model, $columnName)
 {
@@ -49,10 +51,10 @@ function dateRangeSession($model, $columnName)
 }
 
 /**
- * @param  \Illuminate\Database\Eloquent\Model|mixed  $model
+ * @param  Model|mixed  $model
  * @param  mixed  $header
  * @param  mixed  $datas
- * @return \Generator<int, mixed, mixed, void>
+ * @return Generator<int, mixed, mixed, void>
  */
 function generatorModel($model, $header, $datas)
 {
@@ -65,7 +67,7 @@ function generatorModel($model, $header, $datas)
 
 /**
  * @param  mixed  $sheets
- * @return \Generator<mixed, \Closure(): \Generator<int, mixed, mixed, void>, mixed, void>
+ * @return Generator<mixed, Closure(): Generator<int, mixed, mixed, void>, mixed, void>
  */
 function generatorSheet($sheets)
 {

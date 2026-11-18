@@ -24,7 +24,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * When present, controller route declarations will automatically be prefixed with this namespace.
      */
-    //protected $namespace = 'App\\Http\\Controllers';
+    // protected $namespace = 'App\\Http\\Controllers';
 
     /**
      * Define your route model bindings, pattern filters, etc.
@@ -62,6 +62,9 @@ class RouteServiceProvider extends ServiceProvider
 
             Route::middleware('web')
                 ->group(base_path('routes/portal-outflows.php'));
+
+            Route::middleware('web')
+                ->group(base_path('routes/portal-backoffice.php'));
 
             Route::middleware('web')
                 ->group(base_path('routes/portal-inflows.php'));

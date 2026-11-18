@@ -42,7 +42,7 @@
                     @case('Approved by client')
                       <span class="badge badge-outline text-lime text-capitalize fw-normal fs-6">Approved by client</span>
                       @break
-                    @case('With sales invoice')
+                    @case('With invoice')
                       <span class="badge badge-outline text-azure text-capitalize fw-normal fs-6">With invoice</span>
                       @break
                     @case('Fulfilled')

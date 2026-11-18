@@ -157,7 +157,7 @@ class OtherInflowController extends Controller
     }
 
 
-    public function storePeriod($request, $startDate = null , $endDate = null, $period = null)
+    public function storePeriod($request, $startDate = null , $endDate = null, $period = null, bool $logActivity = true)
     {
         if ($period == null) {
             $period = new OtherInflowPeriod;
@@ -186,9 +186,11 @@ class OtherInflowController extends Controller
         // Address
         $period->address_id = $request->selected_customer_address_id;
         $period->save();
-        tracelog($period, $log);
+        if ($logActivity) {
+            tracelog($period, $log);
+        }
         createSignatories($period, $request);
-        $this->setFlags($period, $request, $log);
+        $this->setFlags($period, $request, $log, $logActivity);
 
         if ($period->project_id) {
             attachCustomerToProject(project: $period->project, customerId: $request->customer_id);
@@ -197,7 +199,7 @@ class OtherInflowController extends Controller
         return $period;
     }
 
-    public function storeInflows($request, $expectedDate, $parent_period, $startDate = null, $endDate = null, ?array $block = null)
+    public function storeInflows($request, $expectedDate, $parent_period, $startDate = null, $endDate = null, ?array $block = null, bool $logActivity = true)
     {
         // 1. Try to find the existing inflow: by submitted id first (custom re-dating),
         //    else by date as today. Note: this module intentionally does NOT use withTrashed().
@@ -249,9 +251,11 @@ class OtherInflowController extends Controller
         }
 
         $ot->save();
-        tracelog($ot, $log);
+        if ($logActivity) {
+            tracelog($ot, $log);
+        }
         createSignatories($ot, $request);
-        $this->setFlags($ot, $request, $log);
+        $this->setFlags($ot, $request, $log, $logActivity);
 
         // 3. Handle inflow items
         if ($block !== null) {
@@ -643,7 +647,7 @@ class OtherInflowController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(OtherInflowStoreRequest $request, $cipher)
+    public function update(OtherInflowStoreRequest $request, $cipher, bool $logActivity = true)
     {
         if ($request->type !== 'custom') {
             $isValidJson = Str::isJson($request->brk_lines);
@@ -678,9 +682,10 @@ class OtherInflowController extends Controller
                         $request,
                         $expectedDate,
                         $expectedDate,
-                        $cipher
+                        $cipher,
+                        $logActivity
                     );
-                    $otherInflow = $this->storeInflows(request: $request, expectedDate: $expectedDate, parent_period: $parent_period);
+                    $otherInflow = $this->storeInflows(request: $request, expectedDate: $expectedDate, parent_period: $parent_period, logActivity: $logActivity);
 
                     $parent_period->otherInflows()
                         ->whereNotIn('id', [$otherInflow->id])
@@ -694,7 +699,8 @@ class OtherInflowController extends Controller
                         $request,
                         $startDate,
                         $endDate,
-                        $cipher
+                        $cipher,
+                        $logActivity
                     );
                     $interval = $startDate->diffInDays($endDate);
                     $entriesCount = $interval + 1;
@@ -707,7 +713,7 @@ class OtherInflowController extends Controller
                             expectedDate: $currentDate,
                             parent_period: $parent_period,
                             startDate: $startDate,
-                            endDate: $endDate
+                            endDate: $endDate, logActivity: $logActivity
                         );
                         $validInflows[] = $inflow->id;
                     }
@@ -726,7 +732,8 @@ class OtherInflowController extends Controller
                         $request,
                         $startDate,
                         $endDate,
-                        $cipher
+                        $cipher,
+                        $logActivity
                     );
 
                     $selectedWeekday = $request->weekday;
@@ -739,7 +746,7 @@ class OtherInflowController extends Controller
                                 expectedDate: $currentDate,
                                 parent_period: $parent_period,
                                 startDate: $startDate,
-                                endDate: $endDate
+                                endDate: $endDate, logActivity: $logActivity
                             );
                             $validInflows[] = $inflow->id;
                         }
@@ -760,7 +767,8 @@ class OtherInflowController extends Controller
                         $request,
                         $startDate,
                         $endDate,
-                        $cipher
+                        $cipher,
+                        $logActivity
                     );
                     $selectedDay = $currentDate->day;
                     $validInflows = [];
@@ -796,7 +804,8 @@ class OtherInflowController extends Controller
                         $request,
                         $startDate,
                         $endDate,
-                        $cipher
+                        $cipher,
+                        $logActivity
                     );
                     $recurrences = getQuarterlyRecurrences($startDate, $endDate, $expectedDate);
 
@@ -807,7 +816,7 @@ class OtherInflowController extends Controller
                             expectedDate: $recurrence,
                             parent_period: $parent_period,
                             startDate: $startDate,
-                            endDate: $endDate
+                            endDate: $endDate, logActivity: $logActivity
                         );
 
                         $validInflows[] = $inflow->id;
@@ -826,7 +835,8 @@ class OtherInflowController extends Controller
                         $request,
                         $startDate,
                         $endDate,
-                        $cipher
+                        $cipher,
+                        $logActivity
                     );
                     $startYear = Carbon::parse($startDate)->year;
                     $endYear = Carbon::parse($endDate)->year;
@@ -840,7 +850,7 @@ class OtherInflowController extends Controller
                             expectedDate: $currentDate,
                             parent_period: $parent_period,
                             startDate: $startDate,
-                            endDate: $endDate
+                            endDate: $endDate, logActivity: $logActivity
                         );
 
                         $validInflows[] = $inflow->id;
@@ -861,7 +871,7 @@ class OtherInflowController extends Controller
                     $rangeStart = $dates->first();
                     $rangeEnd   = $dates->last();
 
-                    $parent_period = $this->storePeriod($request, $rangeStart, $rangeEnd, $cipher);
+                    $parent_period = $this->storePeriod($request, $rangeStart, $rangeEnd, $cipher, $logActivity);
 
                     $validInflows = [];
                     foreach ($blocks as $block) {
@@ -871,7 +881,8 @@ class OtherInflowController extends Controller
                             parent_period: $parent_period,
                             startDate: $rangeStart,
                             endDate: $rangeEnd,
-                            block: $block
+                            block: $block,
+                            logActivity: $logActivity
                         );
                         $validInflows[] = $inflow->id;
                     }
@@ -1276,7 +1287,7 @@ class OtherInflowController extends Controller
         ]);
     }
 
-    private function setFlags($module, $request, $action)
+    private function setFlags($module, $request, $action, bool $logActivity = true)
     {
         if ($request->status == 'draft') {
             $status = new StatusFlag([
@@ -1284,14 +1295,18 @@ class OtherInflowController extends Controller
                 'remarks' => "$this->moduleTitleSingular draft $action",
             ]);
             $module->statusFlags()->save($status);
-            tracelog($module, "draft $action");
+            if ($logActivity) {
+                tracelog($module, "draft $action");
+            }
         } else if ($request->status == 'active') {
             $status = new StatusFlag([
                 'name' => 'Active',
                 'remarks' => "$this->moduleTitleSingular save as active",
             ]);
             $module->statusFlags()->save($status);
-            tracelog($module, 'save as active');
+            if ($logActivity) {
+                tracelog($module, 'save as active');
+            }
         } else if ($request->status == 'received') {
             $status = new StatusFlag([
                 'name' => 'Received',
@@ -1299,14 +1314,18 @@ class OtherInflowController extends Controller
                 'remarks' => "$this->moduleTitleSingular set as received",
             ]);
             $module->statusFlags()->save($status);
-            tracelog($module, 'set as received');
+            if ($logActivity) {
+                tracelog($module, 'set as received');
+            }
         } else {
             $status = new StatusFlag([
                 'name' => 'None',
                 'remarks' => "",
             ]);
             $module->statusFlags()->save($status);
-            tracelog($module, '');
+            if ($logActivity) {
+                tracelog($module, '');
+            }
         }
     }
 }

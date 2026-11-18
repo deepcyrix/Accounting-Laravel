@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Inflows\OrderItemBreakdown;
+use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\SalesOrderItem;
 use Illuminate\Container\Container;
 use Illuminate\Database\Capsule\Manager as Capsule;
@@ -230,4 +231,24 @@ test('a second save with an unchanged status leaves the trail and the activity l
 
     expect(Capsule::table('status_flags')->count())->toBe(1)
         ->and($pending->logger()->logs)->toBe(['drafted']);
+});
+
+test('saving an Approved by client order does not regress it to Draft', function () {
+    $order = orderStub(1);
+
+    Capsule::table('status_flags')->insert([
+        'flaggable_type' => SalesOrder::class,
+        'flaggable_id' => 1,
+        'name' => 'Approved by client',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    // The backoffice Document Data Save posts status=draft for any
+    // non-Sent order; that post must not move an approved order back.
+    callSavePath('recordStatus', [$order, 'draft', 'updated']);
+
+    $names = Capsule::table('status_flags')->orderBy('id')->pluck('name')->all();
+
+    expect($names)->toBe(['Approved by client']);
 });

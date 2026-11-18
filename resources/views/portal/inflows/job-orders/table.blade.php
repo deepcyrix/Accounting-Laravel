@@ -83,7 +83,7 @@
               @endif
               @can('delete job-orders')
                 @php
-                  $unsafeList = ['Approved by client', 'With service invoice', 'Served'];
+                  $unsafeList = ['Approved by client', 'With invoice', 'Served'];
                 @endphp
                 {{-- @if(in_array($item->currentStatus()->name, $unsafeList))
                   <a class="me-1 delete-record disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>

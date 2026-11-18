@@ -15,7 +15,7 @@
             <a class="show-record" href="{{ route('portal.backoffice.sales-invoices.alter', encrypt($item->code)) }}">{{ $item->code }}</a>
           </td>
           <td class="text-start">
-            @switch($item->currentStatus()?->name)
+            @switch($item->userFacingStatus()?->name)
               @case('Draft')
                 <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">Draft</span>
                 @break
@@ -35,7 +35,14 @@
                 <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">Partially collected</span>
                 @break
               @case('Fully collected')
-                <span class="badge badge-outline text-green text-capitalize fw-normal fs-6">Fully collected</span>
+                @if ($item->tax_code_id)
+                  <span class="badge badge-outline text-warning fw-normal fs-6 text-start">
+                    <span class="d-block">Tax Certificate Receivable</span>
+                    <span class="d-block text-muted small fw-normal">Fully collected / is_tax_cert=yes</span>
+                  </span>
+                @else
+                  <span class="badge badge-outline text-green text-capitalize fw-normal fs-6">Fully collected</span>
+                @endif
                 @break
               @case('Tax certificate on-hand')
                 <span class="badge badge-outline text-azure text-capitalize fw-normal fs-6">Tax cert on-hand</span>

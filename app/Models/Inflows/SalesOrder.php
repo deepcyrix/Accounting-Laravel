@@ -2,6 +2,8 @@
 
 namespace App\Models\Inflows;
 
+use App\Concerns\ApprovableTrait;
+use App\Concerns\AssigneeAndReviewTrait;
 use App\Concerns\BranchCodeTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\PdfDocumentSettingTrait;
@@ -22,18 +24,19 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Kyslik\ColumnSortable\Sortable;
 use Illuminate\Support\Facades\DB;
+use Kyslik\ColumnSortable\Sortable;
 
 class SalesOrder extends Model
 {
-    use HasFactory, OrganizationTrait, Searchable, SoftDeletes, Sortable, StatusSortable;
-    use StatusFlagTrait;
-    use HasPermissionTrait;
+    use ApprovableTrait;
+    use AssigneeAndReviewTrait;
     use BranchCodeTrait;
+    use HasFactory, OrganizationTrait, Searchable, SoftDeletes, Sortable, StatusSortable;
+    use HasPermissionTrait;
     use PdfDocumentSettingTrait;
+    use StatusFlagTrait;
 
     protected $connection = 'mysql';
 
@@ -100,7 +103,7 @@ class SalesOrder extends Model
 
     public function getCategoryFolderAttribute(): string
     {
-        return match($this->category) {
+        return match ($this->category) {
             'sales' => 'sales-orders',
             'service' => 'job-orders',
         };
@@ -108,7 +111,7 @@ class SalesOrder extends Model
 
     public function getDocumentTypeAttribute()
     {
-        return match($this->category) {
+        return match ($this->category) {
             'sales' => 'sales-orders',
             'service' => 'job-orders',
         };
@@ -135,8 +138,9 @@ class SalesOrder extends Model
     {
         return $this->morphToMany(Category::class, 'categorizable')
                     // ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
-                    ->withTimestamps();
+            ->withTimestamps();
     }
+
     public function salesOrderItems(): HasMany
     {
         return $this->hasMany(SalesOrderItem::class);
@@ -197,19 +201,25 @@ class SalesOrder extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            DB::transaction(function () use ($model) {
+            DB::beginTransaction();
+            try {
                 $categoryMap = [
                     'sales' => 'SO',
                     'service' => 'JO',
                 ];
                 $model->code = generateModelCode(
-                    $model, 
-                    $categoryMap[$model->category], 
+                    $model,
+                    $categoryMap[$model->category],
                     true,
                     'category',
                     $model->category
                 );
-            });
+                DB::commit();
+            } catch (\Exception $e) {
+                DB::rollBack();
+                report($e);
+                throw $e;
+            }
         });
 
         static::created(function ($model) {

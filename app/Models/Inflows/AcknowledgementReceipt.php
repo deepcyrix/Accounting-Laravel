@@ -3,17 +3,17 @@
 namespace App\Models\Inflows;
 
 use App\Concerns\ApprovableTrait;
+use App\Concerns\AssigneeAndReviewTrait;
+use App\Concerns\BankReconFilterable;
 use App\Concerns\BranchCodeTrait;
 use App\Concerns\Core\HasPermissionTrait;
 use App\Concerns\JournalEntryTrait;
-use App\Concerns\BankReconFilterable;
 use App\Concerns\PdfDocumentSettingTrait;
 use App\Concerns\StatusFlagTrait;
 use App\Contracts\ReconTransactionDetails;
 use App\Models\Bank;
 use App\Models\Banking\BankTransaction;
 use App\Models\Core\Category;
-use App\Models\Core\JournalEntry;
 use App\Models\Customer;
 use App\Models\MediaFile;
 use App\Models\Money;
@@ -23,31 +23,30 @@ use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
 use App\Models\Signatory;
-use App\Models\StatusFlag;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Kyslik\ColumnSortable\Sortable;
 use Illuminate\Support\Facades\DB;
+use Kyslik\ColumnSortable\Sortable;
 
 class AcknowledgementReceipt extends Model implements ReconTransactionDetails
 {
     use ApprovableTrait;
+    use AssigneeAndReviewTrait;
+    use BankReconFilterable;
+    use BranchCodeTrait;
     use HasFactory;
+    use HasPermissionTrait;
+    use JournalEntryTrait;
     use OrganizationTrait;
+    use PdfDocumentSettingTrait;
     use Searchable;
     use SoftDeletes;
     use Sortable;
-    use StatusSortable;
-    use JournalEntryTrait;
-    use BankReconFilterable;
     use StatusFlagTrait;
-    use HasPermissionTrait;
-    use BranchCodeTrait;
-    use PdfDocumentSettingTrait;
+    use StatusSortable;
 
     protected $fillable = [
         'code',
@@ -110,7 +109,7 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
 
     protected $observables = [
         'uploaded',
-        'mirrorCategory'
+        'mirrorCategory',
     ];
 
     public function getJournalDescriptionAttribute()
@@ -135,7 +134,7 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
 
     public function getDocumentTypeAttribute()
     {
-        return "acknowledgment-receipts";
+        return 'acknowledgment-receipts';
     }
 
     public function journalRequiredTaxFields(): array
@@ -146,7 +145,7 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
             'supporting_document',
             'vat_quarter_filled',
             'itr_quarter',
-            'ewt_quarter'
+            'ewt_quarter',
         ];
     }
 
@@ -158,8 +157,8 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
     public function bankTransactions()
     {
         return $this->morphToMany(BankTransaction::class, 'transactable')
-                    ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
-                    ->withTimestamps();
+            ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
+            ->withTimestamps();
     }
 
     public function histories()
@@ -196,7 +195,7 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
     {
         return $this->morphToMany(Category::class, 'categorizable')
                     // ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
-                    ->withTimestamps();
+            ->withTimestamps();
     }
 
     public function signatories()
@@ -237,7 +236,6 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
         $this->fireModelEvent('uploaded');
     }
 
-
     public function mirrorCategory()
     {
         $this->fireModelEvent('mirrorCategory');
@@ -247,11 +245,13 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
     /**
      * RECON TRANSACTION INTERFACE CLASSES START
      */
-    public function getCode() {
+    public function getCode()
+    {
         return $this->code;
     }
 
-    public function getAmount() {
+    public function getAmount()
+    {
         $amount = $this->amount;
 
         return floatval($amount);
@@ -260,7 +260,7 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
     public function getDetails()
     {
         return [
-            'url' => route(userSide().".acknowledgement-receipts.show", encrypt($this->code)),
+            'url' => route(userSide().'.acknowledgement-receipts.show', encrypt($this->code)),
             'project' => $this->project->name ?? 'N/A',
             'customer' => $this->customer->entry ?? 'N/A',
             'description' => $this->description ?? 'N/A',
@@ -280,32 +280,40 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
     public function getBankTransactions()
     {
         return $this->bankTransactions()
-                ->select('bank_transactions.id', 'bank_transactions.balance', 'bank_account_id','deposit','withdrawal','date', 'desc', 'reference', 'remarks') // Adjust columns as needed
-                ->with(['bankAccount' => function ($query) {
-                    // $query->select('id'); // Specify columns for bankAccount here
-                }])
-                ->get()->toArray();
+            ->select('bank_transactions.id', 'bank_transactions.balance', 'bank_account_id', 'deposit', 'withdrawal', 'date', 'desc', 'reference', 'remarks') // Adjust columns as needed
+            ->with(['bankAccount' => function ($query) {
+                // $query->select('id'); // Specify columns for bankAccount here
+            }])
+            ->get()->toArray();
     }
 
-    public function getOutstandingAmount() {
+    public function getOutstandingAmount()
+    {
         return $this->bankTransactions->sum('pivot.outstanding_amount');
     }
 
-    public function getAllocatedAmount() {
+    public function getAllocatedAmount()
+    {
         return $this->bankTransactions->sum('pivot.allocated_amount');
     }
+
     /**
      * RECON TRANSACTION INTERFACE CLASSES END
      */
-
     public static function boot()
     {
         parent::boot();
 
         static::creating(function ($model) {
-            DB::transaction(function () use ($model) {
+            DB::beginTransaction();
+            try {
                 $model->code = generateModelCode($model, 'AR', true);
-            });
+                DB::commit();
+            } catch (\Exception $e) {
+                DB::rollBack();
+                report($e);
+                throw $e;
+            }
         });
 
         static::created(function ($model) {
@@ -320,7 +328,7 @@ class AcknowledgementReceipt extends Model implements ReconTransactionDetails
             }
         });
 
-        //observer for model after restoring will also restore the child related data
+        // observer for model after restoring will also restore the child related data
         static::restoring(function ($model) {});
     }
 }

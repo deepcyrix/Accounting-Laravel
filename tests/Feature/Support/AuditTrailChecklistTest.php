@@ -134,9 +134,14 @@ test('draft checklist requires drafted activity and prepared signature only', fu
     $checklist = AuditTrailChecklist::for($this->pr);
 
     expect($checklist['status'])->toBe('Draft')
-        ->and($checklist['review'])->toBeEmpty()
+        ->and(checklistMap($checklist['review']))->toBe([
+            'Reviewer assigned' => false,
+            'Approver assigned' => false,
+            'Reviewed decision by reviewer' => false,
+            'Approved decision by approver' => false,
+        ])
         ->and(checklistMap($checklist['activity']))->toBe(['draft created' => true])
-        ->and(checklistMap($checklist['signatory']))->toBe(['Prepared by' => true]);
+        ->and(checklistMap($checklist['signatory']))->toBe(['Prepared by' => true, 'Reviewed by' => false, 'Approved by' => false]);
 });
 
 test('draft checklist leaves missing entries unchecked', function () {
@@ -146,7 +151,7 @@ test('draft checklist leaves missing entries unchecked', function () {
     $checklist = AuditTrailChecklist::for($this->pr);
 
     expect(checklistMap($checklist['activity']))->toBe(['Drafted' => false])
-        ->and(checklistMap($checklist['signatory']))->toBe(['Prepared by' => false]);
+        ->and(checklistMap($checklist['signatory']))->toBe(['Prepared by' => false, 'Reviewed by' => false, 'Approved by' => false]);
 });
 
 test('for review checklist requires assignees, saved for approval activity and prepared signature', function () {
@@ -162,12 +167,14 @@ test('for review checklist requires assignees, saved for approval activity and p
     expect(checklistMap($checklist['review']))->toBe([
         'Reviewer assigned' => true,
         'Approver assigned' => true,
+        'Reviewed decision by reviewer' => false,
+        'Approved decision by approver' => false,
     ])
         ->and(checklistMap($checklist['activity']))->toBe([
             'Drafted' => true,
             'Save for approval' => true,
         ])
-        ->and(checklistMap($checklist['signatory']))->toBe(['Prepared by' => true]);
+        ->and(checklistMap($checklist['signatory']))->toBe(['Prepared by' => true, 'Reviewed by' => false, 'Approved by' => false]);
 });
 
 test('for approval checklist requires a reviewed decision and reviewed signature', function () {
@@ -187,6 +194,7 @@ test('for approval checklist requires a reviewed decision and reviewed signature
         'Reviewer assigned' => true,
         'Approver assigned' => true,
         'Reviewed decision by reviewer' => true,
+        'Approved decision by approver' => false,
     ])
         ->and(checklistMap($checklist['activity']))->toBe([
             'Drafted' => true,
@@ -196,6 +204,7 @@ test('for approval checklist requires a reviewed decision and reviewed signature
         ->and(checklistMap($checklist['signatory']))->toBe([
             'Prepared by' => true,
             'Reviewed by' => true,
+            'Approved by' => false,
         ]);
 });
 
@@ -293,12 +302,12 @@ test('approval policy disabled skips review requirements for for approval status
 
     $checklist = AuditTrailChecklist::for($this->pr);
 
-    expect($checklist['review'])->toBeEmpty()
+    expect(checklistMap($checklist['review']))->toBe(['Approved decision by approver' => false])
         ->and(checklistMap($checklist['activity']))->toBe([
             'Drafted' => true,
             'Save for approval' => true,
         ])
-        ->and(checklistMap($checklist['signatory']))->toBe(['Prepared by' => true]);
+        ->and(checklistMap($checklist['signatory']))->toBe(['Prepared by' => true, 'Approved by' => false]);
 });
 
 test('approval policy disabled requires approval but not reviewed for approved status', function () {
@@ -356,9 +365,14 @@ test('sales invoice draft checklist requires drafted activity and prepared signa
     $checklist = AuditTrailChecklist::for($this->invoice);
 
     expect($checklist['status'])->toBe('Draft')
-        ->and($checklist['review'])->toBeEmpty()
+        ->and(checklistMap($checklist['review']))->toBe([
+            'Reviewer assigned' => false,
+            'Approver assigned' => false,
+            'Reviewed decision by reviewer' => false,
+            'Approved decision by approver' => false,
+        ])
         ->and(checklistMap($checklist['activity']))->toBe(['draft created' => true])
-        ->and(checklistMap($checklist['signatory']))->toBe(['Prepared by' => true]);
+        ->and(checklistMap($checklist['signatory']))->toBe(['Prepared by' => true, 'Reviewed by' => false, 'Approved by' => false]);
 });
 
 test('sales invoice for review checklist requires assignees and submission activity', function () {
@@ -374,12 +388,14 @@ test('sales invoice for review checklist requires assignees and submission activ
     expect(checklistMap($checklist['review']))->toBe([
         'Reviewer assigned' => true,
         'Approver assigned' => true,
+        'Reviewed decision by reviewer' => false,
+        'Approved decision by approver' => false,
     ])
         ->and(checklistMap($checklist['activity']))->toBe([
             'Drafted' => true,
             'Save for approval' => true,
         ])
-        ->and(checklistMap($checklist['signatory']))->toBe(['Prepared by' => true]);
+        ->and(checklistMap($checklist['signatory']))->toBe(['Prepared by' => true, 'Reviewed by' => false, 'Approved by' => false]);
 });
 
 test('sales invoice for approval checklist requires reviewed decision', function () {
@@ -399,6 +415,7 @@ test('sales invoice for approval checklist requires reviewed decision', function
         'Reviewer assigned' => true,
         'Approver assigned' => true,
         'Reviewed decision by reviewer' => true,
+        'Approved decision by approver' => false,
     ])
         ->and(checklistMap($checklist['activity']))->toBe([
             'Drafted' => true,
@@ -408,6 +425,7 @@ test('sales invoice for approval checklist requires reviewed decision', function
         ->and(checklistMap($checklist['signatory']))->toBe([
             'Prepared by' => true,
             'Reviewed by' => true,
+            'Approved by' => false,
         ]);
 });
 

@@ -2,6 +2,19 @@
 
 @section('title', 'Acknowledgement Receipt Details')
 
+@section('header-actions')
+  @php
+    $alterableStatuses = ['Draft', 'Pending', 'Received'];
+  @endphp
+  @if (auth()->user()->type === 'backoffice' && in_array($receipt->currentStatus()?->name, $alterableStatuses, true))
+    <div class="col-auto ms-auto">
+      <a href="{{ route('portal.backoffice.acknowledgement-receipts.alter', $cipher) }}" class="btn btn-warning">
+        <i class="ti ti-edit icon"></i> <span>Alter Document</span>
+      </a>
+    </div>
+  @endif
+@endsection
+
 @section('vendor-styles')
 @endsection
 

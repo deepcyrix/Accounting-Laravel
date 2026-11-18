@@ -13,11 +13,10 @@ use App\Models\Inflows\SalesOrder;
 use App\Models\Project;
 use App\Models\StatusFlag;
 use App\Models\TaxCode;
-use App\Models\User;
 use App\Support\AuditTrailChecklist;
-use Carbon\Carbon;
+use App\Support\AuditTrailSync;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class SalesInvoiceController extends Controller
 {
@@ -27,6 +26,9 @@ class SalesInvoiceController extends Controller
         'For Approval' => 3,
         'Approved' => 4,
         'Sent to client' => 5,
+        'Partially collected' => 6,
+        'Fully collected' => 7,
+        'Tax certificate on-hand' => 8,
     ];
 
     private array $signatoryTypes = [
@@ -41,45 +43,21 @@ class SalesInvoiceController extends Controller
         return array_keys($this->statusOrder);
     }
 
-    private function statusesUpTo(string $target): array
-    {
-        if (! isset($this->statusOrder[$target])) {
-            return array_keys($this->statusOrder);
-        }
-
-        $maxOrder = $this->statusOrder[$target];
-        $result = [];
-
-        foreach ($this->statusOrder as $name => $order) {
-            if ($order <= $maxOrder) {
-                $result[] = $name;
-            }
-        }
-
-        return $result;
-    }
-
     public function index(Request $request)
     {
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
+        $listedStatus = listModuleStatuses('sales-invoices');
 
-        $visibleStatuses = $this->statusesUpTo('Sent to client');
-
-        $invoices = Invoice::organizationWide()
+        $invoicesQuery = Invoice::organizationWide()
             ->with(['moneyable.currency', 'customer', 'statusFlags', 'creator'])
             ->categoryWide(moduleCategory('sales-invoices'))
             ->search($search)
-            ->latest()
-            ->paginate(15)
-            ->withQueryString();
+            ->sortable()
+            ->statusSort($status, $listedStatus)
+            ->latest();
 
-        $invoices->setCollection(
-            $invoices->getCollection()->filter(function ($invoice) use ($visibleStatuses) {
-                $current = $invoice->currentStatus()?->name;
-
-                return $current && in_array($current, $visibleStatuses, true);
-            })
-        );
+        $invoices = setSessionDateRangePaginate($request, 'invoices', $invoicesQuery, 'inv_date', 20);
 
         $organization = auser()->organization;
         $breadcrumbs = [
@@ -87,6 +65,10 @@ class SalesInvoiceController extends Controller
             ['name' => 'Backoffice'],
             ['name' => "Sales Invoices for $organization->name"],
         ];
+
+        if ($request->ajax()) {
+            return view('backoffice.sales-invoices.table', compact('invoices'));
+        }
 
         return view('backoffice.sales-invoices.index', compact('invoices', 'breadcrumbs'));
     }
@@ -97,6 +79,71 @@ class SalesInvoiceController extends Controller
         $portal->update($request, $cipher);
 
         return redirect()->route('portal.backoffice.sales-invoices.index');
+    }
+
+    /**
+     * Single save for the combined audit-trail card (document-audit-trail.blade.php).
+     * Wraps every section in one DB transaction so either everything lands
+     * or nothing does — backoffice-only via the `type:backoffice` route group.
+     */
+    public function updateAuditTrail(Request $request, $cipher)
+    {
+        $organization = auser()->organization;
+        $invoice = Invoice::where('organization_id', $organization->id)
+            ->whereCode(decrypt($cipher))
+            ->firstOrFail();
+
+        // Validate the assignee conflict before mutating anything.
+        if ($message = AuditTrailSync::assigneeConflictMessage($invoice, $request)) {
+            return redirect()
+                ->route('portal.backoffice.sales-invoices.alter', encrypt($invoice->code))
+                ->withDanger($message);
+        }
+
+        $allowed = $this->allowedStatusesFor($invoice->currentStatus()?->name);
+
+        if ($request->filled('status')) {
+            $request->validate([
+                'status' => 'required|string|in:'.implode(',', $allowed),
+                'remarks' => 'nullable|string',
+            ]);
+        }
+
+        $currentStatus = $invoice->currentStatus()?->name;
+        $requestedStatus = $request->filled('status') ? $request->input('status') : null;
+        $statusBlocked = $requestedStatus
+            && $requestedStatus !== $currentStatus
+            && in_array($currentStatus, ['Partially collected', 'Fully collected', 'Tax certificate on-hand'], true)
+            && in_array($requestedStatus, ['Draft', 'For Review', 'For Approval', 'Approved', 'Sent to client'], true)
+            && $invoice->histories()->exists();
+
+        DB::beginTransaction();
+        try {
+                if ($requestedStatus && ! $statusBlocked) {
+                    AuditTrailSync::syncStatus($invoice, $requestedStatus);
+                }
+
+                AuditTrailSync::syncAssignees($invoice, $request);
+                AuditTrailSync::syncReviews($invoice, $request);
+                // Signatories before activities: an "approved" activity stamp is
+                // created/updated from approvers(), so activities sync last.
+                AuditTrailSync::syncSignatories($invoice, $request);
+                AuditTrailSync::syncActivities($invoice, $request);
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            report($e);
+            throw $e;
+        }
+
+        $redirect = redirect()
+            ->route('portal.backoffice.sales-invoices.alter', encrypt($invoice->code));
+
+        if ($statusBlocked) {
+            return $redirect->withDanger('Related collection entries should be deleted first before moving that status back.');
+        }
+
+        return $redirect->withSuccess('Audit trail saved.');
     }
 
     public function storeReviewTrail(Request $request, $cipher)
@@ -237,162 +284,11 @@ class SalesInvoiceController extends Controller
             ->whereCode(decrypt($cipher))
             ->firstOrFail();
 
-        $orgUserIds = $invoice->organization->users->pluck('id')->map(fn ($id) => (int) $id)->all();
-
-        $ids = $request->input('activity_id', []);
-        $createdAts = $request->input('activity_created_at', []);
-        $causerIds = $request->input('activity_causer_id', []);
-        $descriptions = $request->input('activity_description', []);
-
-        $keptIds = [];
-
-        foreach ($descriptions as $i => $description) {
-            $activityId = $ids[$i] ?? null;
-            $createdAt = $createdAts[$i] ?? null;
-            $causerId = $causerIds[$i] ?? null;
-
-            if ($causerId !== null && ! in_array((int) $causerId, $orgUserIds, true)) {
-                $causerId = null;
-            }
-
-            if ($activityId) {
-                $activity = Activity::where('subject_type', Invoice::class)
-                    ->where('subject_id', $invoice->id)
-                    ->where('id', $activityId)
-                    ->first();
-
-                if (! $activity) {
-                    continue;
-                }
-
-                if ($createdAt) {
-                    $activity->created_at = date('Y-m-d H:i:s', strtotime($createdAt));
-                }
-                if ($causerId) {
-                    $activity->causer_type = User::class;
-                    $activity->causer_id = $causerId;
-                }
-                $activity->description = $description ?? $activity->description;
-                if ($this->isApprovalActivity($activity->description)) {
-                    $activity->properties = $this->withApprovalId(
-                        $invoice,
-                        $activity,
-                        $causerId ?: $activity->causer_id ?: auser()->id
-                    );
-                }
-                $activity->save();
-
-                $keptIds[] = $activity->id;
-
-                continue;
-            }
-
-            if (trim((string) $description) === '') {
-                continue;
-            }
-
-            $activity = new Activity;
-            $activity->subject_type = Invoice::class;
-            $activity->subject_id = $invoice->id;
-            $activity->causer_type = User::class;
-            $activity->causer_id = $causerId ?: auser()->id;
-            $activity->description = $description;
-            $activity->created_at = $createdAt
-                ? date('Y-m-d H:i:s', strtotime($createdAt))
-                : now();
-            if ($this->isApprovalActivity($description)) {
-                $activity->properties = $this->withApprovalId(
-                    $invoice,
-                    $activity,
-                    $causerId ?: auser()->id
-                );
-            }
-            $activity->save();
-
-            $keptIds[] = $activity->id;
-        }
-
-        Activity::where('subject_type', Invoice::class)
-            ->where('subject_id', $invoice->id)
-            ->whereNotIn('id', $keptIds)
-            ->delete();
+        AuditTrailSync::syncActivities($invoice, $request);
 
         return redirect()
             ->route('portal.backoffice.sales-invoices.alter', encrypt($invoice->code))
             ->withSuccess('Activity trail updated.');
-    }
-
-    private function isApprovalActivity(?string $description): bool
-    {
-        $normalized = strtolower(trim(preg_replace('/\s+/', ' ', $description ?? '')));
-
-        return (bool) preg_match('/\bapproved\b/', $normalized);
-    }
-
-    private function withApprovalId(Invoice $invoice, Activity $activity, ?int $actorId): Collection
-    {
-        $properties = $activity->properties instanceof Collection
-            ? $activity->properties
-            : collect($activity->properties ?? []);
-
-        $creatorId = $actorId ?: auser()->id;
-        $creator = User::find($creatorId);
-        $position = $creator?->userPosition?->select('position')
-            ->where('organization_id', $invoice->organization_id)
-            ->first()?->position;
-
-        $date = $activity->created_at ? Carbon::parse($activity->created_at) : now();
-        $existingApprovalId = $properties->get('approval_id');
-
-        if ($existingApprovalId) {
-            $approvable = $invoice->approvers()
-                ->where('type', 'approver')
-                ->where('code', $existingApprovalId)
-                ->first();
-
-            if ($approvable) {
-                $changed = false;
-
-                if ((int) $approvable->creator_id !== (int) $creatorId) {
-                    $approvable->creator_id = $creatorId;
-                    $changed = true;
-                }
-
-                $existingDate = $approvable->date_approved ? Carbon::parse($approvable->date_approved) : null;
-
-                if ($existingDate?->format('Y-m-d H:i:s') !== $date->format('Y-m-d H:i:s')) {
-                    $approvable->date_approved = $date;
-                    $changed = true;
-                }
-
-                if ($changed) {
-                    $approvable->organization_id = $invoice->organization_id;
-                    $approvable->position = $position;
-                    $approvable->code = Approvable::generateCode($approvable);
-                    $approvable->save();
-
-                    return $properties->merge([
-                        'organization_id' => $invoice->organization_id,
-                        'approval_id' => $approvable->code,
-                    ]);
-                }
-
-                return $properties;
-            }
-        }
-
-        $approver = $invoice->approvers()->create([
-            'organization_id' => $invoice->organization_id,
-            'creator_id' => $creatorId,
-            'date_approved' => $date,
-            'position' => $position,
-            'type' => 'approver',
-        ]);
-
-        return $properties->merge([
-            'organization_id' => $invoice->organization_id,
-            'approval_id' => $approver->code,
-        ]);
     }
 
     public function setStatus(Request $request, $cipher)
@@ -409,16 +305,24 @@ class SalesInvoiceController extends Controller
             'remarks' => 'nullable|string',
         ]);
 
-        $status = new StatusFlag([
-            'name' => $validated['status'],
-            'remarks' => '',
-            'creator_id' => auser()->id,
-        ]);
-        $invoice->statusFlags()->save($status);
+        $currentStatus = $invoice->currentStatus()?->name;
+        $requestedStatus = $validated['status'];
+
+        if ($requestedStatus !== $currentStatus
+            && in_array($currentStatus, ['Partially collected', 'Fully collected', 'Tax certificate on-hand'], true)
+            && in_array($requestedStatus, ['Draft', 'For Review', 'For Approval', 'Approved', 'Sent to client'], true)
+            && $invoice->histories()->exists()
+        ) {
+            return redirect()
+                ->route('portal.backoffice.sales-invoices.alter', encrypt($invoice->code))
+                ->withDanger('Related collection entries should be deleted first before moving that status back.');
+        }
+
+        AuditTrailSync::syncStatus($invoice, $requestedStatus);
 
         return redirect()
             ->route('portal.backoffice.sales-invoices.alter', encrypt($invoice->code))
-            ->withSuccess("Status moved to {$validated['status']}.");
+            ->withSuccess("Status moved to {$requestedStatus}.");
     }
 
     public function edit($cipher)

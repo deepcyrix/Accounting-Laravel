@@ -2,6 +2,19 @@
 
 @section('title', 'Job Order Details')
 
+@section('header-actions')
+  @php
+    $alterableStatuses = ['Draft', 'Sent to client', 'Approved by client', 'With invoice', 'Served'];
+  @endphp
+  @if (auth()->user()->type === 'backoffice' && in_array($order->currentStatus()?->name, $alterableStatuses, true))
+    <div class="col-auto ms-auto">
+      <a href="{{ route('portal.backoffice.job-orders.alter', $cipher) }}" class="btn btn-warning">
+        <i class="ti ti-edit icon"></i> <span>Alter Document</span>
+      </a>
+    </div>
+  @endif
+@endsection
+
 @section('vendor-styles')
 @endsection
 

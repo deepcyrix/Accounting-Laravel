@@ -537,10 +537,10 @@ class LiquidationBreakdownInput extends Component
     {
         $liquidation = Liquidation::find($item['lq_id']);
         foreach ($liquidation->attachments()->whereType('sf')->get() as $lqsf) {
-            if ($lqsf && sftpFileExists($lqsf->attachment)) {
-                $lqsf->delete();
+            if ($lqsf->attachment && sftpFileExists($lqsf->attachment)) {
                 deleteSftpFile($lqsf->attachment);
             }
+            $lqsf->delete();
         }
         $liquidation->delete();
     }

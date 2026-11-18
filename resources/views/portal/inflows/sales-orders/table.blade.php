@@ -85,7 +85,7 @@
               @endif
               @can('delete sales-orders')
                 {{-- @php
-                  $unsafeList = ['Approved by client', 'With sales invoice', 'Fulfilled'];
+                  $unsafeList = ['Approved by client', 'With invoice', 'Fulfilled'];
                 @endphp
                 @if(in_array($item->currentStatus()->name, $unsafeList))
                   <a class="me-1 delete-record disabled-tbl-action cursor-not-allowed" ><i class="ti ti-trash"></i>

@@ -2,6 +2,8 @@
 
 namespace App\Models\Inflows;
 
+use App\Concerns\ApprovableTrait;
+use App\Concerns\AssigneeAndReviewTrait;
 use App\Concerns\BankReconPeriodFilterable;
 use App\Concerns\BranchCodeTrait;
 use App\Concerns\Core\HasPermissionTrait;
@@ -16,27 +18,27 @@ use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
 use App\Models\Signatory;
-use App\Models\StatusFlag;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Kyslik\ColumnSortable\Sortable;
 
 class OtherInflowPeriod extends Model
 {
+    use ApprovableTrait;
+    use AssigneeAndReviewTrait;
     use BankReconPeriodFilterable;
+    use BranchCodeTrait;
     use HasFactory;
+    use HasPermissionTrait;
     use OrganizationTrait;
     use Searchable;
     use SoftDeletes;
     use Sortable;
-    use StatusSortable;
     use StatusFlagTrait;
-    use HasPermissionTrait;
-    use BranchCodeTrait;
+    use StatusSortable;
 
     protected $fillable = [
         'organization_id',
@@ -142,12 +144,11 @@ class OtherInflowPeriod extends Model
     /**
      * Morph relationships
      */
-
     public function categories()
     {
         return $this->morphToMany(Category::class, 'categorizable')
                     // ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
-                    ->withTimestamps();
+            ->withTimestamps();
     }
 
     public function signatories()
@@ -158,7 +159,7 @@ class OtherInflowPeriod extends Model
     public function scenarios()
     {
         return $this->morphToMany(ScenarioReport::class, 'scenarable')
-                    ->withPivot(['included']);
+            ->withPivot(['included']);
     }
 
     /**
@@ -184,12 +185,18 @@ class OtherInflowPeriod extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            DB::transaction(function () use ($model) {
+            DB::beginTransaction();
+            try {
                 $model->code = generateModelCode($model, 'OP', true);
-            });
+                DB::commit();
+            } catch (\Exception $e) {
+                DB::rollBack();
+                report($e);
+                throw $e;
+            }
         });
 
-        static::created( function($model) {
+        static::created(function ($model) {
             $model->addToScenario();
         });
 

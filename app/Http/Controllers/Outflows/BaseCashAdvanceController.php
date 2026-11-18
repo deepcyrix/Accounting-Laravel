@@ -432,7 +432,7 @@ class BaseCashAdvanceController extends Controller
         }
     }
 
-    public function update(Request $request, $cipher)
+    public function update(Request $request, $cipher, bool $logActivity = true)
     {
         $request->validate((new $this->moduleRequestClass())->rules(), (new $this->moduleRequestClass())->messages());
         DB::beginTransaction();
@@ -479,13 +479,17 @@ class BaseCashAdvanceController extends Controller
                 $advanceEntry->drafted_date = date('Y-m-d H:i:s');
                 $advanceEntry->save();
                 // $this->setFlags($advanceEntry, $request, 'updated',  $advanceEntry->drafted_date);
-                tracelog($advanceEntry, 'drafted');
+                if ($logActivity) {
+                    tracelog($advanceEntry, 'drafted');
+                }
             } else {
                 $advanceEntry->submitted_date = date('Y-m-d H:i:s');
                 $advanceEntry->save();
                 // $this->setFlags($advanceEntry, $request, 'updated',  $advanceEntry->submitted_date);
                 // Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
-                tracelog($advanceEntry, 'submitted');
+                if ($logActivity) {
+                    tracelog($advanceEntry, 'submitted');
+                }
             }
             DB::commit();
 

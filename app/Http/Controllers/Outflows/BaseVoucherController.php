@@ -476,7 +476,7 @@ class BaseVoucherController extends Controller
         }
     }
 
-    public function update(BaseVoucherFormRequest $request, $cipher)
+    public function update(BaseVoucherFormRequest $request, $cipher, bool $logActivity = true)
     {
         session()->forget('voucherType');
         session(['voucherType' => $this->kbModulePlural]);
@@ -616,11 +616,15 @@ class BaseVoucherController extends Controller
             if ($voucher->latestStatus->name == 'draft') {
                 $voucher->drafted_date = date('Y-m-d H:i:s');
                 $voucher->save();
-                tracelog($voucher, 'drafted');
+                if ($logActivity) {
+                    tracelog($voucher, 'drafted');
+                }
             } else {
                 $voucher->submitted_date = date('Y-m-d H:i:s');
                 $voucher->save();
-                tracelog($voucher, 'submitted');
+                if ($logActivity) {
+                    tracelog($voucher, 'submitted');
+                }
             }
             DB::commit();
             $status_msg = [

@@ -56,30 +56,21 @@ class AuditTrailChecklist
 
     private static function reviewItems(Model $entity, int $rank, bool $policyEnabled): array
     {
-        $items = [];
-
+        // Checklists are rendered in full with min_rank thresholds and react
+        // client-side to the selected status; only the approval policy filters
+        // here (it changes which items exist, not when they appear).
         if (! $policyEnabled) {
-            if ($rank >= self::STATUS_RANKS['approved']) {
-                $items[] = self::item('Approved decision by approver', $entity->reviews()->where('decision', 'approved')->exists());
-            }
-
-            return $items;
+            return [
+                self::item('Approved decision by approver', $entity->reviews()->where('decision', 'approved')->exists(), self::STATUS_RANKS['approved']),
+            ];
         }
 
-        if ($rank >= self::STATUS_RANKS['for review']) {
-            $items[] = self::item('Reviewer assigned', $entity->assignees()->where('type', 'reviewer')->exists());
-            $items[] = self::item('Approver assigned', $entity->assignees()->where('type', 'approver')->exists());
-        }
-
-        if ($rank >= self::STATUS_RANKS['for approval']) {
-            $items[] = self::item('Reviewed decision by reviewer', $entity->reviews()->where('decision', 'reviewed')->exists());
-        }
-
-        if ($rank >= self::STATUS_RANKS['approved']) {
-            $items[] = self::item('Approved decision by approver', $entity->reviews()->where('decision', 'approved')->exists());
-        }
-
-        return $items;
+        return [
+            self::item('Reviewer assigned', $entity->assignees()->where('type', 'reviewer')->exists(), self::STATUS_RANKS['for review']),
+            self::item('Approver assigned', $entity->assignees()->where('type', 'approver')->exists(), self::STATUS_RANKS['for review']),
+            self::item('Reviewed decision by reviewer', $entity->reviews()->where('decision', 'reviewed')->exists(), self::STATUS_RANKS['for approval']),
+            self::item('Approved decision by approver', $entity->reviews()->where('decision', 'approved')->exists(), self::STATUS_RANKS['approved']),
+        ];
     }
 
     private static function activityItems(Collection $activities, int $rank, bool $policyEnabled, bool $isInvoice): array
@@ -128,27 +119,33 @@ class AuditTrailChecklist
 
     private static function signatoryItems(Model $entity, int $rank, bool $policyEnabled): array
     {
+        // Rendered in full with min_rank thresholds; gated client-side by the
+        // selected status (only the approval policy filters "Reviewed by" here).
         $items = [
-            self::item('Prepared by', $entity->approvers()->where('type', 'preparer')->exists()),
+            self::item('Prepared by', $entity->approvers()->where('type', 'preparer')->exists(), self::STATUS_RANKS['draft']),
         ];
 
-        if ($policyEnabled && $rank >= self::STATUS_RANKS['for approval']) {
-            $items[] = self::item('Reviewed by', $entity->approvers()->where('type', 'reviewer')->exists());
+        if ($policyEnabled) {
+            $items[] = self::item('Reviewed by', $entity->approvers()->where('type', 'reviewer')->exists(), self::STATUS_RANKS['for approval']);
         }
 
-        if ($rank >= self::STATUS_RANKS['approved']) {
-            $items[] = self::item('Approved by', $entity->approvers()->where('type', 'approver')->exists());
-        }
+        $items[] = self::item('Approved by', $entity->approvers()->where('type', 'approver')->exists(), self::STATUS_RANKS['approved']);
 
         return $items;
     }
 
-    private static function item(string $label, bool $checked): array
+    private static function item(string $label, bool $checked, ?int $minRank = null): array
     {
-        return [
+        $item = [
             'label' => $label,
             'checked' => $checked,
         ];
+
+        if ($minRank !== null) {
+            $item['min_rank'] = $minRank;
+        }
+
+        return $item;
     }
 
     private static function matches(Collection $activities, string $pattern): bool

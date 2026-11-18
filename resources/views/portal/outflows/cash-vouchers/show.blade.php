@@ -2,6 +2,19 @@
 
 @section('title', 'Cash Voucher Details')
 
+@section('header-actions')
+  @php
+    $alterableStatuses = ['draft', 'review', 'submitted', 'uploaded', 'approved'];
+  @endphp
+  @if (auth()->user()->type === 'backoffice' && in_array($voucher->currentStatus()?->name, $alterableStatuses, true))
+    <div class="col-auto ms-auto">
+      <a href="{{ route('portal.backoffice.cash-vouchers.alter', $cipher) }}" class="btn btn-warning">
+        <i class="ti ti-edit icon"></i> <span>Alter Document</span>
+      </a>
+    </div>
+  @endif
+@endsection
+
 @section('vendor-styles')
 @endsection
 

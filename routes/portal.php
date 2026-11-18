@@ -1,7 +1,5 @@
 <?php
 
-use App\Http\Controllers\Backoffice\Inflows\SalesInvoiceController as BackofficeSalesInvoiceController;
-use App\Http\Controllers\Backoffice\Outflows\PaymentRequestController as BackofficePaymentRequestController;
 use App\Http\Controllers\Core\AddressController;
 use App\Http\Controllers\Core\AssigneeController;
 use App\Http\Controllers\Core\CategoryController;
@@ -44,50 +42,6 @@ Route::group([
     'as' => 'portal.',
 ], function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
-
-    Route::group([
-        'prefix' => 'backoffice/sales-invoices',
-        'as' => 'backoffice.sales-invoices.',
-        'middleware' => 'type:backoffice',
-    ], function () {
-        Route::get('/', [BackofficeSalesInvoiceController::class, 'index'])->name('index');
-
-        Route::get('/{cipher}/edit', [BackofficeSalesInvoiceController::class, 'edit'])->name('alter');
-
-        Route::patch('/{sales_invoice}', [BackofficeSalesInvoiceController::class, 'update'])->name('update');
-
-        Route::post('/{cipher}/set-status', [BackofficeSalesInvoiceController::class, 'setStatus'])->name('set-status');
-
-        Route::post('/{cipher}/review-trail', [BackofficeSalesInvoiceController::class, 'storeReviewTrail'])->name('review-trail');
-
-        Route::post('/{cipher}/review-history', [BackofficeSalesInvoiceController::class, 'storeReviewHistory'])->name('review-history');
-
-        Route::put('/{cipher}/activity-trail', [BackofficeSalesInvoiceController::class, 'updateActivityTrail'])->name('activity-trail.update');
-
-        Route::post('/{cipher}/signatory-trail', [BackofficeSalesInvoiceController::class, 'storeSignatoryTrail'])->name('signatory-trail');
-    });
-
-    Route::group([
-        'prefix' => 'backoffice/payment-requests',
-        'as' => 'backoffice.payment-requests.',
-        'middleware' => 'type:backoffice',
-    ], function () {
-        Route::get('/', [BackofficePaymentRequestController::class, 'index'])->name('index');
-
-        Route::get('/{cipher}/edit', [BackofficePaymentRequestController::class, 'edit'])->name('alter');
-
-        Route::patch('/{payment_request}', [BackofficePaymentRequestController::class, 'update'])->name('update');
-
-        Route::post('/{cipher}/set-status', [BackofficePaymentRequestController::class, 'setStatus'])->name('set-status');
-
-        Route::post('/{cipher}/review-trail', [BackofficePaymentRequestController::class, 'storeReviewTrail'])->name('review-trail');
-
-        Route::post('/{cipher}/review-history', [BackofficePaymentRequestController::class, 'storeReviewHistory'])->name('review-history');
-
-        Route::put('/{cipher}/activity-trail', [BackofficePaymentRequestController::class, 'updateActivityTrail'])->name('activity-trail.update');
-
-        Route::post('/{cipher}/signatory-trail', [BackofficePaymentRequestController::class, 'storeSignatoryTrail'])->name('signatory-trail');
-    });
 
     Route::post('/upload-logo', [ProfileController::class, 'uploadLogo'])->name('uploadLogo');
     Route::post('/upload-icon', [ProfileController::class, 'uploadIcon'])->name('uploadIcon');

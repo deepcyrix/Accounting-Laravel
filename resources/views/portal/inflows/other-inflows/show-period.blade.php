@@ -2,6 +2,19 @@
 
 @section('title', 'Other Inflow Period Details')
 
+@section('header-actions')
+  @php
+    $alterableStatuses = ['Draft', 'Active', 'Received'];
+  @endphp
+  @if (auth()->user()->type === 'backoffice' && in_array($period->currentStatus()?->name, $alterableStatuses, true))
+    <div class="col-auto ms-auto">
+      <a href="{{ route('portal.backoffice.other-inflows.alter', encrypt($period->code)) }}" class="btn btn-warning">
+        <i class="ti ti-edit icon"></i> <span>Alter Document</span>
+      </a>
+    </div>
+  @endif
+@endsection
+
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/dropdown-tree.css') }}">
 @endsection
