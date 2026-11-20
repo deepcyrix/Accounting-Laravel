@@ -426,7 +426,7 @@ let alert = document.getElementById("alert-success")
     $('#submit-btn').click(function() {
       var total_amt = parseFloat($('#total_amt').val());
       if(total_amt > 0){
-        var maxDisburseAmt = parseFloat({{ $maxDisbursementAmt ?? 999999 }}) || 999999;
+        var maxDisburseAmt = parseFloat({{ $maxDisbursementAmt ?? 999999999.99 }}) || 999999999.99;
         if(total_amt > maxDisburseAmt) {
           var formattedDisbAmt = maxDisburseAmt.toLocaleString('en-US', {
             minimumFractionDigits: 2,

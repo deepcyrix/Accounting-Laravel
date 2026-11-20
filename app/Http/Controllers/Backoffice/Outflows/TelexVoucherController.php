@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Backoffice\Outflows;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Vouchers\BaseVoucherFormRequest;
+use App\Models\Approver;
+use App\Models\DisbursementSetting;
+use App\Models\Funds\Custodian;
 use App\Models\Outflows\TelexVoucher;
 use App\Support\AuditTrailChecklist;
 use App\Support\AuditTrailSync;
@@ -72,12 +75,24 @@ class TelexVoucherController extends Controller
         $allowedStatuses = $this->allowedStatusesFor($voucher->currentStatus()?->name);
         $auditChecklists = AuditTrailChecklist::for($voucher);
 
+        $approvers = Approver::organizationWide()
+            ->select(['id', 'name'])->get();
+        $custodians = Custodian::organizationWide()
+            ->select(['id', 'name'])->get();
+        $receivers = $organization->users()->get();
+        $maxDisbursementAmt = DisbursementSetting::organizationWide()
+            ->where('type', 'txv')->first()?->amount ?? 999999;
+
         return view('backoffice.telex-vouchers.alter', compact(
             'breadcrumbs',
             'organization',
             'voucher',
             'allowedStatuses',
-            'auditChecklists'
+            'auditChecklists',
+            'approvers',
+            'custodians',
+            'receivers',
+            'maxDisbursementAmt'
         ));
     }
 
