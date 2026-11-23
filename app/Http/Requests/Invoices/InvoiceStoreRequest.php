@@ -97,6 +97,7 @@ class InvoiceStoreRequest extends FormRequest
                 'min:1',
                 new InvoiceItemRule()
             ],
+            'item_group.*.tax_code_id' => ['nullable', 'integer', 'exists:mysql2.tax_codes,id'],
 
             // VAT Breakdown
             'subtotal_amount' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'gt:0'],

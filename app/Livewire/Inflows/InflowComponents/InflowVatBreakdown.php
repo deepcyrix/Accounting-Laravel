@@ -3,6 +3,7 @@ namespace App\Livewire\Inflows\InflowComponents;
 
 use App\Models\Inflows\Invoice;
 use App\Models\TaxCode;
+use Illuminate\Support\Collection;
 use Livewire\Component;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Computed;
@@ -23,6 +24,7 @@ class InflowVatBreakdown extends Component
     public $total_vat_ex = 0;
 
     public $ewt_amount = 0;
+    public array $ewt_breakdown = [];
 
     public $total_lewt = 0;
 
@@ -156,18 +158,63 @@ class InflowVatBreakdown extends Component
     #[On('computeTotalEwt')]
     public function computeTotalEwt()
     {
-        $this->total_lewt = 0;
-        $this->ewt_amount = 0;
-        $total_vat_ex = $this->total_vat_ex;
-        $atc_code = $this->selected_atc;
+        $this->ewt_amount = 0.0;
+        $this->ewt_breakdown = [];
 
-        if (!$atc_code || $total_vat_ex <= 0) return;
+        $taxCodeIds = collect($this->items)
+            ->pluck('tax_code_id')
+            ->filter()
+            ->unique()
+            ->values();
+        $taxCodes = $this->findTaxCodes($taxCodeIds);
 
-        $tax_code = TaxCode::find($atc_code);
-        if (!$tax_code) return;
+        foreach ($this->items as $index => $item) {
+            $taxCode = $taxCodes->get($item['tax_code_id'] ?? null);
+            if (!$taxCode) {
+                continue;
+            }
 
-        $this->ewt_amount = $total_vat_ex * $tax_code->decimal_rate;
-        $this->total_lewt = $this->net_total_vat_inc - $this->ewt_amount;
+            $taxableBase = round($this->getItemEwtTaxableBase($item), 2);
+            $amount = round($taxableBase * (float) ($taxCode->decimal_rate ?? 0), 2);
+            $this->ewt_amount += $amount;
+            $this->ewt_breakdown[] = [
+                'item_name'    => $item['item_name'] ?? $item['description'] ?? 'Item ' . ($index + 1),
+                'atc_entry'    => $taxCode->atc_entry,
+                'rate'         => $taxCode->rate,
+                'taxable_base' => $taxableBase,
+                'amount'       => $amount,
+            ];
+        }
+
+        $this->total_lewt = round($this->net_total_vat_inc - $this->ewt_amount, 2);
+    }
+
+    protected function findTaxCodes(Collection $taxCodeIds): Collection
+    {
+        return $taxCodeIds->isEmpty()
+            ? collect()
+            : TaxCode::whereIn('id', $taxCodeIds)->get()->keyBy('id');
+    }
+
+    private function getItemEwtTaxableBase(array $item): float
+    {
+        $quantity = $this->parseMoney($item['quantity'] ?? 0) ?? 0;
+        $unitCost = $this->parseMoney($item['unit_cost'] ?? 0) ?? 0;
+        $amount = $quantity * $unitCost;
+        if ($amount <= 0) {
+            return 0;
+        }
+
+        $discounts = $item['discounts'] ?? [];
+        if (is_array($discounts)) {
+            $amount -= array_sum(array_column($discounts, 'discount_amount'));
+        }
+
+        return match ($item['vat_type'] ?? null) {
+            'VATable' => $amount / (1 + $this->vat_rate),
+            'VAT Zero_Rated', 'VAT Exempt', 'NVS' => $amount,
+            default => 0,
+        };
     }
 
     #[On('taskSelectChanged')]
@@ -180,13 +227,6 @@ class InflowVatBreakdown extends Component
 
     public function render()
     {
-        $taxCodeOptions = TaxCode::orderBy('code')
-            ->get()
-            ->mapWithKeys(fn($t) => [$t->id => $t->code . ' :' . $t->rate . ''])
-            ->toArray();
-
-        return view('livewire.inflows.inflow-components.inflow-vat-breakdown', [
-            'taxCodeOptions' => $taxCodeOptions,
-        ]);
+        return view('livewire.inflows.inflow-components.inflow-vat-breakdown');
     }
 }

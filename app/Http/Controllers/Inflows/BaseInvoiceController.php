@@ -184,11 +184,18 @@ class BaseInvoiceController extends Controller
 
         if ($is_tax_cert){
             if ($is_tax_cert == 'yes'){
-                $invoices->whereNotNull('tax_code_id');
+                $invoices->where(function ($query) {
+                    $query->whereNotNull('tax_code_id')
+                        ->orWhere('ewt', '>', 0);
+                });
                 $invoices->statusSort('Fully collected', $listedStatus);
             }
             else{
-                $invoices->whereNull('tax_code_id');
+                $invoices->whereNull('tax_code_id')
+                    ->where(function ($query) {
+                        $query->whereNull('ewt')
+                            ->orWhere('ewt', '<=', 0);
+                    });
             }
         }
 
@@ -927,17 +934,21 @@ class BaseInvoiceController extends Controller
         $invoice->project_id = $request->project_id;
         $invoice->code_optional = $request->code_optional;
 
-        $invoice->tax_code_id = $request->tax_code_id;
+        $itemTaxCodeIds = collect($request->input('item_group', []))
+            ->pluck('tax_code_id')
+            ->filter()
+            ->unique()
+            ->values();
+        $invoice->tax_code_id = $request->tax_code_id
+            ?? ($itemTaxCodeIds->count() === 1 ? $itemTaxCodeIds->first() : null);
         $invoice->creator_id = auser()->id;
 
         $invoice->subtotal = $request->subtotal_amount;
         $invoice->discount = $request->discount_amount;
         $invoice->subtotal_sales = $request->subtotal_sales;
 
-        if ($request->tax_code_id) {
-            $invoice->ewt = $request->ewt;
-            $invoice->total_lewt = $request->total_lewt ?? $request->discount_total_vat_inc;
-        }
+        $invoice->ewt = $request->ewt ?? 0;
+        $invoice->total_lewt = $request->total_lewt ?? $request->discount_total_vat_inc;
 
         $invoice->vatable = $request->vat_sales;
         $invoice->vatx = $request->vat_exempt;
@@ -1032,6 +1043,7 @@ class BaseInvoiceController extends Controller
             $invi->unit_cost = $item['unit_cost'];
             $invi->subtotal = $item['subtotal'];
             $invi->vat_type = $item['vat_type'];
+            $invi->tax_code_id = $item['tax_code_id'] ?? null;
             $invi->item_id = $item['item_id'] ?? null;
 
             // Discount
@@ -1114,6 +1126,7 @@ class BaseInvoiceController extends Controller
                     'unit_cost' => $item['unit_cost'],
                     'subtotal' => $item['subtotal'],
                     'vat_type' => $item['vat_type'],
+                    'tax_code_id' => $item['tax_code_id'] ?? null,
                     'discount' => isset($item['discounts']) ? array_sum(array_column($item['discounts'], 'discount_amount')) : null,
                     'item_id' => $item['item_id'] ?? null,
                 ]

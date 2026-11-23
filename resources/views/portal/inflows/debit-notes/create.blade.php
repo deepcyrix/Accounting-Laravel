@@ -165,7 +165,7 @@
                   </div>
                   <div class="row px-2 my-1">
                     <div class="col-lg-4 col-sm-12"><strong>Invoice Amount:</strong></div>
-                    @if($invoice->tax_code_id)
+                    @if($invoice->tax_code_id || $invoice->ewt > 0)
                       <div class="col-lg-8 col-sm-12"> {{ format2Dec($invoice->total_lewt) }} </div>
                     @else
                       <div class="col-lg-8 col-sm-12"> {{ format2Dec($invoice->total) }} </div>

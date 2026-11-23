@@ -31,6 +31,7 @@
               <th style="background: #fff; color: #206bc4;">Contract Payment Terms</th>
             @endif
             <th style="background: #fff; color: #206bc4;">Discount</th>
+            <th style="background: #fff; color: #206bc4;">ATC</th>
             <th style="background: #fff; color: #206bc4;" class="text-end">Subtotal</th>
             <th style="background: #fff; color: #206bc4;" class="text-center">Actions</th>
           </tr>
@@ -231,6 +232,19 @@
                 </div>
               </td>
 
+              <!-- ATC -->
+              <td data-label="ATC">
+                @livewire('task-select', [
+                  'name'        => "item_group[{$index}][tax_code_id]",
+                  'placeholder' => 'Select ATC',
+                  'required'    => false,
+                  'searchable'  => true,
+                  'clearable'   => true,
+                  'options'     => $taxCodeOptions,
+                  'preselected' => $item['tax_code_id'] ?? null,
+                ], key('tax-code-select-'.$index.'-'.$taskSelectRefreshKey))
+              </td>
+
               <!-- Subtotal -->
               <td class="text-end" style="vertical-align: top; padding-top: 10px;" data-label="Subtotal">
                 <input type="hidden"
@@ -269,6 +283,7 @@
                 <select
                   name="item_group[{{ $index }}][percentage]"
                   class="form-control termSelect"
+                  wire:key="contract-term-select-{{ $index }}-{{ $taskSelectRefreshKey }}"
                   wire:change="selectContractTerm({{ $index }}, $event.target.value)"
                   data-cy="term_select"
                   @if(!empty($item['discounts'])) disabled @endif>
@@ -330,6 +345,19 @@
                     </button>
                   @endif
                 </div>
+              </td>
+
+              <!-- ATC -->
+              <td data-label="ATC">
+                @livewire('task-select', [
+                  'name'        => "item_group[{$index}][tax_code_id]",
+                  'placeholder' => 'Select ATC',
+                  'required'    => false,
+                  'searchable'  => true,
+                  'clearable'   => true,
+                  'options'     => $taxCodeOptions,
+                  'preselected' => $item['tax_code_id'] ?? null,
+                ], key('tax-code-select-'.$index.'-'.$taskSelectRefreshKey))
               </td>
 
               <!-- Subtotal -->

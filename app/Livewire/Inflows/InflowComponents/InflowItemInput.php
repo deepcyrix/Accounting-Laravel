@@ -9,6 +9,7 @@ use App\Models\Inflows\ProductItem;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\ServiceItem;
 use App\Models\Inflows\ContractTerm;
+use App\Models\TaxCode;
 
 class InflowItemInput extends Component
 {
@@ -22,6 +23,7 @@ class InflowItemInput extends Component
         'unit_cost'             => null,
         'amount'                => null,
         'vat_type'              => '',
+        'tax_code_id'           => null,
         'totals'                => 1,
         'percentage'            => null,
         'discounts'             => [],
@@ -34,6 +36,7 @@ class InflowItemInput extends Component
     public array $total            = [];
     public array $productItems     = [];
     public array $contractTerms    = [];
+    public array $taxCodeOptions   = [];
     public array $validationErrors = [];
 
     #[\Livewire\Attributes\Locked]
@@ -52,6 +55,11 @@ class InflowItemInput extends Component
         $this->type        = $type;
         $this->invoice_id  = $invoice_id;
         $this->customer_id = $customer_id;
+        $this->taxCodeOptions = TaxCode::orderBy('code')
+            ->get()
+            ->mapWithKeys(fn ($taxCode) => [$taxCode->id => $taxCode->code . ' :' . $taxCode->rate])
+            ->toArray();
+
         if ($type === 'sales') {
             $this->loadProductItems();
         } else if ($type === 'services') {
@@ -131,6 +139,7 @@ class InflowItemInput extends Component
                     'unit_cost'  => floatval($item->unit_cost ?? 0),
                     'amount'     => $this->type === 'progress_billing' ? floatval($invoice->project?->amount ?? 0) : null,
                     'vat_type'   => $this->normalizeVatType($item->vat_type),
+                    'tax_code_id' => $item->tax_code_id ?? null,
                     'totals'     => floatval($item->quantity ?? 1) * floatval($item->unit_cost ?? 0),
                     'percentage' => $contractTerm->id ?? null,
                     'discounts'  => $discountItems ? $discountItems->map(function ($discount) {
@@ -153,7 +162,7 @@ class InflowItemInput extends Component
             $this->dispatchTaskSelectSelections();
         } else if ($oldItems !== null) {
 
-            $this->items = $itemsFromDB->map(function ($item) use ($oldItems, $invoice) {
+            $this->items = $itemsFromDB->map(function ($item, $index) use ($oldItems, $invoice) {
                 $breakdowns = $item->itemBreakdowns;
                 $contractTerm = $item->contractTerm;
 
@@ -166,6 +175,7 @@ class InflowItemInput extends Component
                     'unit_cost'  => $oldItems['unit_cost'] ??floatval($item->unit_cost ?? 0),
                     'amount'     => $this->type === 'progress_billing' ? floatval($invoice->project?->amount ?? 0) : null,
                     'vat_type'   => $this->normalizeVatType($oldItems['vat_type'] ?? $item->vat_type),
+                    'tax_code_id' => $oldItems[$index]['tax_code_id'] ?? $item->tax_code_id ?? null,
                     'totals'     => $oldItems['totals'] ?? floatval($item->quantity ?? 1) * floatval($item->unit_cost ?? 0),
                     'percentage' => $contractTerm->id ?? null,
                     'discounts'  => $oldItems['discounts'] ?? [],
@@ -220,6 +230,7 @@ class InflowItemInput extends Component
                 'quantity'   => floatval($item->qty ?? 1),
                 'unit_cost'  => floatval($item->unit_cost ?? 0),
                 'vat_type'   => $this->normalizeVatType($dataItem?->vat_type),
+                'tax_code_id' => null,
                 'totals'     => floatval($item->quantity ?? 1) * floatval($item->unit_cost ?? 0),
                 'discounts'  => [],
                 'breakdowns' => $breakdowns ? $breakdowns->map(function ($breakdown) {
@@ -310,6 +321,7 @@ class InflowItemInput extends Component
             'unit_cost'             => 0,
             'amount'                => null,
             'vat_type'              => '',
+            'tax_code_id'           => null,
             'totals'                => 1,
             'percentage'            => null,
             'discounts'             => [],
@@ -498,6 +510,7 @@ class InflowItemInput extends Component
     {
         $this->items[] = $this->newItemTemplate();
         $this->lastValidCount = count($this->items);
+        $this->taskSelectRefreshKey++;
         $this->calculateTotals();
     }
 
@@ -505,6 +518,7 @@ class InflowItemInput extends Component
     {
         unset($this->items[$index]);
         $this->items = array_values($this->items);
+        $this->taskSelectRefreshKey++;
         $this->calculateTotals();
         $this->dispatchItemsUpdated();
         $this->lastValidCount = count($this->items);
@@ -547,6 +561,22 @@ class InflowItemInput extends Component
     public function updatedItems()
     {
         $this->calculateTotals();
+        $this->dispatchItemsUpdated();
+    }
+
+    #[On('taskSelectChanged')]
+    public function onAtcSelected(array $payload): void
+    {
+        if (!preg_match('/^item_group\[(\d+)\]\[tax_code_id\]$/', $payload['name'] ?? '', $matches)) {
+            return;
+        }
+
+        $itemIndex = (int) $matches[1];
+        if (!isset($this->items[$itemIndex])) {
+            return;
+        }
+
+        $this->items[$itemIndex]['tax_code_id'] = $payload['value'] ?: null;
         $this->dispatchItemsUpdated();
     }
 

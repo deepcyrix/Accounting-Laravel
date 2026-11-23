@@ -439,10 +439,24 @@ class Invoice extends Model implements ReconTransactionDetails
 
     public function getAmount() {
         $amount = $this->total;
-        if ($this->tax_code_id) {
+        if ($this->tax_code_id || $this->ewt > 0) {
             $amount = $this->total_lewt;
         }
         return floatval($amount);
+    }
+
+    public function getWithholdingAtcLabelAttribute(): string
+    {
+        $atcEntries = $this->invoiceItems
+            ->loadMissing('taxCode')
+            ->map(fn ($item) => $item->taxCode?->atc_entry)
+            ->filter()
+            ->unique()
+            ->values();
+
+        return $atcEntries->isNotEmpty()
+            ? $atcEntries->join(', ')
+            : ($this->taxCode?->atc_entry ?? '');
     }
 
     public function getDetails()

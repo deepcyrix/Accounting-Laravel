@@ -121,6 +121,7 @@
                   </tr>
                 </thead>
                 <tbody>
+                  @php($invoice->loadMissing('invoiceItems.taxCode'))
                   @foreach($invoice->invoiceItems as $invi)
                     <tr>
                       <!-- Item --> 
@@ -143,6 +144,9 @@
                           @default
 
                         @endswitch
+                        @if($invi->taxCode)
+                          <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">{{ $invi->taxCode->atc_entry }}</span>
+                        @endif
                       </td>
                       <!-- Description -->
                       @if($invi->itemBreakdowns()->count() > 0)
@@ -237,12 +241,20 @@
                       <td>{{ monefy($invoice->total, getCurrencySymbol()) }}</td>
                     </tr>
                     <tr>
-                      @if($invoice->tax_code_id)
-                      <td id="less-withholding-title">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong>{{ $invoice->taxCode->atc_entry }}):</td>
+                      @if($invoice->tax_code_id || $invoice->ewt > 0)
+                      <td id="less-withholding-title">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong>{{ $invoice->withholding_atc_label ?: 'N/A' }}</strong>):</td>
                       @endif
-                      <td>@if($invoice->tax_code_id){{ monefy($invoice->ewt, getCurrencySymbol()) }}@endif</td>
+                      <td>@if($invoice->tax_code_id || $invoice->ewt > 0){{ monefy($invoice->ewt, getCurrencySymbol()) }}@endif</td>
                     </tr>
-                    @if($invoice->tax_code_id)
+                    @if($invoice->tax_code_id || $invoice->ewt > 0)
+                    @foreach($invoice->invoiceItems as $invi)
+                      @if($invi->taxCode)
+                      <tr class="small text-muted">
+                        <td>{{ $invi->item }} ({{ $invi->taxCode->atc_entry }}): {{ monefy($invi->ewtTaxableBase, getCurrencySymbol()) }} &times; {{ $invi->taxCode->rate }}</td>
+                        <td>{{ monefy($invi->ewtAmount, getCurrencySymbol()) }}</td>
+                      </tr>
+                      @endif
+                    @endforeach
                     <tr id="total-2">
                       <td>Total Amount Due For Withholding Tax Agent:</td>
                       <td>{{ monefy($invoice->total_lewt, getCurrencySymbol()) }}</td>

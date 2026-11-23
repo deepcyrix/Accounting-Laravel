@@ -70,7 +70,7 @@
                 @endif
                 @break
               @case('Fully collected')
-              @if ($item->tax_code_id)
+              @if ($item->tax_code_id || $item->ewt > 0)
                 <span class="badge badge-outline text-warning text-capitalize fw-normal fs-6">Tax certificate receivable</span>
               @else
                 <span class="badge badge-outline text-green text-capitalize fw-normal fs-6">Fully collected</span>

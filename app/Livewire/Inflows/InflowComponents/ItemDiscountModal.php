@@ -32,12 +32,21 @@ class ItemDiscountModal extends Component
     #[On('subtotal_item')]
     public function setSubtotal($items): void
     {
-        $this->subtotal = 0;
-        if ($items[$this->itemIndex]['quantity'] <= 0 || $items[$this->itemIndex]['unit_cost'] <= 0) {
-            $this->subtotal = 0;
+        $item = $items[$this->itemIndex] ?? null;
+        if (! is_array($item)) {
             return;
         }
-        $this->subtotal = $this->parseMoney($items[$this->itemIndex]['quantity']) * $this->parseMoney($items[$this->itemIndex]['unit_cost']);
+
+        $quantity = $this->parseMoney($item['quantity'] ?? 0);
+        $unitCost = $this->parseMoney($item['unit_cost'] ?? 0);
+
+        $this->subtotal = 0;
+        if ($quantity <= 0 || $unitCost <= 0) {
+            $this->subtotal = 0;
+
+            return;
+        }
+        $this->subtotal = $quantity * $unitCost;
         $this->computeDiscounts();
     }
 
