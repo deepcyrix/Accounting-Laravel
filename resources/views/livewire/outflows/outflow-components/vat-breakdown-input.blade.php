@@ -29,32 +29,25 @@
         <td class="text-end fw-semibold text-danger">{{ format2Dec($total_less_adjustment) }}</td>
       </tr>
       <tr>
-        <td class="fw-bold text-end">Select ATC:</td>
-        <td>
-          <div class="d-flex justify-content-end align-items-center gap-2 flex-wrap mx-2 mt-2">
-            <div class="w-100">
-              @livewire('task-select', [
-                'name'        => 'tax_code_id',
-                'placeholder' => 'Select ATC',
-                'required'    => false,
-                'searchable'  => true,
-                'clearable'   => true,
-                'options'     => $taxCodeOptions,
-                'preselected' => $selected_atc,
-              ])
-            </div>
-            <small class="text-muted {{ $isReadonly ? '' : 'd-none' }}" id="selectatc_note">
-              The ATC is set according to the payment request.
-            </small>
-          </div>
-        </td>
-      </tr>
-      <tr>
         <td class="fw-bold text-end">
           Less: Withholding Tax, If Withholding Agent:
         </td>
         <td class="text-end fw-semibold">{{ format2Dec($ewt_amount) }}</td>
       </tr>
+      @if(!empty($ewt_breakdown))
+        <tr>
+          <td class="text-end text-muted small">EWT Breakdown:</td>
+          <td class="text-end small">
+            @foreach($ewt_breakdown as $line)
+              <div>
+                {{ $line['item_name'] }} ({{ $line['atc_entry'] }}):
+                {{ format2Dec($line['taxable_base']) }} &times; {{ $line['rate'] }}
+                = {{ format2Dec($line['amount']) }}
+              </div>
+            @endforeach
+          </td>
+        </tr>
+      @endif
       <tr class="fw-bold border-top border-bottom fs-4" id="total-2">
         <div>
           <td class="text-end">Total Amount For Payment Net Withholding:</td>

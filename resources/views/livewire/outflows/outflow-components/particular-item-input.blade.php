@@ -7,9 +7,10 @@
     </div>
     <thead>
       <tr>
-        <th class="col-md-7">Particulars(Describe nature of transaction):</th>
-        <th class="col-md-5 text-end">Amount:</th>
-        <th class="col"></th>
+        <th class="col-md-5" style="background: #fff; color: #206bc4;">Particulars(Describe nature of transaction):</th>
+        <th class="col-md-3" style="background: #fff; color: #206bc4;">ATC:</th>
+        <th class="col-md-3 text-end" style="background: #fff; color: #206bc4;">Amount:</th>
+        <th class="col-md-1" style="background: #fff; color: #206bc4;"></th>
       </tr>
     </thead>
     <tbody>
@@ -44,6 +45,17 @@
               'invalid' => 'select a vat type'
             ])
           </td>
+          <td class="p-2">
+            @livewire('task-select', [
+              'name'        => "cv_item_group[{$itemIndex}][tax_code_id]",
+              'placeholder' => 'Select ATC',
+              'required'    => false,
+              'searchable'  => true,
+              'clearable'   => true,
+              'options'     => $taxCodeOptions,
+              'preselected' => $item['tax_code_id'] ?? null,
+            ], key('particular-at-'.$itemIndex.'-'.$taskSelectRefreshKey))
+          </td>
           <td class="py-2 ps-2">
             <div class="input-group">
               <span class="input-group-text" style="height: 36px; background-color: transparent;">
@@ -66,13 +78,13 @@
               ])
             </div>
           </td>
-          @if (!$loop->first)
-            <td class="py-2">
+          <td class="py-2">
+            @if (!$loop->first)
               <button class="btn btn-icon btn-ghost-danger cv-item-delete" type="button" wire:click="removeItem({{ $itemIndex }})">
                 <i class="ti ti-trash icon"></i>
               </button>
-            </td>
-          @endif
+            @endif
+          </td>
         </tr>
       @endforeach
     </tbody>
@@ -96,7 +108,7 @@
         </td>
       </tr> --}}
       <tr>
-        <td class="text-end fw-bold">
+        <td class="text-end fw-bold" colspan="2">
           <span class="me-2">TOTAL:</span>
         </td>
         <td class="text-end" style="font-size: 15px;">

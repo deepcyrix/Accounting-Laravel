@@ -100,10 +100,18 @@
                 </tr>
               </thead>
               <tbody>
+                @php
+                  ($voucher->pettyCashItems->loadMissing('taxCode')) 
+                @endphp
                 @foreach($voucher->pettyCashItems as $cashItem)
                 <tr>
                   <td class="p-2">{{ $cashItem->code }}</td>
-                  <td class="p-2">{{ $cashItem->name }}</td>
+                  <td class="p-2">
+                    {{ $cashItem->name }}
+                    @if($cashItem->taxCode)
+                      <br><span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">ATC: {{ $cashItem->taxCode->atc_entry }}</span>
+                    @endif
+                  </td>
                   <td class="p-2"><span style="float:right;">{{ monefy($cashItem->amt, getCurrencySymbol()) }}</span></td>
                 </tr>
                 @endforeach
@@ -202,7 +210,14 @@
                     'less_adjustment' => $voucher->less_adjustment,
                     'ewt_amount' => $voucher->ewt,
                     'total_lewt' => $voucher->total_lewt,
-                    'atc_entry' => $voucher->taxCode?->atc_entry
+                    'atc_entry' => $voucher->taxCode?->atc_entry,
+                    'ewt_breakdown' => $voucher->pettyCashItems->loadMissing('taxCode')->map(fn ($item) => [
+                      'item_name' => $item->name,
+                      'atc_entry' => $item->taxCode?->atc_entry,
+                      'taxable_base' => $item->ewt_taxable_base,
+                      'rate' => $item->taxCode?->rate,
+                      'amount' => $item->ewt_amount,
+                    ])->filter(fn ($line) => $line['atc_entry'])->values()->all(),
                   ])
                 </div>
               </div>

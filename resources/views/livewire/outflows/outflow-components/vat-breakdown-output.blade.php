@@ -36,10 +36,25 @@
               </tr>
             @endif
 
+            @if(!empty($ewt_breakdown))
+              <tr>
+                <td class="text-end text-muted small">EWT Breakdown:</td>
+                <td class="text-end small">
+                  @foreach($ewt_breakdown as $line)
+                    <div>
+                      {{ $line['item_name'] }} ({{ $line['atc_entry'] }}):
+                      {{ format2Dec($line['taxable_base']) }} &times; {{ $line['rate'] }}
+                      = {{ format2Dec($line['amount']) }}
+                    </div>
+                  @endforeach
+                </td>
+              </tr>
+            @endif
+
             @if ($ewt_amount > 0 || $total_lewt > 0)
               <tr>
                 <td class="fw-bold text-end">
-                  Less: Withholding Tax, If Withholding Agent ({{ $atc_entry }}):
+                  Less: Withholding Tax, If Withholding Agent:
                 </td>
                 <td class="text-end fw-semibold">{{ format2Dec($ewt_amount) }}</td>
               </tr>

@@ -6,19 +6,29 @@ use Livewire\Component;
 
 class VatBreakdownOutput extends Component
 {
-
     public $total_vat_inc;
+
     public $vat_sales;
+
     public $vat_zero_rated;
+
     public $vat_exempt;
+
     public $non_vat;
+
     public $total_vat_ex;
+
     public $vat;
+
     public $less_adjustment;
+
     public $ewt_amount;
+
     public $total_lewt;
 
     public $atc_entry;
+
+    public array $ewt_breakdown = [];
 
     public function mount(
         $total_vat_inc = 0,
@@ -31,7 +41,8 @@ class VatBreakdownOutput extends Component
         $less_adjustment = 0,
         $ewt_amount = 0,
         $total_lewt = 0,
-        $atc_entry = null
+        $atc_entry = null,
+        $ewt_breakdown = []
     ) {
         $this->total_vat_inc = $total_vat_inc;
         $this->vat_sales = $vat_sales;
@@ -44,6 +55,7 @@ class VatBreakdownOutput extends Component
         $this->ewt_amount = $ewt_amount;
         $this->total_lewt = $total_lewt;
         $this->atc_entry = $atc_entry;
+        $this->ewt_breakdown = $ewt_breakdown;
     }
 
     public function render()

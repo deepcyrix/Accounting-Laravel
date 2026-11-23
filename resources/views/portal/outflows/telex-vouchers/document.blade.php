@@ -114,6 +114,7 @@
           </tr>
         </thead>
         <tbody>
+          @php($voucher->telexItems->loadMissing('taxCode'))
           @foreach($voucher->telexItems as $telexItem)
           <tr>
             <td class="p-2">
@@ -135,6 +136,9 @@
                 @default
                   
               @endswitch
+              @if($telexItem->taxCode)
+                <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">ATC: {{ $telexItem->taxCode->atc_entry }}</span>
+              @endif
             </td>
             <td class="p-2"><span style="float:right;">{{ $telexItem->amt < 0 ? '(' . monefy(abs($telexItem->amt), getCurrencySymbol()) . ')' : monefy($telexItem->amt, getCurrencySymbol()) }}</span></td>
           </tr>
@@ -224,7 +228,14 @@
               'less_adjustment' => $voucher->less_adjustment,
               'ewt_amount' => $voucher->ewt,
               'total_lewt' => $voucher->total_lewt,
-              'atc_entry' => $voucher->taxCode?->atc_entry
+              'atc_entry' => $voucher->taxCode?->atc_entry,
+              'ewt_breakdown' => $voucher->telexItems->loadMissing('taxCode')->map(fn ($item) => [
+                'item_name' => $item->name,
+                'atc_entry' => $item->taxCode?->atc_entry,
+                'taxable_base' => $item->ewt_taxable_base,
+                'rate' => $item->taxCode?->rate,
+                'amount' => $item->ewt_amount,
+              ])->filter(fn ($line) => $line['atc_entry'])->values()->all(),
             ])
           </div>
         </div>

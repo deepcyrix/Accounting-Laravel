@@ -27,6 +27,9 @@ class BaseVoucherFormRequest extends FormRequest
             if (isset($item["particular_amt"])) {
                 $cvItemGroup[$index]["particular_amt"] = $this->parseMoney($item["particular_amt"]);
             }
+            if (($item['tax_code_id'] ?? null) === '') {
+                $cvItemGroup[$index]['tax_code_id'] = null;
+            }
         }
 
         $this->merge([
@@ -197,6 +200,7 @@ class BaseVoucherFormRequest extends FormRequest
                 'min:1',
                 new VoucherItemRule()
             ],
+            'cv_item_group.*.tax_code_id' => ['nullable', 'integer', 'exists:mysql2.tax_codes,id'],
 
             // VAT Breakdown
             'subtotal_amount' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'gt:0'],

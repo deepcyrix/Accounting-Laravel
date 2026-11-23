@@ -321,7 +321,13 @@ class BaseVoucherController extends Controller
             $voucher->total_amt = $request->total_amt;
             $voucher->ewt = $request->ewt ?? 0;
             $voucher->remarks = $request->remarks;
-            $voucher->tax_code_id = $request->tax_code_id;
+            $itemTaxCodeIds = collect($request->input('cv_item_group', []))
+                ->pluck('tax_code_id')
+                ->filter()
+                ->unique()
+                ->values();
+            $voucher->tax_code_id = $request->tax_code_id
+                ?? ($itemTaxCodeIds->count() === 1 ? $itemTaxCodeIds->first() : null);
             $voucher->organization_branch_id = $request->organization_branch_id;
             // $voucher->status = $request->status;
 
@@ -370,6 +376,7 @@ class BaseVoucherController extends Controller
                 $ci->name = $item['particular_item'];
                 $ci->amt = $item['particular_amt'];
                 $ci->vat_type = $item['vat_type'];
+                $ci->tax_code_id = $item['tax_code_id'] ?? null;
                 $ci->save();
             }
 
@@ -545,7 +552,13 @@ class BaseVoucherController extends Controller
             $voucher->total_amt = $request->total_amt;
             $voucher->ewt = $request->ewt ?? 0;
             $voucher->remarks = $request->remarks;
-            $voucher->tax_code_id = $request->tax_code_id;
+            $itemTaxCodeIds = collect($request->input('cv_item_group', []))
+                ->pluck('tax_code_id')
+                ->filter()
+                ->unique()
+                ->values();
+            $voucher->tax_code_id = $request->tax_code_id
+                ?? ($itemTaxCodeIds->count() === 1 ? $itemTaxCodeIds->first() : null);
             $voucher->organization_branch_id = $request->organization_branch_id;
 
             // VAT Breakdown
@@ -608,7 +621,8 @@ class BaseVoucherController extends Controller
                         $voucherField => $voucher->id,
                         'name' => $item['particular_item'],
                         'amt' => $item['particular_amt'],
-                        'vat_type' => $item['vat_type']
+                        'vat_type' => $item['vat_type'],
+                        'tax_code_id' => $item['tax_code_id'] ?? null,
                     ]
                 );
             }

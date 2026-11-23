@@ -5,6 +5,7 @@ namespace App\Models\Outflows;
 use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
+use App\Models\Outflows\Concerns\HasItemTaxCode;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 class PettyCashItem extends Model
 {
     use HasFactory;
+    use HasItemTaxCode;
     use OrganizationTrait;
     use Searchable;
     use SoftDeletes;
@@ -25,6 +27,7 @@ class PettyCashItem extends Model
         'amt',
         'uuid',
         'vat_type',
+        'tax_code_id',
         'attachment',
         'organization_id',
     ];

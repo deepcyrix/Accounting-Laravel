@@ -2,6 +2,7 @@
 namespace App\Livewire\Outflows\OutflowComponents;
 
 use App\Models\Outflows\PaymentRequest;
+use App\Models\TaxCode;
 use Livewire\Component;
 use Livewire\Attributes\On;
 
@@ -12,9 +13,13 @@ class ParticularItemInput extends Component
     public $payment_request_id;
 
     public $form_type;
+    public array $taxCodeOptions = [];
+    public $defaultTaxCodeId = null;
 
     #[\Livewire\Attributes\Locked]
     public int $lastValidCount = 0;
+
+    public int $taskSelectRefreshKey = 0;
 
     protected array $itemRelations = [
         \App\Models\Outflows\CashVoucher::class => 'cashItems',
@@ -34,6 +39,10 @@ class ParticularItemInput extends Component
     {
         $this->form_type = $form_type;
         $this->payment_request_id = $payment_request_id;
+        $this->taxCodeOptions = TaxCode::orderBy('code')
+            ->get()
+            ->mapWithKeys(fn ($taxCode) => [$taxCode->id => $taxCode->atc_entry])
+            ->toArray();
         if ($cv_item_group = old('cv_item_group')) {
 
             // Edit Portion
@@ -47,6 +56,8 @@ class ParticularItemInput extends Component
                 $this->itemArray = $cv_item_group;
                 $this->calculateTotals();
             }
+            $this->dispatchBreakdownEvent();
+            $this->lastValidCount = count($this->itemArray);
             return;
         }
         else if ($voucher_id && $modelClass) {
@@ -71,18 +82,20 @@ class ParticularItemInput extends Component
 
             $relation = $this->itemRelations[$modelClass] ?? null;
 
+            $this->defaultTaxCodeId = $voucher->tax_code_id;
             if ($relation && method_exists($voucher, $relation)) {
                 $itemsFromDB = $voucher->$relation()->get();
             }
 
 
             if ($oldItems == null) {
-                $this->itemArray = $itemsFromDB->map(function ($item) use($voucher) {
+                $this->itemArray = $itemsFromDB->map(function ($item) use ($voucher) {
                     return [
-                        'particular_id' => $oldItem['particular_id'] ?? $item->id,
-                        'particular_item' => $oldItem['particular_item'] ?? $item->name,
-                        'vat_type' => $oldItem['vat_type'] ?? $item->vat_type,
-                        'particular_amt' => $oldItem['particular_amt'] ?? $item->amt,
+                        'particular_id' => $item->id,
+                        'particular_item' => $item->name,
+                        'vat_type' => $item->vat_type,
+                        'particular_amt' => $item->amt,
+                        'tax_code_id' => $item->tax_code_id ?? $voucher->tax_code_id,
                     ];
                 })->toArray();
             }
@@ -94,6 +107,7 @@ class ParticularItemInput extends Component
                         'particular_item' => $oldItem['particular_item'] ?? ($fallback->name ?? ''),
                         'vat_type' => $oldItem['vat_type'] ?? ($fallback->vat_type ?? ''),
                         'particular_amt' => $oldItem['particular_amt'] ?? ($fallback->amt ?? null),
+                        'tax_code_id' => $oldItem['tax_code_id'] ?? ($fallback->tax_code_id ?? $this->defaultTaxCodeId),
                     ];
                 })->toArray();
             }
@@ -105,6 +119,7 @@ class ParticularItemInput extends Component
     {
         $payment_request = PaymentRequest::with('paymentRequestItems')
             ->findOrFail($payment_request_id);
+        $this->defaultTaxCodeId = $payment_request->tax_code_id;
 
         switch ($payment_request->type) {
             case 'ca':
@@ -117,6 +132,7 @@ class ParticularItemInput extends Component
                             'particular_item' => $item->budget_item,
                             'vat_type' => '',
                             'particular_amt' => $item->budget_amt,
+                            'tax_code_id' => $this->defaultTaxCodeId,
                         ];
                     })->toArray();
 
@@ -133,6 +149,7 @@ class ParticularItemInput extends Component
                             'particular_item' => $budget_item,
                             'vat_type' => '',
                             'particular_amt' => $budget_amount,
+                            'tax_code_id' => $this->defaultTaxCodeId,
                         ]
                     ];
                 }
@@ -148,6 +165,7 @@ class ParticularItemInput extends Component
                             'particular_item' => $item->budget_item,
                             'vat_type' => '',
                             'particular_amt' => $item->budget_amt,
+                            'tax_code_id' => $this->defaultTaxCodeId,
                         ];
                     })->toArray();
 
@@ -164,6 +182,7 @@ class ParticularItemInput extends Component
                             'particular_item' => $budget_item,
                             'vat_type' => '',
                             'particular_amt' => $budget_amount,
+                            'tax_code_id' => $this->defaultTaxCodeId,
                         ]
                     ];
                 }
@@ -177,6 +196,7 @@ class ParticularItemInput extends Component
                         'particular_item' => $item->name,
                         'vat_type' => '',
                         'particular_amt' => $item->amt,
+                        'tax_code_id' => $this->defaultTaxCodeId,
                     ];
                 })->toArray();
 
@@ -190,6 +210,7 @@ class ParticularItemInput extends Component
         'particular_item' => '',
         'vat_type' => '',
         'particular_amt' => null,
+        'tax_code_id' => null,
     ]];
 
 
@@ -201,7 +222,9 @@ class ParticularItemInput extends Component
             'particular_item' => '',
             'vat_type' => '',
             'particular_amt' => null,
+            'tax_code_id' => $this->defaultTaxCodeId,
         ];
+        $this->taskSelectRefreshKey++;
         $this->lastValidCount = count($this->itemArray);
     }
 
@@ -216,6 +239,7 @@ class ParticularItemInput extends Component
     {
         unset($this->itemArray[$index]);
         $this->itemArray = array_values($this->itemArray);
+        $this->taskSelectRefreshKey++;
         $this->calculateTotals();
         $this->dispatchBreakdownEvent();
         $this->lastValidCount = count($this->itemArray);
@@ -224,6 +248,22 @@ class ParticularItemInput extends Component
     public function updatedItemArray()
     {
         $this->calculateTotals();
+        $this->dispatchBreakdownEvent();
+    }
+
+    #[On('taskSelectChanged')]
+    public function onAtcSelected(array $payload): void
+    {
+        if (!preg_match('/^cv_item_group\[(\d+)\]\[tax_code_id\]$/', $payload['name'] ?? '', $matches)) {
+            return;
+        }
+
+        $itemIndex = (int) $matches[1];
+        if (!isset($this->itemArray[$itemIndex])) {
+            return;
+        }
+
+        $this->itemArray[$itemIndex]['tax_code_id'] = $payload['value'] ?: null;
         $this->dispatchBreakdownEvent();
     }
 

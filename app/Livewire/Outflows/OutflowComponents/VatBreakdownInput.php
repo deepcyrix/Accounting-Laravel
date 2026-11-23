@@ -2,6 +2,7 @@
 namespace App\Livewire\Outflows\OutflowComponents;
 
 use App\Models\TaxCode;
+use Illuminate\Support\Collection;
 use Livewire\Component;
 use Livewire\Attributes\On;
 
@@ -22,6 +23,8 @@ class VatBreakdownInput extends Component
     public $total_less_adjustment = 0;
 
     public $total_lewt = 0;
+    public array $items = [];
+    public array $ewt_breakdown = [];
 
     public $isReadonly = false;
 
@@ -40,6 +43,7 @@ class VatBreakdownInput extends Component
     #[On('vat-item-updated')]
     public function recalculateBreakdown($items)
     {
+        $this->items = $items;
         // Reset all fields
         $this->vat_sales = 0;
         $this->vat_zero_rated = 0;
@@ -81,6 +85,7 @@ class VatBreakdownInput extends Component
     #[On('compute_total_inc')]
     public function computeTotalVatInc($items)
     {
+        $this->items = $items;
         $this->total_vat_inc = 0;
         foreach ($items as $item) {
             $amount = $this->parseMoney($item['particular_amt'] ?? 0);
@@ -113,37 +118,55 @@ class VatBreakdownInput extends Component
     #[On('computeTotalEwt')]
     public function computeTotalEwt()
     {
-        $this->total_lewt = 0;
-        $this->ewt_amount = 0;
-        $total_vat_ex = $this->total_vat_ex;
-        $atc_code = $this->selected_atc;
+        $this->ewt_amount = 0.0;
+        $this->ewt_breakdown = [];
 
-        if (!$atc_code || $total_vat_ex <= 0) return;
+        $taxCodeIds = collect($this->items)
+            ->pluck('tax_code_id')
+            ->filter()
+            ->unique()
+            ->values();
+        $taxCodes = $this->findTaxCodes($taxCodeIds);
 
-        $tax_code = TaxCode::find($atc_code);
-        if (!$tax_code) return;
+        foreach ($this->items as $index => $item) {
+            $amount = $this->parseMoney($item['particular_amt'] ?? 0) ?? 0;
+            $taxCode = $taxCodes->get($item['tax_code_id'] ?? null);
+            if (!$taxCode || $amount <= 0) {
+                continue;
+            }
 
-        $this->ewt_amount = $total_vat_ex * $tax_code->decimal_rate;
-        $this->total_lewt = $this->total_vat_inc - $this->total_less_adjustment - $this->ewt_amount;
+            $taxableBase = round(
+                ($item['vat_type'] ?? null) === 'VATable'
+                    ? $amount / (1 + $this->vat_rate)
+                    : $amount,
+                2
+            );
+            $ewtAmount = round($taxableBase * (float) ($taxCode->decimal_rate ?? 0), 2);
+            $this->ewt_amount += $ewtAmount;
+            $this->ewt_breakdown[] = [
+                'item_name' => $item['particular_item'] ?? 'Item ' . ($index + 1),
+                'atc_entry' => $taxCode->atc_entry,
+                'taxable_base' => $taxableBase,
+                'rate' => $taxCode->rate,
+                'amount' => $ewtAmount,
+            ];
+        }
+
+        $this->total_lewt = round(
+            $this->total_vat_inc - $this->total_less_adjustment - $this->ewt_amount,
+            2
+        );
     }
 
-    #[On('taskSelectChanged')]
-    public function onAtcSelected(array $payload)
+    protected function findTaxCodes(Collection $taxCodeIds): Collection
     {
-        if (($payload['name'] ?? null) !== 'tax_code_id') return;
-        $this->selected_atc = $payload['value'] ?: null;
-        $this->computeTotalEwt();
+        return $taxCodeIds->isEmpty()
+            ? collect()
+            : TaxCode::whereIn('id', $taxCodeIds)->get()->keyBy('id');
     }
 
     public function render()
     {
-        $taxCodeOptions = TaxCode::orderBy('code')
-            ->get()
-            ->mapWithKeys(fn($t) => [$t->id => $t->code . ' :' . $t->rate . ''])
-            ->toArray();
-
-        return view('livewire.outflows.outflow-components.vat-breakdown-input', [
-            'taxCodeOptions' => $taxCodeOptions,
-        ]);
+        return view('livewire.outflows.outflow-components.vat-breakdown-input');
     }
 }
