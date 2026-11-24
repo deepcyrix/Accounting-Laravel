@@ -250,7 +250,7 @@
                     @foreach($invoice->invoiceItems as $invi)
                       @if($invi->taxCode)
                       <tr class="small text-muted">
-                        <td>{{ $invi->item }} ({{ $invi->taxCode->atc_entry }}): {{ monefy($invi->ewtTaxableBase, getCurrencySymbol()) }} &times; {{ $invi->taxCode->rate }}</td>
+                        <td>{{ $invi->item }} ({{ $invi->taxCode->atc_entry }}):</td>
                         <td>{{ monefy($invi->ewtAmount, getCurrencySymbol()) }}</td>
                       </tr>
                       @endif

@@ -162,7 +162,7 @@
           <tr style="border-top: 3px double #000;">
             <td class="text-end fw-bold p-2">TOTAL:</th>
             <td class="p-2"><span style="float:right;">
-              @if ($voucher->taxCode)
+              @if ($voucher->ewt > 0)
                 <strong>{{ monefy($voucher->total_lewt, getCurrencySymbol()) }}</strong></span>
               @else
                 <strong>{{ monefy($voucher->total_amt, getCurrencySymbol()) }}</strong></span>
@@ -196,7 +196,7 @@
                 @endif
               </strong>
               the amount of
-              @if ($voucher->taxCode)
+              @if ($voucher->ewt > 0)
                 <strong>{{ strtoupper(wordify($voucher->total_lewt)) }} ONLY</strong>
                 (<strong>{{ monefy($voucher->total_lewt, getCurrencySymbol()) }}</strong>)
               @else

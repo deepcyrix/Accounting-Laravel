@@ -36,21 +36,6 @@
               </tr>
             @endif
 
-            @if(!empty($ewt_breakdown))
-              <tr>
-                <td class="text-end text-muted small">EWT Breakdown:</td>
-                <td class="text-end small">
-                  @foreach($ewt_breakdown as $line)
-                    <div>
-                      {{ $line['item_name'] }} ({{ $line['atc_entry'] }}):
-                      {{ format2Dec($line['taxable_base']) }} &times; {{ $line['rate'] }}
-                      = {{ format2Dec($line['amount']) }}
-                    </div>
-                  @endforeach
-                </td>
-              </tr>
-            @endif
-
             @if ($ewt_amount > 0 || $total_lewt > 0)
               <tr>
                 <td class="fw-bold text-end">
@@ -58,6 +43,15 @@
                 </td>
                 <td class="text-end fw-semibold">{{ format2Dec($ewt_amount) }}</td>
               </tr>
+
+              @if(!empty($ewt_breakdown))
+                @foreach($ewt_breakdown as $line)
+                  <tr class="small text-muted">
+                    <td>{{ $line['item_name'] }} ({{ $line['atc_entry'] }}):</td>
+                    <td class="text-end">{{ format2Dec($line['amount']) }}</td>
+                  </tr>
+                @endforeach
+              @endif
 
               <tr class="fw-bold border-top border-bottom fs-4" id="total-2">
                 <div>

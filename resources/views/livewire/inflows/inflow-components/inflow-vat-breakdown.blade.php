@@ -163,8 +163,7 @@
             @foreach($ewt_breakdown as $line)
               <div>
                 {{ $line['item_name'] }} ({{ $line['atc_entry'] }}):
-                {{ format2Dec($line['taxable_base']) }} &times; {{ $line['rate'] }}
-                = {{ format2Dec($line['amount']) }}
+                {{ format2Dec($line['amount']) }}
               </div>
             @endforeach
           </td>
