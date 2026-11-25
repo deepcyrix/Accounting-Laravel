@@ -47,10 +47,10 @@
         request()->has('range'),
     ])->contains(true);
   @endphp
-  <a class="btn {{ $hasFilters ? 'btn-primary' : 'btn-outline-primary' }}" 
-    data-bs-toggle="offcanvas" 
-    href="#filtercanvas" 
-    role="button" 
+  <a class="btn {{ $hasFilters ? 'btn-primary' : 'btn-outline-primary' }}"
+    data-bs-toggle="offcanvas"
+    href="#filtercanvas"
+    role="button"
     aria-controls="offcanvasEnd">
     <i class="ti ti-filter icon mx-0"></i>
   </a>
@@ -63,23 +63,23 @@
       <a class="dropdown-item" data-bs-target="#entity-export" data-bs-toggle="modal">
         <i class="ti ti-file-type-xls icon me-2"></i> Excel
       </a>
-      
+
 
       {{-- @if ($type == 'by-category')
-        <a href="#" 
-          class="dropdown-item" 
-          data-bs-toggle="modal" 
+        <a href="#"
+          class="dropdown-item"
+          data-bs-toggle="modal"
           data-bs-target="#exportPdfModal">
           <i class="ti ti-file-type-pdf icon me-2"></i> PDF
         </a>
       @else
-        <a class="dropdown-item" 
-          href="{{ route('portal.sales-summaries.generatePdf', array_merge(request()->all(), ['category' => $type])) }}" 
+        <a class="dropdown-item"
+          href="{{ route('portal.sales-summaries.generatePdf', array_merge(request()->all(), ['category' => $type])) }}"
           target="_blank">
           <i class="ti ti-file-type-pdf icon me-2"></i> PDF
         </a>
       @endif --}}
-      
+
     </div>
   </div>
 </div>
@@ -126,9 +126,9 @@
           <div class="mb-3">
             <label class="form-check form-switch">
               {{-- <input type="hidden" name="has_breakdowns_excel" value="false"> --}}
-              <input 
-                class="form-check-input" 
-                type="checkbox" 
+              <input
+                class="form-check-input"
+                type="checkbox"
                 name="has_breakdowns_excel"
               >
               <span class="form-check-label">Include Account Levels?</span>
@@ -139,7 +139,7 @@
 
         <div class="modal-footer">
           <button type="submit" class="btn btn-primary">
-            <i class="ti ti-file-type-xml me-1"></i> Export Excel
+            <i class="ti ti-file-type-xls me-1"></i> Export Excel
           </button>
         </div>
       </form>
