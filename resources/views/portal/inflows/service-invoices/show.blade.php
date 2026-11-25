@@ -164,7 +164,7 @@
                   </form>
                 </div>
               </div>
-              @if($invoice->tax_code_id && !$invoice->hasEwtFile())
+              @if($invoice->ewt > 0 && !$invoice->hasEwtFile())
                 @include('_partials.forms.file-upload', [
                     'url' => route('portal.service-invoices.uploadCert', $cipher),
                     'entity' => 'Tax Certificate',
@@ -182,7 +182,7 @@
               @endif
               @break
             @case('Fully collected')
-              @if($invoice->tax_code_id && !$invoice->hasEwtFile())
+              @if($invoice->ewt > 0 && !$invoice->hasEwtFile())
                 @include('_partials.forms.file-upload', [
                     'url' => route('portal.service-invoices.uploadCert', $cipher),
                     'entity' => 'Tax Certificate',
