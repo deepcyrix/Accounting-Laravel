@@ -340,7 +340,7 @@ function listStatuses($model, $entry)
                 // 'Fully collected',
             ];
 
-            if ($entry->tax_code_id) {
+            if ($entry->ewt > 0) {
                 $statuses['Fully collected'] = 'Tax certificate receivable';
                 $statuses['Tax certificate on-hand'] = 'Tax certificate on-hand';
             } else {
