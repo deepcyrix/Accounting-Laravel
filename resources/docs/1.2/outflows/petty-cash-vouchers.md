@@ -32,7 +32,7 @@ Without these, **Vendor** fields will not appear in the Petty Cash Voucher form.
 
 - **[Click Here](/{{route}}/{{version}}/masterlists/vendors)** to view the full manual for **Vendor** creation.
 
-![Petty Cash Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792658858/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/d4add121-782b-4f08-b8aa-93bc8a9d8f9a.png)
+![Petty Cash Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795659978/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/1bd42c3a-0c90-4940-9121-9e87f5dcf06f.png)
 
 The example above shows a **Petty Cash Voucher** with the following key points:
 - It is **linked to a Payment Request**, ensuring that disbursement is properly authorized and traceable.  
@@ -78,22 +78,24 @@ There are two approaches in managing the process:
 
 ### Step 3: Adding Transaction Items
 - Click on **'Add Item'** to input details of the payment:
-   ![petty cash Voucher Item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709262417/Maxima/Outflows/Check%20Voucher/Screenshot_2024-03-01_at_10.56.20_AM_uaafzd.png)
+   ![petty cash Voucher Item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795660172/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/6bb59770-a843-4344-a057-ecaa29853df1.png)
   
   - Enter the nature of the expense under **'Particulars'**.
+  - Select an **ATC code** for each invoice item, if applicable. Each item may have a different ATC code or may be left without one.
+  - **EWT (Expanded Withholding Tax)** is automatically calculated per item based on the ATC code and taxable base.
   - Specify the amount paid out.
 
-  ![Petty Cash Voucher Form Filled](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792646887/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/40c717b7-1386-452d-b4f6-e7b33eccbada.png)
+  ![Petty Cash Voucher Form Filled](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795660336/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/a447d696-4383-44af-96b0-0a6e47354617.png)
 
     ### Entering Negative Amounts
   - Under **Amount**, enter the amount for each transaction item.
   - To record a deduction or adjustment, **enter a negative value (e.g., -5,000.00)**.
 
-    ![Input Negative Amount](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792558701/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/94d4dd02-6fcd-48a1-9e38-8a3a5addd336.png)
+    ![Input Negative Amount](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795660443/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/8f0150fa-9fc0-4682-bd8b-1ba4a51e1a7a.png)
 
   - **Verify** that the Total is automatically recalculated to reflect the deduction.
 
-    ![Verify Total](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792558105/Maxima/Outflows/Check%20Voucher/Version%201.2/7b1a74cb-18b6-4b6b-bd18-8865eaa9eedb.png)
+    ![Verify Total](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795660529/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/873c42b2-0485-4a69-b493-7ff7416a1c3e.png)
 
 ### Step 4: Saving the Voucher
 - **Save as Draft**: If the voucher isn't ready for final submission, click **'Save as Draft'**. This allows for modifications later.
@@ -170,7 +172,7 @@ After the Petty Cash Voucher has been **reviewed**, the next step is to obtain t
    - Approval actions are logged and tracked to ensure transparency and accountability.
 
 Once approved, the status changes to **"Approved"** and the Petty Cash Voucher is ready for linking to a Payment Request.
-    ![Approved](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792658920/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/7cc2d250-4d04-4613-b3d6-fac0b1b29925.png)
+    ![Approved](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795668713/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/e145c71e-040f-46b5-a13e-4baf111a24b8.png)
 
 ---
 

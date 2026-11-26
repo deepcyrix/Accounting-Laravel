@@ -32,7 +32,7 @@ Without these, **Vendor** fields will not appear in the Telex Voucher form.
 
 - **[Click Here](/{{route}}/{{version}}/masterlists/vendors)** to view the full manual for **Vendor** creation.
 
-![Telex Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792649708/Maxima/Outflows/Telex%20Voucher/Version%201.2/0005a5be-a6d0-4ba4-9101-eae2ce9667cd.png)
+![Telex Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795661215/Maxima/Outflows/Telex%20Voucher/Version%201.2/cbd6121c-a6fe-438a-9404-96bff9345415.png)
 
 The example above shows a **Telex Voucher** with the following key points:
 - It is **linked to a Payment Request**, ensuring that disbursement is properly authorized and traceable.  
@@ -82,21 +82,24 @@ There are two approaches in managing the process:
 
 ### Step 3: Adding Transaction Items
 - Click on **'Add Item'** to input details of the payment:
+![petty cash Voucher Item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795660172/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/6bb59770-a843-4344-a057-ecaa29853df1.png)
   
   - Enter the nature of the expense under **'Particulars'**.
+  - Select an **ATC code** for each invoice item, if applicable. Each item may have a different ATC code or may be left   without one.
+  - **EWT (Expanded Withholding Tax)** is automatically calculated per item based on the ATC code and taxable base.
   - Specify the amount paid out.
 
-  ![Telex Voucher Form Fill](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792652150/Maxima/Outflows/Telex%20Voucher/Version%201.2/7c4c7ea8-5464-470a-997d-32be6d5f84d8.png)
+  ![Telex Voucher Form Fill](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795661489/Maxima/Outflows/Telex%20Voucher/Version%201.2/3abf1352-6401-411f-a616-1d0f1a92d781.png)
 
    ### Entering Negative Amounts
   - Under **Amount**, enter the amount for each transaction item.
   - To record a deduction or adjustment, **enter a negative value (e.g., -5,000.00)**.
 
-    ![Input Negative Amount](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792559979/Maxima/Outflows/Telex%20Voucher/Version%201.2/92cb6838-e8a8-487e-96ce-f952c9651050.png)
+    ![Input Negative Amount](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795661616/Maxima/Outflows/Telex%20Voucher/Version%201.2/8ca5d33d-a15c-4939-9c04-b149de0df114.png)
 
   - **Verify** that the Total is automatically recalculated to reflect the deduction.
 
-    ![Verify Total](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792560129/Maxima/Outflows/Telex%20Voucher/Version%201.2/d863f96c-f230-4320-b656-37110b17c039.png)
+    ![Verify Total](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795661681/Maxima/Outflows/Telex%20Voucher/Version%201.2/42ad5ec6-f85f-4522-a960-a80d8ce34c6b.png)
 
 
 ### Step 4: Saving the Voucher
@@ -172,7 +175,7 @@ After the Telex Voucher has been **reviewed**, the next step is to obtain the ne
 
 3. **Transparency in Workflow**:  
    - Approval actions are logged and tracked to ensure transparency and accountability.
-    ![Approved](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792659428/Maxima/Outflows/Telex%20Voucher/Version%201.2/423d5448-8dbe-47f1-92ea-545a70576c20.png)
+    ![Approved](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795661807/Maxima/Outflows/Telex%20Voucher/Version%201.2/8595ca5a-de8e-4d94-92e0-7d9f26f9d5cf.png)
 
 Once approved, the status changes to **"Approved"** and the Telex Voucher is ready for linking to a Payment Request.
 
@@ -236,7 +239,7 @@ Journal entries are accounting records that track:
 1. Open a **Telex Voucher** with **Approved** or **Closed** status.
 2. Look for the **Journal Entries** section at the top of the page, which shows the current status of journal entries.
 
-   ![Journal Entries Status Section](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792659498/Maxima/Outflows/Telex%20Voucher/Version%201.2/129120f1-c555-4711-bd3a-e8a2334f6654.png)
+   ![Journal Entries Status Section](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795661970/Maxima/Outflows/Telex%20Voucher/Version%201.2/94384bee-0fca-4486-b843-32d63d7f5109.png)
 
 3. The **Create Journal Entry** form will appear. Fill in the following details:
 

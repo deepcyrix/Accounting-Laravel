@@ -165,7 +165,7 @@ Once all these elements are satisfied, the Progress Billing Invoice will be mark
 &nbsp;
 
 **Withholding Tax**
-![Example Progress Billing Invoice Output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1772175308/Maxima/Inflows/Progress%20billing%20invoice/Version%201.2/viewprogressbillinginvoice.drawio_yoh4yk.png)
+![Example Progress Billing Invoice Output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795600970/Maxima/Inflows/Progress%20billing%20invoice/Version%201.2/075f3d2a-051a-48f1-b518-c78d4f1c4496.png)
 
 
 
@@ -180,7 +180,7 @@ Once all these elements are satisfied, the Progress Billing Invoice will be mark
 
 2. You'll be taken to the **'New Progress Billing Invoice'** page.
 
-   ![new service page](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792553276/Maxima/Inflows/Progress%20billing%20invoice/Version%201.2/091993bc-008a-4f32-8271-a56625d3299b.png)
+   ![new service page](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795598184/Maxima/Inflows/Progress%20billing%20invoice/Version%201.2/f9881b95-87e6-49fa-9674-26e8bd6b30ae.png)
 
 3.  **Invoice To:** Choose the client from the dropdown. If the client is not listed, add them by selecting "Click Here to create."
 
@@ -206,8 +206,12 @@ Once all these elements are satisfied, the Progress Billing Invoice will be mark
 -   **Select Items and Percentages:** Choose the items or services that correspond to the billing period or the percentage of term.
 
 -   **VAT Type**: If applicable, select the VAT type from the dropdown.
+-   Enter the applicable **Discount** for the invoice item.
+-  **ATC Code**: Select an ATC code for each invoice item, if applicable. Each item may have a different ATC code or may be left without one.
+-  **EWT (Expanded Withholding Tax)**:  Automatically calculated per item based on the ATC code and taxable base.
+-  **EWT** is automatically calculated per item based on the selected ATC code, if applicable. The **Total EWT** is deducted from the discounted invoice total to determine the **Net Payment Amount**.
 
-![progress billing item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709263848/Maxima/Inflows/Progress%20billing%20invoice/Screenshot_2024-03-01_at_11.22.38_AM_alxcqv.png)
+![progress billing item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795599205/Maxima/Inflows/Progress%20billing%20invoice/Version%201.2/8424879d-6531-4f0e-823c-9574cb2c913a.png)
 
 -   Subtotal and total VAT will be calculated automatically based on the entries.
 
@@ -241,7 +245,7 @@ Once all these elements are satisfied, the Progress Billing Invoice will be mark
 
 - **Set for Review**: Once all details are finalized, click **'Set for Review'** to move the request into the review workflow.
 
-  ![Set for Review Telex Voucher](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773300789/Maxima/Inflows/Sales%20Invoice/Version%201.2/set_for_review_sales_inv_o5afow.png)
+  ![Set for Review Telex Voucher](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795600276/Maxima/Inflows/Progress%20billing%20invoice/Version%201.2/16b4e4f0-2900-46e6-b8bd-8fda82e3fff3.png)
 
 <a name="review-process"></a>
 ## Review Process
@@ -389,7 +393,7 @@ To record a collection on an approved progress billing invoice:
 
 When you record a payment that is less than the full invoice amount, the status becomes **"Partially Collected"**.
 
-   ![Partially Collected Status](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773307620/Maxima/Inflows/Progress%20billing%20invoice/Version%201.2/partial_pb_khf3vm.png)
+   ![Partially Collected Status](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795600766/Maxima/Inflows/Progress%20billing%20invoice/Version%201.2/d7a6d24c-f2ac-4788-958e-6e5fe340f04e.png)
 
 
 <a name="sec-6"></a>

@@ -32,7 +32,7 @@ Without these, **Vendor** fields will not appear in the Check Voucher form.
 
 - **[Click Here](/{{route}}/{{version}}/masterlists/vendors)** to view the full manual for **Vendor** creation.
 
-![Check Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792660141/Maxima/Outflows/Check%20Voucher/Version%201.2/ecda744f-bcab-486d-9fe9-391f6be6cf6a.png)
+![Check Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795658533/Maxima/Outflows/Check%20Voucher/Version%201.2/8cd50fc7-b36d-4f3f-84cd-c631575b497e.png)
 
 The example above shows a **Check Voucher** with the following key points:
 - It is **linked to a Payment Request**, ensuring that disbursement is properly authorized and traceable.  
@@ -81,22 +81,24 @@ There are two approaches in managing the process:
 ### Step 3: Adding Transaction Items
 - Click on **'Add Item'** to input details of the payment:
   
-  ![Check Voucher Item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709262417/Maxima/Outflows/Check%20Voucher/Screenshot_2024-03-01_at_10.56.20_AM_uaafzd.png)
+  ![Check Voucher Item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795601884/Maxima/Outflows/Cash%20Voucher/Version%201.2/4f0412d3-97da-4397-aef8-26a192c79405.png)
   
   - Enter the nature of the expense under **'Particulars'**.
+  - Select an **ATC code** for each invoice item, if applicable. Each item may have a different ATC code or may be left without one.
+  - **EWT (Expanded Withholding Tax)** is automatically calculated per item based on the ATC code and taxable base.
   - Specify the amount paid out.
   
-  ![Check Voucher Form Filled](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792660284/Maxima/Outflows/Check%20Voucher/Version%201.2/4406cefe-b9b4-4189-9bf3-de12d66443b2.png)
+  ![Check Voucher Form Filled](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795658692/Maxima/Outflows/Check%20Voucher/Version%201.2/dc296eaf-c2e5-45ce-8a74-55a84e8dacad.png)
 
     ### Entering Negative Amounts
   - Under **Amount**, enter the amount for each transaction item.
   - To record a deduction or adjustment, **enter a negative value (e.g., -5,000.00)**.
 
-    ![Input Negative Amount](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792557898/Maxima/Outflows/Check%20Voucher/Version%201.2/16ce0cbf-1383-494e-81ba-6877a5c598b4.png)
+    ![Input Negative Amount](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795659211/Maxima/Outflows/Check%20Voucher/Version%201.2/d9d22780-88f3-4802-b2b9-ddf970057044.png)
 
   - **Verify** that the Total is automatically recalculated to reflect the deduction.
 
-    ![Verify Total](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792558105/Maxima/Outflows/Check%20Voucher/Version%201.2/7b1a74cb-18b6-4b6b-bd18-8865eaa9eedb.png)
+    ![Verify Total](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795659287/Maxima/Outflows/Check%20Voucher/Version%201.2/a9437618-b3fa-47c5-90cf-d4ce98e1aab2.png)
 
 
 

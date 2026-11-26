@@ -32,7 +32,7 @@ Without these, **Vendor** fields will not appear in the Disbursement Voucher for
 
 - **[Click Here](/{{route}}/{{version}}/masterlists/vendors)** to view the full manual for **Vendor** creation.
 
-![Disbursement Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792648854/Maxima/Outflows/Disbursement%20Voucher/Version%201.2/f7d09ce4-8ef1-4355-a20b-9d5822aefc2d.png)
+![Disbursement Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795663205/Maxima/Outflows/Disbursement%20Voucher/Version%201.2/0b6c66e1-01b8-471e-b44a-7d67732244a1.png)
 
 The example above shows a **Disbursement Voucher** with the following key points:
 - It is **linked to a Payment Request**, ensuring that disbursement is properly authorized and traceable.  
@@ -82,21 +82,24 @@ There are two approaches to managing the process:
 
 ### Step 3: Adding Transaction Items
 - Click on **'Add Item'** to input details of the payment:
+![petty cash Voucher Item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795660172/Maxima/Outflows/Petty%20Cash%20Voucher/Version%201.2/6bb59770-a843-4344-a057-ecaa29853df1.png)
   
   - Enter the nature of the expense under **'Particulars'**.
+  - Select an **ATC code** for each invoice item, if applicable. Each item may have a different ATC code or may be left   without one.
+  - **EWT (Expanded Withholding Tax)** is automatically calculated per item based on the ATC code and taxable base.
   - Specify the amount paid out.
 
-  ![Disbursement Voucher Form Fill](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792660797/Maxima/Outflows/Disbursement%20Voucher/Version%201.2/e8da0691-d6f4-4e94-8be5-ecc5cf76aa5b.png)
+  ![Disbursement Voucher Form Fill](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795663653/Maxima/Outflows/Disbursement%20Voucher/Version%201.2/d802f705-b8d3-4b84-b003-437717391dd5.png)
 
    ### Entering Negative Amounts
   - Under **Amount**, enter the amount for each transaction item.
   - To record a deduction or adjustment, **enter a negative value (e.g., -5,000.00)**.
 
-    ![Input Negative Amount](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792560520/Maxima/Outflows/Disbursement%20Voucher/Version%201.2/09f7bbca-a30b-40f3-9156-7167615a42c7.png)
+    ![Input Negative Amount](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795664097/Maxima/Outflows/Disbursement%20Voucher/Version%201.2/4d3cd1f6-d470-4fa8-8366-5d11f186eec5.png)
 
   - **Verify** that the Total is automatically recalculated to reflect the deduction.
 
-    ![Verify Total](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792560659/Maxima/Outflows/Disbursement%20Voucher/Version%201.2/a39e0acd-90f1-4bae-8de4-636ebd46b66a.png )
+    ![Verify Total](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795664199/Maxima/Outflows/Disbursement%20Voucher/Version%201.2/16299626-f36d-4b3d-936e-89157142ca4f.png )
 
 
 

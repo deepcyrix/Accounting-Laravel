@@ -54,7 +54,7 @@ Once these elements are satisfied, the Service Billing will be marked as **Compl
 &nbsp;
 
 **Withholding Tax**
-![Example Service Billing Output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1772115595/Maxima/Inflows/Service%20Invoice/Version%201.2/viewserviceinvoice.drawio_pnqvkz.png)
+![Example Service Billing Output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795597459/Maxima/Inflows/Service%20Invoice/Version%201.2/40bf0073-3b8c-4110-8ca0-c4b2cd10106d.png)
 
 
 
@@ -72,7 +72,7 @@ To issue a new service billing:
 
 2. You'll be taken to the **'New Service Billing'** page.
 
-   ![new service page](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792473251/Maxima/Inflows/Service%20Invoice/Version%201.2/49d4d055-7e7e-4ace-86fb-0f33e986d7bb.png)
+   ![new service page](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795595161/Maxima/Inflows/Service%20Invoice/Version%201.2/db05bf7c-a97d-482f-b81b-7f7e10a2d9c2.png)
 
 ### Billing Details:
 
@@ -85,6 +85,20 @@ To issue a new service billing:
 - **Billing Date**: The date the Billing is issued.
 - **Due Date**: The expected date of payment.
 - **Project**: Optionally associate the Billing with a project.
+
+### Itemization of Sales Invoice:
+
+- Add the items or services provided by clicking on **Add Item**.
+- Enter the **Item Name**, **Description**, **Quantity**, and **Amount**.
+- **VAT Type**: If applicable, select the VAT type from the dropdown.
+- Enter the applicable **Discount** for the invoice item.
+- **ATC Code**: Select an ATC code for each invoice item, if applicable. Each item may have a different ATC code or may be left without one.
+- **EWT (Expanded Withholding Tax)**:  Automatically calculated per item based on the ATC code and taxable base.
+- **EWT** is automatically calculated per item based on the selected ATC code, if applicable. The **Total EWT** is deducted from the discounted invoice total to determine the **Net Payment Amount**.
+- Subtotal and total VAT will be calculated automatically based on the entries.
+
+![service invoice item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795595730/Maxima/Inflows/Service%20Invoice/Version%201.2/2ad692dc-2577-4534-8101-8fae424fefee.png)
+
 
 
 ### Additional Details:
@@ -118,7 +132,7 @@ To issue a new service billing:
 
 - **Set for Review**: Once all details are finalized, click **'Set for Review'** to move the request into the review workflow.
 
-  ![Set for Review Telex Voucher](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792475546/Maxima/Inflows/Service%20Invoice/0c49b8ad-13e2-422e-895a-dc17eb8bfc94.png)
+  ![Set for Review Telex Voucher](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795595838/Maxima/Inflows/Service%20Invoice/Version%201.2/8ea0de2b-b0f1-4355-b722-94c4d1781739.png)
 
 ---
 
@@ -141,7 +155,7 @@ Before a Service Billing can be approved, it must first go through a **review st
 
 1. **Creator submits** Service Billing for review (status: Draft → For Review)
 
-   ![For Review Status](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792475758/Maxima/Inflows/Service%20Invoice/7ae9bc52-dba0-4531-bb34-69f478047765.png)
+   ![For Review Status](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795595960/Maxima/Inflows/Service%20Invoice/Version%201.2/93e206aa-3333-4dc5-b1f6-69fa58ba1fc1.png)
 
 2. **Select Reviewer**
 
@@ -185,7 +199,7 @@ After the Service Billing has been **reviewed**, the next step is to obtain the 
 
 4. **Transparency in Workflow**: All approval actions are logged and tracked.
 
-   ![Approved](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792551977/Maxima/Inflows/Service%20Invoice/5ea67a35-641b-4e09-a2e5-c7b125dc8936.png)
+   ![Approved](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795596229/Maxima/Inflows/Service%20Invoice/Version%201.2/211c3b5e-316d-4d04-8f7e-6b9ff9c5e525.png)
 ---
 
 <a name="email-recording"></a>
@@ -270,7 +284,7 @@ To record a collection on an approved service Billing:
 
 When you record a payment that is less than the full Billing amount, the status becomes **"Partially Collected"**.
 
-   ![Partially Collected Status](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792554171/Maxima/Inflows/Service%20Invoice/c4b79403-deb1-44ba-acbf-cdb29680be5f.png)
+   ![Partially Collected Status](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795597006/Maxima/Inflows/Service%20Invoice/Version%201.2/717d94e7-c65b-46d9-833b-f95df9a015fb.png)
 
 ---
 

@@ -53,7 +53,7 @@ Once all these elements are satisfied, the Sales Invoice can be marked as **Comp
 &nbsp;
 
 **Withholding Tax**
-![Example Sales Invoice Output withholding](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773653898/Maxima/Inflows/Sales%20Invoice/Version%201.2/with_tax_withholding_z6fnvg.png)
+![Example Sales Invoice Output withholding](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795597902/Maxima/Inflows/Sales%20Invoice/Version%201.2/55eaa197-d3e6-4ae8-8a30-dfa0b0303fe6.png)
 
 
 ---
@@ -69,7 +69,7 @@ To create a new sales invoice:
 
 2. You will be directed to the **'New Sales Invoice'** page.
 
-   ![Create Sales Invoice Page](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792470133/Maxima/Inflows/Sales%20Invoice/Version%201.2/2804f0ef-5682-41ce-b08d-7b6532ecd246.png)
+   ![Create Sales Invoice Page](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795590826/Maxima/Inflows/Sales%20Invoice/Version%201.2/8b8b71b8-ddeb-4e92-88be-f25a482a3b73.png)
 
 ### Invoice Details:
 
@@ -88,9 +88,13 @@ To create a new sales invoice:
 - Add the items or services provided by clicking on **Add Item**.
 - Enter the **Item Name**, **Description**, **Quantity**, and **Amount**.
 - **VAT Type**: If applicable, select the VAT type from the dropdown.
+- Enter the applicable **Discount** for the invoice item.
+- **ATC Code**: Select an ATC code for each invoice item, if applicable. Each item may have a different ATC code or may be left without one.
+- **EWT (Expanded Withholding Tax)**:  Automatically calculated per item based on the ATC code and taxable base.
+- **EWT** is automatically calculated per item based on the selected ATC code, if applicable. The **Total EWT** is deducted from the discounted invoice total to determine the **Net Payment Amount**.
 - Subtotal and total VAT will be calculated automatically based on the entries.
 
-![sales invoice item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773299061/Maxima/Inflows/Sales%20Invoice/Version%201.2/sales_invoice_add_ygjcbw.png)
+![sales invoice item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795591049/Maxima/Inflows/Sales%20Invoice/Version%201.2/f20fc1c4-6a81-49e0-82f2-c7f6f3a55c0c.png)
 
 ### Additional Invoice Details:
 
@@ -125,7 +129,7 @@ To create a new sales invoice:
 
 - **Set for Review**: Once all details are finalized, click **'Set for Review'** to move the request into the review workflow.
 
-  ![Set for Review Telex Voucher](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773300789/Maxima/Inflows/Sales%20Invoice/Version%201.2/set_for_review_sales_inv_o5afow.png)
+  ![Set for Review Telex Voucher](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795591803/Maxima/Inflows/Sales%20Invoice/Version%201.2/56cd7e4a-82bd-4109-93e2-4320f425d2aa.png)
 
 ---
 
@@ -148,7 +152,7 @@ Before a Sales Invoice can be approved, it must first go through a **review stag
 
 1. **Creator submits** Sales Invoice for review (status: Draft → For Review)
 
-   ![For Review Status](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773300855/Maxima/Inflows/Sales%20Invoice/Version%201.2/assign_rev_w3am3l.png)
+   ![For Review Status](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795593237/Maxima/Inflows/Sales%20Invoice/Version%201.2/c4694d6c-95ea-4af5-8977-847b018d9b36.png)
    
 
 2. **Select Reviewer**
@@ -193,7 +197,7 @@ After the Sales Invoice has been **reviewed**, the next step is to obtain the ne
 
 4. **Transparency in Workflow**: All approval actions are logged and tracked.
    
-   ![Approved](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773301531/Maxima/Inflows/Sales%20Invoice/Version%201.2/approved_sales_xyg9ft.png)
+   ![Approved](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795593475/Maxima/Inflows/Sales%20Invoice/Version%201.2/9ed28862-86e4-4dcb-aa75-4aea6182c575.png)
 
 ---
 
@@ -281,7 +285,7 @@ To record a collection on an approved sales invoice:
 
 When you record a payment that is less than the full invoice amount, the status becomes **"Partially Collected"**.
 
-   ![Partially Collected Status](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1773303094/Maxima/Inflows/Sales%20Invoice/Version%201.2/partial_mj58m7.png)
+   ![Partially Collected Status](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795593649/Maxima/Inflows/Sales%20Invoice/Version%201.2/bae4e13d-bd53-43bf-909c-b705f5d01441.png)
    
 
 ---

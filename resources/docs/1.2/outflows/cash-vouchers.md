@@ -32,7 +32,7 @@ Without these, **Vendor** fields will not appear in the Cash Voucher form.
 
 - **[Click Here](/{{route}}/{{version}}/masterlists/vendors)** to view the full manual for **Vendor** creation.
 
-![Cash Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792658204/Maxima/Outflows/Cash%20Voucher/82c01e4b-7e15-4f09-babd-f1b80bfc6b83.png)
+![Cash Voucher Sample full output](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795604670/Maxima/Outflows/Cash%20Voucher/Version%201.2/41f12a02-03d0-4e60-9559-1cc0fb974b9c.png)
 
 The example above shows a **Cash Voucher** with the following key points:
 - It is **linked to a Payment Request**, ensuring that disbursement is properly authorized and traceable.  
@@ -72,22 +72,24 @@ The example above shows a **Cash Voucher** with the following key points:
 ### Step 3: Adding Transaction Items
 - Click on **'Add Item'** to input details of the payment:
   
-  ![Cash Voucher Item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709264143/Maxima/Outflows/Cash%20Voucher/Screenshot_2024-03-01_at_11.29.55_AM_wesg6d.png)
+  ![Cash Voucher Item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795601884/Maxima/Outflows/Cash%20Voucher/Version%201.2/4f0412d3-97da-4397-aef8-26a192c79405.png)
   
   - Enter the nature of the expense under **'Particulars'**.
+   - Select an **ATC code** for each invoice item, if applicable. Each item may have a different ATC code or may be left without one.
+  - **EWT (Expanded Withholding Tax)** is automatically calculated per item based on the ATC code and taxable base.
   - Specify the amount paid out.
   
-  ![Cash Voucher Form Filled](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792659109/Maxima/Outflows/Cash%20Voucher/582c2be8-66c6-41e4-a206-3121a0d5826f.png)
+  ![Cash Voucher Form Filled](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795602238/Maxima/Outflows/Cash%20Voucher/Version%201.2/c8d399a8-b50a-4b07-b4ac-414d9db6cd34.png)
 
   ### Entering Negative Amounts
   - Under **Amount**, enter the amount for each transaction item.
   - To record a deduction or adjustment, **enter a negative value (e.g., -5,000.00)**.
 
-    ![Input Negative Amount](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792556987/Maxima/Outflows/Cash%20Voucher/Version%201.2/b99de912-134f-4103-ab57-ff4b2da6b1c8.png )
+    ![Input Negative Amount](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795602499/Maxima/Outflows/Cash%20Voucher/Version%201.2/824672db-14d6-40ad-bd60-53bba0f42d65.png)
 
   - **Verify** that the Total is automatically recalculated to reflect the deduction.
 
-    ![Verify Total](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1792557121/Maxima/Outflows/Cash%20Voucher/Version%201.2/c0dc1d7b-a64a-4cdf-8356-0c1db751d776.png)
+    ![Verify Total](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1795602605/Maxima/Outflows/Cash%20Voucher/Version%201.2/0bf9f5f4-b87d-43ea-93d4-6422c0504216.png)
 
 ### Step 4: Saving the Voucher
 - **Save as Draft**: If the voucher isn't ready for final submission, click **'Save as Draft'**. This allows for modifications later
