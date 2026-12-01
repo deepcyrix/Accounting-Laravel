@@ -56,6 +56,15 @@
       ])
     @endcan
 
+    @can('view organizations')
+      @include('_partials.sidemenu-item', [
+        'route' => 'portal.organization.journal-entry-settings.index',
+        'label' => 'Journal Entry Settings',
+        'description' => 'Set Preselected Debit/Credit Accounts for Journal Entries',
+        'icon' => 'file-invoice'
+      ])
+    @endcan
+
     @can('list chart-of-accounts')
       @include('_partials.sidemenu-item', [
         'route' => 'portal.organization.chart-accounts.index',

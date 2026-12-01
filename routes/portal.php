@@ -12,6 +12,7 @@ use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Core\ProjectController;
 use App\Http\Controllers\Core\ReviewController;
 use App\Http\Controllers\Core\Settings\DefaultAssigneeController;
+use App\Http\Controllers\Core\Settings\JournalEntrySettingController;
 use App\Http\Controllers\Core\Settings\PdfDocumentSettingController;
 use App\Http\Controllers\Core\VendorController;
 use App\Http\Controllers\Core\VendorFileController;
@@ -77,11 +78,19 @@ Route::group([
             ->prefix('pdf-document-settings')
             ->name('pdf-document-settings.')
             ->middleware('guide:manage-org/pdf-settings')
-            ->group(function(){
+            ->group(function () {
                 // View
                 Route::get('/', 'index')->name('index');
 
                 // Process
+                Route::post('saved', 'saved')->name('saved');
+            });
+
+        Route::controller(JournalEntrySettingController::class)
+            ->prefix('journal-entry-settings')
+            ->name('journal-entry-settings.')
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
                 Route::post('saved', 'saved')->name('saved');
             });
 
