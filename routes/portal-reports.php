@@ -20,6 +20,9 @@ use App\Http\Controllers\Reports\SalesDetailController;
 use App\Http\Controllers\Reports\SalesReconReportController;
 use App\Http\Controllers\Reports\SalesSummaryReportController;
 use App\Http\Controllers\Reports\ScenarioAnalysisReportController;
+use App\Http\Controllers\Reports\TaxReportController;
+use App\Http\Controllers\Reports\TaxReports\Form1702qController;
+use App\Http\Controllers\Reports\TaxReports\Form2550qController;
 use App\Http\Controllers\Reports\TrialBalanceController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,9 +34,13 @@ Route::group([
     Route::view('/financial-report', 'pages.coming-soon')
         ->middleware('comingsoon')
         ->name('financial-report');
-    Route::view('/tax-report', 'pages.coming-soon')
-        ->middleware('comingsoon')
-        ->name('tax-report');
+    Route::controller(TaxReportController::class)->group(function () {
+        Route::get('/tax-report', 'index')->name('tax-report');
+    });
+
+    Route::get('/tax-reports/form-2550q', [Form2550qController::class, 'index'])->name('tax-reports.form-2550q');
+    Route::get('/tax-reports/form-1702q', [Form1702qController::class, 'index'])->name('tax-reports.form-1702q');
+
     Route::view('/management-report', 'pages.coming-soon')
         ->middleware('comingsoon')
         ->name('management-report');
@@ -51,7 +58,7 @@ Route::group([
             Route::get('/projects', 'projects')->name('projects');
             Route::get('/detailed', 'detailed')->name('detailed');
 
-            //By Category
+            // By Category
             Route::get('/by-category', 'byCategory')->name('by-category');
             // Report CRUD
             Route::post('/store', 'store')->name('store');
@@ -59,8 +66,8 @@ Route::group([
             Route::patch('/update/{id}', 'update')->name('update');
             Route::delete('/delete/{id}', 'destroy')->name('destroy');
 
-            //Export
-            Route::post('export/cashflow-summary','export')->name('export');
+            // Export
+            Route::post('export/cashflow-summary', 'export')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
 
@@ -69,12 +76,12 @@ Route::group([
         ->name('rolling-cashflow.')
         ->middleware('guide:reports/cashflow/rolling-cashflow-forecast')
         ->group(function () {
-            //Tabs
+            // Tabs
             Route::get('/forecast', 'index')->name('forecast');
             Route::get('/projects', 'projects')->name('projects');
             Route::get('/detailed', 'detailed')->name('detailed');
 
-            //By Category
+            // By Category
             Route::get('/by-category', 'byCategory')->name('by-category');
             // Report CRUD
             Route::post('/store', 'store')->name('store');
@@ -82,8 +89,8 @@ Route::group([
             Route::patch('/update/{id}', 'update')->name('update');
             Route::delete('/delete/{id}', 'destroy')->name('destroy');
 
-            //Export
-            Route::post('/export','exportForecastExport')->name('export');
+            // Export
+            Route::post('/export', 'exportForecastExport')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
 
             Route::post('/export-pdf', 'exportPdfForecast')->name('export-pdf');
@@ -95,13 +102,13 @@ Route::group([
         ->name('cash-positions.')
         ->middleware('guide:reports/cashflow/cash-positions')
         ->group(function () {
-            //Tabs
+            // Tabs
             Route::get('/', 'index')->name('index');
             Route::get('/as-of-date', 'asOfDate')->name('asOfDate');
             Route::get('allbanks', 'allbanks')->middleware('comingsoon')->name('allbanks');
             Route::get('perbank', 'perbank')->middleware('comingsoon')->name('perbank');
 
-            //Export
+            // Export
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
             Route::post('/export', 'export')->name('export');
         });
@@ -110,7 +117,7 @@ Route::group([
         ->prefix('arc-reports')
         ->name('arc-reports.')
         ->middleware('guide:reports/inflow/arc-reports')
-        ->group(function(){
+        ->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('/export', 'export')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
@@ -151,39 +158,35 @@ Route::group([
         ->prefix('overpayments')
         ->name('overpayments.')
         ->middleware(['guide:reports/inflow/overpayments', 'comingsoon'])
-        ->group(function(){
+        ->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('generate-pdf', 'generatePdf')->name('generatePdf');
         });
 
-    /**
-     */
     Route::controller(CollectionSummaryReport::class)
         ->prefix('collection-summaries')
         ->name('collection-summaries.')
         ->middleware('guide:reports/inflow/collection-summary')
-        ->group(function(){
+        ->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/detailed', 'detailed')->name('detailed');
             Route::get('/per-customers', 'perCustomer')->name('perCustomer');
 
-            //Export
+            // Export
             Route::post('/export', 'export')->name('export');
             Route::get('generate-pdf', 'generatePdf')->name('generatePdf');
         });
 
-    /**
-     */
     Route::controller(PaymentListingReportController::class)
         ->prefix('payment-listings')
         ->name('payment-listings.')
         ->middleware('guide:reports/outflow/payment-listing-report')
-        ->group(function(){
+        ->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/detailed', 'detailed')->name('detailed');
             Route::get('/per-vendor', 'perVendor')->name('perVendor');
 
-            //Export
+            // Export
             Route::post('/export', 'export')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
@@ -195,20 +198,19 @@ Route::group([
         ->prefix('in-house-sales-trends')
         ->name('in-house-sales-trends.')
         ->middleware('comingsoon')
-        ->group(function(){
+        ->group(function () {
             Route::get('/', 'index')->name('index');
 
-            //Export
+            // Export
             Route::post('/export', 'export')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
-
 
     Route::controller(SalesSummaryReportController::class)
         ->prefix('sales-summaries')
         ->name('sales-summaries.')
         ->middleware('guide:reports/inflow/sales-summary-report')
-        ->group(function(){
+        ->group(function () {
             Route::get('/', 'index')->name('index');
 
             Route::get('/by-vat-sales', 'byVatSales')->name('byVatSales');
@@ -223,7 +225,7 @@ Route::group([
             Route::patch('/update/{id}', 'update')->name('update');
             Route::delete('/delete/{id}', 'destroy')->name('destroy');
 
-            //Export
+            // Export
             Route::post('/export', 'export')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
@@ -232,10 +234,10 @@ Route::group([
         ->prefix('sales-details')
         ->name('sales-details.')
         ->middleware('guide:reports/inflow/sales-detail-report')
-        ->group(function(){
+        ->group(function () {
             Route::get('/', 'index')->name('index');
 
-            //Export
+            // Export
             Route::post('/export', 'export')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
@@ -244,37 +246,33 @@ Route::group([
         ->prefix('sales-recons')
         ->name('sales-recons.')
         ->middleware('guide:reports/inflow/sales-recon-report')
-        ->group(function(){
+        ->group(function () {
             Route::get('/', 'index')->name('index');
 
-            //Export
+            // Export
             Route::post('/export', 'export')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
 
-    /**
-     */
     Route::controller(CwtSummaryReportController::class)
         ->middleware(['comingsoon', 'guide:reports/cashflow/cwt-2307-summary'])
         ->prefix('cwt-summaries')
         ->name('cwt-summaries.')
-        ->group(function(){
+        ->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/vendors', 'vendor')->name('vendor');
 
-            //Export
+            // Export
             Route::post('/export', 'export')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
 
-    /**
-     */
     Route::controller(ScenarioAnalysisReportController::class)
         // ->middleware('comingsoon')
         ->prefix('scenario-analysis')
         ->name('scenario-analysis.')
         ->middleware('guide:reports/cashflow/scenario-analysis-report')
-        ->group(function(){
+        ->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('/store', 'store')->name('store');
 
@@ -282,18 +280,16 @@ Route::group([
             Route::patch('/update/{id}', 'update')->name('update');
             Route::delete('/delete/{id}', 'destroy')->name('destroy');
 
-            //Export
+            // Export
             Route::post('/export', 'export')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
 
-    /**
-     */
     Route::controller(ExpenseSummaryReportController::class)
         ->prefix('expense-summaries')
         ->name('expense-summaries.')
         ->middleware('guide:reports/outflow/expense-summary-report')
-        ->group(function(){
+        ->group(function () {
             Route::get('/', 'index')->name('index');
 
             Route::get('/by-vendor', 'byVendor')->name('byVendor');
@@ -306,7 +302,7 @@ Route::group([
             Route::patch('/update/{id}', 'update')->name('update');
             Route::delete('/delete/{id}', 'destroy')->name('destroy');
 
-            //Export
+            // Export
             Route::post('/export', 'export')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
@@ -315,7 +311,7 @@ Route::group([
         ->prefix('trial-balances')
         ->middleware('guide:reports/accounting/trial-balance')
         ->name('trial-balances.')
-        ->group(function(){
+        ->group(function () {
             Route::get('/', 'index')->name('index');
 
             // For Posting
@@ -325,7 +321,7 @@ Route::group([
             // Posted
             Route::get('monthly/posted', 'monthlyPosted')->name('monthly-posted');
 
-            //Export
+            // Export
             Route::post('/export', 'export')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
@@ -334,10 +330,10 @@ Route::group([
         ->prefix('general-ledger-summaries')
         ->middleware('guide:reports/accounting/general-ledger-summary')
         ->name('general-ledger-summaries.')
-        ->group(function(){
+        ->group(function () {
             Route::get('/', 'index')->name('index');
 
-            //Export
+            // Export
             Route::post('/export', 'export')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
         });
@@ -345,7 +341,7 @@ Route::group([
     Route::controller(GeneralLedgerDetailController::class)
         ->prefix('general-ledger-details')
         ->name('general-ledger-details.')
-        ->group(function(){
+        ->group(function () {
             Route::get('/', 'index')->name('index');
 
             // Export
@@ -357,7 +353,7 @@ Route::group([
         ->prefix('journal-entry-summaries')
         ->middleware('guide:reports/accounting/journal-entry-summary-list')
         ->name('journal-entry-summaries.')
-        ->group(function() {
+        ->group(function () {
 
             Route::get('/', 'index')->name('index');
             Route::get('archives', 'archives')->name('archives');
@@ -388,7 +384,7 @@ Route::group([
     Route::controller(JournalReportController::class)
         ->prefix('journal-reports')
         ->name('journal-reports.')
-        ->group(function() {
+        ->group(function () {
             Route::get('/', 'index')->name('index');
 
             // Index Table lists

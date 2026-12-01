@@ -55,6 +55,7 @@
                     <input
                         type="date"
                         id="{{ $name }}_start"
+                        name="{{ $name }}_start"
                         class="form-control no-native-icon"
                         x-model="startDate"
                         :max="endDate || ''"
@@ -90,6 +91,7 @@
                     <input
                         type="date"
                         id="{{ $name }}_end"
+                        name="{{ $name }}_end"
                         class="form-control no-native-icon"
                         x-model="endDate"
                         :min="startDate || ''"
@@ -117,18 +119,7 @@
 
         {{-- Quick Select Buttons --}}
         <div class="d-flex flex-wrap gap-1">
-            @foreach([
-                'today'        => 'Today',
-                'yesterday'    => 'Yesterday',
-                'this_week'    => 'This Week',
-                'last_week'    => 'Last Week',
-                'this_month'   => 'This Month',
-                'last_month'   => 'Last Month',
-                'this_quarter' => 'This Quarter',
-                'last_quarter' => 'Last Quarter',
-                'this_year'    => 'This Year',
-                'last_year'    => 'Last Year',
-            ] as $key => $label)
+            @foreach($this->periodOptions as $key => $label)
                 <button
                     type="button"
                     class="btn btn-sm btn-outline-secondary"

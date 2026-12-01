@@ -84,6 +84,22 @@ function permissionsCheck($searchValue)
     return $currentUser && $currentUser->can($searchValue);
 }
 
+function format_tin($value): string
+{
+    $digits = preg_replace('/\D/', '', (string) $value);
+
+    if (strlen($digits) === 9) {
+        return substr($digits, 0, 3) . '-' . substr($digits, 3, 3) . '-' . substr($digits, 6, 3);
+    }
+
+    return (string) $value;
+}
+
+function normalize_tin($value): string
+{
+    return preg_replace('/\D/', '', (string) $value);
+}
+
 //String Manipulation and Formatting:
 /**
  * @param  \Illuminate\Database\Eloquent\Model  $model

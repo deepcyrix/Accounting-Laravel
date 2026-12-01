@@ -26,6 +26,17 @@
   'vendorDocumentTypes' => [],
   'hasProjectAttachments' => false,
   'projectAttachmentOptions' => [],
+  'usePeriodDateRange' => false,
+  'periodDateRangeName' => 'date_range',
+  'periodDateRangeLabel' => 'Date Range',
+  'periodDateRangePeriods' => null,
+  'periodStart' => '',
+  'periodEnd' => '',
+  'useAsOfDate' => false,
+  'asOfDateName' => 'as_of_date',
+  'asOfDateLabel' => 'As Of Date',
+  'asOfDateValue' => '',
+  'hasPostingStatusFilter' => false,
 ])
 
 @php
@@ -33,11 +44,26 @@
     'missing_files' => 'Missing Contract Files',
     'duplicates' => 'Duplicates',
   ];
+
+  $excludedParams = ['daterange', 'status', 'type', 'data_quality', 'document_type', 'vendor_id', 'customer_id', 'attachments', 'recon_status'];
+  if ($hasPostingStatusFilter) {
+    $excludedParams[] = 'posting_status';
+  }
+  if ($usePeriodDateRange) {
+    $excludedParams[] = $periodDateRangeName . '_start';
+    $excludedParams[] = $periodDateRangeName . '_end';
+    $excludedParams[] = $periodDateRangeName;
+    $excludedParams[] = 'from';
+    $excludedParams[] = 'to';
+  }
+  if ($useAsOfDate) {
+    $excludedParams[] = $asOfDateName;
+  }
 @endphp
 
 <form action="{{ $route }}" method="GET">
   @csrf
-    @foreach(request()->except(['daterange', 'status', 'type', 'data_quality', 'document_type', 'vendor_id', 'customer_id', 'attachments', 'recon_status']) as $key => $value)
+    @foreach(request()->except($excludedParams) as $key => $value)
       @if(is_array($value))
         @foreach($value as $v)
           <input type="hidden" name="{{ $key }}[]" value="{{ $v }}">
@@ -47,10 +73,42 @@
       @endif
     @endforeach
     @if(!$hideDateRange)
-    <div class="form-floating mb-3">
-      <input type="text" name="daterange" class="form-control floating-daterange" id="floating-input" autocomplete="off">
-      <label for="floating-input">Date</label>
-    </div>
+      @if($useAsOfDate)
+        @livewire('components.as-of-date-input', [
+          'label_name' => $asOfDateLabel,
+          'name' => $asOfDateName,
+          'value' => $asOfDateValue,
+          'table_type' => 'normal',
+        ])
+      @elseif($usePeriodDateRange)
+        @livewire('components.period-date-range', [
+          'label_name' => $periodDateRangeLabel,
+          'name' => $periodDateRangeName,
+          'start_date' => $periodStart,
+          'end_date' => $periodEnd,
+          'table_type' => 'normal',
+          'periods' => $periodDateRangePeriods,
+        ])
+      @else
+      <div class="form-floating mb-3">
+        <input type="text" name="daterange" class="form-control floating-daterange" id="floating-input" autocomplete="off">
+        <label for="floating-input">Date</label>
+      </div>
+      @endif
+    @endif
+
+    @if ($hasPostingStatusFilter)
+      <div class="my-2 mb-2">
+        <label class="form-label d-block">Journal Entry Status</label>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="posting_status" id="posting_status_posted" value="Posted" @checked(request('posting_status', 'Posted') === 'Posted')>
+          <label class="form-check-label" for="posting_status_posted">Posted</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="posting_status" id="posting_status_for_posting" value="For Posting" @checked(request('posting_status') === 'For Posting')>
+          <label class="form-check-label" for="posting_status_for_posting">For Posting</label>
+        </div>
+      </div>
     @endif
     @if(!$hideListedStatus && ($listedStatus ?? null))
       @if(is_array($listedStatus))
@@ -289,6 +347,7 @@
     </div>
 </form>
 
+@if(!$usePeriodDateRange && !$useAsOfDate && !$hideDateRange)
 @push('scripts')
 <script type="text/javascript">
   $(function() {
@@ -319,3 +378,4 @@
 </script>
 
 @endpush
+@endif
