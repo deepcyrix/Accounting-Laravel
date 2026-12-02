@@ -38,15 +38,16 @@ class OutflowTelexVoucherSeeder extends Seeder
 
     public function run(): void
     {
-        $toCreate = $this->config->countPerSeeder;
+        $count = $this->config->countFor('telex-vouchers');
 
         $vendor = $this->resolveVendor();
         $taxCode = TaxCode::query()->first();
-        $this->reconcileSampleOptionalParentCount(TelexVoucher::class, 'TELEX-VOUCHER', $toCreate);
-        $this->reconcileSampleOptionalParentCount(PaymentRequest::class, 'TELEX-VOUCHER', $toCreate);
+        $this->reconcileSampleOptionalParentCount(TelexVoucher::class, 'TELEX-VOUCHER', $count);
+        $this->reconcileSampleOptionalParentCount(PaymentRequest::class, 'TELEX-VOUCHER', $count);
+        $start = $this->sampleSequenceStart('TELEX-VOUCHER', TelexVoucher::class);
 
-        for ($i = 0; $i < $toCreate; $i++) {
-            $this->seedTelexVoucher($vendor, $taxCode, $i);
+        for ($i = 0; $i < $count; $i++) {
+            $this->seedTelexVoucher($vendor, $taxCode, $start + $i);
         }
     }
 
@@ -55,7 +56,7 @@ class OutflowTelexVoucherSeeder extends Seeder
         $orgId = $this->organizationId;
         $at = $this->randomDateTime();
         $total = $this->amountFor('telex-vouchers');
-        $key = $this->sampleCode('TELEX-VOUCHER', $index + 1);
+        $key = $this->sampleCode('TELEX-VOUCHER', $index);
 
         $voucher = TelexVoucher::updateOrCreate(
             ['organization_id' => $orgId, 'code_optional' => $key],
@@ -80,7 +81,7 @@ class OutflowTelexVoucherSeeder extends Seeder
         $voucher->save();
         $this->backdateDoc($voucher, $at);
 
-        $this->seedItems($voucher, $total, $at);
+        $this->seedItems($voucher, $total, $taxCode, $at);
         $this->linkPaymentRequest($voucher, $vendor, $taxCode, $total, $at);
 
         $chain = $this->applyStatusChain($voucher, 'voucher', $voucher->created_at);
@@ -102,7 +103,7 @@ class OutflowTelexVoucherSeeder extends Seeder
         }
     }
 
-    protected function seedItems(TelexVoucher $voucher, float $total, Carbon $at): void
+    protected function seedItems(TelexVoucher $voucher, float $total, ?TaxCode $taxCode, Carbon $at): void
     {
         $count = mt_rand(1, 3);
         $names = collect(range(1, $count))->map(fn ($i) => $this->sampleCode('TELEX-VOUCHER-ITEM', $i));
@@ -115,8 +116,9 @@ class OutflowTelexVoucherSeeder extends Seeder
         foreach ($this->splitAmount($total, $count) as $i => $amount) {
             $item = TelexItem::firstOrCreate(
                 ['organization_id' => $this->organizationId, 'telex_voucher_id' => $voucher->id, 'name' => $this->sampleCode('TELEX-VOUCHER-ITEM', $i + 1)],
-                ['amt' => $amount, 'vat_type' => 'VATable', 'created_at' => $at, 'updated_at' => $at]
+                ['amt' => $amount, 'vat_type' => 'VATable', 'tax_code_id' => $taxCode?->id, 'created_at' => $at, 'updated_at' => $at]
             );
+            $item->forceFill(['tax_code_id' => $taxCode?->id])->save();
             $this->backdateDoc($item, $at);
         }
     }

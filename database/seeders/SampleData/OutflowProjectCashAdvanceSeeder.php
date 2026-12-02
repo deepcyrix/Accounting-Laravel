@@ -40,16 +40,17 @@ class OutflowProjectCashAdvanceSeeder extends Seeder
 
     public function run(): void
     {
-        $toCreate = $this->config->countPerSeeder;
+        $count = $this->config->countFor('project-cash-advances');
 
         $vendor = $this->resolveVendor();
         $taxCode = TaxCode::query()->first();
         $project = $this->resolveProject();
-        $this->reconcileSampleOptionalParentCount(ProjectCashAdvance::class, 'PROJECT-CASH-ADVANCE', $toCreate);
-        $this->reconcileSampleOptionalParentCount(PaymentRequest::class, 'PROJECT-REQUEST', $toCreate);
+        $this->reconcileSampleOptionalParentCount(ProjectCashAdvance::class, 'PROJECT-CASH-ADVANCE', $count);
+        $this->reconcileSampleOptionalParentCount(PaymentRequest::class, 'PROJECT-REQUEST', $count);
+        $start = $this->sampleSequenceStart('PROJECT-CASH-ADVANCE', ProjectCashAdvance::class);
 
-        for ($i = 0; $i < $toCreate; $i++) {
-            $this->seedCashAdvance($vendor, $taxCode, $project, $i);
+        for ($i = 0; $i < $count; $i++) {
+            $this->seedCashAdvance($vendor, $taxCode, $project, $start + $i);
         }
     }
 
@@ -58,7 +59,7 @@ class OutflowProjectCashAdvanceSeeder extends Seeder
         $orgId = $this->organizationId;
         $at = $this->randomDateTime();
         $budgetAmt = $this->amountFor('project-cash-advances');
-        $key = $this->sampleCode('PROJECT-CASH-ADVANCE', $index + 1);
+        $key = $this->sampleCode('PROJECT-CASH-ADVANCE', $index);
 
         $pr = $this->seedPaymentRequest($vendor, $taxCode, $budgetAmt, $at, $index);
 
@@ -121,7 +122,7 @@ class OutflowProjectCashAdvanceSeeder extends Seeder
     protected function seedPaymentRequest(Vendor $vendor, ?TaxCode $taxCode, float $total, Carbon $at, int $index): PaymentRequest
     {
         $requestDate = $at->toDateString();
-        $key = $this->sampleCode('PROJECT-REQUEST', $index + 1);
+        $key = $this->sampleCode('PROJECT-REQUEST', $index);
 
         $pr = PaymentRequest::updateOrCreate(
             ['organization_id' => $this->organizationId, 'code_optional' => $key],

@@ -31,16 +31,17 @@ class OutflowBudgetAllocationSeeder extends Seeder
 
     public function run(): void
     {
-        $toCreate = $this->config->countPerSeeder;
+        $count = $this->config->countFor('budget-allocations');
 
         $vendor = $this->resolveVendor();
         $taxCode = TaxCode::query()->first();
-        $this->reconcileSampleOptionalParentCount(BudgetAllocation::class, 'BUDGET-ALLOCATION', $toCreate);
-        $this->reconcileSampleBusinessFieldCount(BudgetAllocationPeriod::class, 'notes', "SAMPLE-BUDGET-PERIOD-{$this->organizationId}-%", $toCreate);
-        $this->reconcileSampleOptionalParentCount(PaymentRequest::class, 'BUDGET-ALLOCATION', $toCreate);
+        $this->reconcileSampleOptionalParentCount(BudgetAllocation::class, 'BUDGET-ALLOCATION', $count);
+        $this->reconcileSampleBusinessFieldCount(BudgetAllocationPeriod::class, 'notes', "SAMPLE-BUDGET-PERIOD-{$this->organizationId}-%", $count);
+        $this->reconcileSampleOptionalParentCount(PaymentRequest::class, 'BUDGET-ALLOCATION', $count);
+        $start = $this->sampleSequenceStart('BUDGET-ALLOCATION', BudgetAllocation::class);
 
-        for ($i = 0; $i < $toCreate; $i++) {
-            $this->seedBudgetAllocation($vendor, $taxCode, $i);
+        for ($i = 0; $i < $count; $i++) {
+            $this->seedBudgetAllocation($vendor, $taxCode, $start + $i);
         }
     }
 
@@ -51,8 +52,8 @@ class OutflowBudgetAllocationSeeder extends Seeder
         $total = $this->amountFor('budget-allocations');
         $project = $this->resolveProject();
         $purpose = 'Sample budget allocation for seed data';
-        $key = $this->sampleCode('BUDGET-ALLOCATION', $index + 1);
-        $periodKey = $this->sampleCode('BUDGET-PERIOD', $index + 1);
+        $key = $this->sampleCode('BUDGET-ALLOCATION', $index);
+        $periodKey = $this->sampleCode('BUDGET-PERIOD', $index);
 
         $period = BudgetAllocationPeriod::updateOrCreate(
             ['organization_id' => $orgId, 'notes' => $periodKey],

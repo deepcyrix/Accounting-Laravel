@@ -214,13 +214,15 @@ class BankingSeeder extends Seeder
 
     protected function ensureBankStatements(BankAccount $account): void
     {
-        $count = min(2, max(0, $this->config->countPerSeeder));
+        $count = min(2, max(0, $this->config->countFor('banking')));
 
         if ($count === 0) {
             return;
         }
 
-        foreach (range(1, $count) as $index) {
+        $start = $this->config->isAppend() ? $this->bankingSequenceStart($account) : 1;
+
+        foreach (range($start, $start + $count - 1) as $index) {
             $at = $this->dateForIndex($index);
             $ref = $this->stableKey('STMT', $account, $index);
             $statement = BankStatement::query()->firstOrCreate(
@@ -250,6 +252,12 @@ class BankingSeeder extends Seeder
         $this->releaseSampleDocumentLinks($account);
         $this->reconcileSampleTransactions($account);
 
+        $count = $this->config->countFor('banking');
+        $start = $this->config->isAppend() ? $this->bankingSequenceStart($account) : 1;
+        $runningBalance = $this->config->isAppend()
+            ? $this->lastBankingBalance($account)
+            : (float) $account->opening_balance;
+
         $documents = $this->collectDocuments([
             Invoice::query(),
             AcknowledgementReceipt::query(),
@@ -264,9 +272,9 @@ class BankingSeeder extends Seeder
         ]);
         $used = [];
         $transactions = [];
-        $runningBalance = (float) $account->opening_balance;
 
-        foreach (range(1, $this->config->countPerSeeder) as $index) {
+        for ($i = 0; $i < $count; $i++) {
+            $index = $start + $i;
             $reference = $this->stableKey('BANK-REF', $account, $index);
             $transaction = BankTransaction::query()
                 ->where('organization_id', $this->organizationId)
@@ -350,8 +358,13 @@ class BankingSeeder extends Seeder
 
     protected function reconcileSampleTransactions(BankAccount $account): void
     {
-        $keep = $this->config->countPerSeeder > 0
-            ? collect(range(1, $this->config->countPerSeeder))
+        if ($this->config->isAppend()) {
+            return;
+        }
+
+        $count = $this->config->countFor('banking');
+        $keep = $count > 0
+            ? collect(range(1, $count))
                 ->map(fn ($index) => $this->stableKey('BANK-REF', $account, $index))
                 ->all()
             : [];
@@ -367,6 +380,10 @@ class BankingSeeder extends Seeder
 
     protected function releaseSampleDocumentLinks(BankAccount $account): void
     {
+        if ($this->config->isAppend()) {
+            return;
+        }
+
         foreach ([
             Invoice::query(),
             AcknowledgementReceipt::query(),
@@ -390,9 +407,14 @@ class BankingSeeder extends Seeder
 
     protected function reconcileSampleBalances(BankAccount $account): void
     {
+        if ($this->config->isAppend()) {
+            return;
+        }
+
         $keep = ['Sample opening balance'];
-        if ($this->config->countPerSeeder > 0) {
-            foreach (range(1, $this->config->countPerSeeder) as $index) {
+        $count = $this->config->countFor('banking');
+        if ($count > 0) {
+            foreach (range(1, $count) as $index) {
                 $keep[] = 'Balance for '.$this->stableKey('BANK-REF', $account, $index);
             }
         }
@@ -498,8 +520,13 @@ class BankingSeeder extends Seeder
 
     protected function reconcileSampleRecons(BankAccount $account): void
     {
-        $keep = $this->config->countPerSeeder > 0
-            ? collect(range(1, min(2, $this->config->countPerSeeder)))
+        if ($this->config->isAppend()) {
+            return;
+        }
+
+        $count = $this->config->countFor('banking');
+        $keep = $count > 0
+            ? collect(range(1, min(2, $count)))
                 ->map(fn ($index) => $this->stableKey('BANK-REF', $account, $index))
                 ->all()
             : [];
@@ -624,6 +651,36 @@ class BankingSeeder extends Seeder
             ->first();
 
         return (float) ($previous?->balance ?? $account->opening_balance);
+    }
+
+    protected function bankingSequenceStart(BankAccount $account): int
+    {
+        $pattern = "SAMPLE-BANK-REF-{$this->organizationId}-{$account->id}-%";
+        $max = 0;
+
+        foreach (BankTransaction::query()
+            ->where('organization_id', $this->organizationId)
+            ->where('bank_account_id', $account->id)
+            ->where('reference', 'like', $pattern)
+            ->pluck('reference') as $reference) {
+            if (preg_match('/-(\d+)$/', (string) $reference, $matches)) {
+                $max = max($max, (int) $matches[1]);
+            }
+        }
+
+        return $max + 1;
+    }
+
+    protected function lastBankingBalance(BankAccount $account): float
+    {
+        $last = BankTransaction::query()
+            ->where('organization_id', $this->organizationId)
+            ->where('bank_account_id', $account->id)
+            ->orderByDesc('date')
+            ->orderByDesc('level')
+            ->first();
+
+        return (float) ($last?->balance ?? $account->opening_balance);
     }
 
     protected function dateForIndex(int $index): Carbon

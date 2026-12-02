@@ -12,14 +12,37 @@ trait GeneratesDates
         return sprintf('SAMPLE-%s-%d-%04d', $prefix, $this->organizationId, (int) $index);
     }
 
+    protected function sampleSequenceStart(string $prefix, string $modelClass, string $field = 'code_optional', ?string $likePattern = null): int
+    {
+        if (method_exists($this->config, 'isReplace') && $this->config->isReplace()) {
+            return 1;
+        }
+
+        $pattern = $likePattern ?? "SAMPLE-{$prefix}-{$this->organizationId}-%";
+        $query = $modelClass::query()->where('organization_id', $this->organizationId);
+
+        $query->where($field, 'like', $pattern);
+
+        $max = 0;
+        foreach ($query->pluck($field) as $code) {
+            if (preg_match('/-(\d+)$/', (string) $code, $matches)) {
+                $max = max($max, (int) $matches[1]);
+            }
+        }
+
+        return $max + 1;
+    }
+
     protected function amountFor(string $seeder): float
     {
-        $range = $this->config->amountRanges[$seeder] ?? throw new \InvalidArgumentException("Missing amount range for [{$seeder}].");
+        $range = method_exists($this->config, 'amountRangeFor')
+            ? $this->config->amountRangeFor($seeder)
+            : ($this->config->amountRanges[$seeder] ?? throw new \RuntimeException("Missing amount range for [{$seeder}]."));
         $min = (float) ($range[0] ?? 0);
         $max = (float) ($range[1] ?? $min);
 
         if ($min < 0 || $max < $min) {
-            throw new \InvalidArgumentException("Invalid amount range for [{$seeder}].");
+            throw new \RuntimeException("Invalid amount range for [{$seeder}].");
         }
 
         $minCents = (int) round($min * 100);
@@ -30,6 +53,10 @@ trait GeneratesDates
 
     protected function reconcileSampleOptionalParentCount(string $modelClass, string $prefix, int $target): void
     {
+        if (method_exists($this->config, 'isAppend') && $this->config->isAppend()) {
+            return;
+        }
+
         $pattern = "SAMPLE-{$prefix}-{$this->organizationId}-%";
         $models = $modelClass::query()
             ->where('organization_id', $this->organizationId)
@@ -55,6 +82,10 @@ trait GeneratesDates
 
     protected function reconcileSampleBusinessFieldCount(string $modelClass, string $field, string $pattern, int $target): void
     {
+        if (method_exists($this->config, 'isAppend') && $this->config->isAppend()) {
+            return;
+        }
+
         $models = $modelClass::query()
             ->where('organization_id', $this->organizationId)
             ->where(function ($query) use ($field, $pattern) {

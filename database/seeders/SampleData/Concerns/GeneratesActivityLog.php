@@ -2,13 +2,14 @@
 
 namespace Database\Seeders\SampleData\Concerns;
 
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Models\Activity;
 
 trait GeneratesActivityLog
 {
-    protected function logSample(Model $model, string $description, string $event, Carbon $at, array $extra = [], ?\App\Models\User $actor = null): void
+    protected function logSample(Model $model, string $description, string $event, Carbon $at, array $extra = [], ?User $actor = null): void
     {
         $properties = array_merge([
             'organization_id' => $model->organization_id ?? null,

@@ -29,7 +29,7 @@ class InflowAcknowledgementReceiptSeeder extends Seeder
 
     public function run(): void
     {
-        $target = $this->config->countPerSeeder;
+        $count = $this->config->countFor('acknowledgement-receipts');
 
         $this->ensurePdfDocumentSettings($this->organizationId, 'acknowledgment-receipts');
 
@@ -46,10 +46,11 @@ class InflowAcknowledgementReceiptSeeder extends Seeder
                 ->value('position')
             : null;
         $receiverPosition = $receiverPosition ?? 'Staff';
-        $this->reconcileSampleOptionalParentCount(AcknowledgementReceipt::class, 'ACK', $target);
+        $this->reconcileSampleOptionalParentCount(AcknowledgementReceipt::class, 'ACK', $count);
+        $start = $this->sampleSequenceStart('ACK', AcknowledgementReceipt::class);
 
-        for ($i = 0; $i < $target; $i++) {
-            $this->seedReceipt($customer, $project, $bankAccount, $receiver, $receiverPosition, $i);
+        for ($i = 0; $i < $count; $i++) {
+            $this->seedReceipt($customer, $project, $bankAccount, $receiver, $receiverPosition, $start + $i);
         }
     }
 
@@ -99,7 +100,7 @@ class InflowAcknowledgementReceiptSeeder extends Seeder
     private function seedReceipt(Customer $customer, Project $project, BankAccount $bankAccount, ?User $receiver, string $receiverPosition, int $index): void
     {
         $at = $this->randomDateTime();
-        $key = $this->sampleCode('ACK', $index + 1);
+        $key = $this->sampleCode('ACK', $index);
 
         $receipt = AcknowledgementReceipt::updateOrCreate(
             ['organization_id' => $this->organizationId, 'code_optional' => $key],
@@ -112,7 +113,7 @@ class InflowAcknowledgementReceiptSeeder extends Seeder
                 'bank_id' => $bankAccount->bank_id,
                 'bank_account_id' => $bankAccount->id,
                 'branch' => 'Main',
-                'reference' => 'REF-'.($index + 1),
+                'reference' => 'REF-'.$index,
                 'terms' => 'Net 30',
                 'purpose' => 'Payment for services rendered',
                 'type' => 'customer_deposit',

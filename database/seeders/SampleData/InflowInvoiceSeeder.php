@@ -13,6 +13,7 @@ use App\Models\Inflows\Invoice;
 use App\Models\Inflows\InvoiceItem;
 use App\Models\Inflows\ItemBreakdown;
 use App\Models\Project;
+use App\Models\TaxCode;
 use Carbon\Carbon;
 use Database\Seeders\SampleData\Concerns\GeneratesActivityLog;
 use Database\Seeders\SampleData\Concerns\GeneratesApprovals;
@@ -33,16 +34,18 @@ class InflowInvoiceSeeder extends Seeder
 
     public function run(): void
     {
-        $target = $this->config->countPerSeeder;
+        $count = $this->config->countFor('invoices');
 
         $this->ensurePdfDocumentSettings($this->organizationId, 'sales-invoices');
         $this->ensurePdfDocumentSettings($this->organizationId, 'service-invoices');
 
         [$customer, $project] = $this->resolveCustomerAndProject();
-        $this->reconcileSampleOptionalParentCount(Invoice::class, 'INVOICE', $target);
+        $taxCode = TaxCode::query()->first();
+        $this->reconcileSampleOptionalParentCount(Invoice::class, 'INVOICE', $count);
+        $start = $this->sampleSequenceStart('INVOICE', Invoice::class);
 
-        for ($i = 0; $i < $target; $i++) {
-            $this->seedInvoice($customer, $project, $i);
+        for ($i = 0; $i < $count; $i++) {
+            $this->seedInvoice($customer, $project, $taxCode, $start + $i);
         }
     }
 
@@ -77,7 +80,7 @@ class InflowInvoiceSeeder extends Seeder
         return [$customer, $project];
     }
 
-    private function seedInvoice(Customer $customer, Project $project, int $index): void
+    private function seedInvoice(Customer $customer, Project $project, ?TaxCode $taxCode, int $index): void
     {
         $at = $this->randomDateTime();
         $category = mt_rand(1, 10) <= 7 ? 'sales' : 'service';
@@ -89,7 +92,7 @@ class InflowInvoiceSeeder extends Seeder
             $dueAt = $maxDue->copy();
         }
 
-        $key = $this->sampleCode('INVOICE', $index + 1);
+        $key = $this->sampleCode('INVOICE', $index);
         $inv = Invoice::updateOrCreate(
             ['organization_id' => $this->organizationId, 'code_optional' => $key],
             [
@@ -100,6 +103,7 @@ class InflowInvoiceSeeder extends Seeder
                 'category' => $category,
                 'inv_date' => $at->toDateString(),
                 'due_date' => $dueAt->toDateString(),
+                'tax_code_id' => $taxCode?->id,
                 'vatable' => 0,
                 'vatz' => 0,
                 'vatx' => 0,
@@ -118,6 +122,7 @@ class InflowInvoiceSeeder extends Seeder
         );
         $inv->forceFill([
             'creator_id' => $this->config->creatorId,
+            'tax_code_id' => $taxCode?->id,
         ]);
         $inv->save();
         $this->backdateModel($inv, $at);
@@ -132,6 +137,7 @@ class InflowInvoiceSeeder extends Seeder
                 ['invoice_id' => $inv->id, 'item' => $this->sampleCode('INVOICE-ITEM', $i + 1)],
                 [
                     'vat_type' => 'VATable',
+                    'tax_code_id' => $taxCode?->id,
                     'description' => $this->sampleCode('INVOICE-ITEM-DESCRIPTION', $i + 1),
                     'qty' => 1,
                     'unit_cost' => $itemAmounts[$i],
@@ -140,6 +146,7 @@ class InflowInvoiceSeeder extends Seeder
                     'updated_at' => $at,
                 ]
             );
+            $item->forceFill(['tax_code_id' => $taxCode?->id])->save();
             $this->backdateModel($item, $at);
             $items->push($item);
         }

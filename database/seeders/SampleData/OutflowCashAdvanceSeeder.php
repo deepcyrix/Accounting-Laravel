@@ -39,15 +39,16 @@ class OutflowCashAdvanceSeeder extends Seeder
 
     public function run(): void
     {
-        $toCreate = $this->config->countPerSeeder;
+        $count = $this->config->countFor('cash-advances');
 
         $vendor = $this->resolveVendor();
         $taxCode = TaxCode::query()->first();
-        $this->reconcileSampleOptionalParentCount(CashAdvance::class, 'CASH-ADVANCE', $toCreate);
-        $this->reconcileSampleOptionalParentCount(PaymentRequest::class, 'CASH-ADVANCE-REQUEST', $toCreate);
+        $this->reconcileSampleOptionalParentCount(CashAdvance::class, 'CASH-ADVANCE', $count);
+        $this->reconcileSampleOptionalParentCount(PaymentRequest::class, 'CASH-ADVANCE-REQUEST', $count);
+        $start = $this->sampleSequenceStart('CASH-ADVANCE', CashAdvance::class);
 
-        for ($i = 0; $i < $toCreate; $i++) {
-            $this->seedCashAdvance($vendor, $taxCode, $i);
+        for ($i = 0; $i < $count; $i++) {
+            $this->seedCashAdvance($vendor, $taxCode, $start + $i);
         }
     }
 
@@ -56,7 +57,7 @@ class OutflowCashAdvanceSeeder extends Seeder
         $orgId = $this->organizationId;
         $at = $this->randomDateTime();
         $budgetAmt = $this->amountFor('cash-advances');
-        $key = $this->sampleCode('CASH-ADVANCE', $index + 1);
+        $key = $this->sampleCode('CASH-ADVANCE', $index);
 
         $pr = $this->seedPaymentRequest($vendor, $taxCode, $budgetAmt, $at, $index);
 
@@ -118,7 +119,7 @@ class OutflowCashAdvanceSeeder extends Seeder
     protected function seedPaymentRequest(Vendor $vendor, ?TaxCode $taxCode, float $total, Carbon $at, int $index): PaymentRequest
     {
         $requestDate = $at->toDateString();
-        $key = $this->sampleCode('CASH-ADVANCE-REQUEST', $index + 1);
+        $key = $this->sampleCode('CASH-ADVANCE-REQUEST', $index);
 
         $pr = PaymentRequest::updateOrCreate(
             ['organization_id' => $this->organizationId, 'code_optional' => $key],
@@ -144,7 +145,7 @@ class OutflowCashAdvanceSeeder extends Seeder
         $this->backdateDoc($pr, $at);
 
         $item = PaymentRequestItem::firstOrCreate(
-            ['organization_id' => $this->organizationId, 'payment_request_id' => $pr->id, 'name' => $this->sampleCode('CASH-ADVANCE-REQUEST-ITEM', $index + 1)],
+            ['organization_id' => $this->organizationId, 'payment_request_id' => $pr->id, 'name' => $this->sampleCode('CASH-ADVANCE-REQUEST-ITEM', $index)],
 
             ['amt' => $total, 'purpose' => 'Seed data line', 'created_at' => $at, 'updated_at' => $at]
         );

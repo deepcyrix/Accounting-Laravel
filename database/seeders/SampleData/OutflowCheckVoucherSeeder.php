@@ -39,16 +39,17 @@ class OutflowCheckVoucherSeeder extends Seeder
 
     public function run(): void
     {
-        $toCreate = $this->config->countPerSeeder;
+        $count = $this->config->countFor('check-vouchers');
 
         $vendor = $this->resolveVendor();
         $taxCode = TaxCode::query()->first();
         $bankAccount = $this->resolveBankAccount();
-        $this->reconcileSampleOptionalParentCount(CheckVoucher::class, 'CHECK-VOUCHER', $toCreate);
-        $this->reconcileSampleOptionalParentCount(PaymentRequest::class, 'CHECK-VOUCHER', $toCreate);
+        $this->reconcileSampleOptionalParentCount(CheckVoucher::class, 'CHECK-VOUCHER', $count);
+        $this->reconcileSampleOptionalParentCount(PaymentRequest::class, 'CHECK-VOUCHER', $count);
+        $start = $this->sampleSequenceStart('CHECK-VOUCHER', CheckVoucher::class);
 
-        for ($i = 0; $i < $toCreate; $i++) {
-            $this->seedCheckVoucher($vendor, $taxCode, $bankAccount, $i);
+        for ($i = 0; $i < $count; $i++) {
+            $this->seedCheckVoucher($vendor, $taxCode, $bankAccount, $start + $i);
         }
     }
 
@@ -68,7 +69,7 @@ class OutflowCheckVoucherSeeder extends Seeder
         $orgId = $this->organizationId;
         $at = $this->randomDateTime();
         $total = $this->amountFor('check-vouchers');
-        $key = $this->sampleCode('CHECK-VOUCHER', $index + 1);
+        $key = $this->sampleCode('CHECK-VOUCHER', $index);
 
         $voucher = CheckVoucher::updateOrCreate(
             ['organization_id' => $orgId, 'code_optional' => $key],
@@ -77,7 +78,7 @@ class OutflowCheckVoucherSeeder extends Seeder
                 'date' => $at->toDateString(),
                 'payee_id' => $vendor->id,
                 'bank_id' => $bankAccount->bank_id,
-                'check_num' => $this->sampleCode('CHECKNO', $index + 1),
+                'check_num' => $this->sampleCode('CHECKNO', $index),
                 'check_date' => $this->randomDate($at->toDateString()),
                 'total_amt' => $total,
                 'remarks' => 'Sample check voucher',
@@ -95,7 +96,7 @@ class OutflowCheckVoucherSeeder extends Seeder
         $voucher->save();
         $this->backdateDoc($voucher, $at);
 
-        $this->seedItems($voucher, $total, $at);
+        $this->seedItems($voucher, $total, $taxCode, $at);
         $this->linkPaymentRequest($voucher, $vendor, $taxCode, $total, $at);
 
         $chain = $this->applyStatusChain($voucher, 'voucher', $voucher->created_at);
@@ -117,7 +118,7 @@ class OutflowCheckVoucherSeeder extends Seeder
         }
     }
 
-    protected function seedItems(CheckVoucher $voucher, float $total, Carbon $at): void
+    protected function seedItems(CheckVoucher $voucher, float $total, ?TaxCode $taxCode, Carbon $at): void
     {
         $count = mt_rand(1, 3);
         $names = collect(range(1, $count))->map(fn ($i) => $this->sampleCode('CHECK-VOUCHER-ITEM', $i));
@@ -130,8 +131,9 @@ class OutflowCheckVoucherSeeder extends Seeder
         foreach ($this->splitAmount($total, $count) as $i => $amount) {
             $item = CheckItem::firstOrCreate(
                 ['organization_id' => $this->organizationId, 'check_voucher_id' => $voucher->id, 'name' => $this->sampleCode('CHECK-VOUCHER-ITEM', $i + 1)],
-                ['amt' => $amount, 'vat_type' => 'VATable', 'created_at' => $at, 'updated_at' => $at]
+                ['amt' => $amount, 'vat_type' => 'VATable', 'tax_code_id' => $taxCode?->id, 'created_at' => $at, 'updated_at' => $at]
             );
+            $item->forceFill(['tax_code_id' => $taxCode?->id])->save();
             $this->backdateDoc($item, $at);
         }
     }

@@ -28,16 +28,17 @@ class InflowOtherInflowSeeder extends Seeder
 
     public function run(): void
     {
-        $target = $this->config->countPerSeeder;
+        $count = $this->config->countFor('other-inflows');
 
         $this->ensurePdfDocumentSettings($this->organizationId, 'other-inflows');
 
         [$customer, $project] = $this->resolveCustomerAndProject();
-        $this->reconcileSampleOptionalParentCount(OtherInflow::class, 'OTHER-INFLOW', $target);
-        $this->reconcileSampleBusinessFieldCount(OtherInflowPeriod::class, 'description', "SAMPLE-OTHER-INFLOW-PERIOD-{$this->organizationId}-%", $target);
+        $this->reconcileSampleOptionalParentCount(OtherInflow::class, 'OTHER-INFLOW', $count);
+        $this->reconcileSampleBusinessFieldCount(OtherInflowPeriod::class, 'description', "SAMPLE-OTHER-INFLOW-PERIOD-{$this->organizationId}-%", $count);
+        $start = $this->sampleSequenceStart('OTHER-INFLOW', OtherInflow::class);
 
-        for ($i = 0; $i < $target; $i++) {
-            $this->seedOtherInflow($customer, $project, $i);
+        for ($i = 0; $i < $count; $i++) {
+            $this->seedOtherInflow($customer, $project, $start + $i);
         }
     }
 
@@ -75,8 +76,8 @@ class InflowOtherInflowSeeder extends Seeder
     private function seedOtherInflow(Customer $customer, Project $project, int $index): void
     {
         $at = $this->randomDateTime();
-        $key = $this->sampleCode('OTHER-INFLOW', $index + 1);
-        $periodKey = $this->sampleCode('OTHER-INFLOW-PERIOD', $index + 1);
+        $key = $this->sampleCode('OTHER-INFLOW', $index);
+        $periodKey = $this->sampleCode('OTHER-INFLOW-PERIOD', $index);
         $total = $this->amountFor('other-inflows');
         $firstAmount = round($total / 2, 2);
         $amounts = [$firstAmount, round($total - $firstAmount, 2)];

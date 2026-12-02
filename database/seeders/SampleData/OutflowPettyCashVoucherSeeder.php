@@ -38,15 +38,16 @@ class OutflowPettyCashVoucherSeeder extends Seeder
 
     public function run(): void
     {
-        $toCreate = $this->config->countPerSeeder;
+        $count = $this->config->countFor('petty-cash-vouchers');
 
         $vendor = $this->resolveVendor();
         $taxCode = TaxCode::query()->first();
-        $this->reconcileSampleOptionalParentCount(PettyCashVoucher::class, 'PETTY-CASH-VOUCHER', $toCreate);
-        $this->reconcileSampleOptionalParentCount(PaymentRequest::class, 'PETTY-CASH-VOUCHER', $toCreate);
+        $this->reconcileSampleOptionalParentCount(PettyCashVoucher::class, 'PETTY-CASH-VOUCHER', $count);
+        $this->reconcileSampleOptionalParentCount(PaymentRequest::class, 'PETTY-CASH-VOUCHER', $count);
+        $start = $this->sampleSequenceStart('PETTY-CASH-VOUCHER', PettyCashVoucher::class);
 
-        for ($i = 0; $i < $toCreate; $i++) {
-            $this->seedPettyCashVoucher($vendor, $taxCode, $i);
+        for ($i = 0; $i < $count; $i++) {
+            $this->seedPettyCashVoucher($vendor, $taxCode, $start + $i);
         }
     }
 
@@ -55,7 +56,7 @@ class OutflowPettyCashVoucherSeeder extends Seeder
         $orgId = $this->organizationId;
         $at = $this->randomDateTime();
         $total = $this->amountFor('petty-cash-vouchers');
-        $key = $this->sampleCode('PETTY-CASH-VOUCHER', $index + 1);
+        $key = $this->sampleCode('PETTY-CASH-VOUCHER', $index);
 
         $voucher = PettyCashVoucher::updateOrCreate(
             ['organization_id' => $orgId, 'code_optional' => $key],
@@ -79,7 +80,7 @@ class OutflowPettyCashVoucherSeeder extends Seeder
         $voucher->save();
         $this->backdateDoc($voucher, $at);
 
-        $this->seedItems($voucher, $total, $at);
+        $this->seedItems($voucher, $total, $taxCode, $at);
         $this->linkPaymentRequest($voucher, $vendor, $taxCode, $total, $at);
 
         $chain = $this->applyStatusChain($voucher, 'voucher', $voucher->created_at);
@@ -101,7 +102,7 @@ class OutflowPettyCashVoucherSeeder extends Seeder
         }
     }
 
-    protected function seedItems(PettyCashVoucher $voucher, float $total, Carbon $at): void
+    protected function seedItems(PettyCashVoucher $voucher, float $total, ?TaxCode $taxCode, Carbon $at): void
     {
         $count = mt_rand(1, 3);
         $names = collect(range(1, $count))->map(fn ($i) => $this->sampleCode('PETTY-CASH-VOUCHER-ITEM', $i));
@@ -114,8 +115,9 @@ class OutflowPettyCashVoucherSeeder extends Seeder
         foreach ($this->splitAmount($total, $count) as $i => $amount) {
             $item = PettyCashItem::firstOrCreate(
                 ['organization_id' => $this->organizationId, 'petty_cash_voucher_id' => $voucher->id, 'name' => $this->sampleCode('PETTY-CASH-VOUCHER-ITEM', $i + 1)],
-                ['amt' => $amount, 'vat_type' => 'VATable', 'created_at' => $at, 'updated_at' => $at]
+                ['amt' => $amount, 'vat_type' => 'VATable', 'tax_code_id' => $taxCode?->id, 'created_at' => $at, 'updated_at' => $at]
             );
+            $item->forceFill(['tax_code_id' => $taxCode?->id])->save();
             $this->backdateDoc($item, $at);
             $this->attachSampleFiles($item, $at);
         }

@@ -28,23 +28,24 @@ class OutflowPaymentRequestSeeder extends Seeder
 
     public function run(): void
     {
-        $toCreate = $this->config->countPerSeeder;
+        $count = $this->config->countFor('payment-requests');
 
         $vendor = $this->resolveVendor();
         $taxCode = TaxCode::query()->first();
         $project = Project::where('organization_id', $this->organizationId)->inRandomOrder()->first();
         $types = ['ip', 'dr', 're'];
         $mops = ['chv', 'wt', 'cav', 'pcv', 'txv'];
-        $this->reconcileSampleOptionalParentCount(PaymentRequest::class, 'PAYMENT-REQUEST', $toCreate);
+        $this->reconcileSampleOptionalParentCount(PaymentRequest::class, 'PAYMENT-REQUEST', $count);
+        $start = $this->sampleSequenceStart('PAYMENT-REQUEST', PaymentRequest::class);
 
-        for ($i = 0; $i < $toCreate; $i++) {
+        for ($i = 0; $i < $count; $i++) {
             $this->seedPaymentRequest([
                 'vendor' => $vendor,
                 'taxCode' => $taxCode,
                 'project' => $project ?? $this->resolveProject(),
                 'type' => $types[$i % count($types)],
                 'mop' => $mops[$i % count($mops)],
-            ], $i);
+            ], $start + $i);
         }
     }
 
@@ -54,7 +55,7 @@ class OutflowPaymentRequestSeeder extends Seeder
         $at = $this->randomDateTime();
         $total = $this->amountFor('payment-requests');
         $requestDate = $at->toDateString();
-        $key = $this->sampleCode('PAYMENT-REQUEST', $index + 1);
+        $key = $this->sampleCode('PAYMENT-REQUEST', $index);
 
         $pr = PaymentRequest::updateOrCreate(
             ['organization_id' => $orgId, 'code_optional' => $key],

@@ -4,6 +4,7 @@ namespace Database\Seeders\SampleData;
 
 use App\Models\Organization;
 use App\Models\User;
+use Carbon\Carbon;
 use Closure;
 use Database\Seeders\SampleData\Concerns\GeneratesActivityLog;
 use Database\Seeders\SampleData\Concerns\GeneratesApprovals;
@@ -22,20 +23,43 @@ class SampleDataSeeder extends Seeder
 {
     use GeneratesActivityLog, GeneratesApprovals, GeneratesAttachments, GeneratesDates, GeneratesDocumentStamp, GeneratesStatuses;
 
-    public const TARGET_ORGANIZATION_ID = 10;
+    public const TARGET_ORGANIZATION_ID = 9;
 
     public const FALLBACK_ACTOR_ID = 1;
+
+    // ---------------------------------------------------------------------
+    // EDIT THESE VALUES
+    // ---------------------------------------------------------------------
+
+    /** Primary single-org target. Ignored when $organizationIds is non-empty. */
+    public ?int $organizationId = self::TARGET_ORGANIZATION_ID;
+
+    /** Backward-compatible multi-org config. If non-empty, this wins over $organizationId. */
+    public array $organizationIds = [];
+
+    /** Optional explicit creator user id; must be an org member. */
+    public ?int $creatorId = null;
+
+    /** Fallback actor used when an organization has no spare members for approvals. */
+    public int $fallbackActorId = self::FALLBACK_ACTOR_ID;
 
     public string $from = '2024-01-01';
 
     public string $to = '2027-03-31';
 
-    public array $organizationIds = [self::TARGET_ORGANIZATION_ID];
+    /** Default rows created per module when not listed in $moduleCounts. */
+    public int $defaultCount = 10;
 
-    public ?int $creatorId = null;
+    /** Per-module rows created this run (append) or target total (replace). */
+    public array $moduleCounts = [];
 
+    /** 'append' adds new rows each run; 'replace' reconciles to target count. */
+    public string $mode = 'append';
+
+    /** Optional module keys to run. Empty means all modules. */
     public array $only = [];
 
+    /** @deprecated Use $defaultCount. Kept for backward compatibility. */
     public int $countPerSeeder = 10;
 
     public array $amountRanges = [
@@ -88,9 +112,115 @@ class SampleDataSeeder extends Seeder
 
     protected array $workflowActors = [];
 
+    public function __construct()
+    {
+        $this->applyEnvironmentOverrides();
+    }
+
+    public function countFor(string $module): int
+    {
+        if (array_key_exists($module, $this->moduleCounts)) {
+            return max(0, (int) $this->moduleCounts[$module]);
+        }
+
+        if ($this->defaultCount !== 10) {
+            return max(0, (int) $this->defaultCount);
+        }
+
+        return max(0, (int) $this->countPerSeeder);
+    }
+
+    public function amountRangeFor(string $module): array
+    {
+        $range = $this->amountRanges[$module] ?? null;
+
+        if (! is_array($range) || count($range) < 2) {
+            throw new RuntimeException("Missing amount range for [{$module}].");
+        }
+
+        return [(float) $range[0], (float) $range[1]];
+    }
+
+    public function isAppend(): bool
+    {
+        return $this->mode === 'append';
+    }
+
+    public function isReplace(): bool
+    {
+        return $this->mode === 'replace';
+    }
+
+    public function resolveOrganizationIdsForConfig(): array
+    {
+        if ($this->organizationIds !== []) {
+            return array_values(array_unique(array_map('intval', $this->organizationIds)));
+        }
+
+        if ($this->organizationId !== null) {
+            return [(int) $this->organizationId];
+        }
+
+        return [];
+    }
+
+    public function validateConfig(): void
+    {
+        if (! in_array($this->mode, ['append', 'replace'], true)) {
+            throw new RuntimeException("Invalid sample data mode [{$this->mode}]. Use append or replace.");
+        }
+
+        $from = Carbon::parse($this->from);
+        $to = Carbon::parse($this->to);
+        if ($to->lt($from)) {
+            throw new RuntimeException('Sample data date range is invalid: to must be on or after from.');
+        }
+
+        foreach ($this->only as $module) {
+            if (! array_key_exists($module, $this->seeders)) {
+                throw new RuntimeException("Unknown sample data module [{$module}].");
+            }
+        }
+
+        foreach ($this->moduleCounts as $module => $count) {
+            if (! array_key_exists($module, $this->seeders)) {
+                throw new RuntimeException("Unknown sample data module [{$module}] in moduleCounts.");
+            }
+            if ((int) $count < 0) {
+                throw new RuntimeException("Invalid sample data count for [{$module}].");
+            }
+        }
+
+        if ($this->defaultCount < 0 || $this->countPerSeeder < 0) {
+            throw new RuntimeException('Sample data default count must be zero or greater.');
+        }
+
+        foreach ($this->amountRanges as $module => $range) {
+            if (! is_array($range) || count($range) < 2) {
+                throw new RuntimeException("Invalid amount range for [{$module}].");
+            }
+            $min = (float) $range[0];
+            $max = (float) $range[1];
+            if ($min < 0 || $max < $min) {
+                throw new RuntimeException("Invalid amount range for [{$module}].");
+            }
+        }
+    }
+
+    protected function syncLegacyConfig(): void
+    {
+        if ($this->defaultCount === 10 && $this->countPerSeeder !== 10) {
+            $this->defaultCount = $this->countPerSeeder;
+        }
+
+        $this->countPerSeeder = $this->defaultCount;
+    }
+
     public function run(): void
     {
         $this->applyEnvironmentOverrides();
+        $this->syncLegacyConfig();
+        $this->validateConfig();
 
         if ($this->randomSeed !== null) {
             mt_srand($this->randomSeed);
@@ -280,10 +410,16 @@ class SampleDataSeeder extends Seeder
 
     protected function applyEnvironmentOverrides(): void
     {
-        if ($envFrom = env('SEED_DATE_FROM')) {
+        if (($envOrganizationId = env('SEEDER_ORGANIZATION_ID')) !== null && $envOrganizationId !== '') {
+            $this->organizationId = (int) $envOrganizationId;
+        }
+        if (($envFallbackActorId = env('SEEDER_FALLBACK_ACTOR_ID')) !== null && $envFallbackActorId !== '') {
+            $this->fallbackActorId = (int) $envFallbackActorId;
+        }
+        if ($envFrom = env('SEEDER_DATE_FROM', env('SEED_DATE_FROM'))) {
             $this->from = (string) $envFrom;
         }
-        if ($envTo = env('SEED_DATE_TO')) {
+        if ($envTo = env('SEEDER_DATE_TO', env('SEED_DATE_TO'))) {
             $this->to = (string) $envTo;
         }
         if ($envMode = env('SEED_STATUS_MODE')) {
@@ -298,7 +434,7 @@ class SampleDataSeeder extends Seeder
     {
         $resolved = [];
 
-        foreach (array_unique(array_map('intval', $this->organizationIds)) as $organizationId) {
+        foreach ($this->resolveOrganizationIdsForConfig() as $organizationId) {
             if (Organization::on('mysql2')->find($organizationId)) {
                 $resolved[] = $organizationId;
 
@@ -334,7 +470,7 @@ class SampleDataSeeder extends Seeder
 
             if (! $fallback) {
                 $this->warn("SampleDataSeeder: organization {$organizationId} has no members and user "
-                    .self::FALLBACK_ACTOR_ID.' does not exist — approval trails are skipped.');
+                    .$this->fallbackActorId.' does not exist — approval trails are skipped.');
 
                 continue;
             }
@@ -345,7 +481,7 @@ class SampleDataSeeder extends Seeder
 
         if ($backfilled !== []) {
             $this->warn("SampleDataSeeder: organization {$organizationId} has no spare members — using user "
-                .self::FALLBACK_ACTOR_ID.' as '.implode(' and ', $backfilled).' and attaching them to the organization.');
+                .$this->fallbackActorId.' as '.implode(' and ', $backfilled).' and attaching them to the organization.');
         }
 
         return $this->workflowActors[$organizationId] = $actors;
@@ -399,7 +535,7 @@ class SampleDataSeeder extends Seeder
 
     protected function fallbackActor(int $organizationId): ?User
     {
-        $user = User::on('mysql2')->find(self::FALLBACK_ACTOR_ID);
+        $user = User::on('mysql2')->find($this->fallbackActorId);
 
         if (! $user) {
             return null;
