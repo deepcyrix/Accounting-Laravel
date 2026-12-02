@@ -90,6 +90,7 @@ class CashReceiptJournalExport implements FromView, ShouldAutoSize, WithColumnFo
         return [
             'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Debit Amount
             'G' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Credit Amount
+            'M' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Collection Collected Amount
         ];
     }
 }

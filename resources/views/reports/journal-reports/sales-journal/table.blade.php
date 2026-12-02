@@ -1,6 +1,6 @@
 <div class="card">
   <div class="table-responsive">
-    <table class="table table-vcenter card-table table-hover align-middle">
+    <table class="table table-vcenter card-table table-hover align-middle text-nowrap">
       <thead>
         <tr>
           <th class="dtheader">Posting Date</th>
@@ -11,6 +11,16 @@
           <th class="dtheader">Debit Amount</th>
           <th class="dtheader">Credit Amount</th>
           <th class="dtheader">Status</th>
+          <th class="dtheader">Government Number</th>
+          <th class="dtheader">TIN</th>
+          <th class="dtheader">Address</th>
+          <th class="dtheader">Remarks</th>
+          <th class="dtheader">VAT Sales</th>
+          <th class="dtheader">VAT Zero-Rated</th>
+          <th class="dtheader">VAT Exempt</th>
+          <th class="dtheader">Non-VAT</th>
+          <th class="dtheader">VAT</th>
+          <th class="dtheader">Total Sales</th>
         </tr>
       </thead>
       <tbody>
@@ -39,7 +49,7 @@
           <!-- Project -->
           <td>{{ $journal->project?->name }}</td>
           <!-- Description -->
-          <td class="text-wrap text-break" style="max-width: 300px;">
+          <td class="text-wrap" style="min-width: 250px; max-width: 300px;">
             <span>{!! nl2br($journal->description) !!}</span>
           </td>
           <!-- Debit Amount -->
@@ -70,10 +80,38 @@
                 <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
+          @php
+            $invoice = $journal->journable instanceof \App\Models\Inflows\Invoice
+              ? $journal->journable
+              : null;
+            $nonVatSales = $invoice?->invoiceItems
+              ->where('vat_type', 'NVS')
+              ->sum('subtotal') ?? 0;
+          @endphp
+          <!-- Government Number -->
+          <td>{{ $journal->government_number ?? '-' }}</td>
+          <!-- TIN -->
+          <td>{{ $invoice?->customer?->tin ?? '-' }}</td>
+          <!-- Address -->
+          <td>{{ $journal->journable?->customer?->addresses?->firstWhere('type', 'primary')?->entry_display ?? '-' }}</td>
+          <!-- Remarks -->
+          <td>{{ $journal->remarks ?? $invoice?->remarks ?? $invoice?->public_notes ?? '-' }}</td>
+          <!-- VAT Sales -->
+          <td class="text-end">{{ (float) ($invoice?->vatable ?? 0) == 0 ? '' : number_format((float) ($invoice?->vatable ?? 0), 2) }}</td>
+          <!-- VAT Zero-Rated -->
+          <td class="text-end">{{ (float) ($invoice?->vatz ?? 0) == 0 ? '' : number_format((float) ($invoice?->vatz ?? 0), 2) }}</td>
+          <!-- VAT Exempt -->
+          <td class="text-end">{{ (float) ($invoice?->vatx ?? 0) == 0 ? '' : number_format((float) ($invoice?->vatx ?? 0), 2) }}</td>
+          <!-- Non-VAT -->
+          <td class="text-end">{{ (float) $nonVatSales == 0 ? '' : number_format((float) $nonVatSales, 2) }}</td>
+          <!-- VAT -->
+          <td class="text-end">{{ number_format((float) ($invoice?->vat ?? 0), 2) }}</td>
+          <!-- Total Sales -->
+          <td class="text-end">{{ number_format((float) (($invoice?->vatable ?? 0) + ($invoice?->vatz ?? 0) + ($invoice?->vatx ?? 0) + $nonVatSales + ($invoice?->vat ?? 0)), 2) }}</td>
         </tr>
         @empty
         <tr>
-          <td colspan="8" class="text-center text-muted py-4">
+          <td colspan="18" class="text-center text-muted py-4">
             <i class="ti ti-inbox icon me-2"></i> No journal entries found.
           </td>
         </tr>

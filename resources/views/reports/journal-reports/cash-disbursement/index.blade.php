@@ -95,6 +95,14 @@
     @include('_partials.danger-alert')
     @include('_partials.info-alert')
   </div>
+  @include('_partials.alert-filter', [
+    'allowedQueryParams' => [
+      ['display' => 'Search', 'paramName' => 'search'],
+      ['display' => 'Status', 'paramName' => 'status'],
+      ['display' => 'Categories', 'paramName' => 'categories'],
+    ],
+    'valueLabels' => ['categories' => $categoryLabels ?? []],
+  ])
 
   <div class="row">
     <div>

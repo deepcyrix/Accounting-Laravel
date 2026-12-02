@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Core;
 
 use App\Rules\Core\JournalLineRule;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class JournalEntryFormRequest extends FormRequest
@@ -19,11 +20,11 @@ class JournalEntryFormRequest extends FormRequest
     {
         $journalLine = $this->input('journal_lines', []);
         foreach ($journalLine as $index => $item) {
-            if (isset($item["debit"])) {
-                $journalLine[$index]["debit"] = $this->parseMoney($item["debit"]);
+            if (isset($item['debit'])) {
+                $journalLine[$index]['debit'] = $this->parseMoney($item['debit']);
             }
             if (isset($item['credit'])) {
-                $journalLine[$index]["credit"] = $this->parseMoney($item["credit"]);
+                $journalLine[$index]['credit'] = $this->parseMoney($item['credit']);
             }
             if (isset($item['relate_id'])) {
                 if ($item['relate_id'] == 'na-selected') {
@@ -48,7 +49,7 @@ class JournalEntryFormRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -65,7 +66,7 @@ class JournalEntryFormRequest extends FormRequest
                 'required',
                 'array',
                 'min:2',
-                new JournalLineRule()
+                new JournalLineRule,
             ],
 
             // Optional Fields
@@ -84,6 +85,7 @@ class JournalEntryFormRequest extends FormRequest
             'deductibility' => ['nullable', 'string'],
             'expense_type' => ['nullable', 'string'],
             'receipt_date' => ['nullable', 'date'],
+            'si_or_number' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -118,6 +120,8 @@ class JournalEntryFormRequest extends FormRequest
             'ewt_quarter.in' => 'The EWT quarter must be one of the following: q1, q2, q3, q4.',
             'expense_type.string' => 'The expense type must be a valid text.',
             'receipt_date.date' => 'Please provide a valid date for the receipt date.',
+            'si_or_number.string' => 'The SI/OR number must be a valid text.',
+            'si_or_number.max' => 'The SI/OR number may not be greater than 255 characters.',
             'government_number.string' => 'The government number must be a valid text.',
 
         ];

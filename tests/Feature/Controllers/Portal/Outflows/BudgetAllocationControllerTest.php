@@ -2,6 +2,7 @@
 
 use App\Models\Organization;
 use App\Models\OrganizationBranch;
+use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\BudgetAllocationPeriod;
 use App\Models\Vendor;
 
@@ -39,4 +40,15 @@ test('budget allocation period stores and exposes organization_branch_id', funct
     expect($period->organization_branch_id)->toBe($this->branch->id);
     expect($period->organizationBranch->branch_code)->toBe('001');
     expect($period->branch_code)->toBe('001');
+});
+
+test('budget allocation exposes route link to show page', function () {
+    $allocation = new BudgetAllocation;
+    $allocation->code = 'BA2609032TS0W00076';
+
+    $link = $allocation->route_link;
+    $cipher = urldecode(basename(parse_url($link, PHP_URL_PATH)));
+
+    expect($link)->toStartWith(route('portal.budget-allocations.index').'/');
+    expect(decrypt($cipher))->toBe($allocation->code);
 });

@@ -4,8 +4,8 @@ namespace App\Exports\Reports\JournalReport;
 
 use App\Models\Core\Category;
 use App\Services\Reports\JournalReport\QueryService;
+use Carbon\Carbon;
 use Illuminate\View\View;
-use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
@@ -14,14 +14,15 @@ use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 
 class CashDisbursementJournalExport implements FromView, ShouldAutoSize, WithColumnFormatting, WithTitle
 {
-
     public $organization_id;
+
     public $period_range;
+
     public $categories;
 
     public $search;
-    public $status;
 
+    public $status;
 
     public function __construct($organization_id, $period_range, $categories = [], $search = '', $status = '')
     {
@@ -34,7 +35,7 @@ class CashDisbursementJournalExport implements FromView, ShouldAutoSize, WithCol
 
     public function title(): string
     {
-        return "Cash Disbursements Journal";
+        return 'Cash Disbursements Journal';
     }
 
     public function view(): View
@@ -45,12 +46,12 @@ class CashDisbursementJournalExport implements FromView, ShouldAutoSize, WithCol
         if ($this->period_range) {
             [$start, $end] = explode(' - ', $this->period_range);
 
-            $start = \Carbon\Carbon::parse($start);
-            $end   = \Carbon\Carbon::parse($end);
+            $start = Carbon::parse($start);
+            $end = Carbon::parse($end);
         } else {
             // Default = This Month
             $start = now()->startOfMonth();
-            $end   = now()->endOfMonth();
+            $end = now()->endOfMonth();
         }
 
         $search = $this->search;
@@ -60,11 +61,11 @@ class CashDisbursementJournalExport implements FromView, ShouldAutoSize, WithCol
         $allCategoryIds = Category::with('descendants')
             ->whereIn('code', $encryptedIds)
             ->get()
-            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->flatMap(fn ($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
 
-        $queryService = new QueryService();
+        $queryService = new QueryService;
         $journals = $queryService->getJournalEntriesByReportType(
             organizationId: $this->organization_id,
             isPaginated: false,
@@ -73,7 +74,7 @@ class CashDisbursementJournalExport implements FromView, ShouldAutoSize, WithCol
             endDate: $end,
             search: $search ?: null,
             status: $status ?: null,
-            categoryIds: !empty($allCategoryIds) ? $allCategoryIds : null
+            categoryIds: ! empty($allCategoryIds) ? $allCategoryIds : null
         );
 
         return view('exports.reports.journal-reports.cash-disbursement.cash-disbursement-journal-export', [
@@ -88,6 +89,11 @@ class CashDisbursementJournalExport implements FromView, ShouldAutoSize, WithCol
         return [
             'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Debit Amount
             'G' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Credit Amount
+            'M' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // VAT Sales
+            'N' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // VAT Zero-Rated
+            'O' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // VAT Exempt
+            'P' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Non VAT
+            'Q' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Sales
         ];
     }
 }

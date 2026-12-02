@@ -103,7 +103,7 @@
           </section>
 
           <!-- Tax & VAT Information -->
-          @if ($journalEntry->vat_category || $journalEntry->deductibility || $journalEntry->tax_date || $journalEntry->supporting_document || $journalEntry->vat_quarter_filled || $journalEntry->itr_quarter || $journalEntry->ewt_quarter)
+          @if ($journalEntry->vat_category || $journalEntry->deductibility || $journalEntry->tax_date || $journalEntry->supporting_document || $journalEntry->vat_quarter_filled || $journalEntry->itr_quarter || $journalEntry->ewt_quarter || $journalEntry->si_or_number)
           <section>
             <div class="card border-0 shadow-sm mb-3 bg-light-subtle">
               <div class="card-header bg-white border-bottom-0 d-flex align-items-center gap-2 py-2">
@@ -149,6 +149,14 @@
                           <label class="form-label summary-label"><i class="ti ti-percentage me-1 text-info"></i> Expense Type</label>
                           <div class="mb-0 text-muted">
                             {{ $journalEntry->expense_type ? str_replace('_', ' ', ucwords($journalEntry->expense_type, '_')) : '—' }}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="row mb-3">
+                        <div class="col-6">
+                          <label class="form-label summary-label"><i class="ti ti-file-invoice me-1 text-info"></i> SI/OR Number</label>
+                          <div class="mb-0 text-muted">
+                            {{ $journalEntry->si_or_number ?: '—' }}
                           </div>
                         </div>
                       </div>

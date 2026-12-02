@@ -21,7 +21,6 @@ use Illuminate\Http\Request;
 
 class JournalReportController extends Controller
 {
-
     public function getPolicy($type = 'sales-journal')
     {
         $policyMap = [
@@ -49,7 +48,6 @@ class JournalReportController extends Controller
             ['name' => 'Sales Journal for '.$organization->name],
         ];
 
-
         // ==========================================================
         // Filter Request
         // ==========================================================
@@ -58,15 +56,15 @@ class JournalReportController extends Controller
             [$start, $end] = explode(' - ', $request->period_range);
 
             $start = Carbon::parse($start);
-            $end   = Carbon::parse($end);
+            $end = Carbon::parse($end);
         } else {
             // Default = This Month
             $start = now()->startOfMonth();
-            $end   = now()->endOfMonth();
+            $end = now()->endOfMonth();
 
             // pre-fill a default set range
             $request->merge([
-                'period_range' => $start->format('m/d/Y') . ' - ' . $end->format('m/d/Y')
+                'period_range' => $start->format('m/d/Y').' - '.$end->format('m/d/Y'),
             ]);
         }
 
@@ -74,14 +72,16 @@ class JournalReportController extends Controller
         $status = $request->get('status', '');
 
         $encryptedIds = $request->get('categories', []);
-        $allCategoryIds = Category::with('descendants')
+        $selectedCategories = Category::with('descendants')
             ->whereIn('code', $encryptedIds)
-            ->get()
-            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->get();
+        $allCategoryIds = $selectedCategories
+            ->flatMap(fn ($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
+        $categoryLabels = $selectedCategories->pluck('name', 'code')->toArray();
 
-        $queryService = new QueryService();
+        $queryService = new QueryService;
         $journals = $queryService->getJournalEntriesByReportType(
             $organization->id,
             true,
@@ -90,7 +90,7 @@ class JournalReportController extends Controller
             $end,
             $search ?: null,
             $status ?: null,
-            !empty($allCategoryIds) ? $allCategoryIds : null
+            ! empty($allCategoryIds) ? $allCategoryIds : null
         );
 
         return view('reports.journal-reports.sales-journal.index', array_merge([
@@ -100,6 +100,7 @@ class JournalReportController extends Controller
             'startDate' => $start,
             'endDate' => $end,
             'journals' => $journals,
+            'categoryLabels' => $categoryLabels,
         ]));
     }
 
@@ -123,15 +124,15 @@ class JournalReportController extends Controller
             [$start, $end] = explode(' - ', $request->period_range);
 
             $start = Carbon::parse($start);
-            $end   = Carbon::parse($end);
+            $end = Carbon::parse($end);
         } else {
             // Default = This Month
             $start = now()->startOfMonth();
-            $end   = now()->endOfMonth();
+            $end = now()->endOfMonth();
 
             // pre-fill a default set range
             $request->merge([
-                'period_range' => $start->format('m/d/Y') . ' - ' . $end->format('m/d/Y')
+                'period_range' => $start->format('m/d/Y').' - '.$end->format('m/d/Y'),
             ]);
         }
 
@@ -139,14 +140,16 @@ class JournalReportController extends Controller
         $status = $request->get('status', '');
 
         $encryptedIds = $request->get('categories', []);
-        $allCategoryIds = Category::with('descendants')
+        $selectedCategories = Category::with('descendants')
             ->whereIn('code', $encryptedIds)
-            ->get()
-            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->get();
+        $allCategoryIds = $selectedCategories
+            ->flatMap(fn ($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
+        $categoryLabels = $selectedCategories->pluck('name', 'code')->toArray();
 
-        $queryService = new QueryService();
+        $queryService = new QueryService;
         $journals = $queryService->getJournalEntriesByReportType(
             $organization->id,
             true,
@@ -155,7 +158,7 @@ class JournalReportController extends Controller
             $end,
             $search ?: null,
             $status ?: null,
-            !empty($allCategoryIds) ? $allCategoryIds : null
+            ! empty($allCategoryIds) ? $allCategoryIds : null
         );
 
         return view('reports.journal-reports.cash-receipt-journal.index', array_merge([
@@ -165,6 +168,7 @@ class JournalReportController extends Controller
             'startDate' => $start,
             'endDate' => $end,
             'journals' => $journals,
+            'categoryLabels' => $categoryLabels,
         ]));
     }
 
@@ -180,7 +184,6 @@ class JournalReportController extends Controller
             ['name' => 'Purchases Journal for '.$organization->name],
         ];
 
-
         // ==========================================================
         // Filter Request
         // ==========================================================
@@ -189,15 +192,15 @@ class JournalReportController extends Controller
             [$start, $end] = explode(' - ', $request->period_range);
 
             $start = Carbon::parse($start);
-            $end   = Carbon::parse($end);
+            $end = Carbon::parse($end);
         } else {
             // Default = This Month
             $start = now()->startOfMonth();
-            $end   = now()->endOfMonth();
+            $end = now()->endOfMonth();
 
             // pre-fill a default set range
             $request->merge([
-                'period_range' => $start->format('m/d/Y') . ' - ' . $end->format('m/d/Y')
+                'period_range' => $start->format('m/d/Y').' - '.$end->format('m/d/Y'),
             ]);
         }
 
@@ -205,14 +208,16 @@ class JournalReportController extends Controller
         $status = $request->get('status', '');
 
         $encryptedIds = $request->get('categories', []);
-        $allCategoryIds = Category::with('descendants')
+        $selectedCategories = Category::with('descendants')
             ->whereIn('code', $encryptedIds)
-            ->get()
-            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->get();
+        $allCategoryIds = $selectedCategories
+            ->flatMap(fn ($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
+        $categoryLabels = $selectedCategories->pluck('name', 'code')->toArray();
 
-        $queryService = new QueryService();
+        $queryService = new QueryService;
         $journals = $queryService->getJournalEntriesByReportType(
             $organization->id,
             true,
@@ -221,7 +226,7 @@ class JournalReportController extends Controller
             $end,
             $search ?: null,
             $status ?: null,
-            !empty($allCategoryIds) ? $allCategoryIds : null
+            ! empty($allCategoryIds) ? $allCategoryIds : null
         );
 
         return view('reports.journal-reports.purchases-journal.index', array_merge([
@@ -231,6 +236,7 @@ class JournalReportController extends Controller
             'startDate' => $start,
             'endDate' => $end,
             'journals' => $journals,
+            'categoryLabels' => $categoryLabels,
         ]));
     }
 
@@ -246,7 +252,6 @@ class JournalReportController extends Controller
             ['name' => 'Cash Disbursement Journal for '.$organization->name],
         ];
 
-
         // ==========================================================
         // Filter Request
         // ==========================================================
@@ -255,15 +260,15 @@ class JournalReportController extends Controller
             [$start, $end] = explode(' - ', $request->period_range);
 
             $start = Carbon::parse($start);
-            $end   = Carbon::parse($end);
+            $end = Carbon::parse($end);
         } else {
             // Default = This Month
             $start = now()->startOfMonth();
-            $end   = now()->endOfMonth();
+            $end = now()->endOfMonth();
 
             // pre-fill a default set range
             $request->merge([
-                'period_range' => $start->format('m/d/Y') . ' - ' . $end->format('m/d/Y')
+                'period_range' => $start->format('m/d/Y').' - '.$end->format('m/d/Y'),
             ]);
         }
 
@@ -271,14 +276,16 @@ class JournalReportController extends Controller
         $status = $request->get('status', '');
 
         $encryptedIds = $request->get('categories', []);
-        $allCategoryIds = Category::with('descendants')
+        $selectedCategories = Category::with('descendants')
             ->whereIn('code', $encryptedIds)
-            ->get()
-            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->get();
+        $allCategoryIds = $selectedCategories
+            ->flatMap(fn ($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
+        $categoryLabels = $selectedCategories->pluck('name', 'code')->toArray();
 
-        $queryService = new QueryService();
+        $queryService = new QueryService;
         $journals = $queryService->getJournalEntriesByReportType(
             $organization->id,
             true,
@@ -287,7 +294,7 @@ class JournalReportController extends Controller
             $end,
             $search ?: null,
             $status ?: null,
-            !empty($allCategoryIds) ? $allCategoryIds : null
+            ! empty($allCategoryIds) ? $allCategoryIds : null
         );
 
         return view('reports.journal-reports.cash-disbursement.index', array_merge([
@@ -297,6 +304,7 @@ class JournalReportController extends Controller
             'startDate' => $start,
             'endDate' => $end,
             'journals' => $journals,
+            'categoryLabels' => $categoryLabels,
         ]));
     }
 
@@ -316,7 +324,6 @@ class JournalReportController extends Controller
             ['name' => 'Manual Journal for '.$organization->name],
         ];
 
-
         // ==========================================================
         // Filter Request
         // ==========================================================
@@ -325,15 +332,15 @@ class JournalReportController extends Controller
             [$start, $end] = explode(' - ', $request->period_range);
 
             $start = Carbon::parse($start);
-            $end   = Carbon::parse($end);
+            $end = Carbon::parse($end);
         } else {
             // Default = This Month
             $start = now()->startOfMonth();
-            $end   = now()->endOfMonth();
+            $end = now()->endOfMonth();
 
             // pre-fill a default set range
             $request->merge([
-                'period_range' => $start->format('m/d/Y') . ' - ' . $end->format('m/d/Y')
+                'period_range' => $start->format('m/d/Y').' - '.$end->format('m/d/Y'),
             ]);
         }
 
@@ -341,14 +348,16 @@ class JournalReportController extends Controller
         $status = $request->get('status', '');
 
         $encryptedIds = $request->get('categories', []);
-        $allCategoryIds = Category::with('descendants')
+        $selectedCategories = Category::with('descendants')
             ->whereIn('code', $encryptedIds)
-            ->get()
-            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->get();
+        $allCategoryIds = $selectedCategories
+            ->flatMap(fn ($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
+        $categoryLabels = $selectedCategories->pluck('name', 'code')->toArray();
 
-        $queryService = new QueryService();
+        $queryService = new QueryService;
         $journals = $queryService->getJournalEntriesByReportType(
             $organization->id,
             true,
@@ -357,9 +366,8 @@ class JournalReportController extends Controller
             $end,
             $search ?: null,
             $status ?: null,
-            !empty($allCategoryIds) ? $allCategoryIds : null
+            ! empty($allCategoryIds) ? $allCategoryIds : null
         );
-
 
         return view('reports.journal-reports.manual-journal.index', array_merge([
             'organization' => $organization,
@@ -368,6 +376,7 @@ class JournalReportController extends Controller
             'startDate' => $start,
             'endDate' => $end,
             'journals' => $journals,
+            'categoryLabels' => $categoryLabels,
         ]));
     }
 
@@ -465,9 +474,8 @@ class JournalReportController extends Controller
             $user,
             'local_public'
         )
-        ->onConnection('redis')
-        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
-
+            ->onConnection('redis')
+            ->onQueue(env('APP_ENV').'_'.env('APP_NAME_LOWERCASE').'_export');
 
         return redirect()
             ->route($returnRoute, array_merge(request()->all()))

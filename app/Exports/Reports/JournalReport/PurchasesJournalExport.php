@@ -4,23 +4,25 @@ namespace App\Exports\Reports\JournalReport;
 
 use App\Models\Core\Category;
 use App\Services\Reports\JournalReport\QueryService;
+use Carbon\Carbon;
 use Illuminate\View\View;
-use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithTitle;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 
-class PurchasesJournalExport  implements FromView, ShouldAutoSize, WithColumnFormatting, WithTitle
+class PurchasesJournalExport implements FromView, ShouldAutoSize, WithColumnFormatting, WithTitle
 {
     public $organization_id;
+
     public $period_range;
+
     public $categories;
 
     public $search;
-    public $status;
 
+    public $status;
 
     public function __construct($organization_id, $period_range, $categories = [], $search = '', $status = '')
     {
@@ -33,7 +35,7 @@ class PurchasesJournalExport  implements FromView, ShouldAutoSize, WithColumnFor
 
     public function title(): string
     {
-        return "Purchases Journal";
+        return 'Purchases Journal';
     }
 
     public function view(): View
@@ -44,12 +46,12 @@ class PurchasesJournalExport  implements FromView, ShouldAutoSize, WithColumnFor
         if ($this->period_range) {
             [$start, $end] = explode(' - ', $this->period_range);
 
-            $start = \Carbon\Carbon::parse($start);
-            $end   = \Carbon\Carbon::parse($end);
+            $start = Carbon::parse($start);
+            $end = Carbon::parse($end);
         } else {
             // Default = This Month
             $start = now()->startOfMonth();
-            $end   = now()->endOfMonth();
+            $end = now()->endOfMonth();
         }
 
         $search = $this->search;
@@ -59,11 +61,11 @@ class PurchasesJournalExport  implements FromView, ShouldAutoSize, WithColumnFor
         $allCategoryIds = Category::with('descendants')
             ->whereIn('code', $encryptedIds)
             ->get()
-            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->flatMap(fn ($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
 
-        $queryService = new QueryService();
+        $queryService = new QueryService;
         $journals = $queryService->getJournalEntriesByReportType(
             organizationId: $this->organization_id,
             isPaginated: false,
@@ -72,7 +74,7 @@ class PurchasesJournalExport  implements FromView, ShouldAutoSize, WithColumnFor
             endDate: $end,
             search: $search ?: null,
             status: $status ?: null,
-            categoryIds: !empty($allCategoryIds) ? $allCategoryIds : null
+            categoryIds: ! empty($allCategoryIds) ? $allCategoryIds : null
         );
 
         return view('exports.reports.journal-reports.purchases-journal.purchases-journal-export', [
@@ -88,6 +90,7 @@ class PurchasesJournalExport  implements FromView, ShouldAutoSize, WithColumnFor
         return [
             'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Debit Amount
             'G' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Credit Amount
+            'M' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Sales
         ];
     }
 }

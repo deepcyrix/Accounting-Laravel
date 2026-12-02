@@ -1,6 +1,6 @@
 <div class="card">
   <div class="table-responsive">
-    <table class="table table-vcenter card-table table-hover align-middle">
+    <table class="table table-vcenter card-table table-hover align-middle text-nowrap">
       <thead>
         <tr>
           <th class="dtheader">Posting Date</th>
@@ -11,6 +11,11 @@
           <th class="dtheader">Debit Amount</th>
           <th class="dtheader">Credit Amount</th>
           <th class="dtheader">Status</th>
+          <th class="dtheader">Government Number</th>
+          <th class="dtheader">TIN</th>
+          <th class="dtheader">Address</th>
+          <th class="dtheader">Remarks</th>
+          <th class="dtheader">Collection Collected Amount</th>
         </tr>
       </thead>
       <tbody>
@@ -39,7 +44,7 @@
           <!-- Project -->
           <td>{{ $journal->project?->name }}</td>
           <!-- Description -->
-          <td class="text-wrap text-break" style="max-width: 300px;">
+          <td class="text-wrap" style="min-width: 250px; max-width: 300px;">
             <span>{!! nl2br($journal->description) !!}</span>
           </td>
           <!-- Debit Amount -->
@@ -70,10 +75,56 @@
                 <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
+          @php
+            $receipt = $journal->journable instanceof \App\Models\Inflows\AcknowledgementReceipt
+              ? $journal->journable
+              : null;
+            $otherInflow = $journal->journable instanceof \App\Models\Inflows\OtherInflow
+              ? $journal->journable
+              : null;
+            $invoices = $receipt?->histories
+              ->flatMap(fn ($history) => $history->invoice)
+              ->unique('id') ?? collect();
+            $invoiceTins = $invoices->map(fn ($invoice) => $invoice->customer?->tin)
+              ->filter()
+              ->unique()
+              ->implode('; ');
+            $tin = $invoiceTins ?: ($receipt?->customer?->tin ?? $otherInflow?->customer?->tin ?? '-');
+            $invoiceAddresses = $invoices->map(fn ($invoice) => $invoice->address?->entry_display)
+              ->filter()
+              ->unique()
+              ->implode('; ');
+            $customerAddress = ($receipt?->customer ?? $otherInflow?->customer)?->addresses
+              ->firstWhere('type', 'primary')
+              ?->entry_display;
+            $address = $invoiceAddresses ?: ($otherInflow?->address?->entry_display ?? $customerAddress ?? '-');
+            $invoiceRemarks = $invoices
+              ->map(fn ($invoice) => $invoice->remarks ?? $invoice->public_notes)
+              ->filter()
+              ->unique()
+              ->implode('; ');
+            $collectionRemarks = $receipt?->histories
+              ->pluck('remarks')
+              ->filter()
+              ->unique()
+              ->implode('; ');
+            $remarks = $journal->remarks ?: $invoiceRemarks ?: $collectionRemarks ?: $otherInflow?->notes ?: '-';
+            $collectedAmount = $receipt?->amount;
+          @endphp
+          <!-- Government Number -->
+          <td>{{ $journal->government_number ?? '-' }}</td>
+          <!-- TIN -->
+          <td>{{ $tin }}</td>
+          <!-- Address -->
+          <td>{{ $address }}</td>
+          <!-- Remarks -->
+          <td>{{ $remarks }}</td>
+          <!-- Collection Collected Amount -->
+          <td class="text-end">{{ $collectedAmount !== null ? number_format($collectedAmount, 2) : '-' }}</td>
         </tr>
         @empty
         <tr>
-          <td colspan="7" class="text-center text-muted py-4">
+          <td colspan="13" class="text-center text-muted py-4">
             <i class="ti ti-inbox icon me-2"></i> No journal entries found.
           </td>
         </tr>

@@ -6,8 +6,8 @@ use App\Models\Core\JournalEntry;
 use App\Models\Core\JournalEntryLine;
 use App\Models\StatusFlag;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class JournalEntryService
@@ -45,11 +45,9 @@ class JournalEntryService
     public function resolveCounterparties(object $model): array
     {
         return [
-            'hasCustomer' =>
-                method_exists($model, 'customer') && $model->customer()->exists(),
+            'hasCustomer' => method_exists($model, 'customer') && $model->customer()->exists(),
 
-            'hasVendor' =>
-                (method_exists($model, 'vendor') && $model->vendor()->exists()) ||
+            'hasVendor' => (method_exists($model, 'vendor') && $model->vendor()->exists()) ||
                 (method_exists($model, 'payee') && $model->payee()->exists()),
         ];
     }
@@ -57,22 +55,19 @@ class JournalEntryService
     public function store(
         $data,
         $document = null // optional for manual entry
-    ): JournalEntry
-    {
+    ): JournalEntry {
         $organization = auser()->organization;
 
         DB::beginTransaction();
 
         try {
 
-            $entry = new JournalEntry();
+            $entry = new JournalEntry;
             if ($document && method_exists($document, 'project') && $document->project) {
                 $entry->project_id = $document->project->id;
-            }
-            else if ($data['project_id'] ?? null) {
+            } elseif ($data['project_id'] ?? null) {
                 $entry->project_id = $data['project_id'];
-            }
-            else {
+            } else {
                 $entry->project_id = null;
             }
 
@@ -92,6 +87,7 @@ class JournalEntryService
             $entry->deductibility = $data['deductibility'] ?? null;
             $entry->receipt_date = $data['receipt_date'] ?? null;
             $entry->expense_type = $data['expense_type'] ?? null;
+            $entry->si_or_number = $data['si_or_number'] ?? null;
 
             // optional fields here
             $entry->remarks = $data['remarks'] ?? null;
@@ -112,7 +108,7 @@ class JournalEntryService
             $hasVendor = $data['hasVendor'] ?? false;
 
             foreach ($data['journal_lines'] as $item) {
-                $line = new JournalEntryLine();
+                $line = new JournalEntryLine;
                 $line->organization_id = $organization->id;
                 $line->journal_entry_id = $entry->id;
                 $line->chart_of_account_id = $item['account_id'];
@@ -143,27 +139,26 @@ class JournalEntryService
         } catch (\Exception $e) {
             DB::rollBack();
 
-            \Illuminate\Support\Facades\Log::error("Error Creating Journal Entry {$e->getMessage()}", [
+            Log::error("Error Creating Journal Entry {$e->getMessage()}", [
                 'stack' => $e->getTraceAsString(),
                 'user_id' => auser()->id,
-                'organization_id' => $organization->id
+                'organization_id' => $organization->id,
             ]);
 
             report($e);
 
             throw new \Exception(
-                "Journal entry could not be saved. No changes were made. " .
-                "Please contact your system administrator if the issue continues."
+                'Journal entry could not be saved. No changes were made. '.
+                'Please contact your system administrator if the issue continues.'
             );
         }
-}
+    }
 
     public function update(
         JournalEntry $journalEntry,
         array $data,
         $document = null // optional (manual journal)
-    ): JournalEntry
-    {
+    ): JournalEntry {
         $organization = auser()->organization;
 
         DB::beginTransaction();
@@ -172,17 +167,15 @@ class JournalEntryService
 
             if ($document && method_exists($document, 'project') && $document->project) {
                 $journalEntry->project_id = $document->project->id;
-            }
-            else if ($data['project_id'] ?? null) {
+            } elseif ($data['project_id'] ?? null) {
                 $journalEntry->project_id = $data['project_id'];
-            }
-            else {
+            } else {
                 $journalEntry->project_id = null;
             }
 
             $journalEntry->organization_id = $organization->id;
-            $journalEntry->description     = $data['description'] ?? null;
-            $journalEntry->journal_date    = $data['journal_date'];
+            $journalEntry->description = $data['description'] ?? null;
+            $journalEntry->journal_date = $data['journal_date'];
 
             // Only update amounts if they've actually changed
             if ((float) $journalEntry->debit_amount !== (float) $data['total_debit']) {
@@ -203,6 +196,7 @@ class JournalEntryService
             $journalEntry->deductibility = $data['deductibility'] ?? null;
             $journalEntry->receipt_date = $data['receipt_date'] ?? null;
             $journalEntry->expense_type = $data['expense_type'] ?? null;
+            $journalEntry->si_or_number = $data['si_or_number'] ?? null;
 
             // optional fields here
             $journalEntry->remarks = $data['remarks'] ?? null;
@@ -215,7 +209,7 @@ class JournalEntryService
             $journalEntry->save();
 
             $hasCustomer = $data['hasCustomer'] ?? false;
-            $hasVendor   = $data['hasVendor'] ?? false;
+            $hasVendor = $data['hasVendor'] ?? false;
 
             $existingIds = [];
 
@@ -258,19 +252,19 @@ class JournalEntryService
                     }
 
                     // Only update if something actually changed
-                    if (!empty($updateData)) {
+                    if (! empty($updateData)) {
                         $line->update($updateData);
                     }
                 } else {
                     // Create new line
                     $line = JournalEntryLine::create([
-                        'organization_id'     => $organization->id,
-                        'journal_entry_id'    => $journalEntry->id,
+                        'organization_id' => $organization->id,
+                        'journal_entry_id' => $journalEntry->id,
                         'chart_of_account_id' => $item['account_id'],
-                        'customer_id'         => $hasCustomer ? ($item['relate_id'] ?? null) : null,
-                        'vendor_id'           => $hasVendor   ? ($item['relate_id'] ?? null) : null,
-                        'debit'               => $item['debit'] ?? 0,
-                        'credit'              => $item['credit'] ?? 0,
+                        'customer_id' => $hasCustomer ? ($item['relate_id'] ?? null) : null,
+                        'vendor_id' => $hasVendor ? ($item['relate_id'] ?? null) : null,
+                        'debit' => $item['debit'] ?? 0,
+                        'credit' => $item['credit'] ?? 0,
                     ]);
                 }
 
@@ -293,21 +287,21 @@ class JournalEntryService
         } catch (\Exception $e) {
             DB::rollBack();
 
-            \Illuminate\Support\Facades\Log::error("Error Updating Journal Entry {$e->getMessage()}", [
+            Log::error("Error Updating Journal Entry {$e->getMessage()}", [
                 'stack' => $e->getTraceAsString(),
                 'user_id' => auser()->id,
                 'journal_entry_id' => $journalEntry->id,
-                'organization_id' => $organization->id
+                'organization_id' => $organization->id,
             ]);
 
             report($e);
 
             throw new \Exception(
-                "Journal entry could not be updated. No changes were made. " .
-                "Please contact your system administrator if the issue continues."
+                'Journal entry could not be updated. No changes were made. '.
+                'Please contact your system administrator if the issue continues.'
             );
         }
-}
+    }
 
     /**
      * Update a single journal entry line (inline edit from Journal Entry Summary page).
@@ -333,7 +327,7 @@ class JournalEntryService
 
     public function forPosting(array $data, JournalEntry $journalEntry)
     {
-        if (!$journalEntry->allReviewersApproved()) {
+        if (! $journalEntry->allReviewersApproved()) {
             throw ValidationException::withMessages(['error' => 'All Reviewers of this document must approved']);
         }
 
@@ -348,7 +342,7 @@ class JournalEntryService
             if (method_exists($model, 'journalRequiredTaxFields')) {
                 $requiredFields = $model->journalRequiredTaxFields();
 
-                if (!empty($requiredFields)) {
+                if (! empty($requiredFields)) {
                     $missingFields = [];
                     foreach ($requiredFields as $field) {
                         if ($journalEntry->{$field} === null) {
@@ -356,9 +350,9 @@ class JournalEntryService
                         }
                     }
 
-                    if (!empty($missingFields)) {
+                    if (! empty($missingFields)) {
                         throw ValidationException::withMessages([
-                            'error' => 'All tax fields must be filled out before posting.'
+                            'error' => 'All tax fields must be filled out before posting.',
                         ]);
                     }
                 }
@@ -377,7 +371,7 @@ class JournalEntryService
             $journalEntry->unsetRelation('latestStatus');
             $journalEntry->load('latestStatus');
         }
-        tracelog($journalEntry, "Journal Entry has been unposted");
+        tracelog($journalEntry, 'Journal Entry has been unposted');
     }
 
     /**
@@ -397,6 +391,7 @@ class JournalEntryService
             // Check if document status is "For Posting"
             if ($journalEntry->latestStatus->name !== 'For Posting') {
                 $invalidStatusCount++;
+
                 continue;
             }
 
@@ -406,7 +401,7 @@ class JournalEntryService
                 if (method_exists($model, 'journalRequiredTaxFields')) {
                     $requiredFields = $model->journalRequiredTaxFields();
 
-                    if (!empty($requiredFields)) {
+                    if (! empty($requiredFields)) {
                         $allFieldsFilled = true;
                         foreach ($requiredFields as $field) {
                             if ($journalEntry->{$field} === null) {
@@ -415,8 +410,9 @@ class JournalEntryService
                             }
                         }
 
-                        if (!$allFieldsFilled) {
+                        if (! $allFieldsFilled) {
                             $invalidDataCount++;
+
                             continue;
                         }
                     }
@@ -462,12 +458,14 @@ class JournalEntryService
             // Check if document status is "For Review"
             if ($journalEntry->latestStatus->name !== 'For Review') {
                 $invalidStatusCount++;
+
                 continue;
             }
 
             // Check if all reviewers have approved the document
-            if (!$journalEntry->allReviewersApproved()) {
+            if (! $journalEntry->allReviewersApproved()) {
                 $invalidReviewCount++;
+
                 continue;
             }
 
@@ -508,6 +506,7 @@ class JournalEntryService
             // Check if document status is "Draft" or "For Review"
             if ($journalEntry->latestStatus->name === 'Draft' || $journalEntry->latestStatus->name === 'For Review') {
                 $invalidStatusCount++;
+
                 continue;
             }
 
@@ -528,12 +527,11 @@ class JournalEntryService
         ];
     }
 
-
-    protected function setFlags($module, $request, $action = "")
+    protected function setFlags($module, $request, $action = '')
     {
         switch ($request['submit_status']) {
-            case "draft":
-                if(!$module->statusFlags->contains(fn($status) => $status->name === 'Draft')){
+            case 'draft':
+                if (! $module->statusFlags->contains(fn ($status) => $status->name === 'Draft')) {
                     $status = new StatusFlag([
                         'name' => 'Draft',
                         'remarks' => "Journal Entry draft {$action}",

@@ -4,31 +4,29 @@ namespace App\Services\Reports\JournalReport;
 
 use App\Helpers\CollectionHelper;
 use App\Models\Core\Category;
-use App\Models\Core\ChartAccount;
-use App\Models\Core\JournalEntryLine;
 use App\Models\Core\JournalEntry;
+use App\Models\Inflows\AcknowledgementReceipt;
+use App\Models\Inflows\Invoice;
+use App\Models\Inflows\OtherInflow;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Facades\DB;
 
 class QueryService
 {
     /**
      * Get journal entries based on model classes and filters
      *
-     * @param string $organizationId
-     * @param bool $isPaginated
-     * @param array|string $modelClasses Single model class or array of model classes
-     * @param Carbon $startDate
-     * @param Carbon $endDate
-     * @param string|null $search
-     * @param array|null $categoryIds Optional: Filter by chart account IDs
-     * @param bool $isTrashed
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @param  bool  $isPaginated
+     * @param  array|string  $modelClasses  Single model class or array of model classes
+     * @param  array|null  $categoryIds  Optional: Filter by chart account IDs
+     * @return Collection
      */
     public function getJournalEntries(
         string $organizationId,
-        $isPaginated = false,
+        $isPaginated,
         array|string $modelClasses,
         Carbon $startDate,
         Carbon $endDate,
@@ -46,8 +44,7 @@ class QueryService
                 ->where('organization_id', $organizationId)
                 ->whereBetween('journal_date', [$startDate, $endDate])
                 ->whereNull('journable_type')
-                ->whereNull('journable_id')
-                ;
+                ->whereNull('journable_id');
         } else {
             // does not contain JournalEntry
             $query = JournalEntry::query()
@@ -57,32 +54,60 @@ class QueryService
         }
 
         // Apply search filter if provided
-        if (!empty($search)) {
+        if (! empty($search)) {
             $query->where(function (Builder $q) use ($search) {
                 $q->search($search);
             });
         }
 
-        if (!empty($status)) {
+        if (! empty($status)) {
             $query->whereHas('latestStatus', function (Builder $statusQuery) use ($status) {
                 $statusQuery->where('name', $status);
             });
         }
 
-        // Apply chart account filter if provided
-        // if (!empty($chartAccountIds)) {
-        //     $query->whereHas('lines', function (Builder $q) use ($chartAccountIds) {
-        //         $q->whereIn('chart_of_account_id', $chartAccountIds);
-        //     });
-        // }
+        // Apply category filter if provided
+        if (! empty($categoryIds)) {
+            $query->where(function (Builder $q) use ($categoryIds, $modelClasses) {
+                $q->whereHas('categories', function (Builder $cq) use ($categoryIds) {
+                    $cq->whereIn('categories.id', $categoryIds);
+                });
+
+                $morphClasses = array_values(array_filter($modelClasses, function ($class) {
+                    return $class !== JournalEntry::class && method_exists($class, 'categories');
+                }));
+
+                if (! empty($morphClasses)) {
+                    $q->orWhereHasMorph('journable', $morphClasses, function (Builder $mq) use ($categoryIds) {
+                        $mq->whereHas('categories', function (Builder $cq) use ($categoryIds) {
+                            $cq->whereIn('categories.id', $categoryIds);
+                        });
+                    });
+                }
+            });
+        }
 
         if ($isTrashed) {
             $query->onlyTrashed();
         }
 
-        $results = $query->with(['journable', 'lines.chartOfAccount'])
-                ->orderBy('journal_date', 'desc')
-                ->get();
+        $results = $query->with([
+            'journable' => function (MorphTo $morphTo) {
+                $morphTo->morphWith([
+                    Invoice::class => ['customer.addresses', 'address', 'invoiceItems'],
+                    AcknowledgementReceipt::class => [
+                        'customer.addresses',
+                        'histories.invoice.customer',
+                        'histories.invoice.address',
+                        'histories.invoice.invoiceItems',
+                    ],
+                    OtherInflow::class => ['customer.addresses', 'address'],
+                ]);
+            },
+            'lines.chartOfAccount',
+        ])
+            ->orderBy('journal_date', 'desc')
+            ->get();
 
         if ($isPaginated) {
             $results = CollectionHelper::paginate($results, 25);
@@ -95,19 +120,13 @@ class QueryService
      * Get journal entries by report type
      * This method maps report types to their corresponding model classes
      *
-     * @param string $organizationId
-     * @param bool $isPaginated
-     * @param string $reportType (sales-journal, cash-receipts, purchases-journal, cash-disbursements, manual-journal)
-     * @param Carbon $startDate
-     * @param Carbon $endDate
-     * @param string|null $search
-     * @param array|null $categoryIds
-     * @param bool $isTrashed
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @param  bool  $isPaginated
+     * @param  string  $reportType  (sales-journal, cash-receipts, purchases-journal, cash-disbursements, manual-journal)
+     * @return Collection
      */
     public function getJournalEntriesByReportType(
         string $organizationId,
-        $isPaginated = false,
+        $isPaginated,
         string $reportType,
         Carbon $startDate,
         Carbon $endDate,
@@ -133,9 +152,6 @@ class QueryService
 
     /**
      * Map report types to their corresponding model classes
-     *
-     * @param string $reportType
-     * @return array
      */
     protected function getModelClassesByReportType(string $reportType): array
     {
@@ -154,15 +170,12 @@ class QueryService
                 // Add other purchase-related modules as needed
             ],
             'cash-disbursements' => [
-                'App\Models\Outflows\CashAdvance',
-                'App\Models\Outflows\ProjectCashAdvance',
                 'App\Models\Outflows\CashVoucher',
                 'App\Models\Outflows\CheckVoucher',
                 'App\Models\Outflows\PettyCashVoucher',
                 'App\Models\Outflows\TelexVoucher',
-                'App\Models\Outflows\Voucher',
+                'App\Models\Outflows\Voucher', // Disbursement Voucher
                 'App\Models\Outflows\BudgetAllocation',
-                // Add other cash disbursement-related modules as needed
             ],
             'manual-journal' => [
                 'App\Models\Core\JournalEntry',
@@ -175,12 +188,6 @@ class QueryService
 
     /**
      * Get journal entries summary (totals by status)
-     *
-     * @param string $organizationId
-     * @param array|string $modelClasses
-     * @param Carbon $startDate
-     * @param Carbon $endDate
-     * @return array
      */
     public function getJournalEntriesSummary(
         string $organizationId,

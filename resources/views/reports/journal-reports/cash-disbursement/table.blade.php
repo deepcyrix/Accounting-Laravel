@@ -1,6 +1,6 @@
 <div class="card">
   <div class="table-responsive">
-    <table class="table table-vcenter card-table table-hover align-middle">
+    <table class="table table-vcenter card-table table-hover align-middle text-nowrap">
       <thead>
         <tr>
           <th class="dtheader">Posting Date</th>
@@ -11,10 +11,32 @@
           <th class="dtheader">Debit Amount</th>
           <th class="dtheader">Credit Amount</th>
           <th class="dtheader">Status</th>
+          <th class="dtheader">Reference Number</th>
+          <th class="dtheader">Expense Type</th>
+          <th class="dtheader">SI/OR Number</th>
+          <th class="dtheader">Receipt Date</th>
+          <th class="dtheader">VAT Sales</th>
+          <th class="dtheader">VAT Zero-Rated</th>
+          <th class="dtheader">VAT Exempt</th>
+          <th class="dtheader">Non VAT</th>
+          <th class="dtheader">VAT</th>
+          <th class="dtheader">Total Sales</th>
         </tr>
       </thead>
       <tbody>
         @forelse($journals as $journal)
+        @php
+          $doc = $journal->journable;
+          $referenceNumber = $doc?->reference_number ?? $doc?->ref_no ?? $doc?->code_optional ?? '-';
+          $siOrNumber = $doc?->si_or_number ?? $doc?->si_number ?? $doc?->or_number ?? $journal->si_or_number ?? '-';
+          $receiptDate = $journal->receipt_date ?? $doc?->invoice_date;
+          $vatSales = (float) ($doc?->vatable ?? 0);
+          $vatZeroRated = (float) ($doc?->vatz ?? 0);
+          $vatExempt = (float) ($doc?->vatx ?? 0);
+          $nonVat = (float) ($doc?->non_vat ?? 0);
+          $vat = (float) ($doc?->vat ?? 0);
+          $totalSales = $vatSales + $vatZeroRated + $vatExempt + $nonVat + $vat;
+        @endphp
         <tr>
           <!-- Posting Date -->
           <td>
@@ -39,7 +61,7 @@
           <!-- Project -->
           <td>{{ $journal->project?->name }}</td>
           <!-- Description -->
-          <td class="text-wrap text-break" style="max-width: 300px;">
+          <td class="text-wrap" style="min-width: 250px; max-width: 300px;">
             <span>{!! nl2br($journal->description) !!}</span>
           </td>
           <!-- Debit Amount -->
@@ -70,10 +92,30 @@
                 <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
+          <!-- Reference Number -->
+          <td>{{ $referenceNumber ?: '-' }}</td>
+          <!-- Expense Type -->
+          <td>{{ $journal->expense_type ?? '-' }}</td>
+          <!-- SI/OR Number -->
+          <td>{{ $siOrNumber ?: '-' }}</td>
+          <!-- Receipt Date -->
+          <td>{{ $receiptDate ? \Carbon\Carbon::parse($receiptDate)->format('F d, Y') : '-' }}</td>
+          <!-- VAT Sales -->
+          <td class="text-end">{{ $vatSales == 0 ? '' : number_format($vatSales, 2) }}</td>
+          <!-- VAT Zero-Rated -->
+          <td class="text-end">{{ $vatZeroRated == 0 ? '' : number_format($vatZeroRated, 2) }}</td>
+          <!-- VAT Exempt -->
+          <td class="text-end">{{ $vatExempt == 0 ? '' : number_format($vatExempt, 2) }}</td>
+          <!-- Non VAT -->
+          <td class="text-end">{{ $nonVat == 0 ? '' : number_format($nonVat, 2) }}</td>
+          <!-- VAT -->
+          <td class="text-end">{{ number_format($vat, 2) }}</td>
+          <!-- Total Sales -->
+          <td class="text-end">{{ number_format($totalSales, 2) }}</td>
         </tr>
         @empty
         <tr>
-          <td colspan="8" class="text-center text-muted py-4">
+          <td colspan="18" class="text-center text-muted py-4">
             <i class="ti ti-inbox icon me-2"></i> No journal entries found.
           </td>
         </tr>

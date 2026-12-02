@@ -90,6 +90,12 @@ class SalesJournalExport implements FromView, ShouldAutoSize, WithColumnFormatti
         return [
             'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Debit Amount
             'G' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Credit Amount
+            'M' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // VAT Sales
+            'N' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // VAT Zero-Rated
+            'O' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // VAT Exempt
+            'P' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Non-VAT
+            'Q' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // VAT
+            'R' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Sales
         ];
     }
 }

@@ -19,12 +19,11 @@ use Spatie\Activitylog\Models\Activity;
 
 class JournalEntry extends Model
 {
-
     use OrganizationTrait;
     use Searchable;
     use SoftDeletes;
-    use StatusSortable;
     use StatusFlagTrait;
+    use StatusSortable;
 
     protected $fillable = [
         'organization_id',
@@ -56,6 +55,7 @@ class JournalEntry extends Model
         'ewt_quarter',
         'expense_type',
         'receipt_date',
+        'si_or_number',
     ];
 
     protected $casts = [
@@ -91,7 +91,7 @@ class JournalEntry extends Model
                 'q2' => 'Q2 (Apr - Jun)',
                 'q3' => 'Q3 (Jul - Sep)',
                 'q4' => 'Q4 (Oct - Dec)',
-            ]
+            ],
         ],
         'itr_quarter' => [
             'label' => 'ITR Quarter Filled',
@@ -101,7 +101,7 @@ class JournalEntry extends Model
                 'q2' => 'Q2 (Apr - Jun)',
                 'q3' => 'Q3 (Jul - Sep)',
                 'q4' => 'Q4 (Oct - Dec)',
-            ]
+            ],
         ],
         'ewt_quarter' => [
             'label' => 'EWT Quarter Filled',
@@ -111,7 +111,7 @@ class JournalEntry extends Model
                 'q2' => 'Q2 (Apr - Jun)',
                 'q3' => 'Q3 (Jul - Sep)',
                 'q4' => 'Q4 (Oct - Dec)',
-            ]
+            ],
         ],
         'remarks' => ['label' => 'Remarks', 'type' => 'string'],
 
@@ -128,22 +128,23 @@ class JournalEntry extends Model
                 'purchases_not_qualified_for_input_vat' => 'Purchases Not Qualified For Input VAT',
                 'importations_of_goods' => 'Importation of Goods',
                 'others' => 'others',
-                'non_deductible' => 'Non-Deductible'
-            ]
+                'non_deductible' => 'Non-Deductible',
+            ],
         ],
         'deductibility' => [
             'label' => 'Deductibility',
             'type' => 'option',
             'options' => [
                 'deductible' => 'Deductible',
-                'non_deductible' => 'Non-Deductible'
-            ]
+                'non_deductible' => 'Non-Deductible',
+            ],
         ],
         'expense_type' => [
             'label' => 'Expense Type',
-            'type' => 'string'
+            'type' => 'string',
         ],
         'receipt_date' => ['label' => 'Receipt Date', 'type' => 'date'],
+        'si_or_number' => ['label' => 'SI/OR Number', 'type' => 'string'],
     ];
 
     protected $searchableFields = [
@@ -161,7 +162,6 @@ class JournalEntry extends Model
             : [];
     }
 
-
     public function getRouteJeidLinkAttribute()
     {
         if ($this->journable) {
@@ -170,7 +170,7 @@ class JournalEntry extends Model
                 [
                     'journal_entry' => $this,
                     'model' => encrypt(get_class($this->journable)),
-                    'id' => encrypt($this->journable->code)
+                    'id' => encrypt($this->journable->code),
                 ]
             );
         } else {
@@ -191,14 +191,14 @@ class JournalEntry extends Model
     {
         $line = $this->lines()->select('customer_id')->first();
 
-        return $line && !is_null($line->customer_id);
+        return $line && ! is_null($line->customer_id);
     }
 
     public function getHasVendorAttribute(): bool
     {
         $line = $this->lines()->select('vendor_id')->first();
 
-        return $line && !is_null($line->vendor_id);
+        return $line && ! is_null($line->vendor_id);
     }
 
     public function getDocumentTypeAttribute()
@@ -211,40 +211,39 @@ class JournalEntry extends Model
             return match ($className) {
                 // Inflows
                 'SalesOrder' => match ($model->category) {
-                    'sales'    => 'Sales Order',
+                    'sales' => 'Sales Order',
                     'service' => 'Job Order',
-                    default    => 'Sales Order',
+                    default => 'Sales Order',
                 },
 
                 'Invoice' => match ($model->category) {
-                    'sales'             => 'Sales Invoice',
-                    'service'           => 'Service Billing',
-                    'progress-billing'  => 'Progress Billing Invoice',
-                    default             => 'Invoice',
+                    'sales' => 'Sales Invoice',
+                    'service' => 'Service Billing',
+                    'progress-billing' => 'Progress Billing Invoice',
+                    default => 'Invoice',
                 },
-                'AcknowledgementReceipt'=> 'Acknowledgement Receipt',
-                'OtherInflowPeriod'     => 'Other Inflow',
+                'AcknowledgementReceipt' => 'Acknowledgement Receipt',
+                'OtherInflowPeriod' => 'Other Inflow',
 
                 // Outflows
-                'PaymentRequest'        => 'Payment Request',
-                'CashAdvance'           => 'Cash Advance',
-                'ProjectCashAdvance'    => 'Project Cash Advance',
-                'CashVoucher'           => 'Cash Voucher',
-                'CheckVoucher'          => 'Check Voucher',
-                'PettyCashVoucher'      => 'Petty Cash Voucher',
-                'TelexVoucher'          => 'Telex Voucher',
-                'Voucher'               => 'Disbursement Voucher',
-                'BudgetAllocationPeriod'=> 'Budget Allocation',
+                'PaymentRequest' => 'Payment Request',
+                'CashAdvance' => 'Cash Advance',
+                'ProjectCashAdvance' => 'Project Cash Advance',
+                'CashVoucher' => 'Cash Voucher',
+                'CheckVoucher' => 'Check Voucher',
+                'PettyCashVoucher' => 'Petty Cash Voucher',
+                'TelexVoucher' => 'Telex Voucher',
+                'Voucher' => 'Disbursement Voucher',
+                'BudgetAllocationPeriod' => 'Budget Allocation',
 
                 // Banking
-                'BankTransaction'       => 'Bank Transaction',
-                default                 => Str::headline($className),
+                'BankTransaction' => 'Bank Transaction',
+                default => Str::headline($className),
             };
         }
 
         return null;
     }
-
 
     public function organization()
     {
@@ -267,7 +266,7 @@ class JournalEntry extends Model
     public function categories()
     {
         return $this->morphToMany(Category::class, 'categorizable')
-                    ->withTimestamps();
+            ->withTimestamps();
     }
 
     public function reviews(): MorphMany
@@ -300,7 +299,7 @@ class JournalEntry extends Model
      */
     public function getBankReconsAttribute()
     {
-        if (!$this->journable || !method_exists($this->journable, 'bankTransactions')) {
+        if (! $this->journable || ! method_exists($this->journable, 'bankTransactions')) {
             return collect();
         }
 
@@ -309,7 +308,7 @@ class JournalEntry extends Model
 
         // Extract unique bank recons from transactions
         return $transactions
-            ->filter(fn($transaction) => $transaction->bankRecon)
+            ->filter(fn ($transaction) => $transaction->bankRecon)
             ->pluck('bankRecon')
             ->unique('id');
     }
@@ -342,7 +341,7 @@ class JournalEntry extends Model
     public function getReviewers()
     {
         $latestReviews = $this->reviews()
-            ->select('id','reviewer_id','decision','reviewed_at')
+            ->select('id', 'reviewer_id', 'decision', 'reviewed_at')
             ->orderBy('reviewed_at', 'desc')
             ->whereIn('decision', ['approved', 'needs_revision'])
             ->get()
@@ -368,7 +367,6 @@ class JournalEntry extends Model
         });
     }
 
-
     /**
      * Custom Events
      */
@@ -380,7 +378,6 @@ class JournalEntry extends Model
     {
         $this->fireModelEvent('mirrorSourceDocCategory');
     }
-
 
     public static function boot()
     {
@@ -404,11 +401,8 @@ class JournalEntry extends Model
             }
         });
 
-        static::created(function ($model){
+        static::created(function ($model) {
             $model->mirrorSourceDocCategory();
         });
     }
-
-
-
 }

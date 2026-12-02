@@ -167,6 +167,20 @@
                   </select>
                 </div>
               </div>
+
+              <div class="row mb-3 g-2">
+                <div class="col-12 col-sm-6">
+                  <label for="si_or_number" class="form-label">SI/OR Number</label>
+                  <input
+                    type="text"
+                    name="si_or_number"
+                    id="si_or_number"
+                    class="form-control"
+                    value="{{ old('si_or_number') ?? ($journalEntry->si_or_number ?? '') }}"
+                    maxlength="255">
+                  @include('_partials.validation', [])
+                </div>
+              </div>
             @endif
 
             @if (
