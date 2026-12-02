@@ -78,8 +78,10 @@
           <strong>STATUS</strong>
         </div>
         @php
-          $currentStatusName = $entity->currentStatus()?->name;
-          $isTaxCertReceivable = $entity instanceof \App\Models\Inflows\Invoice && $currentStatusName === 'Fully collected' && $entity->tax_code_id;
+          $currentStatusName = method_exists($entity, 'userFacingStatus')
+              ? $entity->userFacingStatus()?->name
+              : $entity->currentStatus()?->name;
+          $isTaxCertReceivable = $entity instanceof \App\Models\Inflows\Invoice && $currentStatusName === 'Fully collected' && ($entity->tax_code_id || $entity->ewt > 0);
         @endphp
         <p class="text-muted mb-3">Current:
           @if ($isTaxCertReceivable)
@@ -104,7 +106,7 @@
               <select name="status" class="form-select" id="audit-trail-status-select" data-audit-status-select>
                 @foreach ($allowedStatuses as $statusName)
                   <option value="{{ $statusName }}"
-                    {{ $entity->currentStatus()?->name === $statusName ? 'selected' : '' }}>
+                    {{ $currentStatusName === $statusName ? 'selected' : '' }}>
                     {{ $statusName }}
                   </option>
                 @endforeach

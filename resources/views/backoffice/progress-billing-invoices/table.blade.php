@@ -33,9 +33,12 @@
                 @break
               @case('Partially collected')
                 <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">Partially collected</span>
+                @if ($item->hasEwtFile())
+                  <span class="badge badge-outline text-azure text-capitalize fw-normal fs-6">EWT on file</span>
+                @endif
                 @break
               @case('Fully collected')
-                @if ($item->tax_code_id)
+                @if ($item->tax_code_id || $item->ewt > 0)
                   <span class="badge badge-outline text-warning fw-normal fs-6 text-start">
                     <span class="d-block">Tax Certificate Receivable</span>
                     <span class="d-block text-muted small fw-normal">Fully collected / is_tax_cert=yes</span>

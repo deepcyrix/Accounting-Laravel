@@ -4,7 +4,7 @@
 
 @section('header-actions')
   @php
-    $alterableStatuses = ['Draft', 'For Review', 'For Approval', 'Approved', 'Sent to client'];
+    $alterableStatuses = ['Draft', 'For Review', 'For Approval', 'Approved', 'Sent to client','Partially collected', 'Fully collected', 'Tax certificate on-hand', 'Tax certificate receivable', 'Tax certificate on-hand'];
   @endphp
   @if (auth()->user()->type === 'backoffice' && in_array($invoice->currentStatus()?->name, $alterableStatuses, true))
     <div class="col-auto ms-auto">

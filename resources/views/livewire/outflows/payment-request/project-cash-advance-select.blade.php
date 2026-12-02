@@ -10,8 +10,8 @@
         <option selected disabled>Select</option>
         @foreach($projectCashAdvances as $pca)
           <option id="{{ $pca->code }}" value="{{ $pca->id }}"  @seleced(old('project_cash_advance_id'))
-            {{ isset($model->id) ? ($pca->id == $model->id ? 'selected' : '') : ''}}>
-            {{ $pca->cash_advance_entry }}
+            {{ isset($model->id) ? ($pca->id == $model->id ? 'selected' : '') : ''}} title="{{ $pca->cash_advance_entry }}">
+            {{ \Illuminate\Support\Str::limit($pca->cash_advance_entry, 60) }}
           </option>
         @endforeach
       </select>

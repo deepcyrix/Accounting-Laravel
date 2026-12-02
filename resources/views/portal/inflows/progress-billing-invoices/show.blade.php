@@ -4,7 +4,7 @@
 
 @section('header-actions')
   @php
-    $alterableStatuses = ['Draft', 'For Review', 'For Approval', 'Approved', 'Sent to client'];
+    $alterableStatuses = ['Draft', 'For Review', 'For Approval', 'Approved', 'Sent to client', 'Partially collected', 'Fully collected', 'Tax certificate on-hand', 'Tax certificate receivable', 'Tax certificate on-hand'];
   @endphp
   @if (auth()->user()->type === 'backoffice' && in_array($invoice->currentStatus()?->name, $alterableStatuses, true))
     <div class="col-auto ms-auto">
@@ -64,8 +64,8 @@
         <div class="col-12 mb-3">
           @include('_partials.journal-entry-button',[
             'url' => route('portal.journal-entries.documentIndex', [
-              'model' => encrypt(\App\Models\Inflows\Invoice::class), 
-              'id' => encrypt($invoice->code), 
+              'model' => encrypt(\App\Models\Inflows\Invoice::class),
+              'id' => encrypt($invoice->code),
             ])
           ])
         </div>
@@ -258,7 +258,7 @@
           @endcan
 
           {{-- !! This is the email-invoice feature component !! --}}
-          @include('_partials.components.email-invoice', 
+          @include('_partials.components.email-invoice',
           [
             'invoice' => $invoice,
             'organization' => $organization
