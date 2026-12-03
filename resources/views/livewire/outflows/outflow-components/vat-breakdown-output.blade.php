@@ -44,10 +44,10 @@
                 <td class="text-end fw-semibold">{{ format2Dec($ewt_amount) }}</td>
               </tr>
 
-              @if(!empty($ewt_breakdown))
+              @if(!empty($ewt_breakdown) && count($ewt_breakdown) > 1)
                 @foreach($ewt_breakdown as $line)
                   <tr class="small text-muted">
-                    <td>{{ $line['item_name'] }} ({{ $line['atc_entry'] }}):</td>
+                    <td>({{ $line['atc_entry'] }}):</td>
                     <td class="text-end">{{ format2Dec($line['amount']) }}</td>
                   </tr>
                 @endforeach

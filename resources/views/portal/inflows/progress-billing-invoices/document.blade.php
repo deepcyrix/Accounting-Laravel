@@ -258,19 +258,21 @@
                     </tr>
                     <tr>
                       @if($invoice->tax_code_id || $invoice->ewt > 0)
-                      <td id="less-withholding-title">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong>{{ $invoice->withholding_atc_label ?: 'N/A' }}</strong>):</td>
+                      <td id="less-withholding-title">Less: Withholding Tax, If Withholding Agent:</td>
                       @endif
                       <td>@if($invoice->tax_code_id || $invoice->ewt > 0){{ monefy($invoice->ewt, getCurrencySymbol()) }}@endif</td>
                     </tr>
                     @if($invoice->tax_code_id || $invoice->ewt > 0)
+                    @if($invoice->invoiceItems->whereNotNull('tax_code_id')->count() > 1)
                     @foreach($invoice->invoiceItems as $invi)
                       @if($invi->taxCode)
                       <tr class="small text-muted">
-                        <td>{{ $invi->serviceItem?->name ?? $invi->item }} ({{ $invi->taxCode->atc_entry }}):</td>
+                        <td>({{ $invi->taxCode->atc_entry }}):</td>
                         <td>{{ monefy($invi->ewtAmount, getCurrencySymbol()) }}</td>
                       </tr>
                       @endif
                     @endforeach
+                    @endif
                     <tr id="total-2">
                       <td>Total Amount Due For Withholding Tax Agent:</td>
                       <td>{{ monefy($invoice->total_lewt, getCurrencySymbol()) }}</td>
