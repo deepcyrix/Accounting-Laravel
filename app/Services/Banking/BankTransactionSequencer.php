@@ -2,8 +2,13 @@
 
 namespace App\Services\Banking;
 
+use InvalidArgumentException;
+use OverflowException;
+
 class BankTransactionSequencer
 {
+    private const MAX_BALANCE_MINOR_UNITS = 99999999999999999;
+
     /**
      * Return transaction IDs in balance progression order, or null if the order is ambiguous.
      */
@@ -90,6 +95,65 @@ class BankTransactionSequencer
         return count($orderedIds) === count($entries) ? $orderedIds : null;
     }
 
+    /**
+     * Recalculate running balances and levels for transactions ordered by date, level, then ID.
+     */
+    public function recalculate(array $transactions, mixed $startingBalance = null): array
+    {
+        $startingBalance = $this->toMinorUnits($startingBalance ?? 0);
+        if ($startingBalance === null) {
+            throw new InvalidArgumentException('The starting balance must have no more than two decimal places.');
+        }
+
+        usort($transactions, function (array $left, array $right): int {
+            return strcmp((string) $left['date'], (string) $right['date'])
+                ?: ((int) $left['level'] <=> (int) $right['level'])
+                ?: ((int) $left['id'] <=> (int) $right['id']);
+        });
+
+        $updates = [];
+        $runningBalance = $startingBalance;
+        $currentDate = null;
+        $level = 0;
+
+        foreach ($transactions as $transaction) {
+            $date = (string) $transaction['date'];
+            if ($date !== $currentDate) {
+                $currentDate = $date;
+                $level = 0;
+            }
+            $level++;
+
+            if (($transaction['recon_status'] ?? null) === 'reconciled') {
+                $balance = $this->toMinorUnits($transaction['balance'] ?? null);
+                if ($balance === null) {
+                    throw new InvalidArgumentException('A reconciled transaction must have a valid balance.');
+                }
+
+                $runningBalance = $balance;
+            } else {
+                $deposit = $this->toMinorUnits($transaction['deposit'] ?? null);
+                $withdrawal = $this->toMinorUnits($transaction['withdrawal'] ?? null);
+                if ($deposit === null || $withdrawal === null) {
+                    throw new InvalidArgumentException('Transaction amounts must have no more than two decimal places.');
+                }
+
+                $runningBalance += $deposit - $withdrawal;
+                if ($runningBalance > self::MAX_BALANCE_MINOR_UNITS || $runningBalance < -self::MAX_BALANCE_MINOR_UNITS) {
+                    throw new OverflowException('The calculated balance exceeds the bank transaction balance limit.');
+                }
+            }
+
+            $updates[] = [
+                'id' => $transaction['id'],
+                'level' => $level,
+                'balance' => $this->fromMinorUnits($runningBalance),
+            ];
+        }
+
+        return $updates;
+    }
+
     private function findOrders(array $entries, int $currentBalance, array $visited, array $path, array &$orders): void
     {
         if (count($orders) > 1) {
@@ -132,5 +196,13 @@ class BankTransactionSequencer
         $minorUnits = ($whole * 100) + $fraction;
 
         return ($matches[1] ?? '') === '-' ? -$minorUnits : $minorUnits;
+    }
+
+    private function fromMinorUnits(int $amount): string
+    {
+        $absoluteAmount = abs($amount);
+        $formatted = intdiv($absoluteAmount, 100).'.'.str_pad((string) ($absoluteAmount % 100), 2, '0', STR_PAD_LEFT);
+
+        return $amount < 0 ? '-'.$formatted : $formatted;
     }
 }

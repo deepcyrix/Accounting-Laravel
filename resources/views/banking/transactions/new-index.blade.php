@@ -126,11 +126,30 @@
       ['display' => 'Transaction Minimum Amount',      'paramName' => 'trans-amt-min'],
       ['display' => 'Transaction Maximum Amount',      'paramName' => 'trans-amt-max'],
       ['display' => 'With Remarks',      'paramName' => 'with_remarks'],
+      ['display' => 'Balance Variance',  'paramName' => 'variance_only'],
       // ['display' => 'With Conversion',      'paramName' => 'with_conversion'],
       ['display' => 'With Source Document',      'paramName' => 'with_sourceDoce'],
       ['display' => 'Journal Entry Status',  'paramName' => 'has_journal_entry']
     ]])
 
+    @if ($varianceCount > 0)
+      <div class="alert alert-important bg-red-lt d-flex align-items-center" role="status">
+        <i class="ti ti-alert-triangle text-red me-2 fs-2"></i>
+        <div class="flex-fill">
+          <strong>{{ $varianceCount }} {{ $varianceCount === 1 ? 'transaction has' : 'transactions have' }} a balance variance.</strong>
+          <span>Variance is the saved balance minus the expected balance, checked to the cent.</span>
+        </div>
+        @if (request()->boolean('variance_only'))
+          <a class="btn btn-sm btn-outline-danger ms-2" href="{{ request()->fullUrlWithoutQuery('variance_only') }}">Clear variance filter</a>
+        @else
+          <a class="btn btn-sm btn-danger ms-2" href="{{ request()->fullUrlWithQuery(['variance_only' => 1]) }}">Show variances</a>
+        @endif
+      </div>
+    @elseif (request()->boolean('variance_only'))
+      <div class="alert alert-important bg-teal-lt" role="status">
+        No balance variances match the current filters.
+      </div>
+    @endif
 
 		<div class="row mb-2">
 			<ul id="bank-views" class="col nav nav-tabs px-1 pt-1" data-bs-toggle="tabs">
@@ -251,6 +270,10 @@
 		            <div class="d-flex guide-1 text-start mt-3">
 		              <span class="me-1">2.</span>
 		              <span>Ensure that your import file adheres to the correct format. To assist you, you may download our sample import file for comparison or directly input your data into the provided template.</span>
+		            </div>
+		            <div class="d-flex guide-1 text-start mt-3">
+		              <span class="me-1">3.</span>
+		              <span>Balances are calculated automatically from the account's opening balance and each transaction's withdrawal or deposit, in transaction-date order. Do not include a Balance column.</span>
 		            </div>
 		          </div>
 		          <!-- download template -->
@@ -442,7 +465,7 @@
 	          </svg>
 	        </div>
 	        <div>
-	          <div class="text-muted"><b>Note:</b> Running balance displayed may be inaccurate due to filters. View unfiltered entries for accuracy.</div>
+	          <div class="text-muted"><b>Note:</b> Variances are calculated against the preceding transaction in the account's full history, before list filters or pagination are applied.</div>
 	          <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
 	        </div>
 	      </div>
@@ -504,6 +527,13 @@
           </option>
 	      </select>
 	    </div>
+      <div class="mb-3">
+        <label class="form-check">
+          <input class="form-check-input" type="checkbox" name="variance_only" value="1" @checked(request()->boolean('variance_only'))>
+          <span class="form-check-label fw-bold text-danger">Show only balance variances</span>
+        </label>
+        <small class="form-hint">Find transactions where the saved running balance differs from the expected balance by at least 0.01.</small>
+      </div>
       <div class="my-2">
         <label for="journalEntryFilter" class="form-label">Journal Entry Status</label>
         <select name="has_journal_entry" class="form-select" id="journalEntryFilter">

@@ -35,10 +35,6 @@
         <tbody id="entitybody">
           @forelse ($transactions as $date => $items)
             @foreach ($items as $item)
-              @php
-                $cbalance = $item->previousBalance - $item->withdrawal + $item->deposit;
-                $variance = round($item->balance - $cbalance);
-              @endphp
               <tr>
                 {{-- Checkbox --}}
                 <td class="show-default">
@@ -57,9 +53,11 @@
                 </td>
                 {{-- Description --}}
                 <td class="show-default">
-                  @if ($variance != 0)
-                    <i class="ti ti-alert-triangle text-danger" 
-                    title="Balance variance detected" data-bs-toggle="tooltip" data-bs-placement="bottom"></i>
+                  @if ($item->balance_variance != 0)
+                    <span class="badge bg-red-lt text-red fw-bold me-1" title="Saved balance differs from the expected running balance">
+                      <i class="ti ti-alert-triangle me-1"></i>
+                      Variance {{ $item->balance_variance > 0 ? '+' : '' }}{{ format2Dec($item->balance_variance) }}
+                    </span>
                   @endif
                   <a class="cursor-pointer" 
                     data-bs-toggle="modal" 
@@ -113,8 +111,8 @@
                   {{ $item->balance > 0 ? format2Dec($item->balance) : '0.00' }}
                 </td>
                 <!-- Variance -->
-                <td class="show-all d-none text-end text-danger">
-                  {{ format2Dec($variance) }}
+                <td class="show-all d-none text-end {{ $item->balance_variance != 0 ? 'text-danger fw-bold' : '' }}">
+                  {{ $item->balance_variance > 0 ? '+' : '' }}{{ format2Dec($item->balance_variance) }}
                 </td>
                 @if ($iso_code !== 'PHP')
                   {{-- Conversion Rate --}}

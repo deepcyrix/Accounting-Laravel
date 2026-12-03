@@ -26,6 +26,7 @@ use App\Models\Banking\BankStatement;
 use App\Models\Banking\BankTransaction;
 use App\Models\ConversionRate;
 use App\Models\MediaFile;
+use App\Services\Banking\BankTransactionVarianceQuery;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -93,7 +94,14 @@ class BankTransactionController extends Controller
             ]);
         }
 
+        $transactionsWithVariance = (new BankTransactionVarianceQuery)->forAccount(
+            $organization->id,
+            $bankAcctId,
+            $bankAcct->opening_balance
+        );
+
         $transactionsQuery = BankTransaction::query()
+            ->fromSub($transactionsWithVariance, 'bank_transactions')
             ->with([
                 'bankAccount',
                 'creator',
@@ -119,37 +127,36 @@ class BankTransactionController extends Controller
             ->when($request->get('trans-amt-min') || $request->get('trans-amt-max'), function ($query) use ($request) {
                 $min = $this->parseMoney($request->get('trans-amt-min'));
                 $max = $this->parseMoney($request->get('trans-amt-max'));
+                $transactionType = $request->get('transaction_type');
 
-                if ($min && $max) {
-                    if ($request->get('transaction_type') == 'withdrawal') {
-                        $query->whereBetween('withdrawal', [$min, $max]);
-                    } elseif ($request->get('transaction_type') == 'deposit') {
-                        $query->whereBetween('deposit', [$min, $max]);
-                    } else {
-                        $query->whereBetween('withdrawal', [$min, $max]);
-                        $query->orWhereBetween('deposit', [$min, $max]);
+                if (! $min && ! $max) {
+                    return;
+                }
+
+                $applyAmountRange = function ($amountQuery, string $column) use ($min, $max) {
+                    if ($min && $max) {
+                        return $amountQuery->whereBetween($column, [$min, $max]);
                     }
-                    // $query->whereBetween('balance', [$min, $max]);
-                } elseif ($min) {
-                    if ($request->get('transaction_type') == 'withdrawal') {
-                        $query->where('withdrawal', '>=', $min);
-                    } elseif ($request->get('transaction_type') == 'deposit') {
-                        $query->where('deposit', '>=', $min);
-                    } else {
-                        $query->where('withdrawal', '>=', $min);
-                        $query->orWhere('deposit', '>=', $min);
+
+                    if ($min) {
+                        return $amountQuery->where($column, '>=', $min);
                     }
-                    // $query->where('balance', '>=', $min);
-                } elseif ($max) {
-                    if ($request->get('transaction_type') == 'withdrawal') {
-                        $query->where('withdrawal', '<=', $max);
-                    } elseif ($request->get('transaction_type') == 'deposit') {
-                        $query->where('deposit', '<=', $max);
-                    } else {
-                        $query->where('withdrawal', '<=', $max);
-                        $query->orWhere('deposit', '<=', $max);
-                    }
-                    // $query->where('balance', '<=', $max);
+
+                    return $amountQuery->where($column, '<=', $max);
+                };
+
+                if ($transactionType === 'withdrawal') {
+                    $applyAmountRange($query, 'withdrawal');
+                } elseif ($transactionType === 'deposit') {
+                    $applyAmountRange($query, 'deposit');
+                } else {
+                    $query->where(function ($amountQuery) use ($applyAmountRange) {
+                        $amountQuery->where(function ($withdrawalQuery) use ($applyAmountRange) {
+                            $applyAmountRange($withdrawalQuery, 'withdrawal');
+                        })->orWhere(function ($depositQuery) use ($applyAmountRange) {
+                            $applyAmountRange($depositQuery, 'deposit');
+                        });
+                    });
                 }
             })
             // Recon Status Filter
@@ -188,6 +195,14 @@ class BankTransactionController extends Controller
                 ->where('recon_status', 'unreconciled');
         }
 
+        $varianceCount = (clone $transactionsQuery)
+            ->whereRaw('ABS(bank_transactions.balance_variance) >= 0.01')
+            ->count();
+
+        if ($request->boolean('variance_only')) {
+            $transactionsQuery->whereRaw('ABS(bank_transactions.balance_variance) >= 0.01');
+        }
+
         $iso_code = $bankAcct->currency->iso_code;
 
         $conversionRate = ConversionRate::query()->where('date', '=', date('Y-m-d'))->first()?->amount;
@@ -211,6 +226,7 @@ class BankTransactionController extends Controller
                 'latestRunningBalance',
                 'bankInflowsTotal',
                 'bankOutflowsTotal',
+                'varianceCount',
                 'iso_code',
             )
         );

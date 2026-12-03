@@ -34,7 +34,7 @@ use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
-class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows, SkipsOnFailure, ToModel, WithChunkReading, WithCustomValueBinder, WithEvents, WithHeadingRow, WithMultipleSheets, WithUpserts, WithValidation, WithCalculatedFormulas
+class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows, SkipsOnFailure, ToModel, WithCalculatedFormulas, WithChunkReading, WithCustomValueBinder, WithEvents, WithHeadingRow, WithMultipleSheets, WithUpserts, WithValidation
 {
     use ExcelSkipsFailures;
     use Importable;
@@ -60,7 +60,9 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
 
     private array $datesToResequence = [];
 
-    private array $sourceRowsByDateAndCode = [];
+    private ?int $nextCodeNumber = null;
+
+    private array $reservedCodes = [];
 
     // set the preferred date format
     private $date_format = 'Y-m-d';
@@ -100,7 +102,7 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
                 $this->importedBy->notify(new FailedImportNotification('Bank Transaction', $this->creator_id));
             },
             AfterImport::class => function (AfterImport $event) {
-                $sequenceWarnings = $this->resequenceTransactions();
+                $this->resequenceTransactions();
                 $parsedFailure = $this->getParsedFailures();
                 $failedRowsCount = $parsedFailure->count();
                 $array_action = null;
@@ -121,23 +123,6 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
                     ]];
                 }
 
-                if ($sequenceWarnings !== []) {
-                    $fileType = 'xlsx';
-                    $fileName = "{$this->bankAccount->bank_filter}-bank-transaction-sequence-warnings";
-                    $timestamp = now()->format('Y-m-d-H-i-s');
-                    $fileError = "{$fileName}-{$timestamp}.{$fileType}";
-
-                    (new ImportFailureExport(collect($sequenceWarnings)))
-                        ->store("imports/temp/{$fileError}", 'local_public');
-
-                    $array_action ??= [];
-                    $array_action[] = [
-                        'type' => 'url',
-                        'display' => 'Download rows that could not be sequenced.',
-                        'link' => Storage::url("imports/temp/{$fileError}"),
-                    ];
-                }
-
                 $this->importedBy->notify(new ImportNotification(
                     $this->creator_id,
                     $this->success_rows,
@@ -145,7 +130,7 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
                     $failedRowsCount, // Failed Rows count
                     $parsedFailure,
                     $array_action,
-                    count($sequenceWarnings)
+                    0
                 ));
             },
         ];
@@ -200,7 +185,6 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
             // 'VAT Input' => ['nullable', 'numeric'],
             'Remarks' => ['nullable', 'string', 'max:65535'],
             'Reference' => ['nullable', 'string', 'max:255'],
-            'Balance' => ['required', 'decimal:0,2', 'max:999999999999999.99'],
         ];
     }
 
@@ -226,9 +210,6 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
             'Remarks.max' => 'Remarks Column has reach maximum characters',
             'Reference.string' => 'Reference Column must be string.',
             'Reference.max' => 'Reference Column has reach maximum characters',
-            'Balance.required' => 'Balance Column is required.',
-            'Balance.numeric' => 'Balance Column must be a number.',
-            'balance.regex' => 'Balance invalid format. (use XX.XX format)',
         ];
     }
 
@@ -279,17 +260,7 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
             } else {
                 $bankTransaction->level = 1;
             }
-
-            $baseCode = $this->bankAccount->bank?->alias.substr(decrypt($this->bankAccount->account_number), -4).$this->bankAccount?->currency_code;
-            $num = BankTransaction::where('bank_account_id', $this->bank_account_id)->withTrashed()->max('id') + 1;
-            $code = $baseCode.str_pad($num, 7, '0', STR_PAD_LEFT);
-
-            while (BankTransaction::where('code', $code)->withTrashed()->exists()) {
-                $num++;
-                $code = $baseCode.str_pad($num, 7, '0', STR_PAD_LEFT);
-            }
-
-            $bankTransaction->code = $this->bankAccount?->bank?->alias.substr($this->decrypted_account_number, -4).$this->bankAccount?->currency_code.str_pad($num, 7, '0', STR_PAD_LEFT);
+            $bankTransaction->code = $this->nextTransactionCode();
         }
 
         if ($bankTransaction->exists && $bankTransaction->date?->toDateString() !== $requestDateString) {
@@ -302,7 +273,6 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
         $deposit = $row['Deposit'] ?? null;
         $bankTransaction->withdrawal = $withdrawal === null || $withdrawal === '' ? 0 : $withdrawal;
         $bankTransaction->deposit = $deposit === null || $deposit === '' ? 0 : $deposit;
-        $bankTransaction->balance = $row['Balance'];
         $bankTransaction->conversion_rate = $row['Exchange Rate'] ?? 0;
         // $bankTransaction->vat_input = $row['VAT Input'] != null ? $row['VAT Input'] : null;
         // $bankTransaction->vat_output = $row['VAT Output'] != null ? $row['VAT Output'] : null;
@@ -314,78 +284,74 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
         $bankTransaction->organization_id = $this->organization_id;
 
         $this->datesToResequence[$requestDateString] = true;
-        $this->sourceRowsByDateAndCode[$requestDateString][$bankTransaction->code] = [
-            'row' => $this->getRowNumber(),
-            'values' => $row,
-        ];
 
         $this->success_rows++;
 
         return $bankTransaction;
     }
 
-    private function resequenceTransactions(): array
+    private function nextTransactionCode(): string
     {
-        $sequencer = new BankTransactionSequencer;
-        $sequenceWarnings = [];
+        $baseCode = $this->bankAccount->bank?->alias.substr($this->decrypted_account_number, -4).$this->bankAccount?->currency_code;
+        $this->nextCodeNumber ??= BankTransaction::where('bank_account_id', $this->bank_account_id)
+            ->withTrashed()
+            ->max('id') + 1;
+
+        do {
+            $code = $baseCode.str_pad($this->nextCodeNumber++, 7, '0', STR_PAD_LEFT);
+        } while (isset($this->reservedCodes[$code]) || BankTransaction::where('code', $code)->withTrashed()->exists());
+
+        $this->reservedCodes[$code] = true;
+
+        return $code;
+    }
+
+    private function resequenceTransactions(): void
+    {
+        if ($this->datesToResequence === []) {
+            return;
+        }
 
         $dates = array_keys($this->datesToResequence);
         sort($dates);
+        $firstDate = $dates[0];
 
-        foreach ($dates as $date) {
-            $transactions = DB::table('bank_transactions')
-                ->where('organization_id', $this->organization_id)
-                ->where('bank_account_id', $this->bank_account_id)
-                ->whereDate('date', $date)
-                ->whereNull('deleted_at')
-                ->orderBy('level')
-                ->get();
+        $startingBalance = BankTransaction::query()
+            ->where('organization_id', $this->organization_id)
+            ->where('bank_account_id', $this->bank_account_id)
+            ->whereDate('date', '<', $firstDate)
+            ->orderByDesc('date')
+            ->orderByDesc('level')
+            ->orderByDesc('id')
+            ->value('balance') ?? $this->bankAccount->opening_balance ?? 0;
 
-            $startingBalance = BankTransaction::query()
-                ->where('organization_id', $this->organization_id)
-                ->where('bank_account_id', $this->bank_account_id)
-                ->whereDate('date', '<', $date)
-                ->orderByDesc('date')
-                ->orderByDesc('level')
-                ->value('balance') ?? $this->bankAccount->opening_balance;
+        $transactions = DB::table('bank_transactions')
+            ->where('organization_id', $this->organization_id)
+            ->where('bank_account_id', $this->bank_account_id)
+            ->whereDate('date', '>=', $firstDate)
+            ->whereNull('deleted_at')
+            ->orderBy('date')
+            ->orderBy('level')
+            ->orderBy('id')
+            ->get();
 
-            $orderedIds = $sequencer->order($transactions->map(fn ($transaction) => [
-                'id' => $transaction->id,
-                'balance' => $transaction->balance,
-                'deposit' => $transaction->deposit,
-                'withdrawal' => $transaction->withdrawal,
-            ])->all(), $startingBalance);
+        $updates = (new BankTransactionSequencer)->recalculate(
+            $transactions->map(fn ($transaction) => (array) $transaction)->all(),
+            $startingBalance
+        );
 
-            if ($orderedIds === null) {
-                foreach ($transactions as $transaction) {
-                    $sourceRow = $this->sourceRowsByDateAndCode[$date][$transaction->code] ?? null;
-                    $sequenceWarnings[] = [
-                        'values' => [
-                            'Code' => $transaction->code,
-                            'Transaction Date' => $date,
-                            'Description' => $transaction->desc,
-                            'Withdrawal' => $transaction->withdrawal,
-                            'Deposit' => $transaction->deposit,
-                            'Balance' => $transaction->balance,
-                        ],
-                        'errors' => ['Could not determine a unique order from the transaction balances.'],
-                        'row' => $sourceRow['row'] ?? 'N/A',
-                    ];
-                }
-
-                continue;
+        DB::transaction(function () use ($updates) {
+            foreach ($updates as $update) {
+                DB::table('bank_transactions')
+                    ->where('organization_id', $this->organization_id)
+                    ->where('bank_account_id', $this->bank_account_id)
+                    ->where('id', $update['id'])
+                    ->update([
+                        'level' => $update['level'],
+                        'balance' => $update['balance'],
+                    ]);
             }
-
-            DB::transaction(function () use ($orderedIds) {
-                foreach ($orderedIds as $index => $transactionId) {
-                    DB::table('bank_transactions')
-                        ->where('id', $transactionId)
-                        ->update(['level' => $index + 1]);
-                }
-            });
-        }
-
-        return $sequenceWarnings;
+        });
     }
 
     public function chunkSize(): int

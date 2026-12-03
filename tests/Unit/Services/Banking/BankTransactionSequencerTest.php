@@ -51,3 +51,31 @@ it('uses the previous closing balance to resolve balance cycles', function () {
 
     expect((new BankTransactionSequencer)->order($transactions, '717397.10'))->toBe([1, 2, 3, 4]);
 });
+
+it('recalculates balances in date and transaction order using exact cents', function () {
+    $transactions = [
+        ['id' => 3, 'date' => '2024-01-03', 'level' => 1, 'deposit' => '0.00', 'withdrawal' => '10.02'],
+        ['id' => 2, 'date' => '2024-01-02', 'level' => 1, 'deposit' => '0.02', 'withdrawal' => '0.00'],
+        ['id' => 1, 'date' => '2024-01-02', 'level' => 1, 'deposit' => '0.01', 'withdrawal' => '0.00'],
+    ];
+
+    expect((new BankTransactionSequencer)->recalculate($transactions, '100.00'))->toBe([
+        ['id' => 1, 'level' => 1, 'balance' => '100.01'],
+        ['id' => 2, 'level' => 2, 'balance' => '100.03'],
+        ['id' => 3, 'level' => 1, 'balance' => '90.01'],
+    ]);
+});
+
+it('preserves reconciled balances as anchors when recalculating later transactions', function () {
+    $transactions = [
+        ['id' => 1, 'date' => '2024-01-01', 'level' => 1, 'deposit' => '20.00', 'withdrawal' => '0.00', 'recon_status' => 'unreconciled'],
+        ['id' => 2, 'date' => '2024-01-02', 'level' => 1, 'deposit' => '0.00', 'withdrawal' => '5.00', 'balance' => '110.00', 'recon_status' => 'reconciled'],
+        ['id' => 3, 'date' => '2024-01-03', 'level' => 1, 'deposit' => '1.00', 'withdrawal' => '0.00', 'recon_status' => 'unreconciled'],
+    ];
+
+    expect((new BankTransactionSequencer)->recalculate($transactions, '100.00'))->toBe([
+        ['id' => 1, 'level' => 1, 'balance' => '120.00'],
+        ['id' => 2, 'level' => 1, 'balance' => '110.00'],
+        ['id' => 3, 'level' => 1, 'balance' => '111.00'],
+    ]);
+});
