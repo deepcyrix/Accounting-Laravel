@@ -127,7 +127,7 @@
                 <tr>
                   <th class="text-primary">Cash Position/Running Balance</th>
                   @foreach($rollingCashData as $data)
-                    <td class="text-end">{{ moneyFormat($data['previous_balance']) }} </td>
+                    <td class="text-end">{{ moneyFormat($data['previous_balance'], true) }} </td>
                   @endforeach
                 </tr>
                 <tr class="sub-total-print single-rule">
@@ -139,7 +139,7 @@
                   <tr>
                     <th class="text-primary">{{ $rollingForecastRowLabels[$rowKey] }}</th>
                     @foreach($rollingCashData as $data)
-                      <td class="text-end">{{ decimy($data[$rowKey]) }}</td>
+                      <td class="text-end">{{ moneyFormat($data[$rowKey], true) }}</td>
                     @endforeach
                   </tr>
                 @endforeach
@@ -147,7 +147,7 @@
                   <th class="text-primary">Subtotal Expected Available Cash</th>
                   @foreach($rollingCashData as $data)
                     <td class="text-end">
-                      <b>{{ moneyFormat($data['expected_available_cash']) }}</b>
+                      <b>{{ moneyFormat($data['expected_available_cash'], true) }}</b>
                     </td>
                   @endforeach
                 </tr>
@@ -158,7 +158,7 @@
                   <tr>
                     <th class="text-primary">{{ $rollingForecastRowLabels[$rowKey] }}</th>
                     @foreach($rollingCashData as $data)
-                      <td class="text-end">({{ decimy($data[$rowKey]) }})</td>
+                      <td class="text-end">{{ moneyFormat(-abs($data[$rowKey]), true) }}</td>
                     @endforeach
                   </tr>
                 @endforeach
@@ -166,7 +166,7 @@
                   <th class="text-primary">Subtotal Expected Disbursements</th>
                   @foreach($rollingCashData as $data)
                     <td class="text-end">
-                      <b>({{ decimy($data['expected_disbursements']) }})</b>
+                      <b>{{ moneyFormat(-abs($data['expected_disbursements']), true) }}</b>
                     </td>
                   @endforeach
                 </tr>
@@ -179,7 +179,7 @@
                   @foreach($rollingCashData as $data)
                     <td class="ar-total text-end">
                       <span class="text-{{ $data['working_capital'] > 0 ? 'green' : 'pink' }}">
-                        <b>{{ moneyFormat($data['working_capital']) }}</b>
+                        <b>{{ moneyFormat($data['working_capital'], true) }}</b>
                       </span>
                     </td>
                   @endforeach
