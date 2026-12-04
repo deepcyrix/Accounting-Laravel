@@ -30,6 +30,7 @@ use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\DefaultValueBinder;
 use Maatwebsite\Excel\Events\AfterImport;
 use Maatwebsite\Excel\Events\ImportFailed;
+use Maatwebsite\Excel\Validators\Failure;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
@@ -63,6 +64,8 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
     private ?int $nextCodeNumber = null;
 
     private array $reservedCodes = [];
+
+    private bool $stoppedForNegativeBalance = false;
 
     // set the preferred date format
     private $date_format = 'Y-m-d';
@@ -221,6 +224,15 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
             return null; // Skip this row (ignore it)
         }
 
+        if ($this->stoppedForNegativeBalance) {
+            $this->recordBalanceFailure(
+                $row,
+                'This row was skipped because an earlier transaction would make the running balance negative.'
+            );
+
+            return null;
+        }
+
         $bankTransaction = null;
         if (isset($row['Code'])) {
             $bankTransaction = BankTransaction::where('organization_id', $this->organization_id)
@@ -273,6 +285,23 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
         $deposit = $row['Deposit'] ?? null;
         $bankTransaction->withdrawal = $withdrawal === null || $withdrawal === '' ? 0 : $withdrawal;
         $bankTransaction->deposit = $deposit === null || $deposit === '' ? 0 : $deposit;
+        $previousBalance = $this->previousBalance($requestDate, $bankTransaction);
+        $calculatedBalance = round(
+            (float) $previousBalance - (float) $bankTransaction->withdrawal + (float) $bankTransaction->deposit,
+            2
+        );
+
+        if ($calculatedBalance < 0) {
+            $this->stoppedForNegativeBalance = true;
+            $this->recordBalanceFailure(
+                $row,
+                'This transaction would make the running balance negative. This row and all following rows were skipped.'
+            );
+
+            return null;
+        }
+
+        $bankTransaction->balance = $calculatedBalance;
         $bankTransaction->conversion_rate = $row['Exchange Rate'] ?? 0;
         // $bankTransaction->vat_input = $row['VAT Input'] != null ? $row['VAT Input'] : null;
         // $bankTransaction->vat_output = $row['VAT Output'] != null ? $row['VAT Output'] : null;
@@ -288,6 +317,51 @@ class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows
         $this->success_rows++;
 
         return $bankTransaction;
+    }
+
+    private function previousBalance(Carbon $date, BankTransaction $bankTransaction): float
+    {
+        $previousTransactions = BankTransaction::query()
+            ->where('organization_id', $this->organization_id)
+            ->where('bank_account_id', $this->bank_account_id)
+            ->where(function ($query) use ($date, $bankTransaction) {
+                $query->whereDate('date', '<', $date)
+                    ->orWhere(function ($sameDateQuery) use ($date, $bankTransaction) {
+                        $sameDateQuery->whereDate('date', $date)
+                            ->where(function ($levelQuery) use ($bankTransaction) {
+                                $levelQuery->where('level', '<', $bankTransaction->getAttribute('level'));
+
+                                if ($bankTransaction->exists) {
+                                    $levelQuery->orWhere(function ($sameLevelQuery) use ($bankTransaction) {
+                                        $sameLevelQuery->where('level', $bankTransaction->getAttribute('level'))
+                                            ->where('id', '<', $bankTransaction->getKey());
+                                    });
+                                }
+                            });
+                    });
+            });
+
+        if ($bankTransaction->exists) {
+            $previousTransactions->where('id', '!=', $bankTransaction->getKey());
+        }
+
+        $previousBalance = $previousTransactions
+            ->orderByDesc('date')
+            ->orderByDesc('level')
+            ->orderByDesc('id')
+            ->value('balance');
+
+        return (float) ($previousBalance ?? data_get($this->bankAccount, 'opening_balance', 0));
+    }
+
+    private function recordBalanceFailure(array $row, string $message): void
+    {
+        $rowNumber = $this->getRowNumber();
+        if (\is_int($rowNumber) === false) {
+            throw new \LogicException('The import row number is unavailable for balance validation.');
+        }
+
+        $this->onFailure(new Failure($rowNumber, 'Withdrawal', [$message], $row));
     }
 
     private function nextTransactionCode(): string

@@ -117,7 +117,7 @@
                 the entry:
               </div>
               <ul class="mt-2 ul-circle">
-                @foreach ($activity->properties['old'] as $key => $oldValue)
+                @forelse (($activity->properties['old'] ?? []) as $key => $oldValue)
                   @php
                     $label = ucfirst(str_replace('_', ' ', $key));
                   @endphp
@@ -125,7 +125,9 @@
                     <span class="text-muted">{{ $label }}:</span>
                     {{ $oldValue }}
                   </li>
-                @endforeach
+                @empty
+                  <li class="text-muted">Previous entry details are unavailable.</li>
+                @endforelse
               </ul>
             @endif
           </div>
