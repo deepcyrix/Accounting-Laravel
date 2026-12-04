@@ -46,7 +46,7 @@
                     </th>
                     @foreach($rangeBefore as $date)
                       <td class="text-end">
-                        {{ format2Dec($bankAccount->getPreviousBalanceAttribute($date)) }}
+                        {{ moneyFormat($bankAccount->getPreviousBalanceAttribute($date), true) }}
                       </td>
                     @endforeach
                   </tr>
@@ -72,7 +72,7 @@
                       // }
                     @endphp
                     <td class="text-end ar-total">
-                      <b>{{ decimy($balanceSum) }}</b>
+                      <b>{{ moneyFormat($balanceSum, true) }}</b>
                     </td>
                   @endforeach
                 </tr>
