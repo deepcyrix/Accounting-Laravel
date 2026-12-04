@@ -100,6 +100,7 @@ class QueryService
                 if ($totalDebit > 0 || $totalCredit > 0) {
                     $ledgerEntries->push((object) [
                         'code' => $account->code,
+                        'display_code' => $account->display_code,
                         'account_name' => $account->label_name,
                         'debit' => $totalDebit,
                         'credit' => $totalCredit,
@@ -110,6 +111,7 @@ class QueryService
             else {
                 $ledgerEntries->push((object) [
                     'code' => $account->code,
+                    'display_code' => $account->display_code,
                     'account_name' => $account->label_name,
                     'debit' => $totalDebit,
                     'credit' => $totalCredit,

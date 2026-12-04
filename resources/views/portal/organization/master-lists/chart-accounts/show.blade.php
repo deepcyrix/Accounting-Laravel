@@ -81,17 +81,18 @@
         <div class="card-body">
           <div class="d-flex justify-content-between align-items-start">
             <div>
-              <h3 class="fw-bold mb-0">{{ $account->label_name }}</h3>
+              <h3 class="fw-bold mb-0" title="{{ $account->label_name }}">{{ \Illuminate\Support\Str::limit($account->label_name, 50) }}</h3>
               <div class="text-muted small">
-                <span class="badge bg-primary badge-account-type me-2">{{ $account->rootParent()->label_name }}</span><br>
+                <span class="badge bg-primary badge-account-type me-2" title="{{ $account->rootParent()->label_name }}">{{ \Illuminate\Support\Str::limit($account->rootParent()->label_name, 50) }}</span><br>
                 <span class="fw-bold">
-                  Account Code: <b class="text-primary">{{ $account->code }}</b>
+                  Account Code: <b class="text-primary">{{ $account->display_code }}</b>
                 </span><br>
                 <span class="fw-bold">
                   @php
-                    $path = $account->ancestors->pluck('label_name')->implode(' > ');
+                    $path = $account->ancestors->pluck('label_name')->map(fn ($name) => \Illuminate\Support\Str::limit($name, 50))->implode(' > ');
+                    $fullPath = $account->ancestors->pluck('label_name')->implode(' > ');
                   @endphp
-                  Account Group:  @if($path) <div class="text-muted small">{{ $path }}</div> @endif
+                  Account Group:  @if($path) <div class="text-muted small" title="{{ $fullPath }}">{{ $path }}</div> @endif
                 </span>
               </div>
             </div>

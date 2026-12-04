@@ -316,3 +316,126 @@ test('a failed batch rolls back every staged change', function () {
 
     expect(ChartAccount::where('label_name', 'Should roll back')->exists())->toBeFalse();
 });
+
+test('chart account stores manual account code on create', function () {
+    $root = makeRoot('Asset');
+
+    $this->postJson(route('portal.chart-accounts.store'), [
+        'name' => 'Cash on Hand',
+        'description' => null,
+        'parent_id' => $root->id,
+        'account_code' => '1000001',
+    ])->assertOk();
+
+    $account = ChartAccount::where('label_name', 'Cash on Hand')->firstOrFail();
+    expect($account->account_code)->toBe('1000001')
+        ->and($account->display_code)->toBe('1000001');
+});
+
+test('chart account display code falls back to system code', function () {
+    $root = makeRoot('Asset');
+    $account = makeChild(new AccountService, $root, 'No Manual Code');
+
+    expect($account->account_code)->toBeNull()
+        ->and($account->display_code)->toBe($account->code);
+});
+
+test('chart account code is unique per organization', function () {
+    $root = makeRoot('Asset');
+
+    $this->postJson(route('portal.chart-accounts.store'), [
+        'name' => 'Cash',
+        'description' => null,
+        'parent_id' => $root->id,
+        'account_code' => '1000001',
+    ])->assertOk();
+
+    expect(fn () => $this->postJson(route('portal.chart-accounts.store'), [
+        'name' => 'Bank',
+        'description' => null,
+        'parent_id' => $root->id,
+        'account_code' => '1000001',
+    ]))->toThrow(ValidationException::class, 'This account code is already used in this organization.');
+});
+
+test('moving account across root categories adjusts account code prefix for node and descendants', function () {
+    $svc = new AccountService;
+    $asset = makeRoot('Asset');
+    $liability = makeRoot('Liability');
+
+    $group = $svc->create([
+        'name' => 'Receivables',
+        'description' => null,
+        'account_code' => '1000100',
+    ], $asset, isMasterList: true);
+    $child = $svc->create([
+        'name' => 'Trade Receivables',
+        'description' => null,
+        'account_code' => '1000101',
+    ], $group, isMasterList: true);
+
+    $this->postJson(route('portal.chart-accounts.move'), [
+        'ids' => [$group->id],
+        'parent_id' => $liability->id,
+    ])->assertOk();
+
+    expect($group->fresh()->account_code)->toBe('2000100')
+        ->and($child->fresh()->account_code)->toBe('2000101');
+});
+
+test('moving account across categories blocks on account code conflict', function () {
+    $svc = new AccountService;
+    $asset = makeRoot('Asset');
+    $liability = makeRoot('Liability');
+
+    $svc->create([
+        'name' => 'Existing Liability',
+        'description' => null,
+        'account_code' => '2000100',
+    ], $liability, isMasterList: true);
+
+    $group = $svc->create([
+        'name' => 'Moving Asset',
+        'description' => null,
+        'account_code' => '1000100',
+    ], $asset, isMasterList: true);
+
+    expect(fn () => $this->postJson(route('portal.chart-accounts.move'), [
+        'ids' => [$group->id],
+        'parent_id' => $liability->id,
+    ]))->toThrow(ValidationException::class);
+
+    expect($group->fresh()->account_code)->toBe('1000100')
+        ->and($group->fresh()->parent_id)->toBe($asset->id);
+});
+
+test('batch save create and update handle account code', function () {
+    $svc = new AccountService;
+    $root = makeRoot('Asset');
+    $node = $svc->create([
+        'name' => 'Old Name',
+        'description' => null,
+        'account_code' => '1000001',
+    ], $root, isMasterList: true);
+
+    $this->postJson(route('portal.chart-accounts.save-changes'), [
+        'creates' => [[
+            'id' => 'new_with_code',
+            'parent_id' => (string) $root->id,
+            'name' => 'New With Code',
+            'description' => null,
+            'account_code' => '1000002',
+        ]],
+        'updates' => [[
+            'id' => (string) $node->id,
+            'name' => 'Old Name',
+            'description' => null,
+            'account_code' => '1000099',
+        ]],
+        'moves' => [],
+        'archives' => [],
+    ])->assertOk();
+
+    expect(ChartAccount::where('label_name', 'New With Code')->firstOrFail()->account_code)->toBe('1000002')
+        ->and($node->fresh()->account_code)->toBe('1000099');
+});

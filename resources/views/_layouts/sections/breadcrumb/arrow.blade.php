@@ -5,12 +5,10 @@
     @foreach ($breadcrumbs as $breadcrumb)
     <li class="breadcrumb-item {{ !isset($breadcrumb['link']) ? 'active' :''}}">
       @if(isset($breadcrumb['link']))
-      <a href="{{asset($breadcrumb['link'])}}">
-        {{-- <span style="color:#1ea1f1;"> --}}
-          {{ $breadcrumb['name'] }}
-        {{-- </span> --}}
+      <a href="{{asset($breadcrumb['link'])}}" title="{{ $breadcrumb['name'] }}">
+        {{ \Illuminate\Support\Str::limit($breadcrumb['name'], 50) }}
       </a>
-      @else{{$breadcrumb['name']}}@endif
+      @else<span title="{{ $breadcrumb['name'] }}">{{ \Illuminate\Support\Str::limit($breadcrumb['name'], 50) }}</span>@endif
     </li>
     @endforeach
     @endisset

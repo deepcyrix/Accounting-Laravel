@@ -32,14 +32,14 @@
                         </td>
                         <!-- Account Name -->
                         <td>
-                            <div class="fw-semibold">{{ $acc->label_name }}</div>
+                            <div class="fw-semibold" title="{{ $acc->label_name }}">{{ \Illuminate\Support\Str::limit($acc->label_name, 50) }}</div>
                         </td>
                         <!-- Code -->
-                        <td>{{ $acc->code }}</td>
+                        <td>{{ $acc->display_code }}</td>
                         <!-- Account Levels -->
                         @for($i = 0; $i < $maxLevels; $i++)
-                            <td>
-                                {{ $acc->level_columns[$i] ?? '' }}
+                            <td title="{{ $acc->level_columns[$i] ?? '' }}">
+                                {{ \Illuminate\Support\Str::limit($acc->level_columns[$i] ?? '', 50) }}
                             </td>
                         @endfor
                         <!-- Description -->

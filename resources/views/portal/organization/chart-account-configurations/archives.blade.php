@@ -82,8 +82,9 @@
                   <a
                     class="nav-link {{ $filter === $root->label_name ? 'active' : '' }}"
                     href="{{ route('portal.organization.chart-accounts.archives', ['filter' => $root->label_name]) }}"
+                    title="{{ $root->label_name }}"
                   >
-                    {{ $root->label_name }}
+                    {{ \Illuminate\Support\Str::limit($root->label_name, 50) }}
                   </a>
                 </li>
               @endforeach

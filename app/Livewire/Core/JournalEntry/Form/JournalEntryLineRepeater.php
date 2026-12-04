@@ -7,6 +7,7 @@ use App\Models\Core\JournalEntry;
 use App\Models\Core\Settings\JournalEntrySetting;
 use App\Models\Customer;
 use App\Models\Vendor;
+use Illuminate\Support\Str;
 use Livewire\Component;
 
 class JournalEntryLineRepeater extends Component
@@ -120,19 +121,9 @@ class JournalEntryLineRepeater extends Component
 
     public function render()
     {
-        $leaves = ChartAccount::defaultOrder()
-            ->organizationWide()
-            ->whereIsLeaf()
-            ->withDepth() // adds a `depth` attribute to each model in the collection
-            ->get();
-
-        // find the maximum depth among the leaf nodes
-        $maxDepth = $leaves->max('depth');
-
         $coas = ChartAccount::defaultOrder()
             ->organizationWide()
-            ->withDepth()
-            ->having('depth', $maxDepth)
+            ->whereIsLeaf()
             ->get();
 
         $customer_options = [];
@@ -174,9 +165,10 @@ class JournalEntryLineRepeater extends Component
         $result = [];
 
         foreach ($nodes as $node) {
+            $code = $node->display_code ?: '';
             $result[] = [
                 'value' => $node->id,
-                'label' => $prefix.$node->label_name,
+                'label' => trim($prefix.($code ? $code.' — ' : '').Str::limit($node->label_name, 50)),
             ];
 
             if ($node->children && $node->children->isNotEmpty()) {

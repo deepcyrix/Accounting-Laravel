@@ -32,7 +32,7 @@
         </td>
         <!-- Account Code -->
         <td>
-          {{ $account->code }}
+          {{ $account->display_code }}
         </td>
         <!-- Account name -->
         <td>{{ $account->label_name }}</td>

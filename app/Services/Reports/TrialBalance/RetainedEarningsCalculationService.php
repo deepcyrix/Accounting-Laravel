@@ -20,9 +20,6 @@ class RetainedEarningsCalculationService
      *   Net Worth = 2025 Sales (Jan 1 - Dec 2025) - 2025 Expenses (Jan 1 - Dec 2025)
      *   RE = Opening + Net Worth
      *
-     * @param int $organization_id
-     * @param Carbon $reportDate
-     * @param array $allCategoryIds
      * @return object|null
      */
     public function calculateRetainedEarningsForPeriod(
@@ -37,7 +34,7 @@ class RetainedEarningsCalculationService
         // Find the Retained Earnings account
         $reAccount = $this->findRetainedEarningsAccount($organization_id);
 
-        if (!$reAccount) {
+        if (! $reAccount) {
             return null;
         }
 
@@ -61,7 +58,6 @@ class RetainedEarningsCalculationService
             $priorYearEnd,
             $allCategoryIds
         ));
-
 
         // Calculate Net Worth (Sales - Expenses) for current year YTD
         // Sales (Revenue)
@@ -88,15 +84,15 @@ class RetainedEarningsCalculationService
         // Debit and Credit of RE is not included as they are not transactions affecting RE directly
         // $totalPeriodDebit = $netWorth < 0 ? abs($netWorth) : 0;
         // $totalPeriodCredit = $netWorth > 0 ? $netWorth : 0;
-        $totalPeriodDebit =  0;
-        $totalPeriodCredit =  0;
+        $totalPeriodDebit = 0;
+        $totalPeriodCredit = 0;
 
         // Calculate ending balance = Opening RE + Net Worth
-        /** 
+        /**
          * It should be noted that ending balance will be based on the ending fiscal period of the organization
          * the netWorth is added if the generated report date is the end of fiscal year
          * otherwise, the retained earnings will only reflect the opening balance
-        */
+         */
         // $endingBalance = $openingBalance + $netWorth;
         $endingBalance = $openingBalance;
 
@@ -113,6 +109,8 @@ class RetainedEarningsCalculationService
         return (object) [
             'id' => $reAccount->id,
             'code' => $reAccount->code,
+            'account_code' => $reAccount->account_code,
+            'display_code' => $reAccount->display_code,
             'label_name' => $reAccount->label_name,
             'slug_name' => $reAccount->slug_name,
             'ancestors' => $reAccount->ancestors,
@@ -124,15 +122,14 @@ class RetainedEarningsCalculationService
             'display_debit' => $displayDebit,
             'display_credit' => $displayCredit,
             'ending_balance' => $endingBalance,
+            'category_breakdown' => [],
+            'level_columns' => [],
             'is_retained_earnings' => true,
         ];
     }
 
     /**
      * Find the Retained Earnings root account
-     *
-     * @param int $organization_id
-     * @return ChartAccount|null
      */
     private function findRetainedEarningsAccount(int $organization_id): ?ChartAccount
     {
@@ -146,13 +143,6 @@ class RetainedEarningsCalculationService
     /**
      * Calculate total for account types
      * Sums all transactions (debit - credit) for accounts of a specific type
-     *
-     * @param int $organization_id
-     * @param array $accountTypes
-     * @param Carbon $periodStart
-     * @param Carbon $periodEnd
-     * @param array $allCategoryIds
-     * @return float
      */
     private function calculateAccountTypeTotal(
         int $organization_id,
@@ -181,12 +171,12 @@ class RetainedEarningsCalculationService
             $debitSum = JournalEntryLine::whereIn('chart_of_account_id', $accountIds)
                 ->where('organization_id', $organization_id)
                 ->whereHas('journalEntry', function ($query) use ($periodStart, $periodEnd, $allCategoryIds) {
-                    $query->whereHas('latestStatus', fn($s) => $s->where('name', 'Posted'));
+                    $query->whereHas('latestStatus', fn ($s) => $s->where('name', 'Posted'));
                     $query->where('journal_date', '>=', $periodStart);
                     $query->where('journal_date', '<=', $periodEnd);
                     // $query->whereBetween('journal_date', [$periodStart, $periodEnd]);
-                    $query->when(!empty($allCategoryIds), function ($q) use ($allCategoryIds) {
-                        $q->whereHas('categories', fn($c) => $c->whereIn('categories.id', $allCategoryIds));
+                    $query->when(! empty($allCategoryIds), function ($q) use ($allCategoryIds) {
+                        $q->whereHas('categories', fn ($c) => $c->whereIn('categories.id', $allCategoryIds));
                     });
                 })
                 ->sum('debit');
@@ -194,12 +184,12 @@ class RetainedEarningsCalculationService
             $creditSum = JournalEntryLine::whereIn('chart_of_account_id', $accountIds)
                 ->where('organization_id', $organization_id)
                 ->whereHas('journalEntry', function ($query) use ($periodStart, $periodEnd, $allCategoryIds) {
-                    $query->whereHas('latestStatus', fn($s) => $s->where('name', 'Posted'));
+                    $query->whereHas('latestStatus', fn ($s) => $s->where('name', 'Posted'));
                     $query->where('journal_date', '>=', $periodStart);
                     $query->where('journal_date', '<=', $periodEnd);
                     // $query->whereBetween('journal_date', [$periodStart, $periodEnd]);
-                    $query->when(!empty($allCategoryIds), function ($q) use ($allCategoryIds) {
-                        $q->whereHas('categories', fn($c) => $c->whereIn('categories.id', $allCategoryIds));
+                    $query->when(! empty($allCategoryIds), function ($q) use ($allCategoryIds) {
+                        $q->whereHas('categories', fn ($c) => $c->whereIn('categories.id', $allCategoryIds));
                     });
                 })
                 ->sum('credit');
@@ -213,11 +203,6 @@ class RetainedEarningsCalculationService
     /**
      * Get monthly retained earnings data for a specific year
      * Used for monthly breakdown reports
-     *
-     * @param int $organization_id
-     * @param int $year
-     * @param array $allCategoryIds
-     * @return array
      */
     public function getMonthlyRetainedEarningsData(
         int $organization_id,
@@ -248,17 +233,17 @@ class RetainedEarningsCalculationService
 
             // Get actual transactions during this month
             $reAccount = $this->findRetainedEarningsAccount($organization_id);
-            if (!$reAccount) {
+            if (! $reAccount) {
                 continue;
             }
 
             $actualDebit = JournalEntryLine::where('chart_of_account_id', $reAccount->id)
                 ->where('organization_id', $organization_id)
                 ->whereHas('journalEntry', function ($query) use ($periodStart, $periodEnd, $allCategoryIds) {
-                    $query->whereHas('latestStatus', fn($s) => $s->where('name', 'Posted'));
+                    $query->whereHas('latestStatus', fn ($s) => $s->where('name', 'Posted'));
                     $query->whereBetween('journal_date', [$periodStart, $periodEnd]);
-                    $query->when(!empty($allCategoryIds), function ($q) use ($allCategoryIds) {
-                        $q->whereHas('categories', fn($c) => $c->whereIn('categories.id', $allCategoryIds));
+                    $query->when(! empty($allCategoryIds), function ($q) use ($allCategoryIds) {
+                        $q->whereHas('categories', fn ($c) => $c->whereIn('categories.id', $allCategoryIds));
                     });
                 })
                 ->sum('debit');
@@ -266,10 +251,10 @@ class RetainedEarningsCalculationService
             $actualCredit = JournalEntryLine::where('chart_of_account_id', $reAccount->id)
                 ->where('organization_id', $organization_id)
                 ->whereHas('journalEntry', function ($query) use ($periodStart, $periodEnd, $allCategoryIds) {
-                    $query->whereHas('latestStatus', fn($s) => $s->where('name', 'Posted'));
+                    $query->whereHas('latestStatus', fn ($s) => $s->where('name', 'Posted'));
                     $query->whereBetween('journal_date', [$periodStart, $periodEnd]);
-                    $query->when(!empty($allCategoryIds), function ($q) use ($allCategoryIds) {
-                        $q->whereHas('categories', fn($c) => $c->whereIn('categories.id', $allCategoryIds));
+                    $query->when(! empty($allCategoryIds), function ($q) use ($allCategoryIds) {
+                        $q->whereHas('categories', fn ($c) => $c->whereIn('categories.id', $allCategoryIds));
                     });
                 })
                 ->sum('credit');

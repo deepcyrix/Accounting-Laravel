@@ -19,10 +19,10 @@
                 ]) }}"
                 class="text-decoration-none"
                 >
-              {{ $entry->code }}
+              {{ $entry->display_code }}
             </a>
           </td>
-          <td class="text-start">{{ $entry->account_name }}</td>
+          <td class="text-start" title="{{ $entry->account_name }}">{{ \Illuminate\Support\Str::limit($entry->account_name, 50) }}</td>
           <td class="text-end">
             @if ($entry->debit)
               {{ number_format($entry->debit, 2) }}

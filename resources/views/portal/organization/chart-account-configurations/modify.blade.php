@@ -21,7 +21,7 @@
     .modify-toggle i.is-open { transform: rotate(90deg); }
     .modify-toggle-spacer { display: inline-block; width: 1.15rem; }
     .modify-row .form-check-input { flex: 0 0 auto; margin: 0; }
-    .modify-name { font-weight: 600; }
+    .modify-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
     .modify-id { color: var(--tblr-muted, #6c7a91); font-size: .8rem; }
     .modify-tree-wrap { max-height: 34rem; overflow-y: auto; }
     @media (max-width: 991.98px) { .modify-tree-wrap { max-height: 22rem; } }
@@ -158,8 +158,8 @@
                                                         x-on:click.stop="void 0"
                                                         x-on:change="toggleCheck(entry.node.id)">
 
-                                                    <span class="modify-name" x-text="entry.node.name"></span>
-                                                    <span class="modify-id" x-text="'#' + entry.node.code"></span>
+                                                    <span class="modify-name" x-text="displayName(entry.node.name)" x-bind:title="entry.node.name"></span>
+                                                    <span class="modify-id" x-show="entry.node.displayCode" x-text="entry.node.displayCode"></span>
 
                                                     @if($canCreate)
                                                         <button type="button" class="btn btn-sm btn-link p-0 ms-auto"
@@ -222,11 +222,23 @@
                                             </div>
                                             <div class="mb-3">
                                                 <label class="form-label required" for="modify-name">Name</label>
-                                                <input type="text" id="modify-name" maxlength="30" class="form-control" x-model="form.name" required>
+                                                <input type="text" id="modify-name" class="form-control" x-model="form.name" required>
                                             </div>
                                             <div class="mb-3">
                                                 <label class="form-label" for="modify-description">Description <span class="text-muted">(optional)</span></label>
                                                 <textarea id="modify-description" rows="2" class="form-control" x-model="form.description"></textarea>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label" for="modify-account-code">Account Code</label>
+                                                <div class="input-group">
+                                                    <span class="input-group-text" x-text="accountCodePrefix()"></span>
+                                                    <input type="text" id="modify-account-code" class="form-control"
+                                                        inputmode="numeric" pattern="[0-9]*"
+                                                        x-model="form.accountCodeSuffix"
+                                                        x-on:input="form.accountCodeSuffix = String(form.accountCodeSuffix || '').replace(/[^0-9]/g, '')"
+                                                        placeholder="001">
+                                                </div>
+                                                <small class="text-muted">Prefix is fixed by the account category.</small>
                                             </div>
                                             <div class="d-flex gap-2">
                                                 <button type="button" class="btn btn-outline-secondary" x-on:click="cancelCreate()">Cancel</button>
@@ -239,15 +251,24 @@
                                         <div>
                                             <div class="mb-3">
                                                 <label class="form-label required">Name</label>
-                                                <input type="text" maxlength="30" class="form-control" x-model="form.name" x-bind:disabled="!canEditNode(selected.id)">
+                                                <input type="text" class="form-control" x-model="form.name" x-bind:disabled="!canEditNode(selected.id)">
                                             </div>
                                             <div class="mb-3">
                                                 <label class="form-label">Description</label>
                                                 <textarea rows="2" class="form-control" x-model="form.description" x-bind:disabled="!canEditNode(selected.id)"></textarea>
                                             </div>
-                                            <div class="mb-2">
-                                                <label class="form-label">Code</label>
-                                                <input type="text" class="form-control" x-bind:value="'#' + selected.code" disabled>
+                                            <div class="mb-3">
+                                                <label class="form-label">Account Code</label>
+                                                <div class="input-group">
+                                                    <span class="input-group-text" x-text="accountCodePrefix()"></span>
+                                                    <input type="text" class="form-control"
+                                                        inputmode="numeric" pattern="[0-9]*"
+                                                        x-model="form.accountCodeSuffix"
+                                                        x-on:input="form.accountCodeSuffix = String(form.accountCodeSuffix || '').replace(/[^0-9]/g, '')"
+                                                        x-bind:disabled="!canEditNode(selected.id)"
+                                                        placeholder="001">
+                                                </div>
+                                                <small class="text-muted">Prefix is fixed by the account category.</small>
                                             </div>
                                             <div class="mb-3">
                                                 <label class="form-label">Path</label>
@@ -292,7 +313,7 @@
             draggingIds: [],
             mode: 'view',
             createParentId: String(config.oldParentId || ''),
-            form: { name: config.oldName || '', description: config.oldDescription || '' },
+            form: { name: config.oldName || '', description: config.oldDescription || '', accountCodeSuffix: '' },
             pendingChanges: [],
             notice: '',
             saving: false,
@@ -315,7 +336,15 @@
             hydrateFromServer(rows) {
                 this.flat = {};
                 rows.forEach((row) => {
-                    this.flat[row.id] = { ...row, children: [], _new: false, _dirty: false, _archived: false };
+                    this.flat[row.id] = {
+                        ...row,
+                        accountCode: row.accountCode || '',
+                        displayCode: row.displayCode || row.accountCode || '',
+                        children: [],
+                        _new: false,
+                        _dirty: false,
+                        _archived: false,
+                    };
                 });
 
                 this.tree = [];
@@ -347,17 +376,75 @@
 
             findNode(id) { return this.flat[String(id)] || null; },
 
+            displayName(name, limit = 50) {
+                const value = String(name ?? '');
+                return value.length > limit ? value.slice(0, limit) + '...' : value;
+            },
+
             pathOf(id) {
                 const parts = [];
                 let node = this.flat[String(id)];
                 while (node) {
-                    parts.unshift(node.name);
+                    parts.unshift(this.displayName(node.name));
                     node = node.parentId ? this.flat[node.parentId] : null;
                 }
                 return parts.join(' › ');
             },
 
             parentPath(parentId) { return this.pathOf(parentId) || '(root)'; },
+
+            rootNodeOf(id) {
+                let node = this.flat[String(id)];
+                while (node && node.parentId && this.flat[node.parentId]) {
+                    node = this.flat[node.parentId];
+                }
+                return node || null;
+            },
+
+            rootPrefixForNode(id) {
+                const root = this.rootNodeOf(id);
+                if (!root) return '';
+                const map = {
+                    asset: '1000',
+                    liability: '2000',
+                    equity: '3000',
+                    sales: '4000',
+                    revenue: '4000',
+                    expenses: '5000',
+                };
+                return map[String(root.name || '').trim().toLowerCase()] || '';
+            },
+
+            accountCodePrefix() {
+                if (this.mode === 'create') return this.rootPrefixForNode(this.createParentId);
+                if (this.selected) return this.rootPrefixForNode(this.selected.id);
+                return '';
+            },
+
+            accountCodeSuffixFrom(fullCode, prefix) {
+                const code = String(fullCode || '');
+                if (!prefix) return code;
+                return code.startsWith(prefix) ? code.slice(prefix.length) : code;
+            },
+
+            combinedAccountCode(prefix, suffix) {
+                const cleanSuffix = String(suffix || '').trim();
+                if (!prefix) return cleanSuffix;
+                return cleanSuffix ? `${prefix}${cleanSuffix}` : '';
+            },
+
+            adjustSubtreeAccountCodePrefixes(node, oldPrefix, newPrefix) {
+                if (!oldPrefix || !newPrefix || oldPrefix === newPrefix) return;
+                const walk = (current) => {
+                    const code = String(current.accountCode || '');
+                    if (code.startsWith(oldPrefix)) {
+                        current.accountCode = `${newPrefix}${code.slice(oldPrefix.length)}`;
+                        current.displayCode = current.accountCode || '';
+                    }
+                    current.children.forEach(walk);
+                };
+                walk(node);
+            },
 
             /** Can this node be renamed / archived / have children added to it? */
             canEditNode(id) {
@@ -408,7 +495,12 @@
                 if (!node) return;
                 this.selected = node;
                 this.selectedId = node.id;
-                this.form = { name: node.name, description: node.description };
+                const prefix = this.rootPrefixForNode(node.id);
+                this.form = {
+                    name: node.name,
+                    description: node.description,
+                    accountCodeSuffix: this.accountCodeSuffixFrom(node.accountCode, prefix),
+                };
                 this.mode = 'edit';
                 this.notice = '';
             },
@@ -445,26 +537,41 @@
                 }
                 this.mode = 'create';
                 this.createParentId = this.selected.id;
-                this.form = { name: '', description: '' };
+                this.form = {
+                    name: '',
+                    description: '',
+                    accountCodeSuffix: '',
+                };
                 this.notice = '';
             },
 
             cancelCreate() {
                 this.mode = this.selected ? 'edit' : 'view';
                 this.notice = '';
-                if (this.selected) this.form = { name: this.selected.name, description: this.selected.description };
+                if (this.selected) {
+                    const prefix = this.rootPrefixForNode(this.selected.id);
+                    this.form = {
+                        name: this.selected.name,
+                        description: this.selected.description,
+                        accountCodeSuffix: this.accountCodeSuffixFrom(this.selected.accountCode, prefix),
+                    };
+                }
             },
 
             stageCreate() {
                 const name = this.form.name.trim();
                 if (!name) return;
 
+                const prefix = this.rootPrefixForNode(this.createParentId);
+                const accountCode = this.combinedAccountCode(prefix, this.form.accountCodeSuffix);
                 const tempId = 'new_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
                 const newNode = {
                     id: tempId,
                     name,
                     description: this.form.description,
                     code: '(new)',
+                    accountCode: accountCode,
+                    displayCode: accountCode || '(new)',
                     parentId: String(this.createParentId),
                     isRoot: false,
                     children: [],
@@ -485,11 +592,17 @@
                 this.addChange({
                     key: `${tempId}:create`,
                     type: 'create',
-                    payload: { id: tempId, parentId: String(this.createParentId), name, description: this.form.description },
+                    payload: {
+                        id: tempId,
+                        parentId: String(this.createParentId),
+                        name,
+                        description: this.form.description,
+                        accountCode,
+                    },
                 });
 
                 this.mode = 'view';
-                this.form = { name: '', description: '' };
+                this.form = { name: '', description: '', accountCodeSuffix: '' };
                 this.notice = '';
             },
 
@@ -498,8 +611,13 @@
                 const node = this.findNode(this.selected.id);
                 if (!node || !this.canEditNode(node.id)) return;
 
+                const prefix = this.rootPrefixForNode(node.id);
+                const accountCode = this.combinedAccountCode(prefix, this.form.accountCodeSuffix);
+
                 node.name = this.form.name;
                 node.description = this.form.description;
+                node.accountCode = accountCode;
+                node.displayCode = accountCode || '';
                 node._dirty = true;
 
                 this.addChange({
@@ -509,6 +627,7 @@
                         id: node.id,
                         name: this.form.name,
                         description: this.form.description,
+                        accountCode,
                     },
                 });
                 this.notice = '';
@@ -588,9 +707,13 @@
                     return !change.payload.ids.some((moveId) => ids.includes(String(moveId)));
                 });
 
+                const newRootPrefix = this.rootPrefixForNode(parentId);
+
                 ids.forEach((id) => {
                     const node = this.findNode(id);
                     if (!node || node._archived) return;
+
+                    const oldRootPrefix = this.rootPrefixForNode(node.id);
 
                     if (node.parentId && this.flat[node.parentId]) {
                         this.flat[node.parentId].children = this.flat[node.parentId].children.filter((c) => c.id !== id);
@@ -600,6 +723,7 @@
 
                     node.parentId = parentId;
                     parent.children.push(node);
+                    this.adjustSubtreeAccountCodePrefixes(node, oldRootPrefix, newRootPrefix);
                 });
 
                 if (!this.openIds.includes(parent.id)) this.openIds.push(parent.id);
@@ -686,6 +810,7 @@
                             parent_id: change.payload.parentId,
                             name: change.payload.name,
                             description: change.payload.description,
+                            account_code: change.payload.accountCode || null,
                         }));
                     const updates = this.pendingChanges
                         .filter((change) => change.type === 'update')
@@ -693,6 +818,7 @@
                             id: change.payload.id,
                             name: change.payload.name,
                             description: change.payload.description,
+                            account_code: change.payload.accountCode || null,
                         }));
                     const moves = this.pendingChanges
                         .filter((change) => change.type === 'move')

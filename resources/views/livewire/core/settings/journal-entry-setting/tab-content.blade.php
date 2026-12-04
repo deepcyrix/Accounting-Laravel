@@ -24,8 +24,8 @@
                         <option value="">-- No Default --</option>
                         @foreach ($chartAccounts as $account)
                             @php
-                                $path = $account->ancestors->pluck('label_name')->implode(' > ');
-                                $label = $account->code . ' - ' . $account->label_name . ($path ? ' (' . $path . ')' : '');
+                                $path = $account->ancestors->pluck('label_name')->map(fn ($name) => \Illuminate\Support\Str::limit($name, 50))->implode(' > ');
+                                $label = $account->display_code . ' - ' . \Illuminate\Support\Str::limit($account->label_name, 50) . ($path ? ' (' . $path . ')' : '');
                             @endphp
                             <option
                                 value="{{ $account->id }}"
@@ -49,8 +49,8 @@
                         <option value="">-- No Default --</option>
                         @foreach ($chartAccounts as $account)
                             @php
-                                $path = $account->ancestors->pluck('label_name')->implode(' > ');
-                                $label = $account->code . ' - ' . $account->label_name . ($path ? ' (' . $path . ')' : '');
+                                $path = $account->ancestors->pluck('label_name')->map(fn ($name) => \Illuminate\Support\Str::limit($name, 50))->implode(' > ');
+                                $label = $account->display_code . ' - ' . \Illuminate\Support\Str::limit($account->label_name, 50) . ($path ? ' (' . $path . ')' : '');
                             @endphp
                             <option
                                 value="{{ $account->id }}"

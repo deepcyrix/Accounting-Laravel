@@ -45,7 +45,7 @@
             x-on:click.stop="void 0"
             x-on:change="toggleCheck('{{ $node->id }}')">
 
-        <span class="modify-name">{{ $node->label_name }}</span>
+        <span class="modify-name" title="{{ $node->label_name }}">{{ \Illuminate\Support\Str::limit($node->label_name, 50) }}</span>
         <span class="modify-id">#{{ $node->code }}</span>
 
         {{-- "+" button: only when this node can accept children --}}

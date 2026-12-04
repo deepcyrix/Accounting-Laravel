@@ -29,19 +29,20 @@
                         <!-- Account Name -->
                         <td>
                             <a href="{{ route('portal.chart-accounts.show', ['chart_account' => encrypt($acc->code)]) }}">
-                                <div class="fw-semibold">{{ $acc->label_name }}</div>
+                                <div class="fw-semibold" title="{{ $acc->label_name }}">{{ \Illuminate\Support\Str::limit($acc->label_name, 50) }}</div>
                             </a>
                             @php
-                                $path = $acc->ancestors->pluck('label_name')->implode(' > ');
+                                $path = $acc->ancestors->pluck('label_name')->map(fn ($name) => \Illuminate\Support\Str::limit($name, 50))->implode(' > ');
+                                $fullPath = $acc->ancestors->pluck('label_name')->implode(' > ');
                             @endphp
 
                             @if($path)
-                                <div class="text-muted small">{{ $path }}</div>
+                                <div class="text-muted small" title="{{ $fullPath }}">{{ $path }}</div>
                             @endif
                         </td>
 
                         <!-- Code -->
-                        <td>{{ $acc->code }}</td>
+                        <td>{{ $acc->display_code }}</td>
 
                         <!-- Description -->
                         <td>{{ $acc->description }}</td>

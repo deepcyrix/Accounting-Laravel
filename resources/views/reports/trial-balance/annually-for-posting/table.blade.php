@@ -29,11 +29,11 @@
                   ['chart_account' => encrypt($account->code)]
                 )) }}" 
                 target="_blank">
-                {{ $account->code }}
+                {{ $account->display_code }}
               </a>
             </td>
             <!-- Account name -->
-            <td>{{ $account->label_name }}</td>
+            <td title="{{ $account->label_name }}">{{ \Illuminate\Support\Str::limit($account->label_name, 50) }}</td>
             <!-- Beginning GL Balance -->
             <td class="text-end">{{ moneyFormat(value:$account->beginning_balance, isDecimal:true) }}</td>
             <!-- Debit -->

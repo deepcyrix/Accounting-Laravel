@@ -16,17 +16,29 @@ class AccountService
     {
         $this->assertParentAllowed($parent, $isMasterList);
 
-        return DB::transaction(function () use ($data, $parent) {
+        $accountCode = $this->normalizeAccountCode($data['account_code'] ?? null);
+        $this->assertAccountCodeUnique($accountCode);
+
+        DB::beginTransaction();
+
+        try {
             $account = new ChartAccount;
             $account->organization_id = auser()->active_organization_id;
             $account->label_name = $data['name'];
             $account->slug_name = Str::slug($data['name'], '_');
             $account->description = $data['description'] ?? null;
+            $account->account_code = $accountCode;
             $account->appendToNode($parent);
             $account->save();
 
+            DB::commit();
+
             return $account;
-        });
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            report($e);
+            throw $e;
+        }
     }
 
     /**
@@ -36,14 +48,28 @@ class AccountService
     {
         $this->assertEditable($account, $isMasterList);
 
-        return DB::transaction(function () use ($account, $data) {
+        $accountCode = array_key_exists('account_code', $data)
+            ? $this->normalizeAccountCode($data['account_code'])
+            : $account->account_code;
+        $this->assertAccountCodeUnique($accountCode, $account->id);
+
+        DB::beginTransaction();
+
+        try {
             $account->label_name = $data['name'];
             $account->slug_name = Str::slug($data['name'], '_');
             $account->description = $data['description'] ?? null;
+            $account->account_code = $accountCode;
             $account->save();
 
+            DB::commit();
+
             return $account;
-        });
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            report($e);
+            throw $e;
+        }
     }
 
     /**
@@ -54,9 +80,16 @@ class AccountService
     {
         $this->assertEditable($account, $isMasterList);
 
-        DB::transaction(function () use ($account) {
+        DB::beginTransaction();
+
+        try {
             $account->delete();
-        });
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            report($e);
+            throw $e;
+        }
     }
 
     /**
@@ -97,16 +130,30 @@ class AccountService
             }
         }
 
-        return DB::transaction(function () use ($nodes, $parent) {
+        DB::beginTransaction();
+
+        try {
             $moved = 0;
+            $newRootPrefix = $this->rootPrefixFor($parent);
 
             foreach ($nodes as $node) {
+                $oldRootPrefix = $this->rootPrefixFor($node);
                 $node->appendToNode($parent)->save();
-                $moved += $node->hasMoved() ? 1 : 0;
+
+                if ($node->hasMoved()) {
+                    $this->syncAccountCodePrefixes($node, $oldRootPrefix, $newRootPrefix);
+                    $moved++;
+                }
             }
 
+            DB::commit();
+
             return $moved;
-        });
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            report($e);
+            throw $e;
+        }
     }
 
     /**
@@ -155,6 +202,100 @@ class AccountService
             throw ValidationException::withMessages([
                 'ids' => 'Root account groups cannot be moved.',
             ]);
+        }
+    }
+
+    private function normalizeAccountCode(?string $accountCode): ?string
+    {
+        $accountCode = trim((string) ($accountCode ?? ''));
+
+        return $accountCode === '' ? null : $accountCode;
+    }
+
+    private function assertAccountCodeUnique(?string $accountCode, ?int $ignoreId = null): void
+    {
+        if ($accountCode === null) {
+            return;
+        }
+
+        $query = ChartAccount::withTrashed()
+            ->where('organization_id', auser()->active_organization_id)
+            ->where('account_code', $accountCode);
+
+        if ($ignoreId !== null) {
+            $query->whereKeyNot($ignoreId);
+        }
+
+        if ($query->exists()) {
+            throw ValidationException::withMessages([
+                'account_code' => 'This account code is already used in this organization.',
+            ]);
+        }
+    }
+
+    private function rootPrefixFor(ChartAccount $node): int
+    {
+        $root = $node->parent_id === null ? $node : $node->rootParent();
+
+        return $node->getRootCategoryCode($root->label_name);
+    }
+
+    private function syncAccountCodePrefixes(ChartAccount $node, int $oldRootPrefix, int $newRootPrefix): void
+    {
+        if ($oldRootPrefix === $newRootPrefix) {
+            return;
+        }
+
+        $subtreeIds = $node->descendants()->pluck('id')->push($node->id)->all();
+        $subtreeNodes = ChartAccount::withTrashed()
+            ->whereIn('id', $subtreeIds)
+            ->get();
+
+        $oldPrefix = (string) $oldRootPrefix;
+        $newPrefix = (string) $newRootPrefix;
+        $changes = [];
+
+        foreach ($subtreeNodes as $subtreeNode) {
+            $code = $this->normalizeAccountCode($subtreeNode->account_code);
+            if ($code === null || ! str_starts_with($code, $oldPrefix)) {
+                continue;
+            }
+
+            $nextCode = $newPrefix.substr($code, strlen($oldPrefix));
+            if ($nextCode === $code) {
+                continue;
+            }
+
+            $changes[] = [$subtreeNode, $nextCode];
+        }
+
+        if ($changes === []) {
+            return;
+        }
+
+        $newCodes = collect($changes)->pluck(1);
+        $duplicates = $newCodes->duplicates();
+        if ($duplicates->isNotEmpty()) {
+            throw ValidationException::withMessages([
+                'account_code' => 'Moving this account would create duplicate account codes in this organization.',
+            ]);
+        }
+
+        $conflicts = ChartAccount::withTrashed()
+            ->where('organization_id', auser()->active_organization_id)
+            ->whereNotIn('id', $subtreeIds)
+            ->whereIn('account_code', $newCodes->all())
+            ->pluck('account_code');
+
+        if ($conflicts->isNotEmpty()) {
+            throw ValidationException::withMessages([
+                'account_code' => 'Moving this account would create duplicate account codes: '.$conflicts->implode(', '),
+            ]);
+        }
+
+        foreach ($changes as [$subtreeNode, $nextCode]) {
+            $subtreeNode->account_code = $nextCode;
+            $subtreeNode->save();
         }
     }
 }

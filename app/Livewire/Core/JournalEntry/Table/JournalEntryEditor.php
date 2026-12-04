@@ -11,6 +11,7 @@ use App\Models\Vendor;
 use App\Services\Core\JournalEntry\JournalEntryLineService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -407,9 +408,9 @@ abstract class JournalEntryEditor extends Component
         return ChartAccount::defaultOrder()
             ->organizationWide()
             ->whereIsLeaf()
-            ->get(['id', 'code', 'label_name'])
+            ->get(['id', 'code', 'account_code', 'label_name'])
             ->mapWithKeys(fn (ChartAccount $account) => [
-                $account->id => trim($account->code.' — '.$account->label_name),
+                $account->id => trim(($account->display_code ? $account->display_code.' — ' : '').Str::limit($account->label_name, 50)),
             ])
             ->all();
     }
@@ -451,7 +452,7 @@ abstract class JournalEntryEditor extends Component
         return $expenseLeaves
             ->filter(fn (ChartAccount $account) => $account->depth === $maxDepth)
             ->mapWithKeys(fn (ChartAccount $account) => [
-                $account->label_name => trim($account->code.' — '.$account->label_name),
+                $account->label_name => trim(($account->display_code ? $account->display_code.' — ' : '').Str::limit($account->label_name, 50)),
             ])
             ->all();
     }

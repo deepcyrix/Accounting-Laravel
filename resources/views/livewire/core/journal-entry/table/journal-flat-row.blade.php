@@ -245,9 +245,9 @@
                 @endif
 
                 <td>
-                    <span class="text-muted">{{ $item->chartOfAccount->code ?? '—' }}</span>
+                    <span class="text-muted">{{ $item->chartOfAccount->display_code ?? '—' }}</span>
                     @if ($item->chartOfAccount?->label_name)
-                        <span class="fw-semibold">{{ $item->chartOfAccount->label_name }}</span>
+                        <span class="fw-semibold" title="{{ $item->chartOfAccount->label_name }}">{{ \Illuminate\Support\Str::limit($item->chartOfAccount->label_name, 50) }}</span>
                     @endif
                 </td>
                 <td class="text-end">

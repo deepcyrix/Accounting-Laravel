@@ -24,6 +24,7 @@ class ChartAccount extends Model
     protected $fillable = [
         'organization_id',
         'code',
+        'account_code',
         'slug_name',
         'label_name',
         'description',
@@ -33,6 +34,11 @@ class ChartAccount extends Model
         // 'lft',
         // 'rgt'
     ];
+
+    public function getDisplayCodeAttribute(): string
+    {
+        return $this->account_code ?: '';
+    }
 
     /**
      * Each organization owns its own nested-set tree inside the shared table,

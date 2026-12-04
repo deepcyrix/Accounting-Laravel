@@ -52,7 +52,7 @@
           <!-- Account Code -->
           <td>
             @if ($line->chartOfAccount)
-              {{ $line->chartOfAccount->code }}
+              {{ $line->chartOfAccount->display_code }}
             @else
               -
             @endif

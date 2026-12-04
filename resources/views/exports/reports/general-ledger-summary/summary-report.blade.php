@@ -13,7 +13,7 @@
       @foreach ($ledgerEntries as $entry)
         <tr>
           <td>
-            {{ $entry->code }}
+            {{ $entry->display_code }}
           </td>
           <td>{{ $entry->account_name }}</td>
           <td>

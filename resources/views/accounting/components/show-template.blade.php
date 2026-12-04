@@ -305,10 +305,10 @@
                                 data-bs-toggle="tooltip"
                                 title="This account has been archived"
                               >
-                                {{ $item->chartOfAccount->label_name }} (Deleted)
+                                {{ \Illuminate\Support\Str::limit($item->chartOfAccount->label_name, 50) }} (Deleted)
                               </span>
                             @else
-                              {{ $item->chartOfAccount->label_name }}
+                              <span title="{{ $item->chartOfAccount->label_name }}">{{ \Illuminate\Support\Str::limit($item->chartOfAccount->label_name, 50) }}</span>
                             @endif
                           @else
                             <span class="text-muted">No account</span>
