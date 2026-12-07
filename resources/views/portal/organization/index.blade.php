@@ -318,6 +318,20 @@
                     value="{{ $profile->telephone ?? old('contact_number') }}" name="contact_number"
                     @cannot('update organizations') disabled @endcannot>
                 </div>
+                @php
+                  $fiscalYearDates = $profile?->fiscalYearDates();
+                @endphp
+                <div class="form-group mb-2">
+                  <div class="form-label">Fiscal Year Start:</div>
+                  <input type="date" class="form-control" name="fiscal_year_start"
+                    value="{{ old('fiscal_year_start', $fiscalYearDates ? $fiscalYearDates['fiscal_year_start']->format('Y-m-d') : '') }}"
+                    @cannot('update organizations') disabled @endcannot>
+                  @if ($fiscalYearDates)
+                    <small class="text-muted">
+                      Fiscal year: Start {{ $fiscalYearDates['fiscal_year_start']->format('M j') }} - End {{ $fiscalYearDates['fiscal_year_end']->format('M j') }}
+                    </small>
+                  @endif
+                </div>
               </div>
               {{-- If Billing Address is Philippines --}}
               <div class="col-12 col-md-6 px-3">

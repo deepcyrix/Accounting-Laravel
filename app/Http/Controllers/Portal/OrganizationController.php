@@ -13,10 +13,10 @@ use App\Models\InvoiceEmailSetting;
 use App\Models\Organization;
 use App\Models\OrgProfile;
 use App\Models\Region;
-use App\Models\Role;
-use Illuminate\Database\QueryException;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Spatie\Permission\PermissionRegistrar;
 
 class OrganizationController extends Controller
 {
@@ -40,11 +40,11 @@ class OrganizationController extends Controller
             ->orderBy('name', 'asc')->get();
 
         $activities = Activity::when($profile, function ($query) use ($profile) {
-                $query->where(function ($query) use ($profile) {
-                    $query->where('subject_type', OrgProfile::class)
-                        ->where('subject_id', $profile->id);
-                });
-            })
+            $query->where(function ($query) use ($profile) {
+                $query->where('subject_type', OrgProfile::class)
+                    ->where('subject_id', $profile->id);
+            });
+        })
             ->when($primaryAddress, function ($query) use ($primaryAddress) {
                 $query->orWhere(function ($query) use ($primaryAddress) {
                     $query->where('subject_type', Address::class)
@@ -87,7 +87,7 @@ class OrganizationController extends Controller
 
     public function refresh()
     {
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         return redirect()->route('portal.organization.index')
             ->withSuccess('Permissions successfully refreshed!');
@@ -106,7 +106,6 @@ class OrganizationController extends Controller
             ['name' => 'All Organization'],
         ];
 
-
         return view('portal.organization.manage-organizations', compact(
             'user',
             'organizations',
@@ -120,8 +119,8 @@ class OrganizationController extends Controller
         $organization = Organization::where('code', $decrypted)->firstOrFail();
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
-            ['link' =>  route('portal.organization.manage-organizations'),'name' => 'All Organization'],
-            ['name' => "$organization->name Profile"]
+            ['link' => route('portal.organization.manage-organizations'), 'name' => 'All Organization'],
+            ['name' => "$organization->name Profile"],
         ];
 
         $roles = auser()->getRoleNames();
@@ -162,6 +161,7 @@ class OrganizationController extends Controller
                 'website' => $request->website,
                 'email' => $request->email,
                 'telephone' => $request->contact_number,
+                'fiscal_year_start' => $this->fiscalYearInput($request),
             ];
 
             if ($organization->profile) {
@@ -170,12 +170,12 @@ class OrganizationController extends Controller
                 $organization->profile()->create($profileData);
                 // $organization->profile->storeColumns();
             }
-            
+
             $invoiceEmailData = [
                 'sender_email' => $request->sender_email,
                 'sender_name' => $request->sender_name,
                 'instruction' => $request->instruction,
-                'organization_id' => $organization->id
+                'organization_id' => $organization->id,
             ];
 
             if ($organization->invoiceEmailSetting) {
@@ -206,22 +206,33 @@ class OrganizationController extends Controller
 
             DB::commit();
         } catch (\Exception $e) {
-        DB::rollBack();
+            DB::rollBack();
 
-        \Illuminate\Support\Facades\Log::error("Error Updating Organization {$e->getMessage()}", [
-            'stack' => $e->getTraceAsString()
-        ]);
+            Log::error("Error Updating Organization {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString(),
+            ]);
 
-        return redirect()
-            ->route('portal.organization.index')
-            ->withDanger(
-                "Organization could not be updated. No changes were made. 
-                Please contact your system administrator if the issue continues."
-            );
-        }   
+            return redirect()
+                ->route('portal.organization.index')
+                ->withDanger(
+                    'Organization could not be updated. No changes were made. 
+                Please contact your system administrator if the issue continues.'
+                );
+        }
 
         return redirect()
             ->route('portal.organization.index')
             ->withSuccess('Organization updated successfully.');
+    }
+
+    protected function fiscalYearInput($request): ?string
+    {
+        $fiscalYearStart = $request->input('fiscal_year_start');
+
+        if (! $fiscalYearStart) {
+            return null;
+        }
+
+        return Carbon::parse($fiscalYearStart)->format('m-d');
     }
 }
