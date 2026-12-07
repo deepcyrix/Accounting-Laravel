@@ -26,6 +26,7 @@ use App\Models\Banking\BankStatement;
 use App\Models\Banking\BankTransaction;
 use App\Models\ConversionRate;
 use App\Models\MediaFile;
+use App\Services\Banking\BankTransactionSequencer;
 use App\Services\Banking\BankTransactionVarianceQuery;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -175,8 +176,9 @@ class BankTransactionController extends Controller
             })
             ->search($search)
             ->journalEntryFilter($request->has_journal_entry, 'balance')
-            ->orderBy('date', 'desc')
-            ->orderBy('level', 'desc');
+            ->orderBy('date')
+            ->orderBy('level')
+            ->orderBy('id');
             // ->paginate($perPage)
             // ->withQueryString();
 
@@ -185,7 +187,12 @@ class BankTransactionController extends Controller
             ->where('recon_status', 'unreconciled')
             ->count();
         //Total Counter
-        $latestRunningBalance = $transactionsQuery->first()?->balance ?? $bankAcct->opening_balance;
+        $latestRunningBalance = (clone $transactionsQuery)
+            ->reorder()
+            ->orderByDesc('date')
+            ->orderByDesc('level')
+            ->orderByDesc('id')
+            ->value('balance') ?? $bankAcct->opening_balance;
         $bankInflowsTotal = $transactionsQuery->sum('deposit');
         $bankOutflowsTotal = $transactionsQuery->sum('withdrawal');
 
@@ -368,19 +375,63 @@ class BankTransactionController extends Controller
         $organization = auser()->organization;
         $decipher = decrypt($cipher);
         $bankAcct = BankAccount::findOrFail($request->bank_account_id);
-        $bt = BankTransaction::organizationWide()->where('code', $decipher)->first();
+        $bt = BankTransaction::organizationWide()->where('code', $decipher)->firstOrFail();
 
-        // $bt->update($validated);
-        $bt->desc = $request->description;
-        $bt->withdrawal = $request->withdrawal;
-        $bt->deposit = $request->deposit;
-        $bt->vat_input = $request->vat_input;
-        $bt->vat_output = $request->vat_output;
-        $bt->remarks = $request->remarks;
-        $bt->balance = $request->balance;
-        $bt->reference = $request->reference;
-        $bt->conversion_rate = $request->conversion_rate;
-        $bt->save();
+        DB::transaction(function () use ($request, $bt) {
+            $bt->desc = $request->description;
+            $bt->withdrawal = $request->withdrawal;
+            $bt->deposit = $request->deposit;
+            $bt->vat_input = $request->vat_input;
+            $bt->vat_output = $request->vat_output;
+            $bt->remarks = $request->remarks;
+            $bt->balance = $request->balance;
+            $bt->reference = $request->reference;
+            $bt->conversion_rate = $request->conversion_rate;
+            $bt->save();
+
+            $transactionDate = $bt->getRawOriginal('date');
+            $subsequentTransactions = BankTransaction::query()
+                ->where('organization_id', $bt->organization_id)
+                ->where('bank_account_id', $bt->bank_account_id)
+                ->where(function ($query) use ($bt, $transactionDate) {
+                    $query->where('date', '>', $transactionDate)
+                        ->orWhere(function ($sameDateQuery) use ($bt, $transactionDate) {
+                            $sameDateQuery->where('date', $transactionDate)
+                                ->where(function ($sameDateLevelQuery) use ($bt) {
+                                    $sameDateLevelQuery->where('level', '>', $bt->level)
+                                        ->orWhere(function ($sameLevelQuery) use ($bt) {
+                                            $sameLevelQuery->where('level', $bt->level)
+                                                ->where('id', '>', $bt->id);
+                                        });
+                                });
+                        });
+                })
+                ->orderBy('date')
+                ->orderBy('level')
+                ->orderBy('id')
+                ->get([
+                    'id',
+                    'date',
+                    'level',
+                    'deposit',
+                    'withdrawal',
+                    'balance',
+                    'recon_status',
+                ]);
+
+            $balanceUpdates = (new BankTransactionSequencer)->recalculateBalances(
+                $subsequentTransactions->map(fn ($transaction) => $transaction->getAttributes())->all(),
+                $bt->getRawOriginal('balance')
+            );
+
+            foreach ($balanceUpdates as $balanceUpdate) {
+                DB::table('bank_transactions')
+                    ->where('id', $balanceUpdate['id'])
+                    ->where('organization_id', $bt->organization_id)
+                    ->where('bank_account_id', $bt->bank_account_id)
+                    ->update(['balance' => $balanceUpdate['balance']]);
+            }
+        });
 
         $bs = $bt->bankStatements->first();
         if ($bs) {

@@ -33,6 +33,31 @@
             </tr>
         </thead>
         <tbody id="entitybody">
+          @if ($transactions->count() > 0)
+            <tr>
+              <td></td>
+              <td class="show-all d-none"><a href="#"></a></td>
+              <td class="show-default">{{ date('M d, Y', strtotime($bankAcct->opening_date)) }}</td>
+              <td class="show-default">Opening Balance:</td>
+              <td class="show-default"></td>
+              <td class="show-default"></td>
+              <td class="show-default"></td>
+              <td class="show-default text-end">
+                {{ $bankAcct->opening_balance !== null ? format2Dec($bankAcct->opening_balance) : '' }}
+              </td>
+              <td class="show-default"></td>
+              <td class="show-all d-none text-end">
+                {{ $bankAcct->conversion_rate > 0 ? format2Dec($bankAcct->conversion_rate) : '' }}
+              </td>
+              <td class="show-default"></td>
+              <td class="show-all d-none text-end">
+                {{ $bankAcct->opening_balance_converted_to_php > 0 ? format2Dec($bankAcct->opening_balance_converted_to_php) : '' }}
+              </td>
+              <td class="show-all d-none">{{ date('M d, Y h:i A', strtotime($bankAcct->created_at)) }}</td>
+              <td class="show-all d-none">{{ $bankAcct->creator->full_name }}</td>
+              <td class="show-all d-none"></td>
+            </tr>
+          @endif
           @forelse ($transactions as $date => $items)
             @foreach ($items as $item)
               <tr>
@@ -237,42 +262,6 @@
               </td>
             </tr>
           @endforelse
-          @if ($transactions->count() > 0)
-            <tr>
-              {{-- <td class="show-default"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all record"></td> --}}
-              <td></td>
-              <td class="show-all d-none"><a href="#"></a></td>
-              <td class="show-default">{{ date('M d, Y', strtotime($bankAcct->opening_date)) }}</td>
-              <td class="show-default">Opening Balance:</td>
-              <td class="show-default"></td>
-              <td class="show-default"></td>
-              <td class="show-default"></td>
-              <td class="show-default text-end">
-                {{ $bankAcct->opening_balance !== null ? format2Dec($bankAcct->opening_balance) : '' }}
-              </td>
-              <td class="show-default"></td>
-              <td class="show-all d-none text-end">
-                {{ $bankAcct->conversion_rate > 0 ? format2Dec($bankAcct->conversion_rate) : '' }}
-              </td>
-              <td class="show-default"></td>
-              <td class="show-all d-none text-end">
-                {{ $bankAcct->opening_balance_converted_to_php > 0 ? format2Dec($bankAcct->opening_balance_converted_to_php) : '' }}
-              </td>
-              <td class="show-all d-none">{{ date('M d, Y h:i A', strtotime($bankAcct->created_at)) }}</td>
-              <td class="show-all d-none">{{ $bankAcct->creator->full_name }}</td>
-              <td class="show-all d-none">
-                {{-- <span class="text-nowrap">
-                  <a class="me-1 edit-record ">
-                    <i class="ti ti-edit"></i>
-                  </a>
-                  <a class="delete-record me-1 text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i></a>
-                  <a class="px-0 py-2 text-decoration-none cursor-pointer" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
-                    <i class="ti ti-dots-vertical"></i>
-                  </a>
-                </span> --}}
-              </td>
-            </tr>
-          @endif
         </tbody>
       </table>
     </div>

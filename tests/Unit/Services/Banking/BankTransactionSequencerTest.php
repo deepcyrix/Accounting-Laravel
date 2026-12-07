@@ -66,6 +66,18 @@ it('recalculates balances in date and transaction order using exact cents', func
     ]);
 });
 
+it('recalculates later balances from a corrected transaction balance', function () {
+    $transactions = [
+        ['id' => 2, 'date' => '2026-11-12', 'level' => 1, 'deposit' => '100.00', 'withdrawal' => '0.00'],
+        ['id' => 3, 'date' => '2026-11-30', 'level' => 1, 'deposit' => '200.00', 'withdrawal' => '0.00'],
+    ];
+
+    expect((new BankTransactionSequencer)->recalculateBalances($transactions, '1500.00'))->toBe([
+        ['id' => 2, 'balance' => '1600.00'],
+        ['id' => 3, 'balance' => '1800.00'],
+    ]);
+});
+
 it('preserves reconciled balances as anchors when recalculating later transactions', function () {
     $transactions = [
         ['id' => 1, 'date' => '2024-01-01', 'level' => 1, 'deposit' => '20.00', 'withdrawal' => '0.00', 'recon_status' => 'unreconciled'],
@@ -77,5 +89,19 @@ it('preserves reconciled balances as anchors when recalculating later transactio
         ['id' => 1, 'level' => 1, 'balance' => '120.00'],
         ['id' => 2, 'level' => 1, 'balance' => '110.00'],
         ['id' => 3, 'level' => 1, 'balance' => '111.00'],
+    ]);
+});
+
+it('keeps reconciled balances fixed when rebasing later transactions', function () {
+    $transactions = [
+        ['id' => 2, 'date' => '2026-11-12', 'level' => 1, 'deposit' => '100.00', 'withdrawal' => '0.00', 'recon_status' => 'unreconciled'],
+        ['id' => 3, 'date' => '2026-11-20', 'level' => 1, 'deposit' => '0.00', 'withdrawal' => '50.00', 'balance' => '2000.00', 'recon_status' => 'reconciled'],
+        ['id' => 4, 'date' => '2026-11-30', 'level' => 1, 'deposit' => '200.00', 'withdrawal' => '0.00', 'recon_status' => 'unreconciled'],
+    ];
+
+    expect((new BankTransactionSequencer)->recalculateBalances($transactions, '1500.00'))->toBe([
+        ['id' => 2, 'balance' => '1600.00'],
+        ['id' => 3, 'balance' => '2000.00'],
+        ['id' => 4, 'balance' => '2200.00'],
     ]);
 });

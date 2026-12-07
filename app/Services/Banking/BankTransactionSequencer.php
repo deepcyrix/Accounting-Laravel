@@ -154,6 +154,55 @@ class BankTransactionSequencer
         return $updates;
     }
 
+    /**
+     * Recalculate balances for transactions following a corrected balance without changing their levels.
+     */
+    public function recalculateBalances(array $transactions, mixed $startingBalance): array
+    {
+        $startingBalance = $this->toMinorUnits($startingBalance);
+        if ($startingBalance === null) {
+            throw new InvalidArgumentException('The starting balance must have no more than two decimal places.');
+        }
+
+        usort($transactions, function (array $left, array $right): int {
+            return strcmp((string) $left['date'], (string) $right['date'])
+                ?: ((int) $left['level'] <=> (int) $right['level'])
+                ?: ((int) $left['id'] <=> (int) $right['id']);
+        });
+
+        $updates = [];
+        $runningBalance = $startingBalance;
+
+        foreach ($transactions as $transaction) {
+            if (($transaction['recon_status'] ?? null) === 'reconciled') {
+                $balance = $this->toMinorUnits($transaction['balance'] ?? null);
+                if ($balance === null) {
+                    throw new InvalidArgumentException('A reconciled transaction must have a valid balance.');
+                }
+
+                $runningBalance = $balance;
+            } else {
+                $deposit = $this->toMinorUnits($transaction['deposit'] ?? null);
+                $withdrawal = $this->toMinorUnits($transaction['withdrawal'] ?? null);
+                if ($deposit === null || $withdrawal === null) {
+                    throw new InvalidArgumentException('Transaction amounts must have no more than two decimal places.');
+                }
+
+                $runningBalance += $deposit - $withdrawal;
+                if ($runningBalance > self::MAX_BALANCE_MINOR_UNITS || $runningBalance < -self::MAX_BALANCE_MINOR_UNITS) {
+                    throw new OverflowException('The calculated balance exceeds the bank transaction balance limit.');
+                }
+            }
+
+            $updates[] = [
+                'id' => $transaction['id'],
+                'balance' => $this->fromMinorUnits($runningBalance),
+            ];
+        }
+
+        return $updates;
+    }
+
     private function findOrders(array $entries, int $currentBalance, array $visited, array $path, array &$orders): void
     {
         if (count($orders) > 1) {
