@@ -13,7 +13,6 @@ use App\Models\Core\JournalEntry;
 use App\Services\Core\JournalEntry\JournalEntryService;
 use App\Services\Reports\JournalEntrySummaryList\QueryService;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 class JournalEntrySummaryListController extends Controller
@@ -45,14 +44,14 @@ class JournalEntrySummaryListController extends Controller
         if ($request->has('period_range')) {
             [$start, $end] = explode(' - ', $request->period_range);
             $start = Carbon::parse($start);
-            $end   = Carbon::parse($end);
+            $end = Carbon::parse($end);
         } else {
             // Default = This Year
             $start = now()->startOfYear();
-            $end   = now()->endOfYear();
+            $end = now()->endOfYear();
 
             $request->merge([
-                'period_range' => $start->format('m/d/Y') . ' - ' . $end->format('m/d/Y')
+                'period_range' => $start->format('m/d/Y').' - '.$end->format('m/d/Y'),
             ]);
         }
 
@@ -66,7 +65,7 @@ class JournalEntrySummaryListController extends Controller
             ->get();
 
         $allCategoryIds = $categories
-            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->flatMap(fn ($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
 
@@ -75,14 +74,14 @@ class JournalEntrySummaryListController extends Controller
         // ==========================================================
         // Build Query
         // ==========================================================
-        $queryService = new QueryService();
+        $queryService = new QueryService;
         $query = $queryService->getJournalEntries(
             $organization->id,
             $start,
             $end,
             $search,
             $module,
-            !empty($allCategoryIds) ? $allCategoryIds : null
+            ! empty($allCategoryIds) ? $allCategoryIds : null
         );
 
         // ==========================================================
@@ -138,8 +137,8 @@ class JournalEntrySummaryListController extends Controller
     public function show(Request $request, $journal_entry, $modelClass = null, $cipher = null)
     {
         $journalEntry = JournalEntry::where('id', decrypt($journal_entry))
-                        ->with(['journable'])
-                        ->firstOrFail();
+            ->with(['journable'])
+            ->firstOrFail();
         $organization = auser()->organization;
         $document = $this->formService->resolveDocument(
             $organization->id,
@@ -154,8 +153,8 @@ class JournalEntrySummaryListController extends Controller
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Reports'],
             ['name' => 'Accounting'],
-            ['link' => route('portal.journal-entry-summaries.index'), 'name' => "Journal Entry Summary List"],
-            ['name' => "Journal Entry #{$journalEntry->code}"]
+            ['link' => route('portal.journal-entry-summaries.index'), 'name' => 'Journal Entry Summary List'],
+            ['name' => "Journal Entry #{$journalEntry->code}"],
         ];
 
         $statuses = [
@@ -166,8 +165,8 @@ class JournalEntrySummaryListController extends Controller
         ];
 
         $activities = Activity::where('subject_type', get_class($journalEntry))
-                ->where('subject_id', $journalEntry->id)
-                ->get();
+            ->where('subject_id', $journalEntry->id)
+            ->get();
 
         // Get the Reviewers of the journal entry
         $reviewers = $journalEntry->reviews;
@@ -182,7 +181,7 @@ class JournalEntrySummaryListController extends Controller
             'modelClass' => $modelClass,
             'reviewers' => $reviewers,
             'hasCustomer' => $journalEntry->has_customer,
-            'hasVendor'   => $journalEntry->has_vendor,
+            'hasVendor' => $journalEntry->has_vendor,
         ]);
     }
 
@@ -225,10 +224,10 @@ class JournalEntrySummaryListController extends Controller
         return redirect()
             ->route('portal.journal-entry-summaries.show',
                 array_merge([
-                        'journal_entry' => encrypt($journalEntry->id),
-                        'model' => $journalEntry->journable ? encrypt($journalEntry->journable_type) : null,
-                        'id' => $journalEntry->journable ? encrypt($journalEntry->journable->code) : null
-                    ],
+                    'journal_entry' => encrypt($journalEntry->id),
+                    'model' => $journalEntry->journable ? encrypt($journalEntry->journable_type) : null,
+                    'id' => $journalEntry->journable ? encrypt($journalEntry->journable->code) : null,
+                ],
                     request()->all(),
                 ))
             ->withSuccess('Journal Entry submitted for review successfully.');
@@ -249,10 +248,10 @@ class JournalEntrySummaryListController extends Controller
         return redirect()
             ->route('portal.journal-entry-summaries.show',
                 array_merge([
-                        'journal_entry' => encrypt($journalEntry->id),
-                        'model' => $journalEntry->journable ? encrypt($journalEntry->journable_type) : null,
-                        'id' => $journalEntry->journable ? encrypt($journalEntry->journable->code) : null
-                    ],
+                    'journal_entry' => encrypt($journalEntry->id),
+                    'model' => $journalEntry->journable ? encrypt($journalEntry->journable_type) : null,
+                    'id' => $journalEntry->journable ? encrypt($journalEntry->journable->code) : null,
+                ],
                     request()->all(),
                 ))
             ->withSuccess('Journal Entry submitted for posting successfully.');
@@ -265,8 +264,8 @@ class JournalEntrySummaryListController extends Controller
         $result = $this->formService->batchForPosting($request->bulkids);
 
         $message = "Journal entries moved to posting: {$result['forPostingCount']}";
-        if (!empty($result['skippedDetails'])) {
-            $message .= ", skipped: " . implode(", ", $result['skippedDetails']);
+        if (! empty($result['skippedDetails'])) {
+            $message .= ', skipped: '.implode(', ', $result['skippedDetails']);
         }
 
         return redirect()
@@ -289,10 +288,10 @@ class JournalEntrySummaryListController extends Controller
         return redirect()
             ->route('portal.journal-entry-summaries.show',
                 array_merge([
-                        'journal_entry' => encrypt($journalEntry->id),
-                        'model' => $journalEntry->journable ? encrypt($journalEntry->journable_type) : null,
-                        'id' => $journalEntry->journable ? encrypt($journalEntry->journable->code) : null
-                    ],
+                    'journal_entry' => encrypt($journalEntry->id),
+                    'model' => $journalEntry->journable ? encrypt($journalEntry->journable_type) : null,
+                    'id' => $journalEntry->journable ? encrypt($journalEntry->journable->code) : null,
+                ],
                     request()->all(),
                 ))
             ->withSuccess('Journal Entry posted successfully.');
@@ -305,8 +304,8 @@ class JournalEntrySummaryListController extends Controller
         $result = $this->formService->batchPost($request->bulkids);
 
         $message = "Journal entries posted: {$result['postedCount']}";
-        if (!empty($result['skippedDetails'])) {
-            $message .= ", skipped: " . implode(", ", $result['skippedDetails']);
+        if (! empty($result['skippedDetails'])) {
+            $message .= ', skipped: '.implode(', ', $result['skippedDetails']);
         }
 
         return redirect()
@@ -329,10 +328,10 @@ class JournalEntrySummaryListController extends Controller
         return redirect()
             ->route('portal.journal-entry-summaries.show',
                 array_merge([
-                        'journal_entry' => encrypt($journalEntry->id),
-                        'model' => $journalEntry->journable ? encrypt($journalEntry->journable_type) : null,
-                        'id' => $journalEntry->journable ? encrypt($journalEntry->journable->code) : null
-                    ],
+                    'journal_entry' => encrypt($journalEntry->id),
+                    'model' => $journalEntry->journable ? encrypt($journalEntry->journable_type) : null,
+                    'id' => $journalEntry->journable ? encrypt($journalEntry->journable->code) : null,
+                ],
                     request()->all(),
                 ))
             ->withSuccess('Journal Entry status reverted successfully.');
@@ -345,8 +344,8 @@ class JournalEntrySummaryListController extends Controller
         $result = $this->formService->batchUnpost($request->bulkids);
 
         $message = "Journal entries unposted: {$result['unPostedCount']}";
-        if (!empty($result['skippedDetails'])) {
-            $message .= ", skipped: " . implode(", ", $result['skippedDetails']);
+        if (! empty($result['skippedDetails'])) {
+            $message .= ', skipped: '.implode(', ', $result['skippedDetails']);
         }
 
         return redirect()
@@ -362,8 +361,8 @@ class JournalEntrySummaryListController extends Controller
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Reports'],
             ['name' => 'Accounting'],
-            ['link' => route('portal.journal-entry-summaries.index'), 'name' => "Journal Entry Summary List"],
-            ['name' => "Archives Journal Summary List for {$organization->name}"]
+            ['link' => route('portal.journal-entry-summaries.index'), 'name' => 'Journal Entry Summary List'],
+            ['name' => "Archives Journal Summary List for {$organization->name}"],
         ];
 
         // ==========================================================
@@ -373,14 +372,14 @@ class JournalEntrySummaryListController extends Controller
         if ($request->has('period_range')) {
             [$start, $end] = explode(' - ', $request->period_range);
             $start = Carbon::parse($start);
-            $end   = Carbon::parse($end);
+            $end = Carbon::parse($end);
         } else {
             // Default = This Year
             $start = now()->startOfYear();
-            $end   = now()->endOfYear();
+            $end = now()->endOfYear();
 
             $request->merge([
-                'period_range' => $start->format('m/d/Y') . ' - ' . $end->format('m/d/Y')
+                'period_range' => $start->format('m/d/Y').' - '.$end->format('m/d/Y'),
             ]);
         }
 
@@ -394,7 +393,7 @@ class JournalEntrySummaryListController extends Controller
             ->get();
 
         $allCategoryIds = $categories
-            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->flatMap(fn ($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
 
@@ -403,14 +402,14 @@ class JournalEntrySummaryListController extends Controller
         // ==========================================================
         // Build Query
         // ==========================================================
-        $queryService = new QueryService();
+        $queryService = new QueryService;
         $query = $queryService->getJournalEntries(
             $organization->id,
             $start,
             $end,
             $search,
             $module,
-            !empty($allCategoryIds) ? $allCategoryIds : null,
+            ! empty($allCategoryIds) ? $allCategoryIds : null,
             true
         );
 
@@ -461,6 +460,7 @@ class JournalEntrySummaryListController extends Controller
             // Posted journal entries cannot be archived (soft-deleted); they must be unposted first.
             if ($journalEntry->latestStatus->name === 'Posted') {
                 $postedCount++;
+
                 continue; // Skip this document
             }
 
@@ -474,8 +474,8 @@ class JournalEntrySummaryListController extends Controller
         if ($postedCount > 0) {
             $skippedDetails[] = "$postedCount (Posted entries cannot be archived — unpost them first)";
         }
-        if (!empty($skippedDetails)) {
-            $message .= ", skipped: " . implode(", ", $skippedDetails);
+        if (! empty($skippedDetails)) {
+            $message .= ', skipped: '.implode(', ', $skippedDetails);
         }
 
         return redirect()
@@ -498,6 +498,7 @@ class JournalEntrySummaryListController extends Controller
         }
 
         $message = "Journal entries restored: $restoreCount";
+
         return redirect()
             ->route('portal.journal-entry-summaries.archives', array_merge(request()->all()))
             ->withInfo($message);
@@ -524,14 +525,14 @@ class JournalEntrySummaryListController extends Controller
         $allCategoryIds = Category::with('descendants')
             ->whereIn('code', $encryptedIds)
             ->get()
-            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->flatMap(fn ($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
 
         // ==========================================================
         // Option Request
         // ==========================================================
-        $is_included = request()->get('include_coa_breakdowns', true);
+        $is_included = request()->get('include_coa_breakdowns', false);
         // request()->request->remove('include_coa_breakdowns');
 
         // Fixed Included
@@ -542,10 +543,9 @@ class JournalEntrySummaryListController extends Controller
                 $search,
                 $status,
                 $module,
-                !empty($allCategoryIds) ? $allCategoryIds : null
+                ! empty($allCategoryIds) ? $allCategoryIds : null
             );
-        }
-        else {
+        } else {
             $exportClass = new JournalEntrySummary(
                 $organization->id,
                 $period_range,
@@ -555,15 +555,14 @@ class JournalEntrySummaryListController extends Controller
             );
         }
 
-
         ProcessExport::dispatch(
             $exportClass,
             $request->file_name,
             $user,
             'local_public'
         )
-        ->onConnection('redis')
-        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
+            ->onConnection('redis')
+            ->onQueue(env('APP_ENV').'_'.env('APP_NAME_LOWERCASE').'_export');
 
         return redirect()
             ->route('portal.journal-entry-summaries.index', array_merge(request()->all()))

@@ -25,8 +25,8 @@
       <tbody>
         @forelse ($journalEntryItems as $item)
           <tr wire:key="je-line-{{ $item->id }}">
-            <td>{{ $item->chartOfAccount->display_code ?? '—' }}</td>
-            <td title="{{ $item->chartOfAccount->label_name ?? '' }}">{{ \Illuminate\Support\Str::limit($item->chartOfAccount->label_name ?? '—', 50) }}</td>
+            <td>{{ $item->chartOfAccount?->display_code ?: '' }}</td>
+            <td title="{{ $item->chartOfAccount->label_name ?? '' }}">{{ $item->chartOfAccount?->label_name ? \Illuminate\Support\Str::limit($item->chartOfAccount->label_name, 50, '…') : '—' }}</td>
             <td class="text-end">
               @if ($item->debit > 0)
                 {{ format2Dec($item->debit) }}

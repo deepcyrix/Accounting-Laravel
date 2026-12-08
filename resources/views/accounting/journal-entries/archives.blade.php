@@ -13,6 +13,7 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @include('_partials.solarform-style')
+@include('reports.accounting.journal-entry-summary._flat-grid-styles')
 <style>
   .alert-container .alert{
     width: 100%;
@@ -64,7 +65,7 @@
           @if($model->categories && $model->categories->count())
             <div class="mb-1">
               @foreach($model->categories as $category)
-                <span 
+                <span
                   class="badge badge-outline text-capitalize fw-normal fs-5" style="color: {{ $category['color'] }};"
                   >
                   {{-- <i class="ti ti-tag me-1"></i> --}}
@@ -87,12 +88,16 @@
     <div class="card border-0 shadow-sm">
       <div class="card-header d-flex justify-content-between align-items-center">
         <h4 class="mb-0"><i class="ti ti-list-details me-1"></i> Archived Journal Entries Linked to this Document</h4>
+        <a href="{{ route('portal.journal-entries.documentIndex', ['model' => encrypt($modelClass), 'id' => encrypt($model->code)]) }}"
+           class="btn btn-outline-primary"
+           title="Back to Journal Entries"
+           aria-label="Back to Journal Entries">
+          <i class="ti ti-arrow-left icon mx-0"></i>
+        </a>
       </div>
 
       <div class="card-body p-0">
-        <div class="table-responsive">
-          @include('accounting.journal-entries.table')
-        </div>
+        @include('accounting.journal-entries.table')
       </div>
     </div>
 

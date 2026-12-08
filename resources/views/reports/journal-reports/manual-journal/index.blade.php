@@ -8,6 +8,7 @@
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" />
 @include('reports.aging-report.ar-layout')
+@include('reports.accounting.journal-entry-summary._flat-grid-styles')
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.10.0/css/bootstrap-datepicker.min.css">
 <style>
 	.alert-container .alert{
@@ -155,10 +156,8 @@
               </div>
             </div>
             
-            <div class="card-body">
-              <div class="table-responsive">
-                @include('reports.journal-reports.manual-journal.table')
-              </div>
+            <div class="card-body p-0">
+              @include('reports.journal-reports.manual-journal.table')
             </div>
           </div>
 

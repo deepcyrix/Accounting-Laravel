@@ -17,13 +17,6 @@
     $formatOption = function ($value, array $options) {
         return $value ? ($options[$value] ?? $value) : '—';
     };
-
-    $quarterOptions = [
-        'q1' => 'Q1 (Jan - Mar)',
-        'q2' => 'Q2 (Apr - Jun)',
-        'q3' => 'Q3 (Jul - Sep)',
-        'q4' => 'Q4 (Oct - Dec)',
-    ];
     $vatCategoryOptions = [
         'domestic_purchase_of_goods' => 'Domestic Purchase of Goods',
         'domestic_purchase_of_services' => 'Domestic Purchase of Services',
@@ -39,7 +32,7 @@
     $editing = $editing ?? false;
 @endphp
 
-<tbody class="je-flat-row" data-je-flat-row="{{ $journalEntryId }}" data-je-id="{{ $journalEntryId }}">
+<tbody class="je-flat-row {{ $editing ? 'table-active' : '' }}" data-je-flat-row="{{ $journalEntryId }}" data-je-id="{{ $journalEntryId }}">
     @if ($editing)
         @php
             $basename = $journalEntry && $journalEntry->journable_type ? class_basename($journalEntry->journable_type) : null;
@@ -51,16 +44,27 @@
 
         @if ($editError || $editSuccess || $errors->has('lineDrafts'))
             <tr class="je-flat-alert-row">
-                <td colspan="21" class="py-2">
-                    @if ($editSuccess)
-                        <div class="alert alert-success py-2 px-3 mb-1 small">{{ $editSuccess }}</div>
-                    @endif
-                    @if ($editError)
-                        <div class="alert alert-danger py-2 px-3 mb-1 small">{{ $editError }}</div>
-                    @endif
-                    @error('lineDrafts')
-                        <div class="alert alert-danger py-2 px-3 mb-1 small">{{ $message }}</div>
-                    @enderror
+                <td colspan="19" class="p-0 border-0">
+                    <div style="position: sticky; left: .75rem; z-index: 6; padding: .5rem .75rem; max-width: min(720px, calc(100vw - 8rem));">
+                        @if ($editSuccess)
+                            <div class="alert alert-success py-2 px-3 mb-0 small shadow-sm d-flex align-items-start gap-2">
+                                <i class="ti ti-check mt-1"></i>
+                                <span>{{ $editSuccess }}</span>
+                            </div>
+                        @endif
+                        @if ($editError)
+                            <div class="alert alert-danger py-2 px-3 mb-0 small shadow-sm d-flex align-items-start gap-2">
+                                <i class="ti ti-alert-circle mt-1"></i>
+                                <span>{{ $editError }}</span>
+                            </div>
+                        @endif
+                        @error('lineDrafts')
+                            <div class="alert alert-danger py-2 px-3 mb-0 small shadow-sm d-flex align-items-start gap-2">
+                                <i class="ti ti-alert-circle mt-1"></i>
+                                <span>{{ $message }}</span>
+                            </div>
+                        @enderror
+                    </div>
                 </td>
             </tr>
         @endif
@@ -68,8 +72,9 @@
         @forelse ($journalEntryItems as $index => $item)
             @php
                 $lineId = $item->id;
-                $lineCredit = (float) str_replace(',', '', $lineDrafts[$lineId]['credit'] ?? 0);
-                $lineDebit = (float) str_replace(',', '', $lineDrafts[$lineId]['debit'] ?? 0);
+                $lineDraft = is_array($lineDrafts[$lineId] ?? null) ? $lineDrafts[$lineId] : [];
+                $lineCredit = (float) str_replace(',', '', $lineDraft['credit'] ?? 0);
+                $lineDebit = (float) str_replace(',', '', $lineDraft['debit'] ?? 0);
                 $debitReadonly = $lineCredit > 0 && $lineDebit <= 0;
                 $creditReadonly = $lineDebit > 0 && $lineCredit <= 0;
             @endphp
@@ -84,7 +89,30 @@
                     ])
                 @endif
 
-                <td>
+                <td style="min-width: 260px;">
+                    @livewire('task-select', [
+                        'name' => "je-card-{$journalEntry->id}-line-{$lineId}-counterparty",
+                        'placeholder' => '(None)',
+                        'searchable' => true,
+                        'options' => $counterpartyOptions ?? [],
+                        'preselected' => $lineDrafts[$lineId]['counterparty'] ?? null,
+                    ], key("je-flat-counterparty-{$journalEntry->id}-{$lineId}"))
+                    @error("lineDrafts.{$lineId}.counterparty")
+                        <div class="text-danger small">{{ $message }}</div>
+                    @enderror
+                </td>
+
+                @if ($index === 0)
+                    @include('livewire.core.journal-entry.table.journal-flat-edit-header-mid', [
+                        'journalEntry' => $journalEntry,
+                        'fields' => $fields,
+                        'isServiceBilling' => $isServiceBilling,
+                        'projects' => $projects,
+                        'rowspan' => $rowspan,
+                    ])
+                @endif
+
+                <td style="min-width: 260px;">
                     @livewire('task-select', [
                         'name' => "je-card-{$journalEntry->id}-line-{$lineId}-account",
                         'placeholder' => 'Select Account',
@@ -96,7 +124,7 @@
                         <div class="text-danger small">{{ $message }}</div>
                     @enderror
                 </td>
-                <td>
+                <td style="min-width: 120px;">
                     <input type="text" inputmode="decimal" x-mask:dynamic="$money($input)"
                            class="form-control form-control-sm text-end"
                            wire:model.blur="lineDrafts.{{ $lineId }}.debit"
@@ -106,7 +134,7 @@
                         <div class="text-danger small">{{ $message }}</div>
                     @enderror
                 </td>
-                <td>
+                <td style="min-width: 120px;">
                     <input type="text" inputmode="decimal" x-mask:dynamic="$money($input)"
                            class="form-control form-control-sm text-end"
                            wire:model.blur="lineDrafts.{{ $lineId }}.credit"
@@ -116,45 +144,12 @@
                         <div class="text-danger small">{{ $message }}</div>
                     @enderror
                 </td>
-                <td>
-                    @if ($hasCustomer)
-                        <select class="form-select form-select-sm mb-1"
-                                wire:model.defer="lineDrafts.{{ $lineId }}.customer_id">
-                            <option value="">(None)</option>
-                            @foreach ($customerOptions as $option)
-                                <option value="{{ $option['value'] }}">{{ $option['label'] }}</option>
-                            @endforeach
-                        </select>
-                    @endif
-                    @if ($hasVendor)
-                        @livewire('task-select', [
-                            'name' => "je-card-{$journalEntry->id}-line-{$lineId}-vendor",
-                            'placeholder' => '(None)',
-                            'searchable' => true,
-                            'options' => $vendorOptions,
-                            'preselected' => $lineDrafts[$lineId]['vendor_id'] ?? null,
-                        ], key("je-flat-vendor-{$journalEntry->id}-{$lineId}"))
-                        @error("lineDrafts.{$lineId}.vendor_id")
-                            <div class="text-danger small">{{ $message }}</div>
-                        @enderror
-                    @endif
-                    @if (! $hasCustomer && ! $hasVendor)
-                        <span class="text-muted">—</span>
-                    @endif
-                </td>
 
                 @if ($index === 0)
                     @include('livewire.core.journal-entry.table.journal-flat-edit-header-right', [
                         'journalEntry' => $journalEntry,
-                        'fields' => $fields,
-                        'isServiceBilling' => $isServiceBilling,
-                        'projects' => $projects,
-                        'archived' => $archived,
                         'rowspan' => $rowspan,
-                        'expenseAccountOptions' => $expenseAccountOptions ?? [],
                     ])
-                @endif
-                @if ($index === 0)
                     @include('livewire.core.journal-entry.table.journal-flat-edit-actions', [
                         'rowspan' => $rowspan,
                     ])
@@ -169,21 +164,20 @@
                     'statusName' => $statusName,
                     'statusBadgeClass' => $statusBadgeClass,
                 ])
-                <td class="text-muted">—</td>
-                <td class="text-end"></td>
-                <td class="text-end"></td>
-                <td>
-                    <i class="ti ti-inbox-off me-2 text-muted"></i>
-                    <span class="text-muted">No line items found.</span>
-                </td>
-                @include('livewire.core.journal-entry.table.journal-flat-edit-header-right', [
+                <td><span class="text-muted">—</span></td>
+                @include('livewire.core.journal-entry.table.journal-flat-edit-header-mid', [
                     'journalEntry' => $journalEntry,
                     'fields' => $fields,
                     'isServiceBilling' => $isServiceBilling,
                     'projects' => $projects,
-                    'archived' => $archived,
                     'rowspan' => 1,
-                    'expenseAccountOptions' => $expenseAccountOptions ?? [],
+                ])
+                <td class="text-muted">—</td>
+                <td class="text-end"></td>
+                <td class="text-end"></td>
+                @include('livewire.core.journal-entry.table.journal-flat-edit-header-right', [
+                    'journalEntry' => $journalEntry,
+                    'rowspan' => 1,
                 ])
                 @include('livewire.core.journal-entry.table.journal-flat-edit-actions', [
                     'rowspan' => 1,
@@ -192,7 +186,7 @@
         @endforelse
     @elseif (! $loaded)
         <tr class="je-flat-placeholder" data-je-flat-placeholder="{{ $journalEntryId }}">
-            <td colspan="21" class="text-center text-muted py-3">
+            <td colspan="18" class="text-center text-muted py-3">
                 <div class="spinner-grow text-blue" role="status"></div><br>
                 <span>Loading..</span>
             </td>
@@ -242,24 +236,9 @@
                             'bankRecons' => $bankRecons,
                         ])
                     </td>
+                    <td rowspan="{{ $rowspan }}" class="merged">{{ $formatDate($journalEntry->tax_date) }}</td>
                 @endif
 
-                <td>
-                    <span class="text-muted">{{ $item->chartOfAccount->display_code ?? '—' }}</span>
-                    @if ($item->chartOfAccount?->label_name)
-                        <span class="fw-semibold" title="{{ $item->chartOfAccount->label_name }}">{{ \Illuminate\Support\Str::limit($item->chartOfAccount->label_name, 50) }}</span>
-                    @endif
-                </td>
-                <td class="text-end">
-                    @if ($item->debit > 0)
-                        {{ format2Dec($item->debit) }}
-                    @endif
-                </td>
-                <td class="text-end">
-                    @if ($item->credit > 0)
-                        {{ format2Dec($item->credit) }}
-                    @endif
-                </td>
                 <td>
                     @if ($item->customer)
                         <span class="badge badge-outline text-info">{{ $item->customer->entry }}</span>
@@ -271,35 +250,8 @@
                 </td>
 
                 @if ($index === 0)
-                    <td rowspan="{{ $rowspan }}" class="merged">{{ $formatDate($journalEntry->journal_date) }}</td>
-                    <td rowspan="{{ $rowspan }}" class="merged">{{ $formatDate($journalEntry->tax_date) }}</td>
-                    <td rowspan="{{ $rowspan }}" class="merged text-truncate" style="max-width: 160px;" title="{{ $journalEntry->project?->name }}">
-                        {{ $journalEntry->project?->name ?? '—' }}
-                    </td>
-                    <td rowspan="{{ $rowspan }}" class="merged text-wrap" style="white-space: normal; min-width: 180px; max-width: 260px;">
-                        {{ $journalEntry->description ?: '—' }}
-                    </td>
-                    <td rowspan="{{ $rowspan }}" class="merged text-wrap" style="white-space: normal; min-width: 140px; max-width: 220px;">
-                        {{ $journalEntry->remarks ?: '—' }}
-                    </td>
+                    <td rowspan="{{ $rowspan }}" class="merged text-wrap" style="white-space: normal; min-width: 180px; max-width: 260px;" title="{{ $journalEntry->description }}">{{ $journalEntry->description ? \Illuminate\Support\Str::limit($journalEntry->description, 50, '…') : '—' }}</td>
                     <td rowspan="{{ $rowspan }}" class="merged">
-                        @if ($journalEntry->supporting_document)
-                            <i class="ti ti-paperclip me-1 text-muted"></i>{{ \Illuminate\Support\Str::limit($journalEntry->supporting_document, 40) }}
-                        @else
-                            <span class="text-muted">—</span>
-                        @endif
-                    </td>
-                    <td rowspan="{{ $rowspan }}" class="merged">{{ $formatQuarter($journalEntry->vat_quarter_filled) }}</td>
-                    <td rowspan="{{ $rowspan }}" class="merged">{{ $formatQuarter($journalEntry->itr_quarter) }}</td>
-                    <td rowspan="{{ $rowspan }}" class="merged">{{ $formatQuarter($journalEntry->ewt_quarter) }}</td>
-                    <td rowspan="{{ $rowspan }}" class="merged">
-                        @if ($hasField('receipt_date'))
-                            {{ $formatDate($journalEntry->receipt_date) }}
-                        @else
-                            —
-                        @endif
-                    </td>
-                    <td rowspan="{{ $rowspan }}" class="merged @if ($hasField('vat_category')) text-truncate @endif" @if ($hasField('vat_category')) style="max-width: 200px;" title="{{ $formatOption($journalEntry->vat_category, $vatCategoryOptions) }}" @endif>
                         @if ($hasField('vat_category'))
                             {{ $formatOption($journalEntry->vat_category, $vatCategoryOptions) }}
                         @else
@@ -313,29 +265,41 @@
                             —
                         @endif
                     </td>
-                    <td rowspan="{{ $rowspan }}" class="merged">
-                        @if ($hasField('expense_type') && $journalEntry->expense_type)
-                            {{ $journalEntry->expense_type }}
-                        @else
-                            <span class="text-muted">—</span>
-                        @endif
-                    </td>
-                    <td rowspan="{{ $rowspan }}" class="merged">
-                        @if ($hasField('government_number') && $journalEntry->government_number)
-                            {{ $journalEntry->government_number }}
-                        @else
-                            <span class="text-muted">—</span>
-                        @endif
-                    </td>
+                    <td rowspan="{{ $rowspan }}" class="merged text-truncate" style="max-width: 160px;" title="{{ $journalEntry->project?->name }}">{{ $journalEntry->project?->name ?? '—' }}</td>
                 @endif
+
+                <td>
+                    @if ($item->chartOfAccount?->display_code)
+                        <span class="text-muted">{{ $item->chartOfAccount->display_code }}</span>
+                    @endif
+                    @if ($item->chartOfAccount?->label_name)
+                        <span class="fw-semibold" title="{{ $item->chartOfAccount->label_name }}">{{ \Illuminate\Support\Str::limit($item->chartOfAccount->label_name, 50, '…') }}</span>
+                    @elseif (! $item->chartOfAccount)
+                        <span class="text-muted">—</span>
+                    @endif
+                </td>
+                <td class="text-end">@if ($item->debit > 0){{ format2Dec($item->debit) }}@endif</td>
+                <td class="text-end">@if ($item->credit > 0){{ format2Dec($item->credit) }}@endif</td>
+
                 @if ($index === 0)
-                    <td rowspan="{{ $rowspan }}" class="merged je-sticky-23">
-                        @if (! $archived)
+                    <td rowspan="{{ $rowspan }}" class="merged">
+                        @if ($journalEntry->supporting_document)
+                            <i class="ti ti-paperclip me-1 text-muted"></i><span title="{{ $journalEntry->supporting_document }}">{{ \Illuminate\Support\Str::limit($journalEntry->supporting_document, 50, '…') }}</span>
+                        @else
+                            <span class="text-muted">—</span>
+                        @endif
+                    </td>
+                    <td rowspan="{{ $rowspan }}" class="merged">{{ $formatDate($journalEntry->journal_date) }}</td>
+                    <td rowspan="{{ $rowspan }}" class="merged text-wrap" style="white-space: normal; min-width: 140px; max-width: 220px;" title="{{ $journalEntry->remarks }}">{{ $journalEntry->remarks ? \Illuminate\Support\Str::limit($journalEntry->remarks, 50, '…') : '—' }}</td>
+                    <td rowspan="{{ $rowspan }}" class="merged">{{ $formatQuarter($journalEntry->vat_quarter_filled) }}</td>
+                    <td rowspan="{{ $rowspan }}" class="merged">{{ $formatQuarter($journalEntry->itr_quarter) }}</td>
+                    <td rowspan="{{ $rowspan }}" class="merged">{{ $formatQuarter($journalEntry->ewt_quarter) }}</td>
+                    <td rowspan="{{ $rowspan }}" class="merged">{{ $formatDate($journalEntry->receipt_date) }}</td>
+                    <td rowspan="{{ $rowspan }}" class="merged je-sticky-23 text-center align-middle">
+                        @if (! $archived && ($canEdit ?? false))
                             <button type="button" class="btn btn-sm btn-outline-primary" wire:click="startEdit">
                                 <i class="ti ti-pencil me-1"></i> Edit
                             </button>
-                        @else
-                            <span class="small text-muted">Archived</span>
                         @endif
                     </td>
                 @endif
@@ -365,70 +329,30 @@
                         'bankRecons' => $bankRecons,
                     ])
                 </td>
-                <td>—</td>
-                <td class="text-end"></td>
-                <td class="text-end"></td>
+                <td rowspan="1" class="merged">{{ $formatDate($journalEntry->tax_date) }}</td>
                 <td>
                     <i class="ti ti-inbox-off me-2 text-muted"></i>
                     <span class="text-muted">No line items found.</span>
                 </td>
-                <td rowspan="1" class="merged">{{ $formatDate($journalEntry->journal_date) }}</td>
-                <td rowspan="1" class="merged">{{ $formatDate($journalEntry->tax_date) }}</td>
+                <td rowspan="1" class="merged text-wrap" style="white-space: normal; min-width: 180px; max-width: 260px;" title="{{ $journalEntry->description }}">{{ $journalEntry->description ? \Illuminate\Support\Str::limit($journalEntry->description, 50, '…') : '—' }}</td>
+                <td rowspan="1" class="merged">@if ($hasField('vat_category')){{ $formatOption($journalEntry->vat_category, $vatCategoryOptions) }}@else—@endif</td>
+                <td rowspan="1" class="merged">@if ($hasField('deductibility')){{ $formatOption($journalEntry->deductibility, $deductibilityOptions) }}@else—@endif</td>
                 <td rowspan="1" class="merged">{{ $journalEntry->project?->name ?? '—' }}</td>
-                <td rowspan="1" class="merged">{{ $journalEntry->description ?: '—' }}</td>
-                <td rowspan="1" class="merged">{{ $journalEntry->remarks ?: '—' }}</td>
-                <td rowspan="1" class="merged">
-                    @if ($journalEntry->supporting_document)
-                        <i class="ti ti-paperclip me-1 text-muted"></i>{{ \Illuminate\Support\Str::limit($journalEntry->supporting_document, 40) }}
-                    @else
-                        <span class="text-muted">—</span>
-                    @endif
-                </td>
+                <td class="text-muted">—</td>
+                <td class="text-end"></td>
+                <td class="text-end"></td>
+                <td rowspan="1" class="merged">@if ($journalEntry->supporting_document)<i class="ti ti-paperclip me-1 text-muted"></i><span title="{{ $journalEntry->supporting_document }}">{{ \Illuminate\Support\Str::limit($journalEntry->supporting_document, 50, '…') }}</span>@else<span class="text-muted">—</span>@endif</td>
+                <td rowspan="1" class="merged">{{ $formatDate($journalEntry->journal_date) }}</td>
+                <td rowspan="1" class="merged text-wrap" style="white-space: normal; min-width: 140px; max-width: 220px;" title="{{ $journalEntry->remarks }}">{{ $journalEntry->remarks ? \Illuminate\Support\Str::limit($journalEntry->remarks, 50, '…') : '—' }}</td>
                 <td rowspan="1" class="merged">{{ $formatQuarter($journalEntry->vat_quarter_filled) }}</td>
                 <td rowspan="1" class="merged">{{ $formatQuarter($journalEntry->itr_quarter) }}</td>
                 <td rowspan="1" class="merged">{{ $formatQuarter($journalEntry->ewt_quarter) }}</td>
-                <td rowspan="1" class="merged">
-                    @if ($hasField('receipt_date'))
-                        {{ $formatDate($journalEntry->receipt_date) }}
-                    @else
-                        —
-                    @endif
-                </td>
-                <td rowspan="1" class="merged">
-                    @if ($hasField('vat_category'))
-                        {{ $formatOption($journalEntry->vat_category, $vatCategoryOptions) }}
-                    @else
-                        —
-                    @endif
-                </td>
-                <td rowspan="1" class="merged">
-                    @if ($hasField('deductibility'))
-                        {{ $formatOption($journalEntry->deductibility, $deductibilityOptions) }}
-                    @else
-                        —
-                    @endif
-                </td>
-                <td rowspan="1" class="merged">
-                    @if ($hasField('expense_type') && $journalEntry->expense_type)
-                        {{ $journalEntry->expense_type }}
-                    @else
-                        <span class="text-muted">—</span>
-                    @endif
-                </td>
-                <td rowspan="1" class="merged">
-                    @if ($hasField('government_number') && $journalEntry->government_number)
-                        {{ $journalEntry->government_number }}
-                    @else
-                        <span class="text-muted">—</span>
-                    @endif
-                </td>
-                <td rowspan="1" class="merged je-sticky-23">
-                    @if (! $archived)
+                <td rowspan="1" class="merged">{{ $formatDate($journalEntry->receipt_date) }}</td>
+                <td rowspan="1" class="merged je-sticky-23 text-center align-middle">
+                    @if (! $archived && ($canEdit ?? false))
                         <button type="button" class="btn btn-sm btn-outline-primary" wire:click="startEdit">
                             <i class="ti ti-pencil me-1"></i> Edit
                         </button>
-                    @else
-                        <span class="small text-muted">Archived</span>
                     @endif
                 </td>
             </tr>

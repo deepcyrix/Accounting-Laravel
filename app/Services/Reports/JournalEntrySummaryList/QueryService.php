@@ -1,27 +1,22 @@
-<?php 
+<?php
 
 namespace App\Services\Reports\JournalEntrySummaryList;
 
-use App\Helpers\CollectionHelper;
 use App\Models\Core\JournalEntry;
+use App\Models\Inflows\Invoice;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Builder;
 
 class QueryService
 {
-
     /**
      * Get journal entries based on model classes and filters
      *
-     * @param string $organization_id
-     * @param Carbon $start
-     * @param Carbon $end
-     * @param string|null $search
-     * @param string|null $module
-     * @param array|null $allCategoryIds
-     * @param boolean|null $isTrashed
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  string  $organization_id
+     * @param  string|null  $search
+     * @param  string|null  $module
+     * @param  bool|null  $isTrashed
+     * @return Builder
      */
     public function getJournalEntries(
         $organization_id,
@@ -31,8 +26,7 @@ class QueryService
         $module = null,
         ?array $allCategoryIds = null,
         $isTrashed = false
-    )
-    {
+    ) {
         // ==========================================================
         // Build Query
         // ==========================================================
@@ -44,13 +38,14 @@ class QueryService
                 'latestStatus',
                 'journable',
                 'categories',
+                'project',
             ])
             ->search($search)
             ->orderBy('journal_date', 'desc')
             ->orderBy('code', 'desc');
 
         // Module/Source filter
-        if (!empty($module)) {
+        if (! empty($module)) {
 
             $results->where(function (Builder $q) use ($module) {
 
@@ -61,7 +56,7 @@ class QueryService
                         ->where('journable_type', 'like', '%Invoice%')
                         ->whereHasMorph(
                             'journable',
-                            [\App\Models\Inflows\Invoice::class],
+                            [Invoice::class],
                             fn ($sub) => $sub->where('category', 'sales')
                         ),
 
@@ -69,7 +64,7 @@ class QueryService
                         ->where('journable_type', 'like', '%Invoice%')
                         ->whereHasMorph(
                             'journable',
-                            [\App\Models\Inflows\Invoice::class],
+                            [Invoice::class],
                             fn ($sub) => $sub->where('category', 'service')
                         ),
 
@@ -77,7 +72,7 @@ class QueryService
                         ->where('journable_type', 'like', '%Invoice%')
                         ->whereHasMorph(
                             'journable',
-                            [\App\Models\Inflows\Invoice::class],
+                            [Invoice::class],
                             fn ($sub) => $sub->where('category', 'progress-billing')
                         ),
 

@@ -29,7 +29,21 @@ class JournalEntryFormRequest extends FormRequest
             if (isset($item['relate_id'])) {
                 if ($item['relate_id'] == 'na-selected') {
                     $journalLine[$index]['relate_id'] = null;
+                } elseif (str_starts_with((string) $item['relate_id'], 'customer:')) {
+                    $journalLine[$index]['customer_id'] = substr((string) $item['relate_id'], strlen('customer:')) ?: null;
+                    $journalLine[$index]['vendor_id'] = null;
+                    $journalLine[$index]['relate_id'] = $journalLine[$index]['customer_id'];
+                } elseif (str_starts_with((string) $item['relate_id'], 'vendor:')) {
+                    $journalLine[$index]['vendor_id'] = substr((string) $item['relate_id'], strlen('vendor:')) ?: null;
+                    $journalLine[$index]['customer_id'] = null;
+                    $journalLine[$index]['relate_id'] = $journalLine[$index]['vendor_id'];
                 }
+            }
+            if (isset($item['customer_id']) && $item['customer_id'] == 'na-selected') {
+                $journalLine[$index]['customer_id'] = null;
+            }
+            if (isset($item['vendor_id']) && $item['vendor_id'] == 'na-selected') {
+                $journalLine[$index]['vendor_id'] = null;
             }
         }
 

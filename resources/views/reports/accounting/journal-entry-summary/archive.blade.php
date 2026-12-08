@@ -139,8 +139,6 @@
       <div class="card-body">
         <div class="row">
           <div class="col-12">
-            @include('reports.accounting.journal-entry-summary._view-toggle')
-            @include('reports.accounting.journal-entry-summary.cards', ['isArchive' => true])
             @include('reports.accounting.journal-entry-summary.journal-flat-grid', ['isArchive' => true])
           </div>
         </div>

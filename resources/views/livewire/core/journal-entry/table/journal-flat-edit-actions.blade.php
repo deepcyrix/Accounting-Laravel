@@ -1,12 +1,5 @@
 {{--
     Merged Actions cell for the flat-grid edit mode.
-
-    Rendered by the caller AFTER the line cells (and after the line
-    editors), so it lands in the Actions column defined by the grid
-    header. See journal-flat-edit-header.blade.php for the merged
-    header cells, which intentionally exclude this cell.
-
-    Expected variables: $rowspan
 --}}
 <td rowspan="{{ $rowspan }}" class="merged je-sticky-23">
     <div class="d-flex flex-column gap-1">

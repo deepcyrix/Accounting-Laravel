@@ -228,8 +228,6 @@
       <div class="card-body">
         <div class="row">
           <div class="col-12">
-            @include('reports.accounting.journal-entry-summary._view-toggle')
-            @include('reports.accounting.journal-entry-summary.cards')
             @include('reports.accounting.journal-entry-summary.journal-flat-grid')
           </div>
         </div>
@@ -358,7 +356,7 @@
 
         <div class="modal-footer">
           <button type="submit" class="btn btn-primary">
-            <i class="ti ti-file-type-xml me-1"></i> Export Excel
+            <i class="ti ti-file-type-xls me-1"></i> Export Excel
           </button>
         </div>
       </form>

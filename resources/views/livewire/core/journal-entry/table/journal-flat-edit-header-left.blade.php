@@ -1,12 +1,7 @@
 {{--
     Merged header cells (left block) for the flat-grid edit mode.
 
-    Renders the Select / Code columns as merged, read-only cells. The
-    Voucher and Status values appear as small badges beneath the code.
-    Used by journal-flat-row.blade.php in editing mode.
-
-    Expected variables:
-      $journalEntry, $rowspan, $moduleLabel, $statusName, $statusBadgeClass
+    Renders Select / Code / Tax Date. Used by journal-flat-row.blade.php in editing mode.
 --}}
 <td rowspan="{{ $rowspan }}" class="merged je-flat-select je-sticky-1">
     <input class="form-check-input align-middle my-0 je-flat-checkbox"
@@ -30,4 +25,10 @@
         'statusBadgeClass' => $statusBadgeClass,
         'bankRecons' => $bankRecons ?? $journalEntry->bank_recons,
     ])
+</td>
+<td rowspan="{{ $rowspan }}" class="merged">
+    <input type="date" class="form-control form-control-sm" wire:model.defer="draft.tax_date">
+    @error('draft.tax_date')
+        <div class="text-danger small">{{ $message }}</div>
+    @enderror
 </td>

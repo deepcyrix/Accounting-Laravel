@@ -4,6 +4,7 @@ namespace App\Exports\Reports\JournalEntrySummaryList;
 
 use App\Models\Core\Category;
 use App\Services\Reports\JournalEntrySummaryList\QueryService;
+use App\Services\Reports\JournalEntrySummaryList\SupportingDocumentLinkService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\FromView;
@@ -15,10 +16,15 @@ use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 class JournalEntrySummaryBreakdown implements FromView, ShouldAutoSize, WithColumnFormatting, WithTitle
 {
     public $organization_id;
+
     public $period_range;
+
     public $search;
+
     public $status;
+
     public $module;
+
     public $allCategoryIds;
 
     public function __construct($organization_id, $period_range, $search, $status, $module, $allCategoryIds)
@@ -33,7 +39,7 @@ class JournalEntrySummaryBreakdown implements FromView, ShouldAutoSize, WithColu
 
     public function title(): string
     {
-        return "Journal Entry Breakdown";
+        return 'Journal Entry Breakdown';
     }
 
     public function view(): View
@@ -45,11 +51,11 @@ class JournalEntrySummaryBreakdown implements FromView, ShouldAutoSize, WithColu
         if ($this->period_range) {
             [$start, $end] = explode(' - ', $this->period_range);
             $start = Carbon::parse($start);
-            $end   = Carbon::parse($end);
+            $end = Carbon::parse($end);
         } else {
             // Default = This Year
             $start = now()->startOfYear();
-            $end   = now()->endOfYear();
+            $end = now()->endOfYear();
         }
 
         $search = $this->search;
@@ -60,14 +66,14 @@ class JournalEntrySummaryBreakdown implements FromView, ShouldAutoSize, WithColu
         // ==========================================================
         // Build Query
         // ==========================================================
-        $queryService = new QueryService();
+        $queryService = new QueryService;
         $query = $queryService->getJournalEntries(
             $this->organization_id,
             $start,
             $end,
             $search,
             $module,
-            !empty($allCategoryIds) ? $allCategoryIds : null
+            ! empty($allCategoryIds) ? $allCategoryIds : null
         );
 
         // Status filter
@@ -84,27 +90,28 @@ class JournalEntrySummaryBreakdown implements FromView, ShouldAutoSize, WithColu
 
         // Load with lines and related data
         $query->with([
+            'project',
             'lines' => function ($q) {
-                $q->with(['chartOfAccount', 'customer', 'vendor']);
+                $q->with([
+                    'chartOfAccount',
+                    'customer.addresses',
+                    'vendor.addresses',
+                ]);
             },
-            'categories' => function ($q) {
-                $q->with('ancestors');
-            }
-        ]);
+        $linkService = new SupportingDocumentLinkService;
+        $linkService->preload($journals);
 
-        // ==========================================================
-        // Results
-        // ==========================================================
-        $journals = $query->get();
+        foreach ($journals as $journal) {
+            $journal->supporting_document_docs = $linkService->resolveDocs($journal->journable);
+            $journal->supporting_document_links = $linkService->resolveLinks($journal->journable);
+        }
 
         // Process category hierarchies
         $parentColumns = $this->getParentCategoryColumns();
         $processedJournals = $this->mapJournalCategories($journals, $parentColumns);
-        $maxCategoryDepth = $this->getMaxCategoryDepth($journals);
 
         return view('exports.reports.journal-entry-summary-list.journal-entry-summary-breakdown', [
             'journals' => $processedJournals,
-            'maxCategoryDepth' => $maxCategoryDepth,
             'parentColumns' => $parentColumns,
         ]);
     }
@@ -140,7 +147,6 @@ class JournalEntrySummaryBreakdown implements FromView, ShouldAutoSize, WithColu
         }
     }
 
-
     private function mapJournalCategories($journals, $parentColumns)
     {
         foreach ($journals as $journal) {
@@ -162,14 +168,14 @@ class JournalEntrySummaryBreakdown implements FromView, ShouldAutoSize, WithColu
 
                 foreach ($lineage as $index => $node) {
 
-                    if (!array_key_exists($node->id, $mapped)) {
+                    if (! array_key_exists($node->id, $mapped)) {
                         continue;
                     }
 
                     // Get ONLY the immediate child under this parent
                     $child = $lineage->get($index + 1);
 
-                    if (!$child) {
+                    if (! $child) {
                         continue;
                     }
 
@@ -207,8 +213,9 @@ class JournalEntrySummaryBreakdown implements FromView, ShouldAutoSize, WithColu
     public function columnFormats(): array
     {
         return [
-            'I' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Debit Amount
-            'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Credit Amount
+            'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Debit
+            'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Credit
         ];
     }
+
 }

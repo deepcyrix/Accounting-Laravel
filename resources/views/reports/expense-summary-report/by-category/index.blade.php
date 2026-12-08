@@ -88,9 +88,9 @@
 
           <div class="mb-3">
             <label class="form-check form-switch">
-              <input 
-                class="form-check-input" 
-                type="checkbox" 
+              <input
+                class="form-check-input"
+                type="checkbox"
                 name="has_breakdowns_pdf"
                 value="1"
               >
@@ -142,9 +142,9 @@
           <div class="mb-3">
             <label class="form-check form-switch">
               {{-- <input type="hidden" name="has_breakdowns_excel" value="false"> --}}
-              <input 
-                class="form-check-input" 
-                type="checkbox" 
+              <input
+                class="form-check-input"
+                type="checkbox"
                 name="has_breakdowns_excel"
               >
               <span class="form-check-label">Include Breakdowns?</span>
@@ -155,7 +155,7 @@
 
         <div class="modal-footer">
           <button type="submit" class="btn btn-primary">
-            <i class="ti ti-file-type-xml me-1"></i> Export Excel
+            <i class="ti ti-file-type-xls me-1"></i> Export Excel
           </button>
         </div>
       </form>

@@ -8,16 +8,13 @@ use App\Http\Requests\Core\JournalEntryFormRequest;
 use App\Models\Activity;
 use App\Models\Core\ChartAccount;
 use App\Models\Core\JournalEntry;
-use App\Models\Core\JournalEntryLine;
-use App\Models\StatusFlag;
 use App\Services\Core\JournalEntry\JournalEntryService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class JournalEntryController extends Controller
 {
-
     public function __construct(
         protected JournalEntryService $formService
     ) {}
@@ -27,7 +24,9 @@ class JournalEntryController extends Controller
      */
     public function index(Request $request)
     {
-        //
+        $this->authorize('view-any', JournalEntry::class);
+
+        abort(404);
     }
 
     public function documentIndex(Request $request, $model, $cipher)
@@ -41,7 +40,7 @@ class JournalEntryController extends Controller
         // ]);
         if (! class_exists($modelClass)) {
             throw ValidationException::withMessages([
-                'model' => "Module document does not exists."
+                'model' => 'Module document does not exists.',
             ]);
         }
 
@@ -50,7 +49,7 @@ class JournalEntryController extends Controller
             ->firstOrFail();
 
         $hasCustomer = method_exists($model, 'customer') && $model->customer()->exists();
-        $hasVendor   = method_exists($model, 'payee')    && $model->payee()->exists();
+        $hasVendor = method_exists($model, 'payee') && $model->payee()->exists();
 
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -61,6 +60,7 @@ class JournalEntryController extends Controller
         $journalEntries = JournalEntry::where('organization_id', $organization->id)
             ->where('journable_type', $modelClass)
             ->where('journable_id', $model->id)
+            ->with(['lines.chartOfAccount', 'lines.customer', 'lines.vendor', 'latestStatus', 'categories'])
             ->get();
 
         return view('accounting.journal-entries.document-index', [
@@ -92,7 +92,7 @@ class JournalEntryController extends Controller
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Accounting'],
             ['link' => route('portal.journal-entries.documentIndex', ['model' => $modelClass, 'id' => encrypt($document->code)]), 'name' => "{$document->code} Journal Entries"],
-            ['name' => 'Create Journal Entry']
+            ['name' => 'Create Journal Entry'],
         ];
         $action_url = route('portal.journal-entries.store', ['model' => $modelClass, 'id' => $cipher]);
         $form_type = 'create';
@@ -109,7 +109,7 @@ class JournalEntryController extends Controller
         $tree = ChartAccount::defaultOrder()
             ->with([
                 'descendants',
-                'ancestors'
+                'ancestors',
             ])
             ->withDepth()
             ->having('depth', $maxDepth)
@@ -147,29 +147,21 @@ class JournalEntryController extends Controller
             $cipher
         );
 
-        DB::beginTransaction();
-
         try {
-            $entry = $this->formService->store(array_merge($request->all(), [
+            $this->formService->store(array_merge($request->all(), [
                 'hasCustomer' => method_exists($document, 'customer') && $document->customer()->exists(),
                 'hasVendor' => (method_exists($document, 'vendor') && $document->vendor()->exists())
                     || (method_exists($document, 'payee') && $document->payee()->exists()),
             ]), $document);
 
-            DB::commit();
-
             return redirect()
                 ->route('portal.journal-entries.documentIndex', [
                     'model' => $modelClass,
-                    'id' => $cipher
+                    'id' => $cipher,
                 ])
-                ->withSuccess("Successfully created Journal Entry");
-
-        } catch(\Exception $e) {
-
-            DB::rollBack();
-
-            \Illuminate\Support\Facades\Log::error(
+                ->withSuccess('Successfully created Journal Entry');
+        } catch (\Exception $e) {
+            Log::error(
                 "Error Creating Journal Entry {$e->getMessage()}",
                 ['stack' => $e->getTraceAsString()]
             );
@@ -179,7 +171,7 @@ class JournalEntryController extends Controller
             return redirect()
                 ->route('portal.journal-entries.documentIndex', [
                     'model' => $modelClass,
-                    'id' => $cipher
+                    'id' => $cipher,
                 ])
                 ->withDanger('Something went wrong while creating the Journal Entry. Please try again.');
         }
@@ -204,7 +196,7 @@ class JournalEntryController extends Controller
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Accounting'],
             ['link' => route('portal.journal-entries.documentIndex', ['model' => $modelClass, 'id' => encrypt($document->code)]), 'name' => "{$document->code} Journal Entries"],
-            ['name' => "Journal Entry #{$journalEntry->code}"]
+            ['name' => "Journal Entry #{$journalEntry->code}"],
         ];
 
         $statuses = [
@@ -214,11 +206,10 @@ class JournalEntryController extends Controller
             'Posted' => 'Posted',
         ];
 
-
         $activities = Activity::where('subject_type', get_class($journalEntry))
-                ->where('event', null)
-                ->where('subject_id', $journalEntry->id)
-                ->get();
+            ->where('event', null)
+            ->where('subject_id', $journalEntry->id)
+            ->get();
 
         // Get the Reviewers of the journal entry
         $reviewers = $journalEntry->reviews;
@@ -258,26 +249,26 @@ class JournalEntryController extends Controller
                 ['link' => '/', 'name' => 'Home'],
                 ['name' => 'Accounting'],
                 ['link' => route('portal.journal-entries.documentIndex', ['model' => $modelClass, 'id' => encrypt($document->code)]), 'name' => "{$document->code} Journal Entries"],
-                ['name' => 'Edit Journal Entry']
+                ['name' => 'Edit Journal Entry'],
             ];
 
-        } else if ($type == 'journal-entry-summary') {
+        } elseif ($type == 'journal-entry-summary') {
             $breadcrumbs = [
                 ['link' => '/', 'name' => 'Home'],
                 ['name' => 'Reports'],
                 ['name' => 'Accounting'],
-                ['link' => route('portal.journal-entry-summaries.index'), 'name' => "Journal Entry Summary List"],
+                ['link' => route('portal.journal-entry-summaries.index'), 'name' => 'Journal Entry Summary List'],
                 ['link' => route('portal.journal-entry-summaries.show', array_filter([
                     'journal_entry' => encrypt($journalEntry->id),
                     'model' => $journalEntry->journable ? encrypt($journalEntry->journable_type) : null,
                     'id' => $journalEntry->journable ? encrypt($journalEntry->journable->code) : null,
                     'type' => 'journal-entry-summary',
                 ])), 'name' => "Journal Entry #{$journalEntry->code}"],
-                ['name' => "Edit Journal Entry"]
+                ['name' => 'Edit Journal Entry'],
             ];
         }
 
-        $action_url = route('portal.journal-entries.update', ['journal_entry' => $journalEntry,'model' => $modelClass, 'id' => $cipher, 'type' => $type]);
+        $action_url = route('portal.journal-entries.update', ['journal_entry' => $journalEntry, 'model' => $modelClass, 'id' => $cipher, 'type' => $type]);
         $form_type = 'edit';
 
         $leaves = ChartAccount::defaultOrder()
@@ -292,7 +283,7 @@ class JournalEntryController extends Controller
         $tree = ChartAccount::defaultOrder()
             ->with([
                 'descendants',
-                'ancestors'
+                'ancestors',
             ])
             ->withDepth()
             ->having('depth', $maxDepth)
@@ -322,7 +313,7 @@ class JournalEntryController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(JournalEntryFormRequest $request, JournalEntry $journalEntry,  $modelClass, $cipher, $type = 'journal-entry')
+    public function update(JournalEntryFormRequest $request, JournalEntry $journalEntry, $modelClass, $cipher, $type = 'journal-entry')
     {
         $this->authorize('update', $journalEntry, JournalEntry::class);
 
@@ -332,14 +323,12 @@ class JournalEntryController extends Controller
             $cipher
         );
 
-
         try {
-            $this->formService->update(
+            $this->formService->{'update'}(
                 $journalEntry,
                 array_merge($request->all(), [
                     'hasCustomer' => method_exists($document, 'customer') && $document->customer()->exists(),
-                    'hasVendor'   =>
-                        (method_exists($document, 'vendor') && $document->vendor()->exists()) ||
+                    'hasVendor' => (method_exists($document, 'vendor') && $document->vendor()->exists()) ||
                         (method_exists($document, 'payee') && $document->payee()->exists()),
                 ]),
                 $document
@@ -350,30 +339,30 @@ class JournalEntryController extends Controller
                     ->route('portal.journal-entries.show', [
                         'journal_entry' => $journalEntry,
                         'model' => $modelClass,
-                        'id' => $cipher
+                        'id' => $cipher,
                     ])
-                    ->withSuccess("Successfully updated Journal Entry");
+                    ->withSuccess('Successfully updated Journal Entry');
             } elseif ($type == 'journal-entry-summary') {
                 return redirect()
                     ->route('portal.journal-entry-summaries.show', [
                         'journal_entry' => encrypt($journalEntry->id),
                         'model' => $modelClass,
-                        'id' => $cipher
+                        'id' => $cipher,
                     ])
-                    ->withSuccess("Successfully updated Journal Entry");
+                    ->withSuccess('Successfully updated Journal Entry');
             }
 
             return redirect()
                 ->route('portal.journal-entries.show', [
                     'journal_entry' => $journalEntry,
                     'model' => $modelClass,
-                    'id' => $cipher
+                    'id' => $cipher,
                 ])
-                ->withSuccess("Successfully updated Journal Entry");
+                ->withSuccess('Successfully updated Journal Entry');
 
-        } catch(\Exception $e) {
+        } catch (\Exception $e) {
 
-            \Illuminate\Support\Facades\Log::error(
+            Log::error(
                 "Error Updating Journal Entry {$e->getMessage()}",
                 ['stack' => $e->getTraceAsString()]
             );
@@ -383,7 +372,7 @@ class JournalEntryController extends Controller
             return redirect()
                 ->route('portal.journal-entries.documentIndex', [
                     'model' => $modelClass,
-                    'id' => $cipher
+                    'id' => $cipher,
                 ])
                 ->withDanger('Something went wrong while updating the Journal Entry. Please try again.');
         }
@@ -402,62 +391,27 @@ class JournalEntryController extends Controller
             ->firstOrFail();
         $this->authorize('delete', $journalEntry, JournalEntry::class);
 
-        if ($journalEntry->latestStatus->name == 'Posted') {
-            throw ValidationException::withMessages([
-                'model' => "Journal Entry cannot be archived if posted."
-            ]);
-        }
-
-        $journalEntry->delete();
+        $this->formService->destroy($journalEntry);
 
         return redirect()
-                ->route('portal.journal-entries.documentIndex', [
-                    'model' => encrypt($modelClass),
-                    'id' => $cipher
-                ])
-                ->withSuccess("Successfully deleted Journal Entry");
+            ->route('portal.journal-entries.documentIndex', [
+                'model' => encrypt($modelClass),
+                'id' => $cipher,
+            ])
+            ->withSuccess('Successfully deleted Journal Entry');
     }
 
     public function batchDelete(BulkActionsRequest $request, $model, $cipher)
     {
         $this->authorize('delete-any', JournalEntry::class);
 
-        $decipher = decrypt($cipher);
-        $modelClass = decrypt($model);
-
         $bulkids = explode(',', $request->bulkids);
-        $journalEntries = JournalEntry::find($bulkids);
-
-        $deleteCount = 0;
-        $invalidStatusCount = 0;
-        $user = auser();
-
-        foreach ($journalEntries as $journalEntry) {
-
-            // Check if document status is "Draft"
-            if ($journalEntry->latestStatus->name === 'Posted') {
-                $invalidStatusCount++;
-                continue; // Skip this document
-            }
-
-            $journalEntry->delete();
-
-            $deleteCount++;
-        }
-
-        $message = "Journal entries deleted: $deleteCount";
-        $skippedDetails = [];
-        if ($invalidStatusCount > 0) {
-            $skippedDetails[] = "$invalidStatusCount (invalid status)";
-        }
-        if (!empty($skippedDetails)) {
-            $message .= ", skipped: " . implode(", ", $skippedDetails);
-        }
+        $message = $this->formService->batchDestroy($bulkids);
 
         return redirect()
             ->route('portal.journal-entries.documentIndex', [
-                'model' => encrypt($modelClass),
-                'id' => $cipher
+                'model' => $model,
+                'id' => $cipher,
             ])
             ->withInfo($message);
     }
@@ -470,7 +424,7 @@ class JournalEntryController extends Controller
         $this->authorize('delete-any', JournalEntry::class);
         if (! class_exists($modelClass)) {
             throw ValidationException::withMessages([
-                'model' => "Module document does not exists."
+                'model' => 'Module document does not exists.',
             ]);
         }
 
@@ -482,21 +436,21 @@ class JournalEntryController extends Controller
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Accounting'],
             ['link' => route('portal.journal-entries.documentIndex', ['model' => encrypt($modelClass), 'id' => encrypt($model->code)]), 'name' => "{$model->code} Journal Entries"],
-            ['name' => 'Archives Journal Entry']
+            ['name' => 'Archives Journal Entry'],
         ];
 
         $journalEntries = JournalEntry::where('organization_id', $organization->id)
             ->onlyTrashed()
             ->where('journable_type', $modelClass)
             ->where('journable_id', $model->id)
+            ->with(['lines.chartOfAccount', 'lines.customer', 'lines.vendor', 'latestStatus', 'categories'])
             ->get();
-
 
         return view('accounting.journal-entries.archives', [
             'breadcrumbs' => $breadcrumbs,
             'modelClass' => $modelClass,
             'model' => $model,
-            'journalEntries' => $journalEntries
+            'journalEntries' => $journalEntries,
         ]);
     }
 
@@ -514,11 +468,11 @@ class JournalEntryController extends Controller
         $journalEntry->restore();
 
         return redirect()
-                ->route('portal.journal-entries.archives', [
-                    'model' => encrypt($modelClass),
-                    'id' => $cipher
-                ])
-                ->withSuccess("Successfully restored Journal Entry");
+            ->route('portal.journal-entries.archives', [
+                'model' => encrypt($modelClass),
+                'id' => $cipher,
+            ])
+            ->withSuccess('Successfully restored Journal Entry');
     }
 
     public function batchRestore(BulkActionsRequest $request, $model, $cipher)
@@ -537,10 +491,11 @@ class JournalEntryController extends Controller
         }
 
         $message = "Journal entries restored: $restoreCount";
+
         return redirect()
             ->route('portal.journal-entries.archives', array_merge(request()->all(), [
                 'model' => encrypt($modelClass),
-                'id' => $cipher
+                'id' => $cipher,
             ]))
             ->withInfo($message);
     }
@@ -559,18 +514,17 @@ class JournalEntryController extends Controller
         );
 
         return redirect()
-                ->route('portal.journal-entries.show', [
-                    'journal_entry' => $journalEntry,
-                    'model' => $model,
-                    'id' => $cipher
-                ])
-                ->withSuccess("Successfully updated Journal Entry");
+            ->route('portal.journal-entries.show', [
+                'journal_entry' => $journalEntry,
+                'model' => $model,
+                'id' => $cipher,
+            ])
+            ->withSuccess('Successfully updated Journal Entry');
     }
 
     public function forPosting(Request $request, JournalEntry $journalEntry, $model, $cipher)
     {
         $this->authorize('review', $journalEntry, JournalEntry::class);
-
 
         $this->formService->forPosting(
             array_merge($request->all(), [
@@ -580,12 +534,12 @@ class JournalEntryController extends Controller
         );
 
         return redirect()
-                ->route('portal.journal-entries.show', [
-                    'journal_entry' => $journalEntry,
-                    'model' => $model,
-                    'id' => $cipher
-                ])
-                ->withSuccess("Successfully updated Journal Entry");
+            ->route('portal.journal-entries.show', [
+                'journal_entry' => $journalEntry,
+                'model' => $model,
+                'id' => $cipher,
+            ])
+            ->withSuccess('Successfully updated Journal Entry');
     }
 
     public function batchForPosting(BulkActionsRequest $request)
@@ -595,8 +549,8 @@ class JournalEntryController extends Controller
         $result = $this->formService->batchForPosting($request->bulkids);
 
         $message = "Journal entries moved to posting: {$result['forPostingCount']}";
-        if (!empty($result['skippedDetails'])) {
-            $message .= ", skipped: " . implode(", ", $result['skippedDetails']);
+        if (! empty($result['skippedDetails'])) {
+            $message .= ', skipped: '.implode(', ', $result['skippedDetails']);
         }
 
         return redirect()
@@ -614,13 +568,14 @@ class JournalEntryController extends Controller
             ]),
             $journalEntry,
         );
+
         return redirect()
-                ->route('portal.journal-entries.show', [
-                    'journal_entry' => $journalEntry,
-                    'model' => $model,
-                    'id' => $cipher
-                ])
-                ->withSuccess("Successfully updated Journal Entry");
+            ->route('portal.journal-entries.show', [
+                'journal_entry' => $journalEntry,
+                'model' => $model,
+                'id' => $cipher,
+            ])
+            ->withSuccess('Successfully updated Journal Entry');
     }
 
     public function batchPost(BulkActionsRequest $request)
@@ -630,8 +585,8 @@ class JournalEntryController extends Controller
         $result = $this->formService->batchPost($request->bulkids);
 
         $message = "Journal entries posted: {$result['postedCount']}";
-        if (!empty($result['skippedDetails'])) {
-            $message .= ", skipped: " . implode(", ", $result['skippedDetails']);
+        if (! empty($result['skippedDetails'])) {
+            $message .= ', skipped: '.implode(', ', $result['skippedDetails']);
         }
 
         return redirect()
@@ -651,12 +606,12 @@ class JournalEntryController extends Controller
         );
 
         return redirect()
-                ->route('portal.journal-entries.show', [
-                    'journal_entry' => $journalEntry,
-                    'model' => $model,
-                    'id' => $cipher
-                ])
-                ->withSuccess("Successfully updated Journal Entry");
+            ->route('portal.journal-entries.show', [
+                'journal_entry' => $journalEntry,
+                'model' => $model,
+                'id' => $cipher,
+            ])
+            ->withSuccess('Successfully updated Journal Entry');
     }
 
     public function batchUnpost(BulkActionsRequest $request)
@@ -666,8 +621,8 @@ class JournalEntryController extends Controller
         $result = $this->formService->batchUnpost($request->bulkids);
 
         $message = "Journal entries unposted: {$result['unPostedCount']}";
-        if (!empty($result['skippedDetails'])) {
-            $message .= ", skipped: " . implode(", ", $result['skippedDetails']);
+        if (! empty($result['skippedDetails'])) {
+            $message .= ', skipped: '.implode(', ', $result['skippedDetails']);
         }
 
         return redirect()

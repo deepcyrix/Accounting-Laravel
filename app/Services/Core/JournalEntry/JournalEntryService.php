@@ -120,6 +120,12 @@ class JournalEntryService
                 if ($hasVendor) {
                     $line->vendor_id = $item['relate_id'] ?? null;
                 }
+                if (! $hasCustomer && ! $hasVendor) {
+                    $customerId = $item['customer_id'] ?? null;
+                    $vendorId = $item['vendor_id'] ?? null;
+                    $line->customer_id = ($customerId && $customerId !== 'na-selected') ? $customerId : null;
+                    $line->vendor_id = ($vendorId && $vendorId !== 'na-selected') ? $vendorId : null;
+                }
 
                 $line->debit = $item['debit'] ?? 0;
                 $line->credit = $item['credit'] ?? 0;
@@ -227,11 +233,19 @@ class JournalEntryService
                     }
 
                     $newCustomerId = $hasCustomer ? ($item['relate_id'] ?? null) : null;
+                    if (! $hasCustomer && ! $hasVendor) {
+                        $raw = $item['customer_id'] ?? null;
+                        $newCustomerId = ($raw && $raw !== 'na-selected') ? $raw : null;
+                    }
                     if ($line->customer_id != $newCustomerId) {
                         $updateData['customer_id'] = $newCustomerId;
                     }
 
                     $newVendorId = $hasVendor ? ($item['relate_id'] ?? null) : null;
+                    if (! $hasCustomer && ! $hasVendor) {
+                        $raw = $item['vendor_id'] ?? null;
+                        $newVendorId = ($raw && $raw !== 'na-selected') ? $raw : null;
+                    }
                     if ($line->vendor_id != $newVendorId) {
                         $updateData['vendor_id'] = $newVendorId;
                     }
@@ -257,12 +271,21 @@ class JournalEntryService
                     }
                 } else {
                     // Create new line
+                    $customerId = $hasCustomer ? ($item['relate_id'] ?? null) : null;
+                    $vendorId = $hasVendor ? ($item['relate_id'] ?? null) : null;
+                    if (! $hasCustomer && ! $hasVendor) {
+                        $rawCustomer = $item['customer_id'] ?? null;
+                        $rawVendor = $item['vendor_id'] ?? null;
+                        $customerId = ($rawCustomer && $rawCustomer !== 'na-selected') ? $rawCustomer : null;
+                        $vendorId = ($rawVendor && $rawVendor !== 'na-selected') ? $rawVendor : null;
+                    }
+
                     $line = JournalEntryLine::create([
                         'organization_id' => $organization->id,
                         'journal_entry_id' => $journalEntry->id,
                         'chart_of_account_id' => $item['account_id'],
-                        'customer_id' => $hasCustomer ? ($item['relate_id'] ?? null) : null,
-                        'vendor_id' => $hasVendor ? ($item['relate_id'] ?? null) : null,
+                        'customer_id' => $customerId,
+                        'vendor_id' => $vendorId,
                         'debit' => $item['debit'] ?? 0,
                         'credit' => $item['credit'] ?? 0,
                     ]);
@@ -572,5 +595,47 @@ class JournalEntryService
             default:
                 throw ValidationException::withMessages(['submit_status' => 'Invalid Status']);
         }
+    }
+
+    public function destroy(JournalEntry $journalEntry): void
+    {
+        if ($journalEntry->latestStatus->name == 'Posted') {
+            throw ValidationException::withMessages([
+                'model' => 'Journal Entry cannot be archived if posted.',
+            ]);
+        }
+
+        $journalEntry->delete();
+    }
+
+    public function batchDestroy(array $ids): string
+    {
+        $journalEntries = JournalEntry::find($ids);
+
+        $deleteCount = 0;
+        $invalidStatusCount = 0;
+
+        foreach ($journalEntries as $journalEntry) {
+            if ($journalEntry->latestStatus->name === 'Posted') {
+                $invalidStatusCount++;
+
+                continue;
+            }
+
+            $journalEntry->delete();
+
+            $deleteCount++;
+        }
+
+        $message = "Journal entries deleted: $deleteCount";
+        $skippedDetails = [];
+        if ($invalidStatusCount > 0) {
+            $skippedDetails[] = "$invalidStatusCount (invalid status)";
+        }
+        if (! empty($skippedDetails)) {
+            $message .= ', skipped: '.implode(', ', $skippedDetails);
+        }
+
+        return $message;
     }
 }

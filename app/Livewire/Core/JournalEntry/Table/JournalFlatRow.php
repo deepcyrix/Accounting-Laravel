@@ -41,6 +41,7 @@ class JournalFlatRow extends JournalEntryEditor
                 'accountOptions' => [],
                 'customerOptions' => [],
                 'vendorOptions' => [],
+                'expenseAccountOptions' => [],
                 'hasCustomer' => false,
                 'hasVendor' => false,
             ]);
@@ -49,6 +50,8 @@ class JournalFlatRow extends JournalEntryEditor
         $data = $this->editorViewData();
         $data['journalEntryItems'] = $data['journalEntry']->lines->sortBy('id')->values();
         $data['loaded'] = true;
+        $data['editing'] = $this->editing;
+        $data['archived'] = $this->archived;
 
         return view('livewire.core.journal-entry.table.journal-flat-row', $data);
     }

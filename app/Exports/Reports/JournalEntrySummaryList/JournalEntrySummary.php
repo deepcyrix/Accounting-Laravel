@@ -3,6 +3,7 @@
 namespace App\Exports\Reports\JournalEntrySummaryList;
 
 use App\Services\Reports\JournalEntrySummaryList\QueryService;
+use App\Services\Reports\JournalEntrySummaryList\SupportingDocumentLinkService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\FromView;
@@ -14,9 +15,13 @@ use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 class JournalEntrySummary implements FromView, ShouldAutoSize, WithColumnFormatting, WithTitle
 {
     public $organization_id;
+
     public $period_range;
+
     public $search;
+
     public $status;
+
     public $module;
 
     public function __construct($organization_id, $period_range, $search, $status, $module)
@@ -30,7 +35,7 @@ class JournalEntrySummary implements FromView, ShouldAutoSize, WithColumnFormatt
 
     public function title(): string
     {
-        return "Journal Entry Summary List";
+        return 'Journal Entry Summary List';
     }
 
     public function view(): View
@@ -42,21 +47,21 @@ class JournalEntrySummary implements FromView, ShouldAutoSize, WithColumnFormatt
         if ($this->period_range) {
             [$start, $end] = explode(' - ', $this->period_range);
             $start = Carbon::parse($start);
-            $end   = Carbon::parse($end);
+            $end = Carbon::parse($end);
         } else {
             // Default = This Year
             $start = now()->startOfYear();
-            $end   = now()->endOfYear();
+            $end = now()->endOfYear();
         }
 
         $search = $this->search;
         $status = $this->status;
         $module = $this->module;
 
-         // ==========================================================
+        // ==========================================================
         // Build Query
         // ==========================================================
-        $queryService = new QueryService();
+        $queryService = new QueryService;
         $query = $queryService->getJournalEntries(
             $this->organization_id,
             $start,
@@ -77,21 +82,40 @@ class JournalEntrySummary implements FromView, ShouldAutoSize, WithColumnFormatt
             }
         });
 
+        $query->with([
+            'project',
+            'lines' => function ($q) {
+                $q->with([
+                    'chartOfAccount',
+                    'customer.addresses',
+                    'vendor.addresses',
+                ]);
+            },
+        ]);
+
         // ==========================================================
         // Results
         // ==========================================================
         $journals = $query->get();
 
+        $linkService = new SupportingDocumentLinkService;
+        $linkService->preload($journals);
+
+        foreach ($journals as $journal) {
+            $journal->supporting_document_docs = $linkService->resolveDocs($journal->journable);
+            $journal->supporting_document_links = $linkService->resolveLinks($journal->journable);
+        }
+
         return view('exports.reports.journal-entry-summary-list.journal-entry-summary', [
-            'journals' => $journals
+            'journals' => $journals,
         ]);
     }
 
     public function columnFormats(): array
     {
         return [
-            'E' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Debit Amount
-            'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Credit Amount
+            'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Debit
+            'M' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Credit
         ];
     }
 }

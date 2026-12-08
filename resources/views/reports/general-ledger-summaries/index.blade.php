@@ -146,7 +146,7 @@
 
         <div class="modal-footer">
           <button type="submit" class="btn btn-primary">
-            <i class="ti ti-file-type-xml me-1"></i> Export Excel
+            <i class="ti ti-file-type-xls me-1"></i> Export Excel
           </button>
         </div>
       </form>

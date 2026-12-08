@@ -24,8 +24,32 @@ class JournalEntryLineRepeater extends Component
 
     public $hasVendor;
 
-    public function mount($journal_entry_id, $model, $hasCustomer, $hasVendor)
+    public $shared = [];
+
+    public $isOutflowModel = false;
+
+    public $isInflowGovModel = false;
+
+    public $isGeneral = false;
+
+    public $expenseTypes = [];
+
+    public $showProject = false;
+
+    public $projectOptions = [];
+
+    public $editableProject = false;
+
+    public function mount($journal_entry_id, $model, $hasCustomer, $hasVendor, $shared = [], $isOutflowModel = false, $isInflowGovModel = false, $expenseTypes = [], $showProject = false, $projectOptions = [], $editableProject = false, $isGeneral = false)
     {
+        $this->isOutflowModel = (bool) $isOutflowModel;
+        $this->isInflowGovModel = (bool) $isInflowGovModel;
+        $this->isGeneral = (bool) $isGeneral;
+        $this->expenseTypes = is_array($expenseTypes) ? $expenseTypes : collect($expenseTypes)->toArray();
+        $this->shared = is_array($shared) ? $shared : [];
+        $this->showProject = (bool) $showProject;
+        $this->projectOptions = is_array($projectOptions) ? $projectOptions : collect($projectOptions)->toArray();
+        $this->editableProject = (bool) $editableProject;
         $this->model = $model;
         $this->hasCustomer = $hasCustomer;
         $this->hasVendor = $hasVendor;
@@ -67,11 +91,16 @@ class JournalEntryLineRepeater extends Component
             ->findOrFail($journal_entry_id);
 
         $this->itemArray = $journal_entry->lines->map(function ($item) {
+            $customerId = $item->customer?->id;
+            $vendorId = $item->vendor?->id;
+
             return [
                 'id' => $item->id,
                 'account_id' => $item->chartOfAccount->id,
                 // 'remarks' => $item->remarks,
-                'relate_id' => $item->customer?->id ?? ($item->vendor?->id ?? 'na-selected'),
+                'relate_id' => $customerId ?? ($vendorId ?? 'na-selected'),
+                'customer_id' => $customerId ?? 'na-selected',
+                'vendor_id' => $vendorId ?? 'na-selected',
                 'debit' => $item->debit > 0 ? $item->debit : null,
                 'credit' => $item->credit > 0 ? $item->credit : null,
             ];
@@ -87,6 +116,8 @@ class JournalEntryLineRepeater extends Component
             'account_id' => '',
             // 'remarks' => '',
             'relate_id' => null,
+            'customer_id' => null,
+            'vendor_id' => null,
             'debit' => null,
             'credit' => null,
         ];
@@ -129,7 +160,7 @@ class JournalEntryLineRepeater extends Component
         $customer_options = [];
         $vendor_options = [];
 
-        if ($this->hasCustomer) {
+        if ($this->hasCustomer || $this->isGeneral) {
             $customer_options = Customer::organizationWide()
                 ->get()
                 ->map(function ($item) {
@@ -140,7 +171,7 @@ class JournalEntryLineRepeater extends Component
                 });
         }
 
-        if ($this->hasVendor) {
+        if ($this->hasVendor || $this->isGeneral) {
             $vendor_options = Vendor::organizationWide()
                 ->get()
                 ->map(function ($item) {

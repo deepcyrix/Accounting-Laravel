@@ -222,6 +222,9 @@ class ManualJournalEntryController extends Controller
         // Get the Reviewers of the journal entry
         $reviewers = $journalEntry->reviews;
 
+        $hasCustomer = $journalEntry->has_customer || $journalEntry->lines->contains(fn ($l) => ! is_null($l->customer_id));
+        $hasVendor = $journalEntry->has_vendor || $journalEntry->lines->contains(fn ($l) => ! is_null($l->vendor_id));
+
         return view('accounting.manual-journal-entries.show', [
             'breadcrumbs' => [
                 ['link' => '/', 'name' => 'Home'],
@@ -236,8 +239,8 @@ class ManualJournalEntryController extends Controller
             'activities' => $activities,
             'journalEntry' => $journalEntry,
             'reviewers' => $reviewers,
-            'hasCustomer' => $journalEntry->has_customer,
-            'hasVendor'   => $journalEntry->has_vendor,
+            'hasCustomer' => $hasCustomer,
+            'hasVendor'   => $hasVendor,
         ]);
     }
 

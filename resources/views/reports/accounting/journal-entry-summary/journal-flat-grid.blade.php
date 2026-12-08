@@ -23,25 +23,23 @@
         <tr>
           <th class="dtheader je-sticky-1"><span class="sr-only">Select</span></th>
           <th class="dtheader je-sticky-2">Code</th>
-          <th class="dtheader">Account</th>
+          <th class="dtheader">Tax Date</th>
+          <th class="dtheader">Counterparty</th>
+          <th class="dtheader">Description</th>
+          <th class="dtheader">VAT Category</th>
+          <th class="dtheader">Deductibility</th>
+          <th class="dtheader">Project Name</th>
+          <th class="dtheader">GL Account</th>
           <th class="dtheader text-end">Debit</th>
           <th class="dtheader text-end">Credit</th>
-          <th class="dtheader">Counterparty</th>
-          <th class="dtheader">Posting Date</th>
-          <th class="dtheader">Tax Date</th>
-          <th class="dtheader">Project</th>
-          <th class="dtheader">Description</th>
-          <th class="dtheader">Remarks</th>
           <th class="dtheader">Supporting Doc</th>
+          <th class="dtheader">Posting Date</th>
+          <th class="dtheader">Remarks</th>
           <th class="dtheader">VAT Qtr</th>
           <th class="dtheader">ITR Qtr</th>
           <th class="dtheader">EWT Qtr</th>
           <th class="dtheader">Receipt Date</th>
-          <th class="dtheader">VAT Category</th>
-          <th class="dtheader">Deductibility</th>
-          <th class="dtheader">Expense Type</th>
-          <th class="dtheader">Government Number</th>
-          <th class="dtheader je-sticky-23">Actions</th>
+          <th class="dtheader text-center je-sticky-23">Action</th>
         </tr>
       </thead>
 
@@ -53,7 +51,7 @@
       @empty
         <tbody>
           <tr>
-            <td colspan="21" class="text-center text-muted py-5">
+            <td colspan="19" class="text-center text-muted py-5">
               <i class="ti ti-inbox-off me-2"></i>
               <span>No journal entries found.</span>
             </td>

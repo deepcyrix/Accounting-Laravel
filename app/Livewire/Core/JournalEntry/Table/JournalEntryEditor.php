@@ -96,6 +96,7 @@ abstract class JournalEntryEditor extends Component
                     'chart_of_account_id' => $line->chart_of_account_id,
                     'customer_id' => $line->customer_id,
                     'vendor_id' => $line->vendor_id,
+                    'counterparty' => $line->customer_id ? ('customer:'.$line->customer_id) : ($line->vendor_id ? ('vendor:'.$line->vendor_id) : null),
                     'debit' => (string) $line->debit,
                     'credit' => (string) $line->credit,
                 ],
@@ -123,7 +124,7 @@ abstract class JournalEntryEditor extends Component
             $data = $data[0];
         }
 
-        $pattern = '/^je-card-'.$this->journalEntryId.'-line-(\d+)-(account|vendor)$/';
+        $pattern = '/^je-card-'.$this->journalEntryId.'-line-(\d+)-(account|vendor|counterparty)$/';
         if (! preg_match($pattern, (string) ($data['name'] ?? ''), $matches)) {
             // Header-level expense type select (TaskSelect).
             $headerPattern = '/^je-card-'.$this->journalEntryId.'-expense-type$/';
@@ -151,7 +152,15 @@ abstract class JournalEntryEditor extends Component
             return;
         }
 
-        $field = $matches[2] === 'account' ? 'chart_of_account_id' : 'vendor_id';
+        $field = match ($matches[2]) {
+            'account' => 'chart_of_account_id',
+            'vendor' => 'vendor_id',
+            'counterparty' => 'counterparty',
+            default => null,
+        };
+        if (! $field) {
+            return;
+        }
         $value = $data['value'] ?? null;
         $this->lineDrafts[$lineId][$field] = $value === '' ? null : $value;
     }
@@ -203,6 +212,24 @@ abstract class JournalEntryEditor extends Component
             return;
         }
 
+        foreach ($this->lineDrafts as &$lineDraft) {
+            if (! is_array($lineDraft)) {
+                continue;
+            }
+            $counterparty = $lineDraft['counterparty'] ?? null;
+            if (is_string($counterparty) && str_starts_with($counterparty, 'customer:')) {
+                $lineDraft['customer_id'] = (int) substr($counterparty, strlen('customer:'));
+                $lineDraft['vendor_id'] = null;
+            } elseif (is_string($counterparty) && str_starts_with($counterparty, 'vendor:')) {
+                $lineDraft['vendor_id'] = (int) substr($counterparty, strlen('vendor:'));
+                $lineDraft['customer_id'] = null;
+            } elseif (array_key_exists('counterparty', $lineDraft) && ($counterparty === '' || $counterparty === null || $counterparty === 'na-selected')) {
+                $lineDraft['customer_id'] = null;
+                $lineDraft['vendor_id'] = null;
+            }
+        }
+        unset($lineDraft);
+
         foreach ($this->lineDrafts as $lineId => $lineDraft) {
             $rules["lineDrafts.{$lineId}.chart_of_account_id"] = ['required', 'integer'];
             $rules["lineDrafts.{$lineId}.customer_id"] = ['nullable', 'integer'];
@@ -212,6 +239,9 @@ abstract class JournalEntryEditor extends Component
         }
 
         foreach ($this->lineDrafts as &$lineDraft) {
+            if (! is_array($lineDraft)) {
+                continue;
+            }
             foreach (['debit', 'credit'] as $amountField) {
                 if (is_string($lineDraft[$amountField] ?? null)) {
                     $lineDraft[$amountField] = str_replace(',', '', $lineDraft[$amountField]);
@@ -331,6 +361,7 @@ abstract class JournalEntryEditor extends Component
             'accountOptions' => $this->editing ? $this->accountOptions() : [],
             'customerOptions' => $this->editing ? $this->customerOptions() : [],
             'vendorOptions' => $this->editing ? $this->vendorOptions() : [],
+            'counterpartyOptions' => $this->editing ? $this->counterpartyOptions() : [],
             'expenseAccountOptions' => $this->editing ? $this->expenseAccountOptions() : [],
             'hasCustomer' => $entry->lines()->whereNotNull('customer_id')->exists(),
             'hasVendor' => $entry->lines()->whereNotNull('vendor_id')->exists(),
@@ -394,7 +425,7 @@ abstract class JournalEntryEditor extends Component
 
         $basename = $entry->journable_type ? class_basename($entry->journable_type) : null;
         $extraFields = match (true) {
-            $entry->journable === null => array_merge($outflowFields, $inflowFields),
+            $entry->journable === null, $basename === 'BankTransaction' => array_merge($outflowFields, $inflowFields),
             in_array($basename, $outflowModules, true) => $outflowFields,
             in_array($basename, $inflowModules, true) => $inflowFields,
             default => [],
@@ -436,6 +467,21 @@ abstract class JournalEntryEditor extends Component
                 $vendor->id => $vendor->entry,
             ])
             ->all();
+    }
+
+    private function counterpartyOptions(): array
+    {
+        $options = [];
+
+        foreach (Vendor::organizationWide()->orderBy('id')->get() as $vendor) {
+            $options['vendor:'.$vendor->id] = '[Vendor] '.($vendor->entry ?? '');
+        }
+
+        foreach (Customer::organizationWide()->orderBy('id')->get() as $customer) {
+            $options['customer:'.$customer->id] = '[Customer] '.($customer->entry ?? '');
+        }
+
+        return $options;
     }
 
     private function expenseAccountOptions(): array

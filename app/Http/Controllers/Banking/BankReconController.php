@@ -87,27 +87,27 @@ class BankReconController extends Controller
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
             ['name' => 'Bank Recons'],
-            ['name' => "Bank Recon {$bankRecon->code}"]
+            ['name' => "Bank Recon {$bankRecon->code}"],
             // ['link' => route($this->getReturnPath('index')), 'name' => $this->moduleTitlePlural],
             // ['link' => route($this->getReturnPath('show'), encrypt($invoice->code)), 'name' => "$this->moduleTitleSingular Entry details"],
             // ['name' => "Debit note for $invoice->code"],
         ];
 
         $activity = Activity::where('subject_type', BankRecon::class)
-                ->where('subject_id', $bankRecon->id)
-                ->where('event', 'created')
-                ->where('log_name', 'bank_recons')
-                ->first();
+            ->where('subject_id', $bankRecon->id)
+            ->where('event', 'created')
+            ->where('log_name', 'bank_recons')
+            ->first();
 
-        $causer = $activity?->causer->full_name ?? "System Generated";
+        $causer = $activity?->causer->full_name ?? 'System Generated';
 
         $bankTransaction = $bankRecon->bankTransactions;
         $bankAccount = $bankRecon->bankAccount;
 
         // Failsafe checker if existing
         if (
-            !$bankTransaction ||
-            !$bankAccount
+            ! $bankTransaction ||
+            ! $bankAccount
         ) {
             throw ValidationException::withMessages([
                 'bank_recon' => 'Invalid Bank Recon: Missing bank transaction or bank account.',
@@ -122,19 +122,21 @@ class BankReconController extends Controller
 
         if ($bankTransaction) {
             $relationMap = [
-                'paymentRequests'         => 'Payment Request',
-                'invoices'                => 'Invoice',
-                'cashVouchers'            => 'Cash Voucher',
-                'checkVouchers'           => 'Check Voucher',
-                'telexVouchers'           => 'Telex Voucher',
-                'disbursementVouchers'    => 'Disbursement Voucher',
-                'budgetAllocations'       => 'Budget Allocation',
+                'paymentRequests' => 'Payment Request',
+                'invoices' => 'Invoice',
+                'cashVouchers' => 'Cash Voucher',
+                'checkVouchers' => 'Check Voucher',
+                'telexVouchers' => 'Telex Voucher',
+                'disbursementVouchers' => 'Disbursement Voucher',
+                'budgetAllocations' => 'Budget Allocation',
                 'acknowledgementReceipts' => 'Acknowledgement Receipt',
-                'otherInflows'            => 'Other Inflow',
+                'otherInflows' => 'Other Inflow',
             ];
 
             foreach ($relationMap as $relation => $typeLabel) {
-                if (!method_exists($bankTransaction, $relation)) continue;
+                if (! method_exists($bankTransaction, $relation)) {
+                    continue;
+                }
 
                 foreach ($bankTransaction->{$relation} as $item) {
                     $allocated = (float) ($item->pivot->allocated_amount ?? 0);
@@ -155,9 +157,9 @@ class BankReconController extends Controller
         }
 
         $totals = [
-            'allocated'   => $totalAllocated,
+            'allocated' => $totalAllocated,
             'outstanding' => $totalOutstanding,
-            'reconciled'  => $totalAllocated - $totalOutstanding,
+            'reconciled' => $totalAllocated - $totalOutstanding,
         ];
         // --- END: Normalize reconciled data ---
 
@@ -168,7 +170,7 @@ class BankReconController extends Controller
             'causer' => $causer,
             'bankRecon' => $bankRecon,
             'transactions' => $transactions,
-            'totals' => $totals
+            'totals' => $totals,
         ]);
 
     }

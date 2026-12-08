@@ -7,49 +7,40 @@
       <th>Description</th>            <!-- D -->
       <th>Account Code</th>           <!-- E -->
       <th>Account Name</th>           <!-- F -->
-      <th>Customer</th>               <!-- G -->
-      <th>Vendor</th>                 <!-- H -->
+      <th>Name</th>                    <!-- G -->
+      <th>TIN</th>                     <!-- H -->
+      <th>Address</th>                 <!-- I -->
       <th>Debit Amount</th>           <!-- I -->
       <th>Credit Amount</th>          <!-- J -->
       <th>Status</th>                 <!-- K -->
       <th>Source Module</th>          <!-- L -->
-      <th>Supporting Document</th>    <!-- M -->
-      <th>VAT Category</th>           <!-- N -->
-      <th>Deductibility</th>          <!-- O -->
-      <th>Transaction Month</th>      <!-- P -->
-      <th>Tax Month</th>              <!-- Q -->
-      <th>VAT Quarter Filed</th>      <!-- R -->
-      <th>ITR Quarter</th>            <!-- S -->
-      <th>EWT Quarter</th>            <!-- T -->
-      <th>Bank Recon ID</th>          <!-- U -->
+      <th>VAT Category</th>           <!-- M -->
+      <th>Deductibility</th>          <!-- N -->
+      <th>Transaction Month</th>      <!-- O -->
+      <th>Tax Month</th>              <!-- P -->
+      <th>VAT Quarter Filed</th>      <!-- Q -->
+      <th>ITR Quarter</th>            <!-- R -->
+      <th>EWT Quarter</th>            <!-- S -->
+      <th>Bank Recon ID</th>          <!-- T -->
       @foreach($parentColumns as $rootName)
         <th>{{ $rootName }}</th>
       @endforeach
-      <th>Source Link</th>            <!-- P -->
+      <th>Source Link</th>
+      <th>Supporting Documents [docs]</th>
+      <th>Supporting Documents [links]</th>
     </tr>
   </thead>
   <tbody>
     @forelse($journals as $journal)
-
       @php
-        $model = null;
-        if ($journal->journable) {
-          $model = $journal->journable;
-        }
+        $model = $journal->journable ?? null;
       @endphp
-      <!-- Journal Entry Line Items -->
       @forelse($journal->lines as $line)
-        <!-- No category hierarchies for line item -->
         <tr>
-          <!-- Code -->
           <td>{{ $journal->code }}</td>
-          <!-- Date[REPEAT] -->
-          <td>{{ $journal->journal_date->format('M d, Y') }}</td>
-          <!-- Project[REPEAT] -->
+          <td>{{ $journal->journal_date ? $journal->journal_date->format('M d, Y') : '' }}</td>
           <td>{{ $journal->project?->name }}</td>
-          <!-- Description[REPEAT] -->
           <td>{{ $journal->description }}</td>
-          <!-- Account Code -->
           <td>
             @if ($line->chartOfAccount)
               {{ $line->chartOfAccount->display_code }}
@@ -57,7 +48,6 @@
               -
             @endif
           </td>
-          <!-- Account Name -->
           <td>
             @if ($line->chartOfAccount)
               @if ($line->chartOfAccount->trashed())
@@ -69,22 +59,17 @@
               -
             @endif
           </td>
-          <!-- Customer / Vendor -->
-          <td>
-            @if ($line->customer)
-              {{ $line->customer->entry }}
-            @else
-              -
-            @endif
-          </td>
-          <!-- Vendor -->
-          <td>
-            @if ($line->vendor)
-              {{ $line->vendor->entry }}
-            @else
-              -
-            @endif
-          </td>
+          <!-- Counterparty -->
+          @php
+            $party = $line->customer ?: $line->vendor;
+            $partyAddr = optional(optional($party)->primaryAddress())->entry_display
+              ?: optional(optional($party)->billingAddress())->entry_display
+              ?: optional(optional(optional($party)->addresses)->first())->entry_display
+              ?: '-';
+          @endphp
+          <td>{{ optional($party)->entry ?? '-' }}</td>
+          <td>{{ optional($party)->tin ?: '-' }}</td>
+          <td>{{ $partyAddr }}</td>
           <!-- Debit Amount -->
           <td>
             @if ($line->debit > 0)
@@ -132,43 +117,15 @@
               Manual Journal
             @endif
           </td>
-          <!-- Supporting Document -->
-          <td>{{ $journal->supporting_document }}</td>
           <!-- VAT Category -->
           <td>{{ parseCollectibleType($journal?->vat_category ?? '') }}</td>
-          <!-- Deductibility -->
           <td>{{ parseCollectibleType($journal?->deductibility ?? '') }}</td>
-          <!-- Transaction Month -->
-          <td>
-            @if ($journal->journal_date)
-              {{ $journal->journal_date->format('m') }}_{{ $journal->journal_date->format('M') }}
-            @else
-              -
-            @endif
-          </td>
-          <!-- Tax Month -->
-          <td>
-            @if ($journal->tax_date)
-              {{ \Carbon\Carbon::parse($journal->tax_date)->format('m') }}_{{ \Carbon\Carbon::parse($journal->tax_date)->format('M') }}
-            @else
-              -
-            @endif
-          </td>
-          <!-- VAT Quarter Filed -->
-          <td>{{ ucfirst($journal->vat_quarter_filed ?? '-') }}</td>
-          <!-- ITR Quarter -->
-          <td>{{ ucfirst($journal->itr_quarter ?? '-') }}</td>
-          <!-- EWT Quarter -->
-          <td>{{ ucfirst($journal->ewt_quarter ?? '-') }}</td>
-          <!-- Bank Recon ID -->
-          <td>
-            @if($journal->bank_recons->isNotEmpty())
-              {{ $journal->bank_recons->pluck('code')->implode(', ') }}
-            @else
-              —
-            @endif
-          </td>
-          <!-- Category Level Columns (all empty) -->
+          <td>{{ $journal->journal_date ? $journal->journal_date->format('m') . '_' . $journal->journal_date->format('M') : '-' }}</td>
+          <td>{{ $journal->tax_date ? \Carbon\Carbon::parse($journal->tax_date)->format('m') . '_' . \Carbon\Carbon::parse($journal->tax_date)->format('M') : '-' }}</td>
+          <td>{{ $journal->vat_quarter_filed ? strtoupper($journal->vat_quarter_filed) : '-' }}</td>
+          <td>{{ $journal->itr_quarter ? strtoupper($journal->itr_quarter) : '-' }}</td>
+          <td>{{ $journal->ewt_quarter ? strtoupper($journal->ewt_quarter) : '-' }}</td>
+          <td>{{ method_exists($journal, 'bankRecons') ? ($journal->bankRecons->pluck('code')->implode(', ') ?: '—') : '—' }}</td>
           @foreach($parentColumns as $rootId => $rootName)
             <td>{{ $journal->categoryColumns[$rootId] ?? '-' }}</td>
           @endforeach
@@ -180,20 +137,49 @@
               -
             @endif
           </td>
+          <!-- Supporting Documents [docs] -->
+          <td>
+            {!! collect($journal->supporting_document_docs)->map(fn ($url) => e($url))->implode('<br>') ?: '-' !!}
+          </td>
+          <!-- Supporting Documents [links] -->
+          <td>
+            {!! collect($journal->supporting_document_links)->map(fn ($url) => e($url))->implode('<br>') ?: '-' !!}
+          </td>
         </tr>
       @empty
         <tr>
-          <td colspan="{{ 12 + $maxCategoryDepth + 1 }}">
-            <em>No line items</em>
-          </td>
+          <td>{{ $journal->code }}</td>
+          <td>{{ $journal->journal_date ? $journal->journal_date->format('M d, Y') : '' }}</td>
+          <td>{{ $journal->project?->name }}</td>
+          <td>{{ $journal->description }}</td>
+          <td>-</td>
+          <td>-</td>
+          <td>-</td>
+          <td>-</td>
+          <td>-</td>
+          <td>-</td>
+          <td>-</td>
+          <td>{{ $journal->latestStatus?->name ?? 'No Status' }}</td>
+          <td>{{ $journal->journable ? $journal->document_type : 'Manual Journal' }}</td>
+          <td>{{ parseCollectibleType($journal?->vat_category ?? '') }}</td>
+          <td>{{ parseCollectibleType($journal?->deductibility ?? '') }}</td>
+          <td>{{ $journal->journal_date ? $journal->journal_date->format('m') . '_' . $journal->journal_date->format('M') : '-' }}</td>
+          <td>{{ $journal->tax_date ? \Carbon\Carbon::parse($journal->tax_date)->format('m') . '_' . \Carbon\Carbon::parse($journal->tax_date)->format('M') : '-' }}</td>
+          <td>{{ $journal->vat_quarter_filed ? strtoupper($journal->vat_quarter_filed) : '-' }}</td>
+          <td>{{ $journal->itr_quarter ? strtoupper($journal->itr_quarter) : '-' }}</td>
+          <td>{{ $journal->ewt_quarter ? strtoupper($journal->ewt_quarter) : '-' }}</td>
+          <td>{{ method_exists($journal, 'bankRecons') ? ($journal->bankRecons->pluck('code')->implode(', ') ?: '—') : '—' }}</td>
+          @foreach($parentColumns as $rootId => $rootName)
+            <td>{{ $journal->categoryColumns[$rootId] ?? '-' }}</td>
+          @endforeach
+          <td>{{ $model?->route_link ?? '-' }}</td>
+          <td>{!! collect($journal->supporting_document_docs)->map(fn ($url) => e($url))->implode('<br>') ?: '-' !!}</td>
+          <td>{!! collect($journal->supporting_document_links)->map(fn ($url) => e($url))->implode('<br>') ?: '-' !!}</td>
         </tr>
       @endforelse
-
     @empty
       <tr>
-        <td colspan="{{ 12 + $maxCategoryDepth + 1 }}">
-          <span>No journal entries found.</span>
-        </td>
+        <td colspan="{{ 24 + count($parentColumns) }}">No journal entries found.</td>
       </tr>
     @endforelse
   </tbody>
