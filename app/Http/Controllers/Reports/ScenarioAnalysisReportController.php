@@ -4,18 +4,17 @@ namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Reports\ScenarioReportStoreRequest;
-use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\OtherInflowPeriod;
-use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\BudgetAllocationPeriod;
 use App\Models\Reports\ScenarioReport;
+use App\Policies\ScenarioAnalysisReportPolicy;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class ScenarioAnalysisReportController extends Controller
 {
-
     public function prepareIndexData(Request $request, $isPaginated = true)
     {
         $organization = auser()->organization;
@@ -37,7 +36,7 @@ class ScenarioAnalysisReportController extends Controller
         $rangeFromNow = $titleRange['rangeFromNow'];
 
         return compact(
-            'breadcrumbs', 
+            'breadcrumbs',
             'organization',
             'scenarios',
             'period',
@@ -48,10 +47,10 @@ class ScenarioAnalysisReportController extends Controller
 
     public function index(Request $request)
     {
-        $this->authorize('view-any', \App\Policies\ScenarioAnalysisReportPolicy::class);
+        $this->authorize('view-any', ScenarioAnalysisReportPolicy::class);
 
         $data = $this->prepareIndexData($request);
-        
+
         return view('reports.scenario-analysis.index', $data);
     }
 
@@ -104,82 +103,83 @@ class ScenarioAnalysisReportController extends Controller
             }
 
             DB::commit();
+
             return redirect()
                 ->route('portal.scenario-analysis.index')
                 ->withSuccess('Successfully created a scenario.');
         } catch (\Exception $e) {
             DB::rollBack();
 
-            \Illuminate\Support\Facades\Log::error("Error Creating Scenario Analysis Report {$e->getMessage()}", [
-                'stack' => $e->getTraceAsString()
+            Log::error("Error Creating Scenario Analysis Report {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString(),
             ]);
 
             return redirect()
                 ->route('portal.scenario-analysis.index')
                 ->withDanger(
-                    "Scenario could not be saved. No changes were made. 
-                    Please contact your system administrator if the issue continues."
+                    'Scenario could not be saved. No changes were made. 
+                    Please contact your system administrator if the issue continues.'
                 );
         }
-}
+    }
 
-
-    public function edit($id)
+    public function edit($cipher)
     {
-        $cipher = decrypt($id);
+        $id = decrypt($cipher);
         $scenario = ScenarioReport::organizationWide()
-            ->where('id', $cipher)->firstOrFail();
-        
+            ->where('id', $id)->firstOrFail();
+
         return response()->json([
-            'scenario' => $scenario
+            'scenario' => $scenario,
         ]);
     }
 
-    public function update(ScenarioReportStoreRequest $request, $id)
+    public function update(ScenarioReportStoreRequest $request, $cipher)
     {
         DB::beginTransaction();
 
         $organization = auser()->organization;
         try {
 
-            $cipher = decrypt($id);
-            $scenario = ScenarioReport::findOrFail($cipher);
+            $id = decrypt($cipher);
+            $scenario = ScenarioReport::findOrFail($id);
             $scenario->name = $request->name;
             $scenario->description = $request->description;
             $scenario->save();
 
             DB::commit();
+
             return redirect()
                 ->route('portal.scenario-analysis.index')
                 ->withSuccess('Successfully updated a scenario.');
         } catch (\Exception $e) {
             DB::rollBack();
 
-            \Illuminate\Support\Facades\Log::error("Error Updating Scenario Analysis Report {$e->getMessage()}", [
-                'stack' => $e->getTraceAsString()
+            Log::error("Error Updating Scenario Analysis Report {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString(),
             ]);
 
             return redirect()
                 ->route('portal.scenario-analysis.index')
                 ->withDanger(
-                    "Scenario could not be updated. No changes were made. 
-                    Please contact your system administrator if the issue continues."
+                    'Scenario could not be updated. No changes were made. 
+                    Please contact your system administrator if the issue continues.'
                 );
         }
-}
+    }
 
-    public function destroy($id)
+    public function destroy($cipher)
     {
-        $cipher = decrypt($id);
+        $id = decrypt($cipher);
         $scenario = ScenarioReport::organizationWide()
-            ->where('id', $cipher)->firstOrFail();
+            ->where('id', $id)->firstOrFail();
         // $this->authorize('delete', $allocation, $this->moduleClass);
         $scenario->delete();
         // tracelog($allocation, 'deleted');
 
         return redirect()
             ->route('portal.scenario-analysis.index')
-            ->withSuccess("Scenario entry deleted!");
+            ->withSuccess('Scenario entry deleted!');
     }
 
     public function preparePdf($request)
@@ -187,7 +187,7 @@ class ScenarioAnalysisReportController extends Controller
         $scenario = ScenarioReport::findOrFail(decrypt(request()->get('scenario')));
 
         $data = $this->prepareIndexData(request(), false);
-        $documentView = "reports.scenario-analysis.document-table";
+        $documentView = 'reports.scenario-analysis.document-table';
         $filename = "{$data['organization']->name} Scenario Analysis Report";
         $reportTitle = "Scenario Analysis Report ({$scenario->name})";
         $orientation = 'portrait';
@@ -196,9 +196,9 @@ class ScenarioAnalysisReportController extends Controller
         request()->merge([
             'scenario_id' => decrypt(request()->get('scenario')),
             'extra_details' => [
-                "date" => "As of {$date}",
-                "period" => "({$period})",
-            ]
+                'date' => "As of {$date}",
+                'period' => "({$period})",
+            ],
         ]);
 
         $html = view('reports._partials.report-layout', $data + [
@@ -211,7 +211,6 @@ class ScenarioAnalysisReportController extends Controller
         $pdf = Pdf::loadHTML($fullHtml);
 
         $pdf->setPaper('A2', $orientation);
-
 
         $pdf->setOptions([
             'margin-top' => 8,
@@ -227,7 +226,7 @@ class ScenarioAnalysisReportController extends Controller
 
         return [
             'pdfContent' => $pdfContent,
-            'filename' => $filename
+            'filename' => $filename,
         ];
     }
 
@@ -238,7 +237,7 @@ class ScenarioAnalysisReportController extends Controller
 
         return response($data['pdfContent'], 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "inline; filename=".$data['filename'].".pdf",
+            'Content-Disposition' => 'inline; filename='.$data['filename'].'.pdf',
         ]);
     }
 }

@@ -21,8 +21,11 @@ use App\Http\Controllers\Reports\SalesReconReportController;
 use App\Http\Controllers\Reports\SalesSummaryReportController;
 use App\Http\Controllers\Reports\ScenarioAnalysisReportController;
 use App\Http\Controllers\Reports\TaxReportController;
+use App\Http\Controllers\Reports\TaxReports\Form1601eqController;
 use App\Http\Controllers\Reports\TaxReports\Form1702qController;
 use App\Http\Controllers\Reports\TaxReports\Form2550qController;
+use App\Http\Controllers\Reports\TaxReports\QapController;
+use App\Http\Controllers\Reports\TaxReports\SawtController;
 use App\Http\Controllers\Reports\TrialBalanceController;
 use Illuminate\Support\Facades\Route;
 
@@ -39,7 +42,18 @@ Route::group([
     });
 
     Route::get('/tax-reports/form-2550q', [Form2550qController::class, 'index'])->name('tax-reports.form-2550q');
+    Route::get('/tax-reports/form-2550q/generate-pdf', [Form2550qController::class, 'generatePdf'])->name('tax-reports.form-2550q.generatePdf');
+    Route::post('/tax-reports/form-2550q/export', [Form2550qController::class, 'export'])->name('tax-reports.form-2550q.export');
     Route::get('/tax-reports/form-1702q', [Form1702qController::class, 'index'])->name('tax-reports.form-1702q');
+    Route::get('/tax-reports/form-1702q/generate-pdf', [Form1702qController::class, 'generatePdf'])->name('tax-reports.form-1702q.generatePdf');
+    Route::post('/tax-reports/form-1702q/export', [Form1702qController::class, 'export'])->name('tax-reports.form-1702q.export');
+    Route::get('/tax-reports/form-1601eq', [Form1601eqController::class, 'index'])->name('tax-reports.form-1601eq');
+    Route::get('/tax-reports/form-1601eq/generate-pdf', [Form1601eqController::class, 'generatePdf'])->name('tax-reports.form-1601eq.generatePdf');
+    Route::post('/tax-reports/form-1601eq/export', [Form1601eqController::class, 'export'])->name('tax-reports.form-1601eq.export');
+    Route::get('/tax-reports/qap', [QapController::class, 'index'])->name('tax-reports.qap');
+    Route::post('/tax-reports/qap/export', [QapController::class, 'export'])->name('tax-reports.qap.export');
+    Route::get('/tax-reports/sawt', [SawtController::class, 'index'])->name('tax-reports.sawt');
+    Route::post('/tax-reports/sawt/export', [SawtController::class, 'export'])->name('tax-reports.sawt.export');
 
     Route::view('/management-report', 'pages.coming-soon')
         ->middleware('comingsoon')
@@ -62,9 +76,9 @@ Route::group([
             Route::get('/by-category', 'byCategory')->name('by-category');
             // Report CRUD
             Route::post('/store', 'store')->name('store');
-            Route::get('/edit/{id}', 'edit')->name('edit');
-            Route::patch('/update/{id}', 'update')->name('update');
-            Route::delete('/delete/{id}', 'destroy')->name('destroy');
+            Route::get('/edit/{cipher}', 'edit')->name('edit');
+            Route::patch('/update/{cipher}', 'update')->name('update');
+            Route::delete('/delete/{cipher}', 'destroy')->name('destroy');
 
             // Export
             Route::post('export/cashflow-summary', 'export')->name('export');
@@ -85,9 +99,9 @@ Route::group([
             Route::get('/by-category', 'byCategory')->name('by-category');
             // Report CRUD
             Route::post('/store', 'store')->name('store');
-            Route::get('/edit/{id}', 'edit')->name('edit');
-            Route::patch('/update/{id}', 'update')->name('update');
-            Route::delete('/delete/{id}', 'destroy')->name('destroy');
+            Route::get('/edit/{cipher}', 'edit')->name('edit');
+            Route::patch('/update/{cipher}', 'update')->name('update');
+            Route::delete('/delete/{cipher}', 'destroy')->name('destroy');
 
             // Export
             Route::post('/export', 'exportForecastExport')->name('export');
@@ -221,9 +235,9 @@ Route::group([
             Route::get('/by-category', 'byCategory')->name('byCategory');
             // Report CRUD
             Route::post('/store', 'store')->name('store');
-            Route::get('/edit/{id}', 'edit')->name('edit');
-            Route::patch('/update/{id}', 'update')->name('update');
-            Route::delete('/delete/{id}', 'destroy')->name('destroy');
+            Route::get('/edit/{cipher}', 'edit')->name('edit');
+            Route::patch('/update/{cipher}', 'update')->name('update');
+            Route::delete('/delete/{cipher}', 'destroy')->name('destroy');
 
             // Export
             Route::post('/export', 'export')->name('export');
@@ -276,9 +290,9 @@ Route::group([
             Route::get('/', 'index')->name('index');
             Route::post('/store', 'store')->name('store');
 
-            Route::get('/edit/{id}', 'edit')->name('edit');
-            Route::patch('/update/{id}', 'update')->name('update');
-            Route::delete('/delete/{id}', 'destroy')->name('destroy');
+            Route::get('/edit/{cipher}', 'edit')->name('edit');
+            Route::patch('/update/{cipher}', 'update')->name('update');
+            Route::delete('/delete/{cipher}', 'destroy')->name('destroy');
 
             // Export
             Route::post('/export', 'export')->name('export');
@@ -298,9 +312,9 @@ Route::group([
             Route::get('/by-category', 'byCategory')->name('byCategory');
             // Report CRUD
             Route::post('/store', 'store')->name('store');
-            Route::get('/edit/{id}', 'edit')->name('edit');
-            Route::patch('/update/{id}', 'update')->name('update');
-            Route::delete('/delete/{id}', 'destroy')->name('destroy');
+            Route::get('/edit/{cipher}', 'edit')->name('edit');
+            Route::patch('/update/{cipher}', 'update')->name('update');
+            Route::delete('/delete/{cipher}', 'destroy')->name('destroy');
 
             // Export
             Route::post('/export', 'export')->name('export');

@@ -8,22 +8,21 @@ use App\Exports\Reports\ExpenseSummary\ByVendor;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Reports\ExpenseSummaryFormRequest;
 use App\Jobs\ProcessExport;
-use App\Models\Outflows\PaymentRequest;
 use App\Models\Reports\CustomReport;
+use App\Policies\ExpenseSummaryReportPolicy;
 use App\Services\Reports\ExpenseSummaryReport\PeriodService;
 use App\Services\Reports\ExpenseSummaryReport\PrepareDataService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class ExpenseSummaryReportController extends Controller
 {
-
     /**
      * This Report gets the Payment Request ACTUAL expenses meaning officially released and authorized
      */
-
     public function prepareByPeriod(Request $request, $isPaginated = false)
     {
         $organization = auser()->organization;
@@ -46,30 +45,28 @@ class ExpenseSummaryReportController extends Controller
 
         [$startDate, $endDate] = $service->getDateRange();
 
-        $perPeriodService = new PrepareDataService();
+        $perPeriodService = new PrepareDataService;
         $totals = $perPeriodService->calculatePerPeriod($organization->id);
 
         $sort = $request->input('sort');
         $direction = $request->input('direction', 'asc');
         $periods['months'] = $perPeriodService->sortMonths($periods['months'], $totals['groupedValues'], $sort, $direction);
 
-
         return array_merge([
             'organization' => $organization,
             'breadcrumbs' => $breadcrumbs,
             'type' => $type,
-            'periods' => $periods
+            'periods' => $periods,
         ], $totals);
     }
 
     public function index(Request $request)
     {
-        $this->authorize('view-any', \App\Policies\ExpenseSummaryReportPolicy::class);
+        $this->authorize('view-any', ExpenseSummaryReportPolicy::class);
         $data = $this->prepareByPeriod($request, false);
 
-        return view('reports.expense-summary-report.index',$data);
+        return view('reports.expense-summary-report.index', $data);
     }
-
 
     public function prepareByVendorData(Request $request, $isPaginated = false)
     {
@@ -93,7 +90,7 @@ class ExpenseSummaryReportController extends Controller
 
         [$startDate, $endDate] = $service->getDateRange();
 
-        $perVendorService = new PrepareDataService();
+        $perVendorService = new PrepareDataService;
         $totals = $perVendorService->calculatePerVendor(
             $organization->id,
             $isPaginated,
@@ -102,27 +99,25 @@ class ExpenseSummaryReportController extends Controller
             $request->input('direction', 'asc'),
         );
 
-
         return array_merge([
             'organization' => $organization,
             'breadcrumbs' => $breadcrumbs,
             'type' => $type,
-            'periods' => $periods
+            'periods' => $periods,
         ], $totals);
     }
 
     public function byVendor(Request $request)
     {
-        $this->authorize('view-any', \App\Policies\ExpenseSummaryReportPolicy::class);
+        $this->authorize('view-any', ExpenseSummaryReportPolicy::class);
         $data = $this->prepareByVendorData($request, true);
 
-        return view('reports.expense-summary-report.index',$data);
+        return view('reports.expense-summary-report.index', $data);
     }
 
     /**
      *  CATEGORY METHODS START
      */
-
     public function prepareByCategoryData(Request $request, $isPaginated = false)
     {
         $organization = auser()->organization;
@@ -150,10 +145,10 @@ class ExpenseSummaryReportController extends Controller
 
     public function byCategory(Request $request)
     {
-        $this->authorize('view-any', \App\Policies\ExpenseSummaryReportPolicy::class);
+        $this->authorize('view-any', ExpenseSummaryReportPolicy::class);
         $data = $this->prepareByCategoryData($request, false);
 
-        return view('reports.expense-summary-report.index',$data);
+        return view('reports.expense-summary-report.index', $data);
     }
 
     public function store(ExpenseSummaryFormRequest $request)
@@ -172,11 +167,11 @@ class ExpenseSummaryReportController extends Controller
                 ->withWarning('Maximum Reports has been reached.');
         }
 
-        try{
+        try {
 
             $custom_report = new CustomReport;
             $custom_report->organization_id = $organization->id;
-            $custom_report->name = "Expense Summary";
+            $custom_report->name = 'Expense Summary';
             $custom_report->slug = 'expense-summary';
             $custom_report->label_name = $request->name;
             $custom_report->description = $request->description;
@@ -184,59 +179,60 @@ class ExpenseSummaryReportController extends Controller
             $custom_report->save();
 
             $custom_report->configurations()->updateOrCreate(
-            ['key' => 'categories'],
-            [
-                'organization_id' => $organization->id,
-                'value' => json_encode($request->categories),
-                'value_type' => 'json'
-            ]
+                ['key' => 'categories'],
+                [
+                    'organization_id' => $organization->id,
+                    'value' => json_encode($request->categories),
+                    'value_type' => 'json',
+                ]
             );
 
             DB::commit();
+
             return redirect()
                 ->route('portal.expense-summaries.byCategory')
                 ->withSuccess('Successfully created a report.');
         } catch (\Exception $e) {
-        DB::rollBack();
+            DB::rollBack();
 
-        \Illuminate\Support\Facades\Log::error("Error Creating Expense Summary Report {$e->getMessage()}", [
-            'stack' => $e->getTraceAsString()
-        ]);
+            Log::error("Error Creating Expense Summary Report {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString(),
+            ]);
 
-        return redirect()
-            ->route('portal.expense-summaries.byCategory')
-            ->withDanger(
-                "Report could not be saved. No changes were made.
-                Please contact your system administrator if the issue continues."
-            );
+            return redirect()
+                ->route('portal.expense-summaries.byCategory')
+                ->withDanger(
+                    'Report could not be saved. No changes were made.
+                Please contact your system administrator if the issue continues.'
+                );
+        }
     }
-}
 
-    public function edit($id)
+    public function edit($cipher)
     {
-        $cipher = decrypt($id);
+        $id = decrypt($cipher);
         $report = CustomReport::organizationWide()
-            ->where('id', $cipher)
+            ->where('id', $id)
             ->with('configurations')
             ->firstOrFail();
 
         return response()->json([
-            'report' => $report
+            'report' => $report,
         ]);
     }
 
-    public function update(ExpenseSummaryFormRequest $request, $id)
+    public function update(ExpenseSummaryFormRequest $request, $cipher)
     {
         DB::beginTransaction();
 
         $organization = auser()->organization;
 
-        try{
+        try {
 
-            $cipher = decrypt($id);
-            $custom_report = CustomReport::findOrFail($cipher);
+            $id = decrypt($cipher);
+            $custom_report = CustomReport::findOrFail($id);
             $custom_report->organization_id = $organization->id;
-            $custom_report->name = "Expense Summary";
+            $custom_report->name = 'Expense Summary';
             $custom_report->slug = 'expense-summary';
             $custom_report->label_name = $request->name;
             $custom_report->description = $request->description;
@@ -244,62 +240,61 @@ class ExpenseSummaryReportController extends Controller
             $custom_report->save();
 
             $custom_report->configurations()->updateOrCreate(
-            ['key' => 'categories'],
-            [
-                'organization_id' => $organization->id,
-                'value' => json_encode($request->categories),
-                'value_type' => 'json'
-            ]
+                ['key' => 'categories'],
+                [
+                    'organization_id' => $organization->id,
+                    'value' => json_encode($request->categories),
+                    'value_type' => 'json',
+                ]
             );
 
             DB::commit();
+
             return redirect()
                 ->route('portal.expense-summaries.byCategory')
                 ->withSuccess('Successfully created a report.');
         } catch (\Exception $e) {
-        DB::rollBack();
+            DB::rollBack();
 
-        \Illuminate\Support\Facades\Log::error("Error Updating Expense Summary Report {$e->getMessage()}", [
-            'stack' => $e->getTraceAsString()
-        ]);
+            Log::error("Error Updating Expense Summary Report {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString(),
+            ]);
 
-        return redirect()
-            ->route('portal.expense-summaries.byCategory')
-            ->withDanger(
-                "Report could not be updated. No changes were made.
-                Please contact your system administrator if the issue continues."
-            );
+            return redirect()
+                ->route('portal.expense-summaries.byCategory')
+                ->withDanger(
+                    'Report could not be updated. No changes were made.
+                Please contact your system administrator if the issue continues.'
+                );
+        }
     }
-}
 
-
-    public function destroy($id)
+    public function destroy($cipher)
     {
-        $cipher = decrypt($id);
+        $id = decrypt($cipher);
         $report = CustomReport::organizationWide()
-            ->where('id', $cipher)->firstOrFail();
+            ->where('id', $id)->firstOrFail();
         // $this->authorize('delete', $allocation, $this->moduleClass);
         $report->delete();
         // tracelog($allocation, 'deleted');
 
         return redirect()
             ->route('portal.expense-summaries.byCategory')
-            ->withSuccess("Report entry deleted!");
+            ->withSuccess('Report entry deleted!');
     }
 
     /**
      *  CATEGORY METHODS END
      */
-
     public function preparePdf($request, $type = 'by-period')
     {
-        $this->authorize('export', \App\Policies\ExpenseSummaryReportPolicy::class);
+        $this->authorize('export', ExpenseSummaryReportPolicy::class);
         $paperSize = 'A2';
         switch ($type) {
             case 'by-period':
                 $data = $this->prepareByPeriod(request(), false);
-                $documentView = "reports.expense-summary-report.by-period.document";
-                $reportTitle = "Expense Summary Report (By Period)";
+                $documentView = 'reports.expense-summary-report.by-period.document';
+                $reportTitle = 'Expense Summary Report (By Period)';
                 $filename = "{$data['organization']->name} Expense Summary Report (By Period)";
                 $orientation = 'landscape';
 
@@ -307,8 +302,8 @@ class ExpenseSummaryReportController extends Controller
 
             case 'by-vendor':
                 $data = $this->prepareByVendorData(request(), false);
-                $documentView = "reports.expense-summary-report.by-vendor.document";
-                $reportTitle = "Expense Summary Report (By Vendor)";
+                $documentView = 'reports.expense-summary-report.by-vendor.document';
+                $reportTitle = 'Expense Summary Report (By Vendor)';
                 $filename = "{$data['organization']->name} Expense Summary Report (By Vendor)";
                 $orientation = 'landscape';
                 $paperSize = 'A2';
@@ -319,21 +314,21 @@ class ExpenseSummaryReportController extends Controller
                 $custom_report = CustomReport::findOrFail(decrypt(request()->get('custom_report')));
 
                 $data = $this->prepareByCategoryData(request(), false);
-                $documentView = "reports.expense-summary-report.by-category.document";
+                $documentView = 'reports.expense-summary-report.by-category.document';
                 $reportTitle = "Expense Summary Report ({$custom_report->label_name})";
                 $filename = "{$data['organization']->name} Expense Summary Report ({$custom_report->label_name})";
                 $orientation = 'portrait';
 
                 request()->merge([
-                    'report_id' => $custom_report->id
+                    'report_id' => $custom_report->id,
                 ]);
 
                 break;
 
             default:
                 $data = $this->prepareByPeriod(request(), false);
-                $documentView = "reports.expense-summary-report.by-period.document";
-                $reportTitle = "Expense Summary Report (By Period)";
+                $documentView = 'reports.expense-summary-report.by-period.document';
+                $reportTitle = 'Expense Summary Report (By Period)';
                 $filename = "{$data['organization']->name} Expense Summary Report (By Period)";
                 $orientation = 'landscape';
 
@@ -364,7 +359,7 @@ class ExpenseSummaryReportController extends Controller
             'margin-right' => 8,
             'margin-bottom' => 21,
             'margin-left' => 8,
-            'isRemoteEnabled' => true
+            'isRemoteEnabled' => true,
         ]);
 
         // Render the PDF
@@ -372,7 +367,7 @@ class ExpenseSummaryReportController extends Controller
 
         return [
             'pdfContent' => $pdfContent,
-            'filename' => $filename
+            'filename' => $filename,
         ];
     }
 
@@ -382,13 +377,13 @@ class ExpenseSummaryReportController extends Controller
 
         return response($data['pdfContent'], 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="' . $data['filename'] . '.pdf"',
+            'Content-Disposition' => 'inline; filename="'.$data['filename'].'.pdf"',
         ]);
     }
 
     public function export(Request $request)
     {
-        $this->authorize('export', \App\Policies\ExpenseSummaryReportPolicy::class);
+        $this->authorize('export', ExpenseSummaryReportPolicy::class);
         $request->validate([
             'file_name' => 'required|string|max:255', // Define the validation rule
         ]);
@@ -427,15 +422,15 @@ class ExpenseSummaryReportController extends Controller
                 $custom_report = CustomReport::findOrFail(decrypt(request()->get('custom_report')));
 
                 $exportClass = new CategorySheets(
-                        organization_id: $organization->id,
-                        custom_report: $custom_report,
-                        start_month: $start_month,
-                        end_month: $end_month,
-                        start_year: $start_year,
-                        range: $range,
-                        has_breakdowns: $has_breakdowns,
-                    );
-                $returnRoute = "portal.expense-summaries.byCategory";
+                    organization_id: $organization->id,
+                    custom_report: $custom_report,
+                    start_month: $start_month,
+                    end_month: $end_month,
+                    start_year: $start_year,
+                    range: $range,
+                    has_breakdowns: $has_breakdowns,
+                );
+                $returnRoute = 'portal.expense-summaries.byCategory';
 
                 break;
             default:
@@ -451,12 +446,11 @@ class ExpenseSummaryReportController extends Controller
             $user,
             'local_public'
         )
-        ->onConnection('redis')
-        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
+            ->onConnection('redis')
+            ->onQueue(env('APP_ENV').'_'.env('APP_NAME_LOWERCASE').'_export');
 
         return redirect()
             ->route($returnRoute, array_merge(request()->all()))
             ->withInfo('Your Export has begun and will processed in background.');
     }
-
 }

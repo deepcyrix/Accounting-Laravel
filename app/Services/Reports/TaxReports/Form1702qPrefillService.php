@@ -25,7 +25,7 @@ class Form1702qPrefillService
         string $status = 'Posted'
     ): array {
         $quarterFrom = $quarterFrom ?? $from;
-        $quarterTo   = $quarterTo   ?? $to;
+        $quarterTo = $quarterTo ?? $to;
 
         // YTD entries
         $ytdEntries = $this->entries($organizationId, $from, $to, $status);
@@ -34,20 +34,13 @@ class Form1702qPrefillService
         $qEntries = $this->entries($organizationId, $quarterFrom, $quarterTo, $status);
 
         $ytdSchedule2 = $this->schedule2($ytdEntries);
-        $qSchedule2   = $this->schedule2($qEntries);
-
-        $ytdSchedule1 = $this->schedule1($ytdEntries);
-        $qSchedule1   = $this->schedule1($qEntries);
+        $qSchedule2 = $this->schedule2($qEntries);
 
         $schedule3 = $this->schedule3($ytdEntries, $quarterFrom);
 
         $credits = $this->schedule4($organizationId, $from, $to, $quarterFrom, $quarterTo, $status);
 
         return [
-            // Schedule 1 — exempt / special
-            'schedule1' => $ytdSchedule1,
-            'schedule1_q' => $qSchedule1,
-
             // Schedule 2 — regular / normal
             'schedule2' => $ytdSchedule2,
             'schedule2_q' => $qSchedule2,
@@ -59,18 +52,28 @@ class Form1702qPrefillService
             'schedule4' => $credits,
 
             // Derived
-            'derived' => $this->derive($qSchedule2, $qSchedule1, $ytdSchedule2, $schedule3, $credits),
+            'derived' => $this->derive($qSchedule2, $ytdSchedule2, $schedule3, $credits),
 
             'meta' => [
-                'from'          => $from->toDateString(),
-                'to'            => $to->toDateString(),
-                'quarter_from'  => $quarterFrom->toDateString(),
-                'quarter_to'    => $quarterTo->toDateString(),
-                'entry_count'   => $qEntries->count(),
+                'from' => $from->toDateString(),
+                'to' => $to->toDateString(),
+                'quarter_from' => $quarterFrom->toDateString(),
+                'quarter_to' => $quarterTo->toDateString(),
+                'entry_count' => $qEntries->count(),
                 'ytd_entry_count' => $ytdEntries->count(),
-                'status'        => $status,
+                'status' => $status,
             ],
         ];
+    }
+
+    protected function isInflowEntry(JournalEntry $entry): bool
+    {
+        return str_contains((string) $entry->journable_type, 'Models\\Inflows\\');
+    }
+
+    protected function isOutflowEntry(JournalEntry $entry): bool
+    {
+        return str_contains((string) $entry->journable_type, 'Models\\Outflows\\');
     }
 
     /* =========================================================
@@ -87,23 +90,18 @@ class Form1702qPrefillService
     }
 
     /* =========================================================
-     * SCHEDULE 1 & 2 — Income statement lines
+     * SCHEDULE 2 — Income statement lines
      * ========================================================= */
-    protected function schedule1(Collection $entries): array
+    protected function incomeStatement(Collection $entries): array
     {
         $revenue = 0.0;
-        $cost    = 0.0;
+        $cost = 0.0;
         $otherIncome = 0.0;
-        $deductions  = 0.0;
+        $deductions = 0.0;
 
         foreach ($entries as $entry) {
-            $type = class_basename($entry->journable_type ?? '');
-            $isInflow  = in_array($type, ['Invoice', 'AcknowledgementReceipt', 'OtherInflow', 'OtherInflowPeriod'], true);
-            $isOutflow = in_array($type, [
-                'PaymentRequest', 'CashVoucher', 'CheckVoucher', 'PettyCashVoucher',
-                'TelexVoucher', 'Voucher', 'BudgetAllocation', 'BudgetAllocationPeriod',
-                'CashAdvance', 'ProjectCashAdvance',
-            ], true);
+            $isInflow = $this->isInflowEntry($entry);
+            $isOutflow = $this->isOutflowEntry($entry);
 
             if ($isInflow) {
                 $revenue += (float) ($entry->credit_amount ?? $entry->lines->sum('credit'));
@@ -123,24 +121,23 @@ class Form1702qPrefillService
         }
 
         $grossIncome = $revenue - $cost;
-        $totalGross  = $grossIncome + $otherIncome;
+        $totalGross = $grossIncome + $otherIncome;
         $taxableIncome = $totalGross - $deductions;
 
         return [
-            'sales'            => $revenue,
-            'cost'             => $cost,
-            'gross_income'     => $grossIncome,
-            'other_income'     => $otherIncome,
+            'sales' => $revenue,
+            'cost' => $cost,
+            'gross_income' => $grossIncome,
+            'other_income' => $otherIncome,
             'total_gross_income' => $totalGross,
-            'deductions'       => $deductions,
-            'taxable_income'   => $taxableIncome,
+            'deductions' => $deductions,
+            'taxable_income' => $taxableIncome,
         ];
     }
 
     protected function schedule2(Collection $entries): array
     {
-        // Same computation as Schedule 1 for regular/normal corporations.
-        return $this->schedule1($entries);
+        return $this->incomeStatement($entries);
     }
 
     /* =========================================================
@@ -155,9 +152,8 @@ class Form1702qPrefillService
 
         foreach ($ytdEntries as $entry) {
             $date = $entry->journal_date;
-            $type = class_basename($entry->journable_type ?? '');
 
-            if (! in_array($type, ['Invoice', 'AcknowledgementReceipt', 'OtherInflow', 'OtherInflowPeriod'], true)) {
+            if (! $this->isInflowEntry($entry)) {
                 continue;
             }
             $amount = (float) ($entry->credit_amount ?? $entry->lines->sum('credit'));
@@ -199,11 +195,11 @@ class Form1702qPrefillService
             ->where('organization_id', $organizationId)
             ->whereHas('journalEntry', function ($q) use ($quarterFrom, $quarterTo, $status) {
                 $q->whereBetween('journal_date', [$quarterFrom->startOfDay(), $quarterTo->endOfDay()])
-                  ->whereHas('latestStatus', fn ($s) => $s->where('name', $status));
+                    ->whereHas('latestStatus', fn ($s) => $s->where('name', $status));
             })
             ->whereHas('chartOfAccount', function ($q) {
                 $q->where('label_name', 'like', '%creditable%')
-                  ->orWhere('label_name', 'like', '%withholding%');
+                    ->orWhere('label_name', 'like', '%withholding%');
             })
             ->sum('debit');
 
@@ -212,23 +208,23 @@ class Form1702qPrefillService
             ->where('organization_id', $organizationId)
             ->whereHas('journalEntry', function ($q) use ($from, $quarterFrom, $status) {
                 $q->whereBetween('journal_date', [$from->startOfDay(), $quarterFrom->copy()->subDay()->endOfDay()])
-                  ->whereHas('latestStatus', fn ($s) => $s->where('name', $status));
+                    ->whereHas('latestStatus', fn ($s) => $s->where('name', $status));
             })
             ->whereHas('chartOfAccount', function ($q) {
                 $q->where('label_name', 'like', '%creditable%')
-                  ->orWhere('label_name', 'like', '%withholding%');
+                    ->orWhere('label_name', 'like', '%withholding%');
             })
             ->sum('debit');
 
         return [
-            'prior_year_excess'        => 0.0,
-            'prior_quarter_tax_paid'   => 0.0,
-            'prior_quarter_mcit_paid'  => 0.0,
-            'prior_quarters_withheld'  => $priorQuartersWithheld,
-            'this_quarter_withheld'    => $thisQuarterWithheld,
-            'tax_paid_amended'         => 0.0,
-            'other_a'                  => 0.0,
-            'other_b'                  => 0.0,
+            'prior_year_excess' => 0.0,
+            'prior_quarter_tax_paid' => 0.0,
+            'prior_quarter_mcit_paid' => 0.0,
+            'prior_quarters_withheld' => $priorQuartersWithheld,
+            'this_quarter_withheld' => $thisQuarterWithheld,
+            'tax_paid_amended' => 0.0,
+            'other_a' => 0.0,
+            'other_b' => 0.0,
             'total_credits' => $priorQuartersWithheld + $thisQuarterWithheld,
         ];
     }
@@ -238,18 +234,15 @@ class Form1702qPrefillService
      * ========================================================= */
     protected function derive(
         array $qSchedule2,
-        array $qSchedule1,
         array $ytdSchedule2,
         array $schedule3,
         array $schedule4
     ): array {
-        // Schedule 1 Item 13
-        $taxable1 = $qSchedule1['taxable_income'] ?? 0;
-        $tax1     = round($taxable1 * 0.10, 2); // special rate placeholder (varies by ATC)
+        $tax1 = 0.0;
 
         // Schedule 2 Item 11
         $taxable2 = $ytdSchedule2['taxable_income'] ?? 0;
-        $tax2     = round($taxable2 * 0.30, 2); // 30% normal rate
+        $tax2 = round($taxable2 * 0.30, 2); // 30% normal rate
 
         // Schedule 2 Item 12 = MCIT from Schedule 3
         $mcit = $schedule3['mcit'] ?? 0;
@@ -258,10 +251,10 @@ class Form1702qPrefillService
         $taxDueRegular = max($tax2, $mcit);
 
         return [
-            'tax_due_special'   => $tax1,
-            'tax_due_regular'   => $taxDueRegular,
+            'tax_due_special' => $tax1,
+            'tax_due_regular' => $taxDueRegular,
             'aggregate_tax_due' => $tax1 + $taxDueRegular,
-            'total_credits'     => $schedule4['total_credits'] ?? 0,
+            'total_credits' => $schedule4['total_credits'] ?? 0,
         ];
     }
 }

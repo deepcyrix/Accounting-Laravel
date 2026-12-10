@@ -37,6 +37,10 @@
   'asOfDateLabel' => 'As Of Date',
   'asOfDateValue' => '',
   'hasPostingStatusFilter' => false,
+  'hasYearSelect' => false,
+  'yearSelectName' => 'year',
+  'yearSelectLabel' => 'Filter by Year',
+  'yearSelectValue' => null,
 ])
 
 @php
@@ -59,6 +63,9 @@
   if ($useAsOfDate) {
     $excludedParams[] = $asOfDateName;
   }
+  if ($hasYearSelect) {
+    $excludedParams[] = $yearSelectName;
+  }
 @endphp
 
 <form action="{{ $route }}" method="GET">
@@ -72,6 +79,14 @@
         <input type="hidden" name="{{ $key }}" value="{{ $value }}">
       @endif
     @endforeach
+    @if($hasYearSelect)
+      @livewire('components.year-select', [
+        'label_name' => $yearSelectLabel,
+        'name' => $yearSelectName,
+        'selected' => $yearSelectValue ?? request($yearSelectName),
+        'table_type' => 'normal',
+      ])
+    @endif
     @if(!$hideDateRange)
       @if($useAsOfDate)
         @livewire('components.as-of-date-input', [

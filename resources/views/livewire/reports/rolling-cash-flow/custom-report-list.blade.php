@@ -21,7 +21,7 @@
             </a>
             <a data-bs-toggle="modal" data-bs-target="#entity-delete" class="btn btn-sm btn-outline-danger delete-record"
               href="javascript:void(0);"
-              data-url="{{ route('portal.rolling-cashflow.destroy', ['id' => encrypt($report->id)]) }}"
+              data-url="{{ route('portal.rolling-cashflow.destroy', ['cipher' => encrypt($report->id)]) }}"
             >
               <i class="ti ti-trash"></i> Delete
             </a>

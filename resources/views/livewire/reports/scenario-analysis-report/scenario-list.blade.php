@@ -22,7 +22,7 @@
             </a>
             <a data-bs-toggle="modal" data-bs-target="#entity-delete" class="btn btn-sm btn-outline-danger delete-record"
               href="javascript:void(0);"
-              data-url="{{ route('portal.scenario-analysis.destroy', ['id' => encrypt($scenario->id)]) }}"
+              data-url="{{ route('portal.scenario-analysis.destroy', ['cipher' => encrypt($scenario->id)]) }}"
             >
               <i class="ti ti-trash"></i> Delete
             </a>

@@ -133,9 +133,9 @@ class RollingCashController extends Controller
                     $q->where('name', 'Fully collected')
                         ->whereNotNull('tax_code_id');
                 })
-                ->orWhereDoesntHave('statusFlags', function ($q) {
-                    $q->where('name', 'Fully collected');
-                });
+                    ->orWhereDoesntHave('statusFlags', function ($q) {
+                        $q->where('name', 'Fully collected');
+                    });
             })
             ->orderBy('due_date');
 
@@ -643,7 +643,7 @@ class RollingCashController extends Controller
                 return $project;
             });
 
-        $allProjectsService = new AllProjectsService();
+        $allProjectsService = new AllProjectsService;
         $sort = $request->get('sort');
         $direction = $request->get('direction', 'desc');
         $allProjects = $allProjectsService->sortAndPaginate($projects, false, $sort, $direction);
@@ -851,11 +851,11 @@ class RollingCashController extends Controller
         }
     }
 
-    public function edit($id)
+    public function edit($cipher)
     {
-        $cipher = decrypt($id);
+        $id = decrypt($cipher);
         $report = CustomReport::organizationWide()
-            ->where('id', $cipher)
+            ->where('id', $id)
             ->with('configurations')
             ->firstOrFail();
 
@@ -864,7 +864,7 @@ class RollingCashController extends Controller
         ]);
     }
 
-    public function update(RollingCashflowForecastRequest $request, $id)
+    public function update(RollingCashflowForecastRequest $request, $cipher)
     {
         DB::beginTransaction();
 
@@ -872,8 +872,8 @@ class RollingCashController extends Controller
 
         try {
 
-            $cipher = decrypt($id);
-            $custom_report = CustomReport::findOrFail($cipher);
+            $id = decrypt($cipher);
+            $custom_report = CustomReport::findOrFail($id);
             $custom_report->organization_id = $organization->id;
             $custom_report->name = 'Rolling Cashflow Forecast';
             $custom_report->slug = 'rolling-cashflow-forecast';
@@ -912,11 +912,11 @@ class RollingCashController extends Controller
         }
     }
 
-    public function destroy($id)
+    public function destroy($cipher)
     {
-        $cipher = decrypt($id);
+        $id = decrypt($cipher);
         $report = CustomReport::organizationWide()
-            ->where('id', $cipher)->firstOrFail();
+            ->where('id', $id)->firstOrFail();
         // $this->authorize('delete', $allocation, $this->moduleClass);
         $report->delete();
         // tracelog($allocation, 'deleted');

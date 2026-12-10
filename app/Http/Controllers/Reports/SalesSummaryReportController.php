@@ -6,29 +6,24 @@ use App\Exports\Reports\SalesSummary\ByCategory\CategorySheets;
 use App\Exports\Reports\SalesSummary\ByCustomer;
 use App\Exports\Reports\SalesSummary\ByPeriod;
 use App\Exports\Reports\SalesSummary\ByVatSales;
-use App\Exports\Reports\SalesSummary\Index;
-use App\Helpers\CollectionHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Reports\SalesSummaryFormRequest;
 use App\Jobs\ProcessExport;
 use App\Models\Core\Category;
-use App\Models\Customer;
-use App\Models\Inflows\Invoice;
 use App\Models\Reports\CustomReport;
+use App\Policies\SalesSummaryReportPolicy;
 use App\Services\Reports\SalesSummaryReport\PeriodService;
 use App\Services\Reports\SalesSummaryReport\PrepareDataService;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class SalesSummaryReportController extends Controller
 {
-
     /**
      * This Report gets the Invoices Sales without the VAT amounts
      */
-
     public function prepareByPeriod(Request $request, $isPaginated = false)
     {
         $organization = auser()->organization;
@@ -51,7 +46,7 @@ class SalesSummaryReportController extends Controller
 
         [$startDate, $endDate] = $service->getDateRange();
 
-        $perPeriodService = new PrepareDataService();
+        $perPeriodService = new PrepareDataService;
         $totals = $perPeriodService->calculatePerPeriod($organization->id, $startDate, $endDate);
 
         $sort = $request->input('sort');
@@ -62,18 +57,17 @@ class SalesSummaryReportController extends Controller
             'organization' => $organization,
             'breadcrumbs' => $breadcrumbs,
             'type' => $type,
-            'periods' => $periods
+            'periods' => $periods,
         ], $totals);
 
     }
 
-
     public function index(Request $request)
     {
-        $this->authorize('view-any', \App\Policies\SalesSummaryReportPolicy::class);
+        $this->authorize('view-any', SalesSummaryReportPolicy::class);
         $data = $this->prepareByPeriod($request, false);
 
-        return view('reports.sales-summary.index',$data);
+        return view('reports.sales-summary.index', $data);
     }
 
     public function prepareByVatSales(Request $request, $isPaginated = false)
@@ -99,7 +93,7 @@ class SalesSummaryReportController extends Controller
 
         [$startDate, $endDate] = $service->getDateRange();
 
-        $perVatService = new PrepareDataService();
+        $perVatService = new PrepareDataService;
         $totals = $perVatService->calculatePerVatType($organization->id, $startDate, $endDate);
 
         $sort = $request->input('sort');
@@ -118,13 +112,13 @@ class SalesSummaryReportController extends Controller
             'organization' => $organization,
             'breadcrumbs' => $breadcrumbs,
             'type' => $type,
-            'periods' => $periods
+            'periods' => $periods,
         ], $totals);
     }
 
     public function byVatSales(Request $request)
     {
-        $this->authorize('view-any', \App\Policies\SalesSummaryReportPolicy::class);
+        $this->authorize('view-any', SalesSummaryReportPolicy::class);
         $data = $this->prepareByVatSales($request, false);
 
         return view('reports.sales-summary.index', $data);
@@ -153,7 +147,7 @@ class SalesSummaryReportController extends Controller
 
         [$startDate, $endDate] = $service->getDateRange();
 
-        $perCustomerService = new PrepareDataService();
+        $perCustomerService = new PrepareDataService;
         $totals = $perCustomerService->calculatePerCustomer(
             $organization->id,
             $startDate,
@@ -163,28 +157,25 @@ class SalesSummaryReportController extends Controller
             $request->input('direction', 'asc'),
         );
 
-
         return array_merge([
             'organization' => $organization,
             'breadcrumbs' => $breadcrumbs,
             'type' => $type,
-            'periods' => $periods
+            'periods' => $periods,
         ], $totals);
     }
 
     public function byCustomer(Request $request)
     {
-        $this->authorize('view-any', \App\Policies\SalesSummaryReportPolicy::class);
+        $this->authorize('view-any', SalesSummaryReportPolicy::class);
         $data = $this->prepareByCustomer($request, true);
 
         return view('reports.sales-summary.index', $data);
     }
 
-
     /**
      *  CATEGORY METHODS START
      */
-
     public function prepareByCategory(Request $request, $isPaginated = false)
     {
         $organization = auser()->organization;
@@ -211,12 +202,11 @@ class SalesSummaryReportController extends Controller
 
     public function byCategory(Request $request)
     {
-        $this->authorize('view-any', \App\Policies\SalesSummaryReportPolicy::class);
+        $this->authorize('view-any', SalesSummaryReportPolicy::class);
         $data = $this->prepareByCategory($request, false);
 
         return view('reports.sales-summary.index', $data);
     }
-
 
     public function store(SalesSummaryFormRequest $request)
     {
@@ -234,11 +224,11 @@ class SalesSummaryReportController extends Controller
                 ->withWarning('Maximum Reports has been reached.');
         }
 
-        try{
+        try {
 
             $custom_report = new CustomReport;
             $custom_report->organization_id = $organization->id;
-            $custom_report->name = "Sales Summary";
+            $custom_report->name = 'Sales Summary';
             $custom_report->slug = 'sales-summary';
             $custom_report->label_name = $request->name;
             $custom_report->description = $request->description;
@@ -246,59 +236,60 @@ class SalesSummaryReportController extends Controller
             $custom_report->save();
 
             $custom_report->configurations()->updateOrCreate(
-            ['key' => 'categories'],
-            [
-                'organization_id' => $organization->id,
-                'value' => json_encode($request->categories),
-                'value_type' => 'json'
-            ]
+                ['key' => 'categories'],
+                [
+                    'organization_id' => $organization->id,
+                    'value' => json_encode($request->categories),
+                    'value_type' => 'json',
+                ]
             );
 
             DB::commit();
+
             return redirect()
                 ->route('portal.sales-summaries.byCategory')
                 ->withSuccess('Successfully created a report.');
         } catch (\Exception $e) {
-        DB::rollBack();
+            DB::rollBack();
 
-        \Illuminate\Support\Facades\Log::error("Error Creating Sales Summary Report {$e->getMessage()}", [
-            'stack' => $e->getTraceAsString()
-        ]);
+            Log::error("Error Creating Sales Summary Report {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString(),
+            ]);
 
-        return redirect()
-            ->route('portal.sales-summaries.byCategory')
-            ->withDanger(
-                "Report could not be saved. No changes were made.
-                Please contact your system administrator if the issue continues."
-            );
+            return redirect()
+                ->route('portal.sales-summaries.byCategory')
+                ->withDanger(
+                    'Report could not be saved. No changes were made.
+                Please contact your system administrator if the issue continues.'
+                );
+        }
     }
-}
 
-    public function edit($id)
+    public function edit($cipher)
     {
-        $cipher = decrypt($id);
+        $id = decrypt($cipher);
         $report = CustomReport::organizationWide()
-            ->where('id', $cipher)
+            ->where('id', $id)
             ->with('configurations')
             ->firstOrFail();
 
         return response()->json([
-            'report' => $report
+            'report' => $report,
         ]);
     }
 
-    public function update(SalesSummaryFormRequest $request, $id)
+    public function update(SalesSummaryFormRequest $request, $cipher)
     {
         DB::beginTransaction();
 
         $organization = auser()->organization;
 
-        try{
+        try {
 
-            $cipher = decrypt($id);
-            $custom_report = CustomReport::findOrFail($cipher);
+            $id = decrypt($cipher);
+            $custom_report = CustomReport::findOrFail($id);
             $custom_report->organization_id = $organization->id;
-            $custom_report->name = "Sales Summary";
+            $custom_report->name = 'Sales Summary';
             $custom_report->slug = 'sales-summary';
             $custom_report->label_name = $request->name;
             $custom_report->description = $request->description;
@@ -306,56 +297,55 @@ class SalesSummaryReportController extends Controller
             $custom_report->save();
 
             $custom_report->configurations()->updateOrCreate(
-            ['key' => 'categories'],
-            [
-                'organization_id' => $organization->id,
-                'value' => json_encode($request->categories),
-                'value_type' => 'json'
-            ]
+                ['key' => 'categories'],
+                [
+                    'organization_id' => $organization->id,
+                    'value' => json_encode($request->categories),
+                    'value_type' => 'json',
+                ]
             );
 
             DB::commit();
+
             return redirect()
                 ->route('portal.sales-summaries.byCategory')
                 ->withSuccess('Successfully created a report.');
-       } catch (\Exception $e) {
-        DB::rollBack();
+        } catch (\Exception $e) {
+            DB::rollBack();
 
-        \Illuminate\Support\Facades\Log::error("Error Updating Sales Summary Report {$e->getMessage()}", [
-            'stack' => $e->getTraceAsString()
-        ]);
+            Log::error("Error Updating Sales Summary Report {$e->getMessage()}", [
+                'stack' => $e->getTraceAsString(),
+            ]);
 
-        return redirect()
-            ->route('portal.sales-summaries.byCategory')
-            ->withDanger(
-                "Report could not be updated. No changes were made.
-                Please contact your system administrator if the issue continues."
-            );
+            return redirect()
+                ->route('portal.sales-summaries.byCategory')
+                ->withDanger(
+                    'Report could not be updated. No changes were made.
+                Please contact your system administrator if the issue continues.'
+                );
+        }
     }
-}
 
-    public function destroy($id)
+    public function destroy($cipher)
     {
-        $cipher = decrypt($id);
+        $id = decrypt($cipher);
         $report = CustomReport::organizationWide()
-            ->where('id', $cipher)->firstOrFail();
+            ->where('id', $id)->firstOrFail();
         // $this->authorize('delete', $allocation, $this->moduleClass);
         $report->delete();
         // tracelog($allocation, 'deleted');
 
         return redirect()
             ->route('portal.sales-summaries.byCategory')
-            ->withSuccess("Scenario entry deleted!");
+            ->withSuccess('Scenario entry deleted!');
     }
-
 
     /**
      *  CATEGORY METHODS END
      */
-
     public function export(Request $request)
     {
-        $this->authorize('export', \App\Policies\SalesSummaryReportPolicy::class);
+        $this->authorize('export', SalesSummaryReportPolicy::class);
         $request->validate([
             'file_name' => 'required|string|max:255', // Define the validation rule
         ]);
@@ -367,7 +357,6 @@ class SalesSummaryReportController extends Controller
         $end_month = request()->get('end_month', 12);
         $type = request()->get('type');
         $range = request()->get('range', 5);
-
 
         switch ($type) {
             case 'by-period':
@@ -384,15 +373,15 @@ class SalesSummaryReportController extends Controller
                 $custom_report = CustomReport::findOrFail(decrypt(request()->get('custom_report')));
 
                 $exportClass = new CategorySheets(
-                        organization_id: $organization->id,
-                        custom_report: $custom_report,
-                        start_month: $start_month,
-                        end_month: $end_month,
-                        start_year: $start_year,
-                        range: $range,
-                        has_breakdowns: $has_breakdowns,
-                    );
-                $returnRoute = "portal.sales-summaries.byCategory";
+                    organization_id: $organization->id,
+                    custom_report: $custom_report,
+                    start_month: $start_month,
+                    end_month: $end_month,
+                    start_year: $start_year,
+                    range: $range,
+                    has_breakdowns: $has_breakdowns,
+                );
+                $returnRoute = 'portal.sales-summaries.byCategory';
                 break;
 
             case 'by-vat-sales':
@@ -424,8 +413,8 @@ class SalesSummaryReportController extends Controller
             $user,
             'local_public'
         )
-        ->onConnection('redis')
-        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
+            ->onConnection('redis')
+            ->onQueue(env('APP_ENV').'_'.env('APP_NAME_LOWERCASE').'_export');
 
         return redirect()
             ->route($returnRoute, array_merge(request()->all()))
@@ -438,16 +427,16 @@ class SalesSummaryReportController extends Controller
         switch ($type) {
             case 'by-period':
                 $data = $this->prepareByPeriod(request(), false);
-                $documentView = "reports.sales-summary.by-period.document";
-                $reportTitle = "Sales Summary Report (By Period)";
+                $documentView = 'reports.sales-summary.by-period.document';
+                $reportTitle = 'Sales Summary Report (By Period)';
                 $filename = "{$data['organization']->name} Sales Summary Report (By Period)";
                 $orientation = 'landscape';
 
                 break;
             case 'by-vat-sales':
                 $data = $this->prepareByVatSales(request(), false);
-                $documentView = "reports.sales-summary.by-vat-sales.document";
-                $reportTitle = "Sales Summary Report (By VAT Sales Type)";
+                $documentView = 'reports.sales-summary.by-vat-sales.document';
+                $reportTitle = 'Sales Summary Report (By VAT Sales Type)';
                 $filename = "{$data['organization']->name} Sales Summary Report (By VAT Sales Type)";
                 $orientation = 'portrait';
 
@@ -455,8 +444,8 @@ class SalesSummaryReportController extends Controller
 
             case 'by-customer':
                 $data = $this->prepareByCustomer(request(), false);
-                $documentView = "reports.sales-summary.by-customer.document";
-                $reportTitle = "Sales Summary Report (By Customer)";
+                $documentView = 'reports.sales-summary.by-customer.document';
+                $reportTitle = 'Sales Summary Report (By Customer)';
                 $filename = "{$data['organization']->name} Sales Summary Report (By Customer)";
                 $orientation = 'landscape';
                 $paperSize = 'A3';
@@ -467,21 +456,21 @@ class SalesSummaryReportController extends Controller
                 $custom_report = CustomReport::findOrFail(decrypt(request()->get('custom_report')));
 
                 $data = $this->prepareByCategory(request(), false);
-                $documentView = "reports.sales-summary.by-category.document";
+                $documentView = 'reports.sales-summary.by-category.document';
                 $reportTitle = "Sales Summary Report ({$custom_report->label_name})";
                 $filename = "{$data['organization']->name} Sales Summary Report ({$custom_report->label_name})";
                 $orientation = 'portrait';
 
                 request()->merge([
-                    'report_id' => $custom_report->id
+                    'report_id' => $custom_report->id,
                 ]);
 
                 break;
 
             default:
                 $data = $this->prepareByPeriod(request(), false);
-                $documentView = "reports.sales-summary.by-period.document";
-                $reportTitle = "Sales Summary Report (By Period)";
+                $documentView = 'reports.sales-summary.by-period.document';
+                $reportTitle = 'Sales Summary Report (By Period)';
                 $filename = "{$data['organization']->name} Sales Summary Report (By Period)";
                 $orientation = 'landscape';
 
@@ -512,7 +501,7 @@ class SalesSummaryReportController extends Controller
             'margin-right' => 8,
             'margin-bottom' => 21,
             'margin-left' => 8,
-            'isRemoteEnabled' => true
+            'isRemoteEnabled' => true,
         ]);
 
         // Render the PDF
@@ -520,18 +509,18 @@ class SalesSummaryReportController extends Controller
 
         return [
             'pdfContent' => $pdfContent,
-            'filename' => $filename
+            'filename' => $filename,
         ];
     }
 
     public function generatePdf(Request $request)
     {
-        $this->authorize('export', \App\Policies\SalesSummaryReportPolicy::class);
-        $data = $this->preparePdf($request,$request->type);
+        $this->authorize('export', SalesSummaryReportPolicy::class);
+        $data = $this->preparePdf($request, $request->type);
 
         return response($data['pdfContent'], 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "inline; filename=".$data['filename'].".pdf",
+            'Content-Disposition' => 'inline; filename='.$data['filename'].'.pdf',
         ]);
     }
 }

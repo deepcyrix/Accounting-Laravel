@@ -34,6 +34,17 @@
                         <a href="{{ route('portal.tax-reports.form-1702q') }}" class="btn btn-outline-primary">
                             <i class="ti ti-file-text me-1"></i> Form 1702Q
                         </a>
+                        <a href="{{ route('portal.tax-reports.form-1601eq') }}" class="btn btn-outline-primary">
+                            <i class="ti ti-file-text me-1"></i> Form 1601-EQ
+                        </a>
+                        @if (Route::has('portal.tax-reports.qap'))
+                            <a href="{{ route('portal.tax-reports.qap') }}" class="btn btn-outline-primary">
+                                <i class="ti ti-file-text me-1"></i> QAP
+                            </a>
+                        @endif
+                        <a href="{{ route('portal.tax-reports.sawt') }}" class="btn btn-outline-primary">
+                            <i class="ti ti-file-text me-1"></i> SAWT
+                        </a>
                     </div>
                 </div>
             </div>

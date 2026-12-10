@@ -4,7 +4,14 @@ namespace App\Services\Reports\TaxReports;
 
 use App\Models\Core\JournalEntry;
 use App\Models\Core\JournalEntryLine;
+use App\Models\Outflows\CashVoucher;
+use App\Models\Outflows\CheckVoucher;
+use App\Models\Outflows\PaymentRequest;
+use App\Models\Outflows\PettyCashVoucher;
+use App\Models\Outflows\TelexVoucher;
+use App\Models\Outflows\Voucher;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 class Form2550qPrefillService
 {
@@ -14,10 +21,11 @@ class Form2550qPrefillService
     public function build(int $organizationId, Carbon $from, Carbon $to, string $status = 'Posted'): array
     {
         $entries = $this->postedEntries($organizationId, $from, $to, $status);
+        $outflowEntries = $this->dedupedOutflowEntries($entries);
 
         return [
             'sales' => $this->salesBreakdown($entries),
-            'purchases' => $this->purchasesBreakdown($entries),
+            'purchases' => $this->purchasesBreakdown($outflowEntries),
             'withheld' => $this->creditableVatWithheld($organizationId, $from, $to, $status),
             'meta' => [
                 'from' => $from->toDateString(),
@@ -41,6 +49,86 @@ class Form2550qPrefillService
             })
             ->with(['lines.chartOfAccount', 'journable'])
             ->get();
+    }
+
+    protected function dedupedOutflowEntries(Collection $entries): Collection
+    {
+        $allowedTypes = $this->allowedOutflowTypes();
+        $direct = $entries->filter(function ($entry) use ($allowedTypes) {
+            $type = $entry->journable_type;
+
+            return in_array($type, $allowedTypes, true) && class_basename($type) !== 'PaymentRequest';
+        });
+
+        $countedVoucherKeys = [];
+        foreach ($direct as $entry) {
+            if ($entry->journable) {
+                $countedVoucherKeys[$this->voucherKey($entry->journable)] = true;
+            }
+        }
+
+        $paymentRequests = $entries->filter(fn ($entry) => class_basename($entry->journable_type ?? '') === 'PaymentRequest');
+
+        $dedupedPrs = $paymentRequests->filter(function ($entry) use (&$countedVoucherKeys) {
+            $pr = $entry->journable;
+            if (! $pr) {
+                return false;
+            }
+
+            $childVouchers = $this->vouchersFromPaymentRequest($pr);
+            if ($childVouchers->isEmpty()) {
+                return true;
+            }
+
+            $alreadyCounted = $childVouchers->filter(fn ($voucher) => isset($countedVoucherKeys[$this->voucherKey($voucher)]));
+            if ($alreadyCounted->count() === $childVouchers->count()) {
+                return false;
+            }
+
+            foreach ($childVouchers as $voucher) {
+                $countedVoucherKeys[$this->voucherKey($voucher)] = true;
+            }
+
+            return true;
+        });
+
+        return $direct->concat($dedupedPrs)->values();
+    }
+
+    protected function allowedOutflowTypes(): array
+    {
+        return [
+            CashVoucher::class,
+            CheckVoucher::class,
+            TelexVoucher::class,
+            PettyCashVoucher::class,
+            Voucher::class,
+            PaymentRequest::class,
+        ];
+    }
+
+    protected function vouchersFromPaymentRequest(object $paymentRequest): Collection
+    {
+        $paymentRequest->loadMissing([
+            'checkVouchers',
+            'cashVouchers',
+            'pettyCashVouchers',
+            'telexVouchers',
+            'disbursementVouchers',
+        ]);
+
+        return collect()
+            ->merge($paymentRequest->checkVouchers)
+            ->merge($paymentRequest->cashVouchers)
+            ->merge($paymentRequest->pettyCashVouchers)
+            ->merge($paymentRequest->telexVouchers)
+            ->merge($paymentRequest->disbursementVouchers)
+            ->values();
+    }
+
+    protected function voucherKey(object $voucher): string
+    {
+        return class_basename($voucher).':'.$voucher->getKey();
     }
 
     /* =========================================================
@@ -171,7 +259,8 @@ class Form2550qPrefillService
             ->where('organization_id', $organizationId)
             ->whereHas('journalEntry', function ($q) use ($from, $to, $status) {
                 $q->whereBetween('journal_date', [$from->startOfDay(), $to->endOfDay()])
-                    ->whereHas('latestStatus', fn ($s) => $s->where('name', $status));
+                    ->whereHas('latestStatus', fn ($s) => $s->where('name', $status))
+                    ->whereIn('journable_type', $this->allowedOutflowTypes());
             })
             ->whereHas('chartOfAccount', function ($q) {
                 $q->where('label_name', 'like', '%creditable%')
