@@ -10,10 +10,9 @@
             <h3 class="mb-0 fw-bold">General Ledger Detail</h3>
             <div class="report-summary">
               <span>{{ $organization->name }}</span><br>
-              {{-- <span class="fw-bold">
-                As of: {{ date('F d, Y', strtotime($startDate)) }} -
-                {{ date('F d, Y', strtotime($endDate)) }}
-              </span> --}}
+              <span class="fw-bold">
+                {{ $startDate->format('M d, Y') }} - {{ $endDate->format('M d, Y') }}
+              </span>
             </div>
           </div>
         </div>
@@ -29,7 +28,7 @@
         <div class="mt-3">
           <div class="alert alert-info small">
             <i class="ti ti-info-circle"></i>
-            This report displays all accounts with their total debits, credits, and running balances for the selected period to help verify account accuracy and reconcile your records.
+            This report lists posted journal entry details by general ledger account, with monthly amounts and account subtotals for the selected period.
           </div>
         </div>
       </div>

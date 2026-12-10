@@ -42,10 +42,11 @@
 @section('header-actions')
 <div class="d-flex col-auto ms-auto align-items-center">
   @php
-    $hasFilters = collect([
-        request()->has('start_year'),
-        request()->has('range'),
-    ])->contains(true);
+    $defaultPeriodRange = now()->startOfYear()->format('m/d/Y').' - '.now()->endOfYear()->format('m/d/Y');
+    $hasFilters = request()->filled('categories')
+      || (request()->boolean('chart_account_filter')
+        && count(request()->input('chart_account_ids', [])) < $chartAccounts->count())
+      || (request()->filled('period_range') && request()->input('period_range') !== $defaultPeriodRange);
   @endphp
   <a class="btn {{ $hasFilters ? 'btn-primary' : 'btn-outline-primary' }}"
     data-bs-toggle="offcanvas"
@@ -55,7 +56,7 @@
     <i class="ti ti-filter icon mx-0"></i>
   </a>
 
-  {{-- @canany(['export general-ledger-summaries']) --}}
+  @canany(['export general-ledger-summaries'])
   <div class="dropdown ps-2">
     <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
       <i class="ti ti-file-export me-2 icon"></i> Export
@@ -64,10 +65,16 @@
       <a class="dropdown-item" data-bs-target="#entity-export" data-bs-toggle="modal">
         <i class="ti ti-file-type-xls icon me-2"></i> Excel
       </a>
-
+      <a
+        class="dropdown-item"
+        href="{{ route('portal.general-ledger-details.generatePdf', request()->only(['period_range', 'categories', 'chart_account_filter', 'chart_account_ids'])) }}"
+        target="_blank"
+        rel="noopener noreferrer">
+        <i class="ti ti-file-type-pdf icon me-2"></i> PDF
+      </a>
     </div>
   </div>
-  {{-- @endcanany --}}
+  @endcanany
 </div>
 @endsection
 
@@ -89,11 +96,9 @@
 @endsection
 
 @section('modals')
-  {{-- @include('_partials.modals.export', ['url' => route(userside(). '.general-ledger-summaries.export',array_merge(request()->all()))]) --}}
-
-  {{-- <div class="modal fade" id="entity-export" tabindex="-1" aria-labelledby="exportExcelModalLabel" aria-hidden="true">
+  <div class="modal fade" id="entity-export" tabindex="-1" aria-labelledby="exportExcelModalLabel" aria-hidden="true">
     <div class="modal-dialog">
-      <form method="POST" action="{{ route('portal.general-ledger-summaries.export', array_merge(request()->all(), ['type' => $type])) }}" class="modal-content" enctype="multipart/form-data">
+      <form method="POST" action="{{ route('portal.general-ledger-details.export') }}" class="modal-content">
         @csrf
 
         <div class="modal-header">
@@ -102,27 +107,22 @@
         </div>
 
         <div class="modal-body">
+          <input type="hidden" name="period_range" value="{{ request('period_range', $startDate->format('m/d/Y').' - '.$endDate->format('m/d/Y')) }}">
+          @foreach (request('categories', []) as $category)
+            <input type="hidden" name="categories[]" value="{{ $category }}">
+          @endforeach
+          @if (request()->boolean('chart_account_filter'))
+            <input type="hidden" name="chart_account_filter" value="1">
+            @foreach (request('chart_account_ids', []) as $chartAccountId)
+              <input type="hidden" name="chart_account_ids[]" value="{{ $chartAccountId }}">
+            @endforeach
+          @endif
 
           <div class="mb-3">
             <label class="form-label required">File Name</label>
             <div class="input-group custom-file-button">
               <input type="text" name="file_name" id="file_name" class="form-control" required>
             </div>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-check form-switch">
-              <input
-                class="form-check-input"
-                type="checkbox"
-                name="exclude_zero_amount_accounts"
-              >
-              <span class="form-check-label">Exclude Zero Amount Accounts?</span>
-            </label>
-            <small class="form-text text-muted d-block mt-1">
-              <i class="ti ti-info-circle me-1"></i>
-              Optional: Check to exclude accounts with zero debits, credits, and balance from the export.
-            </small>
           </div>
 
         </div>
@@ -134,7 +134,7 @@
         </div>
       </form>
     </div>
-  </div> --}}
+  </div>
 @endsection
 
 @push('report-filters')
@@ -167,9 +167,38 @@
     ],
     'period' => 'Yearly'
   ])
-  @livewire('reports.filter-components.category-filter', [
-    'isDisablingChild' => true
-  ])
+
+  @php
+    $selectedChartAccountIds = request()->boolean('chart_account_filter')
+      ? array_map('strval', request()->input('chart_account_ids', []))
+      : $chartAccounts->pluck('id')->map(fn ($id) => (string) $id)->all();
+  @endphp
+  <div class="mb-3">
+    <label class="form-label">Chart of Accounts</label>
+    <input type="hidden" name="chart_account_filter" value="1">
+    <div class="border rounded p-2">
+      <label class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" id="select-all-chart-accounts">
+        <span class="form-check-label">Select all</span>
+      </label>
+      <div class="border-top pt-2" style="max-height: 260px; overflow-y: auto;">
+        @foreach ($chartAccounts as $chartAccount)
+          <label class="form-check">
+            <input
+              class="form-check-input chart-account-option"
+              type="checkbox"
+              name="chart_account_ids[]"
+              value="{{ $chartAccount->id }}"
+              {{ in_array((string) $chartAccount->id, $selectedChartAccountIds, true) ? 'checked' : '' }}>
+            <span class="form-check-label">
+              {{ $chartAccount->account_code ?: $chartAccount->code }} - {{ $chartAccount->label_name }}
+            </span>
+          </label>
+        @endforeach
+      </div>
+    </div>
+    <small class="form-text text-muted">Uncheck accounts to exclude them from the report.</small>
+  </div>
 @endpush
 
 @section('offcanvas')
@@ -211,4 +240,26 @@
 @endsection
 
 @section('page-scripts')
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const selectAll = document.getElementById('select-all-chart-accounts');
+    const accounts = Array.from(document.querySelectorAll('.chart-account-option'));
+
+    const updateSelectAll = function () {
+      const selectedCount = accounts.filter((account) => account.checked).length;
+      selectAll.checked = accounts.length > 0 && selectedCount === accounts.length;
+      selectAll.indeterminate = selectedCount > 0 && selectedCount < accounts.length;
+    };
+
+    selectAll.addEventListener('change', function () {
+      accounts.forEach((account) => {
+        account.checked = selectAll.checked;
+      });
+      updateSelectAll();
+    });
+
+    accounts.forEach((account) => account.addEventListener('change', updateSelectAll));
+    updateSelectAll();
+  });
+</script>
 @endsection
