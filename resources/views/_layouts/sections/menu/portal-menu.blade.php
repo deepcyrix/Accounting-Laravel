@@ -406,9 +406,11 @@
                     <a class="dropdown-item {{ activeMenu('portal.tax-report') }}" href="{{ route('portal.tax-report') }}">
                       <span class="nav-link-title">Tax Reports</span>
                     </a>
-                    <a class="dropdown-item {{ activeMenu('portal.management-report') }}" href="{{ route('portal.management-report') }}">
-                      <span class="nav-link-title">Management Reports</span>
-                    </a>
+                    @can('list general-ledger-summaries')
+                      <a class="dropdown-item {{ activeMenu('portal.management-report') }}" href="{{ route('portal.management-report') }}">
+                        <span class="nav-link-title">Management Reports</span>
+                      </a>
+                    @endcan
                     <a class="dropdown-item {{ activeMenu('portal.reconciliation-report') }}" href="{{ route('portal.reconciliation-report') }}">
                       <span class="nav-link-title">Reconciliation Reports</span>
                     </a>

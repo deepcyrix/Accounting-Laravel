@@ -3,13 +3,17 @@
 use App\Http\Controllers\Reports\AgingReportController;
 use App\Http\Controllers\Reports\ApAgingReportController;
 use App\Http\Controllers\Reports\ArcReportController;
+use App\Http\Controllers\Reports\BalanceSheetReportController;
+use App\Http\Controllers\Reports\CashFlowStatementController;
 use App\Http\Controllers\Reports\CashflowSummaryController;
 use App\Http\Controllers\Reports\CashPositionController;
 use App\Http\Controllers\Reports\CollectionSummaryReport;
 use App\Http\Controllers\Reports\CwtSummaryReportController;
 use App\Http\Controllers\Reports\ExpenseSummaryReportController;
+use App\Http\Controllers\Reports\FinancialReportController;
 use App\Http\Controllers\Reports\GeneralLedgerDetailController;
 use App\Http\Controllers\Reports\GeneralLedgerSummaryController;
+use App\Http\Controllers\Reports\IncomeStatementReportController;
 use App\Http\Controllers\Reports\InHouseSalesTrendController;
 use App\Http\Controllers\Reports\JournalEntrySummaryListController;
 use App\Http\Controllers\Reports\JournalReportController;
@@ -21,6 +25,7 @@ use App\Http\Controllers\Reports\SalesPurchaseSummaryReportController;
 use App\Http\Controllers\Reports\SalesReconReportController;
 use App\Http\Controllers\Reports\SalesSummaryReportController;
 use App\Http\Controllers\Reports\ScenarioAnalysisReportController;
+use App\Http\Controllers\Reports\StatementOfChangesInEquityController;
 use App\Http\Controllers\Reports\TaxReportController;
 use App\Http\Controllers\Reports\TaxReports\Form1601eqController;
 use App\Http\Controllers\Reports\TaxReports\Form1702qController;
@@ -35,9 +40,16 @@ Route::group([
     'middleware' => ['type:deepend,clientend,backoffice', 'auth', 'verified'],
     'as' => 'portal.',
 ], function () {
-    Route::view('/financial-report', 'pages.coming-soon')
-        ->middleware('comingsoon')
+    Route::get('/financial-report', [FinancialReportController::class, 'index'])
         ->name('financial-report');
+    Route::get('/financial-reports/balance-sheet', [BalanceSheetReportController::class, 'index'])
+        ->name('financial-reports.balance-sheet');
+    Route::get('/financial-reports/income-statement', [IncomeStatementReportController::class, 'index'])
+        ->name('financial-reports.income-statement');
+    Route::get('/financial-reports/statement-of-cash-flows', [CashFlowStatementController::class, 'index'])
+        ->name('financial-reports.statement-of-cash-flows');
+    Route::get('/financial-reports/statement-of-changes-in-equity', [StatementOfChangesInEquityController::class, 'index'])
+        ->name('financial-reports.statement-of-changes-in-equity');
     Route::controller(TaxReportController::class)->group(function () {
         Route::get('/tax-report', 'index')->name('tax-report');
     });
