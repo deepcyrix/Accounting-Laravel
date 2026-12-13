@@ -17,6 +17,7 @@ use App\Http\Controllers\Reports\OverpaymentController;
 use App\Http\Controllers\Reports\PaymentListingReportController;
 use App\Http\Controllers\Reports\RollingCashController;
 use App\Http\Controllers\Reports\SalesDetailController;
+use App\Http\Controllers\Reports\SalesPurchaseSummaryReportController;
 use App\Http\Controllers\Reports\SalesReconReportController;
 use App\Http\Controllers\Reports\SalesSummaryReportController;
 use App\Http\Controllers\Reports\ScenarioAnalysisReportController;
@@ -242,6 +243,24 @@ Route::group([
             // Export
             Route::post('/export', 'export')->name('export');
             Route::get('/generate-pdf', 'generatePdf')->name('generatePdf');
+        });
+
+    Route::controller(SalesPurchaseSummaryReportController::class)
+        ->prefix('sales-purchase-summaries')
+        ->name('sales-purchase-summaries.')
+        ->group(function () {
+            Route::get('/sls', 'sales')
+                ->middleware('guide:reports/inflow/summary-of-sales')
+                ->name('sls');
+            Route::get('/slp', 'purchases')
+                ->middleware('guide:reports/outflow/summary-of-purchases')
+                ->name('slp');
+            Route::post('/sls/export', 'exportSales')
+                ->middleware('guide:reports/inflow/summary-of-sales')
+                ->name('exportSls');
+            Route::post('/slp/export', 'exportPurchases')
+                ->middleware('guide:reports/outflow/summary-of-purchases')
+                ->name('exportSlp');
         });
 
     Route::controller(SalesDetailController::class)
