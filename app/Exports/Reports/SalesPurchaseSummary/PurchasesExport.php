@@ -7,7 +7,6 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithTitle;
-use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 
 class PurchasesExport implements FromArray, ShouldAutoSize, WithColumnFormatting, WithHeadings, WithTitle
 {
@@ -19,9 +18,11 @@ class PurchasesExport implements FromArray, ShouldAutoSize, WithColumnFormatting
             $row['taxable_month'],
             $row['sequence_no'],
             $row['tin'],
-            $row['entry'],
-            $row['street_brgy'],
-            $row['city_municipality'],
+            $row['company_name'],
+            $row['last_name'],
+            $row['first_name'],
+            $row['middle_name'],
+            $row['address'],
             $row['total_purchase'],
             $row['gross_taxable_purchase'],
             $row['exempt_purchase'],
@@ -40,9 +41,11 @@ class PurchasesExport implements FromArray, ShouldAutoSize, WithColumnFormatting
             'Taxable Month',
             'Sequence No',
             'TIN',
-            'Entry',
-            'Street/Brgy',
-            'City/Municipality',
+            'Company Name',
+            'Last Name',
+            'First Name',
+            'Middle Name',
+            'Address',
             'Total Purchase (net of VAT)',
             'Gross Taxable Purchase',
             'Exempt Purchase',
@@ -58,14 +61,14 @@ class PurchasesExport implements FromArray, ShouldAutoSize, WithColumnFormatting
     public function columnFormats(): array
     {
         return [
-            'G' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
-            'H' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
-            'I' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
-            'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
-            'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
-            'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
-            'M' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
-            'N' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
+            'I' => '#,##0.00;-#,##0.00;0',
+            'J' => '#,##0.00;-#,##0.00;0',
+            'K' => '#,##0.00;-#,##0.00;0',
+            'L' => '#,##0.00;-#,##0.00;0',
+            'M' => '#,##0.00;-#,##0.00;0',
+            'N' => '#,##0.00;-#,##0.00;0',
+            'O' => '#,##0.00;-#,##0.00;0',
+            'P' => '#,##0.00;-#,##0.00;0',
         ];
     }
 

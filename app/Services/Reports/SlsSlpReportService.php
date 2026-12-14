@@ -2,8 +2,10 @@
 
 namespace App\Services\Reports;
 
+use App\Models\Customer;
 use App\Models\Inflows\Invoice;
 use App\Models\Outflows\PaymentRequest;
+use App\Models\Vendor;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -18,6 +20,26 @@ class SlsSlpReportService
         'telexVouchers',
         'disbursementVouchers',
     ];
+
+    public function partitionCompleteEntries(Collection $rows): array
+    {
+        $completeRows = $rows
+            ->filter(fn (array $row): bool => $this->missingFields($row) === [])
+            ->values();
+        $incompleteRows = $rows
+            ->reject(fn (array $row): bool => $this->missingFields($row) === [])
+            ->map(fn (array $row): array => [
+                ...$row,
+                'missing_fields' => $this->missingFields($row),
+            ])
+            ->values();
+
+        return [
+            'rows' => $completeRows,
+            'incomplete_rows' => $incompleteRows,
+            'incomplete_count' => $incompleteRows->count(),
+        ];
+    }
 
     public function sales(int $organizationId, Carbon $month): Collection
     {
@@ -42,9 +64,8 @@ class SlsSlpReportService
                     'taxable_month' => $monthEnd->format('M d, Y'),
                     'sequence_no' => $index + 1,
                     'tin' => $customer?->tin ?? '',
-                    'entry' => $customer?->entry ?? '',
-                    'street_brgy' => $address?->line ?? '',
-                    'city_municipality' => $address?->city ?? '',
+                    ...$this->partyNameColumns($customer),
+                    'address' => $address?->entry_display_for_form ?? '',
                     'gross_sales' => (float) $invoice->subtotal_sales,
                     'taxable_sales' => (float) $invoice->vatable,
                     'exempt_sales' => (float) $invoice->vatx,
@@ -156,9 +177,8 @@ class SlsSlpReportService
 
                 return [
                     'tin' => $vendor?->tin ?? '',
-                    'entry' => $vendor?->entry ?? '',
-                    'street_brgy' => $address?->line ?? '',
-                    'city_municipality' => $address?->city ?? '',
+                    ...$this->partyNameColumns($vendor),
+                    'address' => $address?->entry_display_for_form ?? '',
                 ] + $totals;
             })
             ->filter()
@@ -169,5 +189,41 @@ class SlsSlpReportService
                 ...$row,
                 'tax_rate' => 12,
             ]);
+    }
+
+    private function partyNameColumns(Customer|Vendor|null $party): array
+    {
+        $companyName = trim((string) ($party?->company_name ?? ''));
+
+        if ($companyName !== '') {
+            return [
+                'company_name' => $companyName,
+                'last_name' => '',
+                'first_name' => '',
+                'middle_name' => '',
+            ];
+        }
+
+        return [
+            'company_name' => '',
+            'last_name' => trim((string) data_get($party, 'last_name', '')),
+            'first_name' => trim((string) data_get($party, 'first_name', '')),
+            'middle_name' => trim((string) data_get($party, 'middle_name', '')),
+        ];
+    }
+
+    private function missingFields(array $row): array
+    {
+        $missingFields = [];
+
+        if (trim((string) ($row['tin'] ?? '')) === '') {
+            $missingFields[] = 'TIN';
+        }
+
+        if (trim((string) ($row['address'] ?? '')) === '') {
+            $missingFields[] = 'Address';
+        }
+
+        return $missingFields;
     }
 }

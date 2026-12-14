@@ -258,21 +258,21 @@ Route::group([
         });
 
     Route::controller(SalesPurchaseSummaryReportController::class)
-        ->prefix('sales-purchase-summaries')
-        ->name('sales-purchase-summaries.')
+        ->prefix('tax-reports')
+        ->name('tax-reports.')
         ->group(function () {
-            Route::get('/sls', 'sales')
-                ->middleware('guide:reports/inflow/summary-of-sales')
-                ->name('sls');
-            Route::get('/slp', 'purchases')
-                ->middleware('guide:reports/outflow/summary-of-purchases')
-                ->name('slp');
-            Route::post('/sls/export', 'exportSales')
-                ->middleware('guide:reports/inflow/summary-of-sales')
-                ->name('exportSls');
-            Route::post('/slp/export', 'exportPurchases')
-                ->middleware('guide:reports/outflow/summary-of-purchases')
-                ->name('exportSlp');
+            Route::get('/summary-of-sales', 'sales')
+                ->middleware('guide:reports/tax-reports/summary-of-sales')
+                ->name('summary-of-sales');
+            Route::get('/summary-of-purchases', 'purchases')
+                ->middleware('guide:reports/tax-reports/summary-of-purchases')
+                ->name('summary-of-purchases');
+            Route::post('/summary-of-sales/export', 'exportSales')
+                ->middleware('guide:reports/tax-reports/summary-of-sales')
+                ->name('summary-of-sales.export');
+            Route::post('/summary-of-purchases/export', 'exportPurchases')
+                ->middleware('guide:reports/tax-reports/summary-of-purchases')
+                ->name('summary-of-purchases.export');
         });
 
     Route::controller(SalesDetailController::class)

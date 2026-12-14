@@ -45,6 +45,16 @@
                         <a href="{{ route('portal.tax-reports.sawt') }}" class="btn btn-outline-primary">
                             <i class="ti ti-file-text me-1"></i> SAWT
                         </a>
+                        @can('view-any', \App\Policies\SalesSummaryReportPolicy::class)
+                            <a href="{{ route('portal.tax-reports.summary-of-sales') }}" class="btn btn-outline-primary">
+                                <i class="ti ti-file-text me-1"></i> Summary of Sales (SLS)
+                            </a>
+                        @endcan
+                        @can('view-any', \App\Policies\PaymentListingReportPolicy::class)
+                            <a href="{{ route('portal.tax-reports.summary-of-purchases') }}" class="btn btn-outline-primary">
+                                <i class="ti ti-file-text me-1"></i> Summary of Purchases (SLP)
+                            </a>
+                        @endcan
                     </div>
                 </div>
             </div>

@@ -1,6 +1,6 @@
 # Summary of Purchases (SLP)
 
-The Summary of Purchases report is available under **Reports → Outflows**. Choose a taxable month to list payment requests with related vouchers dated within that month.
+The Summary of Purchases report is available under **Reports → Tax Reports**. Choose a taxable month to list payment requests with related vouchers dated within that month.
 
 Each payment request produces one row. Voucher amounts are aggregated by payment request. If a voucher is allocated across requests, its tax and purchase amounts are apportioned using the voucher-to-request allocation amount. The taxable month uses the voucher invoice date, falling back to the voucher date.
 

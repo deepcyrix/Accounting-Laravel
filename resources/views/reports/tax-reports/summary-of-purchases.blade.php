@@ -30,6 +30,54 @@
         @include('_partials.danger-alert')
         @include('_partials.info-alert')
     </div>
+    @if ($incompleteCount > 0)
+        <div class="alert alert-warning d-flex align-items-center justify-content-between" role="alert">
+            <span>
+                {{ $incompleteCount }} incomplete {{ $incompleteCount === 1 ? 'entry was' : 'entries were' }}
+                excluded because they are missing a TIN or address.
+            </span>
+            <button class="btn btn-sm btn-outline-warning ms-3" type="button" data-bs-toggle="collapse"
+                data-bs-target="#incomplete-data" aria-expanded="false" aria-controls="incomplete-data">
+                Show excluded entries
+            </button>
+        </div>
+        <div class="collapse mb-3" id="incomplete-data">
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="table card-table table-vcenter text-nowrap datatable">
+                        <thead>
+                            <tr>
+                                <th>Taxable Month</th>
+                                <th>Sequence No</th>
+                                <th>TIN</th>
+                                <th>Company Name</th>
+                                <th>Last Name</th>
+                                <th>First Name</th>
+                                <th>Middle Name</th>
+                                <th>Address</th>
+                                <th>Missing Data</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($incompleteRows as $row)
+                                <tr>
+                                    <td>{{ $row['taxable_month'] }}</td>
+                                    <td>{{ $row['sequence_no'] }}</td>
+                                    <td>{{ $row['tin'] }}</td>
+                                    <td>{{ $row['company_name'] }}</td>
+                                    <td>{{ $row['last_name'] }}</td>
+                                    <td>{{ $row['first_name'] }}</td>
+                                    <td>{{ $row['middle_name'] }}</td>
+                                    <td>{{ $row['address'] }}</td>
+                                    <td>{{ implode(', ', $row['missing_fields']) }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    @endif
     <h3 class="fw-normal mb-2">Summary of Purchases (SLP)</h3>
     <div class="card mb-3" id="form-printable">
         <div class="table-responsive">
@@ -39,9 +87,11 @@
                         <th class="dtheader">Taxable Month</th>
                         <th class="dtheader text-center">Sequence No</th>
                         <th class="dtheader">TIN</th>
-                        <th class="dtheader">Entry</th>
-                        <th class="dtheader">Street/Brgy</th>
-                        <th class="dtheader">City/Municipality</th>
+                        <th class="dtheader">Company Name</th>
+                        <th class="dtheader">Last Name</th>
+                        <th class="dtheader">First Name</th>
+                        <th class="dtheader">Middle Name</th>
+                        <th class="dtheader">Address</th>
                         <th class="dtheader text-end">Total Purchase (net of VAT)</th>
                         <th class="dtheader text-end">Gross Taxable Purchase</th>
                         <th class="dtheader text-end">Exempt Purchase</th>
@@ -59,22 +109,24 @@
                             <td>{{ $row['taxable_month'] }}</td>
                             <td>{{ $row['sequence_no'] }}</td>
                             <td>{{ $row['tin'] }}</td>
-                            <td>{{ $row['entry'] }}</td>
-                            <td>{{ $row['street_brgy'] }}</td>
-                            <td>{{ $row['city_municipality'] }}</td>
-                            <td class="text-end report-mono-col">{{ numReport($row['total_purchase']) }}</td>
-                            <td class="text-end report-mono-col">{{ numReport($row['gross_taxable_purchase']) }}</td>
-                            <td class="text-end report-mono-col">{{ numReport($row['exempt_purchase']) }}</td>
-                            <td class="text-end report-mono-col">{{ numReport($row['zero_rated_purchase']) }}</td>
-                            <td class="text-end report-mono-col">{{ numReport($row['purchase_of_service']) }}</td>
-                            <td class="text-end report-mono-col">{{ numReport($row['purchase_of_capital_goods']) }}</td>
-                            <td class="text-end report-mono-col">{{ numReport($row['purchase_of_other_capital_goods']) }}</td>
-                            <td class="text-end report-mono-col">{{ numReport($row['input_tax']) }}</td>
+                            <td>{{ $row['company_name'] }}</td>
+                            <td>{{ $row['last_name'] }}</td>
+                            <td>{{ $row['first_name'] }}</td>
+                            <td>{{ $row['middle_name'] }}</td>
+                            <td>{{ $row['address'] }}</td>
+                            <td class="text-end report-mono-col">{{ numReport($row['total_purchase']) ?: '0' }}</td>
+                            <td class="text-end report-mono-col">{{ numReport($row['gross_taxable_purchase']) ?: '0' }}</td>
+                            <td class="text-end report-mono-col">{{ numReport($row['exempt_purchase']) ?: '0' }}</td>
+                            <td class="text-end report-mono-col">{{ numReport($row['zero_rated_purchase']) ?: '0' }}</td>
+                            <td class="text-end report-mono-col">{{ numReport($row['purchase_of_service']) ?: '0' }}</td>
+                            <td class="text-end report-mono-col">{{ numReport($row['purchase_of_capital_goods']) ?: '0' }}</td>
+                            <td class="text-end report-mono-col">{{ numReport($row['purchase_of_other_capital_goods']) ?: '0' }}</td>
+                            <td class="text-end report-mono-col">{{ numReport($row['input_tax']) ?: '0' }}</td>
                             <td class="text-end">{{ $row['tax_rate'] }}</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="15" class="text-center">
+                            <td colspan="18" class="text-center">
                                 @include('_partials.empty-state')
                             </td>
                         </tr>
@@ -88,7 +140,7 @@
 
 @section('modals')
     @include('_partials.modals.export', [
-        'url' => route('portal.sales-purchase-summaries.exportSlp', ['month' => $month->format('Y-m')]),
+        'url' => route('portal.tax-reports.summary-of-purchases.export', ['month' => $month->format('Y-m')]),
     ])
 @endsection
 

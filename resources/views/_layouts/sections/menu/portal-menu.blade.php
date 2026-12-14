@@ -250,11 +250,6 @@
                         <span class="nav-link-title">Sales Summary Report</span>
                       </a>
                     @endcan
-                    @can('list sales-summaries')
-                      <a class="dropdown-item {{ activeMenu('portal.sales-purchase-summaries.sls') }}" href="{{ route('portal.sales-purchase-summaries.sls') }}">
-                        <span class="nav-link-title">Summary of Sales (SLS)</span>
-                      </a>
-                    @endcan
                     @can('list sales-recons')
                       <a class="dropdown-item {{ activeMenu('portal.sales-recons.index') }}" href="{{ route('portal.sales-recons.index') }}">
                         <span class="nav-link-title">Sales Recon Report</span>
@@ -284,11 +279,6 @@
                     @can('list payment-listings')
                       <a class="dropdown-item {{ activeMenu('portal.payment-listings.index') }}" href="{{ route('portal.payment-listings.index') }}">
                         <span class="nav-link-title">Payment Listing Report</span>
-                      </a>
-                    @endcan
-                    @can('list payment-listings')
-                      <a class="dropdown-item {{ activeMenu('portal.sales-purchase-summaries.slp') }}" href="{{ route('portal.sales-purchase-summaries.slp') }}">
-                        <span class="nav-link-title">Summary of Purchases (SLP)</span>
                       </a>
                     @endcan
                     @can('list expense-summaries')

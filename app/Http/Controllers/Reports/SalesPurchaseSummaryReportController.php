@@ -20,9 +20,14 @@ class SalesPurchaseSummaryReportController extends Controller
 
         $month = $this->selectedMonth($request);
         $organization = auser()->organization;
+        $report = $reportService->partitionCompleteEntries(
+            $reportService->sales($organization->id, $month)
+        );
 
-        return view('reports.sales-purchase-summary.sales', [
-            'rows' => $reportService->sales($organization->id, $month),
+        return view('reports.tax-reports.summary-of-sales', [
+            'rows' => $report['rows'],
+            'incompleteRows' => $report['incomplete_rows'],
+            'incompleteCount' => $report['incomplete_count'],
             'month' => $month,
             'organization' => $organization,
         ]);
@@ -34,9 +39,14 @@ class SalesPurchaseSummaryReportController extends Controller
 
         $month = $this->selectedMonth($request);
         $organization = auser()->organization;
+        $report = $reportService->partitionCompleteEntries(
+            $reportService->purchases($organization->id, $month)
+        );
 
-        return view('reports.sales-purchase-summary.purchases', [
-            'rows' => $reportService->purchases($organization->id, $month),
+        return view('reports.tax-reports.summary-of-purchases', [
+            'rows' => $report['rows'],
+            'incompleteRows' => $report['incomplete_rows'],
+            'incompleteCount' => $report['incomplete_count'],
             'month' => $month,
             'organization' => $organization,
         ]);
@@ -49,8 +59,11 @@ class SalesPurchaseSummaryReportController extends Controller
 
         $month = $this->selectedMonth($request);
         $organization = auser()->organization;
+        $rows = $reportService->partitionCompleteEntries(
+            $reportService->sales($organization->id, $month)
+        )['rows'];
         $export = new SalesExport(
-            $reportService->sales($organization->id, $month)->all()
+            $rows->all()
         );
 
         ProcessExport::dispatch($export, $validated['file_name'], auser(), 'local_public')
@@ -58,7 +71,7 @@ class SalesPurchaseSummaryReportController extends Controller
             ->onQueue(env('APP_ENV').'_'.env('APP_NAME_LOWERCASE').'_export');
 
         return redirect()
-            ->route('portal.sales-purchase-summaries.sls', ['month' => $month->format('Y-m')])
+            ->route('portal.tax-reports.summary-of-sales', ['month' => $month->format('Y-m')])
             ->with('info', 'Your export has begun and will be processed in the background.');
     }
 
@@ -69,8 +82,11 @@ class SalesPurchaseSummaryReportController extends Controller
 
         $month = $this->selectedMonth($request);
         $organization = auser()->organization;
+        $rows = $reportService->partitionCompleteEntries(
+            $reportService->purchases($organization->id, $month)
+        )['rows'];
         $export = new PurchasesExport(
-            $reportService->purchases($organization->id, $month)->all()
+            $rows->all()
         );
 
         ProcessExport::dispatch($export, $validated['file_name'], auser(), 'local_public')
@@ -78,7 +94,7 @@ class SalesPurchaseSummaryReportController extends Controller
             ->onQueue(env('APP_ENV').'_'.env('APP_NAME_LOWERCASE').'_export');
 
         return redirect()
-            ->route('portal.sales-purchase-summaries.slp', ['month' => $month->format('Y-m')])
+            ->route('portal.tax-reports.summary-of-purchases', ['month' => $month->format('Y-m')])
             ->with('info', 'Your export has begun and will be processed in the background.');
     }
 

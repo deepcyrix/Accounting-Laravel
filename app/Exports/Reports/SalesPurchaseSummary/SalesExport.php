@@ -7,7 +7,6 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithTitle;
-use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 
 class SalesExport implements FromArray, ShouldAutoSize, WithColumnFormatting, WithHeadings, WithTitle
 {
@@ -19,9 +18,11 @@ class SalesExport implements FromArray, ShouldAutoSize, WithColumnFormatting, Wi
             $row['taxable_month'],
             $row['sequence_no'],
             $row['tin'],
-            $row['entry'],
-            $row['street_brgy'],
-            $row['city_municipality'],
+            $row['company_name'],
+            $row['last_name'],
+            $row['first_name'],
+            $row['middle_name'],
+            $row['address'],
             $row['gross_sales'],
             $row['taxable_sales'],
             $row['exempt_sales'],
@@ -37,9 +38,11 @@ class SalesExport implements FromArray, ShouldAutoSize, WithColumnFormatting, Wi
             'Taxable Month',
             'Sequence No',
             'TIN',
-            'Entry',
-            'Street/Brgy',
-            'City/Municipality',
+            'Company Name',
+            'Last Name',
+            'First Name',
+            'Middle Name',
+            'Address',
             'Gross Sales (net of VAT)',
             'Taxable Sales',
             'Exempt Sales',
@@ -52,11 +55,11 @@ class SalesExport implements FromArray, ShouldAutoSize, WithColumnFormatting, Wi
     public function columnFormats(): array
     {
         return [
-            'G' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
-            'H' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
-            'I' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
-            'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
-            'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1,
+            'I' => '#,##0.00;-#,##0.00;0',
+            'J' => '#,##0.00;-#,##0.00;0',
+            'K' => '#,##0.00;-#,##0.00;0',
+            'L' => '#,##0.00;-#,##0.00;0',
+            'M' => '#,##0.00;-#,##0.00;0',
         ];
     }
 
