@@ -20,7 +20,7 @@ class Form1601eqController extends Controller
         $organization = auser()->organization ?? null;
 
         $postingStatus = $request->input('posting_status', 'Posted');
-        if (! in_array($postingStatus, ['Posted', 'For Posting'], true)) {
+        if (! in_array($postingStatus, ['Posted', 'For Posting', 'All'], true)) {
             $postingStatus = 'Posted';
         }
 
@@ -36,11 +36,15 @@ class Form1601eqController extends Controller
         }
 
         $currentPrefill = $periodPrefills[count($periodPrefills) - 1] ?? $this->emptyPrefill($periods[0]['from'], $periods[0]['to'], $postingStatus);
+        $incompleteRows = collect($periodPrefills)
+            ->flatMap(fn ($p) => $p['incomplete_rows'] ?? [])
+            ->values()
+            ->all();
 
         $breadcrumbs = [
             ['name' => 'Reports', 'link' => '#'],
             ['name' => 'Tax Report', 'link' => route('portal.tax-report')],
-            ['name' => 'Form 1601-EQ'],
+            ['name' => '1601-EQ'],
         ];
 
         return view('reports.tax-reports.form-1601eq', [
@@ -52,6 +56,8 @@ class Form1601eqController extends Controller
             'asOfDate' => $asOfDate,
             'selectedYear' => $year,
             'postingStatus' => $postingStatus,
+            'incompleteRows' => $incompleteRows,
+            'incompleteCount' => count($incompleteRows),
         ]);
     }
 
@@ -61,7 +67,7 @@ class Form1601eqController extends Controller
 
         $organization = auser()->organization ?? null;
         $postingStatus = $request->input('posting_status', 'Posted');
-        if (! in_array($postingStatus, ['Posted', 'For Posting'], true)) {
+        if (! in_array($postingStatus, ['Posted', 'For Posting', 'All'], true)) {
             $postingStatus = 'Posted';
         }
 
@@ -129,7 +135,7 @@ class Form1601eqController extends Controller
             'tin' => (string) ($organization->tin ?? ''),
             'rdo_code' => (string) ($organization->rdo_code ?? ''),
             'withholding_agent_name' => (string) ($organization->name ?? ''),
-            'address' => (string) ($organization->primary_address ?? ''),
+            'address' => (string) ($organization->primary?->entry_display_for_form ?? ''),
             'zip_code' => (string) ($organization->primary?->zip ?? ''),
             'contact_number' => (string) ($organization->primary?->contact_number ?? ''),
             'email' => (string) ($organization->email ?? ''),
@@ -161,7 +167,7 @@ class Form1601eqController extends Controller
 
         $organization = auser()->organization ?? null;
         $postingStatus = $request->input('posting_status', 'Posted');
-        if (! in_array($postingStatus, ['Posted', 'For Posting'], true)) {
+        if (! in_array($postingStatus, ['Posted', 'For Posting', 'All'], true)) {
             $postingStatus = 'Posted';
         }
 
@@ -177,7 +183,7 @@ class Form1601eqController extends Controller
                     'tin' => (string) ($organization->tin ?? ''),
                     'rdo_code' => (string) ($organization->rdo_code ?? ''),
                     'name' => (string) ($organization->name ?? ''),
-                    'address' => (string) ($organization->primary_address ?? ''),
+                    'address' => (string) ($organization->primary?->entry_display_for_form ?? ''),
                     'contact_number' => (string) ($organization->primary?->contact_number ?? ''),
                     'email' => (string) ($organization->email ?? ''),
                     'zip_code' => (string) ($organization->primary?->zip ?? ''),
@@ -245,6 +251,7 @@ class Form1601eqController extends Controller
     {
         return [
             'atc_rows' => [],
+            'incomplete_rows' => [],
             'totals' => [
                 'total_taxes_withheld' => 0.0,
                 'remittance_1st_month' => 0.0,

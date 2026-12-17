@@ -3,7 +3,8 @@
 namespace App\Services\Reports\TaxReports;
 
 use App\Models\Core\JournalEntry;
-use App\Models\Core\JournalEntryLine;
+use App\Models\Inflows\AcknowledgementReceipt;
+use App\Models\Inflows\Invoice;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -40,9 +41,11 @@ class Form1702qPrefillService
 
         $credits = $this->schedule4($organizationId, $from, $to, $quarterFrom, $quarterTo, $status);
 
+        $normalRate = 0.25;
+
         return [
             // Schedule 2 — regular / normal
-            'schedule2' => $ytdSchedule2,
+            'schedule2' => $ytdSchedule2 + ['normal_rate' => $normalRate],
             'schedule2_q' => $qSchedule2,
 
             // Schedule 3 — MCIT
@@ -52,7 +55,7 @@ class Form1702qPrefillService
             'schedule4' => $credits,
 
             // Derived
-            'derived' => $this->derive($qSchedule2, $ytdSchedule2, $schedule3, $credits),
+            'derived' => $this->derive($qSchedule2, $ytdSchedule2, $schedule3, $credits, $normalRate),
 
             'meta' => [
                 'from' => $from->toDateString(),
@@ -62,6 +65,7 @@ class Form1702qPrefillService
                 'entry_count' => $qEntries->count(),
                 'ytd_entry_count' => $ytdEntries->count(),
                 'status' => $status,
+                'normal_rate' => $normalRate,
             ],
         ];
     }
@@ -84,7 +88,7 @@ class Form1702qPrefillService
         return JournalEntry::query()
             ->organizationWide($organizationId)
             ->whereBetween('journal_date', [$from->startOfDay(), $to->endOfDay()])
-            ->whereHas('latestStatus', fn ($q) => $q->where('name', $status))
+            ->whereHas('latestStatus', fn ($q) => $status === 'All' ? $q->whereIn('name', ['Posted', 'For Posting']) : $q->where('name', $status))
             ->with(['lines.chartOfAccount', 'journable'])
             ->get();
     }
@@ -152,31 +156,54 @@ class Form1702qPrefillService
 
         foreach ($ytdEntries as $entry) {
             $date = $entry->journal_date;
+            $grossContribution = $this->grossIncomeContribution($entry);
 
-            if (! $this->isInflowEntry($entry)) {
+            if ($grossContribution === 0.0) {
                 continue;
             }
-            $amount = (float) ($entry->credit_amount ?? $entry->lines->sum('credit'));
 
             if ($date <= $q1End) {
-                $q1 += $amount;
+                $q1 += $grossContribution;
             } elseif ($date <= $q2End) {
-                $q2 += $amount;
+                $q2 += $grossContribution;
             } elseif ($date <= $q3End) {
-                $q3 += $amount;
+                $q3 += $grossContribution;
             }
         }
 
         $total = $q1 + $q2 + $q3;
 
         return [
-            'q1' => $q1,
-            'q2' => $q2,
-            'q3' => $q3,
-            'total_gross_income' => $total,
+            'q1' => round($q1, 2),
+            'q2' => round($q2, 2),
+            'q3' => round($q3, 2),
+            'total_gross_income' => round($total, 2),
             'mcit_rate' => 0.02,
-            'mcit' => round($total * 0.02, 2),
+            'mcit' => round(max($total, 0) * 0.02, 2),
         ];
+    }
+
+    protected function grossIncomeContribution(JournalEntry $entry): float
+    {
+        if ($this->isInflowEntry($entry)) {
+            return (float) ($entry->credit_amount ?? $entry->lines->sum('credit'));
+        }
+
+        if ($this->isOutflowEntry($entry)) {
+            $debit = (float) ($entry->debit_amount ?? $entry->lines->sum('debit'));
+            $expenseType = data_get($entry, 'journable.expense_type')
+                ?? data_get($entry, 'expense_type');
+
+            if (in_array($expenseType, ['cost_of_sales', 'cost_of_services', 'cogs'], true)) {
+                return -$debit;
+            }
+
+            if ($expenseType === 'other_income') {
+                return $debit;
+            }
+        }
+
+        return 0.0;
     }
 
     /* =========================================================
@@ -190,31 +217,13 @@ class Form1702qPrefillService
         Carbon $quarterTo,
         string $status
     ): array {
-        // Item 5 — Creditable Tax Withheld for THIS quarter (BIR 2307)
-        $thisQuarterWithheld = (float) JournalEntryLine::query()
-            ->where('organization_id', $organizationId)
-            ->whereHas('journalEntry', function ($q) use ($quarterFrom, $quarterTo, $status) {
-                $q->whereBetween('journal_date', [$quarterFrom->startOfDay(), $quarterTo->endOfDay()])
-                    ->whereHas('latestStatus', fn ($s) => $s->where('name', $status));
-            })
-            ->whereHas('chartOfAccount', function ($q) {
-                $q->where('label_name', 'like', '%creditable%')
-                    ->orWhere('label_name', 'like', '%withholding%');
-            })
-            ->sum('debit');
+        // Item 5 — Creditable Tax Withheld for THIS quarter (BIR 2307 / SAWT source)
+        $thisQuarterWithheld = $this->creditableWithheldFromJeBackedDocuments($organizationId, $quarterFrom, $quarterTo, $status);
 
         // Item 4 — prior quarters in the same tax year
-        $priorQuartersWithheld = (float) JournalEntryLine::query()
-            ->where('organization_id', $organizationId)
-            ->whereHas('journalEntry', function ($q) use ($from, $quarterFrom, $status) {
-                $q->whereBetween('journal_date', [$from->startOfDay(), $quarterFrom->copy()->subDay()->endOfDay()])
-                    ->whereHas('latestStatus', fn ($s) => $s->where('name', $status));
-            })
-            ->whereHas('chartOfAccount', function ($q) {
-                $q->where('label_name', 'like', '%creditable%')
-                    ->orWhere('label_name', 'like', '%withholding%');
-            })
-            ->sum('debit');
+        $priorQuartersWithheld = $quarterFrom->greaterThan($from)
+            ? $this->creditableWithheldFromJeBackedDocuments($organizationId, $from, $quarterFrom->copy()->subDay(), $status)
+            : 0.0;
 
         return [
             'prior_year_excess' => 0.0,
@@ -225,8 +234,35 @@ class Form1702qPrefillService
             'tax_paid_amended' => 0.0,
             'other_a' => 0.0,
             'other_b' => 0.0,
-            'total_credits' => $priorQuartersWithheld + $thisQuarterWithheld,
+            'total_credits' => round($priorQuartersWithheld + $thisQuarterWithheld, 2),
         ];
+    }
+
+    protected function creditableWithheldFromJeBackedDocuments(int $organizationId, Carbon $from, Carbon $to, string $status): float
+    {
+        $entries = JournalEntry::query()
+            ->organizationWide($organizationId)
+            ->whereBetween('journal_date', [$from->startOfDay(), $to->endOfDay()])
+            ->whereHas('latestStatus', fn ($q) => $status === 'All' ? $q->whereIn('name', ['Posted', 'For Posting']) : $q->where('name', $status))
+            ->whereIn('journable_type', [Invoice::class, AcknowledgementReceipt::class])
+            ->with(['journable'])
+            ->get();
+
+        $seen = [];
+        $sum = 0.0;
+
+        foreach ($entries as $entry) {
+            $document = $entry->journable;
+
+            if ((! $document instanceof Invoice && ! $document instanceof AcknowledgementReceipt) || isset($seen[class_basename($document).':'.$document->id])) {
+                continue;
+            }
+
+            $seen[class_basename($document).':'.$document->id] = true;
+            $sum += (float) ($document->ewt ?? 0);
+        }
+
+        return round($sum, 2);
     }
 
     /* =========================================================
@@ -236,13 +272,14 @@ class Form1702qPrefillService
         array $qSchedule2,
         array $ytdSchedule2,
         array $schedule3,
-        array $schedule4
+        array $schedule4,
+        float $normalRate = 0.25
     ): array {
         $tax1 = 0.0;
 
         // Schedule 2 Item 11
         $taxable2 = $ytdSchedule2['taxable_income'] ?? 0;
-        $tax2 = round($taxable2 * 0.30, 2); // 30% normal rate
+        $tax2 = round($taxable2 * $normalRate, 2);
 
         // Schedule 2 Item 12 = MCIT from Schedule 3
         $mcit = $schedule3['mcit'] ?? 0;

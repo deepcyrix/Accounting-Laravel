@@ -2,17 +2,19 @@
 
 namespace App\Exports\Reports\TaxReports;
 
+use App\Exports\Reports\Concerns\MirrorsTemplateStyles;
 use App\Services\Reports\TaxReports\Form2550qPrefillService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
 use Maatwebsite\Excel\Concerns\FromView;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Events\AfterSheet;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
 
-class Form2550qExport implements FromView, ShouldAutoSize, WithEvents
+class Form2550qExport implements FromView, WithEvents
 {
+    use MirrorsTemplateStyles;
+
     public function __construct(
         public ?int $organizationId,
         public string $asOfDate,
@@ -68,7 +70,7 @@ class Form2550qExport implements FromView, ShouldAutoSize, WithEvents
 
     protected function formatPeriodLabel(Carbon $from, Carbon $to): string
     {
-        return 'Quarter '.$from->quarter;
+        return 'Q'.$from->quarter;
     }
 
     protected function emptyPrefill(?Carbon $from = null, ?Carbon $to = null, string $status = 'Posted'): array
@@ -106,85 +108,43 @@ class Form2550qExport implements FromView, ShouldAutoSize, WithEvents
             AfterSheet::class => function (AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
                 $highestRow = $sheet->getHighestRow();
-                $highestColumn = $sheet->getHighestColumn();
 
-                $sheet->getStyle("D1:G{$highestRow}")
-                    ->getNumberFormat()
-                    ->setFormatCode('#,##0.00;(#,##0.00);0.00');
+                $this->setTemplateColumnWidths($sheet, [
+                    'A' => 4.5625,
+                    'B' => 4.5625,
+                    'C' => 26.6875,
+                    'D' => 40.5625,
+                    'E' => 13.5625,
+                    'F' => 13.5625,
+                    'G' => 13.5625,
+                    'H' => 13.5625,
+                ]);
 
-                $darkRows = [];
-                $subHeaderRows = [];
-                $greyRows = [];
+                $this->fillTemplateRange($sheet, 'A5:H5', self::FILL_DARK);
+                $this->fillTemplateRange($sheet, 'A13:D13', self::FILL_DARK);
+                $this->fillTemplateRange($sheet, 'E13:H13', self::FILL_DARK);
+                $this->fillTemplateRange($sheet, 'A29:H29', self::FILL_DARK);
+                $this->fillTemplateRange($sheet, 'A15:H15', self::FILL_LIGHT);
+                $this->fillTemplateRange($sheet, 'A22:H22', self::FILL_LIGHT);
+                $this->fillTemplateRange($sheet, 'A30:H30', self::FILL_LIGHT);
+                $this->fillTemplateRange($sheet, 'A40:H40', self::FILL_LIGHT);
+                $this->fillTemplateRange($sheet, 'A47:H47', self::FILL_LIGHT);
+                $this->fillTemplateRange($sheet, 'A55:H55', self::FILL_LIGHT);
+                $this->fillTemplateRange($sheet, 'A62:H62', self::FILL_LIGHT);
 
-                for ($row = 1; $row <= $highestRow; $row++) {
-                    $colA = trim((string) $sheet->getCell("A{$row}")->getValue());
-                    $colB = trim((string) $sheet->getCell("B{$row}")->getValue());
-                    $label = $colA.' '.$colB;
+                $this->formatTemplateNumbers($sheet, "E13:H{$highestRow}", self::NUMBER_ACCOUNTING);
 
-                    if (str_contains($label, 'Part I - Background Information')
-                        || str_contains($label, 'Part II - Total Tax Payable')
-                        || str_contains($label, 'Part IV - Details of VAT Computation')) {
-                        $darkRows[] = $row;
-                    }
+                $this->alignTemplateRange($sheet, 'A6:A11', Alignment::HORIZONTAL_RIGHT);
+                $this->alignTemplateRange($sheet, 'A14:A72', Alignment::HORIZONTAL_RIGHT);
+                $this->alignTemplateRange($sheet, 'B6:D72', Alignment::HORIZONTAL_LEFT);
+                $this->alignTemplateRange($sheet, 'E14:H72', Alignment::HORIZONTAL_RIGHT);
+                $this->alignTemplateRange($sheet, 'E13:H13', Alignment::HORIZONTAL_CENTER);
 
-                    if (str_contains($label, 'Sales & Output Tax')
-                        || str_contains($label, 'Less: Allowable Input Tax')
-                        || str_contains($label, 'Current Transactions - Purchases')
-                        || str_contains($label, 'Current Transactions - Input Tax')
-                        || str_contains($label, 'Less: Adjustment/Deductions from Input Tax')
-                        || str_contains($label, 'Add: Penalties')) {
-                        $subHeaderRows[] = $row;
-                    }
-
-                    $greyItems = ['15', '20', '21', '25', '26', '34A', '34B', '37', '43', '50A', '50B', '51', '57', '59', '60', '61'];
-                    if (in_array($colA, $greyItems, true)) {
-                        $greyRows[] = $row;
-                    }
+                foreach ([15, 22, 29, 30, 40, 47, 55, 62] as $row) {
+                    $this->alignTemplateRange($sheet, "A{$row}:H{$row}", Alignment::HORIZONTAL_LEFT);
                 }
 
-                foreach ($darkRows as $row) {
-                    $range = "A{$row}:{$highestColumn}{$row}";
-                    $sheet->getStyle($range)->applyFromArray([
-                        'fill' => [
-                            'fillType' => Fill::FILL_SOLID,
-                            'startColor' => ['argb' => 'FF2471A3'],
-                        ],
-                        'font' => [
-                            'bold' => true,
-                            'color' => ['argb' => 'FFFFFFFF'],
-                        ],
-                    ]);
-                }
-
-                foreach (array_unique($subHeaderRows) as $row) {
-                    if (in_array($row, $darkRows, true)) {
-                        continue;
-                    }
-                    $range = "A{$row}:{$highestColumn}{$row}";
-                    $sheet->getStyle($range)->applyFromArray([
-                        'fill' => [
-                            'fillType' => Fill::FILL_SOLID,
-                            'startColor' => ['argb' => 'FF5499C7'],
-                        ],
-                        'font' => [
-                            'bold' => true,
-                            'color' => ['argb' => 'FFFFFFFF'],
-                        ],
-                    ]);
-                }
-
-                foreach (array_unique($greyRows) as $row) {
-                    if (in_array($row, $darkRows, true) || in_array($row, $subHeaderRows, true)) {
-                        continue;
-                    }
-                    $range = "A{$row}:{$highestColumn}{$row}";
-                    $sheet->getStyle($range)->applyFromArray([
-                        'fill' => [
-                            'fillType' => Fill::FILL_SOLID,
-                            'startColor' => ['argb' => 'FFD4E6F1'],
-                        ],
-                    ]);
-                }
+                $this->alignTemplateRange($sheet, 'B23:B26', Alignment::HORIZONTAL_RIGHT);
             },
         ];
     }

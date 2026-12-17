@@ -20,7 +20,7 @@ class Form2550qController extends Controller
         $organization = auser()->organization ?? null;
 
         $postingStatus = $request->input('posting_status', 'Posted');
-        if (! in_array($postingStatus, ['Posted', 'For Posting'], true)) {
+        if (! in_array($postingStatus, ['Posted', 'For Posting', 'All'], true)) {
             $postingStatus = 'Posted';
         }
 
@@ -36,10 +36,16 @@ class Form2550qController extends Controller
                 : $this->emptyPrefill($period['from'], $period['to'], $postingStatus);
         }
 
+        $incompleteRows = collect($periodPrefills)
+            ->flatMap(fn ($p) => $p['incomplete_rows'] ?? [])
+            ->values()
+            ->all();
+        $incompleteCount = count($incompleteRows);
+
         $breadcrumbs = [
             ['name' => 'Reports', 'link' => '#'],
             ['name' => 'Tax Report', 'link' => route('portal.tax-report')],
-            ['name' => 'Form 2550Q'],
+            ['name' => '2550-Q'],
         ];
 
         return view('reports.tax-reports.form-2550q', [
@@ -52,6 +58,8 @@ class Form2550qController extends Controller
             'from' => $periods[0]['from'],
             'to' => $periods[0]['to'],
             'postingStatus' => $postingStatus,
+            'incompleteRows' => $incompleteRows,
+            'incompleteCount' => $incompleteCount,
         ]);
     }
 
@@ -61,7 +69,7 @@ class Form2550qController extends Controller
 
         $organization = auser()->organization ?? null;
         $postingStatus = $request->input('posting_status', 'Posted');
-        if (! in_array($postingStatus, ['Posted', 'For Posting'], true)) {
+        if (! in_array($postingStatus, ['Posted', 'For Posting', 'All'], true)) {
             $postingStatus = 'Posted';
         }
 
@@ -140,7 +148,7 @@ class Form2550qController extends Controller
             'tin' => (string) ($organization->tin ?? ''),
             'rdo_code' => (string) ($organization->rdo_code ?? ''),
             'taxpayer_name' => (string) ($organization->name ?? ''),
-            'address' => (string) ($organization->primary_address ?? ''),
+            'address' => (string) ($organization->primary?->entry_display_for_form ?? ''),
             'zip_code' => (string) ($organization->primary?->zip ?? ''),
             'contact_number' => (string) ($organization->primary?->contact_number ?? ''),
             'email' => (string) ($organization->email ?? ''),
@@ -205,7 +213,7 @@ class Form2550qController extends Controller
 
         $organization = auser()->organization ?? null;
         $postingStatus = $request->input('posting_status', 'Posted');
-        if (! in_array($postingStatus, ['Posted', 'For Posting'], true)) {
+        if (! in_array($postingStatus, ['Posted', 'For Posting', 'All'], true)) {
             $postingStatus = 'Posted';
         }
 
@@ -221,7 +229,7 @@ class Form2550qController extends Controller
                     'tin' => (string) ($organization->tin ?? ''),
                     'rdo_code' => (string) ($organization->rdo_code ?? ''),
                     'name' => (string) ($organization->name ?? ''),
-                    'address' => (string) ($organization->primary_address ?? ''),
+                    'address' => (string) ($organization->primary?->entry_display_for_form ?? ''),
                     'contact_number' => (string) ($organization->primary?->contact_number ?? ''),
                     'email' => (string) ($organization->email ?? ''),
                 ]
@@ -298,6 +306,8 @@ class Form2550qController extends Controller
                 'capital_goods_input_tax' => 0,
             ],
             'withheld' => 0,
+            'incomplete_rows' => [],
+            'incomplete_count' => 0,
             'meta' => [
                 'from' => $from?->toDateString(),
                 'to' => $to?->toDateString(),

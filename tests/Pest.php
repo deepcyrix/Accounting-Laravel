@@ -1,5 +1,9 @@
 <?php
 
+use Maatwebsite\Excel\Excel as ExcelWriter;
+use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Tests\MysqlTransactionalTestCase;
 
 /*
@@ -47,4 +51,16 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+function generatedExportSheet(object $export): Worksheet
+{
+    $path = sys_get_temp_dir().'/export-'.uniqid('', true).'.xlsx';
+    file_put_contents($path, Excel::raw($export, ExcelWriter::XLSX));
+
+    try {
+        return IOFactory::load($path)->getActiveSheet();
+    } finally {
+        @unlink($path);
+    }
 }

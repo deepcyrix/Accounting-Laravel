@@ -29,9 +29,10 @@ use App\Http\Controllers\Reports\StatementOfChangesInEquityController;
 use App\Http\Controllers\Reports\TaxReportController;
 use App\Http\Controllers\Reports\TaxReports\Form1601eqController;
 use App\Http\Controllers\Reports\TaxReports\Form1702qController;
+use App\Http\Controllers\Reports\TaxReports\Form1702rtController;
 use App\Http\Controllers\Reports\TaxReports\Form2550qController;
-use App\Http\Controllers\Reports\TaxReports\QapController;
-use App\Http\Controllers\Reports\TaxReports\SawtController;
+use App\Http\Controllers\Reports\TaxReports\QuarterlyAlphalistOfPayeesController;
+use App\Http\Controllers\Reports\TaxReports\SummaryAlphalistOfWithholdingTaxesController;
 use App\Http\Controllers\Reports\TrialBalanceController;
 use Illuminate\Support\Facades\Route;
 
@@ -60,13 +61,16 @@ Route::group([
     Route::get('/tax-reports/form-1702q', [Form1702qController::class, 'index'])->name('tax-reports.form-1702q');
     Route::get('/tax-reports/form-1702q/generate-pdf', [Form1702qController::class, 'generatePdf'])->name('tax-reports.form-1702q.generatePdf');
     Route::post('/tax-reports/form-1702q/export', [Form1702qController::class, 'export'])->name('tax-reports.form-1702q.export');
+
+    Route::get('/tax-reports/form-1702rt', [Form1702rtController::class, 'index'])->name('tax-reports.form-1702rt');
+    Route::get('/tax-reports/form-1702rt/generate-pdf', [Form1702rtController::class, 'generatePdf'])->name('tax-reports.form-1702rt.generatePdf');
     Route::get('/tax-reports/form-1601eq', [Form1601eqController::class, 'index'])->name('tax-reports.form-1601eq');
     Route::get('/tax-reports/form-1601eq/generate-pdf', [Form1601eqController::class, 'generatePdf'])->name('tax-reports.form-1601eq.generatePdf');
     Route::post('/tax-reports/form-1601eq/export', [Form1601eqController::class, 'export'])->name('tax-reports.form-1601eq.export');
-    Route::get('/tax-reports/qap', [QapController::class, 'index'])->name('tax-reports.qap');
-    Route::post('/tax-reports/qap/export', [QapController::class, 'export'])->name('tax-reports.qap.export');
-    Route::get('/tax-reports/sawt', [SawtController::class, 'index'])->name('tax-reports.sawt');
-    Route::post('/tax-reports/sawt/export', [SawtController::class, 'export'])->name('tax-reports.sawt.export');
+    Route::get('/tax-reports/quarterly-alphalist-of-payees', [QuarterlyAlphalistOfPayeesController::class, 'index'])->name('tax-reports.quarterly-alphalist-of-payees');
+    Route::post('/tax-reports/quarterly-alphalist-of-payees/export', [QuarterlyAlphalistOfPayeesController::class, 'export'])->name('tax-reports.quarterly-alphalist-of-payees.export');
+    Route::get('/tax-reports/summary-alphalist-of-withholding-taxes', [SummaryAlphalistOfWithholdingTaxesController::class, 'index'])->name('tax-reports.summary-alphalist-of-withholding-taxes');
+    Route::post('/tax-reports/summary-alphalist-of-withholding-taxes/export', [SummaryAlphalistOfWithholdingTaxesController::class, 'export'])->name('tax-reports.summary-alphalist-of-withholding-taxes.export');
 
     Route::view('/management-report', 'pages.coming-soon')
         ->middleware('comingsoon')

@@ -123,6 +123,10 @@
           <input class="form-check-input" type="radio" name="posting_status" id="posting_status_for_posting" value="For Posting" @checked(request('posting_status') === 'For Posting')>
           <label class="form-check-label" for="posting_status_for_posting">For Posting</label>
         </div>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="posting_status" id="posting_status_all" value="All" @checked(request('posting_status') === 'All')>
+          <label class="form-check-label" for="posting_status_all">All</label>
+        </div>
       </div>
     @endif
     @if(!$hideListedStatus && ($listedStatus ?? null))

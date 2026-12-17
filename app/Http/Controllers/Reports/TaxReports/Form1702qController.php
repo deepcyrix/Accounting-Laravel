@@ -20,14 +20,14 @@ class Form1702qController extends Controller
         $organization = auser()->organization ?? null;
 
         $postingStatus = $request->input('posting_status', 'Posted');
-        if (! in_array($postingStatus, ['Posted', 'For Posting'], true)) {
+        if (! in_array($postingStatus, ['Posted', 'For Posting', 'All'], true)) {
             $postingStatus = 'Posted';
         }
 
         $year = $this->resolveYear($request);
         $asOfDate = $this->resolveAsOfDate($request, $year);
 
-        $periods = $this->resolvePeriodsForYear($year, $asOfDate, 3, true);
+        $periods = $this->resolvePeriodsForYear($year, $asOfDate, 3, false);
 
         $periodPrefills = [];
         foreach ($periods as $period) {
@@ -50,7 +50,7 @@ class Form1702qController extends Controller
         $breadcrumbs = [
             ['name' => 'Reports', 'link' => '#'],
             ['name' => 'Tax Report', 'link' => route('portal.tax-report')],
-            ['name' => 'Form 1702Q'],
+            ['name' => '1702-Q'],
         ];
 
         return view('reports.tax-reports.form-1702q', [
@@ -70,7 +70,7 @@ class Form1702qController extends Controller
 
         $organization = auser()->organization ?? null;
         $postingStatus = $request->input('posting_status', 'Posted');
-        if (! in_array($postingStatus, ['Posted', 'For Posting'], true)) {
+        if (! in_array($postingStatus, ['Posted', 'For Posting', 'All'], true)) {
             $postingStatus = 'Posted';
         }
 
@@ -126,7 +126,7 @@ class Form1702qController extends Controller
         $s4 = data_get($prefill, 'schedule4', []);
         $derived = data_get($prefill, 'derived', []);
 
-        $normalRate = 25;
+        $normalRate = (float) data_get($prefill, 'meta.normal_rate', 0.25) * 100;
 
         return [
             'year_ended' => '12'.$year,
@@ -135,7 +135,7 @@ class Form1702qController extends Controller
             'tin' => (string) ($organization->tin ?? ''),
             'rdo_code' => (string) ($organization->rdo_code ?? ''),
             'taxpayer_name' => (string) ($organization->name ?? ''),
-            'address' => (string) ($organization->primary_address ?? ''),
+            'address' => (string) ($organization->primary?->entry_display_for_form ?? ''),
             'zip_code' => (string) ($organization->primary?->zip ?? ''),
             'contact_number' => (string) ($organization->primary?->contact_number ?? ''),
             'email' => (string) ($organization->email ?? ''),
@@ -200,7 +200,7 @@ class Form1702qController extends Controller
 
         $organization = auser()->organization ?? null;
         $postingStatus = $request->input('posting_status', 'Posted');
-        if (! in_array($postingStatus, ['Posted', 'For Posting'], true)) {
+        if (! in_array($postingStatus, ['Posted', 'For Posting', 'All'], true)) {
             $postingStatus = 'Posted';
         }
 
@@ -216,7 +216,7 @@ class Form1702qController extends Controller
                     'tin' => (string) ($organization->tin ?? ''),
                     'rdo_code' => (string) ($organization->rdo_code ?? ''),
                     'name' => (string) ($organization->name ?? ''),
-                    'address' => (string) ($organization->primary_address ?? ''),
+                    'address' => (string) ($organization->primary?->entry_display_for_form ?? ''),
                     'contact_number' => (string) ($organization->primary?->contact_number ?? ''),
                     'email' => (string) ($organization->email ?? ''),
                 ]
@@ -269,14 +269,14 @@ class Form1702qController extends Controller
         }
 
         if ($includeAnnual) {
-            $start = Carbon::create($year, 1, 1)->startOfYear();
             $end = $asOfDate->copy();
+            $quarterStart = $end->copy()->startOfQuarter();
 
             $periods[] = [
                 'label' => 'As of '.$end->format('M j, Y'),
-                'from' => $start,
+                'from' => $quarterStart,
                 'to' => $end,
-                'ytd_from' => $start->copy(),
+                'ytd_from' => $quarterStart->copy(),
                 'ytd_to' => $end->copy(),
             ];
         }

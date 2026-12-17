@@ -2,17 +2,19 @@
 
 namespace App\Exports\Reports\TaxReports;
 
+use App\Exports\Reports\Concerns\MirrorsTemplateStyles;
 use App\Services\Reports\TaxReports\Form1702qPrefillService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
 use Maatwebsite\Excel\Concerns\FromView;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Events\AfterSheet;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
 
-class Form1702qExport implements FromView, ShouldAutoSize, WithEvents
+class Form1702qExport implements FromView, WithEvents
 {
+    use MirrorsTemplateStyles;
+
     public function __construct(
         public ?int $organizationId,
         public string $asOfDate,
@@ -45,18 +47,6 @@ class Form1702qExport implements FromView, ShouldAutoSize, WithEvents
                 ? $prefill->build($this->organizationId, $ytdStart, $quarterEnd, $quarterStart, $quarterEnd, $this->postingStatus)
                 : $this->emptyPrefill($quarterStart, $quarterEnd, $this->postingStatus);
         }
-
-        $annualStart = Carbon::create($year, 1, 1)->startOfYear();
-        $annualEnd = $asOfDate->copy();
-        $quarters[] = [
-            'label' => 'As of '.$annualEnd->format('M j, Y'),
-            'quarter' => null,
-            'from' => $annualStart,
-            'to' => $annualEnd,
-        ];
-        $periodPrefills[] = $this->organizationId
-            ? $prefill->build($this->organizationId, $annualStart, $annualEnd, $annualStart, $annualEnd, $this->postingStatus)
-            : $this->emptyPrefill($annualStart, $annualEnd, $this->postingStatus);
 
         return view('exports.reports.tax-reports.form-1702q', [
             'quarters' => $quarters,
@@ -111,135 +101,42 @@ class Form1702qExport implements FromView, ShouldAutoSize, WithEvents
             AfterSheet::class => function (AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
                 $highestRow = $sheet->getHighestRow();
-                $highestColumn = $sheet->getHighestColumn();
 
-                $sheet->getStyle("E1:H{$highestRow}")
-                    ->getNumberFormat()
-                    ->setFormatCode('#,##0.00;(#,##0.00);0.00');
+                $this->setTemplateColumnWidths($sheet, [
+                    'A' => 4.5625,
+                    'B' => 4.5625,
+                    'C' => 28.3828125,
+                    'D' => 34.5625,
+                    'E' => 13.5625,
+                    'F' => 13.5625,
+                    'G' => 13.5625,
+                ]);
 
-                $darkRows = [];
-                $subHeaderRows = [];
-                $greyRows = [];
-
-                $partIVRow = null;
-                $inSchedule1 = false;
-                $inSchedule2 = false;
-                $inSchedule3 = false;
-                for ($row = 1; $row <= $highestRow; $row++) {
-                    $colA = trim((string) $sheet->getCell("A{$row}")->getValue());
-                    $colB = trim((string) $sheet->getCell("B{$row}")->getValue());
-                    $label = $colA.' '.$colB;
-
-                    if (str_contains($label, 'Part IV - Schedules')) {
-                        $partIVRow = $row;
-                    }
-
-                    if (str_contains($label, 'Schedule 2 Declaration This Quarter')) {
-                        $inSchedule1 = false;
-                        $inSchedule2 = true;
-                        $inSchedule3 = false;
-                    } elseif (str_contains($label, 'Schedule 3 - Computation of Minimum Corporate Income')) {
-                        $inSchedule1 = false;
-                        $inSchedule2 = false;
-                        $inSchedule3 = true;
-                    } elseif (str_contains($label, 'Schedule 4 - Tax Credits/Payments')) {
-                        $inSchedule1 = false;
-                        $inSchedule2 = false;
-                        $inSchedule3 = false;
-                    }
-
-                    // Level 1 (darkest): part headers
-                    if (str_contains($label, 'Part I - Background Information')
-                        || str_contains($label, 'PART II-Total Tax Payable')
-                        || str_contains($label, 'Part IV - Schedules')) {
-                        $darkRows[] = $row;
-                    }
-
-                    // Level 2 (medium): schedule subheaders
-                    if (str_contains($label, 'Schedule 2 Declaration This Quarter')
-                        || str_contains($label, 'Schedule 3 - Computation of Minimum Corporate Income')
-                        || str_contains($label, 'Schedule 4 - Tax Credits/Payments')) {
-                        $subHeaderRows[] = $row;
-                    }
-
-                    // Level 3 (light): total rows
-                    $greyItems = ['14', '16', '17', '18', '19', '20'];
-                    if (in_array($colA, $greyItems, true) && ($partIVRow === null || $row < $partIVRow)) {
-                        $greyRows[] = $row;
-                    }
-
-                    if (in_array($colA, ['25', '26'], true) && str_contains($label, 'TOTAL AMOUNT PAYABLE')) {
-                        $greyRows[] = $row;
-                    }
-
-                    if (in_array($colA, ['11', '12', '13'], true)
-                        && (str_contains($label, 'Income Tax Due') || str_contains($label, 'Net Income Tax Due') || str_contains($label, 'Minimum Corporate Income Tax'))) {
-                        $greyRows[] = $row;
-                    }
-
-                    if ($colA === '4' && str_contains($label, 'Total Gross Income (Sum of Items 1 to 3)')) {
-                        $greyRows[] = $row;
-                    }
-
-                    if ($colA === '6' && str_contains($label, 'Minimum Corporate Income Tax (To Schedule 2 Item 12)')) {
-                        $greyRows[] = $row;
-                    }
-
-                    if ($colA === '7' && str_contains($label, 'Total Tax Credits/Payments (Sum of Items 1 to 6b)')) {
-                        $greyRows[] = $row;
-                    }
-
-                    // Level 3: Schedule 2 key totals
-                    if ($inSchedule2 && $colA === '5' && str_contains($label, 'Total Gross Income (Sum of Items 3 and 4)')) {
-                        $greyRows[] = $row;
-                    }
+                foreach (['A5:G5', 'A14:G14', 'A29:G29'] as $range) {
+                    $this->fillTemplateRange($sheet, $range, self::FILL_DARK);
                 }
 
-                // Level 1 (darkest): part headers
-                foreach ($darkRows as $row) {
-                    $range = "A{$row}:{$highestColumn}{$row}";
-                    $sheet->getStyle($range)->applyFromArray([
-                        'fill' => [
-                            'fillType' => Fill::FILL_SOLID,
-                            'startColor' => ['argb' => 'FF2471A3'],
-                        ],
-                        'font' => [
-                            'bold' => true,
-                            'color' => ['argb' => 'FFFFFFFF'],
-                        ],
-                    ]);
+                foreach (['A22:G22', 'A30:G30', 'A44:G44', 'A51:G51', 'A58:G58'] as $range) {
+                    $this->fillTemplateRange($sheet, $range, self::FILL_LIGHT);
                 }
 
-                // Level 2 (medium): schedule subheaders
-                foreach (array_unique($subHeaderRows) as $row) {
-                    if (in_array($row, $darkRows, true)) {
-                        continue;
-                    }
-                    $range = "A{$row}:{$highestColumn}{$row}";
-                    $sheet->getStyle($range)->applyFromArray([
-                        'fill' => [
-                            'fillType' => Fill::FILL_SOLID,
-                            'startColor' => ['argb' => 'FF5499C7'],
-                        ],
-                        'font' => [
-                            'bold' => true,
-                            'color' => ['argb' => 'FFFFFFFF'],
-                        ],
-                    ]);
+                $this->formatTemplateNumbers($sheet, "E1:G{$highestRow}", self::NUMBER_ACCOUNTING);
+
+                $this->alignTemplateRange($sheet, "A6:A{$highestRow}", Alignment::HORIZONTAL_RIGHT);
+                $this->alignTemplateRange($sheet, 'B23:B26', Alignment::HORIZONTAL_RIGHT);
+                $this->alignTemplateRange($sheet, "B6:D{$highestRow}", Alignment::HORIZONTAL_LEFT);
+                $this->alignTemplateRange($sheet, 'E14:G14', Alignment::HORIZONTAL_CENTER);
+                $this->alignTemplateRange($sheet, "E15:G{$highestRow}", Alignment::HORIZONTAL_RIGHT);
+
+                foreach ([14, 22, 29, 30, 44, 51, 58] as $row) {
+                    $this->alignTemplateRange($sheet, "A{$row}:G{$row}", Alignment::HORIZONTAL_LEFT);
                 }
 
-                // Level 3 (light): total rows
-                foreach (array_unique($greyRows) as $row) {
-                    if (in_array($row, $darkRows, true) || in_array($row, $subHeaderRows, true)) {
-                        continue;
-                    }
-                    $range = "A{$row}:{$highestColumn}{$row}";
-                    $sheet->getStyle($range)->applyFromArray([
-                        'fill' => [
-                            'fillType' => Fill::FILL_SOLID,
-                            'startColor' => ['argb' => 'FFD4E6F1'],
-                        ],
-                    ]);
+                $this->alignTemplateRange($sheet, 'E14:G14', Alignment::HORIZONTAL_CENTER);
+
+                foreach ([6, 7, 8, 9, 10, 11, 12] as $row) {
+                    $this->alignTemplateRange($sheet, "B{$row}:C{$row}", Alignment::HORIZONTAL_LEFT);
+                    $this->alignTemplateRange($sheet, "D{$row}:G{$row}", Alignment::HORIZONTAL_LEFT);
                 }
             },
         ];

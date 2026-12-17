@@ -3,7 +3,9 @@
     $periodPrefills = $periodPrefills ?? [];
     $organization = $organization ?? [];
     $fmt = function ($n) {
-        return round((float) ($n ?? 0), 2);
+        $value = round((float) ($n ?? 0), 2);
+
+        return $value == 0.0 ? '' : $value;
     };
 
     $compiledAtcRows = [];
@@ -66,62 +68,68 @@
 @endphp
 <table>
     <tbody>
-        <tr><td colspan="{{ $colspan }}">EXPANDED WITHHOLDING TAX RETURN</td></tr>
-        <tr><td colspan="{{ $colspan }}">BIR FORM 1601-EQ</td></tr>
-        <tr><td colspan="{{ $colspan }}">{{ $filterLine }}</td></tr>
-        <tr><td colspan="{{ $colspan }}"></td></tr>
+        <tr><td colspan="13">{{ $organization['name'] ?? '' }}</td></tr>
+        <tr><td colspan="13">BIR FORM 1601-EQ</td></tr>
+        <tr><td colspan="13">{{ $filterLine }}</td></tr>
+        <tr>
+            <td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+            <td></td><td></td><td></td><td></td><td></td><td></td>
+        </tr>
 
-        <tr style="background-color:#2471A3;color:#FFFFFF;font-weight:bold;"><td colspan="{{ $colspan }}">Part I - Background Information</td></tr>
+        <tr style="background-color:#D9D9D9;"><td colspan="13">Part I - Background Information</td></tr>
         <tr>
             <td>6</td>
-            <td colspan="3">Taxpayer Identification Number (TIN)</td>
-            <td colspan="{{ max(1, $colspan - 4) }}">{{ $organization['tin'] ?? '' }}</td>
+            <td colspan="2">Taxpayer Identification Number (TIN)</td>
+            <td>{{ $organization['tin'] ?? '' }}</td>
         </tr>
         <tr>
             <td>7</td>
-            <td colspan="3">RDO Code</td>
-            <td colspan="{{ max(1, $colspan - 4) }}">{{ $organization['rdo_code'] ?? '' }}</td>
+            <td colspan="2">RDO Code</td>
+            <td>{{ $organization['rdo_code'] ?? '' }}</td>
         </tr>
         <tr>
             <td>8</td>
-            <td colspan="3">Taxpayer's Name</td>
-            <td colspan="{{ max(1, $colspan - 4) }}">{{ $organization['name'] ?? '' }}</td>
+            <td colspan="2">Taxpayer's Name</td>
+            <td>{{ $organization['name'] ?? '' }}</td>
         </tr>
         <tr>
             <td>9</td>
-            <td colspan="3">Registered Address</td>
-            <td colspan="{{ max(1, $colspan - 4) }}">{{ preg_replace('/<br\s*\/?>/i', ' ', $organization['address'] ?? '') }}</td>
+            <td colspan="2">Registered Address</td>
+            <td>{{ preg_replace('/<br\s*\/?>/i', ' ', $organization['address'] ?? '') }}</td>
         </tr>
         <tr>
             <td>10</td>
-            <td colspan="3">Contact Number(Landline/Cellphone No.)</td>
-            <td colspan="{{ max(1, $colspan - 4) }}">{{ $organization['contact_number'] ?? '' }}</td>
+            <td colspan="2">Contact Number(Landline/Cellphone No.)</td>
+            <td>{{ $organization['contact_number'] ?? '' }}</td>
         </tr>
         <tr>
             <td>11</td>
-            <td colspan="3">Category of Withholding Agent</td>
-            <td colspan="{{ max(1, $colspan - 4) }}">Private</td>
+            <td colspan="2">Category of Withholding Agent</td>
+            <td>Private</td>
         </tr>
         <tr>
             <td>12</td>
-            <td colspan="3">Email Address</td>
-            <td colspan="{{ max(1, $colspan - 4) }}">{{ $organization['email'] ?? '' }}</td>
+            <td colspan="2">Email Address</td>
+            <td>{{ $organization['email'] ?? '' }}</td>
         </tr>
-        <tr><td colspan="{{ $colspan }}"></td></tr>
+        <tr>
+            <td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+            <td></td><td></td><td></td><td></td><td></td><td></td>
+        </tr>
 
-        <tr style="background-color:#2471A3;color:#FFFFFF;font-weight:bold;"><td colspan="{{ $colspan }}">Part II - Computation of Tax</td></tr>
-        <tr style="font-weight:bold;">
-            <td>No.</td>
-            <td>ATC</td>
+        <tr style="background-color:#D9D9D9;"><td colspan="13">Part II - Computation of Tax</td></tr>
+        <tr>
+            <td></td>
+            <td colspan="2">ATC</td>
             <td>Nature of Income Payment</td>
             <td>Tax Rate</td>
             @foreach($periods as $period)
                 <td colspan="2">{{ $period['label'] }}</td>
             @endforeach
         </tr>
-        <tr style="font-weight:bold;">
+        <tr>
             <td></td>
-            <td></td>
+            <td colspan="2"></td>
             <td></td>
             <td></td>
             @foreach($periods as $period)
@@ -134,7 +142,7 @@
             @php $lineNo = 13 + $index; @endphp
             <tr>
                 <td>{{ $lineNo }}</td>
-                <td>{{ $row['atc'] ?? '' }}</td>
+                <td colspan="2">{{ $row['atc'] ?? '' }}</td>
                 <td>{{ $row['description'] ?? '' }}</td>
                 <td>{{ $row['tax_rate'] ?? '' }}</td>
                 @foreach($periods as $pi => $period)
@@ -144,105 +152,146 @@
             </tr>
         @endforeach
 
-        <tr style="background-color:#D4E6F1;font-weight:bold;">
-            <td colspan="4">19. Total Taxes Withheld for the Quarter</td>
+        <tr>
+            <td>19</td>
+            <td colspan="2">Total Taxes Withheld for the Quarter</td>
+            <td></td>
+            <td></td>
             @foreach($periods as $pi => $period)
                 <td></td>
                 <td>{{ $fmt(data_get($periodPrefills, $pi.'.totals.total_taxes_withheld', 0)) }}</td>
             @endforeach
         </tr>
 
-        <tr style="background-color:#5499C7;color:#FFFFFF;font-weight:bold;"><td colspan="{{ $colspan }}">20. Less: Remittances Made</td></tr>
+        <tr style="background-color:#F2F2F2;"><td colspan="13">20. Less: Remittances Made</td></tr>
 
         <tr>
-            <td colspan="4">20A. 1st Month of the Quarter</td>
+            <td></td>
+            <td>20</td>
+            <td>1st Month of the Quarter</td>
+            <td></td>
+            <td></td>
             @foreach($periods as $pi => $period)
                 <td></td>
                 <td>{{ $fmt(data_get($periodPrefills, $pi.'.totals.remittance_1st_month', 0)) }}</td>
             @endforeach
         </tr>
         <tr>
-            <td colspan="4">20B. 2nd Month of the Quarter</td>
+            <td></td>
+            <td>21</td>
+            <td>2nd Month of the Quarter</td>
+            <td></td>
+            <td></td>
             @foreach($periods as $pi => $period)
                 <td></td>
                 <td>{{ $fmt(data_get($periodPrefills, $pi.'.totals.remittance_2nd_month', 0)) }}</td>
             @endforeach
         </tr>
         <tr>
-            <td colspan="4">20C. 3rd Month of the Quarter</td>
-            @foreach($periods as $pi => $period)
-                <td></td>
-                <td>{{ $fmt(data_get($periodPrefills, $pi.'.totals.remittance_3rd_month', 0)) }}</td>
-            @endforeach
-        </tr>
-
-        <tr>
-            <td colspan="4">21. Tax Remitted in Return Previously Filed, if this is an Amended Return</td>
+            <td></td>
+            <td>22</td>
+            <td>Tax Remitted in Return Previously Filed, if this is an Amended Return</td>
+            <td></td>
+            <td></td>
             @foreach($periods as $pi => $period)
                 <td></td>
                 <td>{{ $fmt(data_get($periodPrefills, $pi.'.totals.tax_remitted_previously', 0)) }}</td>
             @endforeach
         </tr>
         <tr>
-            <td colspan="4">22. Over-remittance from Previous Quarter of the Same Taxable Year</td>
+            <td></td>
+            <td>23</td>
+            <td>Over-remittance from Previous Quarter of the Same Taxable Year</td>
+            <td></td>
+            <td></td>
             @foreach($periods as $pi => $period)
                 <td></td>
                 <td>{{ $fmt(data_get($periodPrefills, $pi.'.totals.over_remittance_previous_quarter', 0)) }}</td>
             @endforeach
         </tr>
         <tr>
-            <td colspan="4">23. Other Payments Made (Specify)</td>
+            <td></td>
+            <td>24</td>
+            <td>Other Payments Made (Specify)</td>
+            <td></td>
+            <td></td>
             @foreach($periods as $pi => $period)
                 <td></td>
                 <td>{{ $fmt(data_get($periodPrefills, $pi.'.totals.other_payments_made', 0)) }}</td>
             @endforeach
         </tr>
-        <tr style="background-color:#D4E6F1;font-weight:bold;">
-            <td colspan="4">24. Total Remittances Made (Sum of Items 20A to 23)</td>
+
+        <tr>
+            <td>25</td>
+            <td colspan="2">Total Remittances Made (Sum of Items 20 to 24)</td>
+            <td></td>
+            <td></td>
             @foreach($periods as $pi => $period)
                 <td></td>
                 <td>{{ $fmt(data_get($periodPrefills, $pi.'.totals.total_remittances_made', 0)) }}</td>
             @endforeach
         </tr>
-        <tr style="background-color:#D4E6F1;font-weight:bold;">
-            <td colspan="4">25. Tax Still Due/(Over-remittance) (Item 19 Less Item 24)</td>
+        <tr>
+            <td>26</td>
+            <td colspan="2">Tax Still Due/(Over-remittance) (Item 19 Less Item 25)</td>
+            <td></td>
+            <td></td>
             @foreach($periods as $pi => $period)
                 <td></td>
                 <td>{{ $fmt(data_get($periodPrefills, $pi.'.totals.tax_still_due', 0)) }}</td>
             @endforeach
         </tr>
 
-        <tr style="background-color:#5499C7;color:#FFFFFF;font-weight:bold;"><td colspan="{{ $colspan }}">Add: Penalties</td></tr>
+        <tr style="background-color:#F2F2F2;"><td colspan="13">Add: Penalties</td></tr>
         <tr>
-            <td colspan="4">26. Surcharge</td>
+            <td></td>
+            <td>27</td>
+            <td>Surcharge</td>
+            <td></td>
+            <td></td>
             @foreach($periods as $pi => $period)
                 <td></td>
                 <td>{{ $fmt(data_get($periodPrefills, $pi.'.totals.surcharge', 0)) }}</td>
             @endforeach
         </tr>
         <tr>
-            <td colspan="4">27. Interest</td>
+            <td></td>
+            <td>28</td>
+            <td>Interest</td>
+            <td></td>
+            <td></td>
             @foreach($periods as $pi => $period)
                 <td></td>
                 <td>{{ $fmt(data_get($periodPrefills, $pi.'.totals.interest', 0)) }}</td>
             @endforeach
         </tr>
         <tr>
-            <td colspan="4">28. Compromise</td>
+            <td></td>
+            <td>29</td>
+            <td>Compromise</td>
+            <td></td>
+            <td></td>
             @foreach($periods as $pi => $period)
                 <td></td>
                 <td>{{ $fmt(data_get($periodPrefills, $pi.'.totals.compromise', 0)) }}</td>
             @endforeach
         </tr>
-        <tr style="background-color:#D4E6F1;font-weight:bold;">
-            <td colspan="4">29. Total Penalties (Sum of Items 26 to 28)</td>
+        <tr>
+            <td></td>
+            <td>30</td>
+            <td>Total Penalties (Sum of Items 27 to 29)</td>
+            <td></td>
+            <td></td>
             @foreach($periods as $pi => $period)
                 <td></td>
                 <td>{{ $fmt(data_get($periodPrefills, $pi.'.totals.total_penalties', 0)) }}</td>
             @endforeach
         </tr>
-        <tr style="background-color:#D4E6F1;font-weight:bold;">
-            <td colspan="4">30. TOTAL AMOUNT STILL DUE/(Over-remittance) (Sum of Items 25 and 29)</td>
+        <tr>
+            <td>31</td>
+            <td colspan="2">TOTAL AMOUNT STILL DUE/(Over-remittance) (Sum of Items 26 and 30)</td>
+            <td></td>
+            <td></td>
             @foreach($periods as $pi => $period)
                 <td></td>
                 <td>{{ $fmt(data_get($periodPrefills, $pi.'.totals.total_amount_still_due', 0)) }}</td>

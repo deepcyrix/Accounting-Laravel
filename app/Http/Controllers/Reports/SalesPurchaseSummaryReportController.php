@@ -18,18 +18,40 @@ class SalesPurchaseSummaryReportController extends Controller
     {
         $this->authorize('view-any', SalesSummaryReportPolicy::class);
 
-        $month = $this->selectedMonth($request);
+        $year = $this->resolveYear($request);
+        $asOfDate = $this->resolveAsOfDate($request, $year);
+        $postingStatus = $this->selectedPostingStatus($request);
         $organization = auser()->organization;
-        $report = $reportService->partitionCompleteEntries(
-            $reportService->sales($organization->id, $month)
-        );
+        $periods = $this->resolvePeriodsForYear($year, $asOfDate);
+
+        $periodReports = [];
+        foreach ($periods as $period) {
+            $report = $reportService->partitionCompleteEntries(
+                $reportService->sales($organization->id, $period['from'], $period['to'], $postingStatus)
+            );
+            $periodReports[] = [
+                'label' => $period['label'],
+                'from' => $period['from'],
+                'to' => $period['to'],
+                'rows' => $report['rows'],
+                'incomplete_rows' => $report['incomplete_rows'],
+                'incomplete_count' => $report['incomplete_count'],
+            ];
+        }
+
+        $breadcrumbs = [
+            ['name' => 'Reports', 'link' => '#'],
+            ['name' => 'Tax Report', 'link' => route('portal.tax-report')],
+            ['name' => 'Summary of Sales (SLS)'],
+        ];
 
         return view('reports.tax-reports.summary-of-sales', [
-            'rows' => $report['rows'],
-            'incompleteRows' => $report['incomplete_rows'],
-            'incompleteCount' => $report['incomplete_count'],
-            'month' => $month,
+            'periodReports' => $periodReports,
+            'asOfDate' => $asOfDate,
+            'selectedYear' => $year,
             'organization' => $organization,
+            'breadcrumbs' => $breadcrumbs,
+            'postingStatus' => $postingStatus,
         ]);
     }
 
@@ -37,18 +59,40 @@ class SalesPurchaseSummaryReportController extends Controller
     {
         $this->authorize('view-any', PaymentListingReportPolicy::class);
 
-        $month = $this->selectedMonth($request);
+        $year = $this->resolveYear($request);
+        $asOfDate = $this->resolveAsOfDate($request, $year);
+        $postingStatus = $this->selectedPostingStatus($request);
         $organization = auser()->organization;
-        $report = $reportService->partitionCompleteEntries(
-            $reportService->purchases($organization->id, $month)
-        );
+        $periods = $this->resolvePeriodsForYear($year, $asOfDate);
+
+        $periodReports = [];
+        foreach ($periods as $period) {
+            $report = $reportService->partitionCompleteEntries(
+                $reportService->purchases($organization->id, $period['from'], $period['to'], $postingStatus)
+            );
+            $periodReports[] = [
+                'label' => $period['label'],
+                'from' => $period['from'],
+                'to' => $period['to'],
+                'rows' => $report['rows'],
+                'incomplete_rows' => $report['incomplete_rows'],
+                'incomplete_count' => $report['incomplete_count'],
+            ];
+        }
+
+        $breadcrumbs = [
+            ['name' => 'Reports', 'link' => '#'],
+            ['name' => 'Tax Report', 'link' => route('portal.tax-report')],
+            ['name' => 'Summary of Purchases (SLP)'],
+        ];
 
         return view('reports.tax-reports.summary-of-purchases', [
-            'rows' => $report['rows'],
-            'incompleteRows' => $report['incomplete_rows'],
-            'incompleteCount' => $report['incomplete_count'],
-            'month' => $month,
+            'periodReports' => $periodReports,
+            'asOfDate' => $asOfDate,
+            'selectedYear' => $year,
             'organization' => $organization,
+            'breadcrumbs' => $breadcrumbs,
+            'postingStatus' => $postingStatus,
         ]);
     }
 
@@ -57,13 +101,26 @@ class SalesPurchaseSummaryReportController extends Controller
         $this->authorize('export', SalesSummaryReportPolicy::class);
         $validated = $request->validate(['file_name' => 'required|string|max:255']);
 
-        $month = $this->selectedMonth($request);
+        $year = $this->resolveYear($request);
+        $asOfDate = $this->resolveAsOfDate($request, $year);
+        $postingStatus = $this->selectedPostingStatus($request);
         $organization = auser()->organization;
-        $rows = $reportService->partitionCompleteEntries(
-            $reportService->sales($organization->id, $month)
-        )['rows'];
+        $periods = $this->resolvePeriodsForYear($year, $asOfDate);
+
+        $rows = collect();
+        foreach ($periods as $period) {
+            $rows = $rows->concat(
+                $reportService->partitionCompleteEntries(
+                    $reportService->sales($organization->id, $period['from'], $period['to'], $postingStatus)
+                )['rows']
+            );
+        }
+
         $export = new SalesExport(
-            $rows->all()
+            $rows->values()->all(),
+            ['name' => (string) ($organization->name ?? '')],
+            $asOfDate->toDateString(),
+            $postingStatus
         );
 
         ProcessExport::dispatch($export, $validated['file_name'], auser(), 'local_public')
@@ -71,8 +128,8 @@ class SalesPurchaseSummaryReportController extends Controller
             ->onQueue(env('APP_ENV').'_'.env('APP_NAME_LOWERCASE').'_export');
 
         return redirect()
-            ->route('portal.tax-reports.summary-of-sales', ['month' => $month->format('Y-m')])
-            ->with('info', 'Your export has begun and will be processed in the background.');
+            ->route('portal.tax-reports.summary-of-sales', ['year' => $year, 'posting_status' => $postingStatus])
+            ->withInfo('Your export has begun and will be processed in the background.');
     }
 
     public function exportPurchases(Request $request, SlsSlpReportService $reportService)
@@ -80,13 +137,26 @@ class SalesPurchaseSummaryReportController extends Controller
         $this->authorize('view-any', PaymentListingReportPolicy::class);
         $validated = $request->validate(['file_name' => 'required|string|max:255']);
 
-        $month = $this->selectedMonth($request);
+        $year = $this->resolveYear($request);
+        $asOfDate = $this->resolveAsOfDate($request, $year);
+        $postingStatus = $this->selectedPostingStatus($request);
         $organization = auser()->organization;
-        $rows = $reportService->partitionCompleteEntries(
-            $reportService->purchases($organization->id, $month)
-        )['rows'];
+        $periods = $this->resolvePeriodsForYear($year, $asOfDate);
+
+        $rows = collect();
+        foreach ($periods as $period) {
+            $rows = $rows->concat(
+                $reportService->partitionCompleteEntries(
+                    $reportService->purchases($organization->id, $period['from'], $period['to'], $postingStatus)
+                )['rows']
+            );
+        }
+
         $export = new PurchasesExport(
-            $rows->all()
+            $rows->values()->all(),
+            ['name' => (string) ($organization->name ?? '')],
+            $asOfDate->toDateString(),
+            $postingStatus
         );
 
         ProcessExport::dispatch($export, $validated['file_name'], auser(), 'local_public')
@@ -94,19 +164,61 @@ class SalesPurchaseSummaryReportController extends Controller
             ->onQueue(env('APP_ENV').'_'.env('APP_NAME_LOWERCASE').'_export');
 
         return redirect()
-            ->route('portal.tax-reports.summary-of-purchases', ['month' => $month->format('Y-m')])
-            ->with('info', 'Your export has begun and will be processed in the background.');
+            ->route('portal.tax-reports.summary-of-purchases', ['year' => $year, 'posting_status' => $postingStatus])
+            ->withInfo('Your export has begun and will be processed in the background.');
     }
 
-    private function selectedMonth(Request $request): Carbon
+    protected function resolveYear(Request $request): int
     {
-        $request->merge([
-            'month' => $request->input('month', now()->format('Y-m')),
-        ]);
-        $validated = $request->validate([
-            'month' => ['required', 'date_format:Y-m'],
-        ]);
+        $year = (int) $request->input('year', now()->year);
 
-        return Carbon::createFromFormat('!Y-m', $validated['month']);
+        return $year >= 2000 && $year <= ((int) now()->year + 1) ? $year : (int) now()->year;
+    }
+
+    protected function resolveAsOfDate(Request $request, int $year): Carbon
+    {
+        if ($request->filled('as_of_date') && ! $request->filled('year')) {
+            return Carbon::parse($request->input('as_of_date'))->startOfDay();
+        }
+
+        $endOfYear = Carbon::create($year, 12, 31)->startOfDay();
+
+        return $year === (int) now()->year ? now()->startOfDay()->min($endOfYear) : $endOfYear;
+    }
+
+    protected function resolvePeriodsForYear(int $year, Carbon $asOfDate): array
+    {
+        $periods = [];
+
+        foreach ([1, 2, 3, 4] as $quarter) {
+            $start = Carbon::create($year, (($quarter - 1) * 3) + 1, 1)->startOfQuarter();
+            $end = $start->copy()->endOfQuarter();
+
+            $periods[] = [
+                'label' => $this->formatPeriodLabel($start, $end),
+                'from' => $start,
+                'to' => $end,
+            ];
+        }
+
+        return $periods;
+    }
+
+    protected function formatPeriodLabel(Carbon $from, Carbon $to): string
+    {
+        $quarter = '(Q'.$from->quarter.') ';
+
+        if ($from->isSameDay($from->copy()->startOfQuarter()) && $to->isSameDay($from->copy()->endOfQuarter())) {
+            return $quarter.$from->format('M').'-'.$to->format('M').' '.$from->format('Y');
+        }
+
+        return $quarter.$from->format('M j').'-'.$to->format('M j, Y');
+    }
+
+    private function selectedPostingStatus(Request $request): string
+    {
+        $status = $request->input('posting_status', 'Posted');
+
+        return in_array($status, ['Posted', 'For Posting', 'All'], true) ? $status : 'Posted';
     }
 }

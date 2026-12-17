@@ -2,24 +2,24 @@
 
 namespace App\Http\Controllers\Reports\TaxReports;
 
-use App\Exports\Reports\TaxReports\QapExport;
+use App\Exports\Reports\TaxReports\QuarterlyAlphalistOfPayeesExport;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
 use App\Models\Core\JournalEntry;
-use App\Services\Reports\TaxReports\QapPrefillService;
+use App\Services\Reports\TaxReports\QuarterlyAlphalistOfPayeesPrefillService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
-class QapController extends Controller
+class QuarterlyAlphalistOfPayeesController extends Controller
 {
-    public function index(Request $request, QapPrefillService $prefill)
+    public function index(Request $request, QuarterlyAlphalistOfPayeesPrefillService $prefill)
     {
         $this->authorize('viewAny', JournalEntry::class);
 
         $organization = auser()->organization ?? null;
 
         $postingStatus = $request->input('posting_status', 'Posted');
-        if (! in_array($postingStatus, ['Posted', 'For Posting'], true)) {
+        if (! in_array($postingStatus, ['Posted', 'For Posting', 'All'], true)) {
             $postingStatus = 'Posted';
         }
 
@@ -35,18 +35,24 @@ class QapController extends Controller
         }
 
         $currentPrefill = $periodPrefills[count($periodPrefills) - 1] ?? $this->emptyPrefill($periods[0]['from'], $periods[0]['to'], $postingStatus);
+        $incompleteRows = collect($periodPrefills)
+            ->flatMap(fn ($p) => $p['incomplete_rows'] ?? [])
+            ->values()
+            ->all();
 
         $breadcrumbs = [
             ['name' => 'Reports', 'link' => '#'],
             ['name' => 'Tax Report', 'link' => route('portal.tax-report')],
-            ['name' => 'QAP'],
+            ['name' => 'Quarterly Alphalist of Payees (QAP)'],
         ];
 
-        return view('reports.tax-reports.qap', [
+        return view('reports.tax-reports.quarterly-alphalist-of-payees', [
             'breadcrumbs' => $breadcrumbs,
             'periods' => $periods,
             'periodPrefills' => $periodPrefills,
             'qapRows' => $currentPrefill['qap_rows'] ?? [],
+            'incompleteRows' => $incompleteRows,
+            'incompleteCount' => count($incompleteRows),
             'asOfDate' => $asOfDate,
             'selectedYear' => $year,
             'postingStatus' => $postingStatus,
@@ -63,7 +69,7 @@ class QapController extends Controller
 
         $organization = auser()->organization ?? null;
         $postingStatus = $request->input('posting_status', 'Posted');
-        if (! in_array($postingStatus, ['Posted', 'For Posting'], true)) {
+        if (! in_array($postingStatus, ['Posted', 'For Posting', 'All'], true)) {
             $postingStatus = 'Posted';
         }
 
@@ -71,7 +77,9 @@ class QapController extends Controller
         $asOfDate = $this->resolveAsOfDate($request, $year);
 
         ProcessExport::dispatch(
-            new QapExport($organization?->id, $asOfDate->toDateString(), $postingStatus),
+            new QuarterlyAlphalistOfPayeesExport($organization?->id, $asOfDate->toDateString(), $postingStatus, [
+                'name' => (string) ($organization->name ?? ''),
+            ]),
             $request->file_name,
             auser(),
             'local_public'
@@ -79,7 +87,7 @@ class QapController extends Controller
             ->onConnection('redis')
             ->onQueue(env('APP_ENV').'_'.env('APP_NAME_LOWERCASE').'_export');
 
-        return redirect()->route('portal.tax-reports.qap', $request->except('file_name'))
+        return redirect()->route('portal.tax-reports.quarterly-alphalist-of-payees', $request->except('file_name'))
             ->withInfo('Your Export has begun and will processed in background.');
     }
 
@@ -134,6 +142,7 @@ class QapController extends Controller
     {
         return [
             'qap_rows' => [],
+            'incomplete_rows' => [],
             'totals' => [
                 'total_tax_base' => 0.0,
                 'total_tax_withheld' => 0.0,

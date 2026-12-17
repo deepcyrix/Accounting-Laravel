@@ -2,24 +2,24 @@
 
 namespace App\Http\Controllers\Reports\TaxReports;
 
-use App\Exports\Reports\TaxReports\SawtExport;
+use App\Exports\Reports\TaxReports\SummaryAlphalistOfWithholdingTaxesExport;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
 use App\Models\Core\JournalEntry;
-use App\Services\Reports\TaxReports\SawtPrefillService;
+use App\Services\Reports\TaxReports\SummaryAlphalistOfWithholdingTaxesPrefillService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
-class SawtController extends Controller
+class SummaryAlphalistOfWithholdingTaxesController extends Controller
 {
-    public function index(Request $request, SawtPrefillService $prefill)
+    public function index(Request $request, SummaryAlphalistOfWithholdingTaxesPrefillService $prefill)
     {
         $this->authorize('viewAny', JournalEntry::class);
 
         $organization = auser()->organization ?? null;
 
         $postingStatus = $request->input('posting_status', 'Posted');
-        if (! in_array($postingStatus, ['Posted', 'For Posting'], true)) {
+        if (! in_array($postingStatus, ['Posted', 'For Posting', 'All'], true)) {
             $postingStatus = 'Posted';
         }
 
@@ -39,10 +39,10 @@ class SawtController extends Controller
         $breadcrumbs = [
             ['name' => 'Reports', 'link' => '#'],
             ['name' => 'Tax Report', 'link' => route('portal.tax-report')],
-            ['name' => 'SAWT'],
+            ['name' => 'Summary Alphalist of Withholding Taxes (SAWT)'],
         ];
 
-        return view('reports.tax-reports.sawt', [
+        return view('reports.tax-reports.summary-alphalist-of-withholding-taxes', [
             'breadcrumbs' => $breadcrumbs,
             'periods' => $periods,
             'periodPrefills' => $periodPrefills,
@@ -63,7 +63,7 @@ class SawtController extends Controller
 
         $organization = auser()->organization ?? null;
         $postingStatus = $request->input('posting_status', 'Posted');
-        if (! in_array($postingStatus, ['Posted', 'For Posting'], true)) {
+        if (! in_array($postingStatus, ['Posted', 'For Posting', 'All'], true)) {
             $postingStatus = 'Posted';
         }
 
@@ -71,7 +71,14 @@ class SawtController extends Controller
         $asOfDate = $this->resolveAsOfDate($request, $year);
 
         ProcessExport::dispatch(
-            new SawtExport($organization?->id, $asOfDate->toDateString(), $postingStatus),
+            new SummaryAlphalistOfWithholdingTaxesExport(
+                $organization?->id,
+                $asOfDate->toDateString(),
+                $postingStatus,
+                [
+                    'name' => (string) ($organization->name ?? ''),
+                ]
+            ),
             $request->file_name,
             auser(),
             'local_public'
@@ -79,7 +86,7 @@ class SawtController extends Controller
             ->onConnection('redis')
             ->onQueue(env('APP_ENV').'_'.env('APP_NAME_LOWERCASE').'_export');
 
-        return redirect()->route('portal.tax-reports.sawt', $request->except('file_name'))
+        return redirect()->route('portal.tax-reports.summary-alphalist-of-withholding-taxes', $request->except('file_name'))
             ->withInfo('Your Export has begun and will processed in background.');
     }
 

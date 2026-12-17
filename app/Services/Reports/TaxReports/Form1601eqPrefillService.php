@@ -30,6 +30,7 @@ class Form1601eqPrefillService
 
         return [
             'atc_rows' => $atcRows,
+            'incomplete_rows' => $this->incompleteRows($entries),
             'totals' => [
                 'total_taxes_withheld' => $totalTaxesWithheld,
                 'remittance_1st_month' => $remittances['first'],
@@ -61,7 +62,9 @@ class Form1601eqPrefillService
             ->organizationWide($organizationId)
             ->whereBetween('journal_date', [$from->startOfDay(), $to->endOfDay()])
             ->whereHas('latestStatus', function ($q) use ($status) {
-                $q->where('name', $status);
+                $status === 'All'
+                    ? $q->whereIn('name', ['Posted', 'For Posting'])
+                    : $q->where('name', $status);
             })
             ->whereIn('journable_type', $this->allowedJournableTypes())
             ->with(['journable'])
@@ -241,5 +244,119 @@ class Form1601eqPrefillService
         }
 
         return '';
+    }
+
+    protected function incompleteRows(Collection $entries): array
+    {
+        $incomplete = [];
+        $sequence = 1;
+        $seen = [];
+
+        foreach ($entries as $entry) {
+            $journable = $entry->journable;
+            if (! $journable) {
+                continue;
+            }
+
+            $key = class_basename($journable).':'.$journable->getKey();
+            if (isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+
+            $party = $this->partyFromEntry($entry);
+            $missing = $this->missingPartyFields($party);
+            if (empty($missing)) {
+                continue;
+            }
+
+            $incomplete[] = [
+                'taxable_month' => optional($entry->journal_date)->format('M j') ?? '',
+                'sequence_no' => $sequence++,
+                'tin' => trim((string) (data_get($party, 'tin') ?: '')),
+                'company_name' => $this->partyName($party),
+                'last_name' => trim((string) (data_get($party, 'last_name') ?: '')),
+                'first_name' => trim((string) (data_get($party, 'first_name') ?: '')),
+                'middle_name' => trim((string) (data_get($party, 'middle_name') ?: '')),
+                'address' => $this->partyAddress($party),
+                'missing_fields' => $missing,
+            ];
+        }
+
+        return array_values($incomplete);
+    }
+
+    protected function partyFromEntry(JournalEntry $entry)
+    {
+        $journable = $entry->journable;
+        if (! $journable) {
+            return null;
+        }
+
+        foreach (['payee', 'supplier', 'vendor', 'customer'] as $relation) {
+            if (method_exists($journable, $relation)) {
+                try {
+                    $journable->loadMissing($relation.'.addresses');
+                } catch (\Throwable $e) {
+                }
+                $party = $journable->{$relation};
+                if ($party) {
+                    return $party;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    protected function missingPartyFields($party): array
+    {
+        $missing = [];
+        if (trim((string) (data_get($party, 'tin') ?: '')) === '') {
+            $missing[] = 'TIN';
+        }
+        if ($this->partyAddress($party) === '') {
+            $missing[] = 'Address';
+        }
+
+        return $missing;
+    }
+
+    protected function partyAddress($party): string
+    {
+        if (! $party) {
+            return '';
+        }
+
+        $address = $party->addresses?->first();
+        if (! $address) {
+            return '';
+        }
+
+        return trim(implode(', ', array_filter([
+            trim((string) ($address->street ?? '')),
+            trim((string) ($address->barangay ?? '')),
+            trim((string) ($address->city ?? '')),
+            trim((string) ($address->province ?? '')),
+            trim((string) ($address->zip ?? '')),
+        ])));
+    }
+
+    protected function partyName($party): string
+    {
+        if (! $party) {
+            return '';
+        }
+
+        $company = trim((string) (data_get($party, 'company_name') ?: data_get($party, 'registered_name') ?: ''));
+        if ($company !== '') {
+            return $company;
+        }
+
+        return trim(implode(' ', array_filter([
+            trim((string) (data_get($party, 'first_name') ?: '')),
+            trim((string) (data_get($party, 'middle_name') ?: '')),
+            trim((string) (data_get($party, 'last_name') ?: '')),
+        ])));
     }
 }

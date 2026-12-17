@@ -12,12 +12,9 @@ class TaxReportController extends Controller
     {
         $this->authorize('viewAny', JournalEntry::class);
 
-        $breadcrumbs = [
-            ['name' => 'Reports', 'link' => '#'],
-            ['name' => 'Tax Report'],
-        ];
-
-        return view('reports.tax-reports.index', compact('breadcrumbs'));
+        return redirect()
+            ->route('portal.tax-reports.form-2550q')
+            ->withInfo('Redirected to BIR Form 2550-Q.');
     }
 
     public function form2550Q(TaxReportQueryService $queryService)

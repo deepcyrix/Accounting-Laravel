@@ -21,16 +21,21 @@ class Form2550qPrefillService
     public function build(int $organizationId, Carbon $from, Carbon $to, string $status = 'Posted'): array
     {
         $entries = $this->postedEntries($organizationId, $from, $to, $status);
-        $outflowEntries = $this->dedupedOutflowEntries($entries);
+        $partitioned = $this->partitionCompleteEntries($entries);
+        $completeEntries = $partitioned['entries'];
+        $incompleteRows = $partitioned['incomplete_rows'];
+        $outflowEntries = $this->dedupedOutflowEntries($completeEntries);
 
         return [
-            'sales' => $this->salesBreakdown($entries),
+            'sales' => $this->salesBreakdown($completeEntries),
             'purchases' => $this->purchasesBreakdown($outflowEntries),
             'withheld' => $this->creditableVatWithheld($organizationId, $from, $to, $status),
+            'incomplete_rows' => $incompleteRows,
+            'incomplete_count' => count($incompleteRows),
             'meta' => [
                 'from' => $from->toDateString(),
                 'to' => $to->toDateString(),
-                'entry_count' => $entries->count(),
+                'entry_count' => $completeEntries->count(),
                 'status' => $status,
             ],
         ];
@@ -45,7 +50,9 @@ class Form2550qPrefillService
             ->organizationWide($organizationId)
             ->whereBetween('journal_date', [$from->startOfDay(), $to->endOfDay()])
             ->whereHas('latestStatus', function ($q) use ($status) {
-                $q->where('name', $status);
+                $status === 'All'
+                    ? $q->whereIn('name', ['Posted', 'For Posting'])
+                    : $q->where('name', $status);
             })
             ->with(['lines.chartOfAccount', 'journable'])
             ->get();
@@ -143,33 +150,18 @@ class Form2550qPrefillService
         ];
 
         foreach ($entries as $entry) {
-            // Only consider inflow-type documents for sales side
             if (! $this->isInflow($entry)) {
                 continue;
             }
 
-            $vatCategory = data_get($entry, 'journable.vat_category')
-                ?? data_get($entry, 'vat_category');
-
-            $amount = (float) ($entry->credit_amount ?? 0);
-
-            if ($amount <= 0) {
-                // fall back to lines if header amount not set
-                $amount = (float) $entry->lines->sum('credit');
+            $invoice = $entry->journable;
+            if (! $invoice) {
+                continue;
             }
 
-            switch ($this->normalizeVatCategory($vatCategory)) {
-                case 'zero_rated':
-                    $buckets['zero_rated_sales'] += $amount;
-                    break;
-                case 'exempt':
-                    $buckets['exempt_sales'] += $amount;
-                    break;
-                case 'vatable':
-                default:
-                    $buckets['vatable_sales'] += $amount;
-                    break;
-            }
+            $buckets['vatable_sales'] += (float) ($invoice->vatable ?? 0);
+            $buckets['zero_rated_sales'] += (float) ($invoice->vatz ?? 0);
+            $buckets['exempt_sales'] += (float) ($invoice->vatx ?? 0);
         }
 
         return $buckets;
@@ -197,54 +189,86 @@ class Form2550qPrefillService
                 continue;
             }
 
-            $vatCategory = data_get($entry, 'journable.vat_category') ?? data_get($entry, 'vat_category');
-            $expenseType = data_get($entry, 'journable.expense_type') ?? data_get($entry, 'expense_type');
-            $deductibility = data_get($entry, 'journable.deductibility') ?? data_get($entry, 'deductibility');
-
-            $debit = (float) ($entry->debit_amount ?? 0);
-            if ($debit <= 0) {
-                $debit = (float) $entry->lines->sum('debit');
+            $source = $entry->journable;
+            if (! $source) {
+                continue;
             }
 
-            $inputTax = $this->inputTaxFromLines($entry);
+            $documents = $source instanceof PaymentRequest
+                ? $this->vouchersFromPaymentRequest($source)
+                : collect([$source]);
 
-            switch ($this->normalizeVatCategory($vatCategory)) {
-                case 'importation':
-                    $buckets['importations'] += $debit;
-                    $buckets['importations_input_tax'] += $inputTax;
-                    break;
-
-                case 'services_non_resident':
-                    $buckets['services_non_residents'] += $debit;
-                    $buckets['services_non_residents_input_tax'] += $inputTax;
-                    break;
-
-                case 'domestic_goods':
-                case 'domestic_services':
-                    if ($deductibility === 'non_deductible') {
-                        $buckets['domestic_no_input'] += $debit;
-                    } elseif ($expenseType === 'capital_goods') {
-                        $buckets['capital_goods_input_tax'] += $inputTax;
-                    } else {
-                        $buckets['domestic_purchases'] += $debit;
-                        $buckets['domestic_purchases_input_tax'] += $inputTax;
-                    }
-                    break;
-
-                case 'vat_exempt':
-                    $buckets['vat_exempt_importations'] += $debit;
-                    break;
-
-                default:
-                    // Non-deductible with no VAT → no input tax
-                    if ($deductibility === 'non_deductible') {
-                        $buckets['domestic_no_input'] += $debit;
-                    }
-                    break;
+            foreach ($documents as $document) {
+                $this->addPurchaseDocumentToBuckets($buckets, $entry, $document);
             }
         }
 
         return $buckets;
+    }
+
+    protected function addPurchaseDocumentToBuckets(array &$buckets, JournalEntry $entry, object $document): void
+    {
+        $vatCategory = data_get($document, 'vat_category')
+            ?? data_get($entry, 'journable.vat_category')
+            ?? data_get($entry, 'vat_category');
+        $expenseType = data_get($document, 'expense_type')
+            ?? data_get($entry, 'journable.expense_type')
+            ?? data_get($entry, 'expense_type');
+        $deductibility = data_get($document, 'deductibility')
+            ?? data_get($entry, 'journable.deductibility')
+            ?? data_get($entry, 'deductibility');
+
+        $vatable = (float) ($document->vatable ?? 0);
+        $exempt = (float) ($document->vatx ?? 0);
+        $zeroRated = (float) ($document->vatz ?? 0);
+        $nonVat = (float) ($document->non_vat ?? 0);
+        $inputTax = (float) ($document->vat ?? 0);
+        $netPurchase = (float) ($document->total_vat_ex ?? 0);
+        if ($netPurchase === 0.0) {
+            $netPurchase = $vatable + $exempt + $zeroRated + $nonVat;
+        }
+
+        switch ($this->normalizeVatCategory($vatCategory)) {
+            case 'importation':
+                $buckets['importations'] += $vatable > 0 ? $vatable : $netPurchase;
+                $buckets['importations_input_tax'] += $inputTax;
+                break;
+
+            case 'services_non_resident':
+                $buckets['services_non_residents'] += $vatable > 0 ? $vatable : $netPurchase;
+                $buckets['services_non_residents_input_tax'] += $inputTax;
+                break;
+
+            case 'domestic_goods':
+            case 'domestic_services':
+                if ($deductibility === 'non_deductible') {
+                    $buckets['domestic_no_input'] += $netPurchase;
+                } elseif ($expenseType === 'capital_goods') {
+                    $buckets['capital_goods_input_tax'] += $inputTax;
+                } else {
+                    $buckets['domestic_purchases'] += $vatable > 0 ? $vatable : $netPurchase;
+                    $buckets['domestic_purchases_input_tax'] += $inputTax;
+                }
+                break;
+
+            case 'vat_exempt':
+                $buckets['vat_exempt_importations'] += $exempt > 0 ? $exempt : $netPurchase;
+                $buckets['domestic_no_input'] += $nonVat;
+                break;
+
+            default:
+                if ($deductibility === 'non_deductible') {
+                    $buckets['domestic_no_input'] += $netPurchase;
+                } elseif ($vatable > 0 || $inputTax > 0) {
+                    $buckets['domestic_purchases'] += $vatable > 0 ? $vatable : $netPurchase;
+                    $buckets['domestic_purchases_input_tax'] += $inputTax;
+                } elseif ($exempt > 0) {
+                    $buckets['vat_exempt_importations'] += $exempt;
+                } else {
+                    $buckets['domestic_no_input'] += $netPurchase;
+                }
+                break;
+        }
     }
 
     /* =========================================================
@@ -259,7 +283,7 @@ class Form2550qPrefillService
             ->where('organization_id', $organizationId)
             ->whereHas('journalEntry', function ($q) use ($from, $to, $status) {
                 $q->whereBetween('journal_date', [$from->startOfDay(), $to->endOfDay()])
-                    ->whereHas('latestStatus', fn ($s) => $s->where('name', $status))
+                    ->whereHas('latestStatus', fn ($s) => $status === 'All' ? $s->whereIn('name', ['Posted', 'For Posting']) : $s->where('name', $status))
                     ->whereIn('journable_type', $this->allowedOutflowTypes());
             })
             ->whereHas('chartOfAccount', function ($q) {
@@ -358,5 +382,104 @@ class Form2550qPrefillService
         return str_contains($label, 'input vat')
             || str_contains($label, 'input tax')
             || str_contains($label, 'vat input');
+    }
+
+    protected function partitionCompleteEntries(Collection $entries): array
+    {
+        $complete = collect();
+        $incomplete = [];
+        $sequence = 1;
+
+        foreach ($entries as $entry) {
+            $party = $this->partyFromEntry($entry);
+            $missing = $this->missingPartyFields($party);
+
+            if (empty($missing)) {
+                $complete->push($entry);
+
+                continue;
+            }
+
+            $incomplete[] = [
+                'taxable_month' => optional($entry->journal_date)->format('M j') ?? '',
+                'sequence_no' => $sequence++,
+                'tin' => $this->partyTin($party),
+                'company_name' => $this->partyCompanyName($party),
+                'last_name' => trim((string) data_get($party, 'last_name', '')),
+                'first_name' => trim((string) data_get($party, 'first_name', '')),
+                'middle_name' => trim((string) data_get($party, 'middle_name', '')),
+                'address' => $this->partyAddress($party),
+                'missing_fields' => $missing,
+                'party_id' => $party?->id,
+                'party_code' => $party?->code,
+                'party_type' => $this->isInflow($entry) ? 'customer' : 'vendor',
+            ];
+        }
+
+        return [
+            'entries' => $complete->values(),
+            'incomplete_rows' => array_values($incomplete),
+        ];
+    }
+
+    protected function partyFromEntry(JournalEntry $entry)
+    {
+        $journable = $entry->journable;
+        if (! $journable) {
+            return null;
+        }
+
+        if (method_exists($journable, 'customer')) {
+            $journable->loadMissing('customer.addresses');
+
+            return $journable->customer;
+        }
+
+        if (method_exists($journable, 'payee')) {
+            $journable->loadMissing('payee.addresses');
+
+            return $journable->payee;
+        }
+
+        return null;
+    }
+
+    protected function partyTin($party): string
+    {
+        return trim((string) ($party?->tin ?? ''));
+    }
+
+    protected function partyAddress($party): string
+    {
+        if (! $party) {
+            return '';
+        }
+
+        $party->loadMissing('addresses');
+        $address = $party->addresses->firstWhere('type', 'primary')
+            ?? $party->addresses->firstWhere('is_active', true)
+            ?? $party->addresses->first();
+
+        return trim((string) ($address?->entry_display_for_form ?? ''));
+    }
+
+    protected function partyCompanyName($party): string
+    {
+        return trim((string) ($party?->company_name ?? ''));
+    }
+
+    protected function missingPartyFields($party): array
+    {
+        $missing = [];
+
+        if ($this->partyTin($party) === '') {
+            $missing[] = 'TIN';
+        }
+
+        if ($this->partyAddress($party) === '') {
+            $missing[] = 'Address';
+        }
+
+        return $missing;
     }
 }

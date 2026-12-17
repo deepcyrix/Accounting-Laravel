@@ -24,7 +24,7 @@ use setasign\Fpdi\Fpdi;
  * Every amount cell on this form is WHOLE PESOS (the form says "Do NOT enter
  * centavos; 49 centavos or less drop down, 50 or more round up"), so values are
  * rounded to the nearest peso. Accepts int/float/"1,234.50"/"(1,234.50)"/"-1234".
- * null or '' prints nothing; 0 prints 0. Negative values (overpayments / excess
+ * null / '' / 0 prints nothing (blank). Negative values (overpayments / excess
  * credits) print NEGATIVE_MARK in the cell before the first digit.
  * Nothing is auto-computed: pass the totals you want printed.
  *
@@ -84,7 +84,9 @@ class BIR1702QHelper
     private const NEGATIVE_MARK = '-';
 
     private const DIGIT_PT = 9;
+
     private const TEXT_PT = 8;
+
     private const FONT_MIN_PT = 4.5;
 
     // ======================================================================
@@ -100,6 +102,7 @@ class BIR1702QHelper
     /** 12-cell whole-peso comb, column A (Exempt, page 2) and column B / single column. */
     private const A_B = [230.33, 245.45, 260.57, 275.81, 290.93, 306.05, 321.29, 336.43, 351.55,
         366.79, 381.91, 397.03, 412.15];
+
     private const B_B = [412.15, 427.39, 442.51, 457.75, 472.9, 488.02, 503.14, 518.38, 533.5,
         548.74, 563.86, 578.98, 594.24];
 
@@ -108,24 +111,35 @@ class BIR1702QHelper
     // ======================================================================
 
     private const ROW_YEAR = [149.0, 161.0];
+
     private const YEAR_MM_B = [33.8, 47.2, 60.6];
+
     private const YEAR_YY_B = [82.6, 95.9, 108.7];
 
     private const ROW_TIN = [178.8, 195.6];
+
     private const TIN_B = [
         [215.09, 230.33, 245.45, 260.57],
         [275.81, 290.93, 306.05, 321.29],
         [336.43, 351.55, 366.79, 381.91],
     ];
+
     private const RDO_B = [533.5, 548.74, 563.86, 578.98];
 
     private const ROWS_NAME = [[207.3, 225.6], [225.6, 243.9]];
+
     private const ROWS_ADDR = [[256.0, 274.1], [274.1, 292.4]];
+
     private const ADDR2_CELLS = 30;
+
     private const ZIP_B = [533.5, 548.74, 563.86, 578.98, 594.24];
+
     private const ROW_CONTACT = [304.4, 322.7];
+
     private const CONTACT_CELLS = 11;
+
     private const ROW_RELIEF = [342.7, 361.2];
+
     private const RELIEF_FIRST_CELL = 19; // index into FULL_B where item 13A cells begin (x=306.05)
 
     // Checkboxes [x0, y0, x1, y1].
@@ -147,6 +161,7 @@ class BIR1702QHelper
 
     // Item 5 - second (blank) ATC row.
     private const ATC2_CODE = [354.5, 393.4, 146.0, 155.6];
+
     private const ATC2_DESC = [404.6, 551.0, 146.0, 155.6];
 
     // Part II rows [top, bottom]: items 14..25 (whole-peso comb B_B).
@@ -158,25 +173,38 @@ class BIR1702QHelper
 
     // Item 26 - number of attachments (3 cells).
     private const ATTACH_B = [533.7, 548.7, 563.9, 579.0];
+
     private const ATTACH_ROW = [674.2, 695.1];
 
     // Signatories: printed name sits at the bottom of the signature box.
     private const SIG_NAME_ROW = [671.5, 685.0];
+
     private const SIG_LEFT_X = [18.7, 275.2];
+
     private const SIG_RIGHT_X = [275.7, 517.9];
+
     private const SIG_ROW = [695.5, 710.2];
+
     private const SIG_TITLE_LEFT = [93.74, 169.58];
+
     private const SIG_TIN_LEFT = [199.97, 275.69];
+
     private const SIG_TITLE_RIGHT = [351.55, 427.27];
+
     private const SIG_TIN_RIGHT = [457.63, 518.38];
 
     // Part III rows [top, bottom].
     private const PAY_ROWS = [27 => [738.8, 758.3], 28 => [758.3, 777.7], 29 => [777.7, 797.0], 30 => [809.4, 828.3]];
+
     private const PAY_BANK_B = [133.34, 147.74, 162.14, 176.54, 190.94, 205.37];
+
     private const PAY_NUMBER_B = [205.37, 219.77, 234.29, 248.69, 263.09, 277.49, 291.89, 306.29];
+
     private const PAY_DATE_B = [306.29, 320.69, 335.11, 349.51, 363.91, 378.31, 392.71, 407.11, 421.51];
+
     private const PAY_AMT_B = [421.51, 435.91, 450.43, 464.86, 479.26, 493.66, 508.06, 522.46,
         536.86, 551.26, 565.66, 580.06, 594.6];
+
     private const PAY_SPECIFY_B = [18.0, 34.44, 50.88, 67.46, 83.9, 100.34, 116.78, 133.34, 147.74,
         162.14, 176.54, 190.94, 205.37, 219.77, 234.29, 248.69, 263.09, 277.49, 291.89, 306.29,
         320.69, 335.11, 349.51, 363.91, 378.31, 392.71, 407.11, 421.51];
@@ -186,7 +214,9 @@ class BIR1702QHelper
     // ======================================================================
 
     private const ROW_P2_HEADER = [91.5, 108.7];
+
     private const P2_TIN_B = [18.0, 33.24, 48.48, 63.62, 78.86, 94.1, 109.34, 124.46, 139.7, 154.82];
+
     private const P2_NAME_B = [230.69, 245.81, 260.93, 276.17, 291.29, 306.41, 321.53, 336.79,
         351.91, 367.15, 382.27, 397.39, 412.51, 427.75, 442.87, 458.11, 473.26, 488.38, 503.5,
         518.74, 533.86, 548.98, 564.22, 579.34, 594.6];
@@ -198,8 +228,10 @@ class BIR1702QHelper
         9 => [273.2, 290.2], 10 => [290.2, 308.5], 11 => [308.5, 325.6], 12 => [325.6, 343.9],
         13 => [344.0, 363.1],
     ];
+
     // Item 10 (col B) rate: two integer cells, printed dot, one decimal cell.
     private const S1_RATE_INT_B = [518.38, 533.5, 548.74];
+
     private const S1_RATE_DEC_B = [563.86, 578.98];
 
     private const S2_ROWS = [
@@ -208,6 +240,7 @@ class BIR1702QHelper
         9 => [515.5, 532.6], 10 => [532.6, 549.7], 11 => [549.7, 566.8], 12 => [566.8, 583.9],
         13 => [584.8, 601.8],
     ];
+
     private const S2_RATE_B = [548.74, 563.86, 578.98];
 
     private const S3_ROWS = [
@@ -220,6 +253,7 @@ class BIR1702QHelper
         5 => [808.2, 825.2], 6 => [825.2, 842.4], 'a' => [854.2, 871.4], 'b' => [871.4, 888.6],
         7 => [888.7, 905.7],
     ];
+
     // "Other tax credits" specify combs (23 cells each).
     private const S4_SPECIFY_B = [48.36, 63.5, 78.62, 93.86, 108.98, 124.1, 139.34, 154.46, 169.58,
         184.82, 199.97, 215.09, 230.33, 245.45, 260.57, 275.81, 290.93, 306.05, 321.29, 336.43,
@@ -234,7 +268,7 @@ class BIR1702QHelper
         $data = (array) $data;
         $path = self::$templatePath ?? public_path('pdf/templates/BIR_1702Q.pdf');
 
-        $pdf = new Fpdi();
+        $pdf = new Fpdi;
         $pdf->SetAutoPageBreak(false);
         $pdf->SetMargins(0, 0, 0);
         $pdf->setSourceFile($path);
@@ -242,7 +276,7 @@ class BIR1702QHelper
         self::page1($pdf, $data);
         self::page2($pdf, $data);
 
-        if (!empty($data['include_instructions'])) {
+        if (! empty($data['include_instructions'])) {
             self::newPage($pdf, 3);
         }
 
@@ -287,14 +321,14 @@ class BIR1702QHelper
             if ($q < 1 || $q > 3) {
                 throw new InvalidArgumentException('quarter: the 1702Q only covers quarters 1-3.');
             }
-            self::check($pdf, 'q' . $q);
+            self::check($pdf, 'q'.$q);
         }
         if (isset($d['amended'])) {
             self::check($pdf, $d['amended'] ? 'amended_yes' : 'amended_no');
         }
 
         // Item 5 - ATC
-        if (!empty($d['mcit'])) {
+        if (! empty($d['mcit'])) {
             self::check($pdf, 'atc1');
         }
         $atc = (string) ($d['atc'] ?? '');
@@ -393,6 +427,7 @@ class BIR1702QHelper
             }
             if ($item === 10) {
                 self::rateOneDecimal($pdf, $d['s1_10b'] ?? null, $row, 's1_10b');
+
                 continue;
             }
             self::amount($pdf, $d["s1_{$item}b"] ?? null, self::B_B, $row, "s1_{$item}b");
@@ -402,6 +437,7 @@ class BIR1702QHelper
         foreach (self::S2_ROWS as $item => $row) {
             if ($item === 10) {
                 self::rateWhole($pdf, $d['s2_10'] ?? null, $row, 's2_10');
+
                 continue;
             }
             self::amount($pdf, $d["s2_{$item}"] ?? null, self::B_B, $row, "s2_{$item}");
@@ -417,6 +453,7 @@ class BIR1702QHelper
             if ($item === 'a' || $item === 'b') {
                 self::fieldText($pdf, (string) ($d["s4_{$item}_specify"] ?? ''), self::fromBounds(self::S4_SPECIFY_B), $row);
                 self::amount($pdf, $d["s4_{$item}_amount"] ?? null, self::B_B, $row, "s4_{$item}_amount");
+
                 continue;
             }
             self::amount($pdf, $d["s4_{$item}"] ?? null, self::B_B, $row, "s4_{$item}");
@@ -439,6 +476,7 @@ class BIR1702QHelper
         for ($i = 0; $i < count($bounds) - 1; $i++) {
             $cells[] = [$bounds[$i], $bounds[$i + 1]];
         }
+
         return $cells;
     }
 
@@ -459,7 +497,7 @@ class BIR1702QHelper
         }
         $pdf->SetFont('Arial', '', self::DIGIT_PT);
         foreach (str_split($text) as $i => $ch) {
-            if (!isset($cells[$i])) {
+            if (! isset($cells[$i])) {
                 break;
             }
             if ($ch === ' ') {
@@ -483,6 +521,7 @@ class BIR1702QHelper
         }
         if (strlen($text) <= count($cells)) {
             self::cells($pdf, $text, $cells, $row);
+
             return;
         }
         self::text($pdf, $text, $cells[0][0], end($cells)[1], $row[0], $row[1], 'L', self::DIGIT_PT, '', 1.0, false);
@@ -522,6 +561,7 @@ class BIR1702QHelper
         if ($split !== null) {
             self::cells($pdf, $split[0], $cells1, $row1);
             self::cells($pdf, $split[1], $cells2, $row2);
+
             return;
         }
 
@@ -534,7 +574,7 @@ class BIR1702QHelper
                 $rest = implode(' ', array_slice($words, $i));
                 break;
             }
-            $first = $first === '' ? $w : $first . ' ' . $w;
+            $first = $first === '' ? $w : $first.' '.$w;
         }
         self::text($pdf, $first, $cells1[0][0], end($cells1)[1], $row1[0], $row1[1], 'L', self::DIGIT_PT, '', 1.0, false);
         self::text($pdf, $rest, $cells2[0][0], end($cells2)[1], $row2[0], $row2[1], 'L', self::DIGIT_PT, '', 1.0, false);
@@ -549,19 +589,21 @@ class BIR1702QHelper
         $words = explode(' ', $text);
         $first = '';
         foreach ($words as $i => $w) {
-            $try = $first === '' ? $w : $first . ' ' . $w;
+            $try = $first === '' ? $w : $first.' '.$w;
             if (strlen($try) > $n1) {
                 $rest = implode(' ', array_slice($words, $i));
+
                 return ($first !== '' && strlen($rest) <= $n2) ? [$first, $rest] : null;
             }
             $first = $try;
         }
+
         return [$first, ''];
     }
 
     /**
-     * Whole-peso amount in a 12-cell comb, right-aligned. Null / '' prints
-     * nothing; 0 prints 0. Negative values print NEGATIVE_MARK before the digits.
+     * Whole-peso amount in a 12-cell comb, right-aligned. Null / '' / 0 prints
+     * nothing. Negative values print NEGATIVE_MARK before the digits.
      */
     private static function amount(Fpdi $pdf, $value, array $bounds, array $row, string $label): void
     {
@@ -577,7 +619,7 @@ class BIR1702QHelper
         }
 
         $start = $n - strlen($pesos);
-        $buffer = str_repeat(' ', $start) . $pesos;
+        $buffer = str_repeat(' ', $start).$pesos;
         if ($neg && $start > 0) {
             $buffer[$start - 1] = self::NEGATIVE_MARK;
         }
@@ -627,7 +669,7 @@ class BIR1702QHelper
             $s = trim($value);
             $neg = str_starts_with($s, '-') || (str_starts_with($s, '(') && str_ends_with($s, ')'));
             $s = preg_replace('/[^0-9.]/', '', $s);
-            if ($s === '' || !is_numeric($s)) {
+            if ($s === '' || ! is_numeric($s)) {
                 throw new InvalidArgumentException("{$label}: '{$value}' is not a valid amount.");
             }
             $num = (float) $s;
@@ -639,6 +681,10 @@ class BIR1702QHelper
         }
 
         $pesos = (string) (int) round($num); // 49 centavos drop down, 50+ round up
+        if ($pesos === '0') {
+            return null;
+        }
+
         $neg = $neg && $pesos !== '0';
 
         return [$neg, $pesos];
@@ -650,9 +696,10 @@ class BIR1702QHelper
             return null;
         }
         $s = preg_replace('/[^0-9.]/', '', (string) $value);
-        if ($s === '' || !is_numeric($s)) {
+        if ($s === '' || ! is_numeric($s)) {
             throw new InvalidArgumentException("{$label}: '{$value}' is not a valid rate.");
         }
+
         return (float) $s;
     }
 
@@ -670,6 +717,7 @@ class BIR1702QHelper
         if ($upper) {
             $text = mb_strtoupper($text, 'UTF-8');
         }
+
         return mb_convert_encoding($text, 'ISO-8859-1', 'UTF-8');
     }
 }

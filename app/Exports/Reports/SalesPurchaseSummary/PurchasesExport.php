@@ -2,15 +2,38 @@
 
 namespace App\Exports\Reports\SalesPurchaseSummary;
 
-use Maatwebsite\Excel\Concerns\FromArray;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
-use Maatwebsite\Excel\Concerns\WithColumnFormatting;
-use Maatwebsite\Excel\Concerns\WithHeadings;
+use App\Exports\Reports\Concerns\MirrorsTemplateStyles;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Carbon;
+use Maatwebsite\Excel\Concerns\FromView;
+use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithTitle;
+use Maatwebsite\Excel\Events\AfterSheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
 
-class PurchasesExport implements FromArray, ShouldAutoSize, WithColumnFormatting, WithHeadings, WithTitle
+class PurchasesExport implements FromView, WithEvents, WithTitle
 {
-    public function __construct(private array $rows) {}
+    use MirrorsTemplateStyles;
+
+    public function __construct(
+        private array $rows,
+        public array $organization = [],
+        public string $asOfDate = '',
+        public string $postingStatus = 'Posted',
+    ) {}
+
+    public function view(): View
+    {
+        $asOfDate = $this->asOfDate !== '' ? Carbon::parse($this->asOfDate)->startOfDay() : now()->startOfDay();
+
+        return view('exports.reports.sales-purchase-summary.summary-of-purchases', [
+            'rows' => $this->rows,
+            'organization' => $this->organization,
+            'dateRange' => $asOfDate->copy()->startOfYear()->format('M j, Y').' - '.$asOfDate->format('M j, Y'),
+            'postingStatus' => $this->postingStatus,
+            'asOfDate' => $asOfDate,
+        ]);
+    }
 
     public function array(): array
     {
@@ -75,5 +98,46 @@ class PurchasesExport implements FromArray, ShouldAutoSize, WithColumnFormatting
     public function title(): string
     {
         return 'SLP';
+    }
+
+    public function registerEvents(): array
+    {
+        return [
+            AfterSheet::class => function (AfterSheet $event) {
+                $sheet = $event->sheet->getDelegate();
+                $highestRow = $sheet->getHighestRow();
+
+                $this->setTemplateColumnWidths($sheet, [
+                    'A' => 13.5625,
+                    'B' => 13.5625,
+                    'C' => 13.5625,
+                    'D' => 13.5625,
+                    'E' => 13.5625,
+                    'F' => 13.5625,
+                    'G' => 13.5625,
+                    'H' => 13.5625,
+                    'I' => 22.5625,
+                    'J' => 20.5625,
+                    'K' => 15.5625,
+                    'L' => 17.5625,
+                    'M' => 17.5625,
+                    'N' => 23.5625,
+                    'O' => 31.5625,
+                    'P' => 13.5625,
+                    'Q' => 13.5625,
+                ]);
+
+                foreach (['D', 'E', 'F', 'G', 'H'] as $column) {
+                    $sheet->getColumnDimension($column)->setAutoSize(true);
+                }
+
+                $this->fillTemplateRange($sheet, 'A5:Q5', self::FILL_DARK);
+                $this->alignTemplateRange($sheet, 'A5:Q5', Alignment::HORIZONTAL_CENTER);
+                $this->alignTemplateRange($sheet, "A6:G{$highestRow}", Alignment::HORIZONTAL_CENTER);
+                $this->alignTemplateRange($sheet, "H6:H{$highestRow}", Alignment::HORIZONTAL_LEFT);
+                $this->alignTemplateRange($sheet, "I6:Q{$highestRow}", Alignment::HORIZONTAL_RIGHT);
+                $this->formatTemplateNumbers($sheet, "I5:P{$highestRow}", self::NUMBER_SIGNED);
+            },
+        ];
     }
 }

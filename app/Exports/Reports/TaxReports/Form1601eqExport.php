@@ -2,17 +2,19 @@
 
 namespace App\Exports\Reports\TaxReports;
 
+use App\Exports\Reports\Concerns\MirrorsTemplateStyles;
 use App\Services\Reports\TaxReports\Form1601eqPrefillService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
 use Maatwebsite\Excel\Concerns\FromView;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Events\AfterSheet;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
 
-class Form1601eqExport implements FromView, ShouldAutoSize, WithEvents
+class Form1601eqExport implements FromView, WithEvents
 {
+    use MirrorsTemplateStyles;
+
     public function __construct(
         public ?int $organizationId,
         public string $asOfDate,
@@ -68,7 +70,7 @@ class Form1601eqExport implements FromView, ShouldAutoSize, WithEvents
 
     protected function formatPeriodLabel(Carbon $from, Carbon $to): string
     {
-        return 'Quarter '.$from->quarter;
+        return 'Q'.$from->quarter;
     }
 
     protected function emptyPrefill(?Carbon $from = null, ?Carbon $to = null, string $status = 'Posted'): array
@@ -108,78 +110,40 @@ class Form1601eqExport implements FromView, ShouldAutoSize, WithEvents
                 $highestRow = $sheet->getHighestRow();
                 $highestColumn = $sheet->getHighestColumn();
 
-                $sheet->getStyle("D1:{$highestColumn}{$highestRow}")
-                    ->getNumberFormat()
-                    ->setFormatCode('#,##0.00;(#,##0.00);0.00');
+                $this->setTemplateColumnWidths($sheet, [
+                    'A' => 4.5625,
+                    'B' => 4.5625,
+                    'C' => 55.5625,
+                    'E' => 8.5625,
+                    'F' => 13.5625,
+                    'G' => 13.5625,
+                    'H' => 13.5625,
+                    'I' => 13.5625,
+                    'J' => 13.5625,
+                    'K' => 13.5625,
+                    'L' => 13.5625,
+                    'M' => 13.5625,
+                ]);
 
-                $darkRows = [];
-                $subHeaderRows = [];
-                $greyRows = [];
+                $sheet->getColumnDimension('D')->setAutoSize(true);
 
-                for ($row = 1; $row <= $highestRow; $row++) {
-                    $colA = trim((string) $sheet->getCell("A{$row}")->getValue());
-                    $colB = trim((string) $sheet->getCell("B{$row}")->getValue());
-                    $label = $colA.' '.$colB;
+                $this->fillTemplateRange($sheet, 'A5:M5', self::FILL_DARK);
+                $this->fillTemplateRange($sheet, 'A14:M14', self::FILL_DARK);
+                $this->fillTemplateRange($sheet, 'A24:M24', self::FILL_LIGHT);
+                $this->fillTemplateRange($sheet, 'A32:M32', self::FILL_LIGHT);
 
-                    if (str_contains($label, 'Part I - Background Information')
-                        || str_contains($label, 'Part II - Computation of Tax')) {
-                        $darkRows[] = $row;
-                    }
+                $this->formatTemplateNumbers($sheet, 'D1:D12', self::NUMBER_ACCOUNTING);
+                $this->formatTemplateNumbers($sheet, "F17:{$highestColumn}{$highestRow}", self::NUMBER_ACCOUNTING);
 
-                    if (str_contains($label, 'Less: Remittances Made')
-                        || str_contains($label, 'Add: Penalties')) {
-                        $subHeaderRows[] = $row;
-                    }
-
-                    $greyItems = ['19', '24', '25', '29', '30'];
-                    if (in_array($colA, $greyItems, true)) {
-                        $greyRows[] = $row;
-                    }
-                }
-
-                foreach ($darkRows as $row) {
-                    $range = "A{$row}:{$highestColumn}{$row}";
-                    $sheet->getStyle($range)->applyFromArray([
-                        'fill' => [
-                            'fillType' => Fill::FILL_SOLID,
-                            'startColor' => ['argb' => 'FF2471A3'],
-                        ],
-                        'font' => [
-                            'bold' => true,
-                            'color' => ['argb' => 'FFFFFFFF'],
-                        ],
-                    ]);
-                }
-
-                foreach (array_unique($subHeaderRows) as $row) {
-                    if (in_array($row, $darkRows, true)) {
-                        continue;
-                    }
-                    $range = "A{$row}:{$highestColumn}{$row}";
-                    $sheet->getStyle($range)->applyFromArray([
-                        'fill' => [
-                            'fillType' => Fill::FILL_SOLID,
-                            'startColor' => ['argb' => 'FF5499C7'],
-                        ],
-                        'font' => [
-                            'bold' => true,
-                            'color' => ['argb' => 'FFFFFFFF'],
-                        ],
-                    ]);
-                }
-
-                foreach (array_unique($greyRows) as $row) {
-                    if (in_array($row, $darkRows, true) || in_array($row, $subHeaderRows, true)) {
-                        continue;
-                    }
-                    $range = "A{$row}:{$highestColumn}{$row}";
-                    $sheet->getStyle($range)->applyFromArray([
-                        'fill' => [
-                            'fillType' => Fill::FILL_SOLID,
-                            'startColor' => ['argb' => 'FFD4E6F1'],
-                        ],
-                    ]);
-                }
+                $this->alignTemplateRange($sheet, 'A6:A12', Alignment::HORIZONTAL_RIGHT);
+                $this->alignTemplateRange($sheet, "A17:A{$highestRow}", Alignment::HORIZONTAL_RIGHT);
+                $this->alignTemplateRange($sheet, 'B6:C12', Alignment::HORIZONTAL_LEFT);
+                $this->alignTemplateRange($sheet, 'B15:E23', Alignment::HORIZONTAL_CENTER);
+                $this->alignTemplateRange($sheet, "F15:{$highestColumn}16", Alignment::HORIZONTAL_CENTER);
+                $this->alignTemplateRange($sheet, "F17:{$highestColumn}{$highestRow}", Alignment::HORIZONTAL_RIGHT);
+                $this->alignTemplateRange($sheet, 'B23', Alignment::HORIZONTAL_LEFT);
+                $this->alignTemplateRange($sheet, 'A24', Alignment::HORIZONTAL_LEFT);
+                $this->alignTemplateRange($sheet, 'A32', Alignment::HORIZONTAL_LEFT);
             },
         ];
     }
