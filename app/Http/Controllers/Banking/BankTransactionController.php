@@ -2,15 +2,6 @@
 
 namespace App\Http\Controllers\Banking;
 
-use App\Models\Inflows\AcknowledgementReceipt;
-use App\Models\Inflows\Invoice;
-use App\Models\Inflows\OtherInflow;
-use App\Models\Outflows\CashVoucher;
-use App\Models\Outflows\CheckVoucher;
-use App\Models\Outflows\TelexVoucher;
-use App\Models\Outflows\Voucher;
-use App\Models\Outflows\PaymentRequest;
-use App\Models\Outflows\BudgetAllocation;
 use App\Exports\Banking\BankTransactionExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Banking\BankTransactionStoreRequest;
@@ -20,12 +11,21 @@ use App\Imports\BankTransactionImport;
 use App\Jobs\ProcessExport;
 use App\Jobs\ProcessImport;
 use App\Models\Banking\BankAccount;
-use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankRecon;
 use App\Models\Banking\BankStatement;
 use App\Models\Banking\BankTransaction;
 use App\Models\ConversionRate;
+use App\Models\Inflows\AcknowledgementReceipt;
+use App\Models\Inflows\Invoice;
+use App\Models\Inflows\OtherInflow;
 use App\Models\MediaFile;
+use App\Models\Outflows\BudgetAllocation;
+use App\Models\Outflows\CashVoucher;
+use App\Models\Outflows\CheckVoucher;
+use App\Models\Outflows\PaymentRequest;
+use App\Models\Outflows\SliTransaction;
+use App\Models\Outflows\TelexVoucher;
+use App\Models\Outflows\Voucher;
 use App\Services\Banking\BankTransactionSequencer;
 use App\Services\Banking\BankTransactionVarianceQuery;
 use Carbon\Carbon;
@@ -77,11 +77,11 @@ class BankTransactionController extends Controller
         $perPage = $request->get('perPage', 15);
         $daterange = $request->get('daterange');
 
-        if (!$daterange) {
+        if (! $daterange) {
             $start = Carbon::today()->subMonths(3)->format('m/d/Y');
             $end = Carbon::today()->format('m/d/Y');
 
-            $daterange = $start . ' - ' . $end;
+            $daterange = $start.' - '.$end;
         }
 
         if ($request->has('daterange')) {
@@ -91,7 +91,7 @@ class BankTransactionController extends Controller
 
             $request->merge([
                 'startDate' => $startDate,
-                'endDate'=> $endDate
+                'endDate' => $endDate,
             ]);
         }
 
@@ -106,21 +106,21 @@ class BankTransactionController extends Controller
             ->with([
                 'bankAccount',
                 'creator',
-                'transactionable'
+                'transactionable',
             ])
             ->organizationWide()
             ->whereBankAccountId($bankAcctId)
-            //Date Range Filter
+            // Date Range Filter
             ->when($request->get('startDate') && $request->get('endDate'), function ($q) use ($request) {
                 $startDate = Carbon::parse($request->get('startDate'))->format('Y-m-d');
                 $endDate = Carbon::parse($request->get('endDate'))->format('Y-m-d');
                 $q->whereBetween('date', [$startDate, $endDate]);
             })
             // Transaction type Filter
-            ->when($request->get('transaction_type'), function ($query) use ($request){
+            ->when($request->get('transaction_type'), function ($query) use ($request) {
                 if ($request->get('transaction_type') == 'withdrawal') {
                     $query->where('withdrawal', '!=', 0);
-                } else if ($request->get('transaction_type') == 'deposit'){
+                } elseif ($request->get('transaction_type') == 'deposit') {
                     $query->where('deposit', '!=', 0);
                 }
             })
@@ -161,17 +161,17 @@ class BankTransactionController extends Controller
                 }
             })
             // Recon Status Filter
-            ->when($request->get('recon_status'), function($query) use ($request){
+            ->when($request->get('recon_status'), function ($query) use ($request) {
                 $query->where('recon_status', $request->get('recon_status'));
             })
             // With Remarks Filter
-            ->when($request->get('with_remarks'), function($query) use ($request) {
+            ->when($request->get('with_remarks'), function ($query) {
                 $query->where('remarks', '!=', null);
             })
             // ->when($request->get('with_conversion'), function($query) use ($request) {
             //     $query->where('conversion_rate', '!=', null);
             // })
-            ->when($request->get('with_sourceDoc'), function($query) use ($request) {
+            ->when($request->get('with_sourceDoc'), function ($query) {
                 $query->whereHas('bankStatements');
             })
             ->search($search)
@@ -179,14 +179,14 @@ class BankTransactionController extends Controller
             ->orderBy('date')
             ->orderBy('level')
             ->orderBy('id');
-            // ->paginate($perPage)
-            // ->withQueryString();
+        // ->paginate($perPage)
+        // ->withQueryString();
 
         $unreconciledTransactionCount = (clone $transactionsQuery)
             ->whereBankAccountId($bankAcctId)
             ->where('recon_status', 'unreconciled')
             ->count();
-        //Total Counter
+        // Total Counter
         $latestRunningBalance = (clone $transactionsQuery)
             ->reorder()
             ->orderByDesc('date')
@@ -260,23 +260,22 @@ class BankTransactionController extends Controller
         $requestDate = Carbon::parse($request->transaction_date);
         $beginningDate = Carbon::parse($bankAcct->opening_date);
 
-        //case: request date should be greater than or equal to beginning balance date
+        // case: request date should be greater than or equal to beginning balance date
         if ($beginningDate > $requestDate) {
             return redirect()
                 ->back()
                 ->withDanger('Cannot create entry when entered date is less than beginning balance date');
         }
 
-        //case: transaction type is withdrawal
+        // case: transaction type is withdrawal
         if ($request->txntype == 'withdrawal') {
             $latestEntry = BankTransaction::accountWide($bankAcct->id)
-                ->latestDateWide($request->transaction_date) //get runing entry by date
+                ->latestDateWide($request->transaction_date) // get runing entry by date
                 ->latest()
                 ->first();
             if ($latestEntry == null) {
                 $latestBalance = $bankAcct->opening_balance;
-            }
-            else{
+            } else {
                 $latestBalance = $latestEntry?->balance;
             }
             if ($latestBalance < $request->withdrawal) {
@@ -286,12 +285,12 @@ class BankTransactionController extends Controller
             }
             if ($runningEntry) {
                 // case: if request date is equal to running entry and current running entry is not zero
-                if ($requestDate == $runningEntry->date && $runningEntry->balance < $request->withdrawal){
+                if ($requestDate == $runningEntry->date && $runningEntry->balance < $request->withdrawal) {
                     return redirect()
                         ->back()
                         ->withDanger('Cannot create withdraw entry when entry balance is negative');
                 }
-                //case: transaction type is withdrawal and balance is zero
+                // case: transaction type is withdrawal and balance is zero
                 if ($runningEntry->balance == 0) {
                     return redirect()
                         ->back()
@@ -301,7 +300,7 @@ class BankTransactionController extends Controller
 
         }
 
-        $bt = new BankTransaction();
+        $bt = new BankTransaction;
         $bt->organization_id = auser()->active_organization_id;
         $bt->bank_account_id = $bankAcct->id;
         $bt->date = $request->transaction_date;
@@ -318,7 +317,7 @@ class BankTransactionController extends Controller
         $bt->save();
 
         if (request()->hasFile('source_doc') || request()->get('document_link')) {
-            $bs = new BankStatement();
+            $bs = new BankStatement;
             $bs->date = $request->statement_date;
             $bs->ref = $request->statement_reference;
             $bs->description = $request->statement_description;
@@ -337,10 +336,10 @@ class BankTransactionController extends Controller
 
                 $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
                 $obfuscateFilename = obfuscate($originalFilename);
-                $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                $combinedName = $originalFilename.'_'.$obfuscateFilename;
                 $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
 
-                $fileName = obfuscate($organization->code). '/bank-sources/ff/'. $basicName;
+                $fileName = obfuscate($organization->code).'/bank-sources/ff/'.$basicName;
                 $path = $fileName;
                 storeSftpFile($path, $file);
             }
@@ -444,7 +443,7 @@ class BankTransactionController extends Controller
             $bs->save();
         } else {
             if (request()->hasFile('source_doc') || $request->document_link) {
-                $bs = new BankStatement();
+                $bs = new BankStatement;
                 $bs->date = $request->statement_date;
                 $bs->ref = $request->statement_reference;
                 $bs->description = $request->statement_description;
@@ -455,7 +454,6 @@ class BankTransactionController extends Controller
             }
         }
 
-
         if (request()->hasFile('source_doc') || $request->document_link) {
             $uuid = Str::uuid();
             $originalFilename = null;
@@ -465,8 +463,8 @@ class BankTransactionController extends Controller
             // $btsd = $bs->attachments()->whereType('ff')->first();
 
             $media = MediaFile::where('uuid', $bs->ff_uuid)->first();
-            if (!$media) {
-                $media = new MediaFile();
+            if (! $media) {
+                $media = new MediaFile;
                 $media->name = "$bt->code - Document";
                 $media->uuid = $uuid;
                 $media->type = 'ff';
@@ -486,10 +484,10 @@ class BankTransactionController extends Controller
 
                 $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
                 $obfuscateFilename = obfuscate($originalFilename);
-                $combinedName = $originalFilename . '_' . $obfuscateFilename;
+                $combinedName = $originalFilename.'_'.$obfuscateFilename;
                 $basicName = filePrefix($combinedName).$file->getClientOriginalExtension();
 
-                $fileName = obfuscate($organization->code). '/bank-sources/ff/'. $basicName;
+                $fileName = obfuscate($organization->code).'/bank-sources/ff/'.$basicName;
                 $path = $fileName;
                 storeSftpFile($path, $file);
             }
@@ -502,7 +500,6 @@ class BankTransactionController extends Controller
                 $bs->attachments()->save($media);
             }
         }
-
 
         return redirect()
             // ->route(userside() . '.bank-transactions.index')
@@ -541,6 +538,7 @@ class BankTransactionController extends Controller
             // Check if transaction is reconciled or confirmed
             if ($bt->recon_status === 'reconciled') {
                 $skippedCount++;
+
                 continue;
             }
 
@@ -577,17 +575,16 @@ class BankTransactionController extends Controller
 
         $search = $request->get('search', '');
         $perPage = $request->get('perPage', 15);
-        $transactionsQuery = BankTransaction::
-            onlyTrashed()
+        $transactionsQuery = BankTransaction::onlyTrashed()
             ->with([
                 'bankAccount',
                 'creator',
-                'transactionable'
+                'transactionable',
             ])
             ->organizationWide()
             ->whereBankAccountId($bankAcct->id)
             // ->whereYear('date', $year)
-            //Date Range Filter
+            // Date Range Filter
             ->when($request->get('startDate') && $request->get('endDate'), function ($q) use ($request) {
                 $startDate = Carbon::parse($request->get('startDate'))->format('Y-m-d');
                 $endDate = Carbon::parse($request->get('endDate'))->format('Y-m-d');
@@ -596,7 +593,6 @@ class BankTransactionController extends Controller
             ->search($search)
             ->orderBy('date', 'desc')
             ->orderBy('level', 'desc');
-
 
         $iso_code = $bankAcct->currency->iso_code;
 
@@ -613,7 +609,7 @@ class BankTransactionController extends Controller
                 'transactions',
                 'bankAcct',
                 'iso_code'
-                )
+            )
         );
     }
 
@@ -634,7 +630,7 @@ class BankTransactionController extends Controller
 
         return redirect()
             ->route(userSide().'.bank-transactions.archives', $cipher)
-            ->withSuccess("Bank Transaction entry deleted!");
+            ->withSuccess('Bank Transaction entry deleted!');
     }
 
     public function restore($id, $cipher = null)
@@ -652,13 +648,13 @@ class BankTransactionController extends Controller
         tracelog($transaction, 'restored');
 
         return redirect()
-            ->route(userSide().'.bank-transactions.archives' ,$cipher)
-            ->withSuccess("Bank Transaction entry has been restored successfully!");
+            ->route(userSide().'.bank-transactions.archives', $cipher)
+            ->withSuccess('Bank Transaction entry has been restored successfully!');
     }
 
     public function unreconciled(Request $request, $cipher = null)
     {
-        $bankTransaction = BankTransaction::where('code',decrypt($cipher))->firstOrFail();
+        $bankTransaction = BankTransaction::where('code', decrypt($cipher))->firstOrFail();
         $this->authorize('reconcile', $bankTransaction, BankTransaction::class);
 
         DB::transaction(function () use ($bankTransaction) {
@@ -678,12 +674,12 @@ class BankTransactionController extends Controller
     {
         // dd($request->all(), $selectedReconcileds);
         $selectedReconcileds = json_decode($request->selectedReconcileds);
-        $bankTransaction = BankTransaction::where('code',decrypt($cipher))->firstOrFail();
+        $bankTransaction = BankTransaction::where('code', decrypt($cipher))->firstOrFail();
         $this->authorize('reconcile', $bankTransaction, BankTransaction::class);
         $bankRecon = $bankTransaction->bankRecon;
 
         if (empty($bankRecon)) {
-            $bankRecon = new BankRecon();
+            $bankRecon = new BankRecon;
             $bankRecon->bank_account_id = $bankTransaction->bankAccount->id;
             $bankRecon->organization_id = $bankTransaction->organization_id;
             $bankRecon->save();
@@ -702,6 +698,7 @@ class BankTransactionController extends Controller
 
         $currentPaymentRequestCodes = $bankTransaction->paymentRequests()->pluck('payment_requests.code')->toArray();
         $currentBudgetAllocationCodes = $bankTransaction->budgetAllocations()->pluck('budget_allocations.code')->toArray();
+        $currentSliTransactionCodes = $bankTransaction->sliTransactions()->pluck('sli_transactions.code')->toArray();
 
         $currentCashVoucherCodes = $bankTransaction->cashVouchers()->pluck('cash_vouchers.code')->toArray();
         $currentCheckVoucherCodes = $bankTransaction->checkVouchers()->pluck('check_vouchers.code')->toArray();
@@ -753,6 +750,14 @@ class BankTransactionController extends Controller
             }
         }
 
+        $sliTransactionsToDetach = array_diff($currentSliTransactionCodes, $selectedCodes);
+        foreach ($sliTransactionsToDetach as $code) {
+            $sliTransaction = SliTransaction::organizationWide()->where('code', $code)->first();
+            if ($sliTransaction) {
+                $bankTransaction->sliTransactions()->detach($sliTransaction->id);
+            }
+        }
+
         // Detach cash vouchers that are not in selectedReconcileds
         $cashVouchersToDetach = array_diff($currentCashVoucherCodes, $selectedCodes);
         foreach ($cashVouchersToDetach as $code) {
@@ -792,9 +797,8 @@ class BankTransactionController extends Controller
         foreach ($selectedReconcileds as $reconciled) {
             // Inflow Models Start
             if ($bankTransaction->deposit > 0) {
-                $invoice = Invoice::
-                    organizationWide()
-                    ->with('histories', function($query) {
+                $invoice = Invoice::organizationWide()
+                    ->with('histories', function ($query) {
                         $query->wherehas('acknowledgementReceipts');
                     })
                     ->where('code', $reconciled->code)
@@ -829,7 +833,7 @@ class BankTransactionController extends Controller
                             $allocationForThisAR = min($allocatedAmount, $availableForThisAR);
 
                             // Accumulate allocations per AR (in case AR appears multiple times)
-                            if (!isset($arAllocations[$receiptId])) {
+                            if (! isset($arAllocations[$receiptId])) {
                                 $arAllocations[$receiptId] = [
                                     'receipt' => $receipt,
                                     'allocated_amount' => 0,
@@ -861,21 +865,20 @@ class BankTransactionController extends Controller
                         ]);
                     }
 
-                    if (!$invoice->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                    if (! $invoice->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                         $invoice->bankTransactions()->attach(
                             $bankTransaction,
                             [
                                 'outstanding_amount' => $reconciled->outstanding_balance,
-                                'allocated_amount' => $reconciled->allocated_amount
+                                'allocated_amount' => $reconciled->allocated_amount,
                             ]
                         );
-                    }
-                    else if ($invoice->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                    } elseif ($invoice->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                         $invoice->bankTransactions()->updateExistingPivot(
                             $bankTransaction,
                             [
                                 'outstanding_amount' => $reconciled->outstanding_balance,
-                                'allocated_amount' => $reconciled->allocated_amount
+                                'allocated_amount' => $reconciled->allocated_amount,
                             ]
                         );
                     }
@@ -885,21 +888,20 @@ class BankTransactionController extends Controller
                     ->where('code', $reconciled->code)
                     ->first();
                 if ($receipt) {
-                    if (!$receipt->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                    if (! $receipt->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                         $receipt->bankTransactions()->attach(
                             $bankTransaction,
                             [
                                 'outstanding_amount' => $reconciled->outstanding_balance,
-                                'allocated_amount' => $reconciled->allocated_amount
+                                'allocated_amount' => $reconciled->allocated_amount,
                             ]
                         );
-                    }
-                    else if ($receipt->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                    } elseif ($receipt->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                         $receipt->bankTransactions()->updateExistingPivot(
                             $bankTransaction,
                             [
                                 'outstanding_amount' => $reconciled->outstanding_balance,
-                                'allocated_amount' => $reconciled->allocated_amount
+                                'allocated_amount' => $reconciled->allocated_amount,
                             ]
                         );
                     }
@@ -909,24 +911,23 @@ class BankTransactionController extends Controller
                     ->where('code', $reconciled->code)
                     ->first();
                 if ($otherInflow) {
-                    if (!$otherInflow->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                    if (! $otherInflow->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                         $otherInflow->bankTransactions()->attach(
                             $bankTransaction,
                             [
                                 'outstanding_amount' => $reconciled->outstanding_balance,
-                                'allocated_amount' => $reconciled->allocated_amount
+                                'allocated_amount' => $reconciled->allocated_amount,
                             ]
                         );
                         $otherInflow->received_date = $bankTransaction->date;
                         $otherInflow->saveQuietly();
                         $otherInflow->setCompleted(); // Observer Event
-                    }
-                    else if ($otherInflow->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                    } elseif ($otherInflow->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                         $otherInflow->bankTransactions()->updateExistingPivot(
                             $bankTransaction,
                             [
                                 'outstanding_amount' => $reconciled->outstanding_balance,
-                                'allocated_amount' => $reconciled->allocated_amount
+                                'allocated_amount' => $reconciled->allocated_amount,
                             ]
                         );
                         $otherInflow->received_date = $bankTransaction->date;
@@ -945,56 +946,54 @@ class BankTransactionController extends Controller
                         'cashVouchers',
                         'checkVouchers',
                         'telexVouchers',
-                        'disbursementVouchers'
+                        'disbursementVouchers',
                     ])
                     ->where('code', $reconciled->code)
                     ->first();
                 if ($paymentRequest) {
                     $remainingAmount = $reconciled->allocated_amount;
-                    foreach ($paymentRequest->relatedVoucher() as $voucher){
+                    foreach ($paymentRequest->relatedVoucher() as $voucher) {
 
-                        $totalAllocatedAmount = $voucher->bankTransactions()->get()->sum(function ($transaction){
+                        $totalAllocatedAmount = $voucher->bankTransactions()->get()->sum(function ($transaction) {
                             return $transaction->pivot->allocated_amount;
                         });
-                        $allocatedAmount = min($remainingAmount, floatval($voucher->getAmount() - $totalAllocatedAmount ));
+                        $allocatedAmount = min($remainingAmount, floatval($voucher->getAmount() - $totalAllocatedAmount));
                         $partialAllocatedAmount = $allocatedAmount + $totalAllocatedAmount;
                         $outstandingBalance = $voucher->getAmount() - $partialAllocatedAmount;
 
                         $remainingAmount -= $allocatedAmount;
-                        if (!$voucher->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                        if (! $voucher->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                             $voucher->bankTransactions()->attach(
                                 $bankTransaction,
                                 [
                                     'outstanding_amount' => $outstandingBalance,
-                                    'allocated_amount' => $allocatedAmount
+                                    'allocated_amount' => $allocatedAmount,
                                 ]
                             );
-                        }
-                        else if ($voucher->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                        } elseif ($voucher->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                             $voucher->bankTransactions()->updateExistingPivot(
                                 $bankTransaction,
                                 [
                                     'outstanding_amount' => $outstandingBalance,
-                                    'allocated_amount' => $allocatedAmount
+                                    'allocated_amount' => $allocatedAmount,
                                 ]
                             );
                         }
                     }
-                    if (!$paymentRequest->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                    if (! $paymentRequest->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                         $paymentRequest->bankTransactions()->attach(
                             $bankTransaction,
                             [
                                 'outstanding_amount' => $reconciled->outstanding_balance,
-                                'allocated_amount' => $reconciled->allocated_amount
+                                'allocated_amount' => $reconciled->allocated_amount,
                             ]
                         );
-                    }
-                    else if ($paymentRequest->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                    } elseif ($paymentRequest->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                         $paymentRequest->bankTransactions()->updateExistingPivot(
                             $bankTransaction,
                             [
                                 'outstanding_amount' => $reconciled->outstanding_balance,
-                                'allocated_amount' => $reconciled->allocated_amount
+                                'allocated_amount' => $reconciled->allocated_amount,
                             ]
                         );
                     }
@@ -1003,24 +1002,23 @@ class BankTransactionController extends Controller
                     ->where('code', $reconciled->code)
                     ->first();
                 if ($budgetAllocation) {
-                    if (!$budgetAllocation->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                    if (! $budgetAllocation->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                         $budgetAllocation->bankTransactions()->attach(
                             $bankTransaction,
                             [
                                 'outstanding_amount' => $reconciled->outstanding_balance,
-                                'allocated_amount' => $reconciled->allocated_amount
+                                'allocated_amount' => $reconciled->allocated_amount,
                             ]
                         );
-                        $budgetAllocation->processed_date =  $bankTransaction->date;
+                        $budgetAllocation->processed_date = $bankTransaction->date;
                         $budgetAllocation->save();
                         $budgetAllocation->setCompleted(); // Observer Event
-                    }
-                    else if ($budgetAllocation->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                    } elseif ($budgetAllocation->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                         $budgetAllocation->bankTransactions()->updateExistingPivot(
                             $bankTransaction,
                             [
                                 'outstanding_amount' => $reconciled->outstanding_balance,
-                                'allocated_amount' => $reconciled->allocated_amount
+                                'allocated_amount' => $reconciled->allocated_amount,
                             ]
                         );
                         $budgetAllocation->processed_date = $bankTransaction->date;
@@ -1029,25 +1027,40 @@ class BankTransactionController extends Controller
                     }
                 }
 
+                $sliTransaction = $bankTransaction->withdrawal > 0
+                    ? SliTransaction::organizationWide()->where('code', $reconciled->code)->first()
+                    : null;
+                if ($sliTransaction) {
+                    $pivot = [
+                        'outstanding_amount' => $reconciled->outstanding_balance,
+                        'allocated_amount' => $reconciled->allocated_amount,
+                    ];
+
+                    if ($sliTransaction->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                        $sliTransaction->bankTransactions()->updateExistingPivot($bankTransaction, $pivot);
+                    } else {
+                        $sliTransaction->bankTransactions()->attach($bankTransaction, $pivot);
+                    }
+                }
+
                 $cashVoucher = CashVoucher::organizationWide()
                     ->where('code', $reconciled->code)
                     ->first();
                 if ($cashVoucher) {
-                    if (!$cashVoucher->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                    if (! $cashVoucher->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                         $cashVoucher->bankTransactions()->attach(
                             $bankTransaction,
                             [
                                 'outstanding_amount' => $reconciled->outstanding_balance,
-                                'allocated_amount' => $reconciled->allocated_amount
+                                'allocated_amount' => $reconciled->allocated_amount,
                             ]
                         );
-                    }
-                    else if ($cashVoucher->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                    } elseif ($cashVoucher->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                         $cashVoucher->bankTransactions()->updateExistingPivot(
                             $bankTransaction,
                             [
                                 'outstanding_amount' => $reconciled->outstanding_balance,
-                                'allocated_amount' => $reconciled->allocated_amount
+                                'allocated_amount' => $reconciled->allocated_amount,
                             ]
                         );
                     }
@@ -1057,21 +1070,20 @@ class BankTransactionController extends Controller
                     ->where('code', $reconciled->code)
                     ->first();
                 if ($checkVoucher) {
-                    if (!$checkVoucher->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                    if (! $checkVoucher->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                         $checkVoucher->bankTransactions()->attach(
                             $bankTransaction,
                             [
                                 'outstanding_amount' => $reconciled->outstanding_balance,
-                                'allocated_amount' => $reconciled->allocated_amount
+                                'allocated_amount' => $reconciled->allocated_amount,
                             ]
                         );
-                    }
-                    else if ($checkVoucher->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                    } elseif ($checkVoucher->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                         $checkVoucher->bankTransactions()->updateExistingPivot(
                             $bankTransaction,
                             [
                                 'outstanding_amount' => $reconciled->outstanding_balance,
-                                'allocated_amount' => $reconciled->allocated_amount
+                                'allocated_amount' => $reconciled->allocated_amount,
                             ]
                         );
                     }
@@ -1081,21 +1093,20 @@ class BankTransactionController extends Controller
                     ->where('code', $reconciled->code)
                     ->first();
                 if ($telexVoucher) {
-                    if (!$telexVoucher->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                    if (! $telexVoucher->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                         $telexVoucher->bankTransactions()->attach(
                             $bankTransaction,
                             [
                                 'outstanding_amount' => $reconciled->outstanding_balance,
-                                'allocated_amount' => $reconciled->allocated_amount
+                                'allocated_amount' => $reconciled->allocated_amount,
                             ]
                         );
-                    }
-                    else if ($telexVoucher->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                    } elseif ($telexVoucher->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                         $telexVoucher->bankTransactions()->updateExistingPivot(
                             $bankTransaction,
                             [
                                 'outstanding_amount' => $reconciled->outstanding_balance,
-                                'allocated_amount' => $reconciled->allocated_amount
+                                'allocated_amount' => $reconciled->allocated_amount,
                             ]
                         );
                     }
@@ -1105,21 +1116,20 @@ class BankTransactionController extends Controller
                     ->where('code', $reconciled->code)
                     ->first();
                 if ($disbursementVoucher) {
-                    if (!$disbursementVoucher->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                    if (! $disbursementVoucher->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                         $disbursementVoucher->bankTransactions()->attach(
                             $bankTransaction,
                             [
                                 'outstanding_amount' => $reconciled->outstanding_balance,
-                                'allocated_amount' => $reconciled->allocated_amount
+                                'allocated_amount' => $reconciled->allocated_amount,
                             ]
                         );
-                    }
-                    else if ($disbursementVoucher->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
+                    } elseif ($disbursementVoucher->bankTransactions()->where('bank_transaction_id', $bankTransaction->id)->exists()) {
                         $disbursementVoucher->bankTransactions()->updateExistingPivot(
                             $bankTransaction,
                             [
                                 'outstanding_amount' => $reconciled->outstanding_balance,
-                                'allocated_amount' => $reconciled->allocated_amount
+                                'allocated_amount' => $reconciled->allocated_amount,
                             ]
                         );
                     }
@@ -1149,7 +1159,7 @@ class BankTransactionController extends Controller
         $creator = auser()->id;
         ProcessImport::dispatch(new BankTransactionImport($bank_account_id, $organization->id, $creator), $file, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_import');
+            ->onQueue(env('APP_ENV').'_'.env('APP_NAME_LOWERCASE').'_import');
 
         return redirect()->back()->withInfo('Your Import has begun and will be processed in background.');
     }
@@ -1168,7 +1178,7 @@ class BankTransactionController extends Controller
 
             $request->merge([
                 'startDate' => $startDate,
-                'endDate'=> $endDate
+                'endDate' => $endDate,
             ]);
         }
         // Not included in request, using session
@@ -1176,9 +1186,8 @@ class BankTransactionController extends Controller
 
         $organization = auser()->organization;
 
-
         // Filter Entries
-        $search = $request->get('search','');
+        $search = $request->get('search', '');
         $startDate = $request->get('startDate', '');
         $endDate = $request->get('endDate', '');
         $transaction_type = $request->get('transaction_type', '');
@@ -1187,7 +1196,6 @@ class BankTransactionController extends Controller
         $recon_status = $request->get('recon_status', '');
         $with_remarks = $request->get('with_remarks', '');
         $with_sourceDoc = $request->get('with_sourceDoc', '');
-
 
         $exportClass = new BankTransactionExport(
             $bank_account_id,
@@ -1205,7 +1213,7 @@ class BankTransactionController extends Controller
 
         ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
+            ->onQueue(env('APP_ENV').'_'.env('APP_NAME_LOWERCASE').'_export');
 
         return redirect()->back()->withInfo('Your Export has begun and will processed in background.');
     }

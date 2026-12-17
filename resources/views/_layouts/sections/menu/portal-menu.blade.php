@@ -91,7 +91,7 @@
             </div>
           </li>
           @endcanany
-          @canany(['list payment-requests', 'list cash-advances','list project-cash-advances','list cash-vouchers','list check-vouchers','list petty-cash-vouchers','list telex-vouchers','list budget-allocations'])
+          @canany(['list payment-requests', 'list cash-advances','list project-cash-advances','list cash-vouchers','list check-vouchers','list petty-cash-vouchers','list telex-vouchers','list budget-allocations','list sli-transactions'])
           <li class="nav-item dropdown {{ activeOutflowMenu() }}">
             <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">
               <span class="nav-link-title">
@@ -142,6 +142,11 @@
               @can('list budget-allocations')
               <a class="dropdown-item {{ activeMenu('portal.budget-allocations.index') }}" href="{{ route('portal.budget-allocations.index') }}">
                 <span class="nav-link-title">Budget Allocations</span>
+              </a>
+              @endcan
+              @can('list sli-transactions')
+              <a class="dropdown-item {{ activeMenu('portal.sli-transactions.index') }}" href="{{ route('portal.sli-transactions.index') }}">
+                <span class="nav-link-title">SLI Transactions</span>
               </a>
               @endcan
             </div>

@@ -46,6 +46,9 @@ class BankReconController extends Controller
                 'bankTransactions as budget_allocations_count' => function ($q) {
                     $q->whereHas('budgetAllocations');
                 },
+                'bankTransactions as sli_transactions_count' => function ($q) {
+                    $q->whereHas('sliTransactions');
+                },
                 'bankTransactions as ar_count' => function ($q) {
                     $q->whereHas('acknowledgementReceipts');
                 },
@@ -78,6 +81,7 @@ class BankReconController extends Controller
                 'bankTransactions.telexVouchers',
                 'bankTransactions.disbursementVouchers',
                 'bankTransactions.budgetAllocations',
+                'bankTransactions.sliTransactions',
                 'bankTransactions.acknowledgementReceipts',
                 'bankTransactions.otherInflows',
             ])
@@ -129,6 +133,7 @@ class BankReconController extends Controller
                 'telexVouchers' => 'Telex Voucher',
                 'disbursementVouchers' => 'Disbursement Voucher',
                 'budgetAllocations' => 'Budget Allocation',
+                'sliTransactions' => 'SLI Transaction',
                 'acknowledgementReceipts' => 'Acknowledgement Receipt',
                 'otherInflows' => 'Other Inflow',
             ];
@@ -143,11 +148,11 @@ class BankReconController extends Controller
                     $outstanding = (float) ($item->pivot->outstanding_amount ?? 0);
 
                     $transactions->push([
-                        'reference'   => $item->code ?? $item->id,
-                        'type'        => $typeLabel,
-                        'allocated'   => $allocated,
+                        'reference' => $item->code ?? $item->id,
+                        'type' => $typeLabel,
+                        'allocated' => $allocated,
                         'outstanding' => $outstanding,
-                        'date'        => $item->date ?? $bankTransaction->date ?? null,
+                        'date' => $item->date ?? $bankTransaction->date ?? null,
                     ]);
 
                     $totalAllocated += $allocated;

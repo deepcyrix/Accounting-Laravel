@@ -650,6 +650,7 @@
             'telex-voucher-transactions' => 'Telex Vouchers',
             'voucher-transactions' => 'Disbursement Vouchers',
             'budget-allocation-transactions' => 'Budget Allocations',
+            'sli-transaction-transactions' => 'SLI Transactions',
           ];
         } else {
           $reconModels = [

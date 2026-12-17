@@ -74,6 +74,7 @@ class BankRecon extends Model
                 // detach all related entries
                 $bankTransaction->paymentRequests()->detach();
                 $bankTransaction->budgetAllocations()->detach();
+                $bankTransaction->sliTransactions()->detach();
                 $bankTransaction->invoices()->detach();
                 $bankTransaction->acknowledgementReceipts()->detach();
                 $bankTransaction->otherInflows()->detach();

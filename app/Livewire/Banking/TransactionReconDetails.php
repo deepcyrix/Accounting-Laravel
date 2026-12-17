@@ -3,21 +3,31 @@
 namespace App\Livewire\Banking;
 
 use App\Models\Banking\BankTransaction;
+use App\Models\Inflows\AcknowledgementReceipt;
 use Livewire\Component;
 
 class TransactionReconDetails extends Component
 {
     public $bankAcct;
+
     public $cipher;
+
     public $state;
+
     public $status;
+
     public $bank_transaction;
+
     public $reconcileds;
+
     public $selectedReconcileds;
+
     public $amount;
 
     public string $activeMultipleModel = 'payment-request-transactions';
+
     public string $activeExactModel = 'payment-request-transactions';
+
     public string $activePartialModel = 'payment-request-transactions';
 
     protected $listeners = [
@@ -79,6 +89,7 @@ class TransactionReconDetails extends Component
                 'paymentRequests.telexVouchers.latestStatus',
                 'paymentRequests.disbursementVouchers.latestStatus',
                 'budgetAllocations.bankTransactions',
+                'sliTransactions.bankTransactions',
                 'invoices.bankTransactions',
                 'acknowledgementReceipts.histories',
                 'acknowledgementReceipts.bankTransactions',
@@ -106,6 +117,7 @@ class TransactionReconDetails extends Component
         $transactions = collect([
             ...$this->bank_transaction->paymentRequests,
             ...$this->bank_transaction->budgetAllocations,
+            ...$this->bank_transaction->sliTransactions,
             ...$this->bank_transaction->cashVouchers,
             ...$this->bank_transaction->checkVouchers,
             ...$this->bank_transaction->telexVouchers,
@@ -133,7 +145,7 @@ class TransactionReconDetails extends Component
             return null;
         }
 
-        if ($transaction instanceof \App\Models\Inflows\AcknowledgementReceipt && $transaction->histories->isNotEmpty()) {
+        if ($transaction instanceof AcknowledgementReceipt && $transaction->histories->isNotEmpty()) {
             return null;
         }
 
@@ -220,6 +232,7 @@ class TransactionReconDetails extends Component
 
         if ((float) $this->amount !== 0.0 || $hasZero) {
             $this->dispatch('show-mismatch-modal');
+
             return;
         }
 

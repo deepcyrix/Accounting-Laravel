@@ -11,6 +11,7 @@ use App\Http\Controllers\Outflows\PettyCashVoucherController;
 use App\Http\Controllers\Outflows\ProjectCashAdvanceController;
 use App\Http\Controllers\Outflows\ProjectLiquidationController;
 use App\Http\Controllers\Outflows\ReimbursementController;
+use App\Http\Controllers\Outflows\SliTransactionController;
 use App\Http\Controllers\Outflows\TelexVoucherController;
 use App\Http\Controllers\Outflows\VoucherController;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +21,16 @@ Route::group([
     'middleware' => ['type:deepend,clientend,backoffice', 'auth', 'verified'],
     'as' => 'portal.',
 ], function () {
+    Route::controller(SliTransactionController::class)
+        ->prefix('sli-transactions')
+        ->name('sli-transactions.')
+        ->middleware('guide:outflows/sli-transactions')
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('import', 'import')->name('import');
+            Route::post('export', 'export')->name('export');
+        });
+
     Route::controller(BudgetAllocationController::class)
         ->prefix('budget-allocations')
         ->name('budget-allocations.')

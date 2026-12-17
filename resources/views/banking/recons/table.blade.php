@@ -63,6 +63,7 @@
                     $recon->telex_vouchers_count +
                     $recon->disbursement_vouchers_count +
                     $recon->budget_allocations_count +
+                    $recon->sli_transactions_count +
                     $recon->ar_count +
                     $recon->other_inflows_count;
                 @endphp

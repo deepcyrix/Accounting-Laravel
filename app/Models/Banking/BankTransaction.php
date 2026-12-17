@@ -12,6 +12,7 @@ use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\CashVoucher;
 use App\Models\Outflows\CheckVoucher;
 use App\Models\Outflows\PaymentRequest;
+use App\Models\Outflows\SliTransaction;
 use App\Models\Outflows\TelexVoucher;
 use App\Models\Outflows\Voucher;
 use App\Models\Scopes\OrganizationTrait;
@@ -21,16 +22,15 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
-use Illuminate\Support\Facades\DB;
 
 class BankTransaction extends Model
 {
     use HasFactory;
+    use JournalEntryTrait;
     use OrganizationTrait;
     use Searchable;
-    use Sortable;
     use SoftDeletes;
-    use JournalEntryTrait;
+    use Sortable;
 
     protected $fillable = [
         'organization_id',
@@ -83,8 +83,8 @@ class BankTransaction extends Model
     ];
 
     protected $appends = [
-        // 'formattedDate', 
-        'vaultInCode', 
+        // 'formattedDate',
+        'vaultInCode',
         'viewDate',
         'module_name',
         'balance_converted_to_php',
@@ -123,6 +123,7 @@ class BankTransaction extends Model
 
         if ($modelClass) {
             $classParts = explode('\\', $modelClass);
+
             return end($classParts);
         }
 
@@ -134,6 +135,7 @@ class BankTransaction extends Model
         $withdrawal = $this->withdrawal;
         $exchange_rate = $this->conversion_rate;
         $computed = $withdrawal * $exchange_rate;
+
         return $computed;
     }
 
@@ -142,6 +144,7 @@ class BankTransaction extends Model
         $deposit = $this->deposit;
         $exchange_rate = $this->conversion_rate;
         $computed = $deposit * $exchange_rate;
+
         return $computed;
     }
 
@@ -150,6 +153,7 @@ class BankTransaction extends Model
         $balance = $this->balance;
         $exchange_rate = $this->conversion_rate;
         $computed = $balance * $exchange_rate;
+
         return $computed;
     }
 
@@ -189,9 +193,9 @@ class BankTransaction extends Model
     public function getPreviousBalanceAttribute()
     {
         return $this->getPreviousBalance(
-            $this->date, 
-            $this->bank_account_id, 
-            $this->level, 
+            $this->date,
+            $this->bank_account_id,
+            $this->level,
             $this->id,
             $this->organization_id
         );
@@ -208,8 +212,7 @@ class BankTransaction extends Model
             return 'deposit';
         } elseif ($this->withdrawal > 0) {
             return 'withdrawal';
-        }
-        else {
+        } else {
             return 'deposit';
         }
     }
@@ -219,7 +222,7 @@ class BankTransaction extends Model
         return route('portal.bank-transactions.index', encrypt($this->bankAccount->id));
     }
 
-    public function getPreviousBalance($date, $bankAccountId, $level, $currentTransactionId,$organization)
+    public function getPreviousBalance($date, $bankAccountId, $level, $currentTransactionId, $organization)
     {
         // dump($this->bankAccount?->opening_balance);
         // if ($this->bankAccount?->opening_balance === null) {
@@ -253,7 +256,7 @@ class BankTransaction extends Model
         return $this->hasMany(BankStatement::class);
     }
     // HASMANY RELATIONSHIPS END
-    
+
     // BELONGSTO RELATIONSHIPS START
     public function organization()
     {
@@ -272,7 +275,6 @@ class BankTransaction extends Model
 
     // BELONGSTO RELATIONSHIPS END
 
-
     // MORPH RELATIONSHIPS START
     public function attachments()
     {
@@ -287,64 +289,71 @@ class BankTransaction extends Model
     public function paymentRequests()
     {
         return $this->morphedByMany(PaymentRequest::class, 'transactable')
-                    ->withPivot('outstanding_amount', 'allocated_amount')
-                    ->withTimestamps();
+            ->withPivot('outstanding_amount', 'allocated_amount')
+            ->withTimestamps();
     }
 
     public function cashVouchers()
     {
         return $this->morphedByMany(CashVoucher::class, 'transactable')
-                    ->withPivot('outstanding_amount', 'allocated_amount')
-                    ->withTimestamps();
+            ->withPivot('outstanding_amount', 'allocated_amount')
+            ->withTimestamps();
     }
 
     public function checkVouchers()
     {
         return $this->morphedByMany(CheckVoucher::class, 'transactable')
-                    ->withPivot('outstanding_amount', 'allocated_amount')
-                    ->withTimestamps();
+            ->withPivot('outstanding_amount', 'allocated_amount')
+            ->withTimestamps();
     }
 
     public function telexVouchers()
     {
         return $this->morphedByMany(TelexVoucher::class, 'transactable')
-                    ->withPivot('outstanding_amount', 'allocated_amount')
-                    ->withTimestamps();
+            ->withPivot('outstanding_amount', 'allocated_amount')
+            ->withTimestamps();
     }
 
     public function disbursementVouchers()
     {
         return $this->morphedByMany(Voucher::class, 'transactable')
-                    ->withPivot('outstanding_amount', 'allocated_amount')
-                    ->withTimestamps();
+            ->withPivot('outstanding_amount', 'allocated_amount')
+            ->withTimestamps();
     }
 
     public function budgetAllocations()
     {
         return $this->morphedByMany(BudgetAllocation::class, 'transactable')
-                    ->withPivot('outstanding_amount', 'allocated_amount')
-                    ->withTimestamps();
+            ->withPivot('outstanding_amount', 'allocated_amount')
+            ->withTimestamps();
+    }
+
+    public function sliTransactions()
+    {
+        return $this->morphedByMany(SliTransaction::class, 'transactable')
+            ->withPivot('outstanding_amount', 'allocated_amount')
+            ->withTimestamps();
     }
 
     public function invoices()
     {
         return $this->morphedByMany(Invoice::class, 'transactable')
-                    ->withPivot('outstanding_amount', 'allocated_amount')
-                    ->withTimestamps();
+            ->withPivot('outstanding_amount', 'allocated_amount')
+            ->withTimestamps();
     }
 
     public function acknowledgementReceipts()
     {
         return $this->morphedByMany(AcknowledgementReceipt::class, 'transactable')
-                    ->withPivot('outstanding_amount', 'allocated_amount')
-                    ->withTimestamps();
+            ->withPivot('outstanding_amount', 'allocated_amount')
+            ->withTimestamps();
     }
 
     public function otherInflows()
     {
         return $this->morphedByMany(OtherInflow::class, 'transactable')
-                    ->withPivot('outstanding_amount', 'allocated_amount')
-                    ->withTimestamps();
+            ->withPivot('outstanding_amount', 'allocated_amount')
+            ->withTimestamps();
     }
 
     public function allRelatedEntries()
@@ -352,6 +361,7 @@ class BankTransaction extends Model
         return collect()
             ->merge($this->paymentRequests)
             ->merge($this->budgetAllocations)
+            ->merge($this->sliTransactions)
             ->merge($this->invoices)
             ->merge($this->acknowledgementReceipts)
             ->merge($this->otherInflows)
@@ -359,7 +369,7 @@ class BankTransaction extends Model
             ->merge($this->checkVouchers)
             ->merge($this->telexVouchers)
             ->merge($this->disbursementVouchers)
-            ->reject(function($transaction){
+            ->reject(function ($transaction) {
                 if ($transaction->paymentRequests?->count() > 0) {
                     return true;
                 }

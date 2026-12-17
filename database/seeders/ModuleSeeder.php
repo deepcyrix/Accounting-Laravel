@@ -50,6 +50,7 @@ class ModuleSeeder extends Seeder
             'Budget Allocation',
             'Telex Voucher',
             'Voucher',
+            'SLI Transaction',
             // Bank Modules
             'Bank Account',
             'Bank Transaction',
