@@ -1,19 +1,18 @@
-<?php
+<?php 
 
 namespace App\Livewire\Core\JournalEntry\Form;
 
 use App\Models\Core\ChartAccount;
 use App\Models\Core\JournalEntry;
-use App\Models\Core\Settings\JournalEntrySetting;
 use App\Models\Customer;
 use App\Models\Vendor;
-use Illuminate\Support\Str;
 use Livewire\Component;
 
 class JournalEntryLineRepeater extends Component
 {
-    public $total_debit = 0;
 
+
+    public $total_debit = 0;
     public $total_credit = 0;
 
     public $itemArray = [];
@@ -21,76 +20,24 @@ class JournalEntryLineRepeater extends Component
     public $model;
 
     public $hasCustomer;
-
     public $hasVendor;
 
-    public $shared = [];
-
-    public $isOutflowModel = false;
-
-    public $isInflowGovModel = false;
-
-    public $isGeneral = false;
-
-    public $expenseTypes = [];
-
-    public $showProject = false;
-
-    public $projectOptions = [];
-
-    public $editableProject = false;
-
-    public function mount($journal_entry_id, $model, $hasCustomer, $hasVendor, $shared = [], $isOutflowModel = false, $isInflowGovModel = false, $expenseTypes = [], $showProject = false, $projectOptions = [], $editableProject = false, $isGeneral = false)
+    public function mount($journal_entry_id = null, $model, $hasCustomer, $hasVendor)
     {
-        $this->isOutflowModel = (bool) $isOutflowModel;
-        $this->isInflowGovModel = (bool) $isInflowGovModel;
-        $this->isGeneral = (bool) $isGeneral;
-        $this->expenseTypes = is_array($expenseTypes) ? $expenseTypes : collect($expenseTypes)->toArray();
-        $this->shared = is_array($shared) ? $shared : [];
-        $this->showProject = (bool) $showProject;
-        $this->projectOptions = is_array($projectOptions) ? $projectOptions : collect($projectOptions)->toArray();
-        $this->editableProject = (bool) $editableProject;
         $this->model = $model;
         $this->hasCustomer = $hasCustomer;
         $this->hasVendor = $hasVendor;
         if ($journal_lines = old('journal_lines')) {
-            $this->itemArray = collect($journal_lines)->map(function ($row) {
-                $row['uid'] = $row['uid'] ?? (string) Str::uuid();
-                if (filled($row['debit'] ?? null)) {
-                    $row['debit'] = $this->formatMoney($row['debit']);
-                }
-                if (filled($row['credit'] ?? null)) {
-                    $row['credit'] = $this->formatMoney($row['credit']);
-                }
-
-                return $row;
-            })->toArray();
+            $this->itemArray = $journal_lines;
             $this->calculateTotals();
-        } elseif ($journal_entry_id) {
+        }
+        else if ($journal_entry_id) {
             $this->loadEntryLineData($journal_entry_id);
-        } else {
+        }
+        else {
             // Generate at least two items
             $this->addrowDefault();
             $this->addrowDefault();
-
-            try {
-                $documentType = $this->model?->document_type;
-                $setting = $documentType
-                    ? JournalEntrySetting::forOrganization(auser()->organization->id)
-                        ->forDocumentType($documentType)
-                        ->first(['default_debit_chart_of_account_id', 'default_credit_chart_of_account_id'])
-                    : null;
-            } catch (\Throwable $e) {
-                $setting = null;
-            }
-
-            if ($setting?->default_debit_chart_of_account_id) {
-                $this->itemArray[0]['account_id'] = $setting->default_debit_chart_of_account_id;
-            }
-
-            if ($setting?->default_credit_chart_of_account_id) {
-                $this->itemArray[1]['account_id'] = $setting->default_credit_chart_of_account_id;
-            }
         }
 
     }
@@ -101,19 +48,13 @@ class JournalEntryLineRepeater extends Component
             ->findOrFail($journal_entry_id);
 
         $this->itemArray = $journal_entry->lines->map(function ($item) {
-            $customerId = $item->customer?->id;
-            $vendorId = $item->vendor?->id;
-
             return [
                 'id' => $item->id,
-                'uid' => (string) Str::uuid(),
                 'account_id' => $item->chartOfAccount->id,
                 // 'remarks' => $item->remarks,
-                'relate_id' => $customerId ?? ($vendorId ?? 'na-selected'),
-                'customer_id' => $customerId ?? 'na-selected',
-                'vendor_id' => $vendorId ?? 'na-selected',
-                'debit' => $item->debit > 0 ? $this->formatMoney($item->debit) : null,
-                'credit' => $item->credit > 0 ? $this->formatMoney($item->credit) : null,
+                'relate_id' => $item->customer?->id ?? ($item->vendor?->id ?? 'na-selected'),
+                'debit' => $item->debit > 0 ? $item->debit : null,
+                'credit' => $item->credit > 0 ? $item->credit : null,
             ];
         })->toArray();
 
@@ -124,12 +65,9 @@ class JournalEntryLineRepeater extends Component
     {
         // $this->resetValidation();
         $this->itemArray[] = [
-            'uid' => (string) Str::uuid(),
             'account_id' => '',
             // 'remarks' => '',
             'relate_id' => null,
-            'customer_id' => null,
-            'vendor_id' => null,
             'debit' => null,
             'credit' => null,
         ];
@@ -153,8 +91,8 @@ class JournalEntryLineRepeater extends Component
         $total_debit = 0;
         $total_credit = 0;
         foreach ($this->itemArray as $key => $item) {
-            $debit = floatval(str_replace(',', '', (string) ($item['debit'] ?? 0)));
-            $credit = floatval(str_replace(',', '', (string) ($item['credit'] ?? 0)));
+            $debit = floatval(str_replace(',', '', $item['debit']));
+            $credit = floatval(str_replace(',', '', $item['credit']));
             $total_debit += $debit;
             $total_credit += $credit;
         }
@@ -162,39 +100,45 @@ class JournalEntryLineRepeater extends Component
         $this->total_credit = $total_credit;
     }
 
-    private function formatMoney($value): string
-    {
-        return number_format((float) str_replace(',', '', (string) $value), 2, '.', ',');
-    }
 
     public function render()
     {
-        $coas = ChartAccount::defaultOrder()
+        $leaves = ChartAccount::defaultOrder()
             ->organizationWide()
             ->whereIsLeaf()
+            ->withDepth() // adds a `depth` attribute to each model in the collection
+            ->get();
+
+        // find the maximum depth among the leaf nodes
+        $maxDepth = $leaves->max('depth');
+
+        $coas = ChartAccount::defaultOrder()
+            ->organizationWide()
+            ->withDepth()
+            ->having('depth', $maxDepth)
             ->get();
 
         $customer_options = [];
         $vendor_options = [];
 
-        if ($this->hasCustomer || $this->isGeneral) {
+        if ($this->hasCustomer) {
             $customer_options = Customer::organizationWide()
                 ->get()
-                ->map(function ($item) {
+                ->map(function($item) {
                     return [
                         'value' => $item->id,
-                        'label' => $item->entry,
+                        'label' => $item->entry
                     ];
                 });
         }
 
-        if ($this->hasVendor || $this->isGeneral) {
+        if ($this->hasVendor) {
             $vendor_options = Vendor::organizationWide()
                 ->get()
-                ->map(function ($item) {
+                ->map(function($item) {
                     return [
                         'value' => $item->id,
-                        'label' => $item->entry,
+                        'label' => $item->entry
                     ];
                 });
         }
@@ -213,14 +157,14 @@ class JournalEntryLineRepeater extends Component
         $result = [];
 
         foreach ($nodes as $node) {
-            $code = $node->display_code ?: '';
             $result[] = [
                 'value' => $node->id,
-                'label' => trim($prefix.($code ? $code.' — ' : '').Str::limit($node->label_name, 50)),
+                'label' => $prefix . $node->label_name,
             ];
 
+
             if ($node->children && $node->children->isNotEmpty()) {
-                $childPrefix = ''; // use "—" or "│  " for hierarchy effect
+                $childPrefix = ""; // use "—" or "│  " for hierarchy effect
                 $result = array_merge($result, $this->flattenChartAccounts($node->children, $childPrefix));
             }
         }
