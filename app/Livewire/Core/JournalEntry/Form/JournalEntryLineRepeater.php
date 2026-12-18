@@ -54,7 +54,17 @@ class JournalEntryLineRepeater extends Component
         $this->hasCustomer = $hasCustomer;
         $this->hasVendor = $hasVendor;
         if ($journal_lines = old('journal_lines')) {
-            $this->itemArray = $journal_lines;
+            $this->itemArray = collect($journal_lines)->map(function ($row) {
+                $row['uid'] = $row['uid'] ?? (string) Str::uuid();
+                if (filled($row['debit'] ?? null)) {
+                    $row['debit'] = $this->formatMoney($row['debit']);
+                }
+                if (filled($row['credit'] ?? null)) {
+                    $row['credit'] = $this->formatMoney($row['credit']);
+                }
+
+                return $row;
+            })->toArray();
             $this->calculateTotals();
         } elseif ($journal_entry_id) {
             $this->loadEntryLineData($journal_entry_id);
@@ -96,13 +106,14 @@ class JournalEntryLineRepeater extends Component
 
             return [
                 'id' => $item->id,
+                'uid' => (string) Str::uuid(),
                 'account_id' => $item->chartOfAccount->id,
                 // 'remarks' => $item->remarks,
                 'relate_id' => $customerId ?? ($vendorId ?? 'na-selected'),
                 'customer_id' => $customerId ?? 'na-selected',
                 'vendor_id' => $vendorId ?? 'na-selected',
-                'debit' => $item->debit > 0 ? $item->debit : null,
-                'credit' => $item->credit > 0 ? $item->credit : null,
+                'debit' => $item->debit > 0 ? $this->formatMoney($item->debit) : null,
+                'credit' => $item->credit > 0 ? $this->formatMoney($item->credit) : null,
             ];
         })->toArray();
 
@@ -113,6 +124,7 @@ class JournalEntryLineRepeater extends Component
     {
         // $this->resetValidation();
         $this->itemArray[] = [
+            'uid' => (string) Str::uuid(),
             'account_id' => '',
             // 'remarks' => '',
             'relate_id' => null,
@@ -141,13 +153,18 @@ class JournalEntryLineRepeater extends Component
         $total_debit = 0;
         $total_credit = 0;
         foreach ($this->itemArray as $key => $item) {
-            $debit = floatval(str_replace(',', '', $item['debit']));
-            $credit = floatval(str_replace(',', '', $item['credit']));
+            $debit = floatval(str_replace(',', '', (string) ($item['debit'] ?? 0)));
+            $credit = floatval(str_replace(',', '', (string) ($item['credit'] ?? 0)));
             $total_debit += $debit;
             $total_credit += $credit;
         }
         $this->total_debit = $total_debit;
         $this->total_credit = $total_credit;
+    }
+
+    private function formatMoney($value): string
+    {
+        return number_format((float) str_replace(',', '', (string) $value), 2, '.', ',');
     }
 
     public function render()

@@ -84,7 +84,7 @@
                 <tbody>
       @foreach ($itemArray as $itemIndex => $item)
         @php $rowNum = $loop->iteration; $isFirst = $loop->first; @endphp
-        <tr class="je-line-row" data-row="{{ $itemIndex }}">
+        <tr class="je-line-row" data-row="{{ $itemIndex }}" wire:key="je-line-{{ $item['id'] ?? $item['uid'] ?? $itemIndex }}">
           @if ($showOutflow)
           <td class="je-shared-cell">
             @if ($isFirst)
@@ -213,11 +213,11 @@
             </div>
           </td>
           <td>
-            <input x-mask:dynamic="$money($input)" name="journal_lines[{{ $rowNum }}][debit]" class="form-control debit num-input" placeholder="0.00" min="0" wire:model.blur="itemArray.{{ $itemIndex }}.debit" value="{{ $item['debit'] ?? '' }}" @if(!empty($item['credit'])) readonly @endif @if(empty($item['credit'])) required @endif>
+            <input type="text" inputmode="decimal" name="journal_lines[{{ $rowNum }}][debit]" class="form-control debit num-input js-money" placeholder="0.00" wire:model.blur="itemArray.{{ $itemIndex }}.debit" @if(!empty($item['credit'])) readonly @endif @if(empty($item['credit'])) required @endif>
             @include('_partials.validation', [])
           </td>
           <td>
-            <input x-mask:dynamic="$money($input)" class="form-control credit num-input" name="journal_lines[{{ $rowNum }}][credit]" placeholder="0.00" min="0" wire:model.blur="itemArray.{{ $itemIndex }}.credit" value="{{ $item['credit'] ?? '' }}" @if(!empty($item['debit'])) readonly @endif @if(empty($item['debit'])) required @endif>
+            <input type="text" inputmode="decimal" class="form-control credit num-input js-money" name="journal_lines[{{ $rowNum }}][credit]" placeholder="0.00" wire:model.blur="itemArray.{{ $itemIndex }}.credit" @if(!empty($item['debit'])) readonly @endif @if(empty($item['debit'])) required @endif>
             @include('_partials.validation', [])
           </td>
           <td class="je-shared-cell je-col-wide-remarks">
@@ -396,11 +396,11 @@
             </div>
           </td>
           <td>
-            <input x-mask:dynamic="$money($input)" name="journal_lines[{{ $rowNum }}][debit]" class="form-control debit num-input" placeholder="0.00" min="0" wire:model.blur="itemArray.{{ $itemIndex }}.debit" value="{{ $item['debit'] ?? '' }}" @if(!empty($item['credit'])) readonly @endif @if(empty($item['credit'])) required @endif>
+            <input type="text" inputmode="decimal" name="journal_lines[{{ $rowNum }}][debit]" class="form-control debit num-input js-money" placeholder="0.00" wire:model.blur="itemArray.{{ $itemIndex }}.debit" @if(!empty($item['credit'])) readonly @endif @if(empty($item['credit'])) required @endif>
             @include('_partials.validation', [])
           </td>
           <td>
-            <input x-mask:dynamic="$money($input)" class="form-control credit num-input" name="journal_lines[{{ $rowNum }}][credit]" placeholder="0.00" min="0" wire:model.blur="itemArray.{{ $itemIndex }}.credit" value="{{ $item['credit'] ?? '' }}" @if(!empty($item['debit'])) readonly @endif @if(empty($item['debit'])) required @endif>
+            <input type="text" inputmode="decimal" class="form-control credit num-input js-money" name="journal_lines[{{ $rowNum }}][credit]" placeholder="0.00" wire:model.blur="itemArray.{{ $itemIndex }}.credit" @if(!empty($item['debit'])) readonly @endif @if(empty($item['debit'])) required @endif>
             @include('_partials.validation', [])
           </td>
           <td class="je-shared-cell je-col-wide-remarks">
@@ -607,6 +607,23 @@
           recalcTotals();
         }
       });
+
+      document.addEventListener('focus', function(e) {
+        if (e.target.classList && e.target.classList.contains('js-money')) {
+          var raw = parseMoney(e.target.value);
+          e.target.value = raw > 0 ? String(raw) : '';
+        }
+      }, true);
+
+      document.addEventListener('blur', function(e) {
+        if (e.target.classList && e.target.classList.contains('js-money')) {
+          var v = parseMoney(e.target.value);
+          e.target.value = v > 0 ? formatMoney(v) : '';
+          e.target.dispatchEvent(new Event('input', { bubbles: true }));
+          syncDebitCredit(e.target);
+          recalcTotals();
+        }
+      }, true);
 
       document.addEventListener('livewire:init', function() {
         if (window.Livewire && Livewire.hook) {
