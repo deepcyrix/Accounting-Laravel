@@ -45,6 +45,10 @@
                 @case('rental')
                   Rental
                   @break
+                
+                @case('hotel_package')
+                  Hotel Package
+                  @break
 
                 @case('milestone_payment')
                   Milestone Payment

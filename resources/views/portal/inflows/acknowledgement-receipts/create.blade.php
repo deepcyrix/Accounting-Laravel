@@ -172,6 +172,7 @@
                         <option value="customer_deposit" @selected(old('type') == 'customer_deposit')>Customer Deposit</option>
                         <option value="border_payments" @selected(old('type') == 'border_payments')>Boarder Payments</option>
                         <option value="rental" @selected(old('type') == 'rental')>Rental</option>
+                        <option value="hotel_package" @selected(old('type') == 'hotel_package')>Hotel Package</option>
                         <option value="milestone_payment" @selected(old('type') == 'milestone_payment')>Milestone Payment</option>
                       </select>
                       @include('_partials.validation', ['invalid' => 'please select a type'])

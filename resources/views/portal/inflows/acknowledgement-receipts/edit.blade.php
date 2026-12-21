@@ -184,6 +184,7 @@
                             <option value="customer_deposit" @selected($receipt->type == 'customer_deposit')>Customer Deposit</option>
                             <option value="border_payments" @selected($receipt->type == 'border_payments')>Boarder Payments</option>
                             <option value="rental" @selected($receipt->type == 'rental')>Rental</option>
+                            <option value="hotel_package" @selected($receipt->type == 'hotel_package')>Hotel Package</option>
                             <option value="milestone_payment" @selected($receipt->type == 'milestone_payment')>Milestone Payment</option>
                           </select>
                           @include('_partials.validation', ['invalid' => 'please select a type'])
