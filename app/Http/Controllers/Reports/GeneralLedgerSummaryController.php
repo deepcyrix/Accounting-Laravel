@@ -13,7 +13,6 @@ use Illuminate\Http\Request;
 
 class GeneralLedgerSummaryController extends Controller
 {
-
     public function index(Request $request)
     {
         $this->authorize('view-any', GeneralLedgerSummaryPolicy::class);
@@ -34,15 +33,15 @@ class GeneralLedgerSummaryController extends Controller
             [$start, $end] = explode(' - ', $request->period_range);
 
             $start = Carbon::parse($start);
-            $end   = Carbon::parse($end);
+            $end = Carbon::parse($end);
         } else {
-            // Default = This Month
-            $start = now()->startOfMonth();
-            $end   = now()->endOfMonth();
+            // Default = Current Year
+            $start = now()->startOfYear();
+            $end = now()->endOfYear();
 
             // pre-fill a default set range
             $request->merge([
-                'period_range' => $start->format('m/d/Y') . ' - ' . $end->format('m/d/Y')
+                'period_range' => $start->format('m/d/Y').' - '.$end->format('m/d/Y'),
             ]);
         }
 
@@ -50,11 +49,11 @@ class GeneralLedgerSummaryController extends Controller
         $allCategoryIds = Category::with('descendants')
             ->whereIn('code', $encryptedIds)
             ->get()
-            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->flatMap(fn ($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
 
-        $prepareQuery = new QueryService();
+        $prepareQuery = new QueryService;
         $summaryData = $prepareQuery->prepareShowData(
             organization_id: $organization->id,
             isPaginated: true,
@@ -82,6 +81,9 @@ class GeneralLedgerSummaryController extends Controller
         $user = auser();
 
         $period_range = request()->get('period_range');
+        if (! $period_range) {
+            $period_range = now()->startOfYear()->format('m/d/Y').' - '.now()->endOfYear()->format('m/d/Y');
+        }
 
         $categories = request()->get('categories', []);
 
@@ -97,10 +99,10 @@ class GeneralLedgerSummaryController extends Controller
 
         ProcessExport::dispatch($exportClass, $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
-            ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
+            ->onQueue(env('APP_ENV').'_'.env('APP_NAME_LOWERCASE').'_export');
 
         return redirect()
-            ->route('portal.general-ledger-summaries.index', array_merge( request()->all()))
+            ->route('portal.general-ledger-summaries.index', array_merge(request()->all()))
             ->withInfo('Your Export has begun and will processed in background.');
     }
 }

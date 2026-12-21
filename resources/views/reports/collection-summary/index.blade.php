@@ -127,14 +127,17 @@
     @livewire('components.period-select', [
       'label_name' => 'Period',
       'name' => 'period',
-      'selected' => request()->get('period') ?? 'daily',
+      'selected' => request()->get('period') ?? 'annually',
       'table_type' => 'normal'
     ])
   @endif
+  @php
+    $defaultPeriodRange = request()->get('period_range', now()->startOfYear()->format('m/d/Y') . ' - ' . now()->endOfYear()->format('m/d/Y'));
+  @endphp
   @if ($type == 'consolidated')
-    @livewire('reports.filter-components.period-range-select', ['name' => 'period_range'])
+    @livewire('reports.filter-components.period-range-select', ['name' => 'period_range', 'period' => 'Annually', 'selected' => $defaultPeriodRange])
   @else
-    @livewire('reports.filter-components.period-range-select', ['name' => 'period_range', 'period' => 'Annually'])
+    @livewire('reports.filter-components.period-range-select', ['name' => 'period_range', 'period' => 'Annually', 'selected' => $defaultPeriodRange])
   @endif
   @livewire('reports.filter-components.category-filter')
 @endpush

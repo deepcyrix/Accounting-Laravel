@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers\Reports;
 
-use App\Exports\Reports\PaymentListing\PerVendorReport;
 use App\Exports\Reports\PaymentListing\ConsolidatedReport;
 use App\Exports\Reports\PaymentListing\DetailedReport;
-use App\Helpers\CollectionHelper;
+use App\Exports\Reports\PaymentListing\PerVendorReport;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
 use App\Models\Core\Category;
@@ -18,11 +17,11 @@ use App\Services\Reports\PaymentListingReport\DetailedService;
 use App\Services\Reports\PaymentListingReport\PerVendorService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class PaymentListingReportController extends Controller
 {
-
     public function prepareConsolidatedData(Request $request, $isPaginated = false)
     {
 
@@ -52,10 +51,10 @@ class PaymentListingReportController extends Controller
         }
 
         $type = 'consolidated';
-        $request->merge(['type'=>$type]);
-        $period = $request->period ? strtolower($request->period) : 'daily';
-        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
-        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        $request->merge(['type' => $type]);
+        $period = $request->period ? strtolower($request->period) : 'annually';
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? now()->startOfYear()->toDateString()));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? now()->endOfYear()->toDateString()));
 
         $rangeValidators = [
             'daily' => getValidDailyFromRange($startDate, $endDate),
@@ -74,11 +73,11 @@ class PaymentListingReportController extends Controller
         $allCategoryIds = Category::with('descendants')
             ->whereIn('code', $encryptedIds)
             ->get()
-            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->flatMap(fn ($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
 
-        $queryService = new ConsolidatedService();
+        $queryService = new ConsolidatedService;
         $arrayTotals = $queryService->calculate(
             organization_id: $organization->id,
             allCategoryIds: $allCategoryIds,
@@ -90,15 +89,15 @@ class PaymentListingReportController extends Controller
             direction: $request->input('direction', 'asc'),
         );
 
-
         return array_merge([
             'organization' => $organization,
             'breadcrumbs' => $breadcrumbs,
             'type' => $type,
             'period' => $period,
 
-        ],$arrayTotals);
+        ], $arrayTotals);
     }
+
     public function index(Request $request)
     {
         $this->authorize('view-any', PaymentListingReportPolicy::class);
@@ -108,8 +107,7 @@ class PaymentListingReportController extends Controller
         return view('reports.payment-listing.index', $data);
     }
 
-
-    //Payment Request Based
+    // Payment Request Based
     public function prepareDetailedData(Request $request, $isPaginated = false)
     {
         $organization = auser()->organization;
@@ -138,11 +136,11 @@ class PaymentListingReportController extends Controller
         }
 
         $type = 'detailed';
-        $request->merge(['type'=>$type]);
-        $period = $request->period ? strtolower($request->period) : 'daily';
-        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
-        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
-        $request->merge([ 'start_date'=> $startDate, 'end_date' => $endDate]);
+        $request->merge(['type' => $type]);
+        $period = $request->period ? strtolower($request->period) : 'annually';
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? now()->startOfYear()->toDateString()));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? now()->endOfYear()->toDateString()));
+        $request->merge(['start_date' => $startDate, 'end_date' => $endDate]);
 
         $rangeValidators = [
             'daily' => getValidDailyFromRange($startDate, $endDate),
@@ -164,11 +162,11 @@ class PaymentListingReportController extends Controller
         $allCategoryIds = Category::with('descendants')
             ->whereIn('code', $encryptedIds)
             ->get()
-            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->flatMap(fn ($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
 
-        $queryService = new DetailedService();
+        $queryService = new DetailedService;
         $arrayTotals = $queryService->calculate(
             organization_id: $organization->id,
             allCategoryIds: $allCategoryIds,
@@ -185,11 +183,11 @@ class PaymentListingReportController extends Controller
             'breadcrumbs' => $breadcrumbs,
             'type' => $type,
             'period' => $period,
-            'validRanges' => $validRanges
+            'validRanges' => $validRanges,
         ], $arrayTotals);
     }
 
-    //Vendor Based
+    // Vendor Based
     public function prepareDetailedVendordata(Request $request, $isPaginated = false)
     {
 
@@ -219,11 +217,11 @@ class PaymentListingReportController extends Controller
         }
 
         $type = 'detailed';
-        $request->merge(['type'=>$type]);
-        $period = $request->period ? strtolower($request->period) : 'daily';
-        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
-        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
-        $request->merge([ 'start_date'=> $startDate, 'end_date' => $endDate]);
+        $request->merge(['type' => $type]);
+        $period = $request->period ? strtolower($request->period) : 'annually';
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? now()->startOfYear()->toDateString()));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? now()->endOfYear()->toDateString()));
+        $request->merge(['start_date' => $startDate, 'end_date' => $endDate]);
 
         $rangeValidators = [
             'daily' => getValidDailyFromRange($startDate, $endDate),
@@ -244,14 +242,14 @@ class PaymentListingReportController extends Controller
         $allCategoryIds = Category::with('descendants')
             ->whereIn('code', $encryptedIds)
             ->get()
-            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->flatMap(fn ($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
 
         $vendors = Vendor::organizationWide()
             ->with(['paymentRequests'])
-            ->whereHas('paymentRequests', function ($query) use($allCategoryIds) {
-                $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+            ->whereHas('paymentRequests', function ($query) use ($allCategoryIds) {
+                $query->when(! empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                     $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                         $q->whereIn('categories.id', $allCategoryIds);
                     });
@@ -280,7 +278,7 @@ class PaymentListingReportController extends Controller
                             $timeStampEnd = Carbon::createFromFormat('Y-m-d', $endDate)->endOfDay();
                             $query->whereBetween('date', [$timeStampStart, $timeStampEnd]);
                         })
-                        ->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                        ->when(! empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                             $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                                 $q->whereIn('categories.id', $allCategoryIds);
                             });
@@ -302,11 +300,12 @@ class PaymentListingReportController extends Controller
                         ->map(function ($voucher) {
                             $amount = $voucher->pivot->amount ?? 0;
                             $ewt = $voucher->ewt ?? 0;
+
                             return $amount - $ewt;
                         });
-                        // ->pluck('pivot.amount');
+                    // ->pluck('pivot.amount');
 
-                    if($amounts->sum() > 0) {
+                    if ($amounts->sum() > 0) {
                         $record = [
                             'code' => $paymentRequest->code,
                             'request_date' => $paymentRequest->request_date,
@@ -322,7 +321,7 @@ class PaymentListingReportController extends Controller
             }
         }
 
-        $dateRanges = array_map(fn($range) => $range['end_date'], $validRanges);
+        $dateRanges = array_map(fn ($range) => $range['end_date'], $validRanges);
 
         $paymentRequests = $this->sortVendorPaymentRequests(
             $paymentRequests,
@@ -379,14 +378,13 @@ class PaymentListingReportController extends Controller
         return view('reports.payment-listing.index', $data);
     }
 
-
     public function preparePerVendorData($request, $isPaginated = false)
     {
         $validated = $request->validate([
             'vendor_code' => [
                 'nullable',
                 new DecryptAndCheckIfExists('vendors', 'code', 'Vendor not found.'),
-            ]
+            ],
         ]);
 
         $organization = auser()->organization;
@@ -415,10 +413,10 @@ class PaymentListingReportController extends Controller
         }
 
         $type = 'perVendor';
-        $request->merge(['type'=>$type]);
-        $period = $request->period ? strtolower($request->period) : 'daily';
-        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
-        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        $request->merge(['type' => $type]);
+        $period = $request->period ? strtolower($request->period) : 'annually';
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? now()->startOfYear()->toDateString()));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? now()->endOfYear()->toDateString()));
 
         $rangeValidators = [
             'daily' => getValidDailyFromRange($startDate, $endDate),
@@ -437,14 +435,14 @@ class PaymentListingReportController extends Controller
         $allCategoryIds = Category::with('descendants')
             ->whereIn('code', $encryptedIds)
             ->get()
-            ->flatMap(fn($category) => $category->descendants->pluck('id')->prepend($category->id))
+            ->flatMap(fn ($category) => $category->descendants->pluck('id')->prepend($category->id))
             ->unique()
             ->toArray();
 
         $vendor_code = $request->vendor_code !== null ? decrypt($request->vendor_code) : '';
         $requestVendor = Vendor::organizationWide()
             ->with([
-                'paymentRequests' => function ($query) use ($validRanges, $allCategoryIds){
+                'paymentRequests' => function ($query) use ($validRanges, $allCategoryIds) {
                     $query->withSum([
                         'checkVouchers as total_check_vouchers' => function ($query) use ($validRanges) {
                             $query->where(function ($q) use ($validRanges) {
@@ -452,7 +450,7 @@ class PaymentListingReportController extends Controller
                                     $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
                                 }
                             });
-                        }
+                        },
                     ], 'check_voucher_payment_request.amount');
                     $query->withSum([
                         'cashVouchers as total_cash_vouchers' => function ($query) use ($validRanges) {
@@ -461,7 +459,7 @@ class PaymentListingReportController extends Controller
                                     $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
                                 }
                             });
-                        }
+                        },
                     ], 'cash_voucher_payment_request.amount');
                     $query->withSum([
                         'pettyCashVouchers as total_petty_cash_vouchers' => function ($query) use ($validRanges) {
@@ -470,7 +468,7 @@ class PaymentListingReportController extends Controller
                                     $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
                                 }
                             });
-                        }
+                        },
                     ], 'payment_request_petty_cash_voucher.amount');
                     $query->withSum([
                         'telexVouchers as total_telex_vouchers' => function ($query) use ($validRanges) {
@@ -479,7 +477,7 @@ class PaymentListingReportController extends Controller
                                     $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
                                 }
                             });
-                        }
+                        },
                     ], 'payment_request_telex_voucher.amount');
                     $query->withSum([
                         'disbursementVouchers as total_disbursement_vouchers' => function ($query) use ($validRanges) {
@@ -488,25 +486,25 @@ class PaymentListingReportController extends Controller
                                     $q->orWhereBetween('date', [$range['start_date'], $range['end_date']]);
                                 }
                             });
-                        }
+                        },
                     ], 'payment_request_voucher.amount');
-                    $query->when(!empty($allCategoryIds), function ($query) use ($allCategoryIds) {
+                    $query->when(! empty($allCategoryIds), function ($query) use ($allCategoryIds) {
                         $query->whereHas('categories', function ($q) use ($allCategoryIds) {
                             $q->whereIn('categories.id', $allCategoryIds);
                         });
                     });
-                }
+                },
             ])
             ->whereHas('paymentRequests')
             ->when($vendor_code, function ($query, $vendor_code) {
                 $query->whereCode($vendor_code);
             })
             ->first();
-        if (!$requestVendor) {
+        if (! $requestVendor) {
             return redirect()->route('portal.vendors.index')
-                ->withDanger("No Vendors Found.");
+                ->withDanger('No Vendors Found.');
         }
-        $request->merge(['vendor'=>$requestVendor]);
+        $request->merge(['vendor' => $requestVendor]);
 
         if ($requestVendor) {
             $requestVendor->paymentRequests->transform(function ($paymentRequest) {
@@ -520,14 +518,14 @@ class PaymentListingReportController extends Controller
 
                 foreach ($types as $key => $relation) {
                     $paymentRequest->$key = $paymentRequest->{$relation}
-                        ->sum(fn($voucher) => ($voucher->pivot->amount ?? 0) - ($voucher->ewt ?? 0));
+                        ->sum(fn ($voucher) => ($voucher->pivot->amount ?? 0) - ($voucher->ewt ?? 0));
                 }
 
                 return $paymentRequest;
             });
         }
 
-        $queryService = new PerVendorService();
+        $queryService = new PerVendorService;
         $arrayTotals = $queryService->calculate(
             organization_id: $organization->id,
             allCategoryIds: $allCategoryIds,
@@ -555,9 +553,10 @@ class PaymentListingReportController extends Controller
 
         $data = $this->preparePerVendorData($request, true);
         // Check if $data is an instance of RedirectResponse
-        if ($data instanceof \Illuminate\Http\RedirectResponse) {
+        if ($data instanceof RedirectResponse) {
             return $data;  // If it's a redirect, proceed with it
         }
+
         return view('reports.payment-listing.index', $data);
 
     }
@@ -570,18 +569,28 @@ class PaymentListingReportController extends Controller
         $organization = auser()->organization;
         $user = auser();
 
-        $type = $request->type ?? 'consolidated';
-        $period = $request->period;
+        if ($request->period_range) {
+            $dateRange = explode(' - ', $request->period_range);
+            if (! empty($dateRange[1])) {
+                $request->merge([
+                    'start_date' => $dateRange[0],
+                    'end_date' => $dateRange[1],
+                ]);
+            }
+        }
 
-        $startDate = $request->start_date;
-        $endDate = $request->end_date;
+        $type = $request->type ?? 'consolidated';
+        $period = $request->period ? strtolower($request->period) : 'annually';
+
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? now()->startOfYear()->toDateString()));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? now()->endOfYear()->toDateString()));
         $select_vouchers = $request->select_vouchers;
 
         $vendor = $request->vendor;
 
         $categories = $request->categories;
 
-        switch($type) {
+        switch ($type) {
             case 'consolidated':
                 $exportClass = new ConsolidatedReport($organization->id, $startDate, $endDate, $period, $categories,
                     request()->get('sort'),
@@ -612,8 +621,8 @@ class PaymentListingReportController extends Controller
             $user,
             'local_public'
         )
-        ->onConnection('redis')
-        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
+            ->onConnection('redis')
+            ->onQueue(env('APP_ENV').'_'.env('APP_NAME_LOWERCASE').'_export');
 
         return redirect()
             ->route($returnRoute, array_merge(request()->all()))
@@ -622,27 +631,27 @@ class PaymentListingReportController extends Controller
 
     public function preparePdf($category = 'consolidated')
     {
-        $start_date = date('M d Y', strtotime(request()->start_date ?? '-6 days'));
-        $end_date = date('M d Y', strtotime(request()->end_date ?? 'now'));
+        $start_date = date('M d Y', strtotime(request()->start_date ?? now()->startOfYear()->toDateString()));
+        $end_date = date('M d Y', strtotime(request()->end_date ?? now()->endOfYear()->toDateString()));
 
         switch ($category) {
             case 'consolidated':
                 $data = $this->prepareConsolidatedData(request(), false);
-                $documentView = "reports.payment-listing.consolidated.document-table";
-                $reportTitle = "Payment Listing Report (Consolidated)";
+                $documentView = 'reports.payment-listing.consolidated.document-table';
+                $reportTitle = 'Payment Listing Report (Consolidated)';
                 $filename = "{$data['organization']->name} Payment Listing Report (Consolidated)";
                 $period = ucfirst($data['period']);
                 request()->merge([
                     'extra_details' => [
-                        "date_range" => "$start_date - $end_date",
-                        "period" => "({$period})",
-                    ]
+                        'date_range' => "$start_date - $end_date",
+                        'period' => "({$period})",
+                    ],
                 ]);
                 break;
             case 'detailed':
                 $data = $this->prepareDetailedVendordata(request(), false);
-                $documentView = "reports.payment-listing.detailed.document-table";
-                $reportTitle = "Payment Listing Report (Detailed)";
+                $documentView = 'reports.payment-listing.detailed.document-table';
+                $reportTitle = 'Payment Listing Report (Detailed)';
                 $filename = "{$data['organization']->name} Payment Listing Report (Detailed)";
                 $period = ucfirst($data['period']);
                 $voucherLabels = [
@@ -659,19 +668,19 @@ class PaymentListingReportController extends Controller
                 })->first() ?? 'All';
                 request()->merge([
                     'extra_details' => [
-                        "date_range" => "$start_date - $end_date",
-                        "period" => "({$period})",
-                        "voucher option" => "View Voucher: {$formatted}"
-                    ]
+                        'date_range' => "$start_date - $end_date",
+                        'period' => "({$period})",
+                        'voucher option' => "View Voucher: {$formatted}",
+                    ],
                 ]);
                 break;
             case 'perVendor':
                 $data = $this->preparePerVendorData(request(), false);
                 // Check if $data is an instance of RedirectResponse
-                if ($data instanceof \Illuminate\Http\RedirectResponse) {
+                if ($data instanceof RedirectResponse) {
                     return $data;  // If it's a redirect, proceed with it
                 }
-                $documentView = "reports.payment-listing.per-vendor.document-table";
+                $documentView = 'reports.payment-listing.per-vendor.document-table';
                 $reportTitle = "{$data['requestVendor']->entry} Payment Listing Report";
                 $filename = "{$data['requestVendor']->entry} Payment Listing Report";
                 $period = ucfirst($data['period']);
@@ -689,23 +698,23 @@ class PaymentListingReportController extends Controller
                 })->first() ?? 'All';
                 request()->merge([
                     'extra_details' => [
-                        "date_range" => "$start_date - $end_date",
-                        "period" => "({$period})",
-                        "voucher option" => "View Voucher: {$formatted}"
-                    ]
+                        'date_range' => "$start_date - $end_date",
+                        'period' => "({$period})",
+                        'voucher option' => "View Voucher: {$formatted}",
+                    ],
                 ]);
                 break;
             default:
                 $data = $this->prepareConsolidatedData(request(), false);
-                $documentView = "reports.payment-listing.consolidated.document-table";
-                $reportTitle = "Payment Listing Report (Consolidated)";
+                $documentView = 'reports.payment-listing.consolidated.document-table';
+                $reportTitle = 'Payment Listing Report (Consolidated)';
                 $filename = "{$data['organization']->name} Payment Listing Report (Consolidated)";
                 $period = ucfirst($data['period']);
                 request()->merge([
                     'extra_details' => [
-                        "date_range" => "$start_date - $end_date",
-                        "period" => "({$period})",
-                    ]
+                        'date_range' => "$start_date - $end_date",
+                        'period' => "({$period})",
+                    ],
                 ]);
                 break;
         }
@@ -731,7 +740,7 @@ class PaymentListingReportController extends Controller
             'margin-right' => 8,
             'margin-bottom' => 21,
             'margin-left' => 8,
-            'isRemoteEnabled' => true
+            'isRemoteEnabled' => true,
         ]);
 
         // Render the PDF
@@ -739,7 +748,7 @@ class PaymentListingReportController extends Controller
 
         return [
             'pdfContent' => $pdfContent,
-            'filename' => $filename
+            'filename' => $filename,
         ];
     }
 
@@ -747,13 +756,13 @@ class PaymentListingReportController extends Controller
     {
         $data = $this->preparePdf($request->category);
         // Check if $data is an instance of RedirectResponse
-        if ($data instanceof \Illuminate\Http\RedirectResponse) {
+        if ($data instanceof RedirectResponse) {
             return $data;  // If it's a redirect, proceed with it
         }
 
         return response($data['pdfContent'], 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "inline; filename=".$data['filename'].".pdf",
+            'Content-Disposition' => 'inline; filename='.$data['filename'].'.pdf',
         ]);
     }
 }

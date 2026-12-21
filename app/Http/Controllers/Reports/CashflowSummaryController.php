@@ -101,11 +101,11 @@ class CashflowSummaryController extends Controller
 
         $type = 'conso';
         $request->merge(['type' => $type]);
-        $period = $request->period ? strtolower($request->period) : 'daily';
+        $period = $request->period ? strtolower($request->period) : 'annually';
         // session()->put('period', $period);
-        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? now()->startOfYear()->toDateString()));
         // session()->put('startDate', $startDate);
-        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? now()->endOfYear()->toDateString()));
         // session()->put('endDate',$endDate);
 
         $rangeValidators = [
@@ -606,9 +606,6 @@ class CashflowSummaryController extends Controller
 
         $type = 'projects';
         $request->merge(['type' => $type]);
-        $request->merge([
-            'date_view' => $request?->date_view ?? 'as_of_date',
-        ]);
 
         // Date range filter
         if ($request->report_date) {
@@ -617,7 +614,7 @@ class CashflowSummaryController extends Controller
             ]);
         }
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-12 months'));
-        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? now()->endOfYear()->toDateString()));
         $dateRanges = generateDateRange($startDate, $endDate);
 
         $encryptedIds = $request->get('categories', []);
@@ -1279,12 +1276,41 @@ class CashflowSummaryController extends Controller
         $organization = auser()->organization;
         $user = auser();
 
-        $type = request()->get('type', 'conso');
-        $period = request()->get('period');
+        if ($request->period_range) {
+            $dateRange = explode(' - ', $request->period_range);
+            if (! empty($dateRange[1])) {
+                $request->merge([
+                    'start_date' => $dateRange[0],
+                    'end_date' => $dateRange[1],
+                ]);
+            }
+        }
 
-        $startDate = request()->get('start_date');
-        $endDate = request()->get('end_date');
-        $reportDate = request()->get('reportDate', Carbon::now());
+        if ($request->report_date) {
+            $request->merge([
+                'end_date' => $request->report_date,
+            ]);
+        }
+
+        $type = request()->get('type', 'conso');
+
+        if ($type === 'conso') {
+            $period = $request->period ? strtolower($request->period) : 'annually';
+            $defaultStart = now()->startOfYear()->toDateString();
+            $defaultEnd = now()->endOfYear()->toDateString();
+        } elseif ($type === 'projects') {
+            $period = $request->period ? strtolower($request->period) : 'daily';
+            $defaultStart = now()->subMonths(12)->toDateString();
+            $defaultEnd = now()->endOfYear()->toDateString();
+        } else {
+            $period = $request->period ? strtolower($request->period) : 'daily';
+            $defaultStart = now()->subDays(6)->toDateString();
+            $defaultEnd = now()->toDateString();
+        }
+
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? $defaultStart));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? $defaultEnd));
+        $reportDate = $request->get('reportDate', $request->get('report_date', now()->endOfYear()->format('Y-m-d')));
         $perspective = request()->get('perspective') ?? 'inflows_and_outflow_perspective';
 
         // Session Parameter Detailed

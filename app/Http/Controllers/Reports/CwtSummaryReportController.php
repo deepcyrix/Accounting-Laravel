@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Reports;
 
-use App\Exports\Reports\CwtSummary\CustomerTab\CustomerTabExport;
 use App\Exports\Reports\CwtSummary\CustomerTab\CustomerTabSheet;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
@@ -15,7 +14,6 @@ use Illuminate\Http\Request;
 
 class CwtSummaryReportController extends Controller
 {
-
     public function prepareCustomerData($request, $isPaginated = true)
     {
         $organization = auser()->organization;
@@ -26,7 +24,7 @@ class CwtSummaryReportController extends Controller
         ];
 
         $type = 'customers';
-        $request->merge(['type'=>$type]);
+        $request->merge(['type' => $type]);
         $category = $request->category ?? '';
 
         if ($request->period_range) {
@@ -46,20 +44,20 @@ class CwtSummaryReportController extends Controller
                 ]);
             }
         }
-        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
-        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? now()->startOfYear()->toDateString()));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? now()->endOfYear()->toDateString()));
 
         $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
         $timeStampEnd = Carbon::createFromFormat('Y-m-d', $endDate)->endOfDay();
         $query = Customer::organizationWide()
             ->with([
                 // 'projects',
-                'invoices' => function($query) use($category, $timeStampStart, $timeStampEnd) {
-                    $query->when($category, function($query, $category){
+                'invoices' => function ($query) use ($category, $timeStampStart, $timeStampEnd) {
+                    $query->when($category, function ($query, $category) {
                         return $query->where('category', $category);
                     });
                     $query->whereHas('statusFlags', function ($q) {
-                        $q->whereIn('name', ['Sent to client', 'Partially collected','Fully collected','Tax certificate on-hand'])
+                        $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected', 'Tax certificate on-hand'])
                             ->where('id', function ($q) {
                                 $q->selectRaw('MAX(id)')
                                     ->from('status_flags')
@@ -69,12 +67,12 @@ class CwtSummaryReportController extends Controller
                     });
                     $query->where('tax_code_id', '!=', null);
                     $query->whereBetween('inv_date', [$timeStampStart, $timeStampEnd]);
-                }
+                },
             ])
-            ->whereHas('invoices', function($query) use($timeStampStart, $timeStampEnd){
+            ->whereHas('invoices', function ($query) use ($timeStampStart, $timeStampEnd) {
                 $query->organizationWide();
                 $query->whereHas('statusFlags', function ($q) {
-                    $q->whereIn('name', ['Sent to client', 'Partially collected','Fully collected','Tax certificate on-hand'])
+                    $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected', 'Tax certificate on-hand'])
                         ->where('id', function ($q) {
                             $q->selectRaw('MAX(id)')
                                 ->from('status_flags')
@@ -86,24 +84,24 @@ class CwtSummaryReportController extends Controller
                 $query->whereBetween('inv_date', [$timeStampStart, $timeStampEnd]);
             })
             ->withSum([
-                'invoices as total_tax_cert_receivable' => function ($query) use($timeStampStart,$timeStampEnd) {
+                'invoices as total_tax_cert_receivable' => function ($query) use ($timeStampStart, $timeStampEnd) {
                     $query->whereNotNull('tax_code_id');
                     $query->whereBetween('inv_date', [$timeStampStart, $timeStampEnd]);
                     $query->whereDoesntHave('statusFlags', function ($statusQuery) use ($timeStampEnd) {
                         $statusQuery->where('created_at', '<=', $timeStampEnd)
-                                    ->where('name', 'Tax certificate on-hand');
+                            ->where('name', 'Tax certificate on-hand');
                     });
-                }
+                },
             ], 'ewt')
             ->withSum([
-                'invoices as total_tax_cert_on_hand' => function ($query) use($timeStampStart,$timeStampEnd) {
+                'invoices as total_tax_cert_on_hand' => function ($query) use ($timeStampStart, $timeStampEnd) {
                     // $query->whereNotNull('tax_code_id')
                     //     ->whereHas('statusFlags', function ($statusQuery) use($timeStampStart,$timeStampEnd) {
                     //         $statusQuery->whereBetween('created_at', [$timeStampStart, $timeStampEnd])
                     //             ->where('name', 'Tax certificate on-hand');
                     //     });
                     $query->whereBetween('inv_date', [$timeStampStart, $timeStampEnd]);
-                    $query->whereHas('statusFlags', function ($q) use ($timeStampStart, $timeStampEnd) {
+                    $query->whereHas('statusFlags', function ($q) use ($timeStampEnd) {
                         $q->where('created_at', '<=', $timeStampEnd);
                         $q->whereIn('name', ['Tax certificate on-hand'])
                             ->where('id', function ($q) {
@@ -113,10 +111,10 @@ class CwtSummaryReportController extends Controller
                                     ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
                             });
                     });
-                }
+                },
             ], 'ewt');
 
-        $customerService = new CustomerService();
+        $customerService = new CustomerService;
         $allCustomers = $query->get();
         $customers = $customerService->sortAndPaginate(
             $query,
@@ -157,7 +155,7 @@ class CwtSummaryReportController extends Controller
         ];
 
         $type = 'vendors';
-        $request->merge(['type'=>$type]);
+        $request->merge(['type' => $type]);
 
         return view('reports.cwt-summary.index', compact(
             'organization',
@@ -174,14 +172,24 @@ class CwtSummaryReportController extends Controller
         $organization = auser()->organization;
         $user = auser();
 
+        if ($request->period_range) {
+            $dateRange = explode(' - ', $request->period_range);
+            if (! empty($dateRange[1])) {
+                $request->merge([
+                    'start_date' => $dateRange[0],
+                    'end_date' => $dateRange[1],
+                ]);
+            }
+        }
+
         $type = $request->type ?? 'customers';
         $period = $request->period;
 
-        $startDate = $request->start_date;
-        $endDate = $request->end_date;
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? now()->startOfYear()->toDateString()));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? now()->endOfYear()->toDateString()));
         $category = $request->category;
 
-        switch($type) {
+        switch ($type) {
             case 'customers':
                 $exportClass = new CustomerTabSheet($organization->id, $category, $startDate, $endDate,
                     request()->get('sort'),
@@ -189,7 +197,7 @@ class CwtSummaryReportController extends Controller
                 $returnRoute = 'portal.cwt-summaries.index';
                 break;
             default:
-                $exportClass = new CustomerTabSheet($organization->id, $category,$startDate, $endDate,
+                $exportClass = new CustomerTabSheet($organization->id, $category, $startDate, $endDate,
                     request()->get('sort'),
                     request()->get('direction', 'asc'));
                 $returnRoute = 'portal.cwt-summaries.index';
@@ -202,8 +210,8 @@ class CwtSummaryReportController extends Controller
             $user,
             'local_public'
         )
-        ->onConnection('redis')
-        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
+            ->onConnection('redis')
+            ->onQueue(env('APP_ENV').'_'.env('APP_NAME_LOWERCASE').'_export');
 
         return redirect()
             ->route($returnRoute, array_merge(request()->all()))
@@ -215,15 +223,15 @@ class CwtSummaryReportController extends Controller
         switch ($type) {
             case 'customers':
                 $data = $this->prepareCustomerData(request(), false);
-                $documentView = "reports.cwt-summary.customer.document-table";
+                $documentView = 'reports.cwt-summary.customer.document-table';
                 $filename = "{$data['organization']->name} CWT 2307 Summary";
-                $reportTitle = "CWT 2307 Summary (Customer)";
+                $reportTitle = 'CWT 2307 Summary (Customer)';
                 break;
             default:
                 $data = $this->prepareCustomerData(request(), false);
-                $documentView = "reports.cwt-summary.customer.document-table";
+                $documentView = 'reports.cwt-summary.customer.document-table';
                 $filename = "{$data['organization']->name} CWT 2307 Summary";
-                $reportTitle = "CWT 2307 Summary (Customer)";
+                $reportTitle = 'CWT 2307 Summary (Customer)';
                 break;
         }
 
@@ -252,7 +260,7 @@ class CwtSummaryReportController extends Controller
 
         return [
             'pdfContent' => $pdfContent,
-            'filename' => $filename
+            'filename' => $filename,
         ];
     }
 
@@ -262,7 +270,7 @@ class CwtSummaryReportController extends Controller
 
         return response($data['pdfContent'], 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="' . $data['filename'] . '.pdf"',
+            'Content-Disposition' => 'inline; filename="'.$data['filename'].'.pdf"',
         ]);
     }
 }

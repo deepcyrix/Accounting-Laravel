@@ -13,7 +13,6 @@ use Illuminate\Http\Request;
 
 class SalesDetailController extends Controller
 {
-
     public function prepareIndexData($request, $isPaginated)
     {
         $organization = auser()->organization;
@@ -53,14 +52,14 @@ class SalesDetailController extends Controller
 
         $category = request()->select_invoices;
 
-        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-5 years'));
-        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? now()->startOfYear()->toDateString()));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? now()->endOfYear()->toDateString()));
 
         $search = $request->get('search', '');
         $timeStampStart = Carbon::createFromFormat('Y-m-d', $startDate)->startOfDay();
         $timeStampEnd = Carbon::createFromFormat('Y-m-d', $endDate)->endOfDay();
 
-        $prepareDataService = new PrepareDataService();
+        $prepareDataService = new PrepareDataService;
         $totals = $prepareDataService->calculateIndexData(
             organization_id: $organization->id,
             search: $search,
@@ -86,9 +85,8 @@ class SalesDetailController extends Controller
     {
         $data = $this->prepareIndexData($request, true);
 
-        return view('reports.sales-details.index',$data);
+        return view('reports.sales-details.index', $data);
     }
-
 
     public function export(Request $request)
     {
@@ -98,14 +96,23 @@ class SalesDetailController extends Controller
         $organization = auser()->organization;
         $user = auser();
 
+        if ($request->period_range) {
+            $dateRange = explode(' - ', $request->period_range);
+            if (! empty($dateRange[1])) {
+                $request->merge([
+                    'start_date' => $dateRange[0],
+                    'end_date' => $dateRange[1],
+                ]);
+            }
+        }
+
         $category = request()->get('select_invoices');
-        $startDate = $request->start_date;
-        $endDate = $request->end_date;
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? now()->startOfYear()->toDateString()));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? now()->endOfYear()->toDateString()));
         $search = request()->get('search');
         // $categories = request()->get('categories', []);
         $customer = request()->get('customer_code', null);
         $project = request()->get('project_code', null);
-
 
         $exportClass = new Consolidated(
             organization_id: $organization->id,
@@ -127,8 +134,8 @@ class SalesDetailController extends Controller
             $user,
             'local_public'
         )
-        ->onConnection('redis')
-        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
+            ->onConnection('redis')
+            ->onQueue(env('APP_ENV').'_'.env('APP_NAME_LOWERCASE').'_export');
 
         return redirect()
             ->route($returnRoute, array_merge(request()->all()))

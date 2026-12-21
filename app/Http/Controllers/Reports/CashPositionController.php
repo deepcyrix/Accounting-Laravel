@@ -6,9 +6,7 @@ use App\Exports\Reports\CashPosition\AsOfDateReportExport;
 use App\Exports\Reports\CashPosition\SummaryReportExport;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
-use App\Models\Bank;
 use App\Models\Banking\BankAccount;
-use App\Models\Banking\BankBalance;
 use App\Policies\CashPositionPolicy;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
@@ -46,12 +44,12 @@ class CashPositionController extends Controller
         }
 
         $type = 'summary';
-        $request->merge(['type'=>$type]);
-        $period = $request->period ? strtolower($request->period) : 'daily';
-        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
-        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        $request->merge(['type' => $type]);
+        $period = $request->period ? strtolower($request->period) : 'annually';
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? now()->startOfYear()->toDateString()));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? now()->endOfYear()->toDateString()));
         $balanceStatus = $request->bank_options == 'onlyReconciled' ? 'reconciled' : null;
-        $request->merge(['balanceStatus'=>$balanceStatus]);
+        $request->merge(['balanceStatus' => $balanceStatus]);
         $dateRanges = getDateRange($period, $startDate, $endDate);
         $endOfRanges = $dateRanges['end'];
 
@@ -61,11 +59,11 @@ class CashPositionController extends Controller
 
         foreach ($dateRanges['start'] as $index => $startDate) {
             $endDate = $dateRanges['end'][$index];
-            $previous_start_date =  $index === 0 ? $startDate : $dateRanges['start'][$index - 1];
-            $previous_end_date =  $index === 0 ? $endDate : $dateRanges['end'][$index - 1];
+            $previous_start_date = $index === 0 ? $startDate : $dateRanges['start'][$index - 1];
+            $previous_end_date = $index === 0 ? $endDate : $dateRanges['end'][$index - 1];
             $totalBalances["$endDate"] = [
                 'total' => 0,
-                'status' => 'reconciled'
+                'status' => 'reconciled',
             ];
             $statuses = collect();
             foreach ($bankAccounts as $ba) {
@@ -75,17 +73,16 @@ class CashPositionController extends Controller
                 $transaction = $ba->transactions()
                     ->whereBetween('date', [$startDate, $endDate])
                     ->orderByDesc('date')
-                    ->when($balanceStatus, function($query) use($balanceStatus){
+                    ->when($balanceStatus, function ($query) {
                         $query->where('recon_status', 'reconciled');
                     })
                     ->orderByDesc('level')
                     ->first();
 
                 if ($transaction) {
-                    if ($ba->currency->iso_code === "PHP") {
+                    if ($ba->currency->iso_code === 'PHP') {
                         $balance = $transaction->balance;
-                    }
-                    else {
+                    } else {
                         $balance = $transaction->balance_converted_to_php;
                         $converted_balance = $transaction->balance;
                     }
@@ -95,30 +92,28 @@ class CashPositionController extends Controller
                     }
 
                 } elseif ($opening_date->between(Carbon::parse($startDate), Carbon::parse($endDate))) {
-                    if ($ba->currency->iso_code === "PHP") {
+                    if ($ba->currency->iso_code === 'PHP') {
                         $balance = $ba->opening_balance;
                     } else {
                         $balance = $ba->opening_balance_converted_to_php;
                         $converted_balance = $ba->opening_balance;
                     }
                     $status = 'beginning';
-                }
-                else {
+                } else {
                     $balance = 0;
                     $previous_transaction = $ba->transactions()
-                        ->where('date','<=' ,$previous_end_date)
+                        ->where('date', '<=', $previous_end_date)
                         ->orderByDesc('date')
-                        ->when($balanceStatus, function($query) use($balanceStatus){
+                        ->when($balanceStatus, function ($query) {
                             $query->where('recon_status', 'reconciled');
                         })
                         ->orderByDesc('level')
                         ->first();
 
                     if ($previous_transaction) {
-                        if ($ba->currency->iso_code === "PHP") {
+                        if ($ba->currency->iso_code === 'PHP') {
                             $balance = $previous_transaction->balance;
-                        }
-                        else {
+                        } else {
                             $balance = $previous_transaction->balance_converted_to_php;
                             $converted_balance = $previous_transaction->balance;
                         }
@@ -126,16 +121,15 @@ class CashPositionController extends Controller
                         if ($status === 'unreconciled') {
                             $accountReconciled = false;
                         }
-                    } elseif($opening_date->lessThanOrEqualTo(Carbon::parse($previous_end_date))) {
-                        if ($ba->currency->iso_code === "PHP") {
+                    } elseif ($opening_date->lessThanOrEqualTo(Carbon::parse($previous_end_date))) {
+                        if ($ba->currency->iso_code === 'PHP') {
                             $balance = $ba->opening_balance;
                         } else {
                             $balance = $ba->opening_balance_converted_to_php;
                             $converted_balance = $ba->opening_balance;
                         }
                         $status = 'beginning';
-                    }
-                    else {
+                    } else {
                         $balance = 0;
                         $status = null;
                     }
@@ -146,14 +140,14 @@ class CashPositionController extends Controller
                     'balance' => $balance,
                     'converted_balance' => $converted_balance ?? 0,
                     'status' => $status,
-                    'account_status' => $accountReconciled ? 'reconciled' : 'unreconciled'
+                    'account_status' => $accountReconciled ? 'reconciled' : 'unreconciled',
                 ];
 
                 $statuses->push($status);
                 // $effectiveBalance = $balance !== 0 ? $balance : ($previous_balance ?? 0);
                 $totalBalances["$endDate"]['total'] += $balance;
             }
-            $containsUnrecon = $statuses->contains(fn($status) => in_array($status, ['unreconciled']));
+            $containsUnrecon = $statuses->contains(fn ($status) => in_array($status, ['unreconciled']));
             $totalBalances["$endDate"]['status'] = $containsUnrecon ? 'unreconciled' : 'reconciled';
         }
 
@@ -177,7 +171,6 @@ class CashPositionController extends Controller
         );
     }
 
-
     public function index(Request $request)
     {
         $this->authorize('view-any', CashPositionPolicy::class);
@@ -185,7 +178,7 @@ class CashPositionController extends Controller
         $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
         if (! $latestAcct) {
             return redirect()->route(userside().'.bank-accounts.index')
-                ->with('info', 'Please create Bank Account first..');
+                ->withInfo('Please create Bank Account first..');
         }
 
         $data = $this->prepareSummaryData($request);
@@ -225,9 +218,9 @@ class CashPositionController extends Controller
 
         $type = 'allbanks';
         $perspective = $request->perspective ? strtolower($request->perspective) : 'all';
-        $period = $request->period ? strtolower($request->period) : 'daily';
-        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
-        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        $period = $request->period ? strtolower($request->period) : 'annually';
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? now()->startOfYear()->toDateString()));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? now()->endOfYear()->toDateString()));
         $balanceStatus = $request->bank_options == 'onlyConfirmed' ? 'confirmed' : '';
         $dateRanges = $this->getDateRange($period, $startDate, $endDate);
 
@@ -321,9 +314,9 @@ class CashPositionController extends Controller
         }
 
         $type = 'perbank';
-        $period = $request->period ? strtolower($request->period) : 'daily';
-        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
-        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        $period = $request->period ? strtolower($request->period) : 'annually';
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? now()->startOfYear()->toDateString()));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? now()->endOfYear()->toDateString()));
         $dateRanges = $this->getDateRange($period, $startDate, $endDate);
 
         $bankAccounts = BankAccount::organizationWide()
@@ -362,7 +355,7 @@ class CashPositionController extends Controller
                 'status' => $balance ? $balance->status : null,
             ];
 
-            //!important: add check if date is for beginning balance to override carry over
+            // !important: add check if date is for beginning balance to override carry over
             if ($date == $beginning->date) {
                 $beginBalances[$date] = [
                     'balance' => $beginning ? rateCheck($currencyCode, $beginning->balance, $date) : null,
@@ -399,19 +392,19 @@ class CashPositionController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Reports'],
-            ['name' => "Cash Position As of ". date('M d Y', strtotime($reportDate))],
+            ['name' => 'Cash Position As of '.date('M d Y', strtotime($reportDate))],
         ];
         $type = 'as-of-date';
-        $request->merge(['type'=>$type]);
+        $request->merge(['type' => $type]);
         $balanceStatus = $request->bank_options == 'onlyReconciled' ? 'reconciled' : null;
-        $request->merge(['balanceStatus'=>$balanceStatus]);
+        $request->merge(['balanceStatus' => $balanceStatus]);
         $bankAccounts = BankAccount::organizationWide()
             ->with('transactions')
             ->get();
 
         $totalBalances = [
             'total' => 0,
-            'status' => 'reconciled'
+            'status' => 'reconciled',
         ];
         $statuses = collect();
         foreach ($bankAccounts as $ba) {
@@ -420,15 +413,15 @@ class CashPositionController extends Controller
             $accountReconciled = true;
             $transaction = $ba->transactions()
                 // ->whereBetween('date', [$startDate, $endDate])
-                ->where('date','<=', $reportDate)
+                ->where('date', '<=', $reportDate)
                 ->orderByDesc('date')
-                ->when($balanceStatus, function($query) use($balanceStatus){
+                ->when($balanceStatus, function ($query) {
                     $query->where('recon_status', 'reconciled');
                 })
                 ->orderByDesc('level')
                 ->first();
             if ($transaction) {
-                if ($ba->currency->iso_code == "PHP") {
+                if ($ba->currency->iso_code == 'PHP') {
                     $balance = $transaction->balance;
                 } else {
                     $balance = $transaction->balance_converted_to_php;
@@ -441,7 +434,7 @@ class CashPositionController extends Controller
                 }
 
             } elseif ($opening_date->lessThanOrEqualTo(Carbon::parse($reportDate))) {
-                if ($ba->currency->iso_code == "PHP") {
+                if ($ba->currency->iso_code == 'PHP') {
                     $balance = $ba->opening_balance;
                 } else {
                     $balance = $ba->opening_balance_converted_to_php;
@@ -449,8 +442,7 @@ class CashPositionController extends Controller
                 }
 
                 $status = 'beginning';
-            }
-            else {
+            } else {
                 $balance = 0;
                 $status = null;
             }
@@ -459,13 +451,13 @@ class CashPositionController extends Controller
                 'balance' => $balance,
                 'converted_balance' => $converted_balance ?? 0,
                 'status' => $status,
-                'account_status' => $accountReconciled ? 'reconciled' : 'unreconciled'
+                'account_status' => $accountReconciled ? 'reconciled' : 'unreconciled',
             ];
             $statuses->push($status);
             $totalBalances['total'] += $balance;
 
         }
-        $containsUnrecon = $statuses->contains(fn($status) => in_array($status, ['unreconciled']));
+        $containsUnrecon = $statuses->contains(fn ($status) => in_array($status, ['unreconciled']));
         $totalBalances['status'] = $containsUnrecon ? 'unreconciled' : 'reconciled';
 
         $bankAccounts = $this->sortAsOfDateBankAccounts(
@@ -555,7 +547,7 @@ class CashPositionController extends Controller
         $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
         if (! $latestAcct) {
             return redirect()->route(userside().'.bank-accounts.index')
-                ->with('info', 'Please create Bank Account first..');
+                ->withInfo('Please create Bank Account first..');
         }
 
         $data = $this->prepareAsOfDateData($request);
@@ -568,55 +560,55 @@ class CashPositionController extends Controller
     public function preparePdf($type = 'summary')
     {
 
-        $start_date = date('M d Y', strtotime(request()->start_date ?? '-6 days'));
-        $end_date = date('M d Y', strtotime(request()->end_date ?? 'now'));
+        $start_date = date('M d Y', strtotime(request()->start_date ?? now()->startOfYear()->toDateString()));
+        $end_date = date('M d Y', strtotime(request()->end_date ?? now()->endOfYear()->toDateString()));
 
         switch ($type) {
             case 'summary':
                 $data = $this->prepareSummaryData(request());
-                $documentView = "reports.cash-position.summary.document-index";
+                $documentView = 'reports.cash-position.summary.document-index';
                 $filename = "{$data['organization']->name} Cash Position Summary";
-                $reportTitle = "Cash Position (Summary)";
+                $reportTitle = 'Cash Position (Summary)';
                 $period = ucfirst($data['period']);
                 request()->merge([
                     'extra_details' => [
-                        "date_range" => "$start_date - $end_date",
-                        "period" => "({$period})",
-                    ]
+                        'date_range' => "$start_date - $end_date",
+                        'period' => "({$period})",
+                    ],
                 ]);
                 break;
             case 'as-of-date':
                 $data = $this->prepareAsOfDateData(request());
                 $date = date('M d Y', strtotime($data['reportDate']));
-                $documentView = "reports.cash-position.as-of-date.document-index";
+                $documentView = 'reports.cash-position.as-of-date.document-index';
                 $filename = "{$data['organization']->name} Cash Position";
                 $reportTitle = "Cash Position as of $date";
                 break;
-            // case 'projects':
-            //     $data = $this->prepareProjectsData(request());
-            //     $documentView = "reports.cashflow-summary.document-all-projects";
-            //     $filename = "{$data['organization']->name} All Projects Cashflow Summary";
+                // case 'projects':
+                //     $data = $this->prepareProjectsData(request());
+                //     $documentView = "reports.cashflow-summary.document-all-projects";
+                //     $filename = "{$data['organization']->name} All Projects Cashflow Summary";
 
-            //     $reportTitle = "Cashflow Summary Report (All Projects)";
-            //     break;
-            // case 'detailed':
-            //     $data = $this->prepareDetailedData(request());
-            //     $documentView = "reports.cashflow-summary.document-per-project";
-            //     $filename = "{$data['project']->name} Project Cashflow Summary";
+                //     $reportTitle = "Cashflow Summary Report (All Projects)";
+                //     break;
+                // case 'detailed':
+                //     $data = $this->prepareDetailedData(request());
+                //     $documentView = "reports.cashflow-summary.document-per-project";
+                //     $filename = "{$data['project']->name} Project Cashflow Summary";
 
-            //     $reportTitle = "Cashflow Summary Report ({$data['project']->name})";
-            //     break;
+                //     $reportTitle = "Cashflow Summary Report ({$data['project']->name})";
+                //     break;
             default:
                 $data = $this->prepareSummaryData(request());
-                $documentView = "reports.cash-position.summary.document-index";
+                $documentView = 'reports.cash-position.summary.document-index';
                 $filename = "{$data['organization']->name} Cash Position Summary";
-                $reportTitle = "Cash Position (Summary)";
+                $reportTitle = 'Cash Position (Summary)';
                 $period = ucfirst($data['period']);
                 request()->merge([
                     'extra_details' => [
-                        "date_range" => "$start_date - $end_date",
-                        "period" => "({$period})",
-                    ]
+                        'date_range' => "$start_date - $end_date",
+                        'period' => "({$period})",
+                    ],
                 ]);
                 break;
         }
@@ -632,7 +624,6 @@ class CashPositionController extends Controller
 
         $pdf->setPaper('A2', 'portrait');
 
-
         $pdf->setOptions([
             'margin-top' => 8,
             'margin-right' => 8,
@@ -647,7 +638,7 @@ class CashPositionController extends Controller
 
         return [
             'pdfContent' => $pdfContent,
-            'filename' => $filename
+            'filename' => $filename,
         ];
     }
 
@@ -657,7 +648,7 @@ class CashPositionController extends Controller
 
         return response($data['pdfContent'], 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="' . $data['filename'] . '.pdf"',
+            'Content-Disposition' => 'inline; filename="'.$data['filename'].'.pdf"',
         ]);
     }
 
@@ -669,17 +660,27 @@ class CashPositionController extends Controller
         $organization = auser()->organization;
         $user = auser();
 
-        $type = $request->type ?? 'summary';
-        $period = $request->period;
+        if ($request->period_range) {
+            $dateRange = explode(' - ', $request->period_range);
+            if (! empty($dateRange[1])) {
+                $request->merge([
+                    'start_date' => $dateRange[0],
+                    'end_date' => $dateRange[1],
+                ]);
+            }
+        }
 
-        $startDate = $request->start_date;
-        $endDate = $request->end_date;
+        $type = $request->type ?? 'summary';
+        $period = $request->period ? strtolower($request->period) : 'annually';
+
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? now()->startOfYear()->toDateString()));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? now()->endOfYear()->toDateString()));
 
         $reportDate = $request->reportDate ?? date('Y-m-d');
 
         $balanceStatus = $request->balanceStatus;
 
-        switch($type) {
+        switch ($type) {
             case 'summary':
                 $exportClass = new SummaryReportExport($organization->id, $startDate, $endDate, $period, $balanceStatus,
                     request()->get('sort'),
@@ -690,14 +691,14 @@ class CashPositionController extends Controller
                 $exportClass = new AsOfDateReportExport($organization->id, $reportDate, $balanceStatus, request()->get('sort'), request()->get('direction', 'asc'));
                 $returnRoute = 'portal.cash-positions.asOfDate';
                 break;
-            // case 'detailed':
-            //     $exportClass = new DetailedReport($organization->id,$startDate,$endDate, $period);
-            //     $returnRoute = 'portal.collection-summaries.detailed';
-            //     break;
-            // case 'per-customer':
-            //     $exportClass = new PerCustomerReport($organization->id, $startDate, $endDate, $period, $customer);
-            //     $returnRoute = 'portal.collection-summaries.perCustomer';
-            //     break;
+                // case 'detailed':
+                //     $exportClass = new DetailedReport($organization->id,$startDate,$endDate, $period);
+                //     $returnRoute = 'portal.collection-summaries.detailed';
+                //     break;
+                // case 'per-customer':
+                //     $exportClass = new PerCustomerReport($organization->id, $startDate, $endDate, $period, $customer);
+                //     $returnRoute = 'portal.collection-summaries.perCustomer';
+                //     break;
             default:
                 $exportClass = new SummaryReportExport($organization->id, $startDate, $endDate, $period, $balanceStatus,
                     request()->get('sort'),
@@ -712,8 +713,8 @@ class CashPositionController extends Controller
             $user,
             'local_public'
         )
-        ->onConnection('redis')
-        ->onQueue(env('APP_ENV') . '_' . env('APP_NAME_LOWERCASE') . '_export');
+            ->onConnection('redis')
+            ->onQueue(env('APP_ENV').'_'.env('APP_NAME_LOWERCASE').'_export');
 
         return redirect()
             ->route($returnRoute, array_merge(request()->all()))

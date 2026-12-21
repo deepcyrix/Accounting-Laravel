@@ -118,30 +118,21 @@
     @livewire('components.period-select', [
       'label_name' => 'Period',
       'name' => 'period',
-      'selected' => request()->get('period') ?? 'daily',
+      'selected' => request()->get('period') ?? ($type == 'conso' ? 'annually' : 'daily'),
       'table_type' => 'normal'
     ])
-    @livewire('reports.filter-components.period-range-select', ['name' => 'period_range'])
+    @livewire('reports.filter-components.period-range-select', [
+      'name' => 'period_range',
+      'period' => $type == 'conso' ? 'Annually' : 'Daily',
+      'selected' => request()->get('period_range', $type == 'conso'
+        ? now()->startOfYear()->format('m/d/Y') . ' - ' . now()->endOfYear()->format('m/d/Y')
+        : ''),
+    ])
   @endif
   @if ($type == 'projects' || $type == 'by-category')
-    @livewire('reports.filter-components.view-option-select',[
-      'name' => 'date_view',
-      'label_name' => 'Date View',
-      'options' => [
-        'as_of_date' => 'As of Date',
-        // 'custom_date_range' => 'Custom Date Range',
-      ]
-    ])
-    {{-- @livewire('components.as-of-date-input', [
-      'title' => 'As Of Date',
-      'name' => 'report_date',
-      'label_name' => 'As Of Date',
-      'value' => request('report_date', now()->format('Y-m-d')),
-      'table_type' => 'normal'
-    ]) --}}
-
     @livewire('reports.filter-components.as-of-date-input', [
-      'name' => 'report_date'
+      'name' => 'report_date',
+      'selected' => $type == 'projects' ? now()->endOfYear()->format('M d, Y') : null,
     ])
   @endif
   @if ($type != 'by-category')

@@ -148,7 +148,10 @@
     'selected' => request()->get('select_invoices') ?? '',
     'table_type' => 'normal'
   ])
-  @livewire('reports.filter-components.period-range-select', ['period' => 'None'])
+  @livewire('reports.filter-components.period-range-select', [
+    'period' => 'None',
+    'selected' => request()->get('period_range', now()->startOfYear()->format('m/d/Y') . ' - ' . now()->endOfYear()->format('m/d/Y')),
+  ])
   {{-- @livewire('reports.filter-components.category-filter') --}}
 @endpush
 

@@ -58,9 +58,9 @@ class JournalReportController extends Controller
             $start = Carbon::parse($start);
             $end = Carbon::parse($end);
         } else {
-            // Default = This Month
-            $start = now()->startOfMonth();
-            $end = now()->endOfMonth();
+            // Default = Current Year
+            $start = now()->startOfYear();
+            $end = now()->endOfYear();
 
             // pre-fill a default set range
             $request->merge([
@@ -126,9 +126,9 @@ class JournalReportController extends Controller
             $start = Carbon::parse($start);
             $end = Carbon::parse($end);
         } else {
-            // Default = This Month
-            $start = now()->startOfMonth();
-            $end = now()->endOfMonth();
+            // Default = Current Year
+            $start = now()->startOfYear();
+            $end = now()->endOfYear();
 
             // pre-fill a default set range
             $request->merge([
@@ -194,9 +194,9 @@ class JournalReportController extends Controller
             $start = Carbon::parse($start);
             $end = Carbon::parse($end);
         } else {
-            // Default = This Month
-            $start = now()->startOfMonth();
-            $end = now()->endOfMonth();
+            // Default = Current Year
+            $start = now()->startOfYear();
+            $end = now()->endOfYear();
 
             // pre-fill a default set range
             $request->merge([
@@ -262,9 +262,9 @@ class JournalReportController extends Controller
             $start = Carbon::parse($start);
             $end = Carbon::parse($end);
         } else {
-            // Default = This Month
-            $start = now()->startOfMonth();
-            $end = now()->endOfMonth();
+            // Default = Current Year
+            $start = now()->startOfYear();
+            $end = now()->endOfYear();
 
             // pre-fill a default set range
             $request->merge([
@@ -334,9 +334,9 @@ class JournalReportController extends Controller
             $start = Carbon::parse($start);
             $end = Carbon::parse($end);
         } else {
-            // Default = This Month
-            $start = now()->startOfMonth();
-            $end = now()->endOfMonth();
+            // Default = Current Year
+            $start = now()->startOfYear();
+            $end = now()->endOfYear();
 
             // pre-fill a default set range
             $request->merge([
@@ -393,6 +393,9 @@ class JournalReportController extends Controller
         $this->authorize('export', $this->getPolicy($type));
 
         $period_range = request()->get('period_range');
+        if (! $period_range) {
+            $period_range = now()->startOfYear()->format('m/d/Y').' - '.now()->endOfYear()->format('m/d/Y');
+        }
 
         $categories = request()->get('categories', []);
 

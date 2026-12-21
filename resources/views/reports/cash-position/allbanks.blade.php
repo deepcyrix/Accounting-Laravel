@@ -52,7 +52,7 @@
         <select id="select-period" name="period" class="form-select">
           @php
             $periods = ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Annually'];
-            $selectedPeriod = request()->input('period');
+            $selectedPeriod = request()->input('period', 'Annually');
           @endphp
           @foreach($periods as $periodx)
             <option {{ $selectedPeriod == $periodx ? 'selected' : '' }}>{{ $periodx }}</option>
@@ -65,7 +65,7 @@
         <span class="input-icon-addon">
          <i class="ti ti-calendar"></i>
         </span>
-        <input type="text" name="period_range" class="form-control" value="{{ request()->period_range }}" />
+        <input type="text" name="period_range" class="form-control" value="{{ request()->period_range ?? (now()->startOfYear()->format('m/d/Y') . ' - ' . now()->endOfYear()->format('m/d/Y')) }}" />
       </div>
     </div>
     <div class="col-auto ps-2">

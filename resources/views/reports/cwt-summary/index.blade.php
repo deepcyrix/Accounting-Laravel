@@ -89,8 +89,8 @@
 <script>
   // Date Range initialization
   var periodRange = '{{ request()->period_range }}';
-  var startDate = periodRange ? moment(periodRange.split(' - ')[0]) :  moment().subtract(6, 'day');
-  var endDate = periodRange ? moment(periodRange.split(' - ')[1]) : moment();
+  var startDate = periodRange ? moment(periodRange.split(' - ')[0]) : moment().startOf('year');
+  var endDate = periodRange ? moment(periodRange.split(' - ')[1]) : moment().endOf('year');
 
   $('input[name="period_range"]').daterangepicker({
     startDate: startDate,

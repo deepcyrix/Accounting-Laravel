@@ -116,11 +116,12 @@
   @livewire('components.period-select', [
     'label_name' => 'Period',
     'name' => 'period',
-    'selected' => request()->get('period') ?? 'daily',
+    'selected' => request()->get('period') ?? 'annually',
     'table_type' => 'normal'
   ])
   @livewire('reports.filter-components.period-range-select', [
     'name' => 'period_range',
+    'selected' => request()->get('period_range', now()->startOfYear()->format('m/d/Y') . ' - ' . now()->endOfYear()->format('m/d/Y')),
     'ranges' => [
       'This Month'  => ["moment().startOf('month')", "moment().endOf('month')"],
       'Last Month'  => [
@@ -138,7 +139,7 @@
         "moment().subtract(1, 'year').endOf('year')"
       ]
     ],
-    'period' => 'Yearly'
+    'period' => 'Annually'
   ])
   @livewire('reports.filter-components.category-filter')
 @endpush

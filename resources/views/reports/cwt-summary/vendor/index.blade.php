@@ -6,7 +6,7 @@
         <span class="input-icon-addon">
          <i class="ti ti-calendar"></i>
         </span>
-        <input type="text" name="period_range" class="form-control" value="{{ request()->period_range }}" />
+        <input type="text" name="period_range" class="form-control" value="{{ request()->period_range ?? (now()->startOfYear()->format('m/d/Y') . ' - ' . now()->endOfYear()->format('m/d/Y')) }}" />
       </div>
     </div>
     <div class="col-auto ps-2">
