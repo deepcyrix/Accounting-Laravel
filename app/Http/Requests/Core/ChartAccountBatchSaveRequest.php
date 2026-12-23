@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests\Core;
 
+use App\Support\ChartAccountType;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ChartAccountBatchSaveRequest extends FormRequest
 {
@@ -52,12 +54,14 @@ class ChartAccountBatchSaveRequest extends FormRequest
             'creates.*.name' => ['required', 'string'],
             'creates.*.description' => ['nullable', 'string'],
             'creates.*.account_code' => ['nullable', 'string', 'max:50', 'regex:/^\d+$/'],
+            'creates.*.account_type' => ['nullable', 'string', Rule::in(ChartAccountType::allOptions())],
 
             'updates' => ['present', 'array'],
             'updates.*.id' => $idRule,
             'updates.*.name' => ['required', 'string'],
             'updates.*.description' => ['nullable', 'string'],
             'updates.*.account_code' => ['nullable', 'string', 'max:50', 'regex:/^\d+$/'],
+            'updates.*.account_type' => ['nullable', 'string', Rule::in(ChartAccountType::allOptions())],
 
             'moves' => ['present', 'array'],
             'moves.*.ids' => ['required', 'array', 'min:1'],

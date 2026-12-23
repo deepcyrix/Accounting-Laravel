@@ -9,32 +9,39 @@
     ])
 
     <div class="container-fluid">
+        @include('reports.financial-report._report-sidebar', ['activeReport' => 'statement-of-changes-in-equity'])
+
+        @include('reports.financial-report._report-generator', ['activeReport' => 'statement-of-changes-in-equity'])
         <div class="card">
             <div class="table-responsive">
                 <table class="table table-sm table-vcenter card-table">
                     <thead>
                         <tr>
                             <th>Equity movement</th>
-                            <th class="text-end">{{ $reportDate->format('Y') }}</th>
-                            <th class="text-end">{{ $priorYearDate->format('Y') }}</th>
+                            @foreach ($comparisonPeriods as $period)
+                                <th class="text-end">{{ $period['label'] }}</th>
+                            @endforeach
                         </tr>
                     </thead>
                     <tbody>
-                        <tr class="table-light fw-bold"><td colspan="3">CAPITAL STOCK</td></tr>
-                        <tr><td>Authorized capital stock</td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
-                        <tr class="fw-bold"><td>Subscribed and paid-up capital</td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
-                        <tr><td>Balance at beginning of period</td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
-                        <tr><td>Capital contributions / issuances</td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
-                        <tr class="fw-bold border-top"><td>Balance at end of period</td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
+                        <tr class="table-light fw-bold"><td colspan="{{ 1 + count($comparisonPeriods) }}">CAPITAL STOCK</td></tr>
+                        <tr><td>Authorized capital stock</td>@include('reports.financial-statements._period-placeholder-cells')</tr>
+                        <tr class="fw-bold"><td>Subscribed and paid-up capital</td>@include('reports.financial-statements._period-placeholder-cells')</tr>
+                        <tr><td>Balance at beginning of period</td>@include('reports.financial-statements._period-placeholder-cells')</tr>
+                        <tr><td>Capital contributions / issuances</td>@include('reports.financial-statements._period-placeholder-cells')</tr>
+                        <tr class="fw-bold border-top"><td>Balance at end of period</td>@include('reports.financial-statements._period-placeholder-cells')</tr>
 
-                        <tr class="table-light fw-bold"><td colspan="3">RETAINED EARNINGS</td></tr>
-                        <tr><td>Balance at beginning of period</td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
-                        <tr><td>Net income / (loss) for the period</td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
-                        <tr><td>Prior-period adjustments</td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
-                        <tr><td>Dividends / distributions</td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
-                        <tr class="fw-bold border-top"><td>Balance at end of period</td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
+                        <tr class="table-light fw-bold"><td colspan="{{ 1 + count($comparisonPeriods) }}">RETAINED EARNINGS</td></tr>
+                        <tr><td>Balance at beginning of period</td>@include('reports.financial-statements._period-placeholder-cells')</tr>
+                        <tr><td>Net income / (loss) for the period</td>@include('reports.financial-statements._period-placeholder-cells')</tr>
+                        <tr><td>Prior-period adjustments</td>@include('reports.financial-statements._period-placeholder-cells')</tr>
+                        <tr><td>Dividends / distributions</td>@include('reports.financial-statements._period-placeholder-cells')</tr>
+                        <tr class="fw-bold border-top"><td>Balance at end of period</td>@include('reports.financial-statements._period-placeholder-cells')</tr>
 
-                        <tr class="table-light fw-bold"><td>TOTAL EQUITY</td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
+                        <tr class="table-light fw-bold">
+                            <td>TOTAL EQUITY</td>
+                            @include('reports.financial-statements._period-placeholder-cells')
+                        </tr>
                     </tbody>
                 </table>
             </div>

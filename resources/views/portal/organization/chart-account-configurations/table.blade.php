@@ -10,6 +10,7 @@
                     </th>
                     <th class="dtheader">Account Group</th>
                     <th class="dtheader">Code</th>
+                    <th class="dtheader">Account Type</th>
 
                     @for($i = 1; $i <= $maxLevels; $i++)
                         <th class="dtheader">Group Level {{ $i }}</th>
@@ -36,6 +37,8 @@
                         </td>
                         <!-- Code -->
                         <td>{{ $acc->display_code }}</td>
+                        @php($accountType = $acc->account_type ?: $acc->ancestors->reverse()->first(fn ($ancestor) => filled($ancestor->account_type))?->account_type)
+                        <td>{{ $accountType ?? '-' }}</td>
                         <!-- Account Levels -->
                         @for($i = 0; $i < $maxLevels; $i++)
                             <td title="{{ $acc->level_columns[$i] ?? '' }}">
@@ -79,7 +82,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="{{ 5 + $maxLevels }}">
+                        <td colspan="{{ 6 + $maxLevels }}">
                             @include('_partials.empty-state')
                         </td>
                     </tr>

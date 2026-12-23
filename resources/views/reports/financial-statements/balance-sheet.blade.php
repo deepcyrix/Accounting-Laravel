@@ -6,56 +6,60 @@
     @include('reports.financial-statements._draft-header', [
         'statementTitle' => 'Statement of Financial Position',
         'periodDescription' => 'As of '.$reportDate->format('F j, Y'),
+        'draftMessage' => 'Rows and balances are generated from the selected COA level and posted journal entries; statement mapping remains a draft.',
     ])
 
     <div class="container-fluid">
-        <div class="card">
-            <div class="table-responsive">
-                <table class="table table-sm table-vcenter card-table">
-                    <thead>
-                        <tr>
-                            <th>Account</th>
-                            <th class="text-center">Notes</th>
-                            <th class="text-end">{{ $reportDate->format('Y') }}</th>
-                            <th class="text-end">{{ $priorYearDate->format('Y') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr class="table-light fw-bold"><td colspan="4">ASSETS</td></tr>
-                        <tr class="fw-bold"><td colspan="4">Current assets</td></tr>
-                        @foreach (['Cash and cash equivalents', 'Trade and other receivables', 'Inventories', 'Other current assets'] as $line)
-                            <tr><td>{{ $line }}</td><td class="text-center">&mdash;</td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
-                        @endforeach
-                        <tr class="fw-bold"><td>Total current assets</td><td></td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
+        @include('reports.financial-report._report-sidebar', ['activeReport' => 'balance-sheet'])
 
-                        <tr class="fw-bold"><td colspan="4">Non-current assets</td></tr>
-                        @foreach (['Property, plant and equipment', 'Deferred tax assets', 'Other non-current assets'] as $line)
-                            <tr><td>{{ $line }}</td><td class="text-center">&mdash;</td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
-                        @endforeach
-                        <tr class="fw-bold"><td>Total non-current assets</td><td></td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
-                        <tr class="table-light fw-bold"><td>TOTAL ASSETS</td><td></td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
-
-                        <tr class="table-light fw-bold"><td colspan="4">LIABILITIES AND EQUITY</td></tr>
-                        <tr class="fw-bold"><td colspan="4">Current liabilities</td></tr>
-                        @foreach (['Trade and other payables', 'Other current liabilities', 'Income tax payable'] as $line)
-                            <tr><td>{{ $line }}</td><td class="text-center">&mdash;</td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
-                        @endforeach
-                        <tr class="fw-bold"><td>Total current liabilities</td><td></td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
-
-                        <tr class="fw-bold"><td colspan="4">Non-current liabilities</td></tr>
-                        <tr><td>Other non-current liabilities</td><td class="text-center">&mdash;</td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
-                        <tr class="fw-bold"><td>Total non-current liabilities</td><td></td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
-                        <tr class="fw-bold"><td>Total liabilities</td><td></td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
-
-                        <tr class="fw-bold"><td colspan="4">Equity</td></tr>
-                        @foreach (['Share capital', 'Retained earnings', 'Other equity'] as $line)
-                            <tr><td>{{ $line }}</td><td class="text-center">&mdash;</td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
-                        @endforeach
-                        <tr class="fw-bold"><td>Total equity</td><td></td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
-                        <tr class="table-light fw-bold"><td>TOTAL LIABILITIES AND EQUITY</td><td></td><td class="text-end">&mdash;</td><td class="text-end">&mdash;</td></tr>
-                    </tbody>
-                </table>
+        <div class="d-flex justify-content-end mb-3">
+            <div class="dropdown">
+                <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
+                    <i class="ti ti-file-export me-2 icon"></i> Export
+                </button>
+                <div class="dropdown-menu dropdown-menu-end">
+                    <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#balance-sheet-excel-export">
+                        <i class="ti ti-file-type-xls icon me-2"></i> Excel
+                    </a>
+                    <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#balance-sheet-pdf-export">
+                        <i class="ti ti-file-type-pdf icon me-2"></i> PDF
+                    </a>
+                </div>
             </div>
         </div>
+        @include('reports.financial-report._report-generator', ['activeReport' => 'balance-sheet'])
+
+        @include('reports.financial-statements._balance-sheet-account-order')
+        @include('reports.financial-statements._balance-sheet-variance-warning')
+        <div class="card">
+            <div class="table-responsive">
+                @include('reports.financial-statements._balance-sheet-statement-table', ['excelExport' => false])
+            </div>
+        </div>
+
+        @if ($balanceSheetNotes !== [])
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h2 class="card-title mb-0">Notes to Financial Statements</h2>
+                </div>
+                <div class="card-body">
+                    @include('reports.financial-statements._balance-sheet-notes-tables', ['excelExport' => false])
+                </div>
+            </div>
+        @endif
     </div>
+@endsection
+
+@section('modals')
+    @include('_partials.modals.export', [
+        'modal_id' => 'balance-sheet-excel-export',
+        'url' => route('portal.financial-reports.balance-sheet.exportExcel', request()->only(['period', 'year', 'quarter', 'month', 'compare_periods', 'coa_level'])),
+        'file_type' => 'xlsx',
+        'note_message' => 'The .xlsx extension will be added to the file name.',
+    ])
+
+    @include('_partials.modals.pdf-export', [
+        'modal_id' => 'balance-sheet-pdf-export',
+        'url' => route('portal.financial-reports.balance-sheet.generatePdf', request()->only(['period', 'year', 'quarter', 'month', 'compare_periods', 'coa_level'])),
+    ])
 @endsection

@@ -10,6 +10,7 @@
                     </th>
                     <th class="dtheader">Account Name</th>
                     <th class="dtheader">Code</th>
+                    <th class="dtheader">Account Type</th>
                     <th class="dtheader">Description</th>
                     <th class="dtheader text-center">Action</th>
                 </tr>
@@ -43,6 +44,10 @@
 
                         <!-- Code -->
                         <td>{{ $acc->display_code }}</td>
+
+                        <!-- Inherit the assigned Level 2 type for lower-level accounts. -->
+                        @php($accountType = $acc->account_type ?: $acc->ancestors->reverse()->first(fn ($ancestor) => filled($ancestor->account_type))?->account_type)
+                        <td>{{ $accountType ?? '-' }}</td>
 
                         <!-- Description -->
                         <td>{{ $acc->description }}</td>

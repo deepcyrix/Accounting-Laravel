@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Core;
 
 use App\Models\Core\ChartAccount;
+use App\Support\ChartAccountType;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -52,6 +53,7 @@ class ChartAccountFormRequest extends FormRequest
         return [
             'name' => ['required', 'string'],
             'description' => ['nullable', 'string'],
+            'account_type' => ['nullable', 'string', Rule::in(ChartAccountType::allOptions())],
             'account_code' => ['nullable', 'string', 'max:50', 'regex:/^\d+$/', $accountCodeUnique],
             'parent_id' => [
                 $this->isMethod('PATCH') ? 'nullable' : 'required',
@@ -85,6 +87,7 @@ class ChartAccountFormRequest extends FormRequest
             'name.string' => 'The account name must be a valid text.',
 
             'description.string' => 'The description must be a valid text.',
+            'account_type.in' => 'Choose a valid account type.',
 
             'account_code.string' => 'The account code must be a valid text.',
             'account_code.max' => 'The account code must not exceed 50 characters.',

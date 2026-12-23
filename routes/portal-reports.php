@@ -45,8 +45,16 @@ Route::group([
         ->name('financial-report');
     Route::get('/financial-reports/balance-sheet', [BalanceSheetReportController::class, 'index'])
         ->name('financial-reports.balance-sheet');
+    Route::post('/financial-reports/balance-sheet/generate-pdf', [BalanceSheetReportController::class, 'generatePdf'])
+        ->name('financial-reports.balance-sheet.generatePdf');
+    Route::post('/financial-reports/balance-sheet/export-excel', [BalanceSheetReportController::class, 'exportExcel'])
+        ->name('financial-reports.balance-sheet.exportExcel');
     Route::get('/financial-reports/income-statement', [IncomeStatementReportController::class, 'index'])
         ->name('financial-reports.income-statement');
+    Route::post('/financial-reports/income-statement/generate-pdf', [IncomeStatementReportController::class, 'generatePdf'])
+        ->name('financial-reports.income-statement.generatePdf');
+    Route::post('/financial-reports/income-statement/export-excel', [IncomeStatementReportController::class, 'exportExcel'])
+        ->name('financial-reports.income-statement.exportExcel');
     Route::get('/financial-reports/statement-of-cash-flows', [CashFlowStatementController::class, 'index'])
         ->name('financial-reports.statement-of-cash-flows');
     Route::get('/financial-reports/statement-of-changes-in-equity', [StatementOfChangesInEquityController::class, 'index'])

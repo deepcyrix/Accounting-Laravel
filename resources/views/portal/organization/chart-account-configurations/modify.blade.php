@@ -52,6 +52,7 @@
         'canCreate' => $canCreate,
         'canUpdate' => $canUpdate,
         'canDelete' => $canDelete,
+        'accountTypeOptions' => \App\Support\ChartAccountType::optionsByCategory(),
         'serverTree' => $accountTreeFlat->all(),
     ];
 @endphp
@@ -228,6 +229,17 @@
                                                 <label class="form-label" for="modify-description">Description <span class="text-muted">(optional)</span></label>
                                                 <textarea id="modify-description" rows="2" class="form-control" x-model="form.description"></textarea>
                                             </div>
+                                            <template x-if="accountTypeOptionsForParent(createParentId).length">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Account Type</label>
+                                                    <select class="form-select" x-model="form.accountType">
+                                                        <option value="">Select account type</option>
+                                                        <template x-for="type in accountTypeOptionsForParent(createParentId)" :key="type">
+                                                            <option x-bind:value="type" x-text="type"></option>
+                                                        </template>
+                                                    </select>
+                                                </div>
+                                            </template>
                                             <div class="mb-3">
                                                 <label class="form-label" for="modify-account-code">Account Code</label>
                                                 <div class="input-group">
@@ -257,6 +269,17 @@
                                                 <label class="form-label">Description</label>
                                                 <textarea rows="2" class="form-control" x-model="form.description" x-bind:disabled="!canEditNode(selected.id)"></textarea>
                                             </div>
+                                            <template x-if="accountTypeOptionsForParent(selected.parentId).length">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Account Type</label>
+                                                    <select class="form-select" x-model="form.accountType" x-bind:disabled="!canEditNode(selected.id)">
+                                                        <option value="">Select account type</option>
+                                                        <template x-for="type in accountTypeOptionsForParent(selected.parentId)" :key="type">
+                                                            <option x-bind:value="type" x-text="type"></option>
+                                                        </template>
+                                                    </select>
+                                                </div>
+                                            </template>
                                             <div class="mb-3">
                                                 <label class="form-label">Account Code</label>
                                                 <div class="input-group">
@@ -313,7 +336,7 @@
             draggingIds: [],
             mode: 'view',
             createParentId: String(config.oldParentId || ''),
-            form: { name: config.oldName || '', description: config.oldDescription || '', accountCodeSuffix: '' },
+            form: { name: config.oldName || '', description: config.oldDescription || '', accountType: '', accountCodeSuffix: '' },
             pendingChanges: [],
             notice: '',
             saving: false,
@@ -339,6 +362,7 @@
                     this.flat[row.id] = {
                         ...row,
                         accountCode: row.accountCode || '',
+                        accountType: row.accountType || '',
                         displayCode: row.displayCode || row.accountCode || '',
                         children: [],
                         _new: false,
@@ -399,6 +423,30 @@
                     node = this.flat[node.parentId];
                 }
                 return node || null;
+            },
+
+            accountTypeOptionsForParent(parentId) {
+                const parent = this.findNode(parentId);
+                if (!parent || !parent.isRoot) return [];
+
+                const root = this.rootNodeOf(parentId);
+                if (!root) return [];
+
+                const rootName = String(root.name || '').trim().toLowerCase();
+                const category = {
+                    asset: 'asset',
+                    assets: 'asset',
+                    liability: 'liability',
+                    liabilities: 'liability',
+                    equity: 'equity',
+                    equities: 'equity',
+                    sales: 'revenue',
+                    revenue: 'revenue',
+                    expense: 'expense',
+                    expenses: 'expense',
+                }[rootName];
+
+                return config.accountTypeOptions[category] || [];
             },
 
             rootPrefixForNode(id) {
@@ -499,6 +547,7 @@
                 this.form = {
                     name: node.name,
                     description: node.description,
+                    accountType: node.accountType || '',
                     accountCodeSuffix: this.accountCodeSuffixFrom(node.accountCode, prefix),
                 };
                 this.mode = 'edit';
@@ -540,6 +589,7 @@
                 this.form = {
                     name: '',
                     description: '',
+                    accountType: '',
                     accountCodeSuffix: '',
                 };
                 this.notice = '';
@@ -553,6 +603,7 @@
                     this.form = {
                         name: this.selected.name,
                         description: this.selected.description,
+                        accountType: this.selected.accountType || '',
                         accountCodeSuffix: this.accountCodeSuffixFrom(this.selected.accountCode, prefix),
                     };
                 }
@@ -561,6 +612,13 @@
             stageCreate() {
                 const name = this.form.name.trim();
                 if (!name) return;
+                if (
+                    this.accountTypeOptionsForParent(this.createParentId).length
+                    && !this.form.accountType
+                ) {
+                    this.notice = 'Choose an account type for this Level 2 account.';
+                    return;
+                }
 
                 const prefix = this.rootPrefixForNode(this.createParentId);
                 const accountCode = this.combinedAccountCode(prefix, this.form.accountCodeSuffix);
@@ -569,6 +627,7 @@
                     id: tempId,
                     name,
                     description: this.form.description,
+                    accountType: this.form.accountType,
                     code: '(new)',
                     accountCode: accountCode,
                     displayCode: accountCode || '(new)',
@@ -597,12 +656,13 @@
                         parentId: String(this.createParentId),
                         name,
                         description: this.form.description,
+                        accountType: this.form.accountType,
                         accountCode,
                     },
                 });
 
                 this.mode = 'view';
-                this.form = { name: '', description: '', accountCodeSuffix: '' };
+                this.form = { name: '', description: '', accountType: '', accountCodeSuffix: '' };
                 this.notice = '';
             },
 
@@ -610,12 +670,20 @@
                 if (!this.selected) return;
                 const node = this.findNode(this.selected.id);
                 if (!node || !this.canEditNode(node.id)) return;
+                if (
+                    this.accountTypeOptionsForParent(node.parentId).length
+                    && !this.form.accountType
+                ) {
+                    this.notice = 'Choose an account type for this Level 2 account.';
+                    return;
+                }
 
                 const prefix = this.rootPrefixForNode(node.id);
                 const accountCode = this.combinedAccountCode(prefix, this.form.accountCodeSuffix);
 
                 node.name = this.form.name;
                 node.description = this.form.description;
+                node.accountType = this.form.accountType;
                 node.accountCode = accountCode;
                 node.displayCode = accountCode || '';
                 node._dirty = true;
@@ -627,6 +695,7 @@
                         id: node.id,
                         name: this.form.name,
                         description: this.form.description,
+                        accountType: this.form.accountType,
                         accountCode,
                     },
                 });
@@ -811,6 +880,7 @@
                             name: change.payload.name,
                             description: change.payload.description,
                             account_code: change.payload.accountCode || null,
+                            account_type: change.payload.accountType || null,
                         }));
                     const updates = this.pendingChanges
                         .filter((change) => change.type === 'update')
@@ -819,6 +889,7 @@
                             name: change.payload.name,
                             description: change.payload.description,
                             account_code: change.payload.accountCode || null,
+                            account_type: change.payload.accountType || null,
                         }));
                     const moves = this.pendingChanges
                         .filter((change) => change.type === 'move')

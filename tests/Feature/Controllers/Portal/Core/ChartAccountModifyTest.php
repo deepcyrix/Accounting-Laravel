@@ -200,6 +200,55 @@ test('one batch saves creates updates moves and archives together', function () 
         ->and(ChartAccount::withTrashed()->findOrFail($toArchive->id)->trashed())->toBeTrue();
 });
 
+test('a Level 2 account type is saved and inherited by lower-level accounts', function () {
+    $root = makeRoot('Expenses');
+
+    $this->postJson(route('portal.chart-accounts.save-changes'), [
+        'creates' => [
+            [
+                'id' => 'new_costs_of_sales',
+                'parent_id' => (string) $root->id,
+                'name' => 'Costs of Sales',
+                'description' => null,
+                'account_type' => 'Direct Cost',
+            ],
+            [
+                'id' => 'new_raw_materials',
+                'parent_id' => 'new_costs_of_sales',
+                'name' => 'Raw Materials',
+                'description' => null,
+            ],
+        ],
+        'updates' => [],
+        'moves' => [],
+        'archives' => [],
+    ])->assertOk();
+
+    $costsOfSales = ChartAccount::where('label_name', 'Costs of Sales')->firstOrFail();
+    $rawMaterials = ChartAccount::where('label_name', 'Raw Materials')->firstOrFail();
+
+    expect($costsOfSales->account_type)->toBe('Direct Cost')
+        ->and($rawMaterials->account_type)->toBeNull();
+
+    $this->get(route('portal.chart-accounts.index'))
+        ->assertOk()
+        ->assertSee('Account Type')
+        ->assertSee('Direct Cost');
+    $this->get(route('portal.organization.chart-accounts.index'))
+        ->assertOk()
+        ->assertSee('Account Type')
+        ->assertSee('Direct Cost');
+});
+
+test('an account type must match its root category', function () {
+    $root = makeRoot('Assets');
+
+    expect(fn () => (new AccountService)->create([
+        'name' => 'Costs of Sales',
+        'account_type' => 'Direct Cost',
+    ], $root, isMasterList: true))->toThrow(ValidationException::class);
+});
+
 test('a failed batch reports every archived account referenced by posted journal entries', function () {
     $accountService = new AccountService;
     $root = makeRoot();

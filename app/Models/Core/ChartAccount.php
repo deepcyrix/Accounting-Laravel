@@ -28,6 +28,7 @@ class ChartAccount extends Model
         'slug_name',
         'label_name',
         'description',
+        'account_type',
         // 'color',
         'parent_id',
 

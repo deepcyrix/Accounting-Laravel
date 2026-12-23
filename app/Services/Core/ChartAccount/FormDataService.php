@@ -34,6 +34,7 @@ class FormDataService
                 'description' => $n->description ?? '',
                 'code' => (string) $n->code,
                 'accountCode' => $n->account_code !== null ? (string) $n->account_code : '',
+                'accountType' => $n->account_type ?? '',
                 'displayCode' => (string) $n->display_code,
                 'parentId' => $n->parent_id !== null ? (string) $n->parent_id : '',
                 'isRoot' => $n->parent_id === null,

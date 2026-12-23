@@ -3,6 +3,7 @@
 namespace App\Services\Core\ChartAccount;
 
 use App\Models\Core\ChartAccount;
+use App\Support\ChartAccountType;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -18,6 +19,8 @@ class AccountService
 
         $accountCode = $this->normalizeAccountCode($data['account_code'] ?? null);
         $this->assertAccountCodeUnique($accountCode);
+        $accountType = $data['account_type'] ?? null;
+        $this->assertAccountTypeAllowed($accountType, $parent);
 
         DB::beginTransaction();
 
@@ -28,6 +31,7 @@ class AccountService
             $account->slug_name = Str::slug($data['name'], '_');
             $account->description = $data['description'] ?? null;
             $account->account_code = $accountCode;
+            $account->account_type = $accountType;
             $account->appendToNode($parent);
             $account->save();
 
@@ -52,6 +56,11 @@ class AccountService
             ? $this->normalizeAccountCode($data['account_code'])
             : $account->account_code;
         $this->assertAccountCodeUnique($accountCode, $account->id);
+        $accountType = array_key_exists('account_type', $data)
+            ? $data['account_type']
+            : $account->account_type;
+        $parent = $account->parent;
+        $this->assertAccountTypeAllowed($accountType, $parent);
 
         DB::beginTransaction();
 
@@ -60,6 +69,7 @@ class AccountService
             $account->slug_name = Str::slug($data['name'], '_');
             $account->description = $data['description'] ?? null;
             $account->account_code = $accountCode;
+            $account->account_type = $accountType;
             $account->save();
 
             DB::commit();
@@ -142,6 +152,11 @@ class AccountService
 
                 if ($node->hasMoved()) {
                     $this->syncAccountCodePrefixes($node, $oldRootPrefix, $newRootPrefix);
+                    $node->account_type = $parent->parent_id === null
+                        && ChartAccountType::allows($node->account_type, $parent->label_name)
+                        ? $node->account_type
+                        : null;
+                    $node->save();
                     $moved++;
                 }
             }
@@ -210,6 +225,23 @@ class AccountService
         $accountCode = trim((string) ($accountCode ?? ''));
 
         return $accountCode === '' ? null : $accountCode;
+    }
+
+    private function assertAccountTypeAllowed(?string $accountType, ?ChartAccount $parent): void
+    {
+        if ($accountType === null || $accountType === '') {
+            return;
+        }
+
+        if (
+            $parent === null
+            || $parent->parent_id !== null
+            || ! ChartAccountType::allows($accountType, $parent->label_name)
+        ) {
+            throw ValidationException::withMessages([
+                'account_type' => 'Choose an account type that matches this Level 2 account category.',
+            ]);
+        }
     }
 
     private function assertAccountCodeUnique(?string $accountCode, ?int $ignoreId = null): void

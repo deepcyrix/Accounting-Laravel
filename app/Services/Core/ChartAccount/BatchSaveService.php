@@ -17,8 +17,8 @@ class BatchSaveService
      * Save all staged account changes atomically.
      *
      * @param  array{
-     *     creates: array<int, array{id: string, parent_id: string, name: string, description?: ?string}>,
-     *     updates: array<int, array{id: string, name: string, description?: ?string}>,
+     *     creates: array<int, array{id: string, parent_id: string, name: string, description?: ?string, account_type?: ?string}>,
+     *     updates: array<int, array{id: string, name: string, description?: ?string, account_type?: ?string}>,
      *     moves: array<int, array{ids: array<int, string>, parent_id: string}>,
      *     archives: array<int, array{id: string}>
      * }  $changes
